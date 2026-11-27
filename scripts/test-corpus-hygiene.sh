@@ -620,6 +620,9 @@ CH_G_TAG='release-tag-declaration'
 CH_G_RETRO_FAIL='v0.34.0'
 CH_G_RETRO_PASS='v0.48.0'
 CH_G_RETRO_TAGGER='v0.16.0'
+# The remedy G1 prints, once, beside a failing tag whose reason is ref:pre-release: a case the
+# remedy in G1's main text, written for a tag that came to fail, does not fit. Named once.
+CH_G1_PRERELEASE='A tag failing ref:pre-release carries a pre-release name, vX.Y.Z-<suffix>, which the release check does not grade: whether such a tag is a release is undecided, so it fails closed rather than being graded as one. Step 6 refuses that name before it grades anything, so the tag reached the host outside the release procedure. Declare it as <tag>  ref:pre-release, beside a sentence naming how it was pushed; grading pre-release tags is a change to the release check, never a row.'
 # Group H's bound surface: the document that carries the one enumeration of a directory this
 # suite holds against the tree, the heading line its fence sits under, the directory it
 # enumerates, and the document whose map row cites that enumeration instead of repeating it.
@@ -6116,6 +6119,7 @@ if [ "$G_SHR" -eq 1 ] && [ "$G_SHA" -eq 0 ]; then
 else
   FAIL "CTL-G-SPEC-SHALLOW-SAMPLE: in a repository that is not shallow the census must print one READ line and no SHALLOW line; it printed $G_SHR and $G_SHA: $G_SH"
 fi
+G1_O="$O"
 # CTL-SUMMARY-G-SPEC — the measured twin of CTL-SUMMARY-G0, over a census that read three tags.
 CTL_SUM_S="$(g_lines "$O" surface)"; CTL_SUM_M="$(g_lines "$O" summary)"
 if [[ "$CTL_SUM_S" == '  SURFACE: '[0-9]* ]] && [[ "$CTL_SUM_M" == 'RELEASE-TAGS: '[0-9]* ]] && [[ "$CTL_SUM_S$CTL_SUM_M" != *NOT-EVALUATED* ]]; then
@@ -6147,6 +6151,51 @@ O="$(ch_scan_g "$D")"
 ctl_mustnot "CTL-G-SPEC" G1 "$O" "every failing tag is declared with the reason the check gives — the state the real history is in, so a gate firing here fires on every pull request"
 ctl_mustnot "CTL-G-SPEC-STALE" G2 "$O" "and every row still names a failing tag — a passing tag beside them is not a stale declaration"
 ctl_mustnot "CTL-G-SPEC-G0" G0 "$O" "and the census is a measurement — tags read, a verdict for each, a declaration present"
+
+# CTL-G1-PRERELEASE and its twins — a pushed pre-release tag. The release check reports such a name
+# under a reason of its own, ref:pre-release, and G1 prints the remedy written for that case beside
+# it, where the remedy G1's main text names is written for a tag that came to fail.
+D="$(ctl_g_repo gpre)"
+ctl_g_release "$D" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
+ctl_g_release "$D" v1.1.0 '-'
+ctl_g_git -C "$D" tag -a -m v1.2.0-rc.1 v1.2.0-rc.1
+ctl_g_decl "$D" 'v1.1.0  changelog:no-changelog'
+O="$(ch_scan_g "$D")"
+ctl_mustfire "CTL-G1-PRERELEASE" G1 "$O" "a pre-release tag, pushed and undeclared — the release check does not grade the name, so it fails ref, and nothing declares it" 1
+G_PF="$(awk '$1 == "FINDING" && $2 == "G1" { print $3, $4 }' <<<"$O")"
+G_PT="$(g1_findings "$O")"
+if [ "$G_PF" = 'v1.2.0-rc.1 ref:pre-release' ] && [[ "$G_PT" == *"$CH_G1_PRERELEASE"* ]]; then
+  PASS "CTL-G1-PRERELEASE-REMEDY: the one finding names the pre-release reason, and G1's listing prints the remedy written for that case beside it"
+else
+  FAIL "CTL-G1-PRERELEASE-REMEDY: wanted the one finding 'v1.2.0-rc.1 ref:pre-release' with the pre-release remedy beside it; read '${G_PF:-none}', and the listing: ${G_PT:-none}"
+fi
+ctl_g_decl "$D" 'v1.1.0  changelog:no-changelog' 'v1.2.0-rc.1  ref:pre-release'
+O="$(ch_scan_g "$D")"
+ctl_mustnot "CTL-G-SPEC-PRERELEASE" G1 "$O" "the same pre-release tag declared under the reason the check gives — the row the pre-release remedy names clears the finding"
+ctl_mustnot "CTL-G-SPEC-PRERELEASE-STALE" G2 "$O" "and that row is not stale, because the check still gives that reason"
+G_PD3="$(awk '$1 == "DENOM" { print $2, $3, $4 }' <<<"$O")"
+if [ "$G_PD3" = '3 2 2' ]; then
+  PASS "CTL-G-SPEC-PRERELEASE-READ: the census read the three tags, two of them failing, against two rows, so the silence of the two arms above is a measurement and not a census that read nothing"
+else
+  FAIL "CTL-G-SPEC-PRERELEASE-READ: wanted the denominators 3 2 2 from three tags, two failing, under two rows; got '${G_PD3:-none}'"
+fi
+G_PT="$(g1_findings "$G1_O")"
+if [[ "$G_PT" == *'v1.1.0  changelog:no-entry'* ]] && [[ "$G_PT" != *"$CH_G1_PRERELEASE"* ]]; then
+  PASS "CTL-G-SPEC-PRERELEASE-REMEDY: G1's listing for CTL-G1's tag, which came to fail and is no pre-release, names that tag and does not print the pre-release remedy"
+else
+  FAIL "CTL-G-SPEC-PRERELEASE-REMEDY: G1's listing for CTL-G1's tag must name v1.1.0 and carry no pre-release remedy; it read: ${G_PT:-none}"
+fi
+# CTL-G-MALFORMED — a name that is neither vX.Y.Z nor a pre-release name keeps its own reason, so
+# the pre-release reason does not swallow it.
+ctl_g_git -C "$D" tag -a -m vnext vnext
+G_PM="$(g_run "$D" --all 2>&1)"
+G_PMA="$(awk '$1 == "TAG" && $2 == "vnext" && $3 == "ref" && $4 == "FAIL" { print $5 }' <<<"$G_PM")"
+G_PMB="$(awk '$1 == "TAG" && $2 == "v1.2.0-rc.1" && $3 == "ref" && $4 == "FAIL" { print $5 }' <<<"$G_PM")"
+if [ "$G_PMA" = malformed-name ] && [ "$G_PMB" = pre-release ]; then
+  PASS "CTL-G-MALFORMED: in one census a tag named vnext fails ref:malformed-name and the pre-release tag beside it fails ref:pre-release — each name keeps its own reason"
+else
+  FAIL "CTL-G-MALFORMED: wanted vnext under ref:malformed-name and v1.2.0-rc.1 under ref:pre-release; read '${G_PMA:-none}' and '${G_PMB:-none}'"
+fi
 
 # The predicate itself — the release check's own verdicts, graded by EXACT exit status. These arms
 # emit no finding code: they grade the script group G drives, not the comparison, so the group-Y
