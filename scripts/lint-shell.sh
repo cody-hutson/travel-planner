@@ -48,6 +48,11 @@
 #                                       the same text inside a reason
 #   D3  directive count, must fire      a directive before its file's first command
 #   D4  directive count, must not fire  the same directive after the first command
+#   D5  directive scan,  must fire      a directive naming a range of codes: before the first
+#                                       command, as one member of a list, and quoted after code
+#   D6  directive scan,  must not fire  the near-misses: a single code whose reason holds a
+#                                       hyphenated pair of numbers, a lowercase range the linter
+#                                       rejects as a parse error, the form quoted in a comment
 # A control that misreads refuses the run: a lint that cannot fail on its own fixture cannot
 # vouch for a clean reading of the real tree.
 #
@@ -246,6 +251,22 @@ FIXTURE
   printf '# %s disable=SC2034\n' shellcheck
   printf 'd4_second=2\n'
 } > "$WORK/d4.sh"
+{
+  printf '#!/usr/bin/env bash\n'
+  printf '# %s disable=%s\n' shellcheck SC1000-SC9999
+  printf 'echo start\n'
+  printf '# %s disable=SC2086,%s\n' shellcheck 1000-9999
+  printf 'true; # %s disable="%s"\n' shellcheck SC2000-SC3000
+  printf 'echo end\n'
+} > "$WORK/d5.sh"
+{
+  printf '#!/usr/bin/env bash\n'
+  printf 'echo start\n'
+  printf '# %s disable=SC2034  # covers lines 1-2\n' shellcheck
+  printf '# %s disable=%s\n' shellcheck sc1000-sc9999
+  printf '#   # %s disable=%s\n' shellcheck SC1000-SC9999
+  printf 'echo end\n'
+} > "$WORK/d6.sh"
 
 CONTROL_FAILED=0
 # control <id> <pass: 1|2> <want: fire|silent> <code> <fixture> <what it models> [<option>]
@@ -313,6 +334,8 @@ scan_control D1 d1.sh "4 0 4 1 7" "a directive that disables every rule: on its 
 scan_control D2 d2.sh "2 0 0 1 7" "the near-misses: a coded directive with its reason, another key holding the same word, the form quoted inside a comment, and the key and word inside a reason"
 scan_control D3 d3.sh "1 1 0 1 5" "a coded directive before its file's first command"
 scan_control D4 d4.sh "1 0 0 1 5" "the same directive after the first command"
+scan_control D5 d5.sh "3 1 0 3 1 6" "a directive naming a range of codes: before the first command, as one member of a list, and quoted after code on the same line"
+scan_control D6 d6.sh "2 0 0 0 1 6" "the near-misses: a single code whose reason holds a hyphenated pair of numbers, a lowercase range the linter rejects as a parse error, and the form quoted inside a comment"
 [ "$CONTROL_FAILED" -eq 0 ] \
   || refuse "a control arm misread, so a clean reading of scripts/*.sh would prove nothing"
 
