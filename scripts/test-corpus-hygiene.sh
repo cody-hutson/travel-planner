@@ -6086,6 +6086,18 @@ ctl_mustfire "CTL-G0-SHALLOW" G0 "$O" "a shallow clone whose census lacks a decl
 ctl_g_decl "$D" 'v1.2.0  changelog:no-changelog'
 O="$(ch_scan_g "$D")"
 ctl_mustnot "CTL-G-SPEC-SHALLOW" G0 "$O" "the same shallow clone with every declared tag present — shallowness alone is not the finding, because a shallow clone can carry every tag, and a gate firing here would fire in every such clone"
+# CTL-G-SHALLOW-SAMPLE — the release check's own word on that clone. Run by hand there, --all reads
+# the one tag the clone carries and says on one line that the repository is shallow, so a clean
+# run there is not taken for the whole release history. Its twin, beside CTL-G1 below, requires no
+# such line from a repository that is not shallow.
+G_SH="$(g_run "$D" --all 2>&1)"
+G_SHN="$(awk 'index($0, "SHALLOW: this repository is shallow, so the 1 tag(s) read") == 1 { n++ } END { print n + 0 }' <<<"$G_SH")"
+G_SHA="$(awk '$1 == "SHALLOW:" { n++ } END { print n + 0 }' <<<"$G_SH")"
+if [ "$G_SHN" -eq 1 ] && [ "$G_SHA" -eq 1 ]; then
+  PASS "CTL-G-SHALLOW-SAMPLE: in a shallow clone the release check's census prints one SHALLOW line, naming the one tag it read as the ones that clone's history reaches"
+else
+  FAIL "CTL-G-SHALLOW-SAMPLE: in a shallow clone the census must print exactly one SHALLOW line naming the 1 tag it read; it printed $G_SHA SHALLOW line(s), $G_SHN of them that one: $G_SH"
+fi
 
 D="$(ctl_g_repo g1)"
 ctl_g_release "$D" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
@@ -6094,6 +6106,16 @@ ctl_g_release "$D" v1.2.0 '-'
 ctl_g_decl "$D" 'v1.2.0  changelog:no-changelog'
 O="$(ch_scan_g "$D")"
 ctl_mustfire "CTL-G1" G1 "$O" "a tag was cut on a tree whose newest entry is the release before it, and nothing declares it — the shape v0.34.0 shipped in, which this group exists to catch the next time a release bypasses the check" 1
+# CTL-G-SPEC-SHALLOW-SAMPLE — the twin of CTL-G-SHALLOW-SAMPLE. This repository is not shallow: the
+# census reads its tags and prints its READ line, and no SHALLOW line.
+G_SH="$(g_run "$D" --all 2>&1)"
+G_SHR="$(awk '$1 == "READ" { n++ } END { print n + 0 }' <<<"$G_SH")"
+G_SHA="$(awk '$1 == "SHALLOW:" { n++ } END { print n + 0 }' <<<"$G_SH")"
+if [ "$G_SHR" -eq 1 ] && [ "$G_SHA" -eq 0 ]; then
+  PASS "CTL-G-SPEC-SHALLOW-SAMPLE: in a repository that is not shallow the census prints its READ line and no SHALLOW line"
+else
+  FAIL "CTL-G-SPEC-SHALLOW-SAMPLE: in a repository that is not shallow the census must print one READ line and no SHALLOW line; it printed $G_SHR and $G_SHA: $G_SH"
+fi
 # CTL-SUMMARY-G-SPEC — the measured twin of CTL-SUMMARY-G0, over a census that read three tags.
 CTL_SUM_S="$(g_lines "$O" surface)"; CTL_SUM_M="$(g_lines "$O" summary)"
 if [[ "$CTL_SUM_S" == '  SURFACE: '[0-9]* ]] && [[ "$CTL_SUM_M" == 'RELEASE-TAGS: '[0-9]* ]] && [[ "$CTL_SUM_S$CTL_SUM_M" != *NOT-EVALUATED* ]]; then
