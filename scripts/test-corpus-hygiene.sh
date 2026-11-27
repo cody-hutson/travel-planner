@@ -3667,6 +3667,33 @@ g_run() {
     case "$repo" in "$WORK"/*) export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 ;; esac
     "$ROOT/$CH_G_SCRIPT" "$@" )
 }
+# g_ro_snap <repo> — what arm CTL-G-READONLY compares in <repo>: this worktree's HEAD, its symbolic
+# target and the commit it resolves to, then every ref under refs/tags/. Where HEAD resolves to no
+# commit — the directory is no repository, or its branch has no commit yet — it prints nothing, so
+# the arm's something-was-read limb can fire, which arm CTL-G-READONLY-EMPTY holds. Every other ref
+# is not snapshotted, by choice: another worktree's branch, a remote-tracking ref, a pull ref, the
+# stash, a note and a replace ref are moved by other sessions sharing a clone, and a difference
+# there could not be told from a write. A write the check made to one of them is not seen by this
+# snapshot; arm CTL-G-READONLY-PRIVATE reads every ref around a run of the check in a private clone.
+g_ro_snap() {
+  local head commit
+  commit="$(git -C "$1" rev-parse --verify -q HEAD 2>/dev/null)" || return 0
+  head="$(git -C "$1" symbolic-ref -q HEAD 2>/dev/null)" || head='DETACHED'
+  printf 'HEAD %s %s\n' "$head" "$commit"
+  git -C "$1" for-each-ref --format='%(refname) %(objectname)' refs/tags/
+}
+# g_ro_all <repo> — every ref in <repo>, then each pseudo-ref a write leaves in its worktree
+# (FETCH_HEAD, ORIG_HEAD, MERGE_HEAD) by the hash of its content, or `none`. It is read only on a
+# private fixture no other process shares, where any difference is the run's own.
+g_ro_all() {
+  local p f
+  git -C "$1" for-each-ref --format='%(refname) %(objectname)' 2>/dev/null || return 0
+  for p in FETCH_HEAD ORIG_HEAD MERGE_HEAD; do
+    f="$(git -C "$1" rev-parse --git-path "$p" 2>/dev/null)"
+    case "$f" in /*) ;; *) f="$1/$f" ;; esac
+    if [ -f "$f" ]; then printf '%s %s\n' "$p" "$(git -C "$1" hash-object --no-filters -- "$f")"; else printf '%s none\n' "$p"; fi
+  done
+}
 # g_shallow <repo> — what `git rev-parse --is-shallow-repository` prints in <repo>: `true` in a
 # depth-limited clone and `false` otherwise. Asked in the repository being scanned and under the
 # same isolation as the census, so a fixture answers for itself. Where git cannot answer — the
@@ -4177,11 +4204,14 @@ fi
 echo
 echo "G — release tags carry their own CHANGELOG entry and a no-reply tagger, graded by the check the release runs"
 # ═════════════════════════════════════════════════════════════════════════════════
-# Every ref and the working tree, read BEFORE the release check first runs on this repository.
-# Arm CTL-G-READONLY compares against this after every run of it here, so a write made by ANY
-# run is seen — a snapshot taken around one later run would miss a write an earlier run already
-# made, because the same write repeated changes nothing.
-G_REF0="$(git -C "$ROOT" for-each-ref --format='%(refname) %(objectname)')"
+# This worktree's HEAD and every tag, by g_ro_snap, and the working tree, read BEFORE the release
+# check first runs on this repository. Arm CTL-G-READONLY compares against this after every run of
+# it here, so a change ANY run makes to what it compares is seen — a snapshot taken around one
+# later run would miss a write an earlier run already made, because the same write repeated
+# changes nothing. The refs other sessions move in a shared clone are not snapshotted, by choice,
+# so their moves cannot be taken for a write; CTL-G-READONLY-PRIVATE reads every ref instead,
+# around a run of the check in a private clone.
+G_REF0="$(g_ro_snap "$ROOT")"
 G_ST0="$(git -C "$ROOT" status --porcelain=v1 --untracked-files=all)"
 G_OUT="$(ch_scan_g "$ROOT")"
 G_NREAD="$(awk '$1 == "DENOM" { print $2 }' <<<"$G_OUT")"
@@ -6505,16 +6535,20 @@ else
 fi
 ctl_g_verdict "CTL-G-TAGGER-RETRO" "$CH_G_RETRO_TAGGER, a lightweight tag this repository actually shipped carrying its own entry, fails the tagger limb and no other" "$ROOT" "$CH_G_RETRO_TAGGER" 1 'tagger:no-tagger'
 
-# CTL-G-READONLY — the check rewrites nothing. Every ref and the working tree, read before the
-# check first ran on this repository (group G, above), must be identical after every run of it
-# here — the group's census, the two -RETRO arms and one more census — and must not be empty.
+# CTL-G-READONLY — the check rewrites nothing it can be compared on here. This worktree's HEAD,
+# every tag and the working tree, read before the check first ran on this repository (group G,
+# above), must be identical after every run of it here — the group's census, the two -RETRO arms
+# and one more census — and the snapshot must not be empty. The refs other sessions move are not
+# snapshotted, by choice; the controls below hold what is compared, and CTL-G-READONLY-PRIVATE
+# reads the rest in a private clone.
 g_run "$ROOT" --all > /dev/null 2>&1
-G_REF1="$(git -C "$ROOT" for-each-ref --format='%(refname) %(objectname)')"
+G_REF1="$(g_ro_snap "$ROOT")"
 G_ST1="$(git -C "$ROOT" status --porcelain=v1 --untracked-files=all)"
+G_RONT="$(awk 'index($0, "refs/tags/") == 1 { n++ } END { print n + 0 }' <<<"$G_REF0")"
 if [ -n "$G_REF0" ] && [ "$G_REF0" = "$G_REF1" ] && [ "$G_ST0" = "$G_ST1" ]; then
-  PASS "CTL-G-READONLY: every run of the release check on this repository left every ref and the working tree exactly as they were before its first run — it reads and never writes"
+  PASS "CTL-G-READONLY: every run of the release check on this repository left this worktree's HEAD, every tag ($G_RONT read) and the working tree exactly as they were before its first run. The other refs are not snapshotted, by choice, because other sessions sharing a clone move them; CTL-G-READONLY-PRIVATE reads every ref around a run of the check in a private clone"
 else
-  FAIL "CTL-G-READONLY: the refs or the working tree differ from their state before the release check first ran here, or no ref was read — the release check must never write"
+  FAIL "CTL-G-READONLY: this worktree's HEAD, a tag or the working tree differs from its state before the release check first ran here, or nothing was read — the release check must never write. In a clone other sessions share, two other causes are possible: a tag fetched by another process during this run, or a commit made on this worktree's branch by another session during it. Run the suite again; a difference that repeats is the check's"
 fi
 
 # The controls of CTL-G-READONLY, on fixture repositories no other process shares, each comparing
