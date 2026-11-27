@@ -62,7 +62,10 @@
 # WHICH SHELLCHECK. The one first on PATH. Findings differ between shellcheck versions, so CI
 # installs one pinned upstream release and sets SHELLCHECK_EXPECT_VERSION, and any other
 # version refuses. Left unset, the version is reported and not enforced, so the file runs
-# under whatever shellcheck a contributor has.
+# under whatever shellcheck a contributor has from 0.10.0 on. An older one rejects
+# --extended-analysis, which shellcheck 0.10.0 introduced, and exits 3, its status for an
+# option it does not know: every control arm then misreads, and the run refuses and names
+# the version as the likely cause.
 #
 # SCOPE. scripts/*.sh at the top level, by name. A shell file anywhere else, or one without
 # the .sh suffix, is not linted here, and neither is shell embedded in a workflow -- actionlint
@@ -279,6 +282,7 @@ FIXTURE
 } > "$WORK/d6.sh"
 
 CONTROL_FAILED=0
+SC_REJECTED=0
 # control <id> <pass: 1|2> <want: fire|silent> <code> <fixture> <what it models> [<option>]
 # The optional last argument is one more option, given after this gate's own. The linter
 # takes the later of two settings of the same option, so an arm can differ from the real
@@ -290,6 +294,7 @@ control() {
   else
     out="$(shellcheck "${SC_OPTS[@]}" ${more:+"$more"} "${PASS2[@]}" "$file" 2>&1)"; rc=$?
   fi
+  if [ "$rc" -eq 3 ]; then SC_REJECTED=1; fi
   n="$(count_findings "$out")"
   if [ "$want" = fire ] && [ "$rc" -eq 1 ] && [ "$n" -eq 1 ] && [[ "$out" == *"[$code]"* ]]; then
     printf 'CONTROL %s PASS: pass %s fires exactly once, %s -- %s\n' "$id" "$pass" "$code" "$what"
@@ -346,6 +351,9 @@ scan_control D3 d3.sh "1 1 0 0 1 5" "a coded directive before its file's first c
 scan_control D4 d4.sh "1 0 0 0 1 5" "the same directive after the first command"
 scan_control D5 d5.sh "3 1 0 3 1 6" "a directive naming a range of codes: before the first command, as one member of a list, and quoted after code on the same line"
 scan_control D6 d6.sh "2 0 0 0 1 6" "the near-misses: a single code whose reason holds a hyphenated pair of numbers, a lowercase range the linter rejects as a parse error, and the form quoted inside a comment"
+if [ "$CONTROL_FAILED" -ne 0 ] && [ "$SC_REJECTED" -ne 0 ]; then
+  refuse "a control arm misread: shellcheck $SC_VERSION exited 3, its status for an option it does not accept. This gate passes --extended-analysis=false, which shellcheck 0.10.0 introduced, so a shellcheck older than 0.10.0 is the likely cause -- run 0.10.0 or later, or the version .github/workflows/shell-lint.yml pins"
+fi
 [ "$CONTROL_FAILED" -eq 0 ] \
   || refuse "a control arm misread, so a clean reading of scripts/*.sh would prove nothing"
 
