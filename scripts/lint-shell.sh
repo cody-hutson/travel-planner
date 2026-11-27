@@ -73,8 +73,12 @@
 # itself; on a line of code it is any comment the line carries, because the linter honors a
 # directive that follows a semicolon, a then, a do or an opening brace. Text of that shape
 # inside a string or a heredoc is therefore counted as well, and refused where it holds that
-# word, which is the safe direction. A range of codes wide enough to cover every rule is
-# counted and not refused.
+# word, which is the safe direction. So is a directive whose list names a range of codes, such
+# as SC1000-SC9999 or 1000-9999: the linter reads a range as every code from its first number
+# up to, and not including, its second, so a range disables codes it never names, and one wide
+# enough to reach every rule this gate reports leaves its file unread as all does. Which codes
+# the linter can report is the linter's to say, and it prints no list of them, so no width of
+# range can be shown to fall short of them: every range is refused, wherever it stands.
 #
 # SUPPRESSING A FINDING. Fix it where you can. Where the flagged construct is the intent, put
 #   # shellcheck disable=SC<code>  # <why the construct is deliberate>
@@ -88,7 +92,7 @@
 #
 # Exit 0 clean / 1 finding(s) / 2 refused -- SHELLCHECK_OPTS set, no shellcheck on PATH, a
 # version other than the expected one, no scripts/*.sh, a control arm that misread, a
-# directive that disables every rule, or shellcheck failing to finish.
+# directive that disables every rule or names a range of codes, or shellcheck failing to finish.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
@@ -116,7 +120,9 @@ opts_given() {
 # directive_scan <file>...   Reads every line of every file given and prints
 #   EARLY <file>:<line>   for each disable= directive before its file's first command
 #   ALL <file>:<line>     for each disable= directive whose list holds the word all
-#   COUNT <directives> <before the first command> <holding all> <files> <lines>   last, once
+#   RANGE <file>:<line>   for each disable= directive whose list names a range of codes
+#   COUNT <directives> <before the first command> <holding all> <naming a range> <files> <lines>
+#                         last, once
 # A directive is a comment that opens with the linter's name and runs to the next `#`. On a
 # comment line only the comment itself can be one. On a line of code every `#` is tried: the
 # text before it may be a string, and a scan that stopped at the first would miss the comment
@@ -138,12 +144,13 @@ directive_scan() {
           total++
           if (comment && !started) { early++; printf "EARLY %s:%d\n", FILENAME, FNR }
           if (text ~ /[ \t]disable=[^ \t]*all/) { all++; printf "ALL %s:%d\n", FILENAME, FNR }
+          if (text ~ /[ \t]disable=[^ \t]*[0-9]-(SC)?[0-9]/) { range++; printf "RANGE %s:%d\n", FILENAME, FNR }
         }
         if (comment) break
       }
       if (line != "" && !comment) started = 1
     }
-    END { printf "COUNT %d %d %d %d %d\n", total, early, all, files, lines }
+    END { printf "COUNT %d %d %d %d %d %d\n", total, early, all, range, files, lines }
   ' "$@"
 }
 
@@ -306,15 +313,15 @@ opts_control() {
     printf 'CONTROL %s PASS: the options check stays silent -- %s\n' "$id" "$what"
   fi
 }
-# scan_control <id> <fixture> <want: the scan's five COUNT fields> <what it models>
+# scan_control <id> <fixture> <want: the scan's six COUNT fields> <what it models>
 scan_control() {
-  local id="$1" file="$2" want="$3" what="$4" out got total early all lines
+  local id="$1" file="$2" want="$3" what="$4" out got total early all range lines
   out="$(cd "$WORK" && directive_scan "$file")"
   got="${out##*$'\n'}"
   if [ "$got" = "COUNT $want" ]; then
-    read -r _ total early all _ lines <<<"$got"
-    printf 'CONTROL %s PASS: the scan reads %s line(s) and finds %s directive(s), %s before the first command, %s disabling every rule -- %s\n' \
-      "$id" "$lines" "$total" "$early" "$all" "$what"
+    read -r _ total early all range _ lines <<<"$got"
+    printf 'CONTROL %s PASS: the scan reads %s line(s) and finds %s directive(s), %s before the first command, %s disabling every rule, %s naming a range -- %s\n' \
+      "$id" "$lines" "$total" "$early" "$all" "$range" "$what"
   else
     printf 'CONTROL %s FAIL: the scan answered "%s", wanted "COUNT %s" -- %s\n' \
       "$id" "$got" "$want" "$what"
@@ -330,10 +337,10 @@ control C6 1 fire   SC2324 "$WORK/c6.sh" "with the dataflow analysis turned back
 control C7 1 silent SC2324 "$WORK/c6.sh" "the same file under this gate's own options, which read without that analysis"
 opts_control O1 fire   '--exclude=SC2034' "SHELLCHECK_OPTS carrying an exclusion"
 opts_control O2 silent ''                 "the variable empty"
-scan_control D1 d1.sh "4 0 4 1 7" "a directive that disables every rule: on its own line, as one member of a list, after code on the same line, and quoted behind another key"
-scan_control D2 d2.sh "2 0 0 1 7" "the near-misses: a coded directive with its reason, another key holding the same word, the form quoted inside a comment, and the key and word inside a reason"
-scan_control D3 d3.sh "1 1 0 1 5" "a coded directive before its file's first command"
-scan_control D4 d4.sh "1 0 0 1 5" "the same directive after the first command"
+scan_control D1 d1.sh "4 0 4 0 1 7" "a directive that disables every rule: on its own line, as one member of a list, after code on the same line, and quoted behind another key"
+scan_control D2 d2.sh "2 0 0 0 1 7" "the near-misses: a coded directive with its reason, another key holding the same word, the form quoted inside a comment, and the key and word inside a reason"
+scan_control D3 d3.sh "1 1 0 0 1 5" "a coded directive before its file's first command"
+scan_control D4 d4.sh "1 0 0 0 1 5" "the same directive after the first command"
 scan_control D5 d5.sh "3 1 0 3 1 6" "a directive naming a range of codes: before the first command, as one member of a list, and quoted after code on the same line"
 scan_control D6 d6.sh "2 0 0 0 1 6" "the near-misses: a single code whose reason holds a hyphenated pair of numbers, a lowercase range the linter rejects as a parse error, and the form quoted inside a comment"
 [ "$CONTROL_FAILED" -eq 0 ] \
@@ -343,7 +350,7 @@ scan_control D6 d6.sh "2 0 0 0 1 6" "the near-misses: a single code whose reason
 SCAN="$(directive_scan "${FILES[@]}")" \
   || refuse "the directive scan did not finish, so the files' suppressions are uncounted"
 case "${SCAN##*$'\n'}" in
-  COUNT\ *) read -r _ D_TOTAL D_EARLY D_ALL D_FILES D_LINES <<<"${SCAN##*$'\n'}" ;;
+  COUNT\ *) read -r _ D_TOTAL D_EARLY D_ALL D_RANGE D_FILES D_LINES <<<"${SCAN##*$'\n'}" ;;
   *) refuse "the directive scan printed no count, so the files' suppressions are uncounted" ;;
 esac
 [ "$D_FILES" -eq "${#FILES[@]}" ] \
@@ -354,10 +361,13 @@ while IFS= read -r scan_line; do
   case "$scan_line" in
     EARLY\ *) printf '  before the first command: %s\n' "${scan_line#EARLY }" ;;
     ALL\ *)   printf '  disables every rule: %s\n' "${scan_line#ALL }" ;;
+    RANGE\ *) printf '  names a range of codes: %s\n' "${scan_line#RANGE }" ;;
   esac
 done <<<"$SCAN"
 [ "$D_ALL" -eq 0 ] \
   || refuse "$D_ALL directive(s) disable every rule, at the line(s) named above -- such a file, or the command under the directive, is not read, and an unread file must not print LINT CLEAN. Name the codes instead, each with its reason"
+[ "$D_RANGE" -eq 0 ] \
+  || refuse "$D_RANGE directive(s) name a range of codes, at the line(s) named above -- a range disables every code from its first number up to its second without naming one, and a range wide enough to reach every rule this gate reports leaves its file unread, which must not print LINT CLEAN. Name the codes instead, each with its reason"
 
 # ── The real files ───────────────────────────────────────────────────────────────
 P1_OUT="$(shellcheck "${SC_OPTS[@]}" "${PASS1[@]}" "${FILES[@]}" 2>&1)"; P1_RC=$?
