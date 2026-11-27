@@ -47,10 +47,12 @@ name: Shell lint
 #   this repository's largest suites it needs more memory than a hosted runner has, and the
 #   job is stopped before it reports anything. So those rules are not reported at this
 #   check's severity, among them SC2324 (n+=1 appending where an increment was meant), SC2320
-#   ($? read after an echo or a printf), SC2319 ($? read after a test has overwritten it) and
+#   ($? read after an echo or a printf), SC2319 ($? read after a test has overwritten it),
 #   SC2318 (a name assigned and read in the same declaration, such as declare or local, where
-#   the read sees the old value), and SC2317 (a command that cannot be reached) is not
-#   reported below it.
+#   the read sees the old value), the error-level SC2218 (a function called before the line
+#   that defines it) and SC2071 in the form where only that analysis knows an operand is a
+#   number (its form with a literal number is reported either way), and SC2317 (a command
+#   that cannot be reached) is not reported below it.
 #   A pair of control arms measures that on every run: a file only that analysis flags must
 #   fire with it and stay silent without it.
 #   A SHELL FILE OUTSIDE scripts/*.sh, or one without the .sh suffix. One added later is not
