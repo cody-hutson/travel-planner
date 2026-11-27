@@ -5023,6 +5023,28 @@ D="$(ctl_mk d0)"
 ctl_adr_idx "$D"
 O="$(ch_scan_d "$D" "$(ctl_list "$D")")"
 ctl_mustfire "CTL-D0" D0 "$O" "the index carries no row and the directory no record — an empty ADR surface, which is a broken probe or a relocated corpus and must never read as clean numbering" 1
+# CTL-SUMMARY-D0 — the same empty surface drives the two lines class D prints, through d_lines, the
+# function the real tree's lines go through. The wanted text is written out here, the cause
+# included, so a counter that reached either line changes the string: equality is the counter test,
+# because a cause may itself hold a numeral.
+CTL_SUM_DC="the class-D surface came back empty: no record file was read from $CH_ADR_DIR/, or no index row from $CH_ADR_INDEX"
+CTL_SUM_WANT="$(printf '  SURFACE: NOT-EVALUATED — %s — this is not a clean result\nADR-NUMBERING: NOT-EVALUATED — %s — this is not a clean result' "$CTL_SUM_DC" "$CTL_SUM_DC")"
+CTL_SUM_L="$(d_lines "$O" surface; d_lines "$O" summary)"
+if [ "$CTL_SUM_L" = "$CTL_SUM_WANT" ]; then
+  PASS "CTL-SUMMARY-D0: over an empty ADR surface class D's SURFACE line and its ADR-NUMBERING summary line each carry the cause and no counter, so an unmeasured run cannot read as a row of zeros"
+else
+  FAIL "CTL-SUMMARY-D0: over an empty ADR surface class D's two lines must each read NOT-EVALUATED with the cause and no counter; they printed: $CTL_SUM_L"
+fi
+# CTL-SUMMARY-STATE — the renderer's two other states. A state outside its set prints NOT-EVALUATED
+# and marks the run failed, so it never renders as measured; VACUOUS prints its cause and no counter.
+CTL_SUM_X="$(summary_line X bogus c '%s' 1)"
+CTL_SUM_B="$(summary_line X bogus c '%s' 1 > /dev/null; printf '%s' "$SUMMARY_BAD")"
+CTL_SUM_V="$(summary_line X vacuous c '%s' 1)"
+if [ "$CTL_SUM_X" = "X: NOT-EVALUATED — the summary renderer was given the state 'bogus' — this is not a clean result" ] && [ "$CTL_SUM_B" = 1 ] && [ "$CTL_SUM_V" = 'X: VACUOUS — c.' ]; then
+  PASS "CTL-SUMMARY-STATE: the summary renderer prints NOT-EVALUATED for a state outside its set and marks the run failed, and prints VACUOUS with its cause and no counter"
+else
+  FAIL "CTL-SUMMARY-STATE: an unknown state must print NOT-EVALUATED and set SUMMARY_BAD, and vacuous must print its cause alone; read '$CTL_SUM_X', flag '$CTL_SUM_B', vacuous '$CTL_SUM_V'"
+fi
 
 D="$(ctl_mk dspec)"
 ctl_adr_rec "$D" ADR-001-alpha.md ADR-002-beta.md
@@ -5033,6 +5055,15 @@ O="$(ch_scan_d "$D" "$(ctl_list "$D")")"
 ctl_mustnot "CTL-D-SPEC" D3 "$O" "the record directory also holds its own index, a notes file and a draft carrying no number — none of the three is a record, so none may be reported as a record the index forgot"
 ctl_mustnot "CTL-D-SPEC-DUP" D1 "$O" "none of those three resolves to a number either, so none can collide with a record or with another of them"
 ctl_mustnot "CTL-D-SPEC-GAP" D2 "$O" "and none shifts the span, so none manufactures a gap under the highest number a real record carries"
+# CTL-SUMMARY-D-SPEC — the measured twin of CTL-SUMMARY-D0. Over a surface that was read, each line
+# opens with its label and a counter and says nothing of NOT-EVALUATED, so a renderer that always
+# printed the cause fails here.
+CTL_SUM_S="$(d_lines "$O" surface)"; CTL_SUM_M="$(d_lines "$O" summary)"
+if [[ "$CTL_SUM_S" == '  SURFACE: '[0-9]* ]] && [[ "$CTL_SUM_M" == 'ADR-NUMBERING: '[0-9]* ]] && [[ "$CTL_SUM_S$CTL_SUM_M" != *NOT-EVALUATED* ]]; then
+  PASS "CTL-SUMMARY-D-SPEC: over an ADR surface that was read class D's two lines each open with their counters — '$CTL_SUM_M'"
+else
+  FAIL "CTL-SUMMARY-D-SPEC: over an ADR surface that was read class D's two lines must each open with a counter and carry no NOT-EVALUATED; read '$CTL_SUM_S' and '$CTL_SUM_M'"
+fi
 
 # ── E ────────────────────────────────────────────────────────────────────────────
 # Each fixture carries an owner document at the owner's own path and the arm's planted sentence
@@ -5940,6 +5971,16 @@ ctl_g_decl() {  # ctl_g_decl <repo> <row...> — that repository's CONTRIBUTING.
 D="$(ctl_g_repo g0)"
 O="$(ch_scan_g "$D")"
 ctl_mustfire "CTL-G0" G0 "$O" "a repository carrying no v* tag — what a checkout below fetch-depth: 0 looks like to the release check, which says NOT-EVALUATED; group G must report that as no measurement, never as a clean history" 1
+# CTL-SUMMARY-G0 — the same census drives the two lines group G prints, through g_lines, on the rule
+# CTL-SUMMARY-D0 states. The cause is the one g.awk names for a release check that said NOT-EVALUATED.
+CTL_SUM_GC='the release check exited 2 NOT-EVALUATED'
+CTL_SUM_WANT="$(printf '  SURFACE: NOT-EVALUATED — %s — this is not a clean result\nRELEASE-TAGS: NOT-EVALUATED — %s — this is not a clean result' "$CTL_SUM_GC" "$CTL_SUM_GC")"
+CTL_SUM_L="$(g_lines "$O" surface; g_lines "$O" summary)"
+if [ "$CTL_SUM_L" = "$CTL_SUM_WANT" ]; then
+  PASS "CTL-SUMMARY-G0: over a census that read no tag group G's SURFACE line and its RELEASE-TAGS summary line each carry the cause and no counter"
+else
+  FAIL "CTL-SUMMARY-G0: over a census that read no tag group G's two lines must each read NOT-EVALUATED with the cause and no counter; they printed: $CTL_SUM_L"
+fi
 
 D="$(ctl_g_repo g0decl)"
 ctl_g_release "$D" v1.0.0 '-'
@@ -5982,6 +6023,13 @@ ctl_g_release "$D" v1.2.0 '-'
 ctl_g_decl "$D" 'v1.2.0  changelog:no-changelog'
 O="$(ch_scan_g "$D")"
 ctl_mustfire "CTL-G1" G1 "$O" "a tag was cut on a tree whose newest entry is the release before it, and nothing declares it — the shape v0.34.0 shipped in, which this group exists to catch the next time a release bypasses the check" 1
+# CTL-SUMMARY-G-SPEC — the measured twin of CTL-SUMMARY-G0, over a census that read three tags.
+CTL_SUM_S="$(g_lines "$O" surface)"; CTL_SUM_M="$(g_lines "$O" summary)"
+if [[ "$CTL_SUM_S" == '  SURFACE: '[0-9]* ]] && [[ "$CTL_SUM_M" == 'RELEASE-TAGS: '[0-9]* ]] && [[ "$CTL_SUM_S$CTL_SUM_M" != *NOT-EVALUATED* ]]; then
+  PASS "CTL-SUMMARY-G-SPEC: over a census that read its tags group G's two lines each open with their counters — '$CTL_SUM_M'"
+else
+  FAIL "CTL-SUMMARY-G-SPEC: over a census that read its tags group G's two lines must each open with a counter and carry no NOT-EVALUATED; read '$CTL_SUM_S' and '$CTL_SUM_M'"
+fi
 
 D="$(ctl_g_repo g2)"
 ctl_g_release "$D" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
