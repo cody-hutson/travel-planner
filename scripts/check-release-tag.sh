@@ -47,6 +47,9 @@
 #
 #   Before any limb runs, the tag itself is checked, under the name `ref`: the name must be
 #   vX.Y.Z and the tag must peel to a commit. A tag failing either is reported with no limb run.
+#   A pre-release name — vX.Y.Z, a hyphen and a suffix, as v0.49.0-rc.1 — fails ref under a
+#   reason of its own: whether such a tag is a release has not been decided, so it is never
+#   graded as one.
 #
 # ── ADDING A LIMB ─────────────────────────────────────────────────────────────────────
 # A limb is a function `limb_<id> <tag> <version> <commit>` that prints exactly one line,
@@ -92,7 +95,10 @@
 # or one line and nothing else:
 #   NOT-EVALUATED: <cause> — this is not a clean result
 #
-# Reasons:  ref        malformed-name  the tag is not vX.Y.Z (census only; as an argument, exit 2)
+# Reasons:  ref        malformed-name  the tag is neither vX.Y.Z nor a pre-release name (census only;
+#                                      as an argument, exit 2)
+#                      pre-release     the tag is vX.Y.Z-<suffix>, which this check does not grade
+#                                      (census only; as an argument, exit 2)
 #                      no-commit       the tag does not peel to a commit
 #           changelog  no-changelog    the tagged tree has no CHANGELOG.md
 #                      no-entry        no `## [X.Y.Z]` heading for the version, outside a fence
@@ -108,6 +114,7 @@ export LC_ALL=C
 
 LIMBS=(changelog tagger)
 RELEASE_TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+$'
+PRERELEASE_TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+-'
 
 usage() {
   printf 'usage: %s vX.Y.Z | --all\n' "${0##*/}" >&2
@@ -194,7 +201,11 @@ grade() {
   local tag="$1" version commit limb line rc
   TAG_FAILED=0
   if ! [[ "$tag" =~ $RELEASE_TAG_RE ]]; then
-    OUT="${OUT}TAG ${tag} ref FAIL malformed-name"$'\n'
+    if [[ "$tag" =~ $PRERELEASE_TAG_RE ]]; then
+      OUT="${OUT}TAG ${tag} ref FAIL pre-release"$'\n'
+    else
+      OUT="${OUT}TAG ${tag} ref FAIL malformed-name"$'\n'
+    fi
     TAG_FAILED=1
     return 0
   fi
@@ -241,6 +252,9 @@ case "$1" in
   -h|--help)
     usage; exit 2 ;;
   *)
+    if [[ "$1" =~ $PRERELEASE_TAG_RE ]]; then
+      usage; not_evaluated "'$1' is a pre-release name, which this check does not grade: the release procedure tags vX.Y.Z only"
+    fi
     [[ "$1" =~ $RELEASE_TAG_RE ]] || { usage; not_evaluated "'$1' is not a release tag name of the form vX.Y.Z"; }
     git rev-parse --verify --quiet "refs/tags/$1" >/dev/null || not_evaluated "no tag $1 in this repository — create it locally first, then check it"
     tags="$1"

@@ -228,7 +228,7 @@ A lightweight tag gains one only by being rewritten, so each stays declared, and
 for each limb it fails.
 
 The fence below declares every tag that lacks what step 6 requires: its own entry, or a tagger in
-the form.
+the form, or a name the release check grades.
 `scripts/check-release-tag.sh --all` grades every tag, and `scripts/test-corpus-hygiene.sh`
 group **G** holds its failures against this declaration in both directions: a tag that fails
 and is not declared here fails the suite, and so does a row naming a tag that no longer fails

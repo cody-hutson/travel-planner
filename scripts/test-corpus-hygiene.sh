@@ -3740,6 +3740,12 @@ g_lines() {
       "$nread" "$nfail" "$ndecl" "$(n_code "$1" G1)" "$(n_code "$1" G2)"
   fi
 }
+# g1_findings <G_OUT> — G1's listing: each undeclared failing tag with its limb and reason, then,
+# once, the remedy written for a pre-release name, CH_G1_PRERELEASE, when any finding's reason is
+# ref:pre-release.
+g1_findings() {
+  awk -v pre="$CH_G1_PRERELEASE" '$1 == "FINDING" && $2 == "G1" { printf "      %s  %s\n", $3, $4; if ($4 == "ref:pre-release") p = 1 } END { if (p) printf "      %s\n", pre }' <<<"$1"
+}
 
 # Group H's listers read the tracked paths NUL-DELIMITED and write one to a line. git's default
 # listing is a DISPLAY form: a path holding a double quote, a backslash, a control byte or a byte
@@ -4209,7 +4215,7 @@ else
     PASS "G1: every tag that fails the release check is declared — $G_NFAIL failing tag(s), each named in the \`$CH_G_TAG\` fence with the reason the check gives. The zero is a measurement: arm CTL-G1 ships a tag without its entry and requires it to be found"
   else
     FAIL "G1: $G_N1 tag(s) fail the release check and are not declared. If \`git ls-remote --tags origin <tag>\` prints nothing, the tag exists only in this clone — delete it locally and do not declare it. A declaration row is the remedy for a pushed tag only: a pushed tag is not rewritten, so the remedy is a row in the \`$CH_G_TAG\` fence in $CH_G_DOC, beside a sentence saying how the tag came to fail — and the release procedure's step 6 is the check that should have refused it:"
-    grep '^FINDING G1 ' <<<"$G_OUT" | awk '{ printf "      %s  %s\n", $3, $4 }'
+    g1_findings "$G_OUT"
   fi
   if [ "${G_N2:-0}" -eq 0 ]; then
     PASS "G2: every declared row still names a failing tag with the reason the check gives — $G_NDECL row(s), none stale. Arms CTL-G2, CTL-G2-ABSENT and CTL-G2-REASON plant a row that passes, one naming no tag and one naming the wrong reason"
