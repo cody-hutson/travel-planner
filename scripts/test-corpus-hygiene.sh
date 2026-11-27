@@ -814,6 +814,32 @@ SURF_LOG="$WORK/surf"; : > "$SURF_LOG"
 has_code() { grep -q "^FINDING $2 " <<<"$1"; }
 n_code()   { awk -v c="$2" '$1 == "FINDING" && $2 == c { n++ } END { print n + 0 }' <<<"$1"; }
 
+# summary_line <label> <state> <cause> <format> [<value>...] — the one renderer of every class
+# summary line printed after the Result line, and of class D's and group G's SURFACE lines. The
+# state is the class's own measurement state, decided once by the class:
+#   measured    <label>: <format filled from the values>
+#   unmeasured  <label>: NOT-EVALUATED — <cause> — this is not a clean result
+#               The format and every value are ignored, so no counter can reach the line.
+#   vacuous     <label>: VACUOUS — <cause>.
+# Any other state prints <label>: NOT-EVALUATED — the summary renderer was given the state
+# '<state>' — this is not a clean result, and fails the run through SUMMARY_BAD, which the exit
+# reads. That flag is set in the shell that calls the renderer, so every real line is printed by a
+# direct call and never from inside a command substitution. <format> carries no trailing newline;
+# the renderer adds it. Arms CTL-SUMMARY-D0 and CTL-SUMMARY-G0, their measured twins and
+# CTL-SUMMARY-STATE drive it.
+SUMMARY_BAD=0
+summary_line() {
+  local label="$1" state="$2" cause="$3" fmt="$4"
+  shift 4
+  case "$state" in
+    measured)   printf "%s: ${fmt}\n" "$label" "$@" ;;
+    unmeasured) printf '%s: NOT-EVALUATED — %s — this is not a clean result\n' "$label" "$cause" ;;
+    vacuous)    printf '%s: VACUOUS — %s.\n' "$label" "$cause" ;;
+    *)          printf "%s: NOT-EVALUATED — the summary renderer was given the state '%s' — this is not a clean result\n" "$label" "$state"
+                SUMMARY_BAD=1 ;;
+  esac
+}
+
 # ═════════════════════════════════════════════════════════════════════════════════
 # THE EXTRACTORS. Each is written once, into $WORK, and is driven by BOTH the real-tree
 # arm and every control arm. A control that ran different code from the assertion would
@@ -3661,6 +3687,57 @@ ch_scan_g() {
   awk -v RC="$rc" -v SHALLOW="$(g_shallow "$1")" -v DECFILE="$WORK/g.decl" -f "$WORK/g.awk" "$WORK/g.decl" "$WORK/g.scan"
 }
 
+# The measurement state of class D and of group G, and the two lines each prints, read from one
+# scan's output alone, so that the real tree and every fixture arm drive the same code. Each line is
+# rendered by summary_line in the state its class decided.
+# d_state <D_OUT> — measured when the scan read at least one record file and at least one index row,
+# and unmeasured otherwise, an unrun scan included: D0's predicate, written once.
+d_state() {
+  local rec row
+  rec="$(awk '$1 == "DENOM" { print $2 }' <<<"$1")"
+  row="$(awk '$1 == "DENOM" { print $3 }' <<<"$1")"
+  if [ "${rec:-0}" -gt 0 ] && [ "${row:-0}" -gt 0 ]; then printf 'measured'; else printf 'unmeasured'; fi
+}
+# d_lines <D_OUT> <surface|summary> — class D's SURFACE line, or its ADR-NUMBERING summary line.
+d_lines() {
+  local nrec nrow ndecl nheld maxn nreg
+  local cause="the class-D surface came back empty: no record file was read from $CH_ADR_DIR/, or no index row from $CH_ADR_INDEX"
+  read -r nrec nrow ndecl nheld maxn nreg <<<"$(awk '$1 == "DENOM" { print $2, $3, $4, $5, $6, $7 }' <<<"$1")"
+  if [ "$2" = surface ]; then
+    summary_line '  SURFACE' "$(d_state "$1")" "$cause" '%s record file(s) under %s/ and %s index row(s) in %s, over a span reaching %s; %s declared number(s), %s of them holding a gap open; %s unoccupied number(s) inside the span named by a register row.' \
+      "$nrec" "$CH_ADR_DIR" "$nrow" "$CH_ADR_INDEX" "$maxn" "$ndecl" "$nheld" "${nreg:-0}"
+  else
+    summary_line 'ADR-NUMBERING' "$(d_state "$1")" "$cause" '%s record file(s) and %s index row(s) over a span reaching %s; %s collision(s), %s undeclared gap(s), %s index/directory disagreement(s), %s stale declaration(s); %s gap(s) held open by declaration, %s unoccupied number(s) named by the register.' \
+      "$nrec" "$nrow" "$maxn" "$(n_code "$1" D1)" "$(n_code "$1" D2)" "$(n_code "$1" D3)" "$(n_code "$1" D4)" "$nheld" "${nreg:-0}"
+  fi
+}
+# g_state <G_OUT> — measured when the release check read at least one tag and the comparator
+# reported no G0, and unmeasured otherwise, an unrun census included.
+g_state() {
+  local nread n0
+  nread="$(awk '$1 == "DENOM" { print $2 }' <<<"$1")"
+  n0="$(n_code "$1" G0)"
+  if [ "${nread:-0}" -gt 0 ] && [ "${n0:-1}" -eq 0 ]; then printf 'measured'; else printf 'unmeasured'; fi
+}
+# g_why <G_OUT> — the one cause g.awk named, or, where it named none, that it printed no result.
+g_why() {
+  local why
+  why="$(awk '$1 == "FINDING" && $2 == "G0" { $1 = ""; $2 = ""; sub(/^ +/, ""); print }' <<<"$1")"
+  printf '%s' "${why:-the comparator printed no result}"
+}
+# g_lines <G_OUT> <surface|summary> — group G's SURFACE line, or its RELEASE-TAGS summary line.
+g_lines() {
+  local nread nfail ndecl
+  read -r nread nfail ndecl <<<"$(awk '$1 == "DENOM" { print $2, $3, $4 }' <<<"$1")"
+  if [ "$2" = surface ]; then
+    summary_line '  SURFACE' "$(g_state "$1")" "$(g_why "$1")" '%s release tag(s) read by %s, %s of them failing a limb, against %s row(s) declared in the `%s` fence in %s.' \
+      "$nread" "$CH_G_SCRIPT" "$nfail" "$ndecl" "$CH_G_TAG" "$CH_G_DOC"
+  else
+    summary_line 'RELEASE-TAGS' "$(g_state "$1")" "$(g_why "$1")" '%s tag(s) read by the release check, %s failing a limb; %s row(s) declared, %s undeclared failing tag(s), %s stale row(s).' \
+      "$nread" "$nfail" "$ndecl" "$(n_code "$1" G1)" "$(n_code "$1" G2)"
+  fi
+}
+
 # Group H's listers read the tracked paths NUL-DELIMITED and write one to a line. git's default
 # listing is a DISPLAY form: a path holding a double quote, a backslash, a control byte or a byte
 # outside ASCII is printed inside quotes with escapes, so it no longer opens with its directory and
@@ -3950,14 +4027,15 @@ D_NDUP="$(n_code "$D_OUT" D1)"
 D_NGAP="$(n_code "$D_OUT" D2)"
 D_NMIS="$(n_code "$D_OUT" D3)"
 D_NROT="$(n_code "$D_OUT" D4)"
-printf '  SURFACE: %s record file(s) under %s/ and %s index row(s) in %s, over a span reaching %s; %s declared number(s), %s of them holding a gap open; %s unoccupied number(s) inside the span named by a register row.\n' \
-  "$D_NREC" "$CH_ADR_DIR" "$D_NROW" "$CH_ADR_INDEX" "$D_MAXN" "$D_NDECL" "$D_NHELD" "${D_NREG:-0}"
+# The SURFACE line and the ADR-NUMBERING summary line are printed by d_lines, from the state d_state
+# decides; under no measurement each carries the cause and no counter.
+d_lines "$D_OUT" surface
 for c in D0 D1 D2 D3 D4; do echo "$c" >> "$SURF_LOG"; done
 
-# The vacuity guard is written so an unrun extractor resolves to the LOUD answer: an unset
-# denominator reads 0 and lands on the FAIL limb, where a code-presence test would have read
+# The vacuity guard is d_state, written so an unrun extractor resolves to the LOUD answer: an
+# unset denominator reads 0 and lands on the FAIL limb, where a code-presence test would have read
 # an absent finding as a clean tree.
-if [ "${D_NREC:-0}" -gt 0 ] && [ "${D_NROW:-0}" -gt 0 ]; then
+if [ "$(d_state "$D_OUT")" = measured ]; then
   PASS "D0: the class-D surface is non-empty — $D_NREC record file(s) read from $CH_ADR_DIR/ and $D_NROW index row(s) from $CH_ADR_INDEX, so every verdict below is a measurement rather than a walk over nothing"
 else
   FAIL "D0: the class-D surface came back EMPTY (records=$D_NREC rows=$D_NROW) — a zero here is a broken probe or a relocated corpus, never clean numbering, and D1/D2/D3 below would be verdicts over the empty set"
@@ -4049,7 +4127,7 @@ F_N2="$(n_code "$F_OUT" F2)"
 # reported no F0. An unrun extractor resolves to the LOUD answer — an unset denominator reads 0 and
 # lands on the unmeasured side — and there nothing below prints a counter: a count of short-circuit
 # readers over a scan that did not finish is a lower bound, and a lower bound printed as a count
-# reads as a measured zero. F_WHY is the one cause, as G_WHY is group G's.
+# reads as a measured zero. F_WHY is the one cause, as g_why is group G's.
 F_WHY="$(awk '$1 == "FINDING" && $2 == "F0" && n++ == 0 { print $3 ":" $4 " " $5 }' <<<"$F_OUT")"
 [ -n "$F_WHY" ] || F_WHY="a denominator is zero: shell files ${F_NSH:-unread}, workflow files ${F_NWF:-unread}, run values ${F_NRUN:-unread}, pipes ${F_NPIPE:-unread}"
 if [ "${F_NSH:-0}" -gt 0 ] && [ "${F_NWF:-0}" -gt 0 ] && [ "${F_NRUN:-0}" -gt 0 ] && [ "${F_NPIPE:-0}" -gt 0 ] && [ "${F_N0:-1}" -eq 0 ]; then F_MEASURED=1; else F_MEASURED=0; fi
@@ -4100,25 +4178,18 @@ G_OUT="$(ch_scan_g "$ROOT")"
 G_NREAD="$(awk '$1 == "DENOM" { print $2 }' <<<"$G_OUT")"
 G_NFAIL="$(awk '$1 == "DENOM" { print $3 }' <<<"$G_OUT")"
 G_NDECL="$(awk '$1 == "DENOM" { print $4 }' <<<"$G_OUT")"
-G_N0="$(n_code "$G_OUT" G0)"
 G_N1="$(n_code "$G_OUT" G1)"
 G_N2="$(n_code "$G_OUT" G2)"
-# THE MEASUREMENT STATE, decided ONCE and read by every line this group prints. The census is a
-# measurement only when the release check read at least one tag AND the comparator reported no
-# G0. The guard resolves an unrun census to the LOUD answer, as D0's does: an unset denominator
-# reads 0 and lands on the unmeasured side. On that side nothing below prints a count — G_WHY is
-# the one cause g.awk named, the SURFACE line and the RELEASE-TAGS summary line say NOT-EVALUATED
-# with that cause, and G1 and G2 are withheld. A counter printed beside a withheld comparison
-# reads as a measured zero, which is the one thing an unmeasured census must never be taken for.
-G_WHY="$(awk '$1 == "FINDING" && $2 == "G0" { $1 = ""; $2 = ""; sub(/^ +/, ""); print }' <<<"$G_OUT")"
-if [ "${G_NREAD:-0}" -gt 0 ] && [ "${G_N0:-1}" -eq 0 ]; then G_MEASURED=1; else G_MEASURED=0; fi
-[ -n "$G_WHY" ] || G_WHY='the comparator printed no result'
-if [ "$G_MEASURED" -eq 1 ]; then
-  printf '  SURFACE: %s release tag(s) read by %s, %s of them failing a limb, against %s row(s) declared in the `%s` fence in %s.\n' \
-    "$G_NREAD" "$CH_G_SCRIPT" "$G_NFAIL" "$G_NDECL" "$CH_G_TAG" "$CH_G_DOC"
-else
-  printf '  SURFACE: NOT-EVALUATED — %s — this is not a clean result\n' "$G_WHY"
-fi
+# THE MEASUREMENT STATE, decided ONCE, by g_state, and read by every line this group prints. The
+# census is a measurement only when the release check read at least one tag AND the comparator
+# reported no G0. The guard resolves an unrun census to the LOUD answer, as D0's does: an unset
+# denominator reads 0 and lands on the unmeasured side. On that side nothing below prints a count —
+# g_why is the one cause g.awk named, the SURFACE line and the RELEASE-TAGS summary line, both
+# printed by g_lines, say NOT-EVALUATED with that cause, and G1 and G2 are withheld. A counter
+# printed beside a withheld comparison reads as a measured zero, which is the one thing an
+# unmeasured census must never be taken for.
+if [ "$(g_state "$G_OUT")" = measured ]; then G_MEASURED=1; else G_MEASURED=0; fi
+g_lines "$G_OUT" surface
 for c in G0 G1 G2; do echo "$c" >> "$SURF_LOG"; done
 
 if [ "$G_MEASURED" -eq 1 ]; then
@@ -8918,77 +8989,77 @@ md_flips ch_scan_size 'SIZE' size_assert "$SZ_CLEAN" "$WORK/list.szclean.md" "$W
 echo
 printf 'Result: \033[1;32m%d passed\033[0m, \033[1;31m%d failed\033[0m, \033[1;33m%d skipped\033[0m, \033[1;36m%d vacuous\033[0m\n' \
   "$pass" "$fail" "$skip" "$vacuous"
-printf 'CITATION: %s markdown citation(s) read over %s tracked file(s); %s bare where a unique durable home exists.\n' \
+# THE CLASS SUMMARY LINES. Every one is printed by summary_line, in the measurement state its own
+# class decided above, so that under no measurement a line carries the cause and no counter, and a
+# counter printed beside a comparison that was not made never reads as a measured zero. Class D's
+# and group G's lines go through d_lines and g_lines, which arms CTL-SUMMARY-D0 and CTL-SUMMARY-G0
+# drive from their empty fixtures.
+# Class A's state: its extractor reported no A0 and its DENOM line read at least one file, so an
+# extractor that printed nothing reads as unmeasured rather than as a row of zeros.
+if has_code "$A_OUT" A0; then A_STATE=unmeasured
+elif [ "${A_NFILE:-0}" -gt 0 ]; then A_STATE=measured
+else A_STATE=unmeasured; fi
+summary_line 'CITATION' "$A_STATE" 'the class-A surface came back empty, so no citation was graded' \
+  '%s markdown citation(s) read over %s tracked file(s); %s bare where a unique durable home exists.' \
   "$A_NCITE" "$A_NFILE" "$A_NBARE"
-# The measurement state B0 decided above: over a walk B0 refused the line carries the cause and no counter.
-if [ "$B_SURFACE" -eq 1 ]; then
-  printf 'LOCATOR: %s in-scope (bare) path:line locator(s) over %s tracked file(s), %s unreadable and %s line(s) read; %s in either spelling, %s out of scope by declaration.\n' \
-    "$B_NHIT" "$B_NFILE" "$B_NUNREAD" "$B_NLINE" "$B_NWIDE" "$B_NOOS"
-else
-  printf 'LOCATOR: NOT-EVALUATED — the class-B walk could not open %s of %s listed file(s) and read %s line(s) — this is not a clean result\n' \
-    "${B_NUNREAD:-unread}" "${B_NFILE:-unread}" "${B_NLINE:-unread}"
-fi
-printf 'COUNT-ASSERTION: %s residual site(s) in %s file(s) over %s sentence(s) graded; %s declared row(s).\n' \
+# The measurement state B0 decided above.
+if [ "$B_SURFACE" -eq 1 ]; then B_STATE=measured; else B_STATE=unmeasured; fi
+summary_line 'LOCATOR' "$B_STATE" "the class-B walk could not open ${B_NUNREAD:-unread} of ${B_NFILE:-unread} listed file(s) and read ${B_NLINE:-unread} line(s)" \
+  '%s in-scope (bare) path:line locator(s) over %s tracked file(s), %s unreadable and %s line(s) read; %s in either spelling, %s out of scope by declaration.' \
+  "$B_NHIT" "$B_NFILE" "$B_NUNREAD" "$B_NLINE" "$B_NWIDE" "$B_NOOS"
+# Class C's state, C0's two conditions: a sentence was graded and the fence yielded a row.
+if [ "${C_NSENT:-0}" -eq 0 ]; then C_STATE=unmeasured; C_WHY='no sentence was graded'
+elif [ "${C_NROW:-0}" -eq 0 ]; then C_STATE=unmeasured; C_WHY="the \`$CH_FENCE_TAG\` fence yielded no row"
+else C_STATE=measured; C_WHY=''; fi
+summary_line 'COUNT-ASSERTION' "$C_STATE" "$C_WHY" \
+  '%s residual site(s) in %s file(s) over %s sentence(s) graded; %s declared row(s).' \
   "$C_NSITE" "$C_NDIRTY" "$C_NSENT" "$C_NROW"
-printf 'ADR-NUMBERING: %s record file(s) and %s index row(s) over a span reaching %s; %s collision(s), %s undeclared gap(s), %s index/directory disagreement(s), %s stale declaration(s); %s gap(s) held open by declaration, %s unoccupied number(s) named by the register.\n' \
-  "$D_NREC" "$D_NROW" "$D_MAXN" "$D_NDUP" "$D_NGAP" "$D_NMIS" "$D_NROT" "$D_NHELD" "${D_NREG:-0}"
-printf 'OWNED-RULE: %s standing sentence(s) in %s file(s); %s uncited; %s contrary; owner heading %s.\n' \
+d_lines "$D_OUT" summary
+# Class E's state, E0's predicate.
+if [ "${E_N0:-0}" -eq 0 ] && [ "${E_NSENT:-0}" -gt 0 ] && [ "${E_NHEAD:-0}" -eq 1 ]; then E_STATE=measured; else E_STATE=unmeasured; fi
+summary_line 'OWNED-RULE' "$E_STATE" 'the owned statement has no single home to cite, or the surface came back empty' \
+  '%s standing sentence(s) in %s file(s); %s uncited; %s contrary; owner heading %s.' \
   "$E_NSTAND" "$E_NSFILE" "$E_N1" "$E_N2" "$E_NHEAD"
-# The measurement state class F decided above: under F0 the line carries the cause and no counter.
-if [ "$F_MEASURED" -eq 1 ]; then
-  printf 'SHORT-CIRCUIT: %s pipe(s) lexed over %s shell file(s) and %s run value(s) in %s workflow file(s); %s into a reader that can stop before EOF.\n' \
-    "$F_NPIPE" "$F_NSH" "$F_NRUN" "$F_NWF" "$F_NHIT"
-else
-  printf 'SHORT-CIRCUIT: NOT-EVALUATED — %s — this is not a clean result\n' "$F_WHY"
-fi
-# The same measurement state group G decided above: under G0 the line carries the cause and no
-# counter, so nobody reading the summary takes a withheld comparison for a measured zero.
-if [ "$G_MEASURED" -eq 1 ]; then
-  printf 'RELEASE-TAGS: %s tag(s) read by the release check, %s failing a limb; %s row(s) declared, %s undeclared failing tag(s), %s stale row(s).\n' \
-    "$G_NREAD" "$G_NFAIL" "$G_NDECL" "$G_N1" "$G_N2"
-else
-  printf 'RELEASE-TAGS: NOT-EVALUATED — %s — this is not a clean result\n' "$G_WHY"
-fi
-# The measurement state group H decided above: under H0 the line carries the cause and no counter.
-if [ "$H_MEASURED" -eq 1 ]; then
-  printf 'REFERENCE-MAP: %s entr(ies) enumerated for %s/ in %s against %s in the tree; %s in the tree and not enumerated, %s enumerated and not in the tree, %s unread line(s), %s map row(s) without the citation, %s entr(ies) named in the map row.\n' \
-    "$H_NENUM" "$CH_H_DIR" "$CH_H_DOC" "$H_NDISK" "$H_N1" "$H_N2" "$H_N3" "$H_N4" "$H_N5"
-else
-  printf 'REFERENCE-MAP: NOT-EVALUATED — %s — this is not a clean result\n' "$H_WHY"
-fi
-# Class I's line, in the three states its verdict stage has: unmeasured, empty, and counted. The
-# unmeasured state prints no counter, on group G's rule, and the empty one says VACUOUS.
-if [ "$(awk '$1 == "DENOM" { n++ } END { print n + 0 }' <<<"$I_OUT")" -ne 1 ] || [ "$(n_code "$I_OUT" I0)" -ne 0 ]; then
-  printf 'NUMBER-REGISTER: NOT-EVALUATED — the register scan read no record file or did not run — this is not a clean result\n'
-elif [ "${I_NROW:-0}" -eq 0 ] && [ "${I_NABOVE:-0}" -eq 0 ]; then
-  printf 'NUMBER-REGISTER: VACUOUS — no row in the register and no record above the floor at %s.\n' "$I_FLOOR"
-else
-  printf 'NUMBER-REGISTER: %s row(s) and %s record(s) above the floor at %s; %s number(s) taken twice, %s record(s) not named by their row, %s row(s) out of sequence or malformed; %s held, %s spent.\n' \
-    "$I_NROW" "$I_NABOVE" "$I_FLOOR" "$(n_code "$I_OUT" I1)" "$(n_code "$I_OUT" I2)" "$(n_code "$I_OUT" I3)" "$I_NHELD" "$I_NSPENT"
-fi
+# The measurement state class F decided above.
+if [ "$F_MEASURED" -eq 1 ]; then F_STATE=measured; else F_STATE=unmeasured; fi
+summary_line 'SHORT-CIRCUIT' "$F_STATE" "$F_WHY" \
+  '%s pipe(s) lexed over %s shell file(s) and %s run value(s) in %s workflow file(s); %s into a reader that can stop before EOF.' \
+  "$F_NPIPE" "$F_NSH" "$F_NRUN" "$F_NWF" "$F_NHIT"
+g_lines "$G_OUT" summary
+# The measurement state group H decided above.
+if [ "$H_MEASURED" -eq 1 ]; then H_STATE=measured; else H_STATE=unmeasured; fi
+summary_line 'REFERENCE-MAP' "$H_STATE" "$H_WHY" \
+  '%s entr(ies) enumerated for %s/ in %s against %s in the tree; %s in the tree and not enumerated, %s enumerated and not in the tree, %s unread line(s), %s map row(s) without the citation, %s entr(ies) named in the map row.' \
+  "$H_NENUM" "$CH_H_DIR" "$CH_H_DOC" "$H_NDISK" "$H_N1" "$H_N2" "$H_N3" "$H_N4" "$H_N5"
+# Class I's three states: unmeasured, empty, and counted.
+if [ "$(awk '$1 == "DENOM" { n++ } END { print n + 0 }' <<<"$I_OUT")" -ne 1 ]; then I_STATE=unmeasured; I_WHY='the register scan read no record file or did not run'
+elif [ "$(n_code "$I_OUT" I0)" -ne 0 ]; then I_STATE=unmeasured; I_WHY='the register scan read no record file or did not run'
+elif [ "${I_NROW:-0}" -eq 0 ] && [ "${I_NABOVE:-0}" -eq 0 ]; then I_STATE=vacuous; I_WHY="no row in the register and no record above the floor at $I_FLOOR"
+else I_STATE=measured; I_WHY=''; fi
+summary_line 'NUMBER-REGISTER' "$I_STATE" "$I_WHY" \
+  '%s row(s) and %s record(s) above the floor at %s; %s number(s) taken twice, %s record(s) not named by their row, %s row(s) out of sequence or malformed; %s held, %s spent.' \
+  "$I_NROW" "$I_NABOVE" "$I_FLOOR" "$(n_code "$I_OUT" I1)" "$(n_code "$I_OUT" I2)" "$(n_code "$I_OUT" I3)" "$I_NHELD" "$I_NSPENT"
 # Class J's line, in the measurement state its verdict function decided: every id read, some
-# withheld, none read, or unmeasured. A withheld reading puts its cause on the line, and no line
-# carries a counter beside a comparison that was not made, on group G's rule.
+# withheld, none read, or unmeasured. A reading that withheld some ids is measured over the ids it
+# read and names the withheld ones on its line; one that read none carries the cause and no counter.
 if [ "$J_MEASURED" -eq 1 ] && [ "$J_NBAD" -eq 0 ]; then
-  printf 'ENUMERATION-REGISTER: %s enumeration(s) in %s row(s) over %s file(s), %s member reading(s) at the owners; %s missing at a site, %s unowned at a site; %s engine file(s) read for an unregistered repeat and %s passed over, %s unregistered repeat(s).\n' \
+  summary_line 'ENUMERATION-REGISTER' measured '' \
+    '%s enumeration(s) in %s row(s) over %s file(s), %s member reading(s) at the owners; %s missing at a site, %s unowned at a site; %s engine file(s) read for an unregistered repeat and %s passed over, %s unregistered repeat(s).' \
     "$J_NID" "$J_NROW" "$J_NFILE" "$J_NMEM" "$J_N1" "$J_N2" "$J_NSCAN" "$J_NPAST" "$J_N3"
 elif [ "$J_MEASURED" -eq 1 ] && [ "$J_NREAD" -gt 0 ]; then
-  printf 'ENUMERATION-REGISTER: %s of %s enumeration(s) read, %s NOT-EVALUATED — %s — this is not a clean result. Of those read: %s missing at a site, %s unowned at a site, %s unregistered repeat(s).\n' \
+  summary_line 'ENUMERATION-REGISTER' measured '' \
+    '%s of %s enumeration(s) read, %s NOT-EVALUATED — %s — this is not a clean result. Of those read: %s missing at a site, %s unowned at a site, %s unregistered repeat(s).' \
     "$J_NREAD" "$J_NID" "$J_NBAD" "$J_WHY" "$J_N1" "$J_N2" "$J_N3"
 elif [ "$J_MEASURED" -eq 1 ]; then
-  printf 'ENUMERATION-REGISTER: 0 of %s enumeration(s) read, %s NOT-EVALUATED — %s — this is not a clean result\n' \
-    "$J_NID" "$J_NBAD" "$J_WHY"
+  summary_line 'ENUMERATION-REGISTER' unmeasured "none of the registered enumerations could be read — $J_WHY" ''
 else
-  printf 'ENUMERATION-REGISTER: NOT-EVALUATED — %s — this is not a clean result\n' "$J_WHY"
+  summary_line 'ENUMERATION-REGISTER' unmeasured "$J_WHY" ''
 fi
-# The measurement state the size group decided above: under its not-a-measurement code the line
-# carries the cause and no counter.
-if [ "$SZ_MEASURED" -eq 1 ]; then
-  printf 'SIZE-FENCE: %s tracked markdown file(s) classified, %s unclassified; %s owing a row against %s row(s) declared; %s over a ceiling, %s owed without a row, %s defective row(s), %s row(s) for a file that owes none, %s file(s) classified only by their own row; %s first-read file(s) against the constant %s, %s over it, %s row(s) unequal to it.\n' \
-    "$SZ_NFILE" "$SZ_NUNCL" "$SZ_NOWED" "$SZ_NROW" "$SZ_N1" "$SZ_N2" "$SZ_N3" "$SZ_NUNOWED" "$SZ_N8" "$SZ_NFR" "$CH_FIRST_READ_CEILING" "$SZ_N6" "$SZ_N7"
-else
-  printf 'SIZE-FENCE: NOT-EVALUATED — %s — this is not a clean result\n' "$SZ_WHY"
-fi
+# The measurement state the size group decided above.
+if [ "$SZ_MEASURED" -eq 1 ]; then SZ_STATE=measured; else SZ_STATE=unmeasured; fi
+summary_line 'SIZE-FENCE' "$SZ_STATE" "$SZ_WHY" \
+  '%s tracked markdown file(s) classified, %s unclassified; %s owing a row against %s row(s) declared; %s over a ceiling, %s owed without a row, %s defective row(s), %s row(s) for a file that owes none, %s file(s) classified only by their own row; %s first-read file(s) against the constant %s, %s over it, %s row(s) unequal to it.' \
+  "$SZ_NFILE" "$SZ_NUNCL" "$SZ_NOWED" "$SZ_NROW" "$SZ_N1" "$SZ_N2" "$SZ_N3" "$SZ_NUNOWED" "$SZ_N8" "$SZ_NFR" "$CH_FIRST_READ_CEILING" "$SZ_N6" "$SZ_N7"
 if [ "$vacuous" -gt 0 ]; then
   printf 'NOTE: %d assertion(s) had an EMPTY POPULATION and proved nothing about this tree: %s. Read each named arm and its own verdict above for what carries it. This line names the vacuous ARMS rather than a compensating group, because the arms that compensate are not always in the group the vacuous arm belongs to, and a hardcoded group here was a claim about a run it had not read.\n' "$vacuous" "${VACUOUS_IDS% }"
 fi
@@ -8999,6 +9070,9 @@ rc=0
 # see it either, because VACUOUS() does not append to SKIPPED. The rule is unconditional: it does
 # not wait for GUARD_STRICT_SKIPS, and what it excuses is CH_VACUOUS_DECL, beside VACUOUS().
 ch_vacuity_rc "$CH_VACUOUS_DECL" || rc=1
+# A summary line rendered in a state outside the renderer's set fails the run, so a class that
+# handed it a state it does not know cannot print as measured.
+[ "$SUMMARY_BAD" -eq 0 ] || rc=1
 # STRICT SKIP MODE — a skipped group is a failure unless it is declared. This suite has no
 # dependency-gated group, so its declared set is correctly EMPTY and every skip fails.
 if [ "${GUARD_STRICT_SKIPS:-0}" = "1" ]; then
