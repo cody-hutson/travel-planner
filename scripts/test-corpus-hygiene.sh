@@ -6517,6 +6517,91 @@ else
   FAIL "CTL-G-READONLY: the refs or the working tree differ from their state before the release check first ran here, or no ref was read — the release check must never write"
 fi
 
+# The controls of CTL-G-READONLY, on fixture repositories no other process shares, each comparing
+# a snapshot before and after through the same test the real arm uses. A stand-in for the release
+# check runs it and then makes one git write, so a positive control has a write to see; it is
+# assembled with printf, so this file carries no writer of its own.
+ctl_g_ro_writer() {  # ctl_g_ro_writer <file> <git argument...> — the release check, then that one git write
+  local f="$1"; shift
+  { printf '#!/usr/bin/env bash\n'
+    printf '%q "$@"; rc=$?\n' "$ROOT/$CH_G_SCRIPT"
+    printf 'git'; printf ' %q' "$@"; printf '\n'
+    printf 'exit "$rc"\n'
+  } > "$f" && chmod +x "$f"
+}
+g_ro_run() {  # g_ro_run <repo> <script> <arg…> — <script> run in <repo> under the fixture's isolation, as g_run runs the check
+  local repo="$1" script="$2"; shift 2
+  ( cd "$repo" || exit 2
+    export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+    "$script" "$@" ) > /dev/null 2>&1
+}
+D="$(ctl_g_repo gro)"
+ctl_g_release "$D" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
+ctl_g_git -C "$D" commit -q --allow-empty -m later
+ctl_g_ro_writer "$WORK/g-writer-tag.sh" tag ctl-written-by-check HEAD
+ctl_g_ro_writer "$WORK/g-writer-head.sh" checkout -q --detach
+G_RA="$(g_ro_snap "$D")"; g_ro_run "$D" "$WORK/g-writer-tag.sh" --all; G_RB="$(g_ro_snap "$D")"
+if [ -n "$G_RA" ] && [ "$G_RA" != "$G_RB" ]; then
+  PASS "CTL-G-READONLY-WRITE: a stand-in for the release check that tags its commit after running it is seen — the snapshot the real arm compares differs"
+else
+  FAIL "CTL-G-READONLY-WRITE: a stand-in that writes a tag after running the release check must change the snapshot the real arm compares, which read '${G_RA:-nothing}' before and '${G_RB:-nothing}' after"
+fi
+G_RA="$(g_ro_snap "$D")"; g_ro_run "$D" "$WORK/g-writer-head.sh" --all; G_RB="$(g_ro_snap "$D")"
+if [ -n "$G_RA" ] && [ "$G_RA" != "$G_RB" ]; then
+  PASS "CTL-G-READONLY-HEAD: a stand-in that detaches this worktree's HEAD after running the release check is seen — the snapshot differs"
+else
+  FAIL "CTL-G-READONLY-HEAD: a stand-in that detaches HEAD after running the release check must change the snapshot the real arm compares, which read '${G_RA:-nothing}' before and '${G_RB:-nothing}' after"
+fi
+# CTL-G-READONLY-OTHER — the negative control. The refs other sessions move in a shared clone, each
+# moved between the two snapshots around a run of the real check. The snapshot the real arm compares
+# stays equal, while every ref, read the private arm's way, shows that the moves landed.
+G_RA="$(g_ro_snap "$D")"; G_RFA="$(g_ro_all "$D")"
+G_RC="$(ctl_g_git -C "$D" rev-parse 'HEAD~1')"
+for G_RR in refs/remotes/origin/main refs/heads/other refs/pull/1/head refs/stash; do ctl_g_git -C "$D" update-ref "$G_RR" "$G_RC"; done
+g_run "$D" --all > /dev/null 2>&1
+G_RB="$(g_ro_snap "$D")"; G_RFB="$(g_ro_all "$D")"
+if [ -n "$G_RA" ] && [ "$G_RA" = "$G_RB" ] && [ "$G_RFA" != "$G_RFB" ]; then
+  PASS "CTL-G-READONLY-OTHER: a remote-tracking ref, another branch, a pull ref and the stash, moved during a run of the release check, leave the snapshot the real arm compares equal — another session's move is not taken for a write"
+else
+  FAIL "CTL-G-READONLY-OTHER: refs other sessions move must leave the compared snapshot equal while every ref shows the moves; the compared snapshot read '${G_RA:-nothing}' before and '${G_RB:-nothing}' after"
+fi
+# CTL-G-READONLY-EMPTY — the real arm's something-was-read limb can fire: in a directory that is no
+# repository the snapshot is empty, where in the fixture repository it opens with this worktree's HEAD.
+mkdir -p "$WORK/fx/gro-none"
+G_RE="$(export GIT_CEILING_DIRECTORIES="$WORK/fx"; g_ro_snap "$WORK/fx/gro-none")"
+G_RR="$(g_ro_snap "$D")"
+if [ -z "$G_RE" ] && [[ "$G_RR" == 'HEAD '* ]]; then
+  PASS "CTL-G-READONLY-EMPTY: the compared snapshot is empty in a directory that is no repository and opens with HEAD in one that is, so the real arm's something-was-read limb can fail"
+else
+  FAIL "CTL-G-READONLY-EMPTY: the compared snapshot must be empty in a directory that is no repository and open with HEAD in one that is; read '${G_RE:-nothing}' and '${G_RR:-nothing}'"
+fi
+# CTL-G-READONLY-PRIVATE — the refs the real arm does not compare. A private clone with an origin,
+# which has moved on since the clone, so a fetch would move a ref: every ref and each pseudo-ref a
+# write leaves, read around runs of the real check, census and argument both, must be unchanged.
+# Nothing else moves refs here, so this reads every write, a fetch included, that the snapshot on
+# this repository is blind to. CTL-G-READONLY-FETCH is its positive control.
+S="$(ctl_g_repo groprivsrc)"
+ctl_g_release "$S" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
+D="$WORK/fx/gropriv"
+ctl_g_git clone -q "file://$S" "$D"
+ctl_g_git -C "$S" commit -q --allow-empty -m later
+ctl_g_ro_writer "$WORK/g-writer-fetch.sh" fetch -q origin
+G_RA="$(g_ro_all "$D")"
+g_run "$D" --all > /dev/null 2>&1; g_run "$D" v1.0.0 > /dev/null 2>&1
+G_RB="$(g_ro_all "$D")"
+if [ -n "$G_RA" ] && [ "$G_RA" = "$G_RB" ]; then
+  PASS "CTL-G-READONLY-PRIVATE: in a private clone with an origin, the release check's census and its run on one tag left every ref and every pseudo-ref a write leaves exactly as they were"
+else
+  FAIL "CTL-G-READONLY-PRIVATE: in a private clone the release check must leave every ref and pseudo-ref as it was, or nothing was read; read '${G_RA:-nothing}' before and '${G_RB:-nothing}' after"
+fi
+g_ro_run "$D" "$WORK/g-writer-fetch.sh" --all
+G_RC="$(g_ro_all "$D")"
+if [ -n "$G_RB" ] && [ "$G_RB" != "$G_RC" ]; then
+  PASS "CTL-G-READONLY-FETCH: a stand-in for the release check that fetches from origin after running it is seen in that private clone — the snapshot of every ref differs"
+else
+  FAIL "CTL-G-READONLY-FETCH: a stand-in that fetches after running the release check must change the private clone's snapshot of every ref, which read '${G_RB:-nothing}' before and '${G_RC:-nothing}' after"
+fi
+
 # ── H ────────────────────────────────────────────────────────────────────────────
 # Each fixture is a small tree — a charter carrying the heading and its fenced tree, a map
 # carrying the row, and the files the directory holds — graded by the SAME ch_scan_h that graded
