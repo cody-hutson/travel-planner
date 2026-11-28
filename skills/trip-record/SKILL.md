@@ -1957,7 +1957,8 @@ Constraints`, a `#### Origin <letter>` block under `### Additional origins`, or 
 Possible Day Trips` is an **instance of a unit the template already defines** and is not creating a
 block.
 
-**Write shapes.**
+**Write shapes.** Every echo below, and every line rule 21 replaces, is said as this verb's own
+message before its first `Edit`, never first in a closing summary, which reaches the user after the write.
 
 - **A bracketed placeholder becoming a value is a fill**, not a replacement — the placeholder is the
   form, not content. Write it.
