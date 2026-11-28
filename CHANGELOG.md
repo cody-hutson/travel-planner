@@ -63,11 +63,11 @@ a class that measured nothing prints its cause and no counter, and `CTL-G-READON
 worktree's `HEAD` and tags, so another session's fetch of branches in a shared clone no longer turns
 it red, though a fetched tag still can; a private-clone arm reads every ref.
 
-**Size fence.** Read against `v0.80.0`, the previous release tag,
+**Size fence.** Read against `v0.81.0`, the previous release tag,
 `CH_EMIT=growth bash scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or
 dropped, and no row was re-pinned. Each sized file this release changed grew beneath its row:
 `CONTRIBUTING.md` grew 368 to 20,582, beneath 22,215; `ADR-043` 2,320 to 28,904, beneath 29,243; and
-`reference/adr/README.md` 389 to 28,705, beneath 31,148. `ADR-057` and `SECURITY.md` owe no row, and
+`reference/adr/README.md` 328 to 28,705, beneath 31,148. `ADR-057` and `SECURITY.md` owe no row, and
 this file is a release log, which owes none.
 
 **What this release does not do.** It registers and removes no context itself: `--register` and
