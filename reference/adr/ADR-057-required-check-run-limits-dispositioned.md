@@ -187,7 +187,8 @@ entry in its closing `## Amendment history`.
   sentence carries a marker pointing here.
 - **ADR-043 D3's account of `RUNTIME-NEEDS`'s remedy, and D8's clause that a job's steps are
   something the census does not read.** The printed remedy now also offers declaring the job
-  advisory, and the census reads each step's `uses:` value. Each is corrected by amendment, and
+  advisory, and the census reads the `uses:` value of each step in a job claiming required. Each is
+  corrected by amendment, and
   neither decision changes.
 - **`CONTRIBUTING.md`'s census paragraph** said a `branches-ignore:` list naming `main` is admitted
   when an entry opens with `!`. Such a list is now refused, and the paragraph names the path filter

@@ -344,5 +344,6 @@ a job carrying a `needs:`, and the sentence now says so.
 
 **Amendment (2026-11-27, Friday) — § *Decision* D8: what the census reads of a job's steps; no
 decision changes.** D8 called a job's steps something "this census does not read". The census reads
-each step's `uses:` value, to hold the action to a pinned commit, and none of a step's logic, so the
+the `uses:` value of each step in a job claiming required, to hold the action to a pinned commit, and
+none of a step's logic, so the
 clause now reads "whose logic this census does not read".
