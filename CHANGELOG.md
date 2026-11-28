@@ -8,8 +8,8 @@ follows Keep a Changelog; versions follow Semantic Versioning.
 Recording a change to a declared input of the trip's planning-day window — the anchor origin's last
 outbound arrival or first return departure, the zone of its first outbound departure, or the check-in
 or check-out time — now recomputes that window in the same act. `/trip-record fact` rewrites only the
-lines of `### Effective Planning Days` whose inputs changed, shows each one as it was and as it becomes
-before it writes, and leaves a line whose other input it cannot read as it is, naming that input. A
+lines of `### Effective Planning Days` whose inputs changed, is told to show each one as it was and as
+it becomes before it writes, and leaves a line whose other input it cannot read as it is, naming that input. A
 changed leg stated in prose rather than in the shape the template declares cannot be read, so the
 lines it feeds take their placeholders. The write-ownership table in `CLAUDE.md` now names
 `/trip-record` as the block's writer.
@@ -30,7 +30,9 @@ lines it feeds take their placeholders. The write-ownership table in `CLAUDE.md`
 graded conversation runs on the trip-context form. The `Timezone delta` line is recomputed only where
 both zone annotations carry an explicit UTC offset: where one the act did not change is a bare
 abbreviation, the line is reported as not recomputable, and where the changed one carries no offset,
-the line takes its placeholder. A hand edit outside the command surface still leaves the window behind.
+the line takes its placeholder. A hand edit outside the command surface still leaves the window behind. The
+order of that showing is not observed either: in three dispatched runs every line was shown, but
+only in the verb's final reply, after its write, and no interactive run was observed.
 
 **Suite.** Group TW grades, as text, the rule, the declaration (its shape, offset and source clauses,
 and the inputs and times each line shows), the writer, every citation of the rule, file by file, and
