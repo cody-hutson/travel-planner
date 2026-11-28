@@ -50,7 +50,9 @@ where it has none) that no other job reports, carries no job-level `if:`, needs 
 that also claim `required`, sits in a workflow that `pull_request` triggers with no
 `paths:` or `paths-ignore:` filter, no `branches:` list without a literal `main` or with an
 entry that opens with `!`, no `branches-ignore:` list that names `main` or carries a pattern,
-and no `types:` list that leaves out `synchronize`, and is listed both in `CONTEXT_ORDER` in
+and no `types:` list that leaves out `synchronize`, names each action on its `uses:` lines by
+the full commit its release resolves to, with that release in a comment on the same line, and
+is listed both in `CONTEXT_ORDER` in
 `scripts/pin-required-checks.py` and in [SECURITY.md](SECURITY.md), *Branch Protection
 Posture*. Once the change that adds a required job merges, the operator registers its
 context with `scripts/pin-required-checks.py --register`. A renamed or retired job's old
