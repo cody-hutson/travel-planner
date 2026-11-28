@@ -1600,27 +1600,36 @@ def pin_leaves(pre_full):
     return entries, leaves
 
 
-def registration_scope(pre_full, post_full, names):
-    """The registration's scope check over the full protection objects captured
-    before and after the write. Returns (ok, problems, notes).
+def keyed_scope(pre_full, post_full, added=(), removed=()):
+    """The scope check of a write that adds or removes contexts by name, over the
+    full protection objects captured before and after it. Returns (ok, problems,
+    notes). registration_scope and deregistration_scope are its two directions.
 
     `checks` is compared keyed by context name, never by index: the contexts added
-    must be exactly `names`, each pinned to APP_ID; none is removed; no existing
-    entry's app_id changes; and no context is listed twice afterwards. `contexts`
-    is compared by name the same way. Where `contexts` is absent before and after
-    it is not graded, and a note says so: it is the API's older form, and a correct
-    write must not fail the day the host stops returning it. Present on one side
-    only, it fails. Every other leaf goes through scope_diff over copies with
-    `checks` and `contexts` removed, and none may differ. scope_diff cannot grade
-    `checks` itself: it compares indexed leaves, so an insertion shifts every
-    later index. --apply can grade with it because its write inserts nothing: it
-    expects exactly the app_id leaves it moves, two for each entry it pins
-    (pin_leaves).
+    must be exactly `added`, each pinned to APP_ID; the contexts removed must be
+    exactly `removed`; no surviving entry's app_id changes; and no context is
+    listed twice afterwards. A name given twice in either list, or in both, is a
+    problem of the naming alone. `contexts` is compared by name the same way, in
+    both directions. Where `contexts` is absent before and after it is not graded,
+    and a note says so: it is the API's older form, and a correct write must not
+    fail the day the host stops returning it. Present on one side only, it fails.
+    Every other leaf goes through scope_diff over copies with `checks` and
+    `contexts` removed, and none may differ. scope_diff cannot grade `checks`
+    itself: it compares indexed leaves, so an insertion or a removal shifts every
+    later index. --apply can grade with it because its write inserts and removes
+    nothing: it expects exactly the app_id leaves it moves, two for each entry it
+    pins (pin_leaves).
     """
     problems, notes = [], []
-    want = set(names)
-    if len(want) != len(names):
-        problems.append("a context is named more than once: {}".format(sorted(names)))
+    added, removed = list(added), list(removed)
+    want_added, want_removed = set(added), set(removed)
+    if len(want_added) != len(added):
+        problems.append("a context is named more than once: {}".format(sorted(added)))
+    if len(want_removed) != len(removed):
+        problems.append("a context is named more than once: {}".format(sorted(removed)))
+    if want_added & want_removed:
+        problems.append("a context is named both to add and to remove: {}".format(
+            sorted(want_added & want_removed)))
 
     def _rsc(obj, when):
         rsc = obj.get("required_status_checks") if isinstance(obj, dict) else None
@@ -1645,19 +1654,20 @@ def registration_scope(pre_full, post_full, names):
     twice = sorted(c for c, apps in post_c.items() if len(apps) > 1)
     if twice:
         problems.append("checks: listed more than once after the write: {}".format(twice))
-    added, removed = set(post_c) - set(pre_c), set(pre_c) - set(post_c)
-    if added != want:
-        problems.append("checks: added {}, want exactly the contexts named {}".format(
-            sorted(added), sorted(want)))
-    if removed:
-        problems.append("checks: removed {}".format(sorted(removed)))
+    got_added, got_removed = set(post_c) - set(pre_c), set(pre_c) - set(post_c)
+    if got_added != want_added:
+        problems.append("checks: added {}, want exactly the contexts named to add "
+                        "{}".format(sorted(got_added), sorted(want_added)))
+    if got_removed != want_removed:
+        problems.append("checks: removed {}, want exactly the contexts named to "
+                        "remove {}".format(sorted(got_removed), sorted(want_removed)))
     changed = sorted(c for c in set(pre_c) & set(post_c)
                      if json.dumps(pre_c[c]) != json.dumps(post_c[c]))
     if changed:
         problems.append("checks: an existing entry changed: {}".format(
             ["{} app_id {} -> {}".format(c, json.dumps(pre_c[c]), json.dumps(post_c[c]))
              for c in changed]))
-    off_app = sorted(c for c in added if not all(_pinned(a) for a in post_c[c]))
+    off_app = sorted(c for c in got_added if not all(_pinned(a) for a in post_c[c]))
     if off_app:
         problems.append("checks: added and not pinned to {}: {}".format(
             APP_ID, ["{} app_id {}".format(c, json.dumps(post_c[c])) for c in off_app]))
@@ -1678,13 +1688,14 @@ def registration_scope(pre_full, post_full, names):
             if len(set(post_x)) != len(post_x):
                 problems.append("contexts: a name listed more than once after the "
                                 "write")
-            if set(post_x) - set(pre_x) != want:
+            if set(post_x) - set(pre_x) != want_added:
                 problems.append("contexts: added {}, want exactly the contexts named "
-                                "{}".format(sorted(set(post_x) - set(pre_x)),
-                                            sorted(want)))
-            if set(pre_x) - set(post_x):
-                problems.append("contexts: removed {}".format(
-                    sorted(set(pre_x) - set(post_x))))
+                                "to add {}".format(sorted(set(post_x) - set(pre_x)),
+                                                   sorted(want_added)))
+            if set(pre_x) - set(post_x) != want_removed:
+                problems.append("contexts: removed {}, want exactly the contexts named "
+                                "to remove {}".format(sorted(set(pre_x) - set(post_x)),
+                                                      sorted(want_removed)))
 
     def _rest(obj):
         copy = json.loads(json.dumps(obj))
@@ -1697,6 +1708,18 @@ def registration_scope(pre_full, post_full, names):
         problems.append("another setting moved: {}".format(
             ", ".join("{} = {!r}".format(k, v) for k, v in moved)))
     return not problems, problems, notes
+
+
+def registration_scope(pre_full, post_full, names):
+    """The registration's scope check: keyed_scope with `names` added and none
+    removed. Returns (ok, problems, notes)."""
+    return keyed_scope(pre_full, post_full, added=names)
+
+
+def deregistration_scope(pre_full, post_full, names):
+    """The de-registration's scope check: keyed_scope with `names` removed and none
+    added. Returns (ok, problems, notes)."""
+    return keyed_scope(pre_full, post_full, removed=names)
 
 
 # ==========================================================================
