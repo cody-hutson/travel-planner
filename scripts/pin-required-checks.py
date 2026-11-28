@@ -5559,6 +5559,170 @@ def run_register(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
     return 0
 
 
+def _deregister_hand_path(names, rsc_path):
+    """The hand route --deregister prints wherever it refuses at exit 5 or exit 3.
+
+    A rollback block runs --deregister as its first step, and either refusal can
+    come for a reason the rollback cannot cure: a self-test that does not pass in
+    the operator's environment, or a capture the host or the staging directory
+    refuses. The operator then stands between a revert that wedges protection
+    and a removal the tool will not make, so the refusal names the removal by
+    hand and the read that confirms it, as --restore names its fallback.
+    """
+    named = ", ".join("'{}'".format(n) for n in names) or "each context to remove"
+    return ("HAND PATH, where the removal cannot wait for this tool: remove {} from "
+            "the branch protection rule's required-contexts list, each by its exact "
+            "string, then read protection back (GET {}) and confirm the removal is "
+            "the only change.".format(named, rsc_path))
+
+
+def run_deregister(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
+                   write=gh_patch_json, stream=sys.stdout, run_self_test=True):
+    """self-test -> capture -> admission -> compose -> stop before the write.
+
+    It removes live contexts the operator names, and nothing else: every other
+    live entry is carried as it is read, its app_id included, and strict with
+    it. This build composes the removal and stages its rollback point, and stops
+    before the write. `run_self_test` is True to run this module's self-test
+    first, False to skip it, which every arm in group N but N17 passes so that
+    an arm never re-enters the self-test it belongs to, or a callable that takes
+    the stream and returns an exit code in the self-test's place, which is how
+    N17 drives exit 5. `fetch` and `write` are injected so the self-test drives
+    every branch with no network.
+    """
+    def out(msg):
+        _write_line(stream, msg)
+
+    names = list(names or [])
+    prot_path, rsc_path = protection_paths(repo, branch)
+    patch_f = os.path.join(staging, "rsc-PATCH.json")
+    restore_f = os.path.join(staging, "rsc-RESTORE.json")
+
+    if run_self_test:
+        gate = run_self_test if callable(run_self_test) else self_test
+        if gate(stream) != 0:
+            out("ABORT: the self-test did not pass, so this tool is not trusted "
+                "to grade a live write.")
+            out(_deregister_hand_path(names, rsc_path))
+            return 5
+
+    # 1. CAPTURE, through the helper every capturing mode shares.
+    out("[1/7] capture -- the rollback artifact, before anything is written")
+    try:
+        pre_full, pre_rsc = capture_rollback_point(fetch, prot_path, rsc_path, staging)
+    except CaptureRefused as exc:
+        out("CAPTURE REFUSED: {}".format(exc))
+        out("Nothing was written. Branch protection has no restore API, so without "
+            "a verified pre-change artifact this change would be recoverable only "
+            "from memory. Act on the reason above and re-run.")
+        out(_deregister_hand_path(names, rsc_path))
+        return 3
+    out("      prot-PRE.json  sha256(canonical) = {}".format(canonical_digest(pre_full)))
+    out("      rsc-PRE.json   sha256(canonical) = {}".format(canonical_digest(pre_rsc)))
+    # Written before admission, as --register writes it, so a refused or
+    # interrupted run leaves a pair --restore's provenance check accepts.
+    with open(restore_f, "w", encoding="utf-8") as fh:
+        json.dump(compose_restore(pre_rsc), fh, indent=2)
+    out("      rsc-RESTORE.json written -- the rollback payload, from the capture")
+
+    # 2. ADMISSION.
+    # A rule over an enumeration (CLAUDE.md § Rules over an enumeration): the
+    # criterion, the order of the tests and what an unnamed state resolves to are
+    # stated here.
+    # Criterion: the write is admitted when the live set read at capture is a set
+    # of named contexts with none listed twice, at least one context is named,
+    # every context named is in that live set and is named once, and the
+    # contexts named are not the whole live set.
+    # Precedence, the first test that holds decides:
+    #   (1) the capture is refused -> exit 3 (above);
+    #   (2) the live set lists a context twice, or carries an entry with no
+    #       context name -> exit 4;
+    #   (3) a context named is not in the live set -> exit 4, printing it;
+    #   (4) a context is named more than once -> exit 4;
+    #   (5) the contexts named are every live context -> exit 4: the removal would
+    #       leave the branch requiring no check, and capture accepts no empty
+    #       checks array as a rollback point;
+    #   (6) admitted.
+    # An unnamed state, one the tests above do not admit -- no context named at
+    # all is one -- is refused at exit 4. CONTEXT_ORDER is not a test here: a
+    # rollback removes a context the declaration still carries, and a rename
+    # removes one it no longer carries, and the output says which.
+    checks, strict = sub_checks(pre_rsc)
+    live = [c.get("context") if isinstance(c, dict) else None for c in checks]
+    out("[2/7] admission -- the contexts named, against the live set")
+    twice = sorted(set(str(n) for n in live if live.count(n) > 1))
+    nameless = [i for i, n in enumerate(live) if not isinstance(n, str)]
+    if twice or nameless:
+        out("REFUSED: the live set is not one --deregister admits.")
+        if twice:
+            out("       listed more than once = {}".format(twice))
+        if nameless:
+            out("       no context name, at index = {}".format(nameless))
+        out("Nothing was written. A live set that lists a context twice, or carries "
+            "an entry with no context name, is mended by an edit this tool does not "
+            "make.")
+        return 4
+    not_live = sorted(set(n for n in names if n not in live))
+    if not_live:
+        out("REFUSED: a context named is not in the live set.")
+        out("       named, not live = {}".format(not_live))
+        out("Nothing was written. Name each live context to remove exactly as the "
+            "live set spells it, and nothing else.")
+        return 4
+    repeated = sorted(set(n for n in names if names.count(n) > 1))
+    if repeated:
+        out("REFUSED: a context is named more than once.")
+        out("       named more than once = {}".format(repeated))
+        out("Nothing was written. Name each context to remove once.")
+        return 4
+    if set(names) == set(live):
+        out("REFUSED: the contexts named are every live context, so the removal "
+            "would leave the branch requiring no check, and no later capture of it "
+            "would be a rollback point.")
+        out("Nothing was written.")
+        return 4
+    if not names:
+        out("REFUSED: no context is named, a state this mode does not admit. "
+            "Nothing was written.")
+        return 4
+    for name in names:
+        if name in EXPECTED_CONTEXTS:
+            out("      {}: still declared in CONTEXT_ORDER — the first step of a "
+                "rollback; revert or rename the job that claims it next, and until "
+                "then --register adds it back".format(name))
+        else:
+            out("      {}: not declared in CONTEXT_ORDER -- a retired or renamed "
+                "job's context".format(name))
+    out("      admitted: {} to remove -- {}".format(len(names), names))
+
+    # 3. COMPOSE: the live entries as read, less the contexts named. Never DELETE
+    # .../contexts, which would leave the other entries to the host's reading of
+    # an older form.
+    out("[3/7] compose -- the live entries as read, less each context named")
+    removed = set(names)
+    payload = {"strict": strict,
+               "checks": [{"context": c.get("context"), "app_id": c.get("app_id")}
+                          for c in checks if c.get("context") not in removed]}
+    kept = [c["context"] for c in payload["checks"]]
+    if not kept or len(kept) != len(checks) - len(removed) or \
+            set(kept) != set(live) - removed:
+        out("ABORT: composed payload failed its own shape check. Nothing was written.")
+        return 1
+    with open(patch_f, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2)
+    out("      rsc-PATCH.json -- {} contexts: the live entries as read, less {} "
+        "named".format(len(kept), len(removed)))
+
+    if not confirm:
+        out("STOPPING BEFORE THE WRITE -- --confirm-write was not given.")
+        out("Everything above ran; nothing was written. Re-run with --confirm-write "
+            "to perform the one non-git-reversible action in this change.")
+        return 6
+    out("STOPPING BEFORE THE WRITE -- this build composes the removal and stages its "
+        "rollback point, and does not yet write. Nothing was written.")
+    return 6
+
+
 def _restore_fallback(rsc_path, when):
     """The hand route back to an unpinned entry, which a PATCH cannot always take."""
     return ("Fallback, {}: PATCH the pinned contexts, then POST each unpinned context "
@@ -5717,11 +5881,14 @@ def main(argv):
     mode.add_argument("--register", action="store_true",
                       help="add the named declared-but-unregistered contexts; needs "
                            "--context and --confirm-write to write")
+    mode.add_argument("--deregister", action="store_true",
+                      help="remove the named contexts from the branch's required "
+                           "checks; needs --context and --confirm-write to write")
     mode.add_argument("--restore", action="store_true",
                       help="re-apply the captured pre-change sub-resource")
     ap.add_argument("--context", dest="contexts", action="append",
-                    help="--register: a context to add, by its exact name; repeat "
-                         "for each")
+                    help="--register and --deregister: a context, by its exact name; "
+                         "repeat for each")
     ap.add_argument("--stdin", action="store_true", help="--assert reads stdin")
     ap.add_argument("--file", help="--assert reads this file")
     ap.add_argument("--root", help="--census grades this tree; default: the "
@@ -5732,10 +5899,12 @@ def main(argv):
     ap.add_argument("--confirm-write", dest="confirm", action="store_true",
                     help="required before any write is attempted")
     args = ap.parse_args(argv)
-    if args.contexts and not args.register:
-        ap.error("--context is read by --register alone")
+    if args.contexts and not (args.register or args.deregister):
+        ap.error("--context is read by --register and --deregister alone")
     if args.register and not args.contexts:
         ap.error("--register needs --context NAME, once for each context to add")
+    if args.deregister and not args.contexts:
+        ap.error("--deregister needs --context NAME, once for each context to remove")
 
     if args.self_test:
         return self_test()
@@ -5758,18 +5927,29 @@ def main(argv):
 
     if not args.staging:
         ap.error("--staging is required for this mode")
+    # --deregister's exits at 3 print its hand path wherever they come from, these
+    # two before the mode runs included (_deregister_hand_path says why).
     if not os.path.isdir(args.staging):
         print("staging directory does not exist: {}".format(args.staging))
+        if args.deregister:
+            print(_deregister_hand_path(args.contexts, protection_paths(
+                args.repo or "OWNER/NAME", args.branch)[1]))
         return 3
     repo = resolve_repo(args.repo)
     if not repo:
         print("could not resolve a repository; pass --repo OWNER/NAME")
+        if args.deregister:
+            print(_deregister_hand_path(args.contexts, protection_paths(
+                "OWNER/NAME", args.branch)[1]))
         return 3
     print("repository: {}   branch: {}".format(repo, args.branch))
 
     if args.register:
         return run_register(repo, args.branch, args.staging, args.contexts,
                             confirm=args.confirm)
+    if args.deregister:
+        return run_deregister(repo, args.branch, args.staging, args.contexts,
+                              confirm=args.confirm)
     if args.restore:
         return run_restore(repo, args.branch, args.staging, args.confirm)
     return run_apply(repo, args.branch, args.staging,
