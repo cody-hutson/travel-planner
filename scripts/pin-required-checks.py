@@ -52,8 +52,9 @@ MODES
         census arm builds and grades a synthetic tree in a temporary directory,
         never this repository's workflows. It runs the assertion matrix, the
         conjunct-removal matrix, the orchestrator guard arms, the restore arms,
-        the registration, keyed-scope and register-then-restore arms, the
-        census arms and the SECURITY.md arm. This is the arm that makes the
+        the registration, de-registration, keyed-scope, register-then-restore
+        and deregister-then-restore arms, the census arms and the SECURITY.md
+        arm. This is the arm that makes the
         tool trustworthy before it is ever pointed at a live branch, and it is
         the arm to run in CI: the census step in .github/workflows/security.yml
         runs it ahead of the census on every pull request. It needs PyYAML for
@@ -108,7 +109,8 @@ MODES
         one: a live set that differs -- a context declared and not yet
         registered, or one retired -- stops at the drift guard (exit 4) before
         anything is written. A declared context not yet registered is added
-        by --register.
+        by --register, and a live context the declaration no longer carries
+        is removed by --deregister.
 
     --register --context NAME [--context NAME ...] --staging DIR --confirm-write
         Registration. Adds the named contexts to the branch's required checks
@@ -145,6 +147,31 @@ MODES
         context registered before a workflow on that branch reports it blocks
         every pull request, and the mode cannot see where it runs.
 
+    --deregister --context NAME [--context NAME ...] --staging DIR --confirm-write
+        De-registration. Removes the named contexts from the branch's required
+        checks through the required_status_checks endpoint and changes nothing
+        else: every other entry is carried as it is read, its app_id included,
+        and strict with it. It admits the write only when each context named is
+        in the live set, once, the live set holds no context twice, and the
+        contexts named are not the whole live set, and it refuses at exit 4
+        otherwise, before anything is written. CONTEXT_ORDER is not one of its
+        tests: a rollback removes a context the declaration still carries, and
+        a rename removes one it no longer does, and the output says which. The
+        sequence is --register's: self-test, capture (rsc-RESTORE.json is written
+        from it before admission), admission, compose, write, a read-back that
+        must equal the payload, and a scope check keyed by context name across
+        `checks` and `contexts` that fails on any other removed, added or
+        changed context and on any other moved setting. Exit 0 means the
+        contexts named are gone and nothing else moved; it does not mean
+        --assert holds, which a rollback's first step leaves failing by design.
+        --restore is its rollback. Wherever it refuses at exit 5 or exit 3 it
+        prints the hand path: remove each context named, by its exact string,
+        from the branch protection rule's required-contexts list, then read
+        protection back. Run it from a checkout of the protected branch before
+        the change that retires or renames the context merges: until then that
+        change's own head no longer reports the context, so it waits on a check
+        that cannot report.
+
     --restore --staging DIR --confirm-write
         Rollback. Re-applies the sub-resource captured before the write it
         rolls back -- rsc-PRE.json, composed into the payload rsc-RESTORE.json
@@ -161,8 +188,9 @@ MODES
         it is the capture. It refuses at exit 3 as well, nothing written, when
         it cannot write the rsc-RESTORE.json it composes where none is there,
         so a staging directory it cannot write to refuses unless that file is
-        already present, as --apply and --register leave it, and when it
-        cannot stage the body it sends in the system's temporary directory.
+        already present, as --apply, --register and --deregister leave it,
+        and when it cannot stage the body it sends in the system's temporary
+        directory.
         It does not run the self-test: a rollback is never refused for a
         reason that has nothing to do with it, and its arms run in CI on
         every pull request. Whether the host accepts `app_id: null` on that
@@ -188,9 +216,10 @@ EXIT CODES
        nothing was written; for --restore, also a file it could not write or
        stage before the write
     4  the live required-context set has drifted from the expected set, or is
-       not one --register admits
+       not one --register or --deregister admits
     5  the self-test did not pass, so no mode that writes, nor --plan, may run
-       (--plan, --apply, --register; --restore does not consult it)
+       (--plan, --apply, --register, --deregister; --restore does not consult
+       it)
     6  a write was required but `--confirm-write` was not given (nothing written)
     7  the write itself, or its read-back, failed at the transport layer
 
@@ -204,8 +233,8 @@ STAGING DIRECTORY
     which is public and where a protection snapshot would both disclose
     configuration and rot as corpus.
 
-    A staging directory holds one rollback point. --plan, --apply and
-    --register refuse at exit 3, before writing anything, when the rsc-PRE.json
+    A staging directory holds one rollback point. --plan, --apply, --register and
+    --deregister refuse at exit 3, before writing anything, when the rsc-PRE.json
     already there differs from their new capture, its checks compared in any
     order: that file is the rollback point of an earlier run, and --restore
     reads it. Restore from it, or pass a fresh directory. They refuse the same
@@ -533,9 +562,9 @@ def evaluate(raw, disabled=frozenset()):
 # WHAT A GREEN CENSUS DOES NOT MEAN. `GITHUB_TOKEN` cannot read the branch
 # protection API, so no check running in this repository's CI can confirm that
 # a context is REGISTERED. Registration remains an operator act outside any pull
-# request: --apply pins the contexts already registered, and --register adds a
-# declared context that is not yet registered, through the required_status_checks
-# endpoint, reading it back with the --assert conjuncts. The census makes an
+# request: --apply pins the contexts already registered, --register adds a
+# declared context that is not yet registered, and --deregister removes one,
+# through the required_status_checks endpoint, reading each write back. The census makes an
 # omission visible at pull-request time; it cannot make one impossible.
 # ==========================================================================
 
@@ -733,7 +762,8 @@ def _load_yaml():
     """The YAML parser the census reads with: PyYAML, imported here and only here.
 
     A function rather than a module-level import, so --assert and --restore never
-    need the parser -- --plan, --apply and --register run the self-test first,
+    need the parser -- --plan, --apply, --register and --deregister run the
+    self-test first,
     and its census arms do -- and so the self-test can hand the census a loader
     that fails (X95) and watch it refuse.
     """
@@ -5335,7 +5365,8 @@ def self_test(stream=sys.stdout):
         else:
             out("  PASS {}: {} -- {}".format(hid, summary, what))
 
-    # -- J, K, M: the registration, its keyed scope check, and the seam ----
+    # -- J, N, K, M: the registration, the de-registration, their keyed scope
+    # check, and the seam
     # Each arm looks its function up by name and runs inside its own try, so a
     # mode that does not exist is a graded FAIL and never a traceback that ends
     # the self-test before groups E and F report.
@@ -5344,11 +5375,11 @@ def self_test(stream=sys.stdout):
              register_arms()),
             ("N -- the de-registration mode: --deregister driven through injected I/O",
              deregister_arms()),
-            ("K -- the registration scope check, keyed by context name across checks "
-             "and contexts", scope_arms()),
-            ("M -- register-then-restore and register-then-apply: the "
-             "registration's rollback and its next step, on one stateful host",
-             seam_arms())):
+            ("K -- the keyed scope check, for a registration and a de-registration, "
+             "by context name across checks and contexts", scope_arms()),
+            ("M -- register-then-restore, register-then-apply, deregister-then-restore "
+             "and the rename walk: each mode's rollback and next step, on one "
+             "stateful host", seam_arms())):
         out("")
         out(header)
         for aid, what, drive in group_arms:
@@ -5379,7 +5410,8 @@ def self_test(stream=sys.stdout):
     # NO_PARSER_REMEDY, FINDING_TEXT, MARKER_NOTE, CENSUS_PRINT, CENSUS_REMEDY --
     # rather than a string built inside a function. It goes red wherever
     # --self-test runs: in CI, where the census step runs it on every pull
-    # request, and in --plan, --apply and --register, which refuse at exit 5.
+    # request, and in --plan, --apply, --register and --deregister, which refuse
+    # at exit 5.
     planted = ("They come apart two further ways, and naming only the first",
                "Three mechanisms for that are measured",
                "and the three classes that still escape both the reader",
@@ -5469,8 +5501,15 @@ def self_test(stream=sys.stdout):
         "every other live entry as it was, refused every live set and every "
         "naming it does not admit, exited 0 only where --assert held, and "
         "reported a landed write on a stream that cannot encode its text, the "
+        "de-registration mode removed exactly the named contexts, carried every "
+        "other live entry and strict as they were, refused every name the live set "
+        "does not carry and every naming it does not admit, never reported a "
+        "removal its read-back did not show, and printed the hand path wherever it "
+        "refused at exit 5 or 3, the "
         "keyed scope check failed every change beside the contexts named, "
-        "register-then-restore returned the host to its capture, the --apply that "
+        "register-then-restore returned the host to its capture, "
+        "deregister-then-restore did the same, the rename walk ended with the "
+        "declaration live and pinned, the --apply that "
         "NOT PINNED names pinned every carried entry from a fresh staging "
         "directory and failed a write that moved anything else, the registration "
         "census graded every arm the stated way with a control that reached rc 0, "
@@ -5557,8 +5596,7 @@ def run_apply(repo, branch, staging, confirm, fetch=gh_fetch_json,
             "at: re-derive CONTEXT_ORDER, re-run --self-test, and reconcile "
             "SECURITY.md's Branch Protection Posture record in the same change. A "
             "declared context the live set lacks is added with --register; a live "
-            "context outside CONTEXT_ORDER is removed by an edit this tool does not "
-            "make.")
+            "context outside CONTEXT_ORDER is removed with --deregister.")
         return 4
     out("      {} contexts, set-equal to the expected set".format(len(checks)))
 
@@ -5719,8 +5757,9 @@ def run_register(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
         if outside:
             out("       outside CONTEXT_ORDER = {}".format(outside))
         out("Nothing was written. This mode adds declared contexts and never removes "
-            "one: a live context CONTEXT_ORDER does not carry, or carries twice, is "
-            "removed by an edit this tool does not make.")
+            "one: a live context CONTEXT_ORDER does not carry is removed with "
+            "--deregister; a live set that lists a context twice is mended by an "
+            "edit this tool does not make.")
         return 4
     delta = [c for c in CONTEXT_ORDER if c not in live]
     if not delta:
@@ -6181,10 +6220,11 @@ def run_restore(repo, branch, staging, confirm, fetch=gh_fetch_json,
     # member beside that key would otherwise reach the host unchecked. It is
     # staged in the system's temporary directory rather than the staging one, so
     # a rollback from a staging directory it cannot write to still runs when
-    # rsc-RESTORE.json is already there, as --apply and --register leave it;
-    # without that file, the write of it above refuses first. The finally covers
-    # the whole step, from mkstemp to the write's return, so the file is removed
-    # however the step ends, the PATCH line failing to print included.
+    # rsc-RESTORE.json is already there, as --apply, --register and --deregister
+    # leave it; without that file, the write of it above refuses first. The
+    # finally covers the whole step, from mkstemp to the write's return, so the
+    # file is removed however the step ends, the PATCH line failing to print
+    # included.
     body_f = None
     try:
         try:
