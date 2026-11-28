@@ -92,7 +92,7 @@ moves a commit that no tag names to the action's latest commit rather than to it
 |---|---|
 | Accept it, with an owner and a reason | **selected** |
 | Refuse every such advisory job | rejected: it refuses every advisory matrix and reusable call, legitimate and common shapes, and reverses ADR-043 D3's "an advisory matrix job stays legal" with no instance on the tree |
-| Refuse only where the computed context could equal a declared one | rejected: undecidable for an expression, so a partial check would read as full coverage, and for a matrix it rests on a naming rule nobody measured |
+| Refuse only where the computed context could equal a declared one | rejected: undecidable for an expression, so a partial check would read as full coverage, and for a matrix or a reusable call it rests on a naming rule `[INFERRED]` from the census's refusal texts and never measured |
 | Grade it against the runs | rejected, for the path filter's reasons |
 
 **A `strategy` with no matrix on a required job.**
