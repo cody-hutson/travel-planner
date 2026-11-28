@@ -52,9 +52,11 @@ that also claim `required`, sits in a workflow that `pull_request` triggers with
 and no `types:` list that leaves out `synchronize`, and is listed both in `CONTEXT_ORDER` in
 `scripts/pin-required-checks.py` and in [SECURITY.md](SECURITY.md), *Branch Protection
 Posture*. Once the change that adds a required job merges, the operator registers its
-context with `scripts/pin-required-checks.py --register`; a renamed job's old context is
-removed from the branch's required checks by hand, since `--register` refuses a live context
-the declaration no longer carries.
+context with `scripts/pin-required-checks.py --register`. A renamed or retired job's old
+context leaves the branch's required checks first, by
+`scripts/pin-required-checks.py --deregister`, before the change that drops it can merge,
+because that change's own head no longer reports it; a renamed job's new context is then
+registered with `--register`.
 
 ### Locale posture of the guard suites
 
