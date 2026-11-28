@@ -52,8 +52,9 @@ MODES
         census arm builds and grades a synthetic tree in a temporary directory,
         never this repository's workflows. It runs the assertion matrix, the
         conjunct-removal matrix, the orchestrator guard arms, the restore arms,
-        the registration, keyed-scope and register-then-restore arms, the
-        census arms and the SECURITY.md arm. This is the arm that makes the
+        the registration, de-registration, keyed-scope, register-then-restore
+        and deregister-then-restore arms, the census arms and the SECURITY.md
+        arm. This is the arm that makes the
         tool trustworthy before it is ever pointed at a live branch, and it is
         the arm to run in CI: the census step in .github/workflows/security.yml
         runs it ahead of the census on every pull request. It needs PyYAML for
@@ -68,11 +69,19 @@ MODES
         that more than one job reports, and a job claiming required in a
         workflow that a pull request into main, or a push to one, does not run:
         no pull_request trigger, or a filter on it that leaves out `main` or
-        `synchronize`. It refuses a job claiming required that carries a
-        job-level `if:`, or that needs a job not claiming required, because
+        `synchronize`. It also reports a `uses:` line in a job claiming
+        required that names its action by anything but a full commit with
+        that commit's release in a comment on the same line; a local action
+        is admitted, and what an action itself runs is not read. It refuses
+        a job claiming required that carries a job-level `if:`, or that needs
+        a job not claiming required, because
         GitHub can skip such a job without its check blocking the merge. It
-        answers the question a new suite's author is never asked -- does this
-        job bind? -- at pull-request time, on the author's own pull request.
+        refuses one in a workflow whose pull_request trigger carries a path
+        filter, or a branch pattern that decides whether a pull request into
+        main runs it, because only that pull request's diff, or GitHub's
+        filter grammar, settles it. It answers the question a new suite's
+        author is never asked -- does this job bind? -- at pull-request time,
+        on the author's own pull request.
 
         It needs PyYAML and imports it only here and in the self-test. It uses
         the pure-Python SafeLoader and composes nodes without constructing
@@ -108,7 +117,8 @@ MODES
         one: a live set that differs -- a context declared and not yet
         registered, or one retired -- stops at the drift guard (exit 4) before
         anything is written. A declared context not yet registered is added
-        by --register.
+        by --register, and a live context the declaration no longer carries
+        is removed by --deregister.
 
     --register --context NAME [--context NAME ...] --staging DIR --confirm-write
         Registration. Adds the named contexts to the branch's required checks
@@ -145,6 +155,31 @@ MODES
         context registered before a workflow on that branch reports it blocks
         every pull request, and the mode cannot see where it runs.
 
+    --deregister --context NAME [--context NAME ...] --staging DIR --confirm-write
+        De-registration. Removes the named contexts from the branch's required
+        checks through the required_status_checks endpoint and changes nothing
+        else: every other entry is carried as it is read, its app_id included,
+        and strict with it. It admits the write only when each context named is
+        in the live set, once, the live set holds no context twice, and the
+        contexts named are not the whole live set, and it refuses at exit 4
+        otherwise, before anything is written. CONTEXT_ORDER is not one of its
+        tests: a rollback removes a context the declaration still carries, and
+        a rename removes one it no longer does, and the output says which. The
+        sequence is --register's: self-test, capture (rsc-RESTORE.json is written
+        from it before admission), admission, compose, write, a read-back that
+        must equal the payload, and a scope check keyed by context name across
+        `checks` and `contexts` that fails on any other removed, added or
+        changed context and on any other moved setting. Exit 0 means the
+        contexts named are gone and nothing else moved; it does not mean
+        --assert holds, which a rollback's first step leaves failing by design.
+        --restore is its rollback. Wherever it refuses at exit 5 or exit 3 it
+        prints the hand path: remove each context named, by its exact string,
+        from the branch protection rule's required-contexts list, then read
+        protection back. Run it from a checkout of the protected branch before
+        the change that retires or renames the context merges: until then that
+        change's own head no longer reports the context, so it waits on a check
+        that cannot report.
+
     --restore --staging DIR --confirm-write
         Rollback. Re-applies the sub-resource captured before the write it
         rolls back -- rsc-PRE.json, composed into the payload rsc-RESTORE.json
@@ -161,8 +196,9 @@ MODES
         it is the capture. It refuses at exit 3 as well, nothing written, when
         it cannot write the rsc-RESTORE.json it composes where none is there,
         so a staging directory it cannot write to refuses unless that file is
-        already present, as --apply and --register leave it, and when it
-        cannot stage the body it sends in the system's temporary directory.
+        already present, as --apply, --register and --deregister leave it,
+        and when it cannot stage the body it sends in the system's temporary
+        directory.
         It does not run the self-test: a rollback is never refused for a
         reason that has nothing to do with it, and its arms run in CI on
         every pull request. Whether the host accepts `app_id: null` on that
@@ -188,9 +224,10 @@ EXIT CODES
        nothing was written; for --restore, also a file it could not write or
        stage before the write
     4  the live required-context set has drifted from the expected set, or is
-       not one --register admits
+       not one --register or --deregister admits
     5  the self-test did not pass, so no mode that writes, nor --plan, may run
-       (--plan, --apply, --register; --restore does not consult it)
+       (--plan, --apply, --register, --deregister; --restore does not consult
+       it)
     6  a write was required but `--confirm-write` was not given (nothing written)
     7  the write itself, or its read-back, failed at the transport layer
 
@@ -204,8 +241,8 @@ STAGING DIRECTORY
     which is public and where a protection snapshot would both disclose
     configuration and rot as corpus.
 
-    A staging directory holds one rollback point. --plan, --apply and
-    --register refuse at exit 3, before writing anything, when the rsc-PRE.json
+    A staging directory holds one rollback point. --plan, --apply, --register and
+    --deregister refuse at exit 3, before writing anything, when the rsc-PRE.json
     already there differs from their new capture, its checks compared in any
     order: that file is the rollback point of an earlier run, and --restore
     reads it. Restore from it, or pass a fresh directory. They refuse the same
@@ -236,6 +273,11 @@ import tempfile
 # is a set someone has to look at. SECURITY.md's Branch Protection Posture
 # record lists the same set, and the self-test's group F fails whenever the two
 # disagree, in either direction.
+#
+# The `uses:` lines of these contexts' jobs name each action by a full commit with
+# its release beside it, and the census's UNPINNED finding holds that on every pull
+# request. How the commits are kept current is stated in SECURITY.md's Branch
+# Protection Posture record, beside the same list of contexts.
 # --------------------------------------------------------------------------
 APP_ID = 15368
 
@@ -533,9 +575,9 @@ def evaluate(raw, disabled=frozenset()):
 # WHAT A GREEN CENSUS DOES NOT MEAN. `GITHUB_TOKEN` cannot read the branch
 # protection API, so no check running in this repository's CI can confirm that
 # a context is REGISTERED. Registration remains an operator act outside any pull
-# request: --apply pins the contexts already registered, and --register adds a
-# declared context that is not yet registered, through the required_status_checks
-# endpoint, reading it back with the --assert conjuncts. The census makes an
+# request: --apply pins the contexts already registered, --register adds a
+# declared context that is not yet registered, and --deregister removes one,
+# through the required_status_checks endpoint, reading each write back. The census makes an
 # omission visible at pull-request time; it cannot make one impossible.
 # ==========================================================================
 
@@ -565,7 +607,8 @@ POSTURE_VALUES = ("required", "advisory")
 
 # The census's emittable finding set. The self-test asserts a bijection between
 # it and the codes the arms name, in both directions (E0).
-CENSUS_CODES = ("UNREGISTERED", "ABSENT", "UNDECLARED", "DUPLICATE", "UNTRIGGERED")
+CENSUS_CODES = ("UNREGISTERED", "ABSENT", "UNDECLARED", "DUPLICATE", "UNTRIGGERED",
+                "UNPINNED")
 
 # Every reason the census refuses. A refusal is exit 2 and never exit 1: "I cannot
 # vouch for this" is not "the workflows and the declaration disagree". The
@@ -575,7 +618,7 @@ REFUSAL_CODES = (
     "NOT-ONE-DOCUMENT", "NO-JOBS", "NO-JOB", "KEY-TWICE", "MERGE-KEY",
     "KEY-NOT-TEXT", "JOB-NOT-MAPPING", "NAME-NOT-TEXT",
     "RUNTIME-NAME", "RUNTIME-MATRIX", "RUNTIME-REUSABLE",
-    "RUNTIME-CONDITION", "RUNTIME-NEEDS")
+    "RUNTIME-CONDITION", "RUNTIME-NEEDS", "RUNTIME-PATHS", "RUNTIME-PATTERN")
 
 PR_TRIGGER = "pull_request"
 # The branch a required check guards, and the activity type a push to an open pull
@@ -585,11 +628,27 @@ PR_BRANCH = "main"
 PR_PUSH_TYPE = "synchronize"
 # GitHub's filter-pattern characters: `*`, `?`, `+`, a bracket, the escaping
 # backslash, and `!` as a pattern's first character, the only place GitHub gives it
-# a meaning. A `branches:` filter carrying one is left to GitHub's grammar (X116).
-# For `branches-ignore:` only an entry opening with `!` defers to that grammar
-# (X119); a literal `main` beside any other pattern still shuts `main` out (X118).
+# a meaning. Where a pattern decides whether a pull request into `main` runs the
+# workflow, _trigger_refusal refuses a job claiming required, RUNTIME-PATTERN: a
+# `branches:` filter with an entry opening with `!` (X120, X138) or with a pattern
+# and no literal `main` (X116), and a `branches-ignore:` filter with a pattern
+# (X124), unless it names `main` and no entry opens with `!` (X119). A literal
+# `main` beside any other pattern in `branches-ignore:` still shuts `main` out
+# whatever the pattern matches (X118), and in `branches:` admits it (X125).
 _RE_PATTERN = re.compile(r"[*?+\[\]\\]|^!")
 _NULL_TAG = "tag:yaml.org,2002:null"
+# A step's `uses:` value pinned by commit: OWNER/NAME, an optional path inside that
+# repository, `@` and a full lowercase commit (X131); and the release that commit
+# stands for, in a comment on the same line after the value (X132). A tag, a branch
+# and a short commit fail the first (X130, X133). A local action is this
+# repository's own tree and is admitted (X136). A `docker://` reference is a kind
+# of its own, because Dependabot does not follow one and the commit form does not
+# apply to it (X137). Only the line is read: neither what a local or pinned action
+# itself runs nor whether the commit is the release its comment names (X135).
+_RE_PINNED_ACTION = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^@\s]+)?@[0-9a-f]{40}")
+_RE_RELEASE_COMMENT = re.compile(r"\s+#\s*v?[0-9]+\.[0-9]+\.[0-9]+\b")
+LOCAL_ACTION = "./"
+DOCKER_ACTION = "docker://"
 
 _RE_MARKER = re.compile(r"^(\s*)#\s*gate-efficacy:\s*posture\s*=\s*(\S+)")
 # YAML 1.1's line breaks -- the set PyYAML's marks count -- so a line index here is
@@ -617,10 +676,12 @@ REFUSAL_TEXT = {
     "JOB-NOT-MAPPING": "a job's value is not a mapping",
     "NAME-NOT-TEXT": "a job's `name:` is empty or is not a scalar, and what GitHub reports for it was not measured",
     "RUNTIME-NAME": "a job claiming required has a `name:` carrying an expression, so GitHub computes its context when the job runs",
-    "RUNTIME-MATRIX": "a job claiming required carries a `strategy`, so GitHub extends its context with matrix values when it runs",
+    "RUNTIME-MATRIX": "a job claiming required carries a `strategy`: with a `matrix`, GitHub extends its context with the matrix values when it runs, and without one, what GitHub reports for the job was not measured",
     "RUNTIME-REUSABLE": "a job claiming required calls a reusable workflow, so its checks report under names composed with the called workflow's jobs",
     "RUNTIME-CONDITION": "a job claiming required carries a job-level `if:`, and GitHub documents that a job skipped by its own `if:` reports Success, so the required check could pass without the job running",
     "RUNTIME-NEEDS": "a job claiming required `needs:` a job that does not itself claim required, and GitHub documents that a job skipped because a job it needs failed may not block the merge, so the required check could pass without the job running",
+    "RUNTIME-PATHS": "a job claiming required sits in a workflow whose `pull_request` trigger carries a `paths:` or `paths-ignore:` filter, and GitHub documents that a workflow its path filter skips leaves its checks pending, so whether a pull request into `main` can merge turns on that pull request's diff",
+    "RUNTIME-PATTERN": "a job claiming required sits in a workflow whose `pull_request` branch filter carries a pattern that decides whether a pull request into `main` runs it, which GitHub's filter-pattern grammar settles and this census does not evaluate",
 }
 
 # NO-PARSER's remedy is not here: it turns on which interpreter failed to load the
@@ -639,10 +700,12 @@ REFUSAL_REMEDY = {
     "JOB-NOT-MAPPING": "write the job as a mapping of its properties",
     "NAME-NOT-TEXT": "give the job a literal `name:`, or delete the key so that the job's key is its context",
     "RUNTIME-NAME": "give a job that claims required a literal `name:`, so the context it reports is the text the declaration carries",
-    "RUNTIME-MATRIX": "declare the job advisory, or split the matrix into jobs that each carry a literal `name:`",
+    "RUNTIME-MATRIX": "delete a `strategy` that carries no `matrix`; otherwise declare the job advisory, or split the matrix into jobs that each carry a literal `name:`",
     "RUNTIME-REUSABLE": "declare the calling job advisory; a required check on a reusable workflow is registered under the composed name the run reports, which this census does not compute",
     "RUNTIME-CONDITION": "drop the job-level `if:`, so that the job runs whenever its workflow does, or declare the job advisory",
-    "RUNTIME-NEEDS": "have each job it needs claim required too, or drop the dependency",
+    "RUNTIME-NEEDS": "have each job it needs claim required too, drop the dependency, or declare the job advisory",
+    "RUNTIME-PATHS": "delete the path filter from the `pull_request` trigger, so that the job runs on every pull request into `main`, or declare the job advisory",
+    "RUNTIME-PATTERN": "name `main` literally in the `branches:` filter, with no entry opening with `!`, or take the pattern out of `branches-ignore:`, so that the file decides a pull request into `main` runs the job, or declare the job advisory",
 }
 
 # On the runner the census runs under the system python3, the interpreter the
@@ -671,6 +734,9 @@ FINDING_TEXT = {
     "UNTRIGGERED-BRANCHES": "claims posture=required, but the `branches:` filter on its workflow's pull_request trigger names no `main` and carries no pattern, so no pull request into `main` runs it and its check stays pending on every one",
     "UNTRIGGERED-IGNORED": "claims posture=required, but the `branches-ignore:` filter on its workflow's pull_request trigger names `main`, so no pull request into `main` runs it and its check stays pending on every one",
     "UNTRIGGERED-TYPES": "claims posture=required, but the `types:` filter on its workflow's pull_request trigger names no `synchronize`, so a push to a pull request starts no run on its new head commit and the check stays pending",
+    "UNPINNED": "claims posture=required, and the `uses:` of its step on line {line} is {uses}, which does not name the action by a full commit -- a tag, a branch and a short commit can each move -- so what that line runs inside this required check can change with no change to this repository",
+    "UNPINNED-COMMENT": "claims posture=required, and the `uses:` of its step on line {line} is {uses}, a full commit with no release named in a comment on the same line, so neither a reader nor Dependabot can tell which release the commit stands for",
+    "UNPINNED-DOCKER": "claims posture=required, and the `uses:` of its step on line {line} is {uses}, a `docker://` reference, which Dependabot does not follow, so nothing keeps what it names current, whether a tag or a digest names it",
 }
 
 MARKER_NOTE = {
@@ -690,18 +756,23 @@ CENSUS_PRINT = {
     "REFUSED-FILE": "    {file} -- {code}: {why}{detail}",
     "REMEDY": "        Remedy: {remedy}.",
     "FAILED": "CENSUS FAILED -- {n} finding(s).",
-    "CLEAN": "CENSUS CLEAN -- every job declares a posture; the jobs claiming required are set-equal to CONTEXT_ORDER in both directions; no declared or claimed context is reported by more than one job; and every workflow that holds a required job runs, so far as its file decides it, on each pull request into `main` and on each push to one.",
+    "CLEAN": "CENSUS CLEAN -- every job declares a posture; the jobs claiming required are set-equal to CONTEXT_ORDER in both directions; no declared or claimed context is reported by more than one job; every workflow that holds a required job runs, so far as its file decides it, on each pull request into `main` and on each push to one, with no path filter or branch pattern deciding it; and every `uses:` line in a job claiming required names a full commit with its release beside it, or a local action.",
 }
 
 CENSUS_REMEDY = (
     "  UNREGISTERED  a job claims to bind and the declaration does not carry it.",
-    "                Add the context to CONTEXT_ORDER in this file and to",
-    "                SECURITY.md; once that change merges, the operator",
-    "                registers it with --register -- or declare the job",
+    "                Add the context to CONTEXT_ORDER in",
+    "                scripts/pin-required-checks.py and to the Required status",
+    "                checks row of SECURITY.md; once that change merges, the",
+    "                operator registers it with --register -- or declare the job",
     "                `posture=advisory` and say why in the line beneath.",
     "  ABSENT        the declaration carries a context no job claims. The job was",
     "                renamed or removed; protection now waits on a check that",
-    "                can never report.",
+    "                can never report. Restore the job, or take the context out",
+    "                of CONTEXT_ORDER in scripts/pin-required-checks.py and out",
+    "                of the Required status checks row of SECURITY.md, and have",
+    "                the operator remove it from the branch's required checks",
+    "                with --deregister before that change merges.",
     "  UNDECLARED    a job has not answered the question. Put exactly ONE",
     "                `# gate-efficacy: posture=required` or `=advisory` as the",
     "                FIRST line of the comment block directly above its job",
@@ -717,6 +788,15 @@ CENSUS_REMEDY = (
     "                pull_request trigger, or a filter on that trigger leaves out",
     "                `main` or `synchronize`. Trigger the workflow on",
     "                pull_request with no such filter, or declare the job advisory.",
+    "  UNPINNED      a `uses:` line in a job claiming required names its action by",
+    "                a reference that can move, by a commit with no release named",
+    "                beside it, or as a `docker://` image. Name the full commit",
+    "                the release resolves to, with that release in a comment on",
+    "                the same line -- uses: OWNER/NAME@<commit> # vX.Y.Z. A",
+    "                `docker://` image has no such form and nothing keeps it",
+    "                current: run the action from its repository by commit, or",
+    "                declare the job advisory. SECURITY.md's Branch Protection",
+    "                Posture record says how the commits are kept current.",
 )
 
 
@@ -733,7 +813,8 @@ def _load_yaml():
     """The YAML parser the census reads with: PyYAML, imported here and only here.
 
     A function rather than a module-level import, so --assert and --restore never
-    need the parser -- --plan, --apply and --register run the self-test first,
+    need the parser -- --plan, --apply, --register and --deregister run the
+    self-test first,
     and its census arms do -- and so the self-test can hand the census a loader
     that fails (X95) and watch it refuse.
     """
@@ -832,10 +913,13 @@ def _untriggered(yaml, on):
     the file decides it: a FINDING_TEXT key, or None when nothing in the file stops it.
 
     Only `pull_request` is a trigger here, so a workflow triggered by
-    `pull_request_target` or `merge_group` alone fails closed. A `branches:` filter
-    admits `main` when it names it, and one carrying a pattern is left to GitHub's
-    grammar (X116). A `branches-ignore:` filter shuts `main` out when it names it,
-    unless an entry opens with `!`, which can negate an earlier entry under GitHub's
+    `pull_request_target` or `merge_group` alone fails closed. This decides the
+    literal cases only: where a pattern decides whether a pull request into `main`
+    runs the workflow, _trigger_refusal has already refused a job claiming
+    required, RUNTIME-PATTERN (X116, X119, X120, X124, X138), so the pattern
+    branches below never reach a finding. A `branches:` filter admits `main` when it
+    names it. A `branches-ignore:` filter shuts `main` out when it names it, unless
+    an entry opens with `!`, which can negate an earlier entry under GitHub's
     pattern grammar. A `types:` filter admits a push when it names `synchronize`. A
     `branches:` or `types:` filter in a shape GitHub's schema does not give it names
     nothing, so it admits nothing; such a `branches-ignore:` filter, or a trigger
@@ -865,6 +949,51 @@ def _untriggered(yaml, on):
         names = filters["types"]
         if names is None or PR_PUSH_TYPE not in names:
             return "UNTRIGGERED-TYPES"
+    return None
+
+
+def _trigger_refusal(yaml, on):
+    """(code, detail) when whether a pull request into `main` runs the workflow turns
+    on something its file does not decide -- the pull request's diff, or a pattern
+    in GitHub's filter grammar -- else None.
+
+    Read for the `pull_request` trigger only: a filter on any other event decides
+    nothing about a pull request's checks (X122). A path filter governs where it and
+    a branch filter are both present, because it is read first. A `branches:` filter
+    is refused when an entry opens with `!`, since GitHub documents that a negative
+    pattern after a positive match excludes the ref, so a literal `main` beside it
+    decides nothing (X138, X120), and when it carries a pattern and no literal
+    `main` (X116); a literal `main` beside any other pattern admits `main` (X125). A
+    `branches-ignore:` filter carrying a pattern is refused (X124, X119) unless it
+    names `main` and no entry opens with `!`, which shuts `main` out whatever the
+    pattern matches (X118). A filter in a shape GitHub's schema does not give it is
+    _untriggered's to read, not this function's.
+    """
+    if not isinstance(on, yaml.MappingNode):
+        return None
+    trigger = {key: value for key, _, value in _pairs(yaml, on, "the `on` mapping")}
+    pr = trigger.get(PR_TRIGGER)
+    if not isinstance(pr, yaml.MappingNode):
+        return None
+    filters = {key: value for key, _, value in
+               _pairs(yaml, pr, "the `pull_request` trigger")}
+    for key in ("paths", "paths-ignore"):
+        if key in filters:
+            return ("RUNTIME-PATHS", "its `pull_request` trigger carries `{}:`".format(key))
+    names = _names(yaml, filters["branches"]) if "branches" in filters else None
+    if names is not None:
+        if any(n.startswith("!") for n in names):
+            return ("RUNTIME-PATTERN", "its `branches:` filter carries an entry that "
+                                       "opens with `!`")
+        if PR_BRANCH not in names and any(_RE_PATTERN.search(n) for n in names):
+            return ("RUNTIME-PATTERN", "its `branches:` filter carries a pattern and no "
+                                       "literal `main`")
+    names = _names(yaml, filters["branches-ignore"]) if "branches-ignore" in filters else None
+    if names is not None and any(_RE_PATTERN.search(n) for n in names):
+        shut = PR_BRANCH in names and not any(n.startswith("!") for n in names)
+        if not shut:
+            return ("RUNTIME-PATTERN", "its `branches-ignore:` filter carries a pattern "
+                                       "that decides whether `main` is shut out")
     return None
 
 
@@ -909,6 +1038,46 @@ def _bind_marker(lines, comments, key_node, keys_on_line):
     return (None, None)
 
 
+def _unpinned(yaml, props, where, lines):
+    """(line, shown, kind) for each `uses:` line in a job's steps that does not name
+    its action by a full commit with that commit's release in a comment on the same
+    line; `kind` is the FINDING_TEXT key for that line, and `shown` is the value as
+    the finding prints it.
+
+    Read for a job claiming required only, and only the line: what a local or a
+    pinned action itself runs is not read, and nor is whether the commit is the
+    release its comment names (X135, X136). A step that is not a mapping is left to
+    the schema, which actionlint checks in this same job. A step mapping is read
+    through _pairs, so a key it writes twice, or a merge key, refuses the file.
+    """
+    rows = []
+    steps = props.get("steps")
+    if not isinstance(steps, yaml.SequenceNode):
+        return rows
+    for step in steps.value:
+        if not isinstance(step, yaml.MappingNode):
+            continue
+        for p, _, node in _pairs(yaml, step, "{}'s step".format(where),
+                                 not_mapping="JOB-NOT-MAPPING"):
+            if p != "uses":
+                continue
+            line = node.start_mark.line + 1
+            if not isinstance(node, yaml.ScalarNode) or node.tag == _NULL_TAG:
+                rows.append((line, "a value that is not text", "UNPINNED"))
+                continue
+            text = node.value
+            if text.startswith(LOCAL_ACTION):
+                continue
+            if text.startswith(DOCKER_ACTION):
+                rows.append((line, repr(text), "UNPINNED-DOCKER"))
+            elif not _RE_PINNED_ACTION.fullmatch(text):
+                rows.append((line, repr(text), "UNPINNED"))
+            elif not _RE_RELEASE_COMMENT.match(
+                    lines[node.end_mark.line][node.end_mark.column:]):
+                rows.append((line, repr(text), "UNPINNED-COMMENT"))
+    return rows
+
+
 def _read_workflow(yaml, rel, path):
     """The job records of one workflow file, or a CensusRefusal naming why not."""
     try:
@@ -938,6 +1107,7 @@ def _read_workflow(yaml, rel, path):
     if "jobs" not in top:
         raise CensusRefusal("NO-JOBS")
     untriggered = _untriggered(yaml, top.get("on"))
+    trigger_refusal = _trigger_refusal(yaml, top.get("on"))
     entries = _pairs(yaml, top["jobs"], "the `jobs` mapping")
     if not entries:
         raise CensusRefusal("NO-JOB")
@@ -958,6 +1128,7 @@ def _read_workflow(yaml, rel, path):
             name = node.value
         raw, note = _bind_marker(lines, comments, key_node, keys_on_line)
         posture = raw if raw in POSTURE_VALUES else None
+        unpinned = []
         if posture == "required":
             if "${{" in name:
                 raise CensusRefusal("RUNTIME-NAME", where)
@@ -967,11 +1138,15 @@ def _read_workflow(yaml, rel, path):
                 raise CensusRefusal("RUNTIME-REUSABLE", where)
             if "if" in props:
                 raise CensusRefusal("RUNTIME-CONDITION", where)
+            if trigger_refusal:
+                raise CensusRefusal(trigger_refusal[0], "{}: {}".format(
+                    where, trigger_refusal[1]))
             if "needs" in props:
                 needs.append((where, props["needs"]))
+            unpinned = _unpinned(yaml, props, where, lines)
         records.append({"file": rel, "key": key, "name": name, "posture": posture,
                         "raw": raw, "note": note, "line": key_node.start_mark.line + 1,
-                        "untriggered": untriggered})
+                        "untriggered": untriggered, "unpinned": unpinned})
     # A required job may need a job written below it, so the jobs it needs are
     # checked once every posture in the file is known.
     bound = set(r["key"] for r in records if r["posture"] == "required")
@@ -1054,6 +1229,12 @@ def census_findings(jobs):
         if job["posture"] == "required" and job["untriggered"]:
             findings.append(("UNTRIGGERED", job["file"], job["name"],
                              FINDING_TEXT[job["untriggered"]]))
+    # A record carries `unpinned` rows only where its job claims required, so an
+    # advisory job's `uses:` lines are never graded here (X134).
+    for job in sorted(jobs, key=lambda j: (j["file"], j["key"])):
+        for line, shown, kind in job.get("unpinned", ()):
+            findings.append(("UNPINNED", job["file"], job["name"],
+                             FINDING_TEXT[kind].format(line=line, uses=shown)))
     return findings
 
 
@@ -1171,9 +1352,12 @@ _CENSUS_LIMIT = (
     "jobs claiming required are set-equal to CONTEXT_ORDER in both directions; no",
     "declared or claimed context is reported by more than one job; every job",
     "claiming required sits in a workflow that, so far as its file decides it, runs",
-    "on each pull request into `main` and on each push to one; and no job claiming",
-    "required carries a job-level `if:` or needs a job that does not itself claim",
-    "required.",
+    "on each pull request into `main` and on each push to one, with no path filter",
+    "and no branch pattern deciding it; no job claiming required carries a",
+    "job-level `if:` or needs a job that does not itself claim required; and every",
+    "`uses:` line in a job claiming required names its action by a full commit,",
+    "with that commit's release in a comment on the same line, or names a local",
+    "action.",
     "",
     "WHAT A PARSER CANNOT DECIDE, so this census does not grade it. These are",
     "structural limits, each stated with the instances measured so far. The list",
@@ -1182,21 +1366,30 @@ _CENSUS_LIMIT = (
     "Whether a required job runs on a given pull request, where the file alone does",
     "not decide it. The census grades what the file decides -- the `pull_request`",
     "trigger, its `branches:`, `branches-ignore:` and `types:` filters written as",
-    "literal names, and a required job's own `if:` and `needs:` -- and each case",
-    "below turns on something more. Each reads CLEAN here, measured; each outcome is",
-    "GitHub's documented behaviour, not measured by this census.",
-    "- A `paths:` filter on the `pull_request` trigger. A pull request that touches",
-    "  no matching path never runs the job, so the check stays pending and the merge",
-    "  is blocked. Only each pull request's diff decides it (X96).",
-    "- A pattern in a branch filter. Whether `release/**`, or any pattern, matches",
-    "  `main` is GitHub's filter grammar to decide, and this census does not",
-    "  evaluate it; a filter that leaves `main` out leaves the check pending on",
-    "  every pull request into `main` (X116, X119, X120).",
-    "Nor does it grade a job that claims no posture of required and whose `name:` is",
-    "computed at run time: that job is compared to no declared context here, so one",
-    "whose expression evaluates to a declared context reads CLEAN (X105), while at",
-    "run time it reports that context beside the job that claims it, and which of",
-    "their check runs GitHub counts was not measured.",
+    "literal names, and a required job's own `if:` and `needs:` -- and refuses a",
+    "required job whose run turns on more: a `paths:` or `paths-ignore:` filter on",
+    "that trigger, which only each pull request's diff settles (X96, X121), and a",
+    "branch filter whose pattern decides whether a pull request into `main` runs",
+    "it, which GitHub's filter grammar settles and this census does not evaluate",
+    "(X116, X119, X120, X124, X138). The outcome each refusal guards against -- a",
+    "check left pending and a merge blocked -- is GitHub's documented behaviour, not",
+    "measured by this census.",
+    "Nor does it grade the context a job that claims no posture of required reports",
+    "when GitHub computes it at run time: a `name:` carrying an expression (X105), a",
+    "`name:` that a matrix extends with its values (X128), or the names a call to a",
+    "reusable workflow composes (X129), which can equal a declared context only",
+    "where that context is written in the composed form. Such a job is compared to",
+    "no declared context here, so one whose context at run time is a declared",
+    "context reads CLEAN, while at run time it reports that context beside the job",
+    "that claims it, and which of their check runs GitHub counts was not measured.",
+    "This limit is accepted, and its reason and owner are recorded in ADR-057,",
+    "under reference/adr/.",
+    "What the action a required job's `uses:` line names itself runs. The census",
+    "grades the line -- the reference's shape and the release comment beside it --",
+    "so a local action (X136), or a pinned action, can run another action or an",
+    "image by a reference that moves while the census reads CLEAN. Nor does it",
+    "check that a pinned commit is the release its comment names, or a commit of",
+    "that action's repository at all: it makes no network call (X135).",
     "How GitHub's own parser reads the file. It was not run. Where YAML 1.1 and YAML",
     "1.2 read a character differently -- a line break to YAML 1.1 and content to",
     "YAML 1.2 -- this census refuses the file (X86, X108, X109); a disagreement not",
@@ -1204,7 +1397,7 @@ _CENSUS_LIMIT = (
     "Whether GitHub accepts the workflow at all. A parser decides the document, not",
     "the workflow schema. `Workflow SAST (actionlint)`, in this same job, checks the",
     "schema: a job carrying a key GitHub does not define reads CLEAN here and is",
-    "rejected there.",
+    "rejected there (X127).",
 )
 
 
@@ -1600,27 +1793,36 @@ def pin_leaves(pre_full):
     return entries, leaves
 
 
-def registration_scope(pre_full, post_full, names):
-    """The registration's scope check over the full protection objects captured
-    before and after the write. Returns (ok, problems, notes).
+def keyed_scope(pre_full, post_full, added=(), removed=()):
+    """The scope check of a write that adds or removes contexts by name, over the
+    full protection objects captured before and after it. Returns (ok, problems,
+    notes). registration_scope and deregistration_scope are its two directions.
 
     `checks` is compared keyed by context name, never by index: the contexts added
-    must be exactly `names`, each pinned to APP_ID; none is removed; no existing
-    entry's app_id changes; and no context is listed twice afterwards. `contexts`
-    is compared by name the same way. Where `contexts` is absent before and after
-    it is not graded, and a note says so: it is the API's older form, and a correct
-    write must not fail the day the host stops returning it. Present on one side
-    only, it fails. Every other leaf goes through scope_diff over copies with
-    `checks` and `contexts` removed, and none may differ. scope_diff cannot grade
-    `checks` itself: it compares indexed leaves, so an insertion shifts every
-    later index. --apply can grade with it because its write inserts nothing: it
-    expects exactly the app_id leaves it moves, two for each entry it pins
-    (pin_leaves).
+    must be exactly `added`, each pinned to APP_ID; the contexts removed must be
+    exactly `removed`; no surviving entry's app_id changes; and no context is
+    listed twice afterwards. A name given twice in either list, or in both, is a
+    problem of the naming alone. `contexts` is compared by name the same way, in
+    both directions. Where `contexts` is absent before and after it is not graded,
+    and a note says so: it is the API's older form, and a correct write must not
+    fail the day the host stops returning it. Present on one side only, it fails.
+    Every other leaf goes through scope_diff over copies with `checks` and
+    `contexts` removed, and none may differ. scope_diff cannot grade `checks`
+    itself: it compares indexed leaves, so an insertion or a removal shifts every
+    later index. --apply can grade with it because its write inserts and removes
+    nothing: it expects exactly the app_id leaves it moves, two for each entry it
+    pins (pin_leaves).
     """
     problems, notes = [], []
-    want = set(names)
-    if len(want) != len(names):
-        problems.append("a context is named more than once: {}".format(sorted(names)))
+    added, removed = list(added), list(removed)
+    want_added, want_removed = set(added), set(removed)
+    if len(want_added) != len(added):
+        problems.append("a context is named more than once: {}".format(sorted(added)))
+    if len(want_removed) != len(removed):
+        problems.append("a context is named more than once: {}".format(sorted(removed)))
+    if want_added & want_removed:
+        problems.append("a context is named both to add and to remove: {}".format(
+            sorted(want_added & want_removed)))
 
     def _rsc(obj, when):
         rsc = obj.get("required_status_checks") if isinstance(obj, dict) else None
@@ -1645,19 +1847,20 @@ def registration_scope(pre_full, post_full, names):
     twice = sorted(c for c, apps in post_c.items() if len(apps) > 1)
     if twice:
         problems.append("checks: listed more than once after the write: {}".format(twice))
-    added, removed = set(post_c) - set(pre_c), set(pre_c) - set(post_c)
-    if added != want:
-        problems.append("checks: added {}, want exactly the contexts named {}".format(
-            sorted(added), sorted(want)))
-    if removed:
-        problems.append("checks: removed {}".format(sorted(removed)))
+    got_added, got_removed = set(post_c) - set(pre_c), set(pre_c) - set(post_c)
+    if got_added != want_added:
+        problems.append("checks: added {}, want exactly the contexts named to add "
+                        "{}".format(sorted(got_added), sorted(want_added)))
+    if got_removed != want_removed:
+        problems.append("checks: removed {}, want exactly the contexts named to "
+                        "remove {}".format(sorted(got_removed), sorted(want_removed)))
     changed = sorted(c for c in set(pre_c) & set(post_c)
                      if json.dumps(pre_c[c]) != json.dumps(post_c[c]))
     if changed:
         problems.append("checks: an existing entry changed: {}".format(
             ["{} app_id {} -> {}".format(c, json.dumps(pre_c[c]), json.dumps(post_c[c]))
              for c in changed]))
-    off_app = sorted(c for c in added if not all(_pinned(a) for a in post_c[c]))
+    off_app = sorted(c for c in got_added if not all(_pinned(a) for a in post_c[c]))
     if off_app:
         problems.append("checks: added and not pinned to {}: {}".format(
             APP_ID, ["{} app_id {}".format(c, json.dumps(post_c[c])) for c in off_app]))
@@ -1678,13 +1881,14 @@ def registration_scope(pre_full, post_full, names):
             if len(set(post_x)) != len(post_x):
                 problems.append("contexts: a name listed more than once after the "
                                 "write")
-            if set(post_x) - set(pre_x) != want:
+            if set(post_x) - set(pre_x) != want_added:
                 problems.append("contexts: added {}, want exactly the contexts named "
-                                "{}".format(sorted(set(post_x) - set(pre_x)),
-                                            sorted(want)))
-            if set(pre_x) - set(post_x):
-                problems.append("contexts: removed {}".format(
-                    sorted(set(pre_x) - set(post_x))))
+                                "to add {}".format(sorted(set(post_x) - set(pre_x)),
+                                                   sorted(want_added)))
+            if set(pre_x) - set(post_x) != want_removed:
+                problems.append("contexts: removed {}, want exactly the contexts named "
+                                "to remove {}".format(sorted(set(pre_x) - set(post_x)),
+                                                      sorted(want_removed)))
 
     def _rest(obj):
         copy = json.loads(json.dumps(obj))
@@ -1697,6 +1901,18 @@ def registration_scope(pre_full, post_full, names):
         problems.append("another setting moved: {}".format(
             ", ".join("{} = {!r}".format(k, v) for k, v in moved)))
     return not problems, problems, notes
+
+
+def registration_scope(pre_full, post_full, names):
+    """The registration's scope check: keyed_scope with `names` added and none
+    removed. Returns (ok, problems, notes)."""
+    return keyed_scope(pre_full, post_full, added=names)
+
+
+def deregistration_scope(pre_full, post_full, names):
+    """The de-registration's scope check: keyed_scope with `names` removed and none
+    added. Returns (ok, problems, notes)."""
+    return keyed_scope(pre_full, post_full, removed=names)
 
 
 # ==========================================================================
@@ -2118,6 +2334,8 @@ def restore_arms():
         modes = (("--plan", run_apply, {"confirm": False}),
                  ("--apply", run_apply, {"confirm": True}),
                  ("--register", globals().get("run_register"),
+                  {"confirm": True, "names": [CONTEXT_ORDER[-1]]}),
+                 ("--deregister", globals().get("run_deregister"),
                   {"confirm": True, "names": [CONTEXT_ORDER[-1]]}))
         problems, runs, control = [], 0, []
         for name, prior, restorable in priors:
@@ -2443,8 +2661,9 @@ def restore_arms():
                 ".../contexts fallback printed", h11),
         ("H12", "a prior rsc-PRE.json a capture cannot key, its checks not an array of "
                 "named contexts, one that does not parse, or one whose checks array is "
-                "empty: --plan, --apply and --register each refuse at exit 3, nothing "
-                "written, the prior unchanged, no .pending file left, nothing raised, "
+                "empty: --plan, --apply, --register and --deregister each refuse at "
+                "exit 3, nothing written, the prior unchanged, no .pending file left, "
+                "nothing raised, "
                 "and the refusal names a fresh --staging directory and never says to "
                 "restore from a file --restore in that directory refuses; a valid, "
                 "different prior is the control, its refusal naming --restore and "
@@ -2766,16 +2985,421 @@ def register_arms():
     ]
 
 
+def deregister_arms():
+    """The de-registration mode, --deregister, driven through injected I/O on the
+    stateful fake host.
+
+    Each arm is (id, label, drive), graded as register_arms grades its own. The
+    mode is looked up by name, so where it does not exist every arm grades it
+    absent rather than raising. Each arm passes run_self_test=False, so an arm
+    never re-enters the self-test it belongs to, except N17, which hands the mode
+    a stub in the self-test's place. The write count is graded beside the exit
+    code, and every write must go to the narrow path. N18 drives main() itself
+    with the transport replaced by a recording stub, so the exits main() reaches
+    before the mode runs are graded too, and nothing reaches gh.
+    """
+    last = CONTEXT_ORDER[-1]
+    first_sorted = min(CONTEXT_ORDER)
+    never = "Never live (not a context)"
+    unpinned = "Personal-data gate"
+    old = "Retired check (no longer declared)"
+
+    def _live(*missing):
+        return [(c, APP_ID) for c in CONTEXT_ORDER if c not in missing]
+
+    with_null = [(c, None if c == unpinned else APP_ID) for c in CONTEXT_ORDER]
+
+    def _transport_down(path):
+        return (False, "", "HTTP 403")
+
+    def _sibling_moved(state):
+        state["enforce_admins"]["enabled"] = True
+
+    def _context_dropped(state):
+        rsc = state["required_status_checks"]
+        rsc["checks"] = rsc["checks"][:-1]
+        rsc["contexts"] = [c["context"] for c in rsc["checks"]]
+
+    def _null_pinned(state):
+        for entry in state["required_status_checks"]["checks"]:
+            if entry["app_id"] is None:
+                entry["app_id"] = APP_ID
+
+    def _after_write(path, response):
+        """A fetch for the host that answers `path` with `response` once the host
+        has taken a write, and reads the host for everything else."""
+        def bind(host):
+            def fetch(p):
+                if host.writes and p == path:
+                    host.fetches.append(p)
+                    return response
+                return host.fetch(p)
+            return fetch
+        return bind
+
+    def _arm(pairs, names, want_rc, want_writes, confirm=True, strict=False,
+             mutate=None, reject_write=False, fetch=None, check=None,
+             bind_fetch=None, gate=False):
+        def drive():
+            deregister = globals().get("run_deregister")
+            if deregister is None:
+                return ["absent -- run_deregister is not defined"], ""
+            host = _FakeHost(pairs, strict=strict, mutate=mutate,
+                             reject_write=reject_write)
+            capture = host.sub()
+            problems, sink = [], io.StringIO()
+            if bind_fetch is not None:
+                fetch_used = bind_fetch(host)
+            else:
+                fetch_used = fetch or host.fetch
+            with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+                rc = deregister(repo=_FakeHost.REPO, branch=_FakeHost.BRANCH,
+                                staging=tmp, names=list(names), confirm=confirm,
+                                fetch=fetch_used, write=host.write, stream=sink,
+                                run_self_test=gate)
+                staged = dict((n, _read_staged(tmp, n))
+                              for n in ("rsc-PATCH.json", "rsc-RESTORE.json"))
+            writes = len(host.writes)
+            if rc != want_rc:
+                problems.append("rc {}, want {}".format(rc, want_rc))
+            if writes != want_writes:
+                problems.append("{} write(s), want {}".format(writes, want_writes))
+            if [w for w in host.writes if w != _FakeHost.RSC_PATH]:
+                problems.append("wrote to {}, want the narrow path only".format(
+                    host.writes))
+            if check is not None:
+                check(problems, host, capture, staged, sink.getvalue())
+            return problems, "rc {}, {} write(s)".format(rc, writes)
+        return drive
+
+    def _unchanged(problems, host, capture):
+        if host.pairs() != _keyed([(c["context"], c["app_id"])
+                                   for c in capture["checks"]]):
+            problems.append("the host's checks moved, and nothing was to be written")
+
+    def _refused(problems, host, capture, staged, text):
+        _unchanged(problems, host, capture)
+        if staged["rsc-RESTORE.json"] != compose_restore(capture):
+            problems.append("a refused run left no rsc-RESTORE.json composed from its "
+                            "capture, so --restore could not vouch for the directory")
+        if staged["rsc-PATCH.json"] is not None:
+            problems.append("a refused run composed rsc-PATCH.json")
+
+    def _refused_saying(*words):
+        def check(problems, host, capture, staged, text):
+            _refused(problems, host, capture, staged, text)
+            for word in words:
+                if word not in text:
+                    problems.append("the output does not say {!r}".format(word))
+        return check
+
+    def _hand_path_names(*named):
+        def check(problems, host, capture, staged, text):
+            lines = [ln for ln in text.splitlines() if ln.startswith("HAND PATH")]
+            if not lines:
+                problems.append("no HAND PATH line: the refusal leaves the operator no "
+                                "way to make the removal by hand")
+                return
+            for want in named + ("required-contexts list", "read protection back"):
+                if not [ln for ln in lines if want in ln]:
+                    problems.append("the HAND PATH line does not say {!r}".format(want))
+        return check
+
+    def _staged(problems, host, capture, staged, text):
+        _unchanged(problems, host, capture)
+        patch = staged["rsc-PATCH.json"]
+        if not isinstance(patch, dict) or \
+                _restore_key(patch) != (False, _keyed(_live(last))):
+            problems.append("rsc-PATCH.json is not the live entries as read less "
+                            "{}".format(last))
+        if staged["rsc-RESTORE.json"] != compose_restore(capture):
+            problems.append("rsc-RESTORE.json is not compose_restore of the capture")
+
+    def _deregistered(want_pairs, strict=None, says=(), never_says=()):
+        def check(problems, host, capture, staged, text):
+            if host.pairs() != _keyed(want_pairs):
+                problems.append("the host's checks are not the live entries as read "
+                                "less the contexts named, each app_id as captured")
+            if strict is not None and \
+                    host.state["required_status_checks"]["strict"] is not strict:
+                problems.append("strict was not kept as read")
+            if staged["rsc-RESTORE.json"] != compose_restore(capture):
+                problems.append("rsc-RESTORE.json is not compose_restore of the capture")
+            if not [ln for ln in text.splitlines() if ln.startswith("DEREGISTERED")]:
+                problems.append("the output does not report the removal as made")
+            for word in says:
+                if word not in text:
+                    problems.append("the output does not say {!r}".format(word))
+            for word in never_says:
+                if word in text:
+                    problems.append("the output says {!r}".format(word))
+        return check
+
+    def _unverified(*words):
+        def check(problems, host, capture, staged, text):
+            for word in words:
+                if word not in text:
+                    problems.append("the output does not say {!r}".format(word))
+            if [ln for ln in text.splitlines() if ln.startswith("DEREGISTERED")]:
+                problems.append("the output reports the removal as made")
+        return check
+
+    def _null_pin_reported(problems, host, capture, staged, text):
+        _unverified("DEREGISTRATION NOT VERIFIED -- the read-back differs",
+                    unpinned)(problems, host, capture, staged, text)
+        if "SCOPE VIOLATION" in text:
+            problems.append("it reached the scope check, so the read-back's equality "
+                            "limb did not stop it")
+        if "POST" not in text:
+            problems.append("the POST .../contexts fallback is not printed")
+
+    def _read_back_alone(problems, host, capture, staged, text):
+        _unverified("DEREGISTRATION NOT VERIFIED")(problems, host, capture, staged,
+                                                   text)
+        ok, found, _notes = deregistration_scope(_protection_full(_live()),
+                                                 host.state, [last])
+        if not ok:
+            problems.append("the full object fails the scope check too ({}), so this "
+                            "arm does not isolate the read-back".format(
+                                "; ".join(found)))
+
+    def n16():
+        deregister = globals().get("run_deregister")
+        if deregister is None:
+            return ["absent -- run_deregister is not defined"], ""
+        problems, seen = [], []
+        for encoding in ("ascii", "latin-1"):
+            host = _FakeHost(with_null)
+            raw = io.BytesIO()
+            sink = io.TextIOWrapper(raw, encoding=encoding, errors="strict",
+                                    write_through=True)
+            with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+                try:
+                    rc = deregister(repo=_FakeHost.REPO, branch=_FakeHost.BRANCH,
+                                    staging=tmp, names=[last], confirm=True,
+                                    fetch=host.fetch, write=host.write, stream=sink,
+                                    run_self_test=False)
+                except Exception as exc:           # noqa: BLE001 - a raise is graded
+                    problems.append("{} stream: raised {} after {} write(s)".format(
+                        encoding, type(exc).__name__, len(host.writes)))
+                    continue
+            text = raw.getvalue().decode(encoding)
+            seen.append("{} stream rc {}, {} write(s)".format(encoding, rc,
+                                                              len(host.writes)))
+            if rc != 0 or len(host.writes) != 1:
+                problems.append("{} stream: rc {}, {} write(s), want rc 0 and 1".format(
+                    encoding, rc, len(host.writes)))
+            for want in ("still declared in CONTEXT_ORDER", "DEREGISTERED"):
+                if want not in text:
+                    problems.append("{} stream: the output does not say {!r}".format(
+                        encoding, want))
+        return problems, "; ".join(seen)
+
+    def n17():
+        deregister = globals().get("run_deregister")
+        if deregister is None:
+            return ["absent -- run_deregister is not defined"], ""
+        problems, seen = [], []
+        for label, verdict, confirm, want_rc in (
+                ("the stub fails", 1, True, 5),
+                ("control, the stub passes", 0, False, 6)):
+            host, sink = _FakeHost(_live()), io.StringIO()
+            with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+                rc = deregister(repo=_FakeHost.REPO, branch=_FakeHost.BRANCH,
+                                staging=tmp, names=[last], confirm=confirm,
+                                fetch=host.fetch, write=host.write, stream=sink,
+                                run_self_test=lambda stream, v=verdict: v)
+            text = sink.getvalue()
+            seen.append("{}: rc {}, {} fetch(es)".format(label, rc, len(host.fetches)))
+            if rc != want_rc or host.writes:
+                problems.append("{}: rc {}, {} write(s), want rc {} and 0".format(
+                    label, rc, len(host.writes), want_rc))
+            if verdict:
+                if host.fetches:
+                    problems.append("{}: the host was read before the gate "
+                                    "refused".format(label))
+                if "ABORT: the self-test did not pass" not in text:
+                    problems.append("{}: the output does not say the self-test did "
+                                    "not pass".format(label))
+                _hand_path_names(last)(problems, host, None, None, text)
+            elif not host.fetches:
+                problems.append("{}: nothing was captured, so the gate never read the "
+                                "stub's verdict".format(label))
+        return problems, "; ".join(seen)
+
+    def n18():
+        calls = []
+
+        def _stub_run(*args, **kwargs):
+            argv = args[0] if args else kwargs.get("args", [])
+            calls.append(argv)
+            return subprocess.CompletedProcess(argv, 1, stdout="", stderr="stubbed")
+
+        def _stub_popen(*args, **kwargs):
+            calls.append(args[0] if args else kwargs.get("args"))
+            raise OSError("the self-test's transport stub refuses Popen")
+
+        problems, seen = [], []
+        real_run, real_popen, real_stdout = subprocess.run, subprocess.Popen, sys.stdout
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+            absent = os.path.join(tmp, "absent")
+            cases = (("staging directory absent",
+                      ["--deregister", "--context", last, "--staging", absent,
+                       "--repo", _FakeHost.REPO], True),
+                     ("repository unresolved",
+                      ["--deregister", "--context", last, "--staging", tmp], True),
+                     ("control, --restore with the staging directory absent",
+                      ["--restore", "--staging", absent, "--repo", _FakeHost.REPO],
+                      False))
+            for label, argv, wants_hand_path in cases:
+                sink = io.StringIO()
+                try:
+                    subprocess.run, subprocess.Popen = _stub_run, _stub_popen
+                    sys.stdout = sink
+                    try:
+                        rc = main(argv)
+                    except SystemExit as exc:
+                        rc = "SystemExit {}".format(exc.code)
+                finally:
+                    subprocess.run, subprocess.Popen = real_run, real_popen
+                    sys.stdout = real_stdout
+                text = sink.getvalue()
+                seen.append("{}: rc {}".format(label, rc))
+                if rc != 3:
+                    problems.append("{}: rc {}, want 3".format(label, rc))
+                hand = [ln for ln in text.splitlines() if ln.startswith("HAND PATH")]
+                if wants_hand_path:
+                    _hand_path_names(last)(problems, None, None, None, text)
+                elif hand:
+                    problems.append("{}: printed a HAND PATH line, which is "
+                                    "--deregister's alone".format(label))
+        gh_calls = [c for c in calls if c and c[0] == "gh"]
+        if gh_calls:
+            problems.append("main() reached gh: {}".format(gh_calls))
+        return problems, "; ".join(seen) + "; {} stubbed call(s), none to gh".format(
+            len(calls))
+
+    return [
+        ("N0", "the declaration is live with strict true, and its last context is "
+               "named: one write, to the narrow path, the host then holding the "
+               "declaration less that context with every other app_id and strict as "
+               "captured, and rsc-RESTORE.json composed from the capture",
+         _arm(_live(), [last], 0, 1, strict=True,
+              check=_deregistered(_live(last), strict=True))),
+        ("N0b", "the context named is the one that sorts first, so the removal "
+                "shifts every later index: removed, and the keyed scope check "
+                "passes it",
+         _arm(_live(), [first_sorted], 0, 1,
+              check=_deregistered(_live(first_sorted)))),
+        ("N0c", "a live entry is unpinned and another is named: the unpinned entry "
+                "carried as read, still null on the host, and no NOT PINNED text",
+         _arm(with_null, [last], 0, 1,
+              check=_deregistered([p for p in with_null if p[0] != last],
+                                  never_says=("NOT PINNED",)))),
+        ("N0d", "the live set holds the declaration and a retired context, which is "
+                "named: removed, the host then holding the declaration, and the "
+                "output saying the context is not declared",
+         _arm(_live() + [(old, APP_ID)], [old], 0, 1,
+              check=_deregistered(_live(),
+                                  says=("not declared in CONTEXT_ORDER",)))),
+        ("N0e", "a declared context is named: removed, and the output says it is "
+                "still declared, the first step of a rollback",
+         _arm(_live(), [last], 0, 1,
+              check=_deregistered(_live(last),
+                                  says=("still declared in CONTEXT_ORDER",)))),
+        ("N1", "a context the live set does not carry is named: refused, nothing "
+               "written, the output naming it, no rsc-PATCH.json, and rsc-RESTORE.json "
+               "composed from the capture",
+         _arm(_live(), [never], 4, 0,
+              check=_refused_saying("named, not live", never))),
+        ("N2", "a live context and one the live set does not carry are named "
+               "together: refused, nothing written, the live one not removed",
+         _arm(_live(), [last, never], 4, 0,
+              check=_refused_saying("named, not live", never))),
+        ("N3", "a live context is named twice: refused, nothing written",
+         _arm(_live(), [last, last], 4, 0,
+              check=_refused_saying("named more than once"))),
+        ("N4", "the live set lists a context twice: refused, nothing written",
+         _arm(_live() + [(first_sorted, APP_ID)], [last], 4, 0,
+              check=_refused_saying("listed more than once"))),
+        ("N5", "every live context is named: refused, nothing written, since the "
+               "removal would leave the branch requiring no check",
+         _arm(_live(), list(CONTEXT_ORDER), 4, 0,
+              check=_refused_saying("every live context"))),
+        ("N6", "no --confirm-write: nothing written, rsc-PATCH.json the live entries "
+               "as read less the context named, and rsc-RESTORE.json staged",
+         _arm(_live(), [last], 6, 0, confirm=False, check=_staged)),
+        ("N7", "the first capture fails at the transport layer: refused at exit 3, "
+               "nothing written, and the output prints the hand path for the context "
+               "named",
+         _arm(_live(), [last], 3, 0, fetch=_transport_down,
+              check=_hand_path_names(last))),
+        ("N8", "the host rejects the write: exit 7, and the removal is never "
+               "reported as made",
+         _arm(_live(), [last], 7, 1, reject_write=True,
+              check=_unverified("WRITE FAILED"))),
+        ("N9", "the host moves a sibling setting during the write: the scope check "
+               "fails it",
+         _arm(_live(), [last], 1, 1, mutate=_sibling_moved,
+              check=_unverified("SCOPE VIOLATION"))),
+        ("N10", "the host drops a second context during the write: the read-back "
+                "differs from the payload, and the removal is never reported as made",
+         _arm(_live(), [last], 1, 1, mutate=_context_dropped,
+              check=_unverified("DEREGISTRATION NOT VERIFIED"))),
+        ("N11", "the host pins a carried null on the write: the read-back differs from "
+                "the payload and that limb reports it, exit 1, naming the entry and "
+                "printing the fallback, before any scope check",
+         _arm(with_null, [last], 1, 1, mutate=_null_pinned, check=_null_pin_reported)),
+        ("N12", "the read-back control: after the write the narrow path answers with "
+                "the capture, the context still listed, while the full object shows it "
+                "gone and passes the keyed scope check, so only the read-back can fail "
+                "the run: exit 1, never reported as made",
+         _arm(_live(), [last], 1, 1, check=_read_back_alone,
+              bind_fetch=_after_write(_FakeHost.RSC_PATH,
+                                      (True, json.dumps(_FakeHost(_live()).sub()), "")))),
+        ("N13", "the read-back fails at the transport layer: exit 7, and the removal "
+                "is never reported as made",
+         _arm(_live(), [last], 7, 1, check=_unverified("READ-BACK FAILED"),
+              bind_fetch=_after_write(_FakeHost.RSC_PATH, (False, "", "HTTP 502")))),
+        ("N14", "the read-back does not parse: exit 7, and the removal is never "
+                "reported as made",
+         _arm(_live(), [last], 7, 1, check=_unverified("READ-BACK FAILED"),
+              bind_fetch=_after_write(_FakeHost.RSC_PATH,
+                                      (True, "not json at all", "")))),
+        ("N14b", "the read-back carries no checks array: exit 7, and the removal is "
+                 "never reported as made",
+         _arm(_live(), [last], 7, 1, check=_unverified("READ-BACK FAILED"),
+              bind_fetch=_after_write(_FakeHost.RSC_PATH, (True, "{}", "")))),
+        ("N15", "the post-change capture fails: exit 1, and the removal is never "
+                "reported as made",
+         _arm(_live(), [last], 1, 1, check=_unverified("post-capture unavailable"),
+              bind_fetch=_after_write(_FakeHost.PROT_PATH, (False, "", "HTTP 500")))),
+        ("N16", "N0c's state, written to an ASCII stream and to a Latin-1 stream, "
+                "neither of which encodes the em dash in the still-declared note: exit "
+                "0 after the one write, nothing raised, and the output still reports "
+                "the removal", n16),
+        ("N17", "the self-test does not pass: exit 5 before the host is read, nothing "
+                "written, and the output prints the hand path for the context named; "
+                "a stub that passes is the control, the capture then running", n17),
+        ("N18", "main() under --deregister with the staging directory absent, and with "
+                "no repository it can resolve: each exits 3 printing the hand path, "
+                "nothing reaching gh; --restore with that directory absent is the "
+                "control, printing none", n18),
+    ]
+
+
 def scope_arms():
-    """registration_scope as a unit, over full protection objects built the way
-    _FakeHost holds them.
+    """registration_scope and deregistration_scope as a unit, over full protection
+    objects built the way _FakeHost holds them.
 
     Each arm is (id, label, drive), graded as register_arms grades its own. The
     check is looked up by name, so where it does not exist every arm grades it
     absent rather than raising, except K-ctl, which drives scope_diff and is the
     control: it shows why the keyed check exists, since an insertion read as
     indexed leaves differs at more leaves than --apply could expect even were it
-    to pin every entry, two for each.
+    to pin every entry, two for each. K0 to Kx grade the registration's
+    direction through registration_scope, and K11 to K18 the removal's through
+    deregistration_scope.
     """
     last = CONTEXT_ORDER[-1]
     first_sorted = min(CONTEXT_ORDER)
@@ -2795,11 +3419,12 @@ def scope_arms():
         edit(copy)
         return copy
 
-    def _graded(pre_obj, post_obj, names, want_ok, want_note=False):
+    def _graded(pre_obj, post_obj, names, want_ok, want_note=False,
+                check="registration_scope"):
         def drive():
-            scope = globals().get("registration_scope")
+            scope = globals().get(check)
             if scope is None:
-                return ["absent -- registration_scope is not defined"], ""
+                return ["absent -- {} is not defined".format(check)], ""
             ok, found, notes = scope(pre_obj, post_obj, list(names))
             problems = []
             if bool(ok) != want_ok:
@@ -2841,6 +3466,14 @@ def scope_arms():
 
     no_contexts_pre = _edited(pre, _drop_contexts)
     no_contexts_post = _edited(post, _drop_contexts)
+
+    # The removal's direction: the declaration, live and pinned, less one context.
+    full = _protection_full(_live())
+    less_last = _protection_full(_live(last))
+
+    def _removal(post_obj, want_ok, names=(last,)):
+        return _graded(full, post_obj, list(names), want_ok,
+                       check="deregistration_scope")
 
     return [
         ("K0", "a correct registration of the last context: passes",
@@ -2906,19 +3539,49 @@ def scope_arms():
                _graded(pre, _edited(post, lambda o: o["required_status_checks"]
                                     ["contexts"].append(CONTEXT_ORDER[0])),
                        [last], False))),
+        ("K11", "a correct removal of the last context: passes",
+         _removal(less_last, True)),
+        ("K12", "a context beside the one named is removed: fails",
+         _removal(_protection_full(_live(last, CONTEXT_ORDER[0])), False)),
+        ("K13", "a context is added beside the removal: fails",
+         _removal(_protection_full(_live(last) + [(extra, APP_ID)]), False)),
+        ("K14", "a surviving entry's app_id changes beside the removal: fails",
+         _removal(_protection_full([(c, 99999 if c == CONTEXT_ORDER[0] else APP_ID)
+                                    for c in CONTEXT_ORDER if c != last]), False)),
+        ("K15", "contexts still lists the context removed from checks: fails",
+         _removal(_edited(less_last, lambda o: o["required_status_checks"]
+                          ["contexts"].append(last)), False)),
+        ("K16", "strict moves beside the removal: fails",
+         _removal(_protection_full(_live(last), strict=True), False)),
+        ("K17", "nothing is removed, the state after equal to the state before: fails",
+         _removal(full, False)),
+        ("K18", "contexts absent before and after, so checks alone grades the removal: "
+                "a correct removal passes with the note, and a second context removed "
+                "beside it, or nothing removed, each fail",
+         _both(_graded(_edited(full, _drop_contexts), _edited(less_last, _drop_contexts),
+                       [last], True, want_note=True, check="deregistration_scope"),
+               _graded(_edited(full, _drop_contexts),
+                       _edited(_protection_full(_live(last, CONTEXT_ORDER[0])),
+                               _drop_contexts), [last], False,
+                       check="deregistration_scope"),
+               _graded(_edited(full, _drop_contexts), _edited(full, _drop_contexts),
+                       [last], False, check="deregistration_scope"))),
     ]
 
 
 def seam_arms():
-    """register-then-restore and register-then-apply: the registration, its
-    rollback and the --apply its NOT PINNED output names, on one stateful host.
+    """register-then-restore, register-then-apply, deregister-then-restore and the
+    rename walk: each mode's rollback and the next step its output names, on one
+    stateful host.
 
     Each arm is (id, label, drive), graded as register_arms grades its own, and
     looks the mode up by name. The rollback is verified against the capture, never
     against CONTEXT_ORDER: a host returned to a capture taken before a
     registration fails --assert by design, and M0 requires that it does. M2 and
     M3 follow the step NOT PINNED prints, and M4 holds --apply's scope check to
-    the app_id leaves of the entries it pins.
+    the app_id leaves of the entries it pins. M6 and M7 are the de-registration's
+    rollback, and M8 is the rename walk CONTRIBUTING.md prescribes: the old
+    context removed, then the new one registered, from separate directories.
     """
     last = CONTEXT_ORDER[-1]
 
@@ -2927,6 +3590,12 @@ def seam_arms():
             repo=_FakeHost.REPO, branch=_FakeHost.BRANCH, staging=tmp, names=[last],
             confirm=True, fetch=host.fetch, write=host.write, stream=sink,
             run_self_test=False)
+
+    def _deregister(host, tmp, sink, names):
+        return globals()["run_deregister"](
+            repo=_FakeHost.REPO, branch=_FakeHost.BRANCH, staging=tmp,
+            names=list(names), confirm=True, fetch=host.fetch, write=host.write,
+            stream=sink, run_self_test=False)
 
     def _restore(host, tmp, sink):
         return run_restore(repo=_FakeHost.REPO, branch=_FakeHost.BRANCH, staging=tmp,
@@ -3131,6 +3800,107 @@ def seam_arms():
                             "SCOPE VIOLATION".format(rc2))
         return problems, "; ".join(seen)
 
+    def _live_names(host):
+        return [c["context"] for c in host.state["required_status_checks"]["checks"]]
+
+    def m6():
+        if globals().get("run_deregister") is None:
+            return ["absent -- run_deregister is not defined"], ""
+        host = _FakeHost([(c, APP_ID) for c in CONTEXT_ORDER])
+        capture = host.sub()
+        problems, sink = [], io.StringIO()
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+            rc_der = _deregister(host, tmp, sink, [last])
+            gone = last not in _live_names(host)
+            rc_res = _restore(host, tmp, sink)
+        if (rc_der, rc_res, len(host.writes)) != (0, 0, 2):
+            problems.append("deregister rc {}, restore rc {}, {} write(s) -- want rc 0, "
+                            "rc 0 and 2".format(rc_der, rc_res, len(host.writes)))
+        if not gone:
+            problems.append("{} was still on the host after --deregister".format(last))
+        if "--restore --staging" not in sink.getvalue():
+            problems.append("the output does not name --restore as the way back")
+        _at_capture(problems, host, capture)
+        return problems, "deregister rc {}, restore rc {}, {} write(s)".format(
+            rc_der, rc_res, len(host.writes))
+
+    def m7():
+        if globals().get("run_deregister") is None:
+            return ["absent -- run_deregister is not defined"], ""
+        second = CONTEXT_ORDER[-2]
+        host = _FakeHost([(c, APP_ID) for c in CONTEXT_ORDER])
+        capture = host.sub()
+        problems, sink, again = [], io.StringIO(), io.StringIO()
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+            rc_der = _deregister(host, tmp, sink, [last])
+            writes_der = len(host.writes)
+            before = {}
+            for name in ("rsc-PRE.json", "rsc-RESTORE.json"):
+                with open(os.path.join(tmp, name), "rb") as fh:
+                    before[name] = fh.read()
+            rc_again = _deregister(host, tmp, again, [second])
+            if rc_again != 3:
+                problems.append("the second --deregister returned rc {}, want 3 -- it "
+                                "must refuse a directory holding a different rollback "
+                                "point".format(rc_again))
+            if len(host.writes) != writes_der:
+                problems.append("the second --deregister wrote to the host")
+            for name, blob in sorted(before.items()):
+                with open(os.path.join(tmp, name), "rb") as fh:
+                    if fh.read() != blob:
+                        problems.append("the second --deregister overwrote " + name)
+            hand = [ln for ln in again.getvalue().splitlines()
+                    if ln.startswith("HAND PATH") and second in ln]
+            if not hand:
+                problems.append("the second --deregister's refusal at exit 3 prints no "
+                                "hand path for {}".format(second))
+            rc_res = _restore(host, tmp, sink)
+        if rc_der != 0 or writes_der != 1:
+            problems.append("the first --deregister: rc {}, {} write(s), want rc 0 and "
+                            "1".format(rc_der, writes_der))
+        if rc_res != 0 or len(host.writes) != writes_der + 1:
+            problems.append("--restore: rc {}, {} write(s), want rc 0 and 1".format(
+                rc_res, len(host.writes) - writes_der))
+        _at_capture(problems, host, capture)
+        return problems, "deregister rc {}, second deregister rc {}, restore rc {}, " \
+                         "{} write(s)".format(rc_der, rc_again, rc_res, len(host.writes))
+
+    def m8():
+        for fn in ("run_deregister", "run_register"):
+            if globals().get(fn) is None:
+                return ["absent -- {} is not defined".format(fn)], ""
+        old = "Retired check (no longer declared)"
+        walk = [(c, APP_ID) for c in CONTEXT_ORDER if c != last] + [(old, APP_ID)]
+        problems = []
+        # The order is the walk's: --register first, on the same state, refuses.
+        first = _FakeHost(walk)
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+            rc_first = _register(first, tmp, io.StringIO())
+        if rc_first != 4 or first.writes:
+            problems.append("control: --register before the old context is removed "
+                            "returned rc {} after {} write(s), want rc 4 and 0 -- the "
+                            "walk's order is not what makes it pass".format(
+                                rc_first, len(first.writes)))
+        host = _FakeHost(walk)
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp, \
+                tempfile.TemporaryDirectory(prefix="prc-selftest-") as fresh:
+            rc_der = _deregister(host, tmp, io.StringIO(), [old])
+            rc_reg = _register(host, fresh, io.StringIO())
+        rc_assert, _failed, _lines = evaluate(json.dumps(host.sub()))
+        if rc_der != 0 or rc_reg != 0:
+            problems.append("--deregister of the old context rc {}, then --register of "
+                            "the new one from a fresh directory rc {}, want 0 and "
+                            "0".format(rc_der, rc_reg))
+        if rc_assert != 0:
+            problems.append("--assert on the host after the walk is rc {}, want 0: the "
+                            "declaration live and pinned".format(rc_assert))
+        if len(host.writes) != 2 or [w for w in host.writes if w != _FakeHost.RSC_PATH]:
+            problems.append("the walk wrote {}, want two writes to the narrow "
+                            "path".format(host.writes))
+        return problems, "register first rc {}; deregister rc {}, register rc {}, " \
+                         "--assert rc {}, {} write(s)".format(
+                             rc_first, rc_der, rc_reg, rc_assert, len(host.writes))
+
     return [
         ("M0", "register-then-restore on one stateful host: both exit 0, both "
                "writes narrow, the host returned to the capture in checks and "
@@ -3156,6 +3926,19 @@ def seam_arms():
                "that moves another entry's app_id in place of a carried one, at the "
                "same count of leaves, is a SCOPE VIOLATION, and so is a captured app_id "
                "that is an object, nothing raised", m5),
+        ("M6", "deregister-then-restore on one stateful host holding the declaration: "
+               "both exit 0, both writes narrow, the context gone after the first and "
+               "the host returned to the capture in checks and contexts by the second, "
+               "that context at its captured app_id", m6),
+        ("M7", "deregister-then-restore with a second --deregister in between, in the "
+               "same directory: the second refused at exit 3 with nothing written, the "
+               "rollback point unchanged and the hand path printed, and the restore "
+               "returning the host to the first capture", m7),
+        ("M8", "the rename walk: on a host holding a retired context and lacking the "
+               "declared one that replaces it, --deregister of the old context, then "
+               "--register of the new from a fresh directory, each exit 0, and the host "
+               "then passing --assert; --register first, on the same state, refuses at "
+               "exit 4", m8),
     ]
 
 
@@ -4297,6 +5080,12 @@ def _census_arms_parsed(base):
     last = ".github/workflows/synth-{:02d}.yml".format(len(CONTEXT_ORDER) - 1)
     before = ".github/workflows/synth-{:02d}.yml".format(len(CONTEXT_ORDER) - 2)
     head = "name: Synthetic\n\non:\n  pull_request:\n\njobs:\n"
+    # X128's and X129's name: the last context's text before its parenthesised
+    # suffix, and the suffix. A last context with no suffix leaves the stem empty,
+    # which the census refuses, NAME-NOT-TEXT, so both arms then fail rather than
+    # pass over a shape they no longer build.
+    stem, _, rest = tenth.rpartition(" (")
+    suffix = rest[:-1] if rest.endswith(")") else rest
 
     def job(key, name, posture, extra=""):
         text = "  # gate-efficacy: posture={}\n".format(posture) if posture else ""
@@ -4319,6 +5108,16 @@ def _census_arms_parsed(base):
     def on_only(on):
         return "name: Synthetic\n\n" + on + "\njobs:\n" + job("hygiene-v2", tenth, "required")
 
+    # X130-X137's job: the one claiming required under the declaration's last
+    # context, with a `- uses:` step for each reference given, written verbatim,
+    # ahead of its `- run: 'true'`. The first step sits on line 12 of the file.
+    def stepped(*uses):
+        return (head + "  # gate-efficacy: posture=required\n  hygiene-v2:\n    name: "
+                + tenth + "\n    runs-on: ubuntu-latest\n    steps:\n"
+                + "".join("      - uses: {}\n".format(u) for u in uses)
+                + "      - run: 'true'\n")
+
+    pin = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
     new_suite = "New suite (test-new-suite.sh)"
     return [
         ("X77", "NEVER WALKED, the multi-document member, closed by refusal: a workflow file holding two YAML documents, each with its own `jobs:`. The line reader this replaces graded the first and never reached the second (CLEAN at rc 0); the census refuses the file, NOT-ONE-DOCUMENT, because what GitHub reads from such a file was not measured",
@@ -4377,9 +5176,9 @@ def _census_arms_parsed(base):
          0, set()),
         ("X95", "NO PARSER, refused: the census run with a loader that cannot import PyYAML. It must refuse, NO-PARSER, and read nothing, never fall back to reading lines",
          dict(base), 2, set(), "NO-PARSER", _no_yaml),
-        ("X96", "RUN-TIME LIMIT, pinned as emitted, the paths member: a job claiming required under the declaration's last context whose `pull_request` trigger carries a `paths:` filter. Whether a given pull request runs it is decided when that pull request runs, so the census reads CLEAN at rc 0; a close turns this red and must re-label it",
+        ("X96", "RUN-TIME PATHS, refused: a job claiming required under the declaration's last context whose `pull_request` trigger carries a `paths:` filter. Whether a given pull request runs it turns on that pull request's diff, and GitHub documents that a workflow its path filter skips leaves its checks pending, so the census refuses, RUNTIME-PATHS. This arm read CLEAN at rc 0, pinned as emitted, until the census refused the filter",
          tree(drop=True, add={wf("paths"): "name: Synthetic\n\non:\n  pull_request:\n    paths: ['docs/**']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
-         0, set()),
+         2, set(), "RUNTIME-PATHS"),
         ("X97", "TRIGGER, the literal-branches member: a job claiming required under the declaration's last context, in a workflow whose `pull_request` trigger carries `branches: [develop]`, literal names without `main`. No pull request into `main` runs it, so its check would stay pending on every one; the census finds UNTRIGGERED. This arm read CLEAN at rc 0 until the census read the filter",
          tree(drop=True, add={wf("branches"): "name: Synthetic\n\non:\n  pull_request:\n    branches: [develop]\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
          1, {"UNTRIGGERED"}),
@@ -4437,21 +5236,75 @@ def _census_arms_parsed(base):
         ("X115", "SPECIFICITY for X107: the same job in a workflow whose `pull_request` trigger carries `types: [opened, synchronize, reopened]`. A push to a pull request starts a run, so there is no UNTRIGGERED: CLEAN at rc 0",
          tree(drop=True, add={wf("types-sync"): "name: Synthetic\n\non:\n  pull_request:\n    types: [opened, synchronize, reopened]\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
          0, set()),
-        ("X116", "PATTERN LIMIT, pinned as emitted: the same job in a workflow whose `pull_request` trigger carries `branches: ['release/**']`, a pattern that leaves out `main` under GitHub's filter grammar. Deciding it needs that grammar, which this census does not evaluate, so it reads CLEAN at rc 0. A close turns this red and must re-label it",
+        ("X116", "RUN-TIME PATTERN, refused: the same job in a workflow whose `pull_request` trigger carries `branches: ['release/**']`, a pattern and no literal `main`. Whether the filter admits `main` is GitHub's filter grammar to decide, which this census does not evaluate, so it refuses, RUNTIME-PATTERN. This arm read CLEAN at rc 0, pinned as emitted, until the census refused the pattern",
          tree(drop=True, add={wf("branches-pattern"): "name: Synthetic\n\non:\n  pull_request:\n    branches: ['release/**']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
-         0, set()),
+         2, set(), "RUNTIME-PATTERN"),
         ("X117", "SPECIFICITY for X114: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [develop]`, which leaves `main` in. A pull request into `main` runs it, so there is no UNTRIGGERED: CLEAN at rc 0",
          tree(drop=True, add={wf("branches-ignore-other"): "name: Synthetic\n\non:\n  pull_request:\n    branches-ignore: [develop]\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
          0, set()),
-        ("X118", "TRIGGER, the branches-ignore member beside a pattern: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [main, 'x*']`. The literal `main` shuts `main` out whatever the pattern matches, and no entry opens with `!`, so the list is not left to the pattern limit; no pull request into `main` runs it, and the census finds UNTRIGGERED",
+        ("X118", "TRIGGER, the branches-ignore member beside a pattern: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [main, 'x*']`. The literal `main` shuts `main` out whatever the pattern matches, and no entry opens with `!`, so the pattern decides nothing about `main` and RUNTIME-PATTERN does not refuse it; no pull request into `main` runs it, and the census finds UNTRIGGERED",
          tree(drop=True, add={wf("branches-ignore-pattern"): "name: Synthetic\n\non:\n  pull_request:\n    branches-ignore: [main, 'x*']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
          1, {"UNTRIGGERED"}),
-        ("X119", "PATTERN LIMIT, pinned as emitted, the negation member in `branches-ignore:`: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [main, '!main']`. The literal `main` would shut `main` out, but an entry that opens with `!` can negate an earlier entry under GitHub's pattern grammar, which this census does not evaluate, so it reads CLEAN at rc 0. A close decides it and must re-label it",
+        ("X119", "RUN-TIME PATTERN, refused, the negation member in `branches-ignore:`: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [main, '!main']`. The literal `main` would shut `main` out, but an entry that opens with `!` can negate an earlier entry under GitHub's pattern grammar, which this census does not evaluate, so it refuses, RUNTIME-PATTERN. This arm read CLEAN at rc 0, pinned as emitted, until the census refused the pattern",
          tree(drop=True, add={wf("branches-ignore-negation"): "name: Synthetic\n\non:\n  pull_request:\n    branches-ignore: [main, '!main']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
-         0, set()),
-        ("X120", "PATTERN LIMIT, pinned as emitted, the negation member in `branches:`: the same job in a workflow whose `pull_request` trigger carries `branches: [develop, '!main']`. An entry that opens with `!` makes the list a pattern, and whether the list admits `main` turns on how GitHub's pattern grammar reads a negation against the entries before it, which this census does not evaluate, so it reads CLEAN at rc 0. A close decides it and must re-label it",
+         2, set(), "RUNTIME-PATTERN"),
+        ("X120", "RUN-TIME PATTERN, refused, the negation member in `branches:`: the same job in a workflow whose `pull_request` trigger carries `branches: [develop, '!main']`. An entry that opens with `!` makes whether the list admits `main` turn on how GitHub's pattern grammar reads a negation against the entries before it, which this census does not evaluate, so it refuses, RUNTIME-PATTERN. This arm read CLEAN at rc 0, pinned as emitted, until the census refused the pattern",
          tree(drop=True, add={wf("branches-negation"): "name: Synthetic\n\non:\n  pull_request:\n    branches: [develop, '!main']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
+         2, set(), "RUNTIME-PATTERN"),
+        ("X121", "RUN-TIME PATHS, the paths-ignore member: the same job in a workflow whose `pull_request` trigger carries `paths-ignore: ['docs/**']`. A pull request that touches only ignored paths never runs it, so the census refuses, RUNTIME-PATHS",
+         tree(drop=True, add={wf("paths-ignore"): "name: Synthetic\n\non:\n  pull_request:\n    paths-ignore: ['docs/**']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
+         2, set(), "RUNTIME-PATHS"),
+        ("X122", "SPECIFICITY for X96: the same job in a workflow whose `push` trigger carries `paths: ['docs/**']` and whose `pull_request` trigger carries `branches: [main]`. A filter on another event decides nothing about a pull request's checks, so there is no RUNTIME-PATHS: CLEAN at rc 0",
+         tree(drop=True, add={wf("paths-push"): "name: Synthetic\n\non:\n  push:\n    paths: ['docs/**']\n  pull_request:\n    branches: [main]\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
          0, set()),
+        ("X123", "SPECIFICITY for X96: an advisory job, beside the clean tree, in a workflow whose `pull_request` trigger carries `paths: ['docs/**']`. The refusal binds jobs claiming required only, as every run-time refusal does, so there is no RUNTIME-PATHS: CLEAN at rc 0",
+         tree(add={wf("paths-advisory"): "name: Synthetic\n\non:\n  pull_request:\n    paths: ['docs/**']\n\njobs:\n" + job("docs-probe", "Docs probe", "advisory")}),
+         0, set()),
+        ("X124", "RUN-TIME PATTERN, the branches-ignore member without `main`: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: ['ma*']`, a pattern and no literal `main`. Whether the filter shuts `main` out is GitHub's filter grammar to decide, which this census does not evaluate, so it refuses, RUNTIME-PATTERN. This shape read CLEAN at rc 0, with no arm, until the census refused the pattern",
+         tree(drop=True, add={wf("branches-ignore-ma"): "name: Synthetic\n\non:\n  pull_request:\n    branches-ignore: ['ma*']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
+         2, set(), "RUNTIME-PATTERN"),
+        ("X125", "SPECIFICITY for X116 and X138: the same job in a workflow whose `pull_request` trigger carries `branches: [main, 'release/**']`, a literal `main` beside a pattern, with no entry that opens with `!`. The literal admits `main` whatever the pattern matches, so the file decides the run and there is no RUNTIME-PATTERN: CLEAN at rc 0",
+         tree(drop=True, add={wf("branches-main-pattern"): "name: Synthetic\n\non:\n  pull_request:\n    branches: [main, 'release/**']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
+         0, set()),
+        ("X126", "RUN-TIME CONTEXT, the strategy member: a job claiming required under the declaration's last context that carries a `strategy` with no matrix, `fail-fast: false`. What GitHub reports for it was not measured, so the census refuses, RUNTIME-MATRIX, under a text that names this case beside X84's",
+         tree(drop=True, add={wf("strategy"): head + job("hygiene-v2", tenth, "required", "    strategy:\n      fail-fast: false\n")}),
+         2, set(), "RUNTIME-MATRIX"),
+        ("X127", "SCHEMA LIMIT, pinned as emitted: a job claiming required under the declaration's last context that carries a key GitHub does not define, `timeout-minuts: 5`. A parser decides the document and not the workflow schema, so the census reads CLEAN at rc 0; actionlint, in the same job, rejects it",
+         tree(drop=True, add={wf("schema"): head + job("hygiene-v2", tenth, "required", "    timeout-minuts: 5\n")}),
+         0, set()),
+        ("X128", "RUN-TIME LIMIT, accepted and pinned as emitted, the advisory-matrix member: an advisory job whose literal `name:` is the stem of the declaration's last context, with a `strategy` matrix whose value is that context's parenthesised suffix, beside the job that claims the context. The census compares the literal name, which matches nothing declared, so it reads CLEAN at rc 0; at run time GitHub extends the name with the matrix value, by a rule this census infers and did not measure, and which of the jobs' check runs GitHub counts was not measured",
+         tree(add={wf("advisory-matrix"): head + job("lookalike", stem, "advisory", "    strategy:\n      matrix:\n        tool: ['" + suffix + "']\n")}),
+         0, set()),
+        ("X129", "RUN-TIME LIMIT, accepted and pinned as emitted, the advisory-reusable member: an advisory job that calls a reusable workflow with `uses:`, named as the stem of the declaration's last context. The census compares the caller's literal name, which matches nothing declared, so it reads CLEAN at rc 0; at run time its checks report under names composed with the called workflow's jobs, by a rule this census infers and did not measure, and such a name can equal a declared context only where that context is written in the composed form",
+         tree(add={wf("advisory-reuse"): head + "  # gate-efficacy: posture=advisory\n  caller:\n    name: " + stem + "\n    uses: ./.github/workflows/synth-00.yml\n"}),
+         0, set()),
+        ("X130", "UNPINNED, the tag member, the card's plant: a job claiming required under the declaration's last context whose step runs `actions/checkout@v7`. Whoever publishes the action can move a tag, so what that line runs inside the required check could change with no change to this repository; the census finds UNPINNED, naming the line",
+         tree(drop=True, add={wf("unpinned-tag"): stepped("actions/checkout@v7")}),
+         1, {"UNPINNED"}),
+        ("X131", "SPECIFICITY for X130: the same step pinned to the full commit the `actions/checkout` release v7.0.1 resolves to, with `# v7.0.1` in a comment on the same line, the form every workflow here carries. There is no UNPINNED: CLEAN at rc 0",
+         tree(drop=True, add={wf("pinned"): stepped(pin + " # v7.0.1")}),
+         0, set()),
+        ("X132", "UNPINNED, the comment member: the same step pinned to that full commit with no comment beside it. Neither a reader nor Dependabot can tell which release the commit stands for, so the census finds UNPINNED, under the text written for a missing release comment",
+         tree(drop=True, add={wf("unpinned-comment"): stepped(pin)}),
+         1, {"UNPINNED"}),
+        ("X133", "UNPINNED, the branch and short-commit members: the same job with a step at `actions/checkout@main` and one at a short prefix of the pinned commit. A branch moves with every push to it, and a prefix is not a full commit, so the census finds UNPINNED on each line",
+         tree(drop=True, add={wf("unpinned-branch"): stepped("actions/checkout@main", "actions/checkout@3d3c42e")}),
+         1, {"UNPINNED"}),
+        ("X134", "SPECIFICITY, required jobs only: an advisory job, beside the clean tree, whose step runs `actions/checkout@v7`. The census grades the `uses:` lines of a job claiming required only, so there is no UNPINNED: CLEAN at rc 0",
+         tree(add={wf("unpinned-advisory"): head + "  # gate-efficacy: posture=advisory\n  docs-probe:\n    name: Docs probe\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: 'true'\n"}),
+         0, set()),
+        ("X135", "DIGEST LIMIT, pinned as emitted: the same step pinned to an all-zero commit, which no release has, with `# v7.0.1` beside it. The census reads the reference's shape and the comment's presence and makes no network call, so it cannot tell that the commit is not the release its comment names: CLEAN at rc 0. A census that checked the digest would turn this red and must re-label it",
+         tree(drop=True, add={wf("zero-digest"): stepped("actions/checkout@" + "0" * 40 + " # v7.0.1")}),
+         0, set()),
+        ("X136", "SPECIFICITY, a local action: the same job with a step at `./.github/actions/local`, which is this repository's own tree and changes only by a change to it, so the census admits it and there is no UNPINNED: CLEAN at rc 0. What the local action itself runs is not read, a limit the census states",
+         tree(drop=True, add={wf("local-action"): stepped("./.github/actions/local")}),
+         0, set()),
+        ("X137", "UNPINNED, the docker member: the same job with a step at `docker://alpine:3` and one at that image by its sha256 digest. Dependabot does not follow a `docker://` reference, so no route keeps one current, digest or not; the census finds UNPINNED on each line, under the text written for a container reference",
+         tree(drop=True, add={wf("unpinned-docker"): stepped("docker://alpine:3", "docker://alpine@sha256:" + "0" * 64)}),
+         1, {"UNPINNED"}),
+        ("X138", "RUN-TIME PATTERN, the negation member beside a literal `main` in `branches:`: the same job in a workflow whose `pull_request` trigger carries `branches: [main, '!main']`. GitHub documents that a negative pattern after a positive match excludes the ref, so a literal `main` does not decide the run where an entry opens with `!`; the census refuses, RUNTIME-PATTERN",
+         tree(drop=True, add={wf("branches-main-negation"): "name: Synthetic\n\non:\n  pull_request:\n    branches: [main, '!main']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
+         2, set(), "RUNTIME-PATTERN"),
     ]
 
 
@@ -4616,6 +5469,42 @@ def _census_group(out, failures):
         out("  PASS E12: in X74's file the `#`-leading line inside a quoted scalar is "
             "content and the genuine marker is a comment -- the scanner decides, not a "
             "pattern over the line")
+
+    # E13: each kind of line UNPINNED reports reaches the text written for that kind,
+    # on the line the step sits on. The arms above grade codes only, so without this
+    # a missing release comment or a container reference could fall back to the
+    # moving-reference text, whose remedy does not apply to it, and every arm would
+    # still pass. The three texts must also differ from one another.
+    kinds = ("UNPINNED", "UNPINNED-COMMENT", "UNPINNED-DOCKER")
+    kind_texts = [FINDING_TEXT.get(k) for k in kinds]
+    distinct = None not in kind_texts and len(set(kind_texts)) == len(kinds)
+    want_kinds = {"X130": [(12, "UNPINNED")],
+                  "X132": [(12, "UNPINNED-COMMENT")],
+                  "X133": [(12, "UNPINNED"), (13, "UNPINNED")],
+                  "X137": [(12, "UNPINNED-DOCKER"), (13, "UNPINNED-DOCKER")]}
+    for aid in sorted(want_kinds):
+        jobs = seen[aid][0]
+        rows = [r for j in jobs for r in j.get("unpinned", ())]
+        got = [(line, kind) for line, _shown, kind in rows]
+        whys = [f[3] for f in census_findings(jobs) if f[0] == "UNPINNED"]
+        owed = [FINDING_TEXT[kind].format(line=line, uses=shown)
+                for line, shown, kind in rows if kind in FINDING_TEXT]
+        if not distinct:
+            failures.append("E13/{}: the texts for {} are missing or not distinct, "
+                            "so a kind of unpinned line has no text of its "
+                            "own".format(aid, list(kinds)))
+            out("  FAIL E13/{}".format(aid))
+        elif got != want_kinds[aid]:
+            failures.append("E13/{}: read (line, kind) {} -- want {}".format(
+                aid, got, want_kinds[aid]))
+            out("  FAIL E13/{}".format(aid))
+        elif whys != owed:
+            failures.append("E13/{}: the findings print {} -- want the text written "
+                            "for each kind, {}".format(aid, whys, owed))
+            out("  FAIL E13/{}".format(aid))
+        else:
+            out("  PASS E13/{}: UNPINNED reads {} and prints the text written for "
+                "each kind, on the line it names".format(aid, got))
     return c_arms
 
 
@@ -4756,18 +5645,21 @@ def self_test(stream=sys.stdout):
         else:
             out("  PASS {}: {} -- {}".format(hid, summary, what))
 
-    # -- J, K, M: the registration, its keyed scope check, and the seam ----
+    # -- J, N, K, M: the registration, the de-registration, their keyed scope
+    # check, and the seam
     # Each arm looks its function up by name and runs inside its own try, so a
     # mode that does not exist is a graded FAIL and never a traceback that ends
     # the self-test before groups E and F report.
     for header, group_arms in (
             ("J -- the registration mode: --register driven through injected I/O",
              register_arms()),
-            ("K -- the registration scope check, keyed by context name across checks "
-             "and contexts", scope_arms()),
-            ("M -- register-then-restore and register-then-apply: the "
-             "registration's rollback and its next step, on one stateful host",
-             seam_arms())):
+            ("N -- the de-registration mode: --deregister driven through injected I/O",
+             deregister_arms()),
+            ("K -- the keyed scope check, for a registration and a de-registration, "
+             "by context name across checks and contexts", scope_arms()),
+            ("M -- register-then-restore, register-then-apply, deregister-then-restore "
+             "and the rename walk: each mode's rollback and next step, on one "
+             "stateful host", seam_arms())):
         out("")
         out(header)
         for aid, what, drive in group_arms:
@@ -4798,7 +5690,8 @@ def self_test(stream=sys.stdout):
     # NO_PARSER_REMEDY, FINDING_TEXT, MARKER_NOTE, CENSUS_PRINT, CENSUS_REMEDY --
     # rather than a string built inside a function. It goes red wherever
     # --self-test runs: in CI, where the census step runs it on every pull
-    # request, and in --plan, --apply and --register, which refuse at exit 5.
+    # request, and in --plan, --apply, --register and --deregister, which refuse
+    # at exit 5.
     planted = ("They come apart two further ways, and naming only the first",
                "Three mechanisms for that are measured",
                "and the three classes that still escape both the reader",
@@ -4833,8 +5726,8 @@ def self_test(stream=sys.stdout):
               and getattr(obj, "__module__", None) == __name__]
     texts += [("arm {}'s label".format(a[0]), a[1])
               for a in list(arms) + [positive] + list(guard_arms()) + list(c_arms)
-              + list(restore_arms()) + list(register_arms()) + list(scope_arms())
-              + list(seam_arms())]
+              + list(restore_arms()) + list(register_arms())
+              + list(deregister_arms()) + list(scope_arms()) + list(seam_arms())]
     texts += [("census text {} {}".format(table, key), value)
               for table, entries in (("REFUSAL_TEXT", REFUSAL_TEXT),
                                      ("REFUSAL_REMEDY", REFUSAL_REMEDY),
@@ -4888,8 +5781,15 @@ def self_test(stream=sys.stdout):
         "every other live entry as it was, refused every live set and every "
         "naming it does not admit, exited 0 only where --assert held, and "
         "reported a landed write on a stream that cannot encode its text, the "
+        "de-registration mode removed exactly the named contexts, carried every "
+        "other live entry and strict as they were, refused every name the live set "
+        "does not carry and every naming it does not admit, never reported a "
+        "removal its read-back did not show, and printed the hand path wherever it "
+        "refused at exit 5 or 3, the "
         "keyed scope check failed every change beside the contexts named, "
-        "register-then-restore returned the host to its capture, the --apply that "
+        "register-then-restore returned the host to its capture, "
+        "deregister-then-restore did the same, the rename walk ended with the "
+        "declaration live and pinned, the --apply that "
         "NOT PINNED names pinned every carried entry from a fresh staging "
         "directory and failed a write that moved anything else, the registration "
         "census graded every arm the stated way with a control that reached rc 0, "
@@ -4976,8 +5876,7 @@ def run_apply(repo, branch, staging, confirm, fetch=gh_fetch_json,
             "at: re-derive CONTEXT_ORDER, re-run --self-test, and reconcile "
             "SECURITY.md's Branch Protection Posture record in the same change. A "
             "declared context the live set lacks is added with --register; a live "
-            "context outside CONTEXT_ORDER is removed by an edit this tool does not "
-            "make.")
+            "context outside CONTEXT_ORDER is removed with --deregister.")
         return 4
     out("      {} contexts, set-equal to the expected set".format(len(checks)))
 
@@ -5138,8 +6037,9 @@ def run_register(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
         if outside:
             out("       outside CONTEXT_ORDER = {}".format(outside))
         out("Nothing was written. This mode adds declared contexts and never removes "
-            "one: a live context CONTEXT_ORDER does not carry, or carries twice, is "
-            "removed by an edit this tool does not make.")
+            "one: a live context CONTEXT_ORDER does not carry is removed with "
+            "--deregister; a live set that lists a context twice is mended by an "
+            "edit this tool does not make.")
         return 4
     delta = [c for c in CONTEXT_ORDER if c not in live]
     if not delta:
@@ -5281,6 +6181,245 @@ def run_register(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
     return 0
 
 
+def _deregister_hand_path(names, rsc_path):
+    """The hand route --deregister prints wherever it refuses at exit 5 or exit 3.
+
+    A rollback block runs --deregister as its first step, and either refusal can
+    come for a reason the rollback cannot cure: a self-test that does not pass in
+    the operator's environment, or a capture the host or the staging directory
+    refuses. The operator then stands between a revert that wedges protection
+    and a removal the tool will not make, so the refusal names the removal by
+    hand and the read that confirms it, as --restore names its fallback.
+    """
+    named = ", ".join("'{}'".format(n) for n in names) or "each context to remove"
+    return ("HAND PATH, where the removal cannot wait for this tool: remove {} from "
+            "the branch protection rule's required-contexts list, each by its exact "
+            "string, then read protection back (GET {}) and confirm the removal is "
+            "the only change.".format(named, rsc_path))
+
+
+def run_deregister(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
+                   write=gh_patch_json, stream=sys.stdout, run_self_test=True):
+    """self-test -> capture -> admission -> compose -> [write] -> read-back -> scope check.
+
+    It removes live contexts the operator names, and nothing else: every other
+    live entry is carried as it is read, its app_id included, and strict with
+    it. The read-back must equal the payload, and the scope check is graded
+    against the names the operator gave, so the write and its check stand on
+    separate sources that must agree. The module docstring's --deregister entry
+    states what it admits, what each exit code means and when to run it, and
+    _deregister_hand_path what it prints where it refuses at exit 5 or exit 3.
+    `run_self_test` is True to run this module's self-test
+    first, False to skip it, which every arm in group N but N17 passes so that
+    an arm never re-enters the self-test it belongs to, or a callable that takes
+    the stream and returns an exit code in the self-test's place, which is how
+    N17 drives exit 5. `fetch` and `write` are injected so the self-test drives
+    every branch with no network.
+    """
+    def out(msg):
+        _write_line(stream, msg)
+
+    names = list(names or [])
+    prot_path, rsc_path = protection_paths(repo, branch)
+    patch_f = os.path.join(staging, "rsc-PATCH.json")
+    restore_f = os.path.join(staging, "rsc-RESTORE.json")
+    post_full_f = os.path.join(staging, "prot-POST.json")
+
+    if run_self_test:
+        gate = run_self_test if callable(run_self_test) else self_test
+        if gate(stream) != 0:
+            out("ABORT: the self-test did not pass, so this tool is not trusted "
+                "to grade a live write.")
+            out(_deregister_hand_path(names, rsc_path))
+            return 5
+
+    # 1. CAPTURE, through the helper every capturing mode shares.
+    out("[1/7] capture -- the rollback artifact, before anything is written")
+    try:
+        pre_full, pre_rsc = capture_rollback_point(fetch, prot_path, rsc_path, staging)
+    except CaptureRefused as exc:
+        out("CAPTURE REFUSED: {}".format(exc))
+        out("Nothing was written. Branch protection has no restore API, so without "
+            "a verified pre-change artifact this change would be recoverable only "
+            "from memory. Act on the reason above and re-run.")
+        out(_deregister_hand_path(names, rsc_path))
+        return 3
+    out("      prot-PRE.json  sha256(canonical) = {}".format(canonical_digest(pre_full)))
+    out("      rsc-PRE.json   sha256(canonical) = {}".format(canonical_digest(pre_rsc)))
+    # Written before admission, as --register writes it, so a refused or
+    # interrupted run leaves a pair --restore's provenance check accepts.
+    with open(restore_f, "w", encoding="utf-8") as fh:
+        json.dump(compose_restore(pre_rsc), fh, indent=2)
+    out("      rsc-RESTORE.json written -- the rollback payload, from the capture")
+
+    # 2. ADMISSION.
+    # A rule over an enumeration (CLAUDE.md § Rules over an enumeration): the
+    # criterion, the order of the tests and what an unnamed state resolves to are
+    # stated here.
+    # Criterion: the write is admitted when the live set read at capture is a set
+    # of named contexts with none listed twice, at least one context is named,
+    # every context named is in that live set and is named once, and the
+    # contexts named are not the whole live set.
+    # Precedence, the first test that holds decides:
+    #   (1) the capture is refused -> exit 3 (above);
+    #   (2) the live set lists a context twice, or carries an entry with no
+    #       context name -> exit 4;
+    #   (3) a context named is not in the live set -> exit 4, printing it;
+    #   (4) a context is named more than once -> exit 4;
+    #   (5) the contexts named are every live context -> exit 4: the removal would
+    #       leave the branch requiring no check, and capture accepts no empty
+    #       checks array as a rollback point;
+    #   (6) admitted.
+    # An unnamed state, one the tests above do not admit -- no context named at
+    # all is one -- is refused at exit 4. CONTEXT_ORDER is not a test here: a
+    # rollback removes a context the declaration still carries, and a rename
+    # removes one it no longer carries, and the output says which.
+    checks, strict = sub_checks(pre_rsc)
+    live = [c.get("context") if isinstance(c, dict) else None for c in checks]
+    out("[2/7] admission -- the contexts named, against the live set")
+    twice = sorted(set(str(n) for n in live if live.count(n) > 1))
+    nameless = [i for i, n in enumerate(live) if not isinstance(n, str)]
+    if twice or nameless:
+        out("REFUSED: the live set is not one --deregister admits.")
+        if twice:
+            out("       listed more than once = {}".format(twice))
+        if nameless:
+            out("       no context name, at index = {}".format(nameless))
+        out("Nothing was written. A live set that lists a context twice, or carries "
+            "an entry with no context name, is mended by an edit this tool does not "
+            "make.")
+        return 4
+    not_live = sorted(set(n for n in names if n not in live))
+    if not_live:
+        out("REFUSED: a context named is not in the live set.")
+        out("       named, not live = {}".format(not_live))
+        out("Nothing was written. Name each live context to remove exactly as the "
+            "live set spells it, and nothing else.")
+        return 4
+    repeated = sorted(set(n for n in names if names.count(n) > 1))
+    if repeated:
+        out("REFUSED: a context is named more than once.")
+        out("       named more than once = {}".format(repeated))
+        out("Nothing was written. Name each context to remove once.")
+        return 4
+    if set(names) == set(live):
+        out("REFUSED: the contexts named are every live context, so the removal "
+            "would leave the branch requiring no check, and no later capture of it "
+            "would be a rollback point.")
+        out("Nothing was written.")
+        return 4
+    if not names:
+        out("REFUSED: no context is named, a state this mode does not admit. "
+            "Nothing was written.")
+        return 4
+    for name in names:
+        if name in EXPECTED_CONTEXTS:
+            out("      {}: still declared in CONTEXT_ORDER — the first step of a "
+                "rollback; revert or rename the job that claims it next, and until "
+                "then --register adds it back".format(name))
+        else:
+            out("      {}: not declared in CONTEXT_ORDER -- a retired or renamed "
+                "job's context".format(name))
+    out("      admitted: {} to remove -- {}".format(len(names), names))
+
+    # 3. COMPOSE: the live entries as read, less the contexts named. Never DELETE
+    # .../contexts, which would leave the other entries to the host's reading of
+    # an older form.
+    out("[3/7] compose -- the live entries as read, less each context named")
+    removed = set(names)
+    payload = {"strict": strict,
+               "checks": [{"context": c.get("context"), "app_id": c.get("app_id")}
+                          for c in checks if c.get("context") not in removed]}
+    kept = [c["context"] for c in payload["checks"]]
+    if not kept or len(kept) != len(checks) - len(removed) or \
+            set(kept) != set(live) - removed:
+        out("ABORT: composed payload failed its own shape check. Nothing was written.")
+        return 1
+    with open(patch_f, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2)
+    out("      rsc-PATCH.json -- {} contexts: the live entries as read, less {} "
+        "named".format(len(kept), len(removed)))
+
+    if not confirm:
+        out("STOPPING BEFORE THE WRITE -- --confirm-write was not given.")
+        out("Everything above ran; nothing was written. Re-run with --confirm-write "
+            "to perform the one non-git-reversible action in this change.")
+        return 6
+
+    # 4. WRITE -- narrow endpoint only.
+    out("[4/7] PATCH {} (narrow sub-resource; never PUT .../protection, never DELETE "
+        ".../contexts)".format(rsc_path))
+    ok, _text, err = write(rsc_path, patch_f)
+    if not ok:
+        out("WRITE FAILED: {}".format(err))
+        out("Restore from {} if the branch is in a partial state.".format(restore_f))
+        return 7
+
+    # 5. FRESH read-back: it must equal the payload, so the contexts named are
+    # absent and every other entry, its app_id and strict read as captured. This
+    # is the predicate the removal is graded by; evaluate() is not, because a
+    # removal fails cardinality and set equality by design.
+    out("[5/7] fresh read-back -- it must equal the payload written")
+    ok, text, err = fetch(rsc_path)
+    if not ok:
+        out("READ-BACK FAILED: {} -- the write is UNVERIFIED.".format(err))
+        return 7
+    try:
+        got = _restore_key(json.loads(text))
+    except ValueError as exc:
+        out("READ-BACK FAILED: it does not parse ({}) -- the write is "
+            "UNVERIFIED.".format(exc))
+        return 7
+    if got is None:
+        out("READ-BACK FAILED: it carries no checks array of named contexts -- the "
+            "write is UNVERIFIED.")
+        return 7
+    want = _restore_key(payload)
+    if got != want:
+        out("DEREGISTRATION NOT VERIFIED -- the read-back differs from the payload "
+            "written.")
+        if got[0] != want[0]:
+            out("  strict: written {}, read back {}".format(
+                json.dumps(want[0]), json.dumps(got[0])))
+        out("  written only:   {}".format(sorted(set(want[1]) - set(got[1]))))
+        out("  read back only: {}".format(sorted(set(got[1]) - set(want[1]))))
+        read_back = dict(got[1])
+        carried_null = [c["context"] for c in payload["checks"]
+                        if c.get("app_id") is None]
+        pinned = sorted(c for c in carried_null if read_back.get(c, "null") != "null")
+        if pinned:
+            out("The read-back pins {}, which this payload carried with app_id null: "
+                "the host treated the null as an omitted app_id.".format(pinned))
+            out(_restore_fallback(rsc_path, "for those entries"))
+        out("Restore from {}.".format(restore_f))
+        return 1
+
+    # 6. The post-change capture, then 7. the scope check, keyed by name.
+    out("[6/7] post-change capture -- the full protection object")
+    try:
+        post_full = capture(fetch, prot_path, post_full_f, "post-change protection")
+    except CaptureRefused as exc:
+        out("      post-capture unavailable ({}) -- the read-back held, but the scope "
+            "check could not be run.".format(exc))
+        return 1
+    out("[7/7] scope check -- keyed by context name across checks and contexts")
+    ok, problems, notes = deregistration_scope(pre_full, post_full, names)
+    for note in notes:
+        out("      " + note)
+    for problem in problems:
+        out("      " + problem)
+    if not ok:
+        out("SCOPE VIOLATION: the write changed something other than removing the "
+            "contexts named. Restore from {}.".format(restore_f))
+        return 1
+    out("      removed exactly {}; every other entry and strict read as captured, and "
+        "no sibling setting moved".format(names))
+    out("DEREGISTERED -- the contexts named are gone from the required checks, every "
+        "other entry and strict read as captured, and the write is scope-contained. "
+        "To return the branch: --restore --staging {}".format(staging))
+    return 0
+
+
 def _restore_fallback(rsc_path, when):
     """The hand route back to an unpinned entry, which a PATCH cannot always take."""
     return ("Fallback, {}: PATCH the pinned contexts, then POST each unpinned context "
@@ -5361,10 +6500,11 @@ def run_restore(repo, branch, staging, confirm, fetch=gh_fetch_json,
     # member beside that key would otherwise reach the host unchecked. It is
     # staged in the system's temporary directory rather than the staging one, so
     # a rollback from a staging directory it cannot write to still runs when
-    # rsc-RESTORE.json is already there, as --apply and --register leave it;
-    # without that file, the write of it above refuses first. The finally covers
-    # the whole step, from mkstemp to the write's return, so the file is removed
-    # however the step ends, the PATCH line failing to print included.
+    # rsc-RESTORE.json is already there, as --apply, --register and --deregister
+    # leave it; without that file, the write of it above refuses first. The
+    # finally covers the whole step, from mkstemp to the write's return, so the
+    # file is removed however the step ends, the PATCH line failing to print
+    # included.
     body_f = None
     try:
         try:
@@ -5439,11 +6579,14 @@ def main(argv):
     mode.add_argument("--register", action="store_true",
                       help="add the named declared-but-unregistered contexts; needs "
                            "--context and --confirm-write to write")
+    mode.add_argument("--deregister", action="store_true",
+                      help="remove the named contexts from the branch's required "
+                           "checks; needs --context and --confirm-write to write")
     mode.add_argument("--restore", action="store_true",
                       help="re-apply the captured pre-change sub-resource")
     ap.add_argument("--context", dest="contexts", action="append",
-                    help="--register: a context to add, by its exact name; repeat "
-                         "for each")
+                    help="--register and --deregister: a context, by its exact name; "
+                         "repeat for each")
     ap.add_argument("--stdin", action="store_true", help="--assert reads stdin")
     ap.add_argument("--file", help="--assert reads this file")
     ap.add_argument("--root", help="--census grades this tree; default: the "
@@ -5454,10 +6597,12 @@ def main(argv):
     ap.add_argument("--confirm-write", dest="confirm", action="store_true",
                     help="required before any write is attempted")
     args = ap.parse_args(argv)
-    if args.contexts and not args.register:
-        ap.error("--context is read by --register alone")
+    if args.contexts and not (args.register or args.deregister):
+        ap.error("--context is read by --register and --deregister alone")
     if args.register and not args.contexts:
         ap.error("--register needs --context NAME, once for each context to add")
+    if args.deregister and not args.contexts:
+        ap.error("--deregister needs --context NAME, once for each context to remove")
 
     if args.self_test:
         return self_test()
@@ -5480,18 +6625,29 @@ def main(argv):
 
     if not args.staging:
         ap.error("--staging is required for this mode")
+    # --deregister's exits at 3 print its hand path wherever they come from, these
+    # two before the mode runs included (_deregister_hand_path says why).
     if not os.path.isdir(args.staging):
         print("staging directory does not exist: {}".format(args.staging))
+        if args.deregister:
+            print(_deregister_hand_path(args.contexts, protection_paths(
+                args.repo or "OWNER/NAME", args.branch)[1]))
         return 3
     repo = resolve_repo(args.repo)
     if not repo:
         print("could not resolve a repository; pass --repo OWNER/NAME")
+        if args.deregister:
+            print(_deregister_hand_path(args.contexts, protection_paths(
+                "OWNER/NAME", args.branch)[1]))
         return 3
     print("repository: {}   branch: {}".format(repo, args.branch))
 
     if args.register:
         return run_register(repo, args.branch, args.staging, args.contexts,
                             confirm=args.confirm)
+    if args.deregister:
+        return run_deregister(repo, args.branch, args.staging, args.contexts,
+                              confirm=args.confirm)
     if args.restore:
         return run_restore(repo, args.branch, args.staging, args.confirm)
     return run_apply(repo, args.branch, args.staging,

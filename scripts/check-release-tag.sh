@@ -47,6 +47,9 @@
 #
 #   Before any limb runs, the tag itself is checked, under the name `ref`: the name must be
 #   vX.Y.Z and the tag must peel to a commit. A tag failing either is reported with no limb run.
+#   A pre-release name — vX.Y.Z, a hyphen and a suffix, as v0.49.0-rc.1 — fails ref under a
+#   reason of its own: whether such a tag is a release has not been decided, so it is never
+#   graded as one.
 #
 # ── ADDING A LIMB ─────────────────────────────────────────────────────────────────────
 # A limb is a function `limb_<id> <tag> <version> <commit>` that prints exactly one line,
@@ -72,18 +75,30 @@
 # command rather than sourcing it: twice before any tag is graded, on one planted address outside
 # the form and one in it, then once per tagger. Sourced, a line that ended that file early would end
 # this check with it, at exit 0 and silent, on every tag; run, the same line answers 0 for the
-# address outside the form, and the check says NOT-EVALUATED. A CI checkout
-# carries tags only at fetch-depth: 0 — at any lower depth the census finds none and says
-# NOT-EVALUATED rather than reading an empty set as clean.
+# address outside the form, and the check says NOT-EVALUATED.
+#
+# WHICH TAGS --all READS. The tags this clone carries, which its READ line counts: which tags a
+# clone carries is the clone's to decide, and this check never fetches. A CI checkout made by
+# actions/checkout by default carries no tag below fetch-depth: 0 (its fetch-tags input is off),
+# so there the census finds none and says NOT-EVALUATED rather than reading an empty set as
+# clean. A shallow clone carries the tags its truncated history reaches, which can be fewer than
+# the repository holds: --all grades the tags it carries and says on a SHALLOW line that the
+# repository is shallow, so a clean run there is clean over the tags it read, which may be a
+# sample of the release history and not all of it. A clone that is not shallow can lack tags as
+# well, one fetched without them, and prints no SHALLOW line: there the READ line is the count.
 #
 # ── OUTPUT ────────────────────────────────────────────────────────────────────────────
 #   TAG <tag> <limb> PASS <detail>
 #   TAG <tag> <limb> FAIL <reason> <detail>
 #   READ <n> tag(s); limb(s): <ids>; <p> passed every limb, <f> failed
+#   SHALLOW: <the line below> (--all, in a shallow repository only)
 # or one line and nothing else:
 #   NOT-EVALUATED: <cause> — this is not a clean result
 #
-# Reasons:  ref        malformed-name  the tag is not vX.Y.Z (census only; as an argument, exit 2)
+# Reasons:  ref        malformed-name  the tag is neither vX.Y.Z nor a pre-release name (census only;
+#                                      as an argument, exit 2)
+#                      pre-release     the tag is vX.Y.Z-<suffix>, which this check does not grade
+#                                      (census only; as an argument, exit 2)
 #                      no-commit       the tag does not peel to a commit
 #           changelog  no-changelog    the tagged tree has no CHANGELOG.md
 #                      no-entry        no `## [X.Y.Z]` heading for the version, outside a fence
@@ -99,6 +114,7 @@ export LC_ALL=C
 
 LIMBS=(changelog tagger)
 RELEASE_TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+$'
+PRERELEASE_TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+-'
 
 usage() {
   printf 'usage: %s vX.Y.Z | --all\n' "${0##*/}" >&2
@@ -185,7 +201,11 @@ grade() {
   local tag="$1" version commit limb line rc
   TAG_FAILED=0
   if ! [[ "$tag" =~ $RELEASE_TAG_RE ]]; then
-    OUT="${OUT}TAG ${tag} ref FAIL malformed-name"$'\n'
+    if [[ "$tag" =~ $PRERELEASE_TAG_RE ]]; then
+      OUT="${OUT}TAG ${tag} ref FAIL pre-release"$'\n'
+    else
+      OUT="${OUT}TAG ${tag} ref FAIL malformed-name"$'\n'
+    fi
     TAG_FAILED=1
     return 0
   fi
@@ -227,11 +247,14 @@ case "$1" in
     if ! tags="$(git for-each-ref --sort=version:refname --format='%(refname:strip=2)' 'refs/tags/v*')"; then
       not_evaluated "git for-each-ref could not list the tags"
     fi
-    [ -n "$tags" ] || not_evaluated "no v* tag in this repository (a CI checkout carries tags only at fetch-depth: 0)"
+    [ -n "$tags" ] || not_evaluated "no v* tag in this repository (a CI checkout made by actions/checkout carries none below fetch-depth: 0 by default, its fetch-tags input being off, and a shallow clone carries only the tags its history reaches)"
     ;;
   -h|--help)
     usage; exit 2 ;;
   *)
+    if [[ "$1" =~ $PRERELEASE_TAG_RE ]]; then
+      usage; not_evaluated "'$1' is a pre-release name, which this check does not grade: the release procedure tags vX.Y.Z only"
+    fi
     [[ "$1" =~ $RELEASE_TAG_RE ]] || { usage; not_evaluated "'$1' is not a release tag name of the form vX.Y.Z"; }
     git rev-parse --verify --quiet "refs/tags/$1" >/dev/null || not_evaluated "no tag $1 in this repository — create it locally first, then check it"
     tags="$1"
@@ -250,5 +273,8 @@ done <<<"$tags"
 printf '%s' "$OUT"
 printf 'READ %d tag(s); limb(s): %s; %d passed every limb, %d failed\n' \
   "$read_n" "${LIMBS[*]}" "$((read_n - failed_n))" "$failed_n"
+if [ "$1" = --all ] && [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
+  printf 'SHALLOW: this repository is shallow, so the %d tag(s) read are the ones its history reaches, which may be fewer than the release history holds\n' "$read_n"
+fi
 [ "$failed_n" -eq 0 ] || exit 1
 exit 0

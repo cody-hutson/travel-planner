@@ -22,7 +22,10 @@
 # reported here, among them SC2324 (n+=1 appending where an increment was meant), SC2320
 # ($? read after an echo or a printf), SC2319 ($? read after a test has overwritten it) and
 # SC2318 (a name assigned and read in the same declaration, such as declare or local, where
-# the read sees the old value) at this gate's severity, and SC2317 (a command that cannot be
+# the read sees the old value) at this gate's severity; the error-level SC2218 (a function
+# called before the line that defines it) and SC2071 in the form where only that analysis
+# knows an operand is a number (> between two variables, one assigned a number), the form
+# with a literal number being reported either way; and SC2317 (a command that cannot be
 # reached) below it. Arms C6 and C7 measure that boundary on every run.
 # The linter takes options from one more place, the environment variable SHELLCHECK_OPTS, and
 # --norc does not govern it: an exclusion set there lowers the count while every control arm
@@ -48,13 +51,22 @@
 #                                       the same text inside a reason
 #   D3  directive count, must fire      a directive before its file's first command
 #   D4  directive count, must not fire  the same directive after the first command
+#   D5  directive scan,  must fire      a directive naming a range of codes: before the first
+#                                       command, as one member of a list, and quoted after code
+#   D6  directive scan,  must not fire  the near-misses: a single code whose reason holds a
+#                                       hyphenated pair of numbers, a lowercase range the linter
+#                                       rejects as a parse error, the form quoted in a comment
 # A control that misreads refuses the run: a lint that cannot fail on its own fixture cannot
 # vouch for a clean reading of the real tree.
 #
 # WHICH SHELLCHECK. The one first on PATH. Findings differ between shellcheck versions, so CI
 # installs one pinned upstream release and sets SHELLCHECK_EXPECT_VERSION, and any other
 # version refuses. Left unset, the version is reported and not enforced, so the file runs
-# under whatever shellcheck a contributor has.
+# under whatever shellcheck a contributor has from 0.10.0 on. An older one is expected to
+# reject --extended-analysis, which shellcheck 0.10.0 introduced, and exit 3, its status for
+# an option it does not know: every control arm then misreads, and the run refuses and names
+# the version as the likely cause. That is inferred from the option's introduction; this
+# gate has not been run under any release older than 0.10.0.
 #
 # SCOPE. scripts/*.sh at the top level, by name. A shell file anywhere else, or one without
 # the .sh suffix, is not linted here, and neither is shell embedded in a workflow -- actionlint
@@ -68,8 +80,12 @@
 # itself; on a line of code it is any comment the line carries, because the linter honors a
 # directive that follows a semicolon, a then, a do or an opening brace. Text of that shape
 # inside a string or a heredoc is therefore counted as well, and refused where it holds that
-# word, which is the safe direction. A range of codes wide enough to cover every rule is
-# counted and not refused.
+# word, which is the safe direction. So is a directive whose list names a range of codes, such
+# as SC1000-SC9999 or 1000-9999: the linter reads a range as every code from its first number
+# up to, and not including, its second, so a range disables codes it never names, and one wide
+# enough to reach every rule this gate reports leaves its file unread as all does. Which codes
+# the linter can report is the linter's to say, and it prints no list of them, so no width of
+# range can be shown to fall short of them: every range is refused, wherever it stands.
 #
 # SUPPRESSING A FINDING. Fix it where you can. Where the flagged construct is the intent, put
 #   # shellcheck disable=SC<code>  # <why the construct is deliberate>
@@ -83,7 +99,7 @@
 #
 # Exit 0 clean / 1 finding(s) / 2 refused -- SHELLCHECK_OPTS set, no shellcheck on PATH, a
 # version other than the expected one, no scripts/*.sh, a control arm that misread, a
-# directive that disables every rule, or shellcheck failing to finish.
+# directive that disables every rule or names a range of codes, or shellcheck failing to finish.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
@@ -111,7 +127,9 @@ opts_given() {
 # directive_scan <file>...   Reads every line of every file given and prints
 #   EARLY <file>:<line>   for each disable= directive before its file's first command
 #   ALL <file>:<line>     for each disable= directive whose list holds the word all
-#   COUNT <directives> <before the first command> <holding all> <files> <lines>   last, once
+#   RANGE <file>:<line>   for each disable= directive whose list names a range of codes
+#   COUNT <directives> <before the first command> <holding all> <naming a range> <files> <lines>
+#                         last, once
 # A directive is a comment that opens with the linter's name and runs to the next `#`. On a
 # comment line only the comment itself can be one. On a line of code every `#` is tried: the
 # text before it may be a string, and a scan that stopped at the first would miss the comment
@@ -133,12 +151,13 @@ directive_scan() {
           total++
           if (comment && !started) { early++; printf "EARLY %s:%d\n", FILENAME, FNR }
           if (text ~ /[ \t]disable=[^ \t]*all/) { all++; printf "ALL %s:%d\n", FILENAME, FNR }
+          if (text ~ /[ \t]disable=[^ \t]*[0-9]-(SC)?[0-9]/) { range++; printf "RANGE %s:%d\n", FILENAME, FNR }
         }
         if (comment) break
       }
       if (line != "" && !comment) started = 1
     }
-    END { printf "COUNT %d %d %d %d %d\n", total, early, all, files, lines }
+    END { printf "COUNT %d %d %d %d %d %d\n", total, early, all, range, files, lines }
   ' "$@"
 }
 
@@ -246,8 +265,25 @@ FIXTURE
   printf '# %s disable=SC2034\n' shellcheck
   printf 'd4_second=2\n'
 } > "$WORK/d4.sh"
+{
+  printf '#!/usr/bin/env bash\n'
+  printf '# %s disable=%s\n' shellcheck SC1000-SC9999
+  printf 'echo start\n'
+  printf '# %s disable=SC2086,%s\n' shellcheck 1000-9999
+  printf 'true; # %s disable="%s"\n' shellcheck SC2000-SC3000
+  printf 'echo end\n'
+} > "$WORK/d5.sh"
+{
+  printf '#!/usr/bin/env bash\n'
+  printf 'echo start\n'
+  printf '# %s disable=SC2034  # covers lines 1-2\n' shellcheck
+  printf '# %s disable=%s\n' shellcheck sc1000-sc9999
+  printf '#   # %s disable=%s\n' shellcheck SC1000-SC9999
+  printf 'echo end\n'
+} > "$WORK/d6.sh"
 
 CONTROL_FAILED=0
+SC_REJECTED=0
 # control <id> <pass: 1|2> <want: fire|silent> <code> <fixture> <what it models> [<option>]
 # The optional last argument is one more option, given after this gate's own. The linter
 # takes the later of two settings of the same option, so an arm can differ from the real
@@ -259,6 +295,7 @@ control() {
   else
     out="$(shellcheck "${SC_OPTS[@]}" ${more:+"$more"} "${PASS2[@]}" "$file" 2>&1)"; rc=$?
   fi
+  if [ "$rc" -eq 3 ]; then SC_REJECTED=1; fi
   n="$(count_findings "$out")"
   if [ "$want" = fire ] && [ "$rc" -eq 1 ] && [ "$n" -eq 1 ] && [[ "$out" == *"[$code]"* ]]; then
     printf 'CONTROL %s PASS: pass %s fires exactly once, %s -- %s\n' "$id" "$pass" "$code" "$what"
@@ -285,15 +322,15 @@ opts_control() {
     printf 'CONTROL %s PASS: the options check stays silent -- %s\n' "$id" "$what"
   fi
 }
-# scan_control <id> <fixture> <want: the scan's five COUNT fields> <what it models>
+# scan_control <id> <fixture> <want: the scan's six COUNT fields> <what it models>
 scan_control() {
-  local id="$1" file="$2" want="$3" what="$4" out got total early all lines
+  local id="$1" file="$2" want="$3" what="$4" out got total early all range lines
   out="$(cd "$WORK" && directive_scan "$file")"
   got="${out##*$'\n'}"
   if [ "$got" = "COUNT $want" ]; then
-    read -r _ total early all _ lines <<<"$got"
-    printf 'CONTROL %s PASS: the scan reads %s line(s) and finds %s directive(s), %s before the first command, %s disabling every rule -- %s\n' \
-      "$id" "$lines" "$total" "$early" "$all" "$what"
+    read -r _ total early all range _ lines <<<"$got"
+    printf 'CONTROL %s PASS: the scan reads %s line(s) and finds %s directive(s), %s before the first command, %s disabling every rule, %s naming a range -- %s\n' \
+      "$id" "$lines" "$total" "$early" "$all" "$range" "$what"
   else
     printf 'CONTROL %s FAIL: the scan answered "%s", wanted "COUNT %s" -- %s\n' \
       "$id" "$got" "$want" "$what"
@@ -309,10 +346,15 @@ control C6 1 fire   SC2324 "$WORK/c6.sh" "with the dataflow analysis turned back
 control C7 1 silent SC2324 "$WORK/c6.sh" "the same file under this gate's own options, which read without that analysis"
 opts_control O1 fire   '--exclude=SC2034' "SHELLCHECK_OPTS carrying an exclusion"
 opts_control O2 silent ''                 "the variable empty"
-scan_control D1 d1.sh "4 0 4 1 7" "a directive that disables every rule: on its own line, as one member of a list, after code on the same line, and quoted behind another key"
-scan_control D2 d2.sh "2 0 0 1 7" "the near-misses: a coded directive with its reason, another key holding the same word, the form quoted inside a comment, and the key and word inside a reason"
-scan_control D3 d3.sh "1 1 0 1 5" "a coded directive before its file's first command"
-scan_control D4 d4.sh "1 0 0 1 5" "the same directive after the first command"
+scan_control D1 d1.sh "4 0 4 0 1 7" "a directive that disables every rule: on its own line, as one member of a list, after code on the same line, and quoted behind another key"
+scan_control D2 d2.sh "2 0 0 0 1 7" "the near-misses: a coded directive with its reason, another key holding the same word, the form quoted inside a comment, and the key and word inside a reason"
+scan_control D3 d3.sh "1 1 0 0 1 5" "a coded directive before its file's first command"
+scan_control D4 d4.sh "1 0 0 0 1 5" "the same directive after the first command"
+scan_control D5 d5.sh "3 1 0 3 1 6" "a directive naming a range of codes: before the first command, as one member of a list, and quoted after code on the same line"
+scan_control D6 d6.sh "2 0 0 0 1 6" "the near-misses: a single code whose reason holds a hyphenated pair of numbers, a lowercase range the linter rejects as a parse error, and the form quoted inside a comment"
+if [ "$CONTROL_FAILED" -ne 0 ] && [ "$SC_REJECTED" -ne 0 ]; then
+  refuse "a control arm misread: shellcheck $SC_VERSION exited 3, its status for an option it does not accept. This gate passes --extended-analysis=false, which shellcheck 0.10.0 introduced, so a shellcheck older than 0.10.0 is the likely cause -- run 0.10.0 or later, or the version .github/workflows/shell-lint.yml pins"
+fi
 [ "$CONTROL_FAILED" -eq 0 ] \
   || refuse "a control arm misread, so a clean reading of scripts/*.sh would prove nothing"
 
@@ -320,7 +362,7 @@ scan_control D4 d4.sh "1 0 0 1 5" "the same directive after the first command"
 SCAN="$(directive_scan "${FILES[@]}")" \
   || refuse "the directive scan did not finish, so the files' suppressions are uncounted"
 case "${SCAN##*$'\n'}" in
-  COUNT\ *) read -r _ D_TOTAL D_EARLY D_ALL D_FILES D_LINES <<<"${SCAN##*$'\n'}" ;;
+  COUNT\ *) read -r _ D_TOTAL D_EARLY D_ALL D_RANGE D_FILES D_LINES <<<"${SCAN##*$'\n'}" ;;
   *) refuse "the directive scan printed no count, so the files' suppressions are uncounted" ;;
 esac
 [ "$D_FILES" -eq "${#FILES[@]}" ] \
@@ -331,10 +373,13 @@ while IFS= read -r scan_line; do
   case "$scan_line" in
     EARLY\ *) printf '  before the first command: %s\n' "${scan_line#EARLY }" ;;
     ALL\ *)   printf '  disables every rule: %s\n' "${scan_line#ALL }" ;;
+    RANGE\ *) printf '  names a range of codes: %s\n' "${scan_line#RANGE }" ;;
   esac
 done <<<"$SCAN"
 [ "$D_ALL" -eq 0 ] \
   || refuse "$D_ALL directive(s) disable every rule, at the line(s) named above -- such a file, or the command under the directive, is not read, and an unread file must not print LINT CLEAN. Name the codes instead, each with its reason"
+[ "$D_RANGE" -eq 0 ] \
+  || refuse "$D_RANGE directive(s) name a range of codes, at the line(s) named above -- a range disables every code from its first number up to its second without naming one, and a range wide enough to reach every rule this gate reports leaves its file unread, which must not print LINT CLEAN. Name the codes instead, each with its reason"
 
 # ── The real files ───────────────────────────────────────────────────────────────
 P1_OUT="$(shellcheck "${SC_OPTS[@]}" "${PASS1[@]}" "${FILES[@]}" 2>&1)"; P1_RC=$?

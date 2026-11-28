@@ -135,10 +135,16 @@ name: ADR conformance
 # workflow and the suite. Nothing depends on the context, so nothing wedges.
 #
 # ONCE THE CHECK IS REGISTERED AS REQUIRED that is no longer true, and the order is not
-# optional: de-register the required status check FIRST, reading the protection settings back
-# to confirm the context string is gone, and only then revert. A revert-first rollback leaves
-# branch protection demanding a context no workflow produces, and every subsequent pull
-# request — including the one trying to fix it — blocks on a check that can never report.
+# optional: de-register the required status check FIRST, from a checkout of main, with
+#   scripts/pin-required-checks.py --deregister \
+#     --context 'ADR conformance suite (test-adr-conformance.sh)' \
+#     --staging <dir> --confirm-write
+# which reads protection back and exits non-zero unless that context's absence is the only
+# change; where it refuses at exit 5 or 3 it prints the hand path, to remove that context's
+# exact string from the protection rule's required-contexts list and read protection back.
+# Only then revert. A revert-first rollback leaves branch protection demanding a context no
+# workflow produces, and every subsequent pull request — including the one trying to fix
+# it — blocks on a check that can never report.
 #
 # PREFER THE PARTIAL ROLLBACK where only one group is at fault: land a change removing that
 # group, keeping this workflow and its job name. The context keeps reporting throughout. The
@@ -174,7 +180,7 @@ jobs:
     name: ADR conformance suite (test-adr-conformance.sh)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Load-bearing. The historical-replay arms read blobs from this repository's
           # history; at the default depth of a single commit those blobs are unreachable and

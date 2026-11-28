@@ -76,6 +76,23 @@ name from any other integration does not count. `Personal-data gate` was the one
 exception until it was pinned — a weaker binding on one required check, never a
 known bypass, and no evidence it was exercised.
 
+**Every `uses:` line in a required check's job is pinned to a commit.** Each `uses:` line in a
+job that carries a required check names its action by the full commit digest its release
+resolves to, with that release named in a comment on the same line, as
+`actions/checkout@<commit> # vX.Y.Z`, so a later change to what the action's publisher serves
+under a tag cannot replace the action that line names unseen. The registration census in
+`Workflow SAST (actionlint)` reads each such line and fails a required job whose `uses:` line
+names its action any other way, a `docker://` image included, since Dependabot does not follow
+one; a local action, written `./`, is this repository's own tree and is admitted. The pin holds
+the line and nothing behind it: what the named action itself runs, another action or an image,
+is not pinned by it, and whether a digest is the commit its comment names is not checked, since
+the census makes no network call. Dependabot keeps the digests current: its weekly
+`github-actions` updates, configured in `.github/dependabot.yml`, rewrite a commit and its
+same-line version comment together. A pin moved by hand takes the commit `git ls-remote` gives
+for the new release's tag, with its comment, and names only a commit a release tag names, since
+Dependabot moves a pin on an untagged commit to the action's latest commit rather than to its
+latest release.
+
 **The consequence, stated plainly.** With `enforce_admins: false` the required
 checks are a *merge* gate, not a *branch* gate. An administrator pushing directly to
 `main` does not fail them — they are simply never required, so the result reads as a
