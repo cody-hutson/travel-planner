@@ -3235,7 +3235,7 @@ def scope_arms():
     control: it shows why the keyed check exists, since an insertion read as
     indexed leaves differs at more leaves than --apply could expect even were it
     to pin every entry, two for each. K0 to Kx grade the registration's
-    direction through registration_scope, and K11 to K17 the removal's through
+    direction through registration_scope, and K11 to K18 the removal's through
     deregistration_scope.
     """
     last = CONTEXT_ORDER[-1]
@@ -3392,6 +3392,17 @@ def scope_arms():
          _removal(_protection_full(_live(last), strict=True), False)),
         ("K17", "nothing is removed, the state after equal to the state before: fails",
          _removal(full, False)),
+        ("K18", "contexts absent before and after, so checks alone grades the removal: "
+                "a correct removal passes with the note, and a second context removed "
+                "beside it, or nothing removed, each fail",
+         _both(_graded(_edited(full, _drop_contexts), _edited(less_last, _drop_contexts),
+                       [last], True, want_note=True, check="deregistration_scope"),
+               _graded(_edited(full, _drop_contexts),
+                       _edited(_protection_full(_live(last, CONTEXT_ORDER[0])),
+                               _drop_contexts), [last], False,
+                       check="deregistration_scope"),
+               _graded(_edited(full, _drop_contexts), _edited(full, _drop_contexts),
+                       [last], False, check="deregistration_scope"))),
     ]
 
 
