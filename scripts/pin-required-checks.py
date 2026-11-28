@@ -5881,12 +5881,16 @@ def _deregister_hand_path(names, rsc_path):
 
 def run_deregister(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
                    write=gh_patch_json, stream=sys.stdout, run_self_test=True):
-    """self-test -> capture -> admission -> compose -> stop before the write.
+    """self-test -> capture -> admission -> compose -> [write] -> read-back -> scope check.
 
     It removes live contexts the operator names, and nothing else: every other
     live entry is carried as it is read, its app_id included, and strict with
-    it. This build composes the removal and stages its rollback point, and stops
-    before the write. `run_self_test` is True to run this module's self-test
+    it. The read-back must equal the payload, and the scope check is graded
+    against the names the operator gave, so the write and its check stand on
+    separate sources that must agree. The module docstring's --deregister entry
+    states what it admits, what each exit code means and when to run it, and
+    _deregister_hand_path what it prints where it refuses at exit 5 or exit 3.
+    `run_self_test` is True to run this module's self-test
     first, False to skip it, which every arm in group N but N17 passes so that
     an arm never re-enters the self-test it belongs to, or a callable that takes
     the stream and returns an exit code in the self-test's place, which is how
@@ -5900,6 +5904,7 @@ def run_deregister(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
     prot_path, rsc_path = protection_paths(repo, branch)
     patch_f = os.path.join(staging, "rsc-PATCH.json")
     restore_f = os.path.join(staging, "rsc-RESTORE.json")
+    post_full_f = os.path.join(staging, "prot-POST.json")
 
     if run_self_test:
         gate = run_self_test if callable(run_self_test) else self_test
@@ -6021,9 +6026,79 @@ def run_deregister(repo, branch, staging, names, confirm, fetch=gh_fetch_json,
         out("Everything above ran; nothing was written. Re-run with --confirm-write "
             "to perform the one non-git-reversible action in this change.")
         return 6
-    out("STOPPING BEFORE THE WRITE -- this build composes the removal and stages its "
-        "rollback point, and does not yet write. Nothing was written.")
-    return 6
+
+    # 4. WRITE -- narrow endpoint only.
+    out("[4/7] PATCH {} (narrow sub-resource; never PUT .../protection, never DELETE "
+        ".../contexts)".format(rsc_path))
+    ok, _text, err = write(rsc_path, patch_f)
+    if not ok:
+        out("WRITE FAILED: {}".format(err))
+        out("Restore from {} if the branch is in a partial state.".format(restore_f))
+        return 7
+
+    # 5. FRESH read-back: it must equal the payload, so the contexts named are
+    # absent and every other entry, its app_id and strict read as captured. This
+    # is the predicate the removal is graded by; evaluate() is not, because a
+    # removal fails cardinality and set equality by design.
+    out("[5/7] fresh read-back -- it must equal the payload written")
+    ok, text, err = fetch(rsc_path)
+    if not ok:
+        out("READ-BACK FAILED: {} -- the write is UNVERIFIED.".format(err))
+        return 7
+    try:
+        got = _restore_key(json.loads(text))
+    except ValueError as exc:
+        out("READ-BACK FAILED: it does not parse ({}) -- the write is "
+            "UNVERIFIED.".format(exc))
+        return 7
+    if got is None:
+        out("READ-BACK FAILED: it carries no checks array of named contexts -- the "
+            "write is UNVERIFIED.")
+        return 7
+    want = _restore_key(payload)
+    if got != want:
+        out("DEREGISTRATION NOT VERIFIED -- the read-back differs from the payload "
+            "written.")
+        if got[0] != want[0]:
+            out("  strict: written {}, read back {}".format(
+                json.dumps(want[0]), json.dumps(got[0])))
+        out("  written only:   {}".format(sorted(set(want[1]) - set(got[1]))))
+        out("  read back only: {}".format(sorted(set(got[1]) - set(want[1]))))
+        read_back = dict(got[1])
+        carried_null = [c["context"] for c in payload["checks"]
+                        if c.get("app_id") is None]
+        pinned = sorted(c for c in carried_null if read_back.get(c, "null") != "null")
+        if pinned:
+            out("The read-back pins {}, which this payload carried with app_id null: "
+                "the host treated the null as an omitted app_id.".format(pinned))
+            out(_restore_fallback(rsc_path, "for those entries"))
+        out("Restore from {}.".format(restore_f))
+        return 1
+
+    # 6. The post-change capture, then 7. the scope check, keyed by name.
+    out("[6/7] post-change capture -- the full protection object")
+    try:
+        post_full = capture(fetch, prot_path, post_full_f, "post-change protection")
+    except CaptureRefused as exc:
+        out("      post-capture unavailable ({}) -- the read-back held, but the scope "
+            "check could not be run.".format(exc))
+        return 1
+    out("[7/7] scope check -- keyed by context name across checks and contexts")
+    ok, problems, notes = deregistration_scope(pre_full, post_full, names)
+    for note in notes:
+        out("      " + note)
+    for problem in problems:
+        out("      " + problem)
+    if not ok:
+        out("SCOPE VIOLATION: the write changed something other than removing the "
+            "contexts named. Restore from {}.".format(restore_f))
+        return 1
+    out("      removed exactly {}; every other entry and strict read as captured, and "
+        "no sibling setting moved".format(names))
+    out("DEREGISTERED -- the contexts named are gone from the required checks, every "
+        "other entry and strict read as captured, and the write is scope-contained. "
+        "To return the branch: --restore --staging {}".format(staging))
+    return 0
 
 
 def _restore_fallback(rsc_path, when):
