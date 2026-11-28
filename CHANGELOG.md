@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-11-27 — A date change recomputes the trip's planning-day window
+## [0.81.0] — 2026-11-27 — A date change recomputes the trip's planning-day window
 
 Recording a change to a declared input of the trip's planning-day window — the anchor origin's last
 outbound arrival or first return departure, the zone of its first outbound departure, or the check-in
