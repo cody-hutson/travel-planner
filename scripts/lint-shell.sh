@@ -62,10 +62,11 @@
 # WHICH SHELLCHECK. The one first on PATH. Findings differ between shellcheck versions, so CI
 # installs one pinned upstream release and sets SHELLCHECK_EXPECT_VERSION, and any other
 # version refuses. Left unset, the version is reported and not enforced, so the file runs
-# under whatever shellcheck a contributor has from 0.10.0 on. An older one rejects
-# --extended-analysis, which shellcheck 0.10.0 introduced, and exits 3, its status for an
-# option it does not know: every control arm then misreads, and the run refuses and names
-# the version as the likely cause.
+# under whatever shellcheck a contributor has from 0.10.0 on. An older one is expected to
+# reject --extended-analysis, which shellcheck 0.10.0 introduced, and exit 3, its status for
+# an option it does not know: every control arm then misreads, and the run refuses and names
+# the version as the likely cause. That is inferred from the option's introduction; this
+# gate has not been run under any release older than 0.10.0.
 #
 # SCOPE. scripts/*.sh at the top level, by name. A shell file anywhere else, or one without
 # the .sh suffix, is not linted here, and neither is shell embedded in a workflow -- actionlint
