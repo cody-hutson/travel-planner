@@ -2808,12 +2808,41 @@ def deregister_arms():
     last = CONTEXT_ORDER[-1]
     first_sorted = min(CONTEXT_ORDER)
     never = "Never live (not a context)"
+    unpinned = "Personal-data gate"
+    old = "Retired check (no longer declared)"
 
     def _live(*missing):
         return [(c, APP_ID) for c in CONTEXT_ORDER if c not in missing]
 
+    with_null = [(c, None if c == unpinned else APP_ID) for c in CONTEXT_ORDER]
+
     def _transport_down(path):
         return (False, "", "HTTP 403")
+
+    def _sibling_moved(state):
+        state["enforce_admins"]["enabled"] = True
+
+    def _context_dropped(state):
+        rsc = state["required_status_checks"]
+        rsc["checks"] = rsc["checks"][:-1]
+        rsc["contexts"] = [c["context"] for c in rsc["checks"]]
+
+    def _null_pinned(state):
+        for entry in state["required_status_checks"]["checks"]:
+            if entry["app_id"] is None:
+                entry["app_id"] = APP_ID
+
+    def _after_write(path, response):
+        """A fetch for the host that answers `path` with `response` once the host
+        has taken a write, and reads the host for everything else."""
+        def bind(host):
+            def fetch(p):
+                if host.writes and p == path:
+                    host.fetches.append(p)
+                    return response
+                return host.fetch(p)
+            return fetch
+        return bind
 
     def _arm(pairs, names, want_rc, want_writes, confirm=True, strict=False,
              mutate=None, reject_write=False, fetch=None, check=None,
@@ -2892,6 +2921,86 @@ def deregister_arms():
                             "{}".format(last))
         if staged["rsc-RESTORE.json"] != compose_restore(capture):
             problems.append("rsc-RESTORE.json is not compose_restore of the capture")
+
+    def _deregistered(want_pairs, strict=None, says=(), never_says=()):
+        def check(problems, host, capture, staged, text):
+            if host.pairs() != _keyed(want_pairs):
+                problems.append("the host's checks are not the live entries as read "
+                                "less the contexts named, each app_id as captured")
+            if strict is not None and \
+                    host.state["required_status_checks"]["strict"] is not strict:
+                problems.append("strict was not kept as read")
+            if staged["rsc-RESTORE.json"] != compose_restore(capture):
+                problems.append("rsc-RESTORE.json is not compose_restore of the capture")
+            if not [ln for ln in text.splitlines() if ln.startswith("DEREGISTERED")]:
+                problems.append("the output does not report the removal as made")
+            for word in says:
+                if word not in text:
+                    problems.append("the output does not say {!r}".format(word))
+            for word in never_says:
+                if word in text:
+                    problems.append("the output says {!r}".format(word))
+        return check
+
+    def _unverified(*words):
+        def check(problems, host, capture, staged, text):
+            for word in words:
+                if word not in text:
+                    problems.append("the output does not say {!r}".format(word))
+            if [ln for ln in text.splitlines() if ln.startswith("DEREGISTERED")]:
+                problems.append("the output reports the removal as made")
+        return check
+
+    def _null_pin_reported(problems, host, capture, staged, text):
+        _unverified("DEREGISTRATION NOT VERIFIED -- the read-back differs",
+                    unpinned)(problems, host, capture, staged, text)
+        if "SCOPE VIOLATION" in text:
+            problems.append("it reached the scope check, so the read-back's equality "
+                            "limb did not stop it")
+        if "POST" not in text:
+            problems.append("the POST .../contexts fallback is not printed")
+
+    def _read_back_alone(problems, host, capture, staged, text):
+        _unverified("DEREGISTRATION NOT VERIFIED")(problems, host, capture, staged,
+                                                   text)
+        ok, found, _notes = deregistration_scope(_protection_full(_live()),
+                                                 host.state, [last])
+        if not ok:
+            problems.append("the full object fails the scope check too ({}), so this "
+                            "arm does not isolate the read-back".format(
+                                "; ".join(found)))
+
+    def n16():
+        deregister = globals().get("run_deregister")
+        if deregister is None:
+            return ["absent -- run_deregister is not defined"], ""
+        problems, seen = [], []
+        for encoding in ("ascii", "latin-1"):
+            host = _FakeHost(with_null)
+            raw = io.BytesIO()
+            sink = io.TextIOWrapper(raw, encoding=encoding, errors="strict",
+                                    write_through=True)
+            with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+                try:
+                    rc = deregister(repo=_FakeHost.REPO, branch=_FakeHost.BRANCH,
+                                    staging=tmp, names=[last], confirm=True,
+                                    fetch=host.fetch, write=host.write, stream=sink,
+                                    run_self_test=False)
+                except Exception as exc:           # noqa: BLE001 - a raise is graded
+                    problems.append("{} stream: raised {} after {} write(s)".format(
+                        encoding, type(exc).__name__, len(host.writes)))
+                    continue
+            text = raw.getvalue().decode(encoding)
+            seen.append("{} stream rc {}, {} write(s)".format(encoding, rc,
+                                                              len(host.writes)))
+            if rc != 0 or len(host.writes) != 1:
+                problems.append("{} stream: rc {}, {} write(s), want rc 0 and 1".format(
+                    encoding, rc, len(host.writes)))
+            for want in ("still declared in CONTEXT_ORDER", "DEREGISTERED"):
+                if want not in text:
+                    problems.append("{} stream: the output does not say {!r}".format(
+                        encoding, want))
+        return problems, "; ".join(seen)
 
     def n17():
         deregister = globals().get("run_deregister")
@@ -2978,6 +3087,33 @@ def deregister_arms():
             len(calls))
 
     return [
+        ("N0", "the declaration is live with strict true, and its last context is "
+               "named: one write, to the narrow path, the host then holding the "
+               "declaration less that context with every other app_id and strict as "
+               "captured, and rsc-RESTORE.json composed from the capture",
+         _arm(_live(), [last], 0, 1, strict=True,
+              check=_deregistered(_live(last), strict=True))),
+        ("N0b", "the context named is the one that sorts first, so the removal "
+                "shifts every later index: removed, and the keyed scope check "
+                "passes it",
+         _arm(_live(), [first_sorted], 0, 1,
+              check=_deregistered(_live(first_sorted)))),
+        ("N0c", "a live entry is unpinned and another is named: the unpinned entry "
+                "carried as read, still null on the host, and no NOT PINNED text",
+         _arm(with_null, [last], 0, 1,
+              check=_deregistered([p for p in with_null if p[0] != last],
+                                  never_says=("NOT PINNED",)))),
+        ("N0d", "the live set holds the declaration and a retired context, which is "
+                "named: removed, the host then holding the declaration, and the "
+                "output saying the context is not declared",
+         _arm(_live() + [(old, APP_ID)], [old], 0, 1,
+              check=_deregistered(_live(),
+                                  says=("not declared in CONTEXT_ORDER",)))),
+        ("N0e", "a declared context is named: removed, and the output says it is "
+                "still declared, the first step of a rollback",
+         _arm(_live(), [last], 0, 1,
+              check=_deregistered(_live(last),
+                                  says=("still declared in CONTEXT_ORDER",)))),
         ("N1", "a context the live set does not carry is named: refused, nothing "
                "written, the output naming it, no rsc-PATCH.json, and rsc-RESTORE.json "
                "composed from the capture",
@@ -3005,6 +3141,50 @@ def deregister_arms():
                "named",
          _arm(_live(), [last], 3, 0, fetch=_transport_down,
               check=_hand_path_names(last))),
+        ("N8", "the host rejects the write: exit 7, and the removal is never "
+               "reported as made",
+         _arm(_live(), [last], 7, 1, reject_write=True,
+              check=_unverified("WRITE FAILED"))),
+        ("N9", "the host moves a sibling setting during the write: the scope check "
+               "fails it",
+         _arm(_live(), [last], 1, 1, mutate=_sibling_moved,
+              check=_unverified("SCOPE VIOLATION"))),
+        ("N10", "the host drops a second context during the write: the read-back "
+                "differs from the payload, and the removal is never reported as made",
+         _arm(_live(), [last], 1, 1, mutate=_context_dropped,
+              check=_unverified("DEREGISTRATION NOT VERIFIED"))),
+        ("N11", "the host pins a carried null on the write: the read-back differs from "
+                "the payload and that limb reports it, exit 1, naming the entry and "
+                "printing the fallback, before any scope check",
+         _arm(with_null, [last], 1, 1, mutate=_null_pinned, check=_null_pin_reported)),
+        ("N12", "the read-back control: after the write the narrow path answers with "
+                "the capture, the context still listed, while the full object shows it "
+                "gone and passes the keyed scope check, so only the read-back can fail "
+                "the run: exit 1, never reported as made",
+         _arm(_live(), [last], 1, 1, check=_read_back_alone,
+              bind_fetch=_after_write(_FakeHost.RSC_PATH,
+                                      (True, json.dumps(_FakeHost(_live()).sub()), "")))),
+        ("N13", "the read-back fails at the transport layer: exit 7, and the removal "
+                "is never reported as made",
+         _arm(_live(), [last], 7, 1, check=_unverified("READ-BACK FAILED"),
+              bind_fetch=_after_write(_FakeHost.RSC_PATH, (False, "", "HTTP 502")))),
+        ("N14", "the read-back does not parse: exit 7, and the removal is never "
+                "reported as made",
+         _arm(_live(), [last], 7, 1, check=_unverified("READ-BACK FAILED"),
+              bind_fetch=_after_write(_FakeHost.RSC_PATH,
+                                      (True, "not json at all", "")))),
+        ("N14b", "the read-back carries no checks array: exit 7, and the removal is "
+                 "never reported as made",
+         _arm(_live(), [last], 7, 1, check=_unverified("READ-BACK FAILED"),
+              bind_fetch=_after_write(_FakeHost.RSC_PATH, (True, "{}", "")))),
+        ("N15", "the post-change capture fails: exit 1, and the removal is never "
+                "reported as made",
+         _arm(_live(), [last], 1, 1, check=_unverified("post-capture unavailable"),
+              bind_fetch=_after_write(_FakeHost.PROT_PATH, (False, "", "HTTP 500")))),
+        ("N16", "N0c's state, written to an ASCII stream and to a Latin-1 stream, "
+                "neither of which encodes the em dash in the still-declared note: exit "
+                "0 after the one write, nothing raised, and the output still reports "
+                "the removal", n16),
         ("N17", "the self-test does not pass: exit 5 before the host is read, nothing "
                 "written, and the output prints the hand path for the context named; "
                 "a stub that passes is the control, the capture then running", n17),
