@@ -67,12 +67,17 @@ name: Shell lint
 # go on demanding a context no workflow produces, and every later pull request — including the
 # one trying to fix it — would block on a check that can never report.
 #
-#   STEP 1, FIRST. De-register the required status check. Remove the exact string
-#           Shell script lint (shellcheck)
-#           from the branch protection rule's required-contexts list, and read the protection
-#           settings back to confirm it is gone BEFORE going on to step 2.
+#   STEP 1, FIRST. De-register the required status check, from a checkout of main:
+#             scripts/pin-required-checks.py --deregister \
+#               --context 'Shell script lint (shellcheck)' --staging <dir> --confirm-write
+#           It removes that context alone, reads protection back, exits non-zero unless
+#           the context's absence is the only change, and leaves the rollback point that
+#           --restore --staging <dir> returns the branch to. Where it refuses at exit 5 or
+#           3 it prints the hand path: remove that context's exact string from the
+#           protection rule's required-contexts list, then read protection back. Go on to
+#           step 2 only on exit 0, or once that read-back shows the string gone.
 #   STEP 2. Revert the change that added this workflow and scripts/lint-shell.sh.
-#   VERIFY. The protection rule no longer names the string above; neither file is tracked;
+#   VERIFY. The protection rule no longer names that context; neither file is tracked;
 #           and the remaining required checks report on the revert itself.
 #
 # PREFER THE PARTIAL ROLLBACK where one finding is at fault: fix it, or suppress it in place
