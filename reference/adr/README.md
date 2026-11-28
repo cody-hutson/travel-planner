@@ -226,6 +226,7 @@ so each group stays in number order.
 | [ADR-044](ADR-044-record-number-register.md) | A record's number is taken on `main` before the record is written — a register row that names its record, a required check that grades it, and the shapes it was chosen over | Accepted |
 | [ADR-047](ADR-047-rules-over-an-enumeration.md) | Rules over an enumeration — precedence at the rule, one owner for the members, a criterion where the list is what goes stale, and what no check can see | Accepted |
 | [ADR-048](ADR-048-guard-arm-falsifiability-rule.md) | The guard-arm falsifiability rule — no verdict guard reaches PASS through a disjunction, graded by group FZ in each guard suite over its own top-level code, with the tautological class declared out of reach | Accepted |
+| [ADR-057](ADR-057-required-check-run-limits-dispositioned.md) | What the census decides of a required check's run — a path filter and a branch pattern refused, a computed advisory context accepted with an owner, and every `uses:` line in a required job pinned to a commit, superseding ADR-043 D5 and D7 in part | Accepted |
 
 ### Data architecture
 
