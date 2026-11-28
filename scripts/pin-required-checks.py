@@ -4977,6 +4977,12 @@ def _census_arms_parsed(base):
     last = ".github/workflows/synth-{:02d}.yml".format(len(CONTEXT_ORDER) - 1)
     before = ".github/workflows/synth-{:02d}.yml".format(len(CONTEXT_ORDER) - 2)
     head = "name: Synthetic\n\non:\n  pull_request:\n\njobs:\n"
+    # X128's and X129's name: the last context's text before its parenthesised
+    # suffix, and the suffix. A last context with no suffix leaves the stem empty,
+    # which the census refuses, NAME-NOT-TEXT, so both arms then fail rather than
+    # pass over a shape they no longer build.
+    stem, _, rest = tenth.rpartition(" (")
+    suffix = rest[:-1] if rest.endswith(")") else rest
 
     def job(key, name, posture, extra=""):
         text = "  # gate-efficacy: posture={}\n".format(posture) if posture else ""
@@ -5146,6 +5152,18 @@ def _census_arms_parsed(base):
          2, set(), "RUNTIME-PATTERN"),
         ("X125", "SPECIFICITY for X116 and X138: the same job in a workflow whose `pull_request` trigger carries `branches: [main, 'release/**']`, a literal `main` beside a pattern, with no entry that opens with `!`. The literal admits `main` whatever the pattern matches, so the file decides the run and there is no RUNTIME-PATTERN: CLEAN at rc 0",
          tree(drop=True, add={wf("branches-main-pattern"): "name: Synthetic\n\non:\n  pull_request:\n    branches: [main, 'release/**']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
+         0, set()),
+        ("X126", "RUN-TIME CONTEXT, the strategy member: a job claiming required under the declaration's last context that carries a `strategy` with no matrix, `fail-fast: false`. What GitHub reports for it was not measured, so the census refuses, RUNTIME-MATRIX, under a text that names this case beside X84's",
+         tree(drop=True, add={wf("strategy"): head + job("hygiene-v2", tenth, "required", "    strategy:\n      fail-fast: false\n")}),
+         2, set(), "RUNTIME-MATRIX"),
+        ("X127", "SCHEMA LIMIT, pinned as emitted: a job claiming required under the declaration's last context that carries a key GitHub does not define, `timeout-minuts: 5`. A parser decides the document and not the workflow schema, so the census reads CLEAN at rc 0; actionlint, in the same job, rejects it",
+         tree(drop=True, add={wf("schema"): head + job("hygiene-v2", tenth, "required", "    timeout-minuts: 5\n")}),
+         0, set()),
+        ("X128", "RUN-TIME LIMIT, accepted and pinned as emitted, the advisory-matrix member: an advisory job whose literal `name:` is the stem of the declaration's last context, with a `strategy` matrix whose value is that context's parenthesised suffix, beside the job that claims the context. The census compares the literal name, which matches nothing declared, so it reads CLEAN at rc 0; at run time GitHub extends the name with the matrix value, by a rule this census infers and did not measure, and which of the jobs' check runs GitHub counts was not measured",
+         tree(add={wf("advisory-matrix"): head + job("lookalike", stem, "advisory", "    strategy:\n      matrix:\n        tool: ['" + suffix + "']\n")}),
+         0, set()),
+        ("X129", "RUN-TIME LIMIT, accepted and pinned as emitted, the advisory-reusable member: an advisory job that calls a reusable workflow with `uses:`, named as the stem of the declaration's last context. The census compares the caller's literal name, which matches nothing declared, so it reads CLEAN at rc 0; at run time its checks report under names composed with the called workflow's jobs, by a rule this census infers and did not measure, and such a name can equal a declared context only where that context is written in the composed form",
+         tree(add={wf("advisory-reuse"): head + "  # gate-efficacy: posture=advisory\n  caller:\n    name: " + stem + "\n    uses: ./.github/workflows/synth-00.yml\n"}),
          0, set()),
         ("X138", "RUN-TIME PATTERN, the negation member beside a literal `main` in `branches:`: the same job in a workflow whose `pull_request` trigger carries `branches: [main, '!main']`. GitHub documents that a negative pattern after a positive match excludes the ref, so a literal `main` does not decide the run where an entry opens with `!`; the census refuses, RUNTIME-PATTERN",
          tree(drop=True, add={wf("branches-main-negation"): "name: Synthetic\n\non:\n  pull_request:\n    branches: [main, '!main']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
