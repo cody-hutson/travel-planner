@@ -604,7 +604,7 @@ REFUSAL_CODES = (
     "NOT-ONE-DOCUMENT", "NO-JOBS", "NO-JOB", "KEY-TWICE", "MERGE-KEY",
     "KEY-NOT-TEXT", "JOB-NOT-MAPPING", "NAME-NOT-TEXT",
     "RUNTIME-NAME", "RUNTIME-MATRIX", "RUNTIME-REUSABLE",
-    "RUNTIME-CONDITION", "RUNTIME-NEEDS")
+    "RUNTIME-CONDITION", "RUNTIME-NEEDS", "RUNTIME-PATHS", "RUNTIME-PATTERN")
 
 PR_TRIGGER = "pull_request"
 # The branch a required check guards, and the activity type a push to an open pull
@@ -614,9 +614,13 @@ PR_BRANCH = "main"
 PR_PUSH_TYPE = "synchronize"
 # GitHub's filter-pattern characters: `*`, `?`, `+`, a bracket, the escaping
 # backslash, and `!` as a pattern's first character, the only place GitHub gives it
-# a meaning. A `branches:` filter carrying one is left to GitHub's grammar (X116).
-# For `branches-ignore:` only an entry opening with `!` defers to that grammar
-# (X119); a literal `main` beside any other pattern still shuts `main` out (X118).
+# a meaning. Where a pattern decides whether a pull request into `main` runs the
+# workflow, _trigger_refusal refuses a job claiming required, RUNTIME-PATTERN: a
+# `branches:` filter with an entry opening with `!` (X120, X138) or with a pattern
+# and no literal `main` (X116), and a `branches-ignore:` filter with a pattern
+# (X124), unless it names `main` and no entry opens with `!` (X119). A literal
+# `main` beside any other pattern in `branches-ignore:` still shuts `main` out
+# whatever the pattern matches (X118), and in `branches:` admits it (X125).
 _RE_PATTERN = re.compile(r"[*?+\[\]\\]|^!")
 _NULL_TAG = "tag:yaml.org,2002:null"
 
@@ -650,6 +654,8 @@ REFUSAL_TEXT = {
     "RUNTIME-REUSABLE": "a job claiming required calls a reusable workflow, so its checks report under names composed with the called workflow's jobs",
     "RUNTIME-CONDITION": "a job claiming required carries a job-level `if:`, and GitHub documents that a job skipped by its own `if:` reports Success, so the required check could pass without the job running",
     "RUNTIME-NEEDS": "a job claiming required `needs:` a job that does not itself claim required, and GitHub documents that a job skipped because a job it needs failed may not block the merge, so the required check could pass without the job running",
+    "RUNTIME-PATHS": "a job claiming required sits in a workflow whose `pull_request` trigger carries a `paths:` or `paths-ignore:` filter, and GitHub documents that a workflow its path filter skips leaves its checks pending, so whether a pull request into `main` can merge turns on that pull request's diff",
+    "RUNTIME-PATTERN": "a job claiming required sits in a workflow whose `pull_request` branch filter carries a pattern that decides whether a pull request into `main` runs it, which GitHub's filter-pattern grammar settles and this census does not evaluate",
 }
 
 # NO-PARSER's remedy is not here: it turns on which interpreter failed to load the
@@ -672,6 +678,8 @@ REFUSAL_REMEDY = {
     "RUNTIME-REUSABLE": "declare the calling job advisory; a required check on a reusable workflow is registered under the composed name the run reports, which this census does not compute",
     "RUNTIME-CONDITION": "drop the job-level `if:`, so that the job runs whenever its workflow does, or declare the job advisory",
     "RUNTIME-NEEDS": "have each job it needs claim required too, or drop the dependency",
+    "RUNTIME-PATHS": "delete the path filter from the `pull_request` trigger, so that the job runs on every pull request into `main`, or declare the job advisory",
+    "RUNTIME-PATTERN": "name `main` literally in the `branches:` filter, with no entry opening with `!`, or take the pattern out of `branches-ignore:`, so that the file decides a pull request into `main` runs the job, or declare the job advisory",
 }
 
 # On the runner the census runs under the system python3, the interpreter the
@@ -862,10 +870,13 @@ def _untriggered(yaml, on):
     the file decides it: a FINDING_TEXT key, or None when nothing in the file stops it.
 
     Only `pull_request` is a trigger here, so a workflow triggered by
-    `pull_request_target` or `merge_group` alone fails closed. A `branches:` filter
-    admits `main` when it names it, and one carrying a pattern is left to GitHub's
-    grammar (X116). A `branches-ignore:` filter shuts `main` out when it names it,
-    unless an entry opens with `!`, which can negate an earlier entry under GitHub's
+    `pull_request_target` or `merge_group` alone fails closed. This decides the
+    literal cases only: where a pattern decides whether a pull request into `main`
+    runs the workflow, _trigger_refusal has already refused a job claiming
+    required, RUNTIME-PATTERN (X116, X119, X120, X124, X138), so the pattern
+    branches below never reach a finding. A `branches:` filter admits `main` when it
+    names it. A `branches-ignore:` filter shuts `main` out when it names it, unless
+    an entry opens with `!`, which can negate an earlier entry under GitHub's
     pattern grammar. A `types:` filter admits a push when it names `synchronize`. A
     `branches:` or `types:` filter in a shape GitHub's schema does not give it names
     nothing, so it admits nothing; such a `branches-ignore:` filter, or a trigger
@@ -895,6 +906,51 @@ def _untriggered(yaml, on):
         names = filters["types"]
         if names is None or PR_PUSH_TYPE not in names:
             return "UNTRIGGERED-TYPES"
+    return None
+
+
+def _trigger_refusal(yaml, on):
+    """(code, detail) when whether a pull request into `main` runs the workflow turns
+    on something its file does not decide -- the pull request's diff, or a pattern
+    in GitHub's filter grammar -- else None.
+
+    Read for the `pull_request` trigger only: a filter on any other event decides
+    nothing about a pull request's checks (X122). A path filter governs where it and
+    a branch filter are both present, because it is read first. A `branches:` filter
+    is refused when an entry opens with `!`, since GitHub documents that a negative
+    pattern after a positive match excludes the ref, so a literal `main` beside it
+    decides nothing (X138, X120), and when it carries a pattern and no literal
+    `main` (X116); a literal `main` beside any other pattern admits `main` (X125). A
+    `branches-ignore:` filter carrying a pattern is refused (X124, X119) unless it
+    names `main` and no entry opens with `!`, which shuts `main` out whatever the
+    pattern matches (X118). A filter in a shape GitHub's schema does not give it is
+    _untriggered's to read, not this function's.
+    """
+    if not isinstance(on, yaml.MappingNode):
+        return None
+    trigger = {key: value for key, _, value in _pairs(yaml, on, "the `on` mapping")}
+    pr = trigger.get(PR_TRIGGER)
+    if not isinstance(pr, yaml.MappingNode):
+        return None
+    filters = {key: value for key, _, value in
+               _pairs(yaml, pr, "the `pull_request` trigger")}
+    for key in ("paths", "paths-ignore"):
+        if key in filters:
+            return ("RUNTIME-PATHS", "its `pull_request` trigger carries `{}:`".format(key))
+    names = _names(yaml, filters["branches"]) if "branches" in filters else None
+    if names is not None:
+        if any(n.startswith("!") for n in names):
+            return ("RUNTIME-PATTERN", "its `branches:` filter carries an entry that "
+                                       "opens with `!`")
+        if PR_BRANCH not in names and any(_RE_PATTERN.search(n) for n in names):
+            return ("RUNTIME-PATTERN", "its `branches:` filter carries a pattern and no "
+                                       "literal `main`")
+    names = _names(yaml, filters["branches-ignore"]) if "branches-ignore" in filters else None
+    if names is not None and any(_RE_PATTERN.search(n) for n in names):
+        shut = PR_BRANCH in names and not any(n.startswith("!") for n in names)
+        if not shut:
+            return ("RUNTIME-PATTERN", "its `branches-ignore:` filter carries a pattern "
+                                       "that decides whether `main` is shut out")
     return None
 
 
@@ -968,6 +1024,7 @@ def _read_workflow(yaml, rel, path):
     if "jobs" not in top:
         raise CensusRefusal("NO-JOBS")
     untriggered = _untriggered(yaml, top.get("on"))
+    trigger_refusal = _trigger_refusal(yaml, top.get("on"))
     entries = _pairs(yaml, top["jobs"], "the `jobs` mapping")
     if not entries:
         raise CensusRefusal("NO-JOB")
@@ -997,6 +1054,9 @@ def _read_workflow(yaml, rel, path):
                 raise CensusRefusal("RUNTIME-REUSABLE", where)
             if "if" in props:
                 raise CensusRefusal("RUNTIME-CONDITION", where)
+            if trigger_refusal:
+                raise CensusRefusal(trigger_refusal[0], "{}: {}".format(
+                    where, trigger_refusal[1]))
             if "needs" in props:
                 needs.append((where, props["needs"]))
         records.append({"file": rel, "key": key, "name": name, "posture": posture,
@@ -5063,7 +5123,7 @@ def _census_arms_parsed(base):
         ("X117", "SPECIFICITY for X114: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [develop]`, which leaves `main` in. A pull request into `main` runs it, so there is no UNTRIGGERED: CLEAN at rc 0",
          tree(drop=True, add={wf("branches-ignore-other"): "name: Synthetic\n\non:\n  pull_request:\n    branches-ignore: [develop]\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
          0, set()),
-        ("X118", "TRIGGER, the branches-ignore member beside a pattern: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [main, 'x*']`. The literal `main` shuts `main` out whatever the pattern matches, and no entry opens with `!`, so the list is not left to the pattern limit; no pull request into `main` runs it, and the census finds UNTRIGGERED",
+        ("X118", "TRIGGER, the branches-ignore member beside a pattern: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [main, 'x*']`. The literal `main` shuts `main` out whatever the pattern matches, and no entry opens with `!`, so the pattern decides nothing about `main` and RUNTIME-PATTERN does not refuse it; no pull request into `main` runs it, and the census finds UNTRIGGERED",
          tree(drop=True, add={wf("branches-ignore-pattern"): "name: Synthetic\n\non:\n  pull_request:\n    branches-ignore: [main, 'x*']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
          1, {"UNTRIGGERED"}),
         ("X119", "RUN-TIME PATTERN, refused, the negation member in `branches-ignore:`: the same job in a workflow whose `pull_request` trigger carries `branches-ignore: [main, '!main']`. The literal `main` would shut `main` out, but an entry that opens with `!` can negate an earlier entry under GitHub's pattern grammar, which this census does not evaluate, so it refuses, RUNTIME-PATTERN. This arm read CLEAN at rc 0, pinned as emitted, until the census refused the pattern",
