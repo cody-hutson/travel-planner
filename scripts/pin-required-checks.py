@@ -72,8 +72,12 @@ MODES
         `synchronize`. It refuses a job claiming required that carries a
         job-level `if:`, or that needs a job not claiming required, because
         GitHub can skip such a job without its check blocking the merge. It
-        answers the question a new suite's author is never asked -- does this
-        job bind? -- at pull-request time, on the author's own pull request.
+        refuses one in a workflow whose pull_request trigger carries a path
+        filter, or a branch pattern that decides whether a pull request into
+        main runs it, because only that pull request's diff, or GitHub's
+        filter grammar, settles it. It answers the question a new suite's
+        author is never asked -- does this job bind? -- at pull-request time,
+        on the author's own pull request.
 
         It needs PyYAML and imports it only here and in the self-test. It uses
         the pure-Python SafeLoader and composes nodes without constructing
@@ -727,7 +731,7 @@ CENSUS_PRINT = {
     "REFUSED-FILE": "    {file} -- {code}: {why}{detail}",
     "REMEDY": "        Remedy: {remedy}.",
     "FAILED": "CENSUS FAILED -- {n} finding(s).",
-    "CLEAN": "CENSUS CLEAN -- every job declares a posture; the jobs claiming required are set-equal to CONTEXT_ORDER in both directions; no declared or claimed context is reported by more than one job; and every workflow that holds a required job runs, so far as its file decides it, on each pull request into `main` and on each push to one.",
+    "CLEAN": "CENSUS CLEAN -- every job declares a posture; the jobs claiming required are set-equal to CONTEXT_ORDER in both directions; no declared or claimed context is reported by more than one job; and every workflow that holds a required job runs, so far as its file decides it, on each pull request into `main` and on each push to one, with no path filter or branch pattern deciding it.",
 }
 
 CENSUS_REMEDY = (
@@ -1266,9 +1270,9 @@ _CENSUS_LIMIT = (
     "jobs claiming required are set-equal to CONTEXT_ORDER in both directions; no",
     "declared or claimed context is reported by more than one job; every job",
     "claiming required sits in a workflow that, so far as its file decides it, runs",
-    "on each pull request into `main` and on each push to one; and no job claiming",
-    "required carries a job-level `if:` or needs a job that does not itself claim",
-    "required.",
+    "on each pull request into `main` and on each push to one, with no path filter",
+    "and no branch pattern deciding it; and no job claiming required carries a",
+    "job-level `if:` or needs a job that does not itself claim required.",
     "",
     "WHAT A PARSER CANNOT DECIDE, so this census does not grade it. These are",
     "structural limits, each stated with the instances measured so far. The list",
@@ -1277,21 +1281,24 @@ _CENSUS_LIMIT = (
     "Whether a required job runs on a given pull request, where the file alone does",
     "not decide it. The census grades what the file decides -- the `pull_request`",
     "trigger, its `branches:`, `branches-ignore:` and `types:` filters written as",
-    "literal names, and a required job's own `if:` and `needs:` -- and each case",
-    "below turns on something more. Each reads CLEAN here, measured; each outcome is",
-    "GitHub's documented behaviour, not measured by this census.",
-    "- A `paths:` filter on the `pull_request` trigger. A pull request that touches",
-    "  no matching path never runs the job, so the check stays pending and the merge",
-    "  is blocked. Only each pull request's diff decides it (X96).",
-    "- A pattern in a branch filter. Whether `release/**`, or any pattern, matches",
-    "  `main` is GitHub's filter grammar to decide, and this census does not",
-    "  evaluate it; a filter that leaves `main` out leaves the check pending on",
-    "  every pull request into `main` (X116, X119, X120).",
-    "Nor does it grade a job that claims no posture of required and whose `name:` is",
-    "computed at run time: that job is compared to no declared context here, so one",
-    "whose expression evaluates to a declared context reads CLEAN (X105), while at",
-    "run time it reports that context beside the job that claims it, and which of",
-    "their check runs GitHub counts was not measured.",
+    "literal names, and a required job's own `if:` and `needs:` -- and refuses a",
+    "required job whose run turns on more: a `paths:` or `paths-ignore:` filter on",
+    "that trigger, which only each pull request's diff settles (X96, X121), and a",
+    "branch filter whose pattern decides whether a pull request into `main` runs",
+    "it, which GitHub's filter grammar settles and this census does not evaluate",
+    "(X116, X119, X120, X124, X138). The outcome each refusal guards against -- a",
+    "check left pending and a merge blocked -- is GitHub's documented behaviour, not",
+    "measured by this census.",
+    "Nor does it grade the context a job that claims no posture of required reports",
+    "when GitHub computes it at run time: a `name:` carrying an expression (X105), a",
+    "`name:` that a matrix extends with its values (X128), or the names a call to a",
+    "reusable workflow composes (X129), which can equal a declared context only",
+    "where that context is written in the composed form. Such a job is compared to",
+    "no declared context here, so one whose context at run time is a declared",
+    "context reads CLEAN, while at run time it reports that context beside the job",
+    "that claims it, and which of their check runs GitHub counts was not measured.",
+    "This limit is accepted, and its reason and owner are recorded in ADR-057,",
+    "under reference/adr/.",
     "How GitHub's own parser reads the file. It was not run. Where YAML 1.1 and YAML",
     "1.2 read a character differently -- a line break to YAML 1.1 and content to",
     "YAML 1.2 -- this census refuses the file (X86, X108, X109); a disagreement not",
@@ -1299,7 +1306,7 @@ _CENSUS_LIMIT = (
     "Whether GitHub accepts the workflow at all. A parser decides the document, not",
     "the workflow schema. `Workflow SAST (actionlint)`, in this same job, checks the",
     "schema: a job carrying a key GitHub does not define reads CLEAN here and is",
-    "rejected there.",
+    "rejected there (X127).",
 )
 
 
