@@ -104,7 +104,7 @@ jobs:
       SHELLCHECK_EXPECT_VERSION: '0.11.0'
       SHELLCHECK_SHA256: 'b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No fallback to the runner's own shellcheck: a failed download fails this job rather
       # than linting at a version the gate was not measured with.

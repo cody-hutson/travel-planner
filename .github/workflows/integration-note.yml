@@ -62,7 +62,7 @@ jobs:
     name: Integration note (check-integration-note.py)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Load-bearing: the merge base needs history. See the checkout-depth note above.
           fetch-depth: 0
@@ -94,7 +94,7 @@ jobs:
     name: Conduct suite result (check-integration-note.py)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Load-bearing, as for the job above: the merge base needs history.
           fetch-depth: 0

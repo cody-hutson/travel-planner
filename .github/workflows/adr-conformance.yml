@@ -180,7 +180,7 @@ jobs:
     name: ADR conformance suite (test-adr-conformance.sh)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Load-bearing. The historical-replay arms read blobs from this repository's
           # history; at the default depth of a single commit those blobs are unreachable and
