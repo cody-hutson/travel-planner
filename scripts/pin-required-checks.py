@@ -2767,15 +2767,17 @@ def register_arms():
 
 
 def scope_arms():
-    """registration_scope as a unit, over full protection objects built the way
-    _FakeHost holds them.
+    """registration_scope and deregistration_scope as a unit, over full protection
+    objects built the way _FakeHost holds them.
 
     Each arm is (id, label, drive), graded as register_arms grades its own. The
     check is looked up by name, so where it does not exist every arm grades it
     absent rather than raising, except K-ctl, which drives scope_diff and is the
     control: it shows why the keyed check exists, since an insertion read as
     indexed leaves differs at more leaves than --apply could expect even were it
-    to pin every entry, two for each.
+    to pin every entry, two for each. K0 to Kx grade the registration's
+    direction through registration_scope, and K11 to K17 the removal's through
+    deregistration_scope.
     """
     last = CONTEXT_ORDER[-1]
     first_sorted = min(CONTEXT_ORDER)
@@ -2795,11 +2797,12 @@ def scope_arms():
         edit(copy)
         return copy
 
-    def _graded(pre_obj, post_obj, names, want_ok, want_note=False):
+    def _graded(pre_obj, post_obj, names, want_ok, want_note=False,
+                check="registration_scope"):
         def drive():
-            scope = globals().get("registration_scope")
+            scope = globals().get(check)
             if scope is None:
-                return ["absent -- registration_scope is not defined"], ""
+                return ["absent -- {} is not defined".format(check)], ""
             ok, found, notes = scope(pre_obj, post_obj, list(names))
             problems = []
             if bool(ok) != want_ok:
@@ -2841,6 +2844,14 @@ def scope_arms():
 
     no_contexts_pre = _edited(pre, _drop_contexts)
     no_contexts_post = _edited(post, _drop_contexts)
+
+    # The removal's direction: the declaration, live and pinned, less one context.
+    full = _protection_full(_live())
+    less_last = _protection_full(_live(last))
+
+    def _removal(post_obj, want_ok, names=(last,)):
+        return _graded(full, post_obj, list(names), want_ok,
+                       check="deregistration_scope")
 
     return [
         ("K0", "a correct registration of the last context: passes",
@@ -2906,6 +2917,22 @@ def scope_arms():
                _graded(pre, _edited(post, lambda o: o["required_status_checks"]
                                     ["contexts"].append(CONTEXT_ORDER[0])),
                        [last], False))),
+        ("K11", "a correct removal of the last context: passes",
+         _removal(less_last, True)),
+        ("K12", "a context beside the one named is removed: fails",
+         _removal(_protection_full(_live(last, CONTEXT_ORDER[0])), False)),
+        ("K13", "a context is added beside the removal: fails",
+         _removal(_protection_full(_live(last) + [(extra, APP_ID)]), False)),
+        ("K14", "a surviving entry's app_id changes beside the removal: fails",
+         _removal(_protection_full([(c, 99999 if c == CONTEXT_ORDER[0] else APP_ID)
+                                    for c in CONTEXT_ORDER if c != last]), False)),
+        ("K15", "contexts still lists the context removed from checks: fails",
+         _removal(_edited(less_last, lambda o: o["required_status_checks"]
+                          ["contexts"].append(last)), False)),
+        ("K16", "strict moves beside the removal: fails",
+         _removal(_protection_full(_live(last), strict=True), False)),
+        ("K17", "nothing is removed, the state after equal to the state before: fails",
+         _removal(full, False)),
     ]
 
 
