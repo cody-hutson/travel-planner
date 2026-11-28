@@ -35,8 +35,11 @@ permissions:
 # not prove the release itself was sound: a compromised release that published a matching
 # checksums file would have been pinned as readily. Moving a pin is one edit to a version and
 # its digest together, read from that version's checksums file.
-# The actions/checkout step every job opens with is not one of these: it runs that action at
-# its moving major tag, v7, which nothing here pins, and pinning it is a change of its own.
+# The actions/checkout step every job opens with is not one of these: it is an action, and its
+# `uses:` line names it by the full commit its release resolves to, with that release named in
+# a comment on the same line. The registration census fails a required job whose `uses:` line
+# names an action any other way; SECURITY.md, Branch Protection Posture, says how the commits
+# are kept current, and that what an action itself runs is not pinned by that line.
 #
 # ── WHICH SHELLCHECK ACTIONLINT RUNS, AND HOW IT IS PINNED ───────────────────────
 # Not a download. actionlint runs the shellcheck the ubuntu-24.04 runner image installs from
