@@ -3366,15 +3366,18 @@ def scope_arms():
 
 
 def seam_arms():
-    """register-then-restore and register-then-apply: the registration, its
-    rollback and the --apply its NOT PINNED output names, on one stateful host.
+    """register-then-restore, register-then-apply, deregister-then-restore and the
+    rename walk: each mode's rollback and the next step its output names, on one
+    stateful host.
 
     Each arm is (id, label, drive), graded as register_arms grades its own, and
     looks the mode up by name. The rollback is verified against the capture, never
     against CONTEXT_ORDER: a host returned to a capture taken before a
     registration fails --assert by design, and M0 requires that it does. M2 and
     M3 follow the step NOT PINNED prints, and M4 holds --apply's scope check to
-    the app_id leaves of the entries it pins.
+    the app_id leaves of the entries it pins. M6 and M7 are the de-registration's
+    rollback, and M8 is the rename walk CONTRIBUTING.md prescribes: the old
+    context removed, then the new one registered, from separate directories.
     """
     last = CONTEXT_ORDER[-1]
 
@@ -3383,6 +3386,12 @@ def seam_arms():
             repo=_FakeHost.REPO, branch=_FakeHost.BRANCH, staging=tmp, names=[last],
             confirm=True, fetch=host.fetch, write=host.write, stream=sink,
             run_self_test=False)
+
+    def _deregister(host, tmp, sink, names):
+        return globals()["run_deregister"](
+            repo=_FakeHost.REPO, branch=_FakeHost.BRANCH, staging=tmp,
+            names=list(names), confirm=True, fetch=host.fetch, write=host.write,
+            stream=sink, run_self_test=False)
 
     def _restore(host, tmp, sink):
         return run_restore(repo=_FakeHost.REPO, branch=_FakeHost.BRANCH, staging=tmp,
@@ -3587,6 +3596,107 @@ def seam_arms():
                             "SCOPE VIOLATION".format(rc2))
         return problems, "; ".join(seen)
 
+    def _live_names(host):
+        return [c["context"] for c in host.state["required_status_checks"]["checks"]]
+
+    def m6():
+        if globals().get("run_deregister") is None:
+            return ["absent -- run_deregister is not defined"], ""
+        host = _FakeHost([(c, APP_ID) for c in CONTEXT_ORDER])
+        capture = host.sub()
+        problems, sink = [], io.StringIO()
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+            rc_der = _deregister(host, tmp, sink, [last])
+            gone = last not in _live_names(host)
+            rc_res = _restore(host, tmp, sink)
+        if (rc_der, rc_res, len(host.writes)) != (0, 0, 2):
+            problems.append("deregister rc {}, restore rc {}, {} write(s) -- want rc 0, "
+                            "rc 0 and 2".format(rc_der, rc_res, len(host.writes)))
+        if not gone:
+            problems.append("{} was still on the host after --deregister".format(last))
+        if "--restore --staging" not in sink.getvalue():
+            problems.append("the output does not name --restore as the way back")
+        _at_capture(problems, host, capture)
+        return problems, "deregister rc {}, restore rc {}, {} write(s)".format(
+            rc_der, rc_res, len(host.writes))
+
+    def m7():
+        if globals().get("run_deregister") is None:
+            return ["absent -- run_deregister is not defined"], ""
+        second = CONTEXT_ORDER[-2]
+        host = _FakeHost([(c, APP_ID) for c in CONTEXT_ORDER])
+        capture = host.sub()
+        problems, sink, again = [], io.StringIO(), io.StringIO()
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+            rc_der = _deregister(host, tmp, sink, [last])
+            writes_der = len(host.writes)
+            before = {}
+            for name in ("rsc-PRE.json", "rsc-RESTORE.json"):
+                with open(os.path.join(tmp, name), "rb") as fh:
+                    before[name] = fh.read()
+            rc_again = _deregister(host, tmp, again, [second])
+            if rc_again != 3:
+                problems.append("the second --deregister returned rc {}, want 3 -- it "
+                                "must refuse a directory holding a different rollback "
+                                "point".format(rc_again))
+            if len(host.writes) != writes_der:
+                problems.append("the second --deregister wrote to the host")
+            for name, blob in sorted(before.items()):
+                with open(os.path.join(tmp, name), "rb") as fh:
+                    if fh.read() != blob:
+                        problems.append("the second --deregister overwrote " + name)
+            hand = [ln for ln in again.getvalue().splitlines()
+                    if ln.startswith("HAND PATH") and second in ln]
+            if not hand:
+                problems.append("the second --deregister's refusal at exit 3 prints no "
+                                "hand path for {}".format(second))
+            rc_res = _restore(host, tmp, sink)
+        if rc_der != 0 or writes_der != 1:
+            problems.append("the first --deregister: rc {}, {} write(s), want rc 0 and "
+                            "1".format(rc_der, writes_der))
+        if rc_res != 0 or len(host.writes) != writes_der + 1:
+            problems.append("--restore: rc {}, {} write(s), want rc 0 and 1".format(
+                rc_res, len(host.writes) - writes_der))
+        _at_capture(problems, host, capture)
+        return problems, "deregister rc {}, second deregister rc {}, restore rc {}, " \
+                         "{} write(s)".format(rc_der, rc_again, rc_res, len(host.writes))
+
+    def m8():
+        for fn in ("run_deregister", "run_register"):
+            if globals().get(fn) is None:
+                return ["absent -- {} is not defined".format(fn)], ""
+        old = "Retired check (no longer declared)"
+        walk = [(c, APP_ID) for c in CONTEXT_ORDER if c != last] + [(old, APP_ID)]
+        problems = []
+        # The order is the walk's: --register first, on the same state, refuses.
+        first = _FakeHost(walk)
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+            rc_first = _register(first, tmp, io.StringIO())
+        if rc_first != 4 or first.writes:
+            problems.append("control: --register before the old context is removed "
+                            "returned rc {} after {} write(s), want rc 4 and 0 -- the "
+                            "walk's order is not what makes it pass".format(
+                                rc_first, len(first.writes)))
+        host = _FakeHost(walk)
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp, \
+                tempfile.TemporaryDirectory(prefix="prc-selftest-") as fresh:
+            rc_der = _deregister(host, tmp, io.StringIO(), [old])
+            rc_reg = _register(host, fresh, io.StringIO())
+        rc_assert, _failed, _lines = evaluate(json.dumps(host.sub()))
+        if rc_der != 0 or rc_reg != 0:
+            problems.append("--deregister of the old context rc {}, then --register of "
+                            "the new one from a fresh directory rc {}, want 0 and "
+                            "0".format(rc_der, rc_reg))
+        if rc_assert != 0:
+            problems.append("--assert on the host after the walk is rc {}, want 0: the "
+                            "declaration live and pinned".format(rc_assert))
+        if len(host.writes) != 2 or [w for w in host.writes if w != _FakeHost.RSC_PATH]:
+            problems.append("the walk wrote {}, want two writes to the narrow "
+                            "path".format(host.writes))
+        return problems, "register first rc {}; deregister rc {}, register rc {}, " \
+                         "--assert rc {}, {} write(s)".format(
+                             rc_first, rc_der, rc_reg, rc_assert, len(host.writes))
+
     return [
         ("M0", "register-then-restore on one stateful host: both exit 0, both "
                "writes narrow, the host returned to the capture in checks and "
@@ -3612,6 +3722,19 @@ def seam_arms():
                "that moves another entry's app_id in place of a carried one, at the "
                "same count of leaves, is a SCOPE VIOLATION, and so is a captured app_id "
                "that is an object, nothing raised", m5),
+        ("M6", "deregister-then-restore on one stateful host holding the declaration: "
+               "both exit 0, both writes narrow, the context gone after the first and "
+               "the host returned to the capture in checks and contexts by the second, "
+               "that context at its captured app_id", m6),
+        ("M7", "deregister-then-restore with a second --deregister in between, in the "
+               "same directory: the second refused at exit 3 with nothing written, the "
+               "rollback point unchanged and the hand path printed, and the restore "
+               "returning the host to the first capture", m7),
+        ("M8", "the rename walk: on a host holding a retired context and lacking the "
+               "declared one that replaces it, --deregister of the old context, then "
+               "--register of the new from a fresh directory, each exit 0, and the host "
+               "then passing --assert; --register first, on the same state, refuses at "
+               "exit 4", m8),
     ]
 
 
