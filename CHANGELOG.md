@@ -3,6 +3,81 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased] — 2026-11-27 — The release scaffolding's own limits are each dispositioned and checked
+
+The checks that gate this repository now say only what they measured, and refuse what would silence
+them or leave them waiting. Every action a job runs is pinned to a full commit, and the required
+census reports a job line that names one by a tag. A context leaves the branch's required checks by a
+tested command that refuses a name it does not find, proves nothing else in the rule moved, and leaves
+a point to restore. The census refuses a path filter or a deciding branch pattern on a required job's
+workflow, each of which could leave a required check pending forever, and names the one run-time case
+it accepts and who owns it. No required context was added, removed or renamed, and nothing in this
+release wrote to branch protection.
+
+**Every action is pinned to a commit.** All 16 `uses:` lines across the workflows, the 11 in jobs that
+carry a required check and the five that do not, now name a 40-hex commit with the version it stands
+for beside it: `actions/checkout` at `3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1` and
+`actions/setup-node` at `949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0`, each the commit its tag
+named when it was pinned. The census, inside the existing `Workflow SAST (actionlint)` step, reports
+`UNPINNED` and exits 1 on a line in a required job that names an action by a tag, a branch, a short
+SHA or a full SHA with no version comment, with its own finding text for a `docker://` reference; a
+local `./` action is admitted. How the pins stay current is stated once, in `SECURITY.md` § *Branch
+Protection Posture*: Dependabot's weekly `github-actions` update rewrites a commit pin together with
+its version comment. The census grades a required job's own `uses:` lines, not the actions those
+actions run in turn, and its limit block says so.
+
+**A context leaves the required checks by a tested command.** `scripts/pin-required-checks.py
+--deregister --context NAME [--context NAME …]` removes the named contexts on the same terms as
+`--register`: it runs the self-test first, refuses a name the live set does not carry and writes
+nothing, writes through the narrow `required_status_checks` path, reads protection back and exits
+non-zero unless the named contexts' absence is the only change, and leaves a rollback point that
+`--restore` returns the branch to. Where it stops because its self-test fails or protection cannot be
+read, it prints the hand path: remove the exact context string from the rule, then read protection
+back. The rollback blocks
+in `shell-lint.yml`, `corpus-hygiene.yml` and `adr-conformance.yml`, and `CONTRIBUTING.md`'s census
+paragraph, name the command, and each block keeps one line for the hand path. Every arm drives an
+injected fake host.
+
+**The census decides what a required check's run can do, by `ADR-057`.** A `paths:` or
+`paths-ignore:` filter on a required job's workflow is refused as `RUNTIME-PATHS`, and a pattern that
+decides whether a pull request into `main` runs the job, a `!` entry in a `branches:` list among
+them, is refused as `RUNTIME-PATTERN`. A job claiming required is the only job either binds. An
+advisory job whose context is computed at run time, by an expression `name:`, a matrix or a reusable
+call, is accepted as a stated limit, with the repository maintainer as its owner. `ADR-057` records
+these decisions and the pin rule above. It supersedes `ADR-043`'s D5 and D7 in part; `ADR-043` stays
+Accepted, its Status line records the supersession, inline markers point forward, and its amendment
+history gains three entries. Five remedy and limit texts are corrected with it: `RUNTIME-NEEDS`
+offers declaring the job advisory, `UNREGISTERED` names `scripts/pin-required-checks.py` and
+`SECURITY.md` by path, `ABSENT` names `--deregister`, the schema limit cites the arm that holds it,
+and a `strategy:` with no matrix is refused under a reason that describes it.
+
+**The shell gate and the release check say only what they measured.** `scripts/lint-shell.sh`
+refuses a `disable=` directive that names a range of codes, wherever it stands, and names SC2218 and
+SC2071 among the rules its options leave unreported, in its own text, in `shell-lint.yml` and in the
+`0.51.0` entry below, which is corrected in place. A control arm that misreads on exit 3 names the
+shellcheck version as the likely cause. `scripts/check-release-tag.sh` describes a shallow clone's
+census as a sample of the tags its history reaches and prints a `SHALLOW:` line there, and a pushed
+pre-release tag fails under a reason of its own, `ref:pre-release`, with a remedy written for it. In
+the corpus-hygiene suite, one renderer prints every class summary line from its measurement state, so
+a class that measured nothing prints its cause and no counter, and `CTL-G-READONLY` compares this
+worktree's `HEAD` and tags, so another session's fetch in a shared clone no longer turns it red; a
+private-clone arm reads every ref.
+
+**Size fence.** Read against `v0.80.0`, the previous release tag,
+`CH_EMIT=growth bash scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or
+dropped, and no row was re-pinned. Each sized file this release changed grew beneath its row:
+`CONTRIBUTING.md` grew 368 to 20,582, beneath 22,215; `ADR-043` 2,288 to 28,872, beneath 29,243; and
+`reference/adr/README.md` 389 to 28,705, beneath 31,148. `ADR-057` and `SECURITY.md` owe no row, and
+this file is a release log, which owes none.
+
+**What this release does not do.** It registers and removes no context itself: `--register` and
+`--deregister` are the operator's to run against the live branch. The census does not read what an
+action runs in turn. The computed advisory context is accepted rather than graded. `CTL-G-READONLY`
+does not see a write the release check might make to a ref outside `HEAD` and the tags, and a tag
+fetched by another process, or a commit another session makes on this worktree's branch, can still
+turn it red; its failure text names both. The summary lines of the other classes keep their own
+`SURFACE:` lines, and a shellcheck older than 0.10.0 was not run against the gate here.
+
 ## [0.80.0] — 2026-11-27 — A label edit touches only the label
 
 Rewording a question on either guided intake form now touches the label's two statements, its bullet on
