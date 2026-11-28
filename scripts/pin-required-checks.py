@@ -5017,6 +5017,16 @@ def _census_arms_parsed(base):
     def on_only(on):
         return "name: Synthetic\n\n" + on + "\njobs:\n" + job("hygiene-v2", tenth, "required")
 
+    # X130-X137's job: the one claiming required under the declaration's last
+    # context, with a `- uses:` step for each reference given, written verbatim,
+    # ahead of its `- run: 'true'`. The first step sits on line 12 of the file.
+    def stepped(*uses):
+        return (head + "  # gate-efficacy: posture=required\n  hygiene-v2:\n    name: "
+                + tenth + "\n    runs-on: ubuntu-latest\n    steps:\n"
+                + "".join("      - uses: {}\n".format(u) for u in uses)
+                + "      - run: 'true'\n")
+
+    pin = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
     new_suite = "New suite (test-new-suite.sh)"
     return [
         ("X77", "NEVER WALKED, the multi-document member, closed by refusal: a workflow file holding two YAML documents, each with its own `jobs:`. The line reader this replaces graded the first and never reached the second (CLEAN at rc 0); the census refuses the file, NOT-ONE-DOCUMENT, because what GitHub reads from such a file was not measured",
@@ -5177,6 +5187,30 @@ def _census_arms_parsed(base):
         ("X129", "RUN-TIME LIMIT, accepted and pinned as emitted, the advisory-reusable member: an advisory job that calls a reusable workflow with `uses:`, named as the stem of the declaration's last context. The census compares the caller's literal name, which matches nothing declared, so it reads CLEAN at rc 0; at run time its checks report under names composed with the called workflow's jobs, by a rule this census infers and did not measure, and such a name can equal a declared context only where that context is written in the composed form",
          tree(add={wf("advisory-reuse"): head + "  # gate-efficacy: posture=advisory\n  caller:\n    name: " + stem + "\n    uses: ./.github/workflows/synth-00.yml\n"}),
          0, set()),
+        ("X130", "UNPINNED, the tag member, the card's plant: a job claiming required under the declaration's last context whose step runs `actions/checkout@v7`. Whoever publishes the action can move a tag, so what that line runs inside the required check could change with no change to this repository; the census finds UNPINNED, naming the line",
+         tree(drop=True, add={wf("unpinned-tag"): stepped("actions/checkout@v7")}),
+         1, {"UNPINNED"}),
+        ("X131", "SPECIFICITY for X130: the same step pinned to the full commit the `actions/checkout` release v7.0.1 resolves to, with `# v7.0.1` in a comment on the same line, the form every workflow here carries. There is no UNPINNED: CLEAN at rc 0",
+         tree(drop=True, add={wf("pinned"): stepped(pin + " # v7.0.1")}),
+         0, set()),
+        ("X132", "UNPINNED, the comment member: the same step pinned to that full commit with no comment beside it. Neither a reader nor Dependabot can tell which release the commit stands for, so the census finds UNPINNED, under the text written for a missing release comment",
+         tree(drop=True, add={wf("unpinned-comment"): stepped(pin)}),
+         1, {"UNPINNED"}),
+        ("X133", "UNPINNED, the branch and short-commit members: the same job with a step at `actions/checkout@main` and one at a short prefix of the pinned commit. A branch moves with every push to it, and a prefix is not a full commit, so the census finds UNPINNED on each line",
+         tree(drop=True, add={wf("unpinned-branch"): stepped("actions/checkout@main", "actions/checkout@3d3c42e")}),
+         1, {"UNPINNED"}),
+        ("X134", "SPECIFICITY, required jobs only: an advisory job, beside the clean tree, whose step runs `actions/checkout@v7`. The census grades the `uses:` lines of a job claiming required only, so there is no UNPINNED: CLEAN at rc 0",
+         tree(add={wf("unpinned-advisory"): head + "  # gate-efficacy: posture=advisory\n  docs-probe:\n    name: Docs probe\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: 'true'\n"}),
+         0, set()),
+        ("X135", "DIGEST LIMIT, pinned as emitted: the same step pinned to an all-zero commit, which no release has, with `# v7.0.1` beside it. The census reads the reference's shape and the comment's presence and makes no network call, so it cannot tell that the commit is not the release its comment names: CLEAN at rc 0. A census that checked the digest would turn this red and must re-label it",
+         tree(drop=True, add={wf("zero-digest"): stepped("actions/checkout@" + "0" * 40 + " # v7.0.1")}),
+         0, set()),
+        ("X136", "SPECIFICITY, a local action: the same job with a step at `./.github/actions/local`, which is this repository's own tree and changes only by a change to it, so the census admits it and there is no UNPINNED: CLEAN at rc 0. What the local action itself runs is not read, a limit the census states",
+         tree(drop=True, add={wf("local-action"): stepped("./.github/actions/local")}),
+         0, set()),
+        ("X137", "UNPINNED, the docker member: the same job with a step at `docker://alpine:3` and one at that image by its sha256 digest. Dependabot does not follow a `docker://` reference, so no route keeps one current, digest or not; the census finds UNPINNED on each line, under the text written for a container reference",
+         tree(drop=True, add={wf("unpinned-docker"): stepped("docker://alpine:3", "docker://alpine@sha256:" + "0" * 64)}),
+         1, {"UNPINNED"}),
         ("X138", "RUN-TIME PATTERN, the negation member beside a literal `main` in `branches:`: the same job in a workflow whose `pull_request` trigger carries `branches: [main, '!main']`. GitHub documents that a negative pattern after a positive match excludes the ref, so a literal `main` does not decide the run where an entry opens with `!`; the census refuses, RUNTIME-PATTERN",
          tree(drop=True, add={wf("branches-main-negation"): "name: Synthetic\n\non:\n  pull_request:\n    branches: [main, '!main']\n\njobs:\n" + job("hygiene-v2", tenth, "required")}),
          2, set(), "RUNTIME-PATTERN"),
@@ -5344,6 +5378,42 @@ def _census_group(out, failures):
         out("  PASS E12: in X74's file the `#`-leading line inside a quoted scalar is "
             "content and the genuine marker is a comment -- the scanner decides, not a "
             "pattern over the line")
+
+    # E13: each kind of line UNPINNED reports reaches the text written for that kind,
+    # on the line the step sits on. The arms above grade codes only, so without this
+    # a missing release comment or a container reference could fall back to the
+    # moving-reference text, whose remedy does not apply to it, and every arm would
+    # still pass. The three texts must also differ from one another.
+    kinds = ("UNPINNED", "UNPINNED-COMMENT", "UNPINNED-DOCKER")
+    kind_texts = [FINDING_TEXT.get(k) for k in kinds]
+    distinct = None not in kind_texts and len(set(kind_texts)) == len(kinds)
+    want_kinds = {"X130": [(12, "UNPINNED")],
+                  "X132": [(12, "UNPINNED-COMMENT")],
+                  "X133": [(12, "UNPINNED"), (13, "UNPINNED")],
+                  "X137": [(12, "UNPINNED-DOCKER"), (13, "UNPINNED-DOCKER")]}
+    for aid in sorted(want_kinds):
+        jobs = seen[aid][0]
+        rows = [r for j in jobs for r in j.get("unpinned", ())]
+        got = [(line, kind) for line, _shown, kind in rows]
+        whys = [f[3] for f in census_findings(jobs) if f[0] == "UNPINNED"]
+        owed = [FINDING_TEXT[kind].format(line=line, uses=shown)
+                for line, shown, kind in rows if kind in FINDING_TEXT]
+        if not distinct:
+            failures.append("E13/{}: the texts for {} are missing or not distinct, "
+                            "so a kind of unpinned line has no text of its "
+                            "own".format(aid, list(kinds)))
+            out("  FAIL E13/{}".format(aid))
+        elif got != want_kinds[aid]:
+            failures.append("E13/{}: read (line, kind) {} -- want {}".format(
+                aid, got, want_kinds[aid]))
+            out("  FAIL E13/{}".format(aid))
+        elif whys != owed:
+            failures.append("E13/{}: the findings print {} -- want the text written "
+                            "for each kind, {}".format(aid, whys, owed))
+            out("  FAIL E13/{}".format(aid))
+        else:
+            out("  PASS E13/{}: UNPINNED reads {} and prints the text written for "
+                "each kind, on the line it names".format(aid, got))
     return c_arms
 
 
