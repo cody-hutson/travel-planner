@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-11-27 — The release scaffolding's own limits are each dispositioned and checked
+## [0.82.0] — 2026-11-27 — The release scaffolding's own limits are each dispositioned and checked
 
 The checks that gate this repository now say only what they measured, and refuse what would silence
 them or leave them waiting. Every `uses:` line in the workflows names a full commit, and the required
