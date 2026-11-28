@@ -6,15 +6,15 @@ follows Keep a Changelog; versions follow Semantic Versioning.
 ## [Unreleased] — 2026-11-27 — The release scaffolding's own limits are each dispositioned and checked
 
 The checks that gate this repository now say only what they measured, and refuse what would silence
-them or leave them waiting. Every action a job runs is pinned to a full commit, and the required
-census reports a job line that names one by a tag. A context leaves the branch's required checks by a
+them or leave them waiting. Every `uses:` line in the workflows names a full commit, and the required
+census reports a line in a required job that names an action by a tag. A context leaves the branch's required checks by a
 tested command that refuses a name it does not find, proves nothing else in the rule moved, and leaves
 a point to restore. The census refuses a path filter or a deciding branch pattern on a required job's
 workflow, each of which could leave a required check pending forever, and names the one run-time case
 it accepts and who owns it. No required context was added, removed or renamed, and nothing in this
 release wrote to branch protection.
 
-**Every action is pinned to a commit.** All 16 `uses:` lines across the workflows, the 11 in jobs that
+**Every `uses:` line is pinned to a commit.** All 16 `uses:` lines across the workflows, the 11 in jobs that
 carry a required check and the five that do not, now name a 40-hex commit with the version it stands
 for beside it: `actions/checkout` at `3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1` and
 `actions/setup-node` at `949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0`, each the commit its tag
@@ -46,7 +46,7 @@ advisory job whose context is computed at run time, by an expression `name:`, a 
 call, is accepted as a stated limit, with the repository maintainer as its owner. `ADR-057` records
 these decisions and the pin rule above. It supersedes `ADR-043`'s D5 and D7 in part; `ADR-043` stays
 Accepted, its Status line records the supersession, inline markers point forward, and its amendment
-history gains three entries. Five remedy and limit texts are corrected with it: `RUNTIME-NEEDS`
+history records each correction. Five remedy and limit texts are corrected with it: `RUNTIME-NEEDS`
 offers declaring the job advisory, `UNREGISTERED` names `scripts/pin-required-checks.py` and
 `SECURITY.md` by path, `ABSENT` names `--deregister`, the schema limit cites the arm that holds it,
 and a `strategy:` with no matrix is refused under a reason that describes it.
@@ -54,14 +54,14 @@ and a `strategy:` with no matrix is refused under a reason that describes it.
 **The shell gate and the release check say only what they measured.** `scripts/lint-shell.sh`
 refuses a `disable=` directive that names a range of codes, wherever it stands, and names SC2218 and
 SC2071 among the rules its options leave unreported, in its own text, in `shell-lint.yml` and in the
-`0.51.0` entry below, which is corrected in place. A control arm that misreads on exit 3 names the
+entry below for the release that shipped the gate, which is corrected in place. A control arm that misreads on exit 3 names the
 shellcheck version as the likely cause. `scripts/check-release-tag.sh` describes a shallow clone's
 census as a sample of the tags its history reaches and prints a `SHALLOW:` line there, and a pushed
 pre-release tag fails under a reason of its own, `ref:pre-release`, with a remedy written for it. In
 the corpus-hygiene suite, one renderer prints every class summary line from its measurement state, so
 a class that measured nothing prints its cause and no counter, and `CTL-G-READONLY` compares this
-worktree's `HEAD` and tags, so another session's fetch in a shared clone no longer turns it red; a
-private-clone arm reads every ref.
+worktree's `HEAD` and tags, so another session's fetch of branches in a shared clone no longer turns
+it red, though a fetched tag still can; a private-clone arm reads every ref.
 
 **Size fence.** Read against `v0.80.0`, the previous release tag,
 `CH_EMIT=growth bash scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or
