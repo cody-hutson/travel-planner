@@ -31,8 +31,9 @@ graded conversation runs on the trip-context form. The `Timezone delta` line is 
 both zone annotations carry an explicit UTC offset: where one the act did not change is a bare
 abbreviation, the line is reported as not recomputable, and where the changed one carries no offset,
 the line takes its placeholder. A hand edit outside the command surface still leaves the window behind. The
-order of that showing is not observed either: in three dispatched runs every line was shown, but
-only in the verb's final reply, after its write, and no interactive run was observed.
+order of that showing is not observed either: in four dispatched runs every line was shown, but
+only in the verb's final reply, after its write, the last after `fact` was told to show each one
+before its first edit, and no interactive run was observed.
 
 **Suite.** Group TW grades, as text, the rule, the declaration (its shape, offset and source clauses,
 and the inputs and times each line shows), the writer, every citation of the rule, file by file, and
