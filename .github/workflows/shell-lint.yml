@@ -23,7 +23,7 @@ name: Shell lint
 #   3. EVERY PULL REQUEST, NO FILTER. A required check must report on every pull request, so
 #      the pull_request trigger below carries no paths filter: one narrowed to shell files
 #      would leave every other pull request waiting on a check that never reports, and the
-#      registration census cannot see a filter.
+#      registration census refuses one on a job that claims required.
 #
 # ── WHICH SHELLCHECK, AND WHY IT IS PINNED ───────────────────────────────────────
 # The runner image ships a shellcheck of its own, at whatever version the image carries that
