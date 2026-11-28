@@ -69,8 +69,12 @@ MODES
         that more than one job reports, and a job claiming required in a
         workflow that a pull request into main, or a push to one, does not run:
         no pull_request trigger, or a filter on it that leaves out `main` or
-        `synchronize`. It refuses a job claiming required that carries a
-        job-level `if:`, or that needs a job not claiming required, because
+        `synchronize`. It also reports a `uses:` line in a job claiming
+        required that names its action by anything but a full commit with
+        that commit's release in a comment on the same line; a local action
+        is admitted, and what an action itself runs is not read. It refuses
+        a job claiming required that carries a job-level `if:`, or that needs
+        a job not claiming required, because
         GitHub can skip such a job without its check blocking the merge. It
         refuses one in a workflow whose pull_request trigger carries a path
         filter, or a branch pattern that decides whether a pull request into
@@ -269,6 +273,11 @@ import tempfile
 # is a set someone has to look at. SECURITY.md's Branch Protection Posture
 # record lists the same set, and the self-test's group F fails whenever the two
 # disagree, in either direction.
+#
+# The `uses:` lines of these contexts' jobs name each action by a full commit with
+# its release beside it, and the census's UNPINNED finding holds that on every pull
+# request. How the commits are kept current is stated in SECURITY.md's Branch
+# Protection Posture record, beside the same list of contexts.
 # --------------------------------------------------------------------------
 APP_ID = 15368
 
@@ -747,7 +756,7 @@ CENSUS_PRINT = {
     "REFUSED-FILE": "    {file} -- {code}: {why}{detail}",
     "REMEDY": "        Remedy: {remedy}.",
     "FAILED": "CENSUS FAILED -- {n} finding(s).",
-    "CLEAN": "CENSUS CLEAN -- every job declares a posture; the jobs claiming required are set-equal to CONTEXT_ORDER in both directions; no declared or claimed context is reported by more than one job; and every workflow that holds a required job runs, so far as its file decides it, on each pull request into `main` and on each push to one, with no path filter or branch pattern deciding it.",
+    "CLEAN": "CENSUS CLEAN -- every job declares a posture; the jobs claiming required are set-equal to CONTEXT_ORDER in both directions; no declared or claimed context is reported by more than one job; every workflow that holds a required job runs, so far as its file decides it, on each pull request into `main` and on each push to one, with no path filter or branch pattern deciding it; and every `uses:` line in a job claiming required names a full commit with its release beside it, or a local action.",
 }
 
 CENSUS_REMEDY = (
@@ -1344,8 +1353,11 @@ _CENSUS_LIMIT = (
     "declared or claimed context is reported by more than one job; every job",
     "claiming required sits in a workflow that, so far as its file decides it, runs",
     "on each pull request into `main` and on each push to one, with no path filter",
-    "and no branch pattern deciding it; and no job claiming required carries a",
-    "job-level `if:` or needs a job that does not itself claim required.",
+    "and no branch pattern deciding it; no job claiming required carries a",
+    "job-level `if:` or needs a job that does not itself claim required; and every",
+    "`uses:` line in a job claiming required names its action by a full commit,",
+    "with that commit's release in a comment on the same line, or names a local",
+    "action.",
     "",
     "WHAT A PARSER CANNOT DECIDE, so this census does not grade it. These are",
     "structural limits, each stated with the instances measured so far. The list",
@@ -1372,6 +1384,12 @@ _CENSUS_LIMIT = (
     "that claims it, and which of their check runs GitHub counts was not measured.",
     "This limit is accepted, and its reason and owner are recorded in ADR-057,",
     "under reference/adr/.",
+    "What the action a required job's `uses:` line names itself runs. The census",
+    "grades the line -- the reference's shape and the release comment beside it --",
+    "so a local action (X136), or a pinned action, can run another action or an",
+    "image by a reference that moves while the census reads CLEAN. Nor does it",
+    "check that a pinned commit is the release its comment names, or a commit of",
+    "that action's repository at all: it makes no network call (X135).",
     "How GitHub's own parser reads the file. It was not run. Where YAML 1.1 and YAML",
     "1.2 read a character differently -- a line break to YAML 1.1 and content to",
     "YAML 1.2 -- this census refuses the file (X86, X108, X109); a disagreement not",
