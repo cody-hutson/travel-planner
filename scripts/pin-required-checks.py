@@ -598,7 +598,8 @@ POSTURE_VALUES = ("required", "advisory")
 
 # The census's emittable finding set. The self-test asserts a bijection between
 # it and the codes the arms name, in both directions (E0).
-CENSUS_CODES = ("UNREGISTERED", "ABSENT", "UNDECLARED", "DUPLICATE", "UNTRIGGERED")
+CENSUS_CODES = ("UNREGISTERED", "ABSENT", "UNDECLARED", "DUPLICATE", "UNTRIGGERED",
+                "UNPINNED")
 
 # Every reason the census refuses. A refusal is exit 2 and never exit 1: "I cannot
 # vouch for this" is not "the workflows and the declaration disagree". The
@@ -627,6 +628,18 @@ PR_PUSH_TYPE = "synchronize"
 # whatever the pattern matches (X118), and in `branches:` admits it (X125).
 _RE_PATTERN = re.compile(r"[*?+\[\]\\]|^!")
 _NULL_TAG = "tag:yaml.org,2002:null"
+# A step's `uses:` value pinned by commit: OWNER/NAME, an optional path inside that
+# repository, `@` and a full lowercase commit (X131); and the release that commit
+# stands for, in a comment on the same line after the value (X132). A tag, a branch
+# and a short commit fail the first (X130, X133). A local action is this
+# repository's own tree and is admitted (X136). A `docker://` reference is a kind
+# of its own, because Dependabot does not follow one and the commit form does not
+# apply to it (X137). Only the line is read: neither what a local or pinned action
+# itself runs nor whether the commit is the release its comment names (X135).
+_RE_PINNED_ACTION = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^@\s]+)?@[0-9a-f]{40}")
+_RE_RELEASE_COMMENT = re.compile(r"\s+#\s*v?[0-9]+\.[0-9]+\.[0-9]+\b")
+LOCAL_ACTION = "./"
+DOCKER_ACTION = "docker://"
 
 _RE_MARKER = re.compile(r"^(\s*)#\s*gate-efficacy:\s*posture\s*=\s*(\S+)")
 # YAML 1.1's line breaks -- the set PyYAML's marks count -- so a line index here is
@@ -712,6 +725,9 @@ FINDING_TEXT = {
     "UNTRIGGERED-BRANCHES": "claims posture=required, but the `branches:` filter on its workflow's pull_request trigger names no `main` and carries no pattern, so no pull request into `main` runs it and its check stays pending on every one",
     "UNTRIGGERED-IGNORED": "claims posture=required, but the `branches-ignore:` filter on its workflow's pull_request trigger names `main`, so no pull request into `main` runs it and its check stays pending on every one",
     "UNTRIGGERED-TYPES": "claims posture=required, but the `types:` filter on its workflow's pull_request trigger names no `synchronize`, so a push to a pull request starts no run on its new head commit and the check stays pending",
+    "UNPINNED": "claims posture=required, and the `uses:` of its step on line {line} is {uses}, which does not name the action by a full commit -- a tag, a branch and a short commit can each move -- so what that line runs inside this required check can change with no change to this repository",
+    "UNPINNED-COMMENT": "claims posture=required, and the `uses:` of its step on line {line} is {uses}, a full commit with no release named in a comment on the same line, so neither a reader nor Dependabot can tell which release the commit stands for",
+    "UNPINNED-DOCKER": "claims posture=required, and the `uses:` of its step on line {line} is {uses}, a `docker://` reference, which Dependabot does not follow, so nothing keeps what it names current, whether a tag or a digest names it",
 }
 
 MARKER_NOTE = {
@@ -763,6 +779,15 @@ CENSUS_REMEDY = (
     "                pull_request trigger, or a filter on that trigger leaves out",
     "                `main` or `synchronize`. Trigger the workflow on",
     "                pull_request with no such filter, or declare the job advisory.",
+    "  UNPINNED      a `uses:` line in a job claiming required names its action by",
+    "                a reference that can move, by a commit with no release named",
+    "                beside it, or as a `docker://` image. Name the full commit",
+    "                the release resolves to, with that release in a comment on",
+    "                the same line -- uses: OWNER/NAME@<commit> # vX.Y.Z. A",
+    "                `docker://` image has no such form and nothing keeps it",
+    "                current: run the action from its repository by commit, or",
+    "                declare the job advisory. SECURITY.md's Branch Protection",
+    "                Posture record says how the commits are kept current.",
 )
 
 
@@ -1004,6 +1029,46 @@ def _bind_marker(lines, comments, key_node, keys_on_line):
     return (None, None)
 
 
+def _unpinned(yaml, props, where, lines):
+    """(line, shown, kind) for each `uses:` line in a job's steps that does not name
+    its action by a full commit with that commit's release in a comment on the same
+    line; `kind` is the FINDING_TEXT key for that line, and `shown` is the value as
+    the finding prints it.
+
+    Read for a job claiming required only, and only the line: what a local or a
+    pinned action itself runs is not read, and nor is whether the commit is the
+    release its comment names (X135, X136). A step that is not a mapping is left to
+    the schema, which actionlint checks in this same job. A step mapping is read
+    through _pairs, so a key it writes twice, or a merge key, refuses the file.
+    """
+    rows = []
+    steps = props.get("steps")
+    if not isinstance(steps, yaml.SequenceNode):
+        return rows
+    for step in steps.value:
+        if not isinstance(step, yaml.MappingNode):
+            continue
+        for p, _, node in _pairs(yaml, step, "{}'s step".format(where),
+                                 not_mapping="JOB-NOT-MAPPING"):
+            if p != "uses":
+                continue
+            line = node.start_mark.line + 1
+            if not isinstance(node, yaml.ScalarNode) or node.tag == _NULL_TAG:
+                rows.append((line, "a value that is not text", "UNPINNED"))
+                continue
+            text = node.value
+            if text.startswith(LOCAL_ACTION):
+                continue
+            if text.startswith(DOCKER_ACTION):
+                rows.append((line, repr(text), "UNPINNED-DOCKER"))
+            elif not _RE_PINNED_ACTION.fullmatch(text):
+                rows.append((line, repr(text), "UNPINNED"))
+            elif not _RE_RELEASE_COMMENT.match(
+                    lines[node.end_mark.line][node.end_mark.column:]):
+                rows.append((line, repr(text), "UNPINNED-COMMENT"))
+    return rows
+
+
 def _read_workflow(yaml, rel, path):
     """The job records of one workflow file, or a CensusRefusal naming why not."""
     try:
@@ -1054,6 +1119,7 @@ def _read_workflow(yaml, rel, path):
             name = node.value
         raw, note = _bind_marker(lines, comments, key_node, keys_on_line)
         posture = raw if raw in POSTURE_VALUES else None
+        unpinned = []
         if posture == "required":
             if "${{" in name:
                 raise CensusRefusal("RUNTIME-NAME", where)
@@ -1068,9 +1134,10 @@ def _read_workflow(yaml, rel, path):
                     where, trigger_refusal[1]))
             if "needs" in props:
                 needs.append((where, props["needs"]))
+            unpinned = _unpinned(yaml, props, where, lines)
         records.append({"file": rel, "key": key, "name": name, "posture": posture,
                         "raw": raw, "note": note, "line": key_node.start_mark.line + 1,
-                        "untriggered": untriggered})
+                        "untriggered": untriggered, "unpinned": unpinned})
     # A required job may need a job written below it, so the jobs it needs are
     # checked once every posture in the file is known.
     bound = set(r["key"] for r in records if r["posture"] == "required")
@@ -1153,6 +1220,12 @@ def census_findings(jobs):
         if job["posture"] == "required" and job["untriggered"]:
             findings.append(("UNTRIGGERED", job["file"], job["name"],
                              FINDING_TEXT[job["untriggered"]]))
+    # A record carries `unpinned` rows only where its job claims required, so an
+    # advisory job's `uses:` lines are never graded here (X134).
+    for job in sorted(jobs, key=lambda j: (j["file"], j["key"])):
+        for line, shown, kind in job.get("unpinned", ()):
+            findings.append(("UNPINNED", job["file"], job["name"],
+                             FINDING_TEXT[kind].format(line=line, uses=shown)))
     return findings
 
 
