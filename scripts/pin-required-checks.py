@@ -2141,6 +2141,8 @@ def restore_arms():
         modes = (("--plan", run_apply, {"confirm": False}),
                  ("--apply", run_apply, {"confirm": True}),
                  ("--register", globals().get("run_register"),
+                  {"confirm": True, "names": [CONTEXT_ORDER[-1]]}),
+                 ("--deregister", globals().get("run_deregister"),
                   {"confirm": True, "names": [CONTEXT_ORDER[-1]]}))
         problems, runs, control = [], 0, []
         for name, prior, restorable in priors:
@@ -2466,8 +2468,9 @@ def restore_arms():
                 ".../contexts fallback printed", h11),
         ("H12", "a prior rsc-PRE.json a capture cannot key, its checks not an array of "
                 "named contexts, one that does not parse, or one whose checks array is "
-                "empty: --plan, --apply and --register each refuse at exit 3, nothing "
-                "written, the prior unchanged, no .pending file left, nothing raised, "
+                "empty: --plan, --apply, --register and --deregister each refuse at "
+                "exit 3, nothing written, the prior unchanged, no .pending file left, "
+                "nothing raised, "
                 "and the refusal names a fresh --staging directory and never says to "
                 "restore from a file --restore in that directory refuses; a valid, "
                 "different prior is the control, its refusal naming --restore and "
@@ -2786,6 +2789,229 @@ def register_arms():
         ("J18", "every declared context is live and pinned, and the context named is "
                 "one the declaration does not carry: refused, nothing written",
          _arm(_live(), [extra], 4, 0, check=_refused)),
+    ]
+
+
+def deregister_arms():
+    """The de-registration mode, --deregister, driven through injected I/O on the
+    stateful fake host.
+
+    Each arm is (id, label, drive), graded as register_arms grades its own. The
+    mode is looked up by name, so where it does not exist every arm grades it
+    absent rather than raising. Each arm passes run_self_test=False, so an arm
+    never re-enters the self-test it belongs to, except N17, which hands the mode
+    a stub in the self-test's place. The write count is graded beside the exit
+    code, and every write must go to the narrow path. N18 drives main() itself
+    with the transport replaced by a recording stub, so the exits main() reaches
+    before the mode runs are graded too, and nothing reaches gh.
+    """
+    last = CONTEXT_ORDER[-1]
+    first_sorted = min(CONTEXT_ORDER)
+    never = "Never live (not a context)"
+
+    def _live(*missing):
+        return [(c, APP_ID) for c in CONTEXT_ORDER if c not in missing]
+
+    def _transport_down(path):
+        return (False, "", "HTTP 403")
+
+    def _arm(pairs, names, want_rc, want_writes, confirm=True, strict=False,
+             mutate=None, reject_write=False, fetch=None, check=None,
+             bind_fetch=None, gate=False):
+        def drive():
+            deregister = globals().get("run_deregister")
+            if deregister is None:
+                return ["absent -- run_deregister is not defined"], ""
+            host = _FakeHost(pairs, strict=strict, mutate=mutate,
+                             reject_write=reject_write)
+            capture = host.sub()
+            problems, sink = [], io.StringIO()
+            if bind_fetch is not None:
+                fetch_used = bind_fetch(host)
+            else:
+                fetch_used = fetch or host.fetch
+            with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+                rc = deregister(repo=_FakeHost.REPO, branch=_FakeHost.BRANCH,
+                                staging=tmp, names=list(names), confirm=confirm,
+                                fetch=fetch_used, write=host.write, stream=sink,
+                                run_self_test=gate)
+                staged = dict((n, _read_staged(tmp, n))
+                              for n in ("rsc-PATCH.json", "rsc-RESTORE.json"))
+            writes = len(host.writes)
+            if rc != want_rc:
+                problems.append("rc {}, want {}".format(rc, want_rc))
+            if writes != want_writes:
+                problems.append("{} write(s), want {}".format(writes, want_writes))
+            if [w for w in host.writes if w != _FakeHost.RSC_PATH]:
+                problems.append("wrote to {}, want the narrow path only".format(
+                    host.writes))
+            if check is not None:
+                check(problems, host, capture, staged, sink.getvalue())
+            return problems, "rc {}, {} write(s)".format(rc, writes)
+        return drive
+
+    def _unchanged(problems, host, capture):
+        if host.pairs() != _keyed([(c["context"], c["app_id"])
+                                   for c in capture["checks"]]):
+            problems.append("the host's checks moved, and nothing was to be written")
+
+    def _refused(problems, host, capture, staged, text):
+        _unchanged(problems, host, capture)
+        if staged["rsc-RESTORE.json"] != compose_restore(capture):
+            problems.append("a refused run left no rsc-RESTORE.json composed from its "
+                            "capture, so --restore could not vouch for the directory")
+        if staged["rsc-PATCH.json"] is not None:
+            problems.append("a refused run composed rsc-PATCH.json")
+
+    def _refused_saying(*words):
+        def check(problems, host, capture, staged, text):
+            _refused(problems, host, capture, staged, text)
+            for word in words:
+                if word not in text:
+                    problems.append("the output does not say {!r}".format(word))
+        return check
+
+    def _hand_path_names(*named):
+        def check(problems, host, capture, staged, text):
+            lines = [ln for ln in text.splitlines() if ln.startswith("HAND PATH")]
+            if not lines:
+                problems.append("no HAND PATH line: the refusal leaves the operator no "
+                                "way to make the removal by hand")
+                return
+            for want in named + ("required-contexts list", "read protection back"):
+                if not [ln for ln in lines if want in ln]:
+                    problems.append("the HAND PATH line does not say {!r}".format(want))
+        return check
+
+    def _staged(problems, host, capture, staged, text):
+        _unchanged(problems, host, capture)
+        patch = staged["rsc-PATCH.json"]
+        if not isinstance(patch, dict) or \
+                _restore_key(patch) != (False, _keyed(_live(last))):
+            problems.append("rsc-PATCH.json is not the live entries as read less "
+                            "{}".format(last))
+        if staged["rsc-RESTORE.json"] != compose_restore(capture):
+            problems.append("rsc-RESTORE.json is not compose_restore of the capture")
+
+    def n17():
+        deregister = globals().get("run_deregister")
+        if deregister is None:
+            return ["absent -- run_deregister is not defined"], ""
+        problems, seen = [], []
+        for label, verdict, confirm, want_rc in (
+                ("the stub fails", 1, True, 5),
+                ("control, the stub passes", 0, False, 6)):
+            host, sink = _FakeHost(_live()), io.StringIO()
+            with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+                rc = deregister(repo=_FakeHost.REPO, branch=_FakeHost.BRANCH,
+                                staging=tmp, names=[last], confirm=confirm,
+                                fetch=host.fetch, write=host.write, stream=sink,
+                                run_self_test=lambda stream, v=verdict: v)
+            text = sink.getvalue()
+            seen.append("{}: rc {}, {} fetch(es)".format(label, rc, len(host.fetches)))
+            if rc != want_rc or host.writes:
+                problems.append("{}: rc {}, {} write(s), want rc {} and 0".format(
+                    label, rc, len(host.writes), want_rc))
+            if verdict:
+                if host.fetches:
+                    problems.append("{}: the host was read before the gate "
+                                    "refused".format(label))
+                if "ABORT: the self-test did not pass" not in text:
+                    problems.append("{}: the output does not say the self-test did "
+                                    "not pass".format(label))
+                _hand_path_names(last)(problems, host, None, None, text)
+            elif not host.fetches:
+                problems.append("{}: nothing was captured, so the gate never read the "
+                                "stub's verdict".format(label))
+        return problems, "; ".join(seen)
+
+    def n18():
+        calls = []
+
+        def _stub_run(*args, **kwargs):
+            argv = args[0] if args else kwargs.get("args", [])
+            calls.append(argv)
+            return subprocess.CompletedProcess(argv, 1, stdout="", stderr="stubbed")
+
+        def _stub_popen(*args, **kwargs):
+            calls.append(args[0] if args else kwargs.get("args"))
+            raise OSError("the self-test's transport stub refuses Popen")
+
+        problems, seen = [], []
+        real_run, real_popen, real_stdout = subprocess.run, subprocess.Popen, sys.stdout
+        with tempfile.TemporaryDirectory(prefix="prc-selftest-") as tmp:
+            absent = os.path.join(tmp, "absent")
+            cases = (("staging directory absent",
+                      ["--deregister", "--context", last, "--staging", absent,
+                       "--repo", _FakeHost.REPO], True),
+                     ("repository unresolved",
+                      ["--deregister", "--context", last, "--staging", tmp], True),
+                     ("control, --restore with the staging directory absent",
+                      ["--restore", "--staging", absent, "--repo", _FakeHost.REPO],
+                      False))
+            for label, argv, wants_hand_path in cases:
+                sink = io.StringIO()
+                try:
+                    subprocess.run, subprocess.Popen = _stub_run, _stub_popen
+                    sys.stdout = sink
+                    try:
+                        rc = main(argv)
+                    except SystemExit as exc:
+                        rc = "SystemExit {}".format(exc.code)
+                finally:
+                    subprocess.run, subprocess.Popen = real_run, real_popen
+                    sys.stdout = real_stdout
+                text = sink.getvalue()
+                seen.append("{}: rc {}".format(label, rc))
+                if rc != 3:
+                    problems.append("{}: rc {}, want 3".format(label, rc))
+                hand = [ln for ln in text.splitlines() if ln.startswith("HAND PATH")]
+                if wants_hand_path:
+                    _hand_path_names(last)(problems, None, None, None, text)
+                elif hand:
+                    problems.append("{}: printed a HAND PATH line, which is "
+                                    "--deregister's alone".format(label))
+        gh_calls = [c for c in calls if c and c[0] == "gh"]
+        if gh_calls:
+            problems.append("main() reached gh: {}".format(gh_calls))
+        return problems, "; ".join(seen) + "; {} stubbed call(s), none to gh".format(
+            len(calls))
+
+    return [
+        ("N1", "a context the live set does not carry is named: refused, nothing "
+               "written, the output naming it, no rsc-PATCH.json, and rsc-RESTORE.json "
+               "composed from the capture",
+         _arm(_live(), [never], 4, 0,
+              check=_refused_saying("named, not live", never))),
+        ("N2", "a live context and one the live set does not carry are named "
+               "together: refused, nothing written, the live one not removed",
+         _arm(_live(), [last, never], 4, 0,
+              check=_refused_saying("named, not live", never))),
+        ("N3", "a live context is named twice: refused, nothing written",
+         _arm(_live(), [last, last], 4, 0,
+              check=_refused_saying("named more than once"))),
+        ("N4", "the live set lists a context twice: refused, nothing written",
+         _arm(_live() + [(first_sorted, APP_ID)], [last], 4, 0,
+              check=_refused_saying("listed more than once"))),
+        ("N5", "every live context is named: refused, nothing written, since the "
+               "removal would leave the branch requiring no check",
+         _arm(_live(), list(CONTEXT_ORDER), 4, 0,
+              check=_refused_saying("every live context"))),
+        ("N6", "no --confirm-write: nothing written, rsc-PATCH.json the live entries "
+               "as read less the context named, and rsc-RESTORE.json staged",
+         _arm(_live(), [last], 6, 0, confirm=False, check=_staged)),
+        ("N7", "the first capture fails at the transport layer: refused at exit 3, "
+               "nothing written, and the output prints the hand path for the context "
+               "named",
+         _arm(_live(), [last], 3, 0, fetch=_transport_down,
+              check=_hand_path_names(last))),
+        ("N17", "the self-test does not pass: exit 5 before the host is read, nothing "
+                "written, and the output prints the hand path for the context named; "
+                "a stub that passes is the control, the capture then running", n17),
+        ("N18", "main() under --deregister with the staging directory absent, and with "
+                "no repository it can resolve: each exits 3 printing the hand path, "
+                "nothing reaching gh; --restore with that directory absent is the "
+                "control, printing none", n18),
     ]
 
 
@@ -4813,6 +5039,8 @@ def self_test(stream=sys.stdout):
     for header, group_arms in (
             ("J -- the registration mode: --register driven through injected I/O",
              register_arms()),
+            ("N -- the de-registration mode: --deregister driven through injected I/O",
+             deregister_arms()),
             ("K -- the registration scope check, keyed by context name across checks "
              "and contexts", scope_arms()),
             ("M -- register-then-restore and register-then-apply: the "
@@ -4883,8 +5111,8 @@ def self_test(stream=sys.stdout):
               and getattr(obj, "__module__", None) == __name__]
     texts += [("arm {}'s label".format(a[0]), a[1])
               for a in list(arms) + [positive] + list(guard_arms()) + list(c_arms)
-              + list(restore_arms()) + list(register_arms()) + list(scope_arms())
-              + list(seam_arms())]
+              + list(restore_arms()) + list(register_arms())
+              + list(deregister_arms()) + list(scope_arms()) + list(seam_arms())]
     texts += [("census text {} {}".format(table, key), value)
               for table, entries in (("REFUSAL_TEXT", REFUSAL_TEXT),
                                      ("REFUSAL_REMEDY", REFUSAL_REMEDY),
