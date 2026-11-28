@@ -156,8 +156,10 @@ check runs GitHub counts was not measured.
 cases, and arm X126 holds the second beside X84.
 
 **6. Every `uses:` line in a job claiming required names its action by a full commit, with that
-commit's release named in a comment on the same line.** The census reports a line that does not as
-the finding `UNPINNED`, at exit 1. A local action, written `./`, is this repository's own tree and is
+commit's release named in a comment on the same line.** The census reports a step's line that does
+not as the finding `UNPINNED`, at exit 1. A job-level `uses:` on a job claiming required is a
+reusable call, which the census already refuses as `RUNTIME-REUSABLE`, at exit 2, before it reads a
+pin. A local action, written `./`, is this repository's own tree and is
 admitted. A `docker://` reference is a finding: Dependabot does not follow one, so nothing keeps it
 current. The `uses:` lines of advisory jobs take the same form and are not graded. What the census
 grades is the line: what a local action, or a pinned action, itself runs is not read, and whether a
