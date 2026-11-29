@@ -20574,14 +20574,15 @@ l19u_assert "L19u"
 # marker, and a word joiner inside the label, each of these five written on the plain line L19c-harvest-plain
 # stops on, so the form is the only difference; a person reference written in quotes, so not a minted id, which
 # is named in a note and whose record is not read (an unresolved value source); a label behind a marker the strip
-# does not name (a code span); and, as the folding's own boundary, a look-alike outside it (the Hangul filler
-# before the colon) and digits of another script (Devanagari).
+# does not name (a code span); and, as the folding's own boundary, a look-alike outside it (the Braille pattern
+# blank, U+2800, before the colon — the Hangul filler this arm read before is default-ignorable, so the folding
+# drops it and L19x-di-all grades it) and digits of another script (Devanagari).
 L19HV='Ruritania, document no. X1234567'
 l19_harvest_put() { # <trip_dir> <the traveller file's value line> -> that line in the traveller file, its number in a bound file
   l19_put "$1" "$L19_PROFILE" '---' '---' '# Rowan' '' "$2"
   l19_put "$1" "$L19B1" '# Trip' '' 'Bring X1234567 to the desk.'
 }
-l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harvest|harvestcolon|harvestspace|harvestnum|harvestquote|harvesthead|harvestinvis|quoted|marker|hangul|deva>
+l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harvest|harvestcolon|harvestspace|harvestnum|harvestquote|harvesthead|harvestinvis|quoted|marker|blank|deva>
   local d nt="" hb=""; d="$(l19_trip "l19v-$2")"
   case "$2" in
     date)       l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' "- **${L19S1}:** United States, expires 2031-04-12"
@@ -20608,7 +20609,7 @@ l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harv
                 l19_put "$d" "${_GUARD_PERSON_STORE:-people}/psn-a9c4.md" '---' '---' '# Rowan' '' "- **${L19S1}:** Ruritania, document no. X2468135"
                 l19_put "$d" "$L19B1" '# Trip' '' 'Bring X2468135 to the desk.'; nt="|a person reference that is not a minted id" ;;
     marker)     l19_put "$d" "$L19B1" '# Trip' '' "\`${L19S1}\`: Ruritania" ;;
-    hangul)     l19_put "$d" "$L19B1" '# Trip' '' "${L19S1}$(printf '\343\205\244'): Ruritania" ;;
+    blank)      l19_put "$d" "$L19B1" '# Trip' '' "${L19S1}$(printf '\342\240\200'): Ruritania" ;;
     deva)       l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' "- **${L19S1}:** Ruritania, document no. 12345678"
                 l19_put "$d" "$L19B1" '# Trip' '' "Ref $(printf '\340\245\247\340\245\250\340\245\251\340\245\252\340\245\253\340\245\254\340\245\255\340\245\256') on file." ;;
   esac
@@ -20620,7 +20621,7 @@ l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harv
   fi
   l19_assert "$1" "the declared residual '$2' holds: this shape passes the source check, as declared at the function and in the PR" "$d" 0 "Source check:$nt" "STOPPED"
 }
-for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker hangul deva; do l19v_assert "L19v-$l19c" "$l19c"; done
+for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker blank deva; do l19v_assert "L19v-$l19c" "$l19c"; done
 # ── L19c-harvest-plain — the control for the harvest arms above: the same value line written in the field
 # grammar's own form, `- <selector>: …`, is harvested, and the bound file carrying its number stops, matched
 # exactly. Each harvest arm differs from this trip by its label's form alone, so its pass is that form's.
@@ -21442,7 +21443,7 @@ md_flips require_clean_build_sources "L19s-two" l19s_assert "L19s-two" two
 md_flips refuse_group_only_render "L19s-three" l19s_assert "L19s-three" three
 for l19c in email phone docno; do md_flips require_clean_build_sources "L19t-$l19c" l19t_assert "L19t-$l19c" "$l19c"; done
 md_flips require_clean_build_sources "L19u" l19u_assert "L19u"
-for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker hangul deva; do md_flips require_clean_build_sources "L19v-$l19c" l19v_assert "L19v-$l19c" "$l19c"; done
+for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker blank deva; do md_flips require_clean_build_sources "L19v-$l19c" l19v_assert "L19v-$l19c" "$l19c"; done
 md_flips require_clean_build_sources "L19c-harvest-plain" l19c_harvest_assert "L19c-harvest-plain"
 for l19c in stop-242:'07 2019 55':stop stop-422:'2031 55 12':stop stop-224:'55 12 2031':stop stop-24:'19 2031':stop \
             skip-ymd:2031-03-15:skip skip-dmy:15/03/2031:skip skip-dmy-dot:31.12.2031:skip skip-mdy:03/15/2031:skip \
