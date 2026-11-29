@@ -39,12 +39,30 @@ a field shows while you type in it, text meant only for assistive technology, a 
 record was taken under the earlier version. Records this release writes remain readable if the release
 is reverted.
 
-**Size fence.** Read against `v0.82.0`, the previous release tag, `CH_EMIT=growth bash
+**A plaintext publish reads the page as a browser does, too.** The guard that stops a protected value
+from reaching a plaintext page now also reads the published file as a browser tokenizes it: its
+visible text and its joined text, each over that reading of the page, read after the readings it
+already had. In those readings a tag ends where a browser ends it, past a `>` inside a quoted
+attribute value; a word is read whole across a tag that spans lines; a character a browser does not
+draw, such as a soft hyphen or a zero-width space, is dropped whether it is written as a character
+or as a reference; and a numeric character reference written without its semicolon is read as a
+browser reads it. Each kind of page this work found is read by one of them, and a value the page
+shows there stops the publish, the refusal naming the reading that found it. That is what these
+readings add, not a claim that nothing else can reach a plaintext page: the guard's decision record
+states what it still does not read. Every page the guard stopped before is stopped as before, under
+the same name and at the same line. A plaintext publish takes a little longer, about a third more on
+a very long page.
+
+**Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
 scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or dropped, and no file
-owing a row without one. `reference/adr/ADR-029-group-approval-return-and-threshold.md` grew 606 bytes
-to 59,801, beneath 64,173; `skills/trip/SKILL.md` grew 49 to 115,137, beneath 118,008; and
-`skills/trip-publish/SKILL.md` grew 157 to 48,605, beneath 48,711. `reference/adr/ADR-052-a-body-ends-where-the-browser-ends-it.md`,
-amended in this release, grew 1,080 bytes to 13,290 and is below its class floor, so it owes no row.
+owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 1,290 bytes to 81,289,
+beneath 83,538; `reference/adr/ADR-029-group-approval-return-and-threshold.md` grew 606 to 59,801,
+beneath 64,173; `reference/adr/README.md` grew 493 to 28,809, beneath 31,148; `skills/trip/SKILL.md`
+grew 49 to 115,137, beneath 118,008; and `skills/trip-publish/SKILL.md` grew 157 to 48,605, beneath
+48,711. `reference/adr/ADR-052-a-body-ends-where-the-browser-ends-it.md`, amended in this release, grew
+3,366 bytes to 15,576 and is below its class floor, so it owes no row; and
+`reference/adr/ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md`, new in this release, owes
+none for the same reason.
 
 ## [0.82.0] — 2026-11-27 — The release scaffolding's own limits are each dispositioned and checked
 
