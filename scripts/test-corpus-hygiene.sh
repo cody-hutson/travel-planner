@@ -620,6 +620,9 @@ CH_G_TAG='release-tag-declaration'
 CH_G_RETRO_FAIL='v0.34.0'
 CH_G_RETRO_PASS='v0.48.0'
 CH_G_RETRO_TAGGER='v0.16.0'
+# The remedy G1 prints, once, beside a failing tag whose reason is ref:pre-release: a case the
+# remedy in G1's main text, written for a tag that came to fail, does not fit. Named once.
+CH_G1_PRERELEASE='A tag failing ref:pre-release carries a pre-release name, vX.Y.Z-<suffix>, which the release check does not grade: whether such a tag is a release is undecided, so it fails closed rather than being graded as one. Step 6 refuses that name before it grades anything, so the tag reached the host outside the release procedure. Declare it as <tag>  ref:pre-release, beside a sentence naming how it was pushed; grading pre-release tags is a change to the release check, never a row.'
 # Group H's bound surface: the document that carries the one enumeration of a directory this
 # suite holds against the tree, the heading line its fence sits under, the directory it
 # enumerates, and the document whose map row cites that enumeration instead of repeating it.
@@ -813,6 +816,32 @@ SURF_LOG="$WORK/surf"; : > "$SURF_LOG"
 # second status to aggregate and no second process to signal.
 has_code() { grep -q "^FINDING $2 " <<<"$1"; }
 n_code()   { awk -v c="$2" '$1 == "FINDING" && $2 == c { n++ } END { print n + 0 }' <<<"$1"; }
+
+# summary_line <label> <state> <cause> <format> [<value>...] — the one renderer of every class
+# summary line printed after the Result line, and of class D's and group G's SURFACE lines. The
+# state is the class's own measurement state, decided once by the class:
+#   measured    <label>: <format filled from the values>
+#   unmeasured  <label>: NOT-EVALUATED — <cause> — this is not a clean result
+#               The format and every value are ignored, so no counter can reach the line.
+#   vacuous     <label>: VACUOUS — <cause>.
+# Any other state prints <label>: NOT-EVALUATED — the summary renderer was given the state
+# '<state>' — this is not a clean result, and fails the run through SUMMARY_BAD, which the exit
+# reads. That flag is set in the shell that calls the renderer, so every real line is printed by a
+# direct call and never from inside a command substitution. <format> carries no trailing newline;
+# the renderer adds it. Arms CTL-SUMMARY-D0 and CTL-SUMMARY-G0, their measured twins and
+# CTL-SUMMARY-STATE drive it.
+SUMMARY_BAD=0
+summary_line() {
+  local label="$1" state="$2" cause="$3" fmt="$4"
+  shift 4
+  case "$state" in
+    measured)   printf "%s: ${fmt}\n" "$label" "$@" ;;
+    unmeasured) printf '%s: NOT-EVALUATED — %s — this is not a clean result\n' "$label" "$cause" ;;
+    vacuous)    printf '%s: VACUOUS — %s.\n' "$label" "$cause" ;;
+    *)          printf "%s: NOT-EVALUATED — the summary renderer was given the state '%s' — this is not a clean result\n" "$label" "$state"
+                SUMMARY_BAD=1 ;;
+  esac
+}
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # THE EXTRACTORS. Each is written once, into $WORK, and is driven by BOTH the real-tree
@@ -3638,6 +3667,33 @@ g_run() {
     case "$repo" in "$WORK"/*) export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 ;; esac
     "$ROOT/$CH_G_SCRIPT" "$@" )
 }
+# g_ro_snap <repo> — what arm CTL-G-READONLY compares in <repo>: this worktree's HEAD, its symbolic
+# target and the commit it resolves to, then every ref under refs/tags/. Where HEAD resolves to no
+# commit — the directory is no repository, or its branch has no commit yet — it prints nothing, so
+# the arm's something-was-read limb can fire, which arm CTL-G-READONLY-EMPTY holds. Every other ref
+# is not snapshotted, by choice: another worktree's branch, a remote-tracking ref, a pull ref, the
+# stash, a note and a replace ref are moved by other sessions sharing a clone, and a difference
+# there could not be told from a write. A write the check made to one of them is not seen by this
+# snapshot; arm CTL-G-READONLY-PRIVATE reads every ref around a run of the check in a private clone.
+g_ro_snap() {
+  local head commit
+  commit="$(git -C "$1" rev-parse --verify -q HEAD 2>/dev/null)" || return 0
+  head="$(git -C "$1" symbolic-ref -q HEAD 2>/dev/null)" || head='DETACHED'
+  printf 'HEAD %s %s\n' "$head" "$commit"
+  git -C "$1" for-each-ref --format='%(refname) %(objectname)' refs/tags/
+}
+# g_ro_all <repo> — every ref in <repo>, then each pseudo-ref a write leaves in its worktree
+# (FETCH_HEAD, ORIG_HEAD, MERGE_HEAD) by the hash of its content, or `none`. It is read only on a
+# private fixture no other process shares, where any difference is the run's own.
+g_ro_all() {
+  local p f
+  git -C "$1" for-each-ref --format='%(refname) %(objectname)' 2>/dev/null || return 0
+  for p in FETCH_HEAD ORIG_HEAD MERGE_HEAD; do
+    f="$(git -C "$1" rev-parse --git-path "$p" 2>/dev/null)"
+    case "$f" in /*) ;; *) f="$1/$f" ;; esac
+    if [ -f "$f" ]; then printf '%s %s\n' "$p" "$(git -C "$1" hash-object --no-filters -- "$f")"; else printf '%s none\n' "$p"; fi
+  done
+}
 # g_shallow <repo> — what `git rev-parse --is-shallow-repository` prints in <repo>: `true` in a
 # depth-limited clone and `false` otherwise. Asked in the repository being scanned and under the
 # same isolation as the census, so a fixture answers for itself. Where git cannot answer — the
@@ -3659,6 +3715,63 @@ ch_scan_g() {
   if [ -r "$1/$CH_G_DOC" ]; then ch_fence "$1/$CH_G_DOC" "$CH_G_TAG" > "$WORK/g.decl"
   else : > "$WORK/g.decl"; fi
   awk -v RC="$rc" -v SHALLOW="$(g_shallow "$1")" -v DECFILE="$WORK/g.decl" -f "$WORK/g.awk" "$WORK/g.decl" "$WORK/g.scan"
+}
+
+# The measurement state of class D and of group G, and the two lines each prints, read from one
+# scan's output alone, so that the real tree and every fixture arm drive the same code. Each line is
+# rendered by summary_line in the state its class decided.
+# d_state <D_OUT> — measured when the scan read at least one record file and at least one index row,
+# and unmeasured otherwise, an unrun scan included: D0's predicate, written once.
+d_state() {
+  local rec row
+  rec="$(awk '$1 == "DENOM" { print $2 }' <<<"$1")"
+  row="$(awk '$1 == "DENOM" { print $3 }' <<<"$1")"
+  if [ "${rec:-0}" -gt 0 ] && [ "${row:-0}" -gt 0 ]; then printf 'measured'; else printf 'unmeasured'; fi
+}
+# d_lines <D_OUT> <surface|summary> — class D's SURFACE line, or its ADR-NUMBERING summary line.
+d_lines() {
+  local nrec nrow ndecl nheld maxn nreg
+  local cause="the class-D surface came back empty: no record file was read from $CH_ADR_DIR/, or no index row from $CH_ADR_INDEX"
+  read -r nrec nrow ndecl nheld maxn nreg <<<"$(awk '$1 == "DENOM" { print $2, $3, $4, $5, $6, $7 }' <<<"$1")"
+  if [ "$2" = surface ]; then
+    summary_line '  SURFACE' "$(d_state "$1")" "$cause" '%s record file(s) under %s/ and %s index row(s) in %s, over a span reaching %s; %s declared number(s), %s of them holding a gap open; %s unoccupied number(s) inside the span named by a register row.' \
+      "$nrec" "$CH_ADR_DIR" "$nrow" "$CH_ADR_INDEX" "$maxn" "$ndecl" "$nheld" "${nreg:-0}"
+  else
+    summary_line 'ADR-NUMBERING' "$(d_state "$1")" "$cause" '%s record file(s) and %s index row(s) over a span reaching %s; %s collision(s), %s undeclared gap(s), %s index/directory disagreement(s), %s stale declaration(s); %s gap(s) held open by declaration, %s unoccupied number(s) named by the register.' \
+      "$nrec" "$nrow" "$maxn" "$(n_code "$1" D1)" "$(n_code "$1" D2)" "$(n_code "$1" D3)" "$(n_code "$1" D4)" "$nheld" "${nreg:-0}"
+  fi
+}
+# g_state <G_OUT> — measured when the release check read at least one tag and the comparator
+# reported no G0, and unmeasured otherwise, an unrun census included.
+g_state() {
+  local nread n0
+  nread="$(awk '$1 == "DENOM" { print $2 }' <<<"$1")"
+  n0="$(n_code "$1" G0)"
+  if [ "${nread:-0}" -gt 0 ] && [ "${n0:-1}" -eq 0 ]; then printf 'measured'; else printf 'unmeasured'; fi
+}
+# g_why <G_OUT> — the one cause g.awk named, or, where it named none, that it printed no result.
+g_why() {
+  local why
+  why="$(awk '$1 == "FINDING" && $2 == "G0" { $1 = ""; $2 = ""; sub(/^ +/, ""); print }' <<<"$1")"
+  printf '%s' "${why:-the comparator printed no result}"
+}
+# g_lines <G_OUT> <surface|summary> — group G's SURFACE line, or its RELEASE-TAGS summary line.
+g_lines() {
+  local nread nfail ndecl
+  read -r nread nfail ndecl <<<"$(awk '$1 == "DENOM" { print $2, $3, $4 }' <<<"$1")"
+  if [ "$2" = surface ]; then
+    summary_line '  SURFACE' "$(g_state "$1")" "$(g_why "$1")" '%s release tag(s) read by %s, %s of them failing a limb, against %s row(s) declared in the `%s` fence in %s.' \
+      "$nread" "$CH_G_SCRIPT" "$nfail" "$ndecl" "$CH_G_TAG" "$CH_G_DOC"
+  else
+    summary_line 'RELEASE-TAGS' "$(g_state "$1")" "$(g_why "$1")" '%s tag(s) read by the release check, %s failing a limb; %s row(s) declared, %s undeclared failing tag(s), %s stale row(s).' \
+      "$nread" "$nfail" "$ndecl" "$(n_code "$1" G1)" "$(n_code "$1" G2)"
+  fi
+}
+# g1_findings <G_OUT> — G1's listing: each undeclared failing tag with its limb and reason, then,
+# once, the remedy written for a pre-release name, CH_G1_PRERELEASE, when any finding's reason is
+# ref:pre-release.
+g1_findings() {
+  awk -v pre="$CH_G1_PRERELEASE" '$1 == "FINDING" && $2 == "G1" { printf "      %s  %s\n", $3, $4; if ($4 == "ref:pre-release") p = 1 } END { if (p) printf "      %s\n", pre }' <<<"$1"
 }
 
 # Group H's listers read the tracked paths NUL-DELIMITED and write one to a line. git's default
@@ -3950,14 +4063,15 @@ D_NDUP="$(n_code "$D_OUT" D1)"
 D_NGAP="$(n_code "$D_OUT" D2)"
 D_NMIS="$(n_code "$D_OUT" D3)"
 D_NROT="$(n_code "$D_OUT" D4)"
-printf '  SURFACE: %s record file(s) under %s/ and %s index row(s) in %s, over a span reaching %s; %s declared number(s), %s of them holding a gap open; %s unoccupied number(s) inside the span named by a register row.\n' \
-  "$D_NREC" "$CH_ADR_DIR" "$D_NROW" "$CH_ADR_INDEX" "$D_MAXN" "$D_NDECL" "$D_NHELD" "${D_NREG:-0}"
+# The SURFACE line and the ADR-NUMBERING summary line are printed by d_lines, from the state d_state
+# decides; under no measurement each carries the cause and no counter.
+d_lines "$D_OUT" surface
 for c in D0 D1 D2 D3 D4; do echo "$c" >> "$SURF_LOG"; done
 
-# The vacuity guard is written so an unrun extractor resolves to the LOUD answer: an unset
-# denominator reads 0 and lands on the FAIL limb, where a code-presence test would have read
+# The vacuity guard is d_state, written so an unrun extractor resolves to the LOUD answer: an
+# unset denominator reads 0 and lands on the FAIL limb, where a code-presence test would have read
 # an absent finding as a clean tree.
-if [ "${D_NREC:-0}" -gt 0 ] && [ "${D_NROW:-0}" -gt 0 ]; then
+if [ "$(d_state "$D_OUT")" = measured ]; then
   PASS "D0: the class-D surface is non-empty — $D_NREC record file(s) read from $CH_ADR_DIR/ and $D_NROW index row(s) from $CH_ADR_INDEX, so every verdict below is a measurement rather than a walk over nothing"
 else
   FAIL "D0: the class-D surface came back EMPTY (records=$D_NREC rows=$D_NROW) — a zero here is a broken probe or a relocated corpus, never clean numbering, and D1/D2/D3 below would be verdicts over the empty set"
@@ -4049,7 +4163,7 @@ F_N2="$(n_code "$F_OUT" F2)"
 # reported no F0. An unrun extractor resolves to the LOUD answer — an unset denominator reads 0 and
 # lands on the unmeasured side — and there nothing below prints a counter: a count of short-circuit
 # readers over a scan that did not finish is a lower bound, and a lower bound printed as a count
-# reads as a measured zero. F_WHY is the one cause, as G_WHY is group G's.
+# reads as a measured zero. F_WHY is the one cause, as g_why is group G's.
 F_WHY="$(awk '$1 == "FINDING" && $2 == "F0" && n++ == 0 { print $3 ":" $4 " " $5 }' <<<"$F_OUT")"
 [ -n "$F_WHY" ] || F_WHY="a denominator is zero: shell files ${F_NSH:-unread}, workflow files ${F_NWF:-unread}, run values ${F_NRUN:-unread}, pipes ${F_NPIPE:-unread}"
 if [ "${F_NSH:-0}" -gt 0 ] && [ "${F_NWF:-0}" -gt 0 ] && [ "${F_NRUN:-0}" -gt 0 ] && [ "${F_NPIPE:-0}" -gt 0 ] && [ "${F_N0:-1}" -eq 0 ]; then F_MEASURED=1; else F_MEASURED=0; fi
@@ -4090,35 +4204,31 @@ fi
 echo
 echo "G — release tags carry their own CHANGELOG entry and a no-reply tagger, graded by the check the release runs"
 # ═════════════════════════════════════════════════════════════════════════════════
-# Every ref and the working tree, read BEFORE the release check first runs on this repository.
-# Arm CTL-G-READONLY compares against this after every run of it here, so a write made by ANY
-# run is seen — a snapshot taken around one later run would miss a write an earlier run already
-# made, because the same write repeated changes nothing.
-G_REF0="$(git -C "$ROOT" for-each-ref --format='%(refname) %(objectname)')"
+# This worktree's HEAD and every tag, by g_ro_snap, and the working tree, read BEFORE the release
+# check first runs on this repository. Arm CTL-G-READONLY compares against this after every run of
+# it here, so a change ANY run makes to what it compares is seen — a snapshot taken around one
+# later run would miss a write an earlier run already made, because the same write repeated
+# changes nothing. The refs other sessions move in a shared clone are not snapshotted, by choice,
+# so their moves cannot be taken for a write; CTL-G-READONLY-PRIVATE reads every ref instead,
+# around a run of the check in a private clone.
+G_REF0="$(g_ro_snap "$ROOT")"
 G_ST0="$(git -C "$ROOT" status --porcelain=v1 --untracked-files=all)"
 G_OUT="$(ch_scan_g "$ROOT")"
 G_NREAD="$(awk '$1 == "DENOM" { print $2 }' <<<"$G_OUT")"
 G_NFAIL="$(awk '$1 == "DENOM" { print $3 }' <<<"$G_OUT")"
 G_NDECL="$(awk '$1 == "DENOM" { print $4 }' <<<"$G_OUT")"
-G_N0="$(n_code "$G_OUT" G0)"
 G_N1="$(n_code "$G_OUT" G1)"
 G_N2="$(n_code "$G_OUT" G2)"
-# THE MEASUREMENT STATE, decided ONCE and read by every line this group prints. The census is a
-# measurement only when the release check read at least one tag AND the comparator reported no
-# G0. The guard resolves an unrun census to the LOUD answer, as D0's does: an unset denominator
-# reads 0 and lands on the unmeasured side. On that side nothing below prints a count — G_WHY is
-# the one cause g.awk named, the SURFACE line and the RELEASE-TAGS summary line say NOT-EVALUATED
-# with that cause, and G1 and G2 are withheld. A counter printed beside a withheld comparison
-# reads as a measured zero, which is the one thing an unmeasured census must never be taken for.
-G_WHY="$(awk '$1 == "FINDING" && $2 == "G0" { $1 = ""; $2 = ""; sub(/^ +/, ""); print }' <<<"$G_OUT")"
-if [ "${G_NREAD:-0}" -gt 0 ] && [ "${G_N0:-1}" -eq 0 ]; then G_MEASURED=1; else G_MEASURED=0; fi
-[ -n "$G_WHY" ] || G_WHY='the comparator printed no result'
-if [ "$G_MEASURED" -eq 1 ]; then
-  printf '  SURFACE: %s release tag(s) read by %s, %s of them failing a limb, against %s row(s) declared in the `%s` fence in %s.\n' \
-    "$G_NREAD" "$CH_G_SCRIPT" "$G_NFAIL" "$G_NDECL" "$CH_G_TAG" "$CH_G_DOC"
-else
-  printf '  SURFACE: NOT-EVALUATED — %s — this is not a clean result\n' "$G_WHY"
-fi
+# THE MEASUREMENT STATE, decided ONCE, by g_state, and read by every line this group prints. The
+# census is a measurement only when the release check read at least one tag AND the comparator
+# reported no G0. The guard resolves an unrun census to the LOUD answer, as D0's does: an unset
+# denominator reads 0 and lands on the unmeasured side. On that side nothing below prints a count —
+# g_why is the one cause g.awk named, the SURFACE line and the RELEASE-TAGS summary line, both
+# printed by g_lines, say NOT-EVALUATED with that cause, and G1 and G2 are withheld. A counter
+# printed beside a withheld comparison reads as a measured zero, which is the one thing an
+# unmeasured census must never be taken for.
+if [ "$(g_state "$G_OUT")" = measured ]; then G_MEASURED=1; else G_MEASURED=0; fi
+g_lines "$G_OUT" surface
 for c in G0 G1 G2; do echo "$c" >> "$SURF_LOG"; done
 
 if [ "$G_MEASURED" -eq 1 ]; then
@@ -4135,7 +4245,7 @@ else
     PASS "G1: every tag that fails the release check is declared — $G_NFAIL failing tag(s), each named in the \`$CH_G_TAG\` fence with the reason the check gives. The zero is a measurement: arm CTL-G1 ships a tag without its entry and requires it to be found"
   else
     FAIL "G1: $G_N1 tag(s) fail the release check and are not declared. If \`git ls-remote --tags origin <tag>\` prints nothing, the tag exists only in this clone — delete it locally and do not declare it. A declaration row is the remedy for a pushed tag only: a pushed tag is not rewritten, so the remedy is a row in the \`$CH_G_TAG\` fence in $CH_G_DOC, beside a sentence saying how the tag came to fail — and the release procedure's step 6 is the check that should have refused it:"
-    grep '^FINDING G1 ' <<<"$G_OUT" | awk '{ printf "      %s  %s\n", $3, $4 }'
+    g1_findings "$G_OUT"
   fi
   if [ "${G_N2:-0}" -eq 0 ]; then
     PASS "G2: every declared row still names a failing tag with the reason the check gives — $G_NDECL row(s), none stale. Arms CTL-G2, CTL-G2-ABSENT and CTL-G2-REASON plant a row that passes, one naming no tag and one naming the wrong reason"
@@ -5023,6 +5133,28 @@ D="$(ctl_mk d0)"
 ctl_adr_idx "$D"
 O="$(ch_scan_d "$D" "$(ctl_list "$D")")"
 ctl_mustfire "CTL-D0" D0 "$O" "the index carries no row and the directory no record — an empty ADR surface, which is a broken probe or a relocated corpus and must never read as clean numbering" 1
+# CTL-SUMMARY-D0 — the same empty surface drives the two lines class D prints, through d_lines, the
+# function the real tree's lines go through. The wanted text is written out here, the cause
+# included, so a counter that reached either line changes the string: equality is the counter test,
+# because a cause may itself hold a numeral.
+CTL_SUM_DC="the class-D surface came back empty: no record file was read from $CH_ADR_DIR/, or no index row from $CH_ADR_INDEX"
+CTL_SUM_WANT="$(printf '  SURFACE: NOT-EVALUATED — %s — this is not a clean result\nADR-NUMBERING: NOT-EVALUATED — %s — this is not a clean result' "$CTL_SUM_DC" "$CTL_SUM_DC")"
+CTL_SUM_L="$(d_lines "$O" surface; d_lines "$O" summary)"
+if [ "$CTL_SUM_L" = "$CTL_SUM_WANT" ]; then
+  PASS "CTL-SUMMARY-D0: over an empty ADR surface class D's SURFACE line and its ADR-NUMBERING summary line each carry the cause and no counter, so an unmeasured run cannot read as a row of zeros"
+else
+  FAIL "CTL-SUMMARY-D0: over an empty ADR surface class D's two lines must each read NOT-EVALUATED with the cause and no counter; they printed: $CTL_SUM_L"
+fi
+# CTL-SUMMARY-STATE — the renderer's two other states. A state outside its set prints NOT-EVALUATED
+# and marks the run failed, so it never renders as measured; VACUOUS prints its cause and no counter.
+CTL_SUM_X="$(summary_line X bogus c '%s' 1)"
+CTL_SUM_B="$(summary_line X bogus c '%s' 1 > /dev/null; printf '%s' "$SUMMARY_BAD")"
+CTL_SUM_V="$(summary_line X vacuous c '%s' 1)"
+if [ "$CTL_SUM_X" = "X: NOT-EVALUATED — the summary renderer was given the state 'bogus' — this is not a clean result" ] && [ "$CTL_SUM_B" = 1 ] && [ "$CTL_SUM_V" = 'X: VACUOUS — c.' ]; then
+  PASS "CTL-SUMMARY-STATE: the summary renderer prints NOT-EVALUATED for a state outside its set and marks the run failed, and prints VACUOUS with its cause and no counter"
+else
+  FAIL "CTL-SUMMARY-STATE: an unknown state must print NOT-EVALUATED and set SUMMARY_BAD, and vacuous must print its cause alone; read '$CTL_SUM_X', flag '$CTL_SUM_B', vacuous '$CTL_SUM_V'"
+fi
 
 D="$(ctl_mk dspec)"
 ctl_adr_rec "$D" ADR-001-alpha.md ADR-002-beta.md
@@ -5033,6 +5165,15 @@ O="$(ch_scan_d "$D" "$(ctl_list "$D")")"
 ctl_mustnot "CTL-D-SPEC" D3 "$O" "the record directory also holds its own index, a notes file and a draft carrying no number — none of the three is a record, so none may be reported as a record the index forgot"
 ctl_mustnot "CTL-D-SPEC-DUP" D1 "$O" "none of those three resolves to a number either, so none can collide with a record or with another of them"
 ctl_mustnot "CTL-D-SPEC-GAP" D2 "$O" "and none shifts the span, so none manufactures a gap under the highest number a real record carries"
+# CTL-SUMMARY-D-SPEC — the measured twin of CTL-SUMMARY-D0. Over a surface that was read, each line
+# opens with its label and a counter and says nothing of NOT-EVALUATED, so a renderer that always
+# printed the cause fails here.
+CTL_SUM_S="$(d_lines "$O" surface)"; CTL_SUM_M="$(d_lines "$O" summary)"
+if [[ "$CTL_SUM_S" == '  SURFACE: '[0-9]* ]] && [[ "$CTL_SUM_M" == 'ADR-NUMBERING: '[0-9]* ]] && [[ "$CTL_SUM_S$CTL_SUM_M" != *NOT-EVALUATED* ]]; then
+  PASS "CTL-SUMMARY-D-SPEC: over an ADR surface that was read class D's two lines each open with their counters — '$CTL_SUM_M'"
+else
+  FAIL "CTL-SUMMARY-D-SPEC: over an ADR surface that was read class D's two lines must each open with a counter and carry no NOT-EVALUATED; read '$CTL_SUM_S' and '$CTL_SUM_M'"
+fi
 
 # ── E ────────────────────────────────────────────────────────────────────────────
 # Each fixture carries an owner document at the owner's own path and the arm's planted sentence
@@ -5940,6 +6081,16 @@ ctl_g_decl() {  # ctl_g_decl <repo> <row...> — that repository's CONTRIBUTING.
 D="$(ctl_g_repo g0)"
 O="$(ch_scan_g "$D")"
 ctl_mustfire "CTL-G0" G0 "$O" "a repository carrying no v* tag — what a checkout below fetch-depth: 0 looks like to the release check, which says NOT-EVALUATED; group G must report that as no measurement, never as a clean history" 1
+# CTL-SUMMARY-G0 — the same census drives the two lines group G prints, through g_lines, on the rule
+# CTL-SUMMARY-D0 states. The cause is the one g.awk names for a release check that said NOT-EVALUATED.
+CTL_SUM_GC='the release check exited 2 NOT-EVALUATED'
+CTL_SUM_WANT="$(printf '  SURFACE: NOT-EVALUATED — %s — this is not a clean result\nRELEASE-TAGS: NOT-EVALUATED — %s — this is not a clean result' "$CTL_SUM_GC" "$CTL_SUM_GC")"
+CTL_SUM_L="$(g_lines "$O" surface; g_lines "$O" summary)"
+if [ "$CTL_SUM_L" = "$CTL_SUM_WANT" ]; then
+  PASS "CTL-SUMMARY-G0: over a census that read no tag group G's SURFACE line and its RELEASE-TAGS summary line each carry the cause and no counter"
+else
+  FAIL "CTL-SUMMARY-G0: over a census that read no tag group G's two lines must each read NOT-EVALUATED with the cause and no counter; they printed: $CTL_SUM_L"
+fi
 
 D="$(ctl_g_repo g0decl)"
 ctl_g_release "$D" v1.0.0 '-'
@@ -5974,6 +6125,18 @@ ctl_mustfire "CTL-G0-SHALLOW" G0 "$O" "a shallow clone whose census lacks a decl
 ctl_g_decl "$D" 'v1.2.0  changelog:no-changelog'
 O="$(ch_scan_g "$D")"
 ctl_mustnot "CTL-G-SPEC-SHALLOW" G0 "$O" "the same shallow clone with every declared tag present — shallowness alone is not the finding, because a shallow clone can carry every tag, and a gate firing here would fire in every such clone"
+# CTL-G-SHALLOW-SAMPLE — the release check's own word on that clone. Run by hand there, --all reads
+# the one tag the clone carries and says on one line that the repository is shallow, so a clean
+# run there is not taken for the whole release history. Its twin, beside CTL-G1 below, requires no
+# such line from a repository that is not shallow.
+G_SH="$(g_run "$D" --all 2>&1)"
+G_SHN="$(awk 'index($0, "SHALLOW: this repository is shallow, so the 1 tag(s) read") == 1 { n++ } END { print n + 0 }' <<<"$G_SH")"
+G_SHA="$(awk '$1 == "SHALLOW:" { n++ } END { print n + 0 }' <<<"$G_SH")"
+if [ "$G_SHN" -eq 1 ] && [ "$G_SHA" -eq 1 ]; then
+  PASS "CTL-G-SHALLOW-SAMPLE: in a shallow clone the release check's census prints one SHALLOW line, naming the one tag it read as the ones that clone's history reaches"
+else
+  FAIL "CTL-G-SHALLOW-SAMPLE: in a shallow clone the census must print exactly one SHALLOW line naming the 1 tag it read; it printed $G_SHA SHALLOW line(s), $G_SHN of them that one: $G_SH"
+fi
 
 D="$(ctl_g_repo g1)"
 ctl_g_release "$D" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
@@ -5982,6 +6145,24 @@ ctl_g_release "$D" v1.2.0 '-'
 ctl_g_decl "$D" 'v1.2.0  changelog:no-changelog'
 O="$(ch_scan_g "$D")"
 ctl_mustfire "CTL-G1" G1 "$O" "a tag was cut on a tree whose newest entry is the release before it, and nothing declares it — the shape v0.34.0 shipped in, which this group exists to catch the next time a release bypasses the check" 1
+# CTL-G-SPEC-SHALLOW-SAMPLE — the twin of CTL-G-SHALLOW-SAMPLE. This repository is not shallow: the
+# census reads its tags and prints its READ line, and no SHALLOW line.
+G_SH="$(g_run "$D" --all 2>&1)"
+G_SHR="$(awk '$1 == "READ" { n++ } END { print n + 0 }' <<<"$G_SH")"
+G_SHA="$(awk '$1 == "SHALLOW:" { n++ } END { print n + 0 }' <<<"$G_SH")"
+if [ "$G_SHR" -eq 1 ] && [ "$G_SHA" -eq 0 ]; then
+  PASS "CTL-G-SPEC-SHALLOW-SAMPLE: in a repository that is not shallow the census prints its READ line and no SHALLOW line"
+else
+  FAIL "CTL-G-SPEC-SHALLOW-SAMPLE: in a repository that is not shallow the census must print one READ line and no SHALLOW line; it printed $G_SHR and $G_SHA: $G_SH"
+fi
+G1_O="$O"
+# CTL-SUMMARY-G-SPEC — the measured twin of CTL-SUMMARY-G0, over a census that read three tags.
+CTL_SUM_S="$(g_lines "$O" surface)"; CTL_SUM_M="$(g_lines "$O" summary)"
+if [[ "$CTL_SUM_S" == '  SURFACE: '[0-9]* ]] && [[ "$CTL_SUM_M" == 'RELEASE-TAGS: '[0-9]* ]] && [[ "$CTL_SUM_S$CTL_SUM_M" != *NOT-EVALUATED* ]]; then
+  PASS "CTL-SUMMARY-G-SPEC: over a census that read its tags group G's two lines each open with their counters — '$CTL_SUM_M'"
+else
+  FAIL "CTL-SUMMARY-G-SPEC: over a census that read its tags group G's two lines must each open with a counter and carry no NOT-EVALUATED; read '$CTL_SUM_S' and '$CTL_SUM_M'"
+fi
 
 D="$(ctl_g_repo g2)"
 ctl_g_release "$D" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
@@ -6006,6 +6187,51 @@ O="$(ch_scan_g "$D")"
 ctl_mustnot "CTL-G-SPEC" G1 "$O" "every failing tag is declared with the reason the check gives — the state the real history is in, so a gate firing here fires on every pull request"
 ctl_mustnot "CTL-G-SPEC-STALE" G2 "$O" "and every row still names a failing tag — a passing tag beside them is not a stale declaration"
 ctl_mustnot "CTL-G-SPEC-G0" G0 "$O" "and the census is a measurement — tags read, a verdict for each, a declaration present"
+
+# CTL-G1-PRERELEASE and its twins — a pushed pre-release tag. The release check reports such a name
+# under a reason of its own, ref:pre-release, and G1 prints the remedy written for that case beside
+# it, where the remedy G1's main text names is written for a tag that came to fail.
+D="$(ctl_g_repo gpre)"
+ctl_g_release "$D" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
+ctl_g_release "$D" v1.1.0 '-'
+ctl_g_git -C "$D" tag -a -m v1.2.0-rc.1 v1.2.0-rc.1
+ctl_g_decl "$D" 'v1.1.0  changelog:no-changelog'
+O="$(ch_scan_g "$D")"
+ctl_mustfire "CTL-G1-PRERELEASE" G1 "$O" "a pre-release tag, pushed and undeclared — the release check does not grade the name, so it fails ref, and nothing declares it" 1
+G_PF="$(awk '$1 == "FINDING" && $2 == "G1" { print $3, $4 }' <<<"$O")"
+G_PT="$(g1_findings "$O")"
+if [ "$G_PF" = 'v1.2.0-rc.1 ref:pre-release' ] && [[ "$G_PT" == *"$CH_G1_PRERELEASE"* ]]; then
+  PASS "CTL-G1-PRERELEASE-REMEDY: the one finding names the pre-release reason, and G1's listing prints the remedy written for that case beside it"
+else
+  FAIL "CTL-G1-PRERELEASE-REMEDY: wanted the one finding 'v1.2.0-rc.1 ref:pre-release' with the pre-release remedy beside it; read '${G_PF:-none}', and the listing: ${G_PT:-none}"
+fi
+ctl_g_decl "$D" 'v1.1.0  changelog:no-changelog' 'v1.2.0-rc.1  ref:pre-release'
+O="$(ch_scan_g "$D")"
+ctl_mustnot "CTL-G-SPEC-PRERELEASE" G1 "$O" "the same pre-release tag declared under the reason the check gives — the row the pre-release remedy names clears the finding"
+ctl_mustnot "CTL-G-SPEC-PRERELEASE-STALE" G2 "$O" "and that row is not stale, because the check still gives that reason"
+G_PD3="$(awk '$1 == "DENOM" { print $2, $3, $4 }' <<<"$O")"
+if [ "$G_PD3" = '3 2 2' ]; then
+  PASS "CTL-G-SPEC-PRERELEASE-READ: the census read the three tags, two of them failing, against two rows, so the silence of the two arms above is a measurement and not a census that read nothing"
+else
+  FAIL "CTL-G-SPEC-PRERELEASE-READ: wanted the denominators 3 2 2 from three tags, two failing, under two rows; got '${G_PD3:-none}'"
+fi
+G_PT="$(g1_findings "$G1_O")"
+if [[ "$G_PT" == *'v1.1.0  changelog:no-entry'* ]] && [[ "$G_PT" != *"$CH_G1_PRERELEASE"* ]]; then
+  PASS "CTL-G-SPEC-PRERELEASE-REMEDY: G1's listing for CTL-G1's tag, which came to fail and is no pre-release, names that tag and does not print the pre-release remedy"
+else
+  FAIL "CTL-G-SPEC-PRERELEASE-REMEDY: G1's listing for CTL-G1's tag must name v1.1.0 and carry no pre-release remedy; it read: ${G_PT:-none}"
+fi
+# CTL-G-MALFORMED — a name that is neither vX.Y.Z nor a pre-release name keeps its own reason, so
+# the pre-release reason does not swallow it.
+ctl_g_git -C "$D" tag -a -m vnext vnext
+G_PM="$(g_run "$D" --all 2>&1)"
+G_PMA="$(awk '$1 == "TAG" && $2 == "vnext" && $3 == "ref" && $4 == "FAIL" { print $5 }' <<<"$G_PM")"
+G_PMB="$(awk '$1 == "TAG" && $2 == "v1.2.0-rc.1" && $3 == "ref" && $4 == "FAIL" { print $5 }' <<<"$G_PM")"
+if [ "$G_PMA" = malformed-name ] && [ "$G_PMB" = pre-release ]; then
+  PASS "CTL-G-MALFORMED: in one census a tag named vnext fails ref:malformed-name and the pre-release tag beside it fails ref:pre-release — each name keeps its own reason"
+else
+  FAIL "CTL-G-MALFORMED: wanted vnext under ref:malformed-name and v1.2.0-rc.1 under ref:pre-release; read '${G_PMA:-none}' and '${G_PMB:-none}'"
+fi
 
 # The predicate itself — the release check's own verdicts, graded by EXACT exit status. These arms
 # emit no finding code: they grade the script group G drives, not the comparison, so the group-Y
@@ -6309,16 +6535,105 @@ else
 fi
 ctl_g_verdict "CTL-G-TAGGER-RETRO" "$CH_G_RETRO_TAGGER, a lightweight tag this repository actually shipped carrying its own entry, fails the tagger limb and no other" "$ROOT" "$CH_G_RETRO_TAGGER" 1 'tagger:no-tagger'
 
-# CTL-G-READONLY — the check rewrites nothing. Every ref and the working tree, read before the
-# check first ran on this repository (group G, above), must be identical after every run of it
-# here — the group's census, the two -RETRO arms and one more census — and must not be empty.
+# CTL-G-READONLY — the check rewrites nothing it can be compared on here. This worktree's HEAD,
+# every tag and the working tree, read before the check first ran on this repository (group G,
+# above), must be identical after every run of it here — the group's census, the two -RETRO arms
+# and one more census — and the snapshot must not be empty. The refs other sessions move are not
+# snapshotted, by choice; the controls below hold what is compared, and CTL-G-READONLY-PRIVATE
+# reads the rest in a private clone.
 g_run "$ROOT" --all > /dev/null 2>&1
-G_REF1="$(git -C "$ROOT" for-each-ref --format='%(refname) %(objectname)')"
+G_REF1="$(g_ro_snap "$ROOT")"
 G_ST1="$(git -C "$ROOT" status --porcelain=v1 --untracked-files=all)"
+G_RONT="$(awk 'index($0, "refs/tags/") == 1 { n++ } END { print n + 0 }' <<<"$G_REF0")"
 if [ -n "$G_REF0" ] && [ "$G_REF0" = "$G_REF1" ] && [ "$G_ST0" = "$G_ST1" ]; then
-  PASS "CTL-G-READONLY: every run of the release check on this repository left every ref and the working tree exactly as they were before its first run — it reads and never writes"
+  PASS "CTL-G-READONLY: every run of the release check on this repository left this worktree's HEAD, every tag ($G_RONT read) and the working tree exactly as they were before its first run. The other refs are not snapshotted, by choice, because other sessions sharing a clone move them; CTL-G-READONLY-PRIVATE reads every ref around a run of the check in a private clone"
 else
-  FAIL "CTL-G-READONLY: the refs or the working tree differ from their state before the release check first ran here, or no ref was read — the release check must never write"
+  FAIL "CTL-G-READONLY: this worktree's HEAD, a tag or the working tree differs from its state before the release check first ran here, or nothing was read — the release check must never write. In a clone other sessions share, two other causes are possible: a tag fetched by another process during this run, or a commit made on this worktree's branch by another session during it. Run the suite again; a difference that repeats is the check's"
+fi
+
+# The controls of CTL-G-READONLY, on fixture repositories no other process shares, each comparing
+# a snapshot before and after through the same test the real arm uses. A stand-in for the release
+# check runs it and then makes one git write, so a positive control has a write to see; it is
+# assembled with printf, so this file carries no writer of its own.
+ctl_g_ro_writer() {  # ctl_g_ro_writer <file> <git argument...> — the release check, then that one git write
+  local f="$1"; shift
+  { printf '#!/usr/bin/env bash\n'
+    printf '%q "$@"; rc=$?\n' "$ROOT/$CH_G_SCRIPT"
+    printf 'git'; printf ' %q' "$@"; printf '\n'
+    printf 'exit "$rc"\n'
+  } > "$f" && chmod +x "$f"
+}
+g_ro_run() {  # g_ro_run <repo> <script> <arg…> — <script> run in <repo> under the fixture's isolation, as g_run runs the check
+  local repo="$1" script="$2"; shift 2
+  ( cd "$repo" || exit 2
+    export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+    "$script" "$@" ) > /dev/null 2>&1
+}
+D="$(ctl_g_repo gro)"
+ctl_g_release "$D" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
+ctl_g_git -C "$D" commit -q --allow-empty -m later
+ctl_g_ro_writer "$WORK/g-writer-tag.sh" tag ctl-written-by-check HEAD
+ctl_g_ro_writer "$WORK/g-writer-head.sh" checkout -q --detach
+G_RA="$(g_ro_snap "$D")"; g_ro_run "$D" "$WORK/g-writer-tag.sh" --all; G_RB="$(g_ro_snap "$D")"
+if [ -n "$G_RA" ] && [ "$G_RA" != "$G_RB" ]; then
+  PASS "CTL-G-READONLY-WRITE: a stand-in for the release check that tags its commit after running it is seen — the snapshot the real arm compares differs"
+else
+  FAIL "CTL-G-READONLY-WRITE: a stand-in that writes a tag after running the release check must change the snapshot the real arm compares, which read '${G_RA:-nothing}' before and '${G_RB:-nothing}' after"
+fi
+G_RA="$(g_ro_snap "$D")"; g_ro_run "$D" "$WORK/g-writer-head.sh" --all; G_RB="$(g_ro_snap "$D")"
+if [ -n "$G_RA" ] && [ "$G_RA" != "$G_RB" ]; then
+  PASS "CTL-G-READONLY-HEAD: a stand-in that detaches this worktree's HEAD after running the release check is seen — the snapshot differs"
+else
+  FAIL "CTL-G-READONLY-HEAD: a stand-in that detaches HEAD after running the release check must change the snapshot the real arm compares, which read '${G_RA:-nothing}' before and '${G_RB:-nothing}' after"
+fi
+# CTL-G-READONLY-OTHER — the negative control. The refs other sessions move in a shared clone, each
+# moved between the two snapshots around a run of the real check. The snapshot the real arm compares
+# stays equal, while every ref, read the private arm's way, shows that the moves landed.
+G_RA="$(g_ro_snap "$D")"; G_RFA="$(g_ro_all "$D")"
+G_RC="$(ctl_g_git -C "$D" rev-parse 'HEAD~1')"
+for G_RR in refs/remotes/origin/main refs/heads/other refs/pull/1/head refs/stash; do ctl_g_git -C "$D" update-ref "$G_RR" "$G_RC"; done
+g_run "$D" --all > /dev/null 2>&1
+G_RB="$(g_ro_snap "$D")"; G_RFB="$(g_ro_all "$D")"
+if [ -n "$G_RA" ] && [ "$G_RA" = "$G_RB" ] && [ "$G_RFA" != "$G_RFB" ]; then
+  PASS "CTL-G-READONLY-OTHER: a remote-tracking ref, another branch, a pull ref and the stash, moved during a run of the release check, leave the snapshot the real arm compares equal — another session's move is not taken for a write"
+else
+  FAIL "CTL-G-READONLY-OTHER: refs other sessions move must leave the compared snapshot equal while every ref shows the moves; the compared snapshot read '${G_RA:-nothing}' before and '${G_RB:-nothing}' after"
+fi
+# CTL-G-READONLY-EMPTY — the real arm's something-was-read limb can fire: in a directory that is no
+# repository the snapshot is empty, where in the fixture repository it opens with this worktree's HEAD.
+mkdir -p "$WORK/fx/gro-none"
+G_RE="$(export GIT_CEILING_DIRECTORIES="$WORK/fx"; g_ro_snap "$WORK/fx/gro-none")"
+G_RR="$(g_ro_snap "$D")"
+if [ -z "$G_RE" ] && [[ "$G_RR" == 'HEAD '* ]]; then
+  PASS "CTL-G-READONLY-EMPTY: the compared snapshot is empty in a directory that is no repository and opens with HEAD in one that is, so the real arm's something-was-read limb can fail"
+else
+  FAIL "CTL-G-READONLY-EMPTY: the compared snapshot must be empty in a directory that is no repository and open with HEAD in one that is; read '${G_RE:-nothing}' and '${G_RR:-nothing}'"
+fi
+# CTL-G-READONLY-PRIVATE — the refs the real arm does not compare. A private clone with an origin,
+# which has moved on since the clone, so a fetch would move a ref: every ref and each pseudo-ref a
+# write leaves, read around runs of the real check, census and argument both, must be unchanged.
+# Nothing else moves refs here, so this reads every write, a fetch included, that the snapshot on
+# this repository is blind to. CTL-G-READONLY-FETCH is its positive control.
+S="$(ctl_g_repo groprivsrc)"
+ctl_g_release "$S" v1.0.0 '## [1.0.0] — 2026-01-01 — first'
+D="$WORK/fx/gropriv"
+ctl_g_git clone -q "file://$S" "$D"
+ctl_g_git -C "$S" commit -q --allow-empty -m later
+ctl_g_ro_writer "$WORK/g-writer-fetch.sh" fetch -q origin
+G_RA="$(g_ro_all "$D")"
+g_run "$D" --all > /dev/null 2>&1; g_run "$D" v1.0.0 > /dev/null 2>&1
+G_RB="$(g_ro_all "$D")"
+if [ -n "$G_RA" ] && [ "$G_RA" = "$G_RB" ]; then
+  PASS "CTL-G-READONLY-PRIVATE: in a private clone with an origin, the release check's census and its run on one tag left every ref and every pseudo-ref a write leaves exactly as they were"
+else
+  FAIL "CTL-G-READONLY-PRIVATE: in a private clone the release check must leave every ref and pseudo-ref as it was, or nothing was read; read '${G_RA:-nothing}' before and '${G_RB:-nothing}' after"
+fi
+g_ro_run "$D" "$WORK/g-writer-fetch.sh" --all
+G_RC="$(g_ro_all "$D")"
+if [ -n "$G_RB" ] && [ "$G_RB" != "$G_RC" ]; then
+  PASS "CTL-G-READONLY-FETCH: a stand-in for the release check that fetches from origin after running it is seen in that private clone — the snapshot of every ref differs"
+else
+  FAIL "CTL-G-READONLY-FETCH: a stand-in that fetches after running the release check must change the private clone's snapshot of every ref, which read '${G_RB:-nothing}' before and '${G_RC:-nothing}' after"
 fi
 
 # ── H ────────────────────────────────────────────────────────────────────────────
@@ -8870,77 +9185,77 @@ md_flips ch_scan_size 'SIZE' size_assert "$SZ_CLEAN" "$WORK/list.szclean.md" "$W
 echo
 printf 'Result: \033[1;32m%d passed\033[0m, \033[1;31m%d failed\033[0m, \033[1;33m%d skipped\033[0m, \033[1;36m%d vacuous\033[0m\n' \
   "$pass" "$fail" "$skip" "$vacuous"
-printf 'CITATION: %s markdown citation(s) read over %s tracked file(s); %s bare where a unique durable home exists.\n' \
+# THE CLASS SUMMARY LINES. Every one is printed by summary_line, in the measurement state its own
+# class decided above, so that under no measurement a line carries the cause and no counter, and a
+# counter printed beside a comparison that was not made never reads as a measured zero. Class D's
+# and group G's lines go through d_lines and g_lines, which arms CTL-SUMMARY-D0 and CTL-SUMMARY-G0
+# drive from their empty fixtures.
+# Class A's state: its extractor reported no A0 and its DENOM line read at least one file, so an
+# extractor that printed nothing reads as unmeasured rather than as a row of zeros.
+if has_code "$A_OUT" A0; then A_STATE=unmeasured
+elif [ "${A_NFILE:-0}" -gt 0 ]; then A_STATE=measured
+else A_STATE=unmeasured; fi
+summary_line 'CITATION' "$A_STATE" 'the class-A surface came back empty, so no citation was graded' \
+  '%s markdown citation(s) read over %s tracked file(s); %s bare where a unique durable home exists.' \
   "$A_NCITE" "$A_NFILE" "$A_NBARE"
-# The measurement state B0 decided above: over a walk B0 refused the line carries the cause and no counter.
-if [ "$B_SURFACE" -eq 1 ]; then
-  printf 'LOCATOR: %s in-scope (bare) path:line locator(s) over %s tracked file(s), %s unreadable and %s line(s) read; %s in either spelling, %s out of scope by declaration.\n' \
-    "$B_NHIT" "$B_NFILE" "$B_NUNREAD" "$B_NLINE" "$B_NWIDE" "$B_NOOS"
-else
-  printf 'LOCATOR: NOT-EVALUATED — the class-B walk could not open %s of %s listed file(s) and read %s line(s) — this is not a clean result\n' \
-    "${B_NUNREAD:-unread}" "${B_NFILE:-unread}" "${B_NLINE:-unread}"
-fi
-printf 'COUNT-ASSERTION: %s residual site(s) in %s file(s) over %s sentence(s) graded; %s declared row(s).\n' \
+# The measurement state B0 decided above.
+if [ "$B_SURFACE" -eq 1 ]; then B_STATE=measured; else B_STATE=unmeasured; fi
+summary_line 'LOCATOR' "$B_STATE" "the class-B walk could not open ${B_NUNREAD:-unread} of ${B_NFILE:-unread} listed file(s) and read ${B_NLINE:-unread} line(s)" \
+  '%s in-scope (bare) path:line locator(s) over %s tracked file(s), %s unreadable and %s line(s) read; %s in either spelling, %s out of scope by declaration.' \
+  "$B_NHIT" "$B_NFILE" "$B_NUNREAD" "$B_NLINE" "$B_NWIDE" "$B_NOOS"
+# Class C's state, C0's two conditions: a sentence was graded and the fence yielded a row.
+if [ "${C_NSENT:-0}" -eq 0 ]; then C_STATE=unmeasured; C_WHY='no sentence was graded'
+elif [ "${C_NROW:-0}" -eq 0 ]; then C_STATE=unmeasured; C_WHY="the \`$CH_FENCE_TAG\` fence yielded no row"
+else C_STATE=measured; C_WHY=''; fi
+summary_line 'COUNT-ASSERTION' "$C_STATE" "$C_WHY" \
+  '%s residual site(s) in %s file(s) over %s sentence(s) graded; %s declared row(s).' \
   "$C_NSITE" "$C_NDIRTY" "$C_NSENT" "$C_NROW"
-printf 'ADR-NUMBERING: %s record file(s) and %s index row(s) over a span reaching %s; %s collision(s), %s undeclared gap(s), %s index/directory disagreement(s), %s stale declaration(s); %s gap(s) held open by declaration, %s unoccupied number(s) named by the register.\n' \
-  "$D_NREC" "$D_NROW" "$D_MAXN" "$D_NDUP" "$D_NGAP" "$D_NMIS" "$D_NROT" "$D_NHELD" "${D_NREG:-0}"
-printf 'OWNED-RULE: %s standing sentence(s) in %s file(s); %s uncited; %s contrary; owner heading %s.\n' \
+d_lines "$D_OUT" summary
+# Class E's state, E0's predicate.
+if [ "${E_N0:-0}" -eq 0 ] && [ "${E_NSENT:-0}" -gt 0 ] && [ "${E_NHEAD:-0}" -eq 1 ]; then E_STATE=measured; else E_STATE=unmeasured; fi
+summary_line 'OWNED-RULE' "$E_STATE" 'the owned statement has no single home to cite, or the surface came back empty' \
+  '%s standing sentence(s) in %s file(s); %s uncited; %s contrary; owner heading %s.' \
   "$E_NSTAND" "$E_NSFILE" "$E_N1" "$E_N2" "$E_NHEAD"
-# The measurement state class F decided above: under F0 the line carries the cause and no counter.
-if [ "$F_MEASURED" -eq 1 ]; then
-  printf 'SHORT-CIRCUIT: %s pipe(s) lexed over %s shell file(s) and %s run value(s) in %s workflow file(s); %s into a reader that can stop before EOF.\n' \
-    "$F_NPIPE" "$F_NSH" "$F_NRUN" "$F_NWF" "$F_NHIT"
-else
-  printf 'SHORT-CIRCUIT: NOT-EVALUATED — %s — this is not a clean result\n' "$F_WHY"
-fi
-# The same measurement state group G decided above: under G0 the line carries the cause and no
-# counter, so nobody reading the summary takes a withheld comparison for a measured zero.
-if [ "$G_MEASURED" -eq 1 ]; then
-  printf 'RELEASE-TAGS: %s tag(s) read by the release check, %s failing a limb; %s row(s) declared, %s undeclared failing tag(s), %s stale row(s).\n' \
-    "$G_NREAD" "$G_NFAIL" "$G_NDECL" "$G_N1" "$G_N2"
-else
-  printf 'RELEASE-TAGS: NOT-EVALUATED — %s — this is not a clean result\n' "$G_WHY"
-fi
-# The measurement state group H decided above: under H0 the line carries the cause and no counter.
-if [ "$H_MEASURED" -eq 1 ]; then
-  printf 'REFERENCE-MAP: %s entr(ies) enumerated for %s/ in %s against %s in the tree; %s in the tree and not enumerated, %s enumerated and not in the tree, %s unread line(s), %s map row(s) without the citation, %s entr(ies) named in the map row.\n' \
-    "$H_NENUM" "$CH_H_DIR" "$CH_H_DOC" "$H_NDISK" "$H_N1" "$H_N2" "$H_N3" "$H_N4" "$H_N5"
-else
-  printf 'REFERENCE-MAP: NOT-EVALUATED — %s — this is not a clean result\n' "$H_WHY"
-fi
-# Class I's line, in the three states its verdict stage has: unmeasured, empty, and counted. The
-# unmeasured state prints no counter, on group G's rule, and the empty one says VACUOUS.
-if [ "$(awk '$1 == "DENOM" { n++ } END { print n + 0 }' <<<"$I_OUT")" -ne 1 ] || [ "$(n_code "$I_OUT" I0)" -ne 0 ]; then
-  printf 'NUMBER-REGISTER: NOT-EVALUATED — the register scan read no record file or did not run — this is not a clean result\n'
-elif [ "${I_NROW:-0}" -eq 0 ] && [ "${I_NABOVE:-0}" -eq 0 ]; then
-  printf 'NUMBER-REGISTER: VACUOUS — no row in the register and no record above the floor at %s.\n' "$I_FLOOR"
-else
-  printf 'NUMBER-REGISTER: %s row(s) and %s record(s) above the floor at %s; %s number(s) taken twice, %s record(s) not named by their row, %s row(s) out of sequence or malformed; %s held, %s spent.\n' \
-    "$I_NROW" "$I_NABOVE" "$I_FLOOR" "$(n_code "$I_OUT" I1)" "$(n_code "$I_OUT" I2)" "$(n_code "$I_OUT" I3)" "$I_NHELD" "$I_NSPENT"
-fi
+# The measurement state class F decided above.
+if [ "$F_MEASURED" -eq 1 ]; then F_STATE=measured; else F_STATE=unmeasured; fi
+summary_line 'SHORT-CIRCUIT' "$F_STATE" "$F_WHY" \
+  '%s pipe(s) lexed over %s shell file(s) and %s run value(s) in %s workflow file(s); %s into a reader that can stop before EOF.' \
+  "$F_NPIPE" "$F_NSH" "$F_NRUN" "$F_NWF" "$F_NHIT"
+g_lines "$G_OUT" summary
+# The measurement state group H decided above.
+if [ "$H_MEASURED" -eq 1 ]; then H_STATE=measured; else H_STATE=unmeasured; fi
+summary_line 'REFERENCE-MAP' "$H_STATE" "$H_WHY" \
+  '%s entr(ies) enumerated for %s/ in %s against %s in the tree; %s in the tree and not enumerated, %s enumerated and not in the tree, %s unread line(s), %s map row(s) without the citation, %s entr(ies) named in the map row.' \
+  "$H_NENUM" "$CH_H_DIR" "$CH_H_DOC" "$H_NDISK" "$H_N1" "$H_N2" "$H_N3" "$H_N4" "$H_N5"
+# Class I's three states: unmeasured, empty, and counted.
+if [ "$(awk '$1 == "DENOM" { n++ } END { print n + 0 }' <<<"$I_OUT")" -ne 1 ]; then I_STATE=unmeasured; I_WHY='the register scan read no record file or did not run'
+elif [ "$(n_code "$I_OUT" I0)" -ne 0 ]; then I_STATE=unmeasured; I_WHY='the register scan read no record file or did not run'
+elif [ "${I_NROW:-0}" -eq 0 ] && [ "${I_NABOVE:-0}" -eq 0 ]; then I_STATE=vacuous; I_WHY="no row in the register and no record above the floor at $I_FLOOR"
+else I_STATE=measured; I_WHY=''; fi
+summary_line 'NUMBER-REGISTER' "$I_STATE" "$I_WHY" \
+  '%s row(s) and %s record(s) above the floor at %s; %s number(s) taken twice, %s record(s) not named by their row, %s row(s) out of sequence or malformed; %s held, %s spent.' \
+  "$I_NROW" "$I_NABOVE" "$I_FLOOR" "$(n_code "$I_OUT" I1)" "$(n_code "$I_OUT" I2)" "$(n_code "$I_OUT" I3)" "$I_NHELD" "$I_NSPENT"
 # Class J's line, in the measurement state its verdict function decided: every id read, some
-# withheld, none read, or unmeasured. A withheld reading puts its cause on the line, and no line
-# carries a counter beside a comparison that was not made, on group G's rule.
+# withheld, none read, or unmeasured. A reading that withheld some ids is measured over the ids it
+# read and names the withheld ones on its line; one that read none carries the cause and no counter.
 if [ "$J_MEASURED" -eq 1 ] && [ "$J_NBAD" -eq 0 ]; then
-  printf 'ENUMERATION-REGISTER: %s enumeration(s) in %s row(s) over %s file(s), %s member reading(s) at the owners; %s missing at a site, %s unowned at a site; %s engine file(s) read for an unregistered repeat and %s passed over, %s unregistered repeat(s).\n' \
+  summary_line 'ENUMERATION-REGISTER' measured '' \
+    '%s enumeration(s) in %s row(s) over %s file(s), %s member reading(s) at the owners; %s missing at a site, %s unowned at a site; %s engine file(s) read for an unregistered repeat and %s passed over, %s unregistered repeat(s).' \
     "$J_NID" "$J_NROW" "$J_NFILE" "$J_NMEM" "$J_N1" "$J_N2" "$J_NSCAN" "$J_NPAST" "$J_N3"
 elif [ "$J_MEASURED" -eq 1 ] && [ "$J_NREAD" -gt 0 ]; then
-  printf 'ENUMERATION-REGISTER: %s of %s enumeration(s) read, %s NOT-EVALUATED — %s — this is not a clean result. Of those read: %s missing at a site, %s unowned at a site, %s unregistered repeat(s).\n' \
+  summary_line 'ENUMERATION-REGISTER' measured '' \
+    '%s of %s enumeration(s) read, %s NOT-EVALUATED — %s — this is not a clean result. Of those read: %s missing at a site, %s unowned at a site, %s unregistered repeat(s).' \
     "$J_NREAD" "$J_NID" "$J_NBAD" "$J_WHY" "$J_N1" "$J_N2" "$J_N3"
 elif [ "$J_MEASURED" -eq 1 ]; then
-  printf 'ENUMERATION-REGISTER: 0 of %s enumeration(s) read, %s NOT-EVALUATED — %s — this is not a clean result\n' \
-    "$J_NID" "$J_NBAD" "$J_WHY"
+  summary_line 'ENUMERATION-REGISTER' unmeasured "none of the registered enumerations could be read — $J_WHY" ''
 else
-  printf 'ENUMERATION-REGISTER: NOT-EVALUATED — %s — this is not a clean result\n' "$J_WHY"
+  summary_line 'ENUMERATION-REGISTER' unmeasured "$J_WHY" ''
 fi
-# The measurement state the size group decided above: under its not-a-measurement code the line
-# carries the cause and no counter.
-if [ "$SZ_MEASURED" -eq 1 ]; then
-  printf 'SIZE-FENCE: %s tracked markdown file(s) classified, %s unclassified; %s owing a row against %s row(s) declared; %s over a ceiling, %s owed without a row, %s defective row(s), %s row(s) for a file that owes none, %s file(s) classified only by their own row; %s first-read file(s) against the constant %s, %s over it, %s row(s) unequal to it.\n' \
-    "$SZ_NFILE" "$SZ_NUNCL" "$SZ_NOWED" "$SZ_NROW" "$SZ_N1" "$SZ_N2" "$SZ_N3" "$SZ_NUNOWED" "$SZ_N8" "$SZ_NFR" "$CH_FIRST_READ_CEILING" "$SZ_N6" "$SZ_N7"
-else
-  printf 'SIZE-FENCE: NOT-EVALUATED — %s — this is not a clean result\n' "$SZ_WHY"
-fi
+# The measurement state the size group decided above.
+if [ "$SZ_MEASURED" -eq 1 ]; then SZ_STATE=measured; else SZ_STATE=unmeasured; fi
+summary_line 'SIZE-FENCE' "$SZ_STATE" "$SZ_WHY" \
+  '%s tracked markdown file(s) classified, %s unclassified; %s owing a row against %s row(s) declared; %s over a ceiling, %s owed without a row, %s defective row(s), %s row(s) for a file that owes none, %s file(s) classified only by their own row; %s first-read file(s) against the constant %s, %s over it, %s row(s) unequal to it.' \
+  "$SZ_NFILE" "$SZ_NUNCL" "$SZ_NOWED" "$SZ_NROW" "$SZ_N1" "$SZ_N2" "$SZ_N3" "$SZ_NUNOWED" "$SZ_N8" "$SZ_NFR" "$CH_FIRST_READ_CEILING" "$SZ_N6" "$SZ_N7"
 if [ "$vacuous" -gt 0 ]; then
   printf 'NOTE: %d assertion(s) had an EMPTY POPULATION and proved nothing about this tree: %s. Read each named arm and its own verdict above for what carries it. This line names the vacuous ARMS rather than a compensating group, because the arms that compensate are not always in the group the vacuous arm belongs to, and a hardcoded group here was a claim about a run it had not read.\n' "$vacuous" "${VACUOUS_IDS% }"
 fi
@@ -8951,6 +9266,9 @@ rc=0
 # see it either, because VACUOUS() does not append to SKIPPED. The rule is unconditional: it does
 # not wait for GUARD_STRICT_SKIPS, and what it excuses is CH_VACUOUS_DECL, beside VACUOUS().
 ch_vacuity_rc "$CH_VACUOUS_DECL" || rc=1
+# A summary line rendered in a state outside the renderer's set fails the run, so a class that
+# handed it a state it does not know cannot print as measured.
+[ "$SUMMARY_BAD" -eq 0 ] || rc=1
 # STRICT SKIP MODE — a skipped group is a failure unless it is declared. This suite has no
 # dependency-gated group, so its declared set is correctly EMPTY and every skip fails.
 if [ "${GUARD_STRICT_SKIPS:-0}" = "1" ]; then

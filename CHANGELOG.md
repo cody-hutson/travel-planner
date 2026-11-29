@@ -47,6 +47,128 @@ to 59,801, beneath 64,173; `reference/adr/README.md` grew 61 to 28,377, beneath 
 157 to 48,605, beneath 48,711. `reference/adr/ADR-052-a-body-ends-where-the-browser-ends-it.md`,
 amended in this release, grew 1,080 bytes to 13,290 and is below its class floor, so it owes no row.
 
+## [0.82.0] — 2026-11-27 — The release scaffolding's own limits are each dispositioned and checked
+
+The checks that gate this repository now say only what they measured, and refuse what would silence
+them or leave them waiting. Every `uses:` line in the workflows names a full commit, and the required
+census reports a line in a required job that names an action by a tag. A context leaves the branch's required checks by a
+tested command that refuses a name it does not find, proves nothing else in the rule moved, and leaves
+a point to restore. The census refuses a path filter or a deciding branch pattern on a required job's
+workflow, each of which could leave a required check pending forever, and names the one run-time case
+it accepts and who owns it. No required context was added, removed or renamed, and nothing in this
+release wrote to branch protection.
+
+**Every `uses:` line is pinned to a commit.** All 16 `uses:` lines across the workflows, the 11 in jobs that
+carry a required check and the five that do not, now name a 40-hex commit with the version it stands
+for beside it: `actions/checkout` at `3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1` and
+`actions/setup-node` at `949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0`, each the commit its tag
+named when it was pinned. The census, inside the existing `Workflow SAST (actionlint)` step, reports
+`UNPINNED` and exits 1 on a line in a required job that names an action by a tag, a branch, a short
+SHA or a full SHA with no version comment, with its own finding text for a `docker://` reference; a
+local `./` action is admitted. How the pins stay current is stated once, in `SECURITY.md` § *Branch
+Protection Posture*: Dependabot's weekly `github-actions` update rewrites a commit pin together with
+its version comment. The census grades a required job's own `uses:` lines, not the actions those
+actions run in turn, and its limit block says so.
+
+**A context leaves the required checks by a tested command.** `scripts/pin-required-checks.py
+--deregister --context NAME [--context NAME …]` removes the named contexts on the same terms as
+`--register`: it runs the self-test first, refuses a name the live set does not carry and writes
+nothing, writes through the narrow `required_status_checks` path, reads protection back and exits
+non-zero unless the named contexts' absence is the only change, and leaves a rollback point that
+`--restore` returns the branch to. Where it stops because its self-test fails or protection cannot be
+read, it prints the hand path: remove the exact context string from the rule, then read protection
+back. The rollback blocks
+in `shell-lint.yml`, `corpus-hygiene.yml` and `adr-conformance.yml`, and `CONTRIBUTING.md`'s census
+paragraph, name the command, and each block keeps one line for the hand path. Every arm drives an
+injected fake host.
+
+**The census decides what a required check's run can do, by `ADR-057`.** A `paths:` or
+`paths-ignore:` filter on a required job's workflow is refused as `RUNTIME-PATHS`, and a pattern that
+decides whether a pull request into `main` runs the job, a `!` entry in a `branches:` list among
+them, is refused as `RUNTIME-PATTERN`. A job claiming required is the only job either binds. An
+advisory job whose context is computed at run time, by an expression `name:`, a matrix or a reusable
+call, is accepted as a stated limit, with the repository maintainer as its owner. `ADR-057` records
+these decisions and the pin rule above. It supersedes `ADR-043`'s D5 and D7 in part; `ADR-043` stays
+Accepted, its Status line records the supersession, inline markers point forward, and its amendment
+history records each correction. Five remedy and limit texts are corrected with it: `RUNTIME-NEEDS`
+offers declaring the job advisory, `UNREGISTERED` names `scripts/pin-required-checks.py` and
+`SECURITY.md` by path, `ABSENT` names `--deregister`, the schema limit cites the arm that holds it,
+and a `strategy:` with no matrix is refused under a reason that describes it.
+
+**The shell gate and the release check say only what they measured.** `scripts/lint-shell.sh`
+refuses a `disable=` directive that names a range of codes, wherever it stands, and names SC2218 and
+SC2071 among the rules its options leave unreported, in its own text, in `shell-lint.yml` and in the
+entry below for the release that shipped the gate, which is corrected in place. A control arm that misreads on exit 3 names the
+shellcheck version as the likely cause. `scripts/check-release-tag.sh` describes a shallow clone's
+census as a sample of the tags its history reaches and prints a `SHALLOW:` line there, and a pushed
+pre-release tag fails under a reason of its own, `ref:pre-release`, with a remedy written for it. In
+the corpus-hygiene suite, one renderer prints every class summary line from its measurement state, so
+a class that measured nothing prints its cause and no counter, and `CTL-G-READONLY` compares this
+worktree's `HEAD` and tags, so another session's fetch of branches in a shared clone no longer turns
+it red, though a fetched tag still can; a private-clone arm reads every ref.
+
+**Size fence.** Read against `v0.81.0`, the previous release tag,
+`CH_EMIT=growth bash scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or
+dropped, and no row was re-pinned. Each sized file this release changed grew beneath its row:
+`CONTRIBUTING.md` grew 368 to 20,582, beneath 22,215; `ADR-043` 2,320 to 28,904, beneath 29,243; and
+`reference/adr/README.md` 328 to 28,705, beneath 31,148. `ADR-057` and `SECURITY.md` owe no row, and
+this file is a release log, which owes none.
+
+**What this release does not do.** It registers and removes no context itself: `--register` and
+`--deregister` are the operator's to run against the live branch. The census does not read what an
+action runs in turn. The computed advisory context is accepted rather than graded. `CTL-G-READONLY`
+does not see a write the release check might make to a ref outside `HEAD` and the tags, and a tag
+fetched by another process, or a commit another session makes on this worktree's branch, can still
+turn it red; its failure text names both. The summary lines of the other classes keep their own
+`SURFACE:` lines, and a shellcheck older than 0.10.0 was not run against the gate here.
+
+## [0.81.0] — 2026-11-27 — A date change recomputes the trip's planning-day window
+
+Recording a change to a declared input of the trip's planning-day window — the anchor origin's last
+outbound arrival or first return departure, the zone of its first outbound departure, or the check-in
+or check-out time — now recomputes that window in the same act. `/trip-record fact` rewrites only the
+lines of `### Effective Planning Days` whose inputs changed, is told to show each one as it was and as
+it becomes before it writes, and leaves a line whose other input it cannot read as it is, naming that input. A
+changed leg stated in prose rather than in the shape the template declares cannot be read, so the
+lines it feeds take their placeholders. The write-ownership table in `CLAUDE.md` now names
+`/trip-record` as the block's writer.
+
+- The recompute is `/trip-record`'s standing rule 21, landed verbatim from `ADR-028` § 7 as rule
+  2's fourth admitted shape. It binds every verb of the command that records an input of the block.
+- The trip-context template declares each window line's inputs and how the line is computed, in
+  the block's own note. The arrival line shows the arrival time and the check-in time. The departure
+  line shows the flight time and the check-out time, and no longer carries a hotel-departure time:
+  scheduling ends the departure day at transport's `Recommended hotel departure:`.
+- `fact`'s route, its replacement write shape and its cross-block table, the interview's conduct on
+  the trip-context form, `/trip-new`'s ground for writing no derived block, and Step 1's default in
+  `CLAUDE.md` say the same.
+- A trip created before this release keeps its window lines until an input of a line changes, and
+  then only the lines that input feeds are rewritten.
+
+**What is not observed, stated so.** The interview's route to the recompute is conduct only: no
+graded conversation runs on the trip-context form. The `Timezone delta` line is recomputed only where
+both zone annotations carry an explicit UTC offset: where one the act did not change is a bare
+abbreviation, the line is reported as not recomputable, and where the changed one carries no offset,
+the line takes its placeholder. A hand edit outside the command surface still leaves the window behind. The
+order of that showing is not observed either: in four dispatched runs every line was shown, but
+only in the verb's final reply, after its write, the last after `fact` was told to show each one
+before its first edit, and no interactive run was observed.
+
+**Suite.** Group TW grades, as text, the rule, the declaration (its shape, offset and source clauses,
+and the inputs and times each line shows), the writer, every citation of the rule, file by file, and
+three of the surfaces the row change reconciled: the retired hotel clause, scheduling's input item 3
+and `/trip-new`'s ground. No arm reads `CLAUDE.md` Step 1's default sentence or erase's row 34. `CTL-ST-CF-PIN-FLIP`'s picker, `CTL-ST-CF-CONDITION-CELL`'s
+target, `CTL-ST-CF-PROJ-FLIP`'s row and `CTL-ST-CF-Q4-INERT`'s placement change,
+`CTL-ST-CF-PROJ-CONDITION-CELL` plants its own no-writer row, and `CTL-ST-CF-Q4-EXCLUDED` now reads
+VACUOUS, its EXCLUDED limb armed by `CTL-ST-CF-ROW-FLIP`.
+
+**Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
+scripts/test-corpus-hygiene.sh` lists every row kept: none new, raised, lowered or dropped, and no
+file owes a row it lacks. The files that grew stand beneath their rows: `skills/trip-record/SKILL.md`
+grew 3,313 to 470,135, beneath 470,268; `CLAUDE.md` 478 to 89,456, beneath 97,553; and
+`agents/03-scheduling.md` 356 to 36,619, beneath 39,526. `reference/data-model.md` shrank 4 to
+236,430 and `skills/trip-new/SKILL.md` 2 to 38,429. No ceiling was raised.
+
 ## [0.80.0] — 2026-11-27 — A label edit touches only the label
 
 Rewording a question on either guided intake form now touches the label's two statements, its bullet on
@@ -2471,8 +2593,9 @@ the first pull request opened after this release merges.
 **The honest limits.** The shellcheck gate runs without shellcheck's dataflow analysis: on this
 repository's largest suites that analysis needs more memory than a hosted runner has, and the job
 is stopped before it reports anything. So the rules that need that analysis are not reported,
-among them `SC2324`, `SC2320`, `SC2319` and `SC2318` at the gate's severity, nor `SC2317` below
-it, and a pair of control arms shows that boundary on every run. The
+among them `SC2324`, `SC2320`, `SC2319` and `SC2318` at the gate's severity, the error-level
+`SC2218` and `SC2071` in its form where only that analysis knows an operand is a number, nor
+`SC2317` below it, and a pair of control arms shows that boundary on every run. The
 gate reports nothing else below warning, and it does not lint a shell file outside `scripts/*.sh`
 or without the `.sh` suffix, or the shell embedded in a workflow, which actionlint reads. A
 directive naming a range of codes wide enough to cover every rule is counted and not refused. Until

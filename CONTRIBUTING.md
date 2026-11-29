@@ -47,14 +47,19 @@ exactly one `# gate-efficacy: posture=required` or `# gate-efficacy: posture=adv
 as the first line of the comment block directly above its key and at the key's indentation,
 and unless each job claiming `required` reports a literal name (its `name:`, or its key
 where it has none) that no other job reports, carries no job-level `if:`, needs only jobs
-that also claim `required`, sits in a workflow that `pull_request` triggers with no literal
-`branches:` list that leaves out `main`, no `branches-ignore:` list that names it unless an entry opens with `!`
-and no `types:` list that leaves out `synchronize`, and is listed both in `CONTEXT_ORDER` in
+that also claim `required`, sits in a workflow that `pull_request` triggers with no
+`paths:` or `paths-ignore:` filter, no `branches:` list without a literal `main` or with an
+entry that opens with `!`, no `branches-ignore:` list that names `main` or carries a pattern,
+and no `types:` list that leaves out `synchronize`, names each action on its `uses:` lines by
+the full commit its release resolves to, with that release in a comment on the same line, and
+is listed both in `CONTEXT_ORDER` in
 `scripts/pin-required-checks.py` and in [SECURITY.md](SECURITY.md), *Branch Protection
 Posture*. Once the change that adds a required job merges, the operator registers its
-context with `scripts/pin-required-checks.py --register`; a renamed job's old context is
-removed from the branch's required checks by hand, since `--register` refuses a live context
-the declaration no longer carries.
+context with `scripts/pin-required-checks.py --register`. A renamed or retired job's old
+context leaves the branch's required checks first, by
+`scripts/pin-required-checks.py --deregister`, before the change that drops it can merge,
+because that change's own head no longer reports it; a renamed job's new context is then
+registered with `--register`.
 
 ### Locale posture of the guard suites
 
@@ -228,7 +233,7 @@ A lightweight tag gains one only by being rewritten, so each stays declared, and
 for each limb it fails.
 
 The fence below declares every tag that lacks what step 6 requires: its own entry, or a tagger in
-the form.
+the form, or a name the release check grades.
 `scripts/check-release-tag.sh --all` grades every tag, and `scripts/test-corpus-hygiene.sh`
 group **G** holds its failures against this declaration in both directions: a tag that fails
 and is not declared here fails the suite, and so does a row naming a tag that no longer fails

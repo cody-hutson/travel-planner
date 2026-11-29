@@ -1,6 +1,10 @@
 # ADR-043: The required-check census reads a parsed document — PyYAML on the runner, a marker read from the comment layer, and a refusal wherever it cannot vouch
 
-- **Status:** Accepted (2026-10-04)
+- **Status:** Accepted (2026-10-04). **Superseded in part (2026-11-27, Friday)** — § *Decision* D5, as
+  far as it leaves a pattern that decides the run into `main` to GitHub's grammar, and D7, as far as
+  it reads a `paths:` filter and a branch pattern as CLEAN, by
+  [ADR-057](ADR-057-required-check-run-limits-dispositioned.md). The rest of both decisions, and every
+  other part of this record, stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the *release scaffolding grades itself* milestone — the card that re-implements
   the registration census in `scripts/pin-required-checks.py` against a YAML parser.
@@ -159,8 +163,9 @@ so one run names every file at fault, and any refusal withholds the verdict for 
 run-time refusals bind jobs that claim required only, so an advisory matrix job stays legal, and so
 does an advisory job carrying an `if:` or a `needs:`. `RUNTIME-CONDITION`'s remedy is to drop the
 job-level `if:` or to declare the job advisory, and `RUNTIME-NEEDS`'s is to have each job it needs
-claim required too, or to drop the dependency. `NAME-NOT-TEXT` is an accepted false refusal:
-actionlint accepts an empty `name:`, and what GitHub reports for one was not measured.
+claim required too, to drop the dependency, or to declare the job advisory. `NAME-NOT-TEXT` is an
+accepted false refusal: actionlint accepts an empty `name:`, and what GitHub reports for one was not
+measured.
 
 **D4 — `DUPLICATE`: a context that more than one job reports.** For each context the census counts
 every job that reports it, whatever its posture, and reports a finding when that context is
@@ -184,6 +189,9 @@ filter written as a single name is read as a list of one. A pattern is an entry 
 meaning. A `branches:` filter carrying one is left to that grammar, and so is a `branches-ignore:`
 filter holding an entry that opens with `!`, which can negate an earlier entry; any other pattern
 beside a literal `main` in a `branches-ignore:` filter leaves `main` shut out, so it defers nothing.
+*(Superseded in part (2026-11-27, Friday) by
+[ADR-057](ADR-057-required-check-run-limits-dispositioned.md), as far as this decision leaves a
+pattern that decides the run into `main` to GitHub's grammar; the rest of this decision stands.)*
 A `branches:` or `types:` filter in a shape GitHub's schema does not give it names nothing, so it
 admits nothing; such a `branches-ignore:` filter, or a trigger whose value is neither null nor a
 mapping, is the schema's question, which actionlint answers in the same job. `pull_request_target`
@@ -207,8 +215,12 @@ pending and a merge blocked; for a computed name, a context reported beside the 
 where which of their check runs GitHub counts was not measured. Each outcome is documented
 behaviour that this census did not measure. A self-test arm holds each case at its CLEAN, and the
 block cites them: X96 for the `paths:` filter, X116, X119 and X120 for a branch pattern, and X105
-for the computed name. The same part says that GitHub's own parser was not run, and that the
-workflow schema is actionlint's to check, in the same job. What the file decides — the trigger, its
+for the computed name. *(Superseded in part (2026-11-27, Friday) by
+[ADR-057](ADR-057-required-check-run-limits-dispositioned.md), as far as this decision reads a
+`paths:` filter and a branch pattern as CLEAN; the computed advisory context's limit stands, widened
+to the shapes ADR-057 names, with its owner, and so does the rest of this decision.)* The same part
+says that GitHub's own parser was not run, and that the workflow schema is actionlint's to check, in
+the same job. What the file decides — the trigger, its
 filters written as literal names, and a required job's own `if:` and `needs:` — is graded under D3
 and D5 and is not printed as a limit. The limit that predates the parser stands above them all: the
 token CI runs with cannot read branch protection, so no census confirms that a context is
@@ -219,8 +231,8 @@ GitHub documents a pattern for a required check that depends on other jobs: a jo
 check, `needs:` the others and runs under a job-level `if: always()`, so that it reports even when
 one of them fails. `RUNTIME-CONDITION` and `RUNTIME-NEEDS` both refuse that shape — the first for
 its `if:`, and, written without one, the second wherever a job it needs does not itself claim
-required. Whether such a job fails when a job it needs fails is decided by its own steps, which
-this census does not read, so admitting the shape would trust step logic the census cannot grade
+required. Whether such a job fails when a job it needs fails is decided by its own steps, whose
+logic this census does not read, so admitting the shape would trust step logic the census cannot grade
 and move the fail-open D3 closes one job over. The operator kept the census strict on this shape at
 the release's plan review. A required check that depends on other jobs is therefore written
 without the `if:`, over jobs that each claim required themselves, or is declared advisory.
@@ -292,7 +304,9 @@ without the `if:`, over jobs that each claim required themselves, or is declared
   `main`, no literal `branches-ignore:` list that names it and no `types:` list that leaves out
   `synchronize`; and a context no other job reports. For its check to report on every pull request
   into `main`, which the census does not grade, its `pull_request` trigger must also carry no
-  `paths:` filter and no branch pattern that leaves out `main`.
+  `paths:` filter and no branch pattern that leaves out `main`. *(Superseded in part (2026-11-27,
+  Friday) by [ADR-057](ADR-057-required-check-run-limits-dispositioned.md), which grades both, and
+  which also requires each `uses:` line in such a job to name a commit.)*
 - **The limits the census does not grade stay open, and each is pinned.** A self-test arm holds
   each named case at the CLEAN the census gives it today, so a later change that grades one turns
   its arm red and has to re-label it.
@@ -315,3 +329,21 @@ without the `if:`, over jobs that each claim required themselves, or is declared
   that must fire
 - The card this record's header names, in the *release scaffolding grades itself* milestone — the
   runner availability probe, the design and its review
+
+## Amendment history
+
+**Amendment (2026-11-27, Friday) — the `Status:` line, § *Decision* D5 and D7, and § *Consequences*:
+the partial supersession by [ADR-057](ADR-057-required-check-run-limits-dispositioned.md) recorded;
+no decision changes here.** This amendment records that decision and takes none: the superseded
+text is retained as decided, with an inline marker at each place.
+
+**Amendment (2026-11-27, Friday) — § *Decision* D3: `RUNTIME-NEEDS`'s remedy as printed; no decision
+changes.** D3 said that remedy is "to have each job it needs claim required too, or to drop the
+dependency". The printed remedy also offers declaring the job advisory, which D3 already admits for
+a job carrying a `needs:`, and the sentence now says so.
+
+**Amendment (2026-11-27, Friday) — § *Decision* D8: what the census reads of a job's steps; no
+decision changes.** D8 called a job's steps something "this census does not read". The census reads
+the `uses:` value of each step in a job claiming required, to hold the action to a pinned commit, and
+none of a step's logic, so the
+clause now reads "whose logic this census does not read".

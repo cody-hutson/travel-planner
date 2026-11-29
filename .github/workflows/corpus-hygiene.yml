@@ -197,13 +197,19 @@ name: Corpus hygiene
 # pull request — including the one trying to fix it — would block on a check that can never
 # report.
 #
-#   STEP 1, FIRST. De-register the required status check. Remove the exact string
-#           Corpus hygiene suite (test-corpus-hygiene.sh)
-#           from the branch protection rule's required-contexts list, and read the protection
-#           settings back to confirm it is gone BEFORE going on to step 2.
+#   STEP 1, FIRST. De-register the required status check, from a checkout of main:
+#             scripts/pin-required-checks.py --deregister \
+#               --context 'Corpus hygiene suite (test-corpus-hygiene.sh)' \
+#               --staging <dir> --confirm-write
+#           It removes that context alone, reads protection back, exits non-zero unless
+#           the context's absence is the only change, and leaves the rollback point that
+#           --restore --staging <dir> returns the branch to. Where it refuses at exit 5 or
+#           3 it prints the hand path: remove that context's exact string from the
+#           protection rule's required-contexts list, then read protection back. Go on to
+#           step 2 only on exit 0, or once that read-back shows the string gone.
 #   STEP 2. Revert the pull request that added this workflow, the suite, and the
 #           count-assertion-digest fence.
-#   VERIFY. The protection rule no longer names the string above; neither
+#   VERIFY. The protection rule no longer names that context; neither
 #           .github/workflows/corpus-hygiene.yml nor scripts/test-corpus-hygiene.sh is
 #           tracked; and the remaining required checks report on the revert itself.
 #
@@ -253,7 +259,7 @@ jobs:
     name: Corpus hygiene suite (test-corpus-hygiene.sh)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Load-bearing. The -RETRO arms read blobs from this repository's history, and group G
           # reads its release tags, which this depth's fetch also carries. At the default depth of
