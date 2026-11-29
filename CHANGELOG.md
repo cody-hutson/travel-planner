@@ -66,11 +66,11 @@ still, and one it named keeps its name and its line, save one holding a NUL byte
 added reading fails or finds no words, which is refused as undetermined. A plaintext publish takes
 longer, a little more than half as long again on a very long page.
 
-**Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
+**Size fence.** Read against `v0.82.0`, the previous release tag, `CH_EMIT=growth bash
 scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or dropped, and no file
 owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 2,391 bytes to 82,390,
 beneath 83,538; `reference/adr/ADR-029-group-approval-return-and-threshold.md` grew 606 to 59,801,
-beneath 64,173; `reference/adr/README.md` grew 585 to 28,901, beneath 31,148;
+beneath 64,173; `reference/adr/README.md` grew 524 to 29,229, beneath 31,148;
 `reference/data-architecture.md` grew 79 to 139,231, beneath 147,099; `skills/trip/SKILL.md` grew 49 to
 115,137, beneath 118,008; and `skills/trip-publish/SKILL.md` grew 157 to 48,605, beneath 48,711.
 `reference/adr/ADR-052-a-body-ends-where-the-browser-ends-it.md`, amended in this release, grew 3,364
