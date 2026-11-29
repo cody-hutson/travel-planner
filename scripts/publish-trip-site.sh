@@ -1005,7 +1005,7 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # second argument of render gives the guard's copy with these elements written out: a <template> with no
 # shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, a <noembed>, a
 # <noframes>, an <rp> whose own end tag is the next tag after it, an <audio> with no controls attribute whose own
-# end tag comes after it before any other end tag or <audio>, and a <title> once the body has begun — after a start
+# end tag is the next tag after it, and a <title> once the body has begun — after a start
 # tag HTML does not place in a head, <body> among them, or after text other than white space outside a tag, a
 # comment and the body of an element this function reads whole, such as a <style> (a byte-order mark opening the
 # file is not such text). Each, from its
@@ -1101,8 +1101,8 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
           elsif (not $end and (($tn eq "template" and not grep { $_->[0] eq "shadowrootmode" } @$at)
                  or $tn eq "noscript" or ($ha and lc($ha->[1]) ne "until-found") or $DROP{$tn}
                  or ($tn eq "rp" and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 5)) =~ m{\A</rp[\t\n\f\r />]\z})
-                 or ($tn eq "audio" and not grep({ $_->[0] eq "controls" } @$at) and do { pos($s) = $e;
-                     $s =~ /\G.*?(<\/[A-Za-z][^\t\n\f\r \/>]*|<audio(?=[\t\n\f\r \/>]))/gcsi and lc($1) eq "</audio" })
+                 or ($tn eq "audio" and not grep({ $_->[0] eq "controls" } @$at)
+                     and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 8)) =~ m{\A</audio[\t\n\f\r />]\z})
                  or ($tn eq "title" and $bb))) {
             ($dn, $dd, $hs, $ho, $pend) = ($tn, 1, $j, length $o, $WHOLE{$tn} ? 1 : 0) }
           $bb = 1 unless $end or $HEAD{$tn} }

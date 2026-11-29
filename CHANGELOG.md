@@ -53,8 +53,8 @@ a tag that spans lines. A further reading, of the joined text again, reads the p
 each written as one empty inline tag, which it closes up as the joined reading closes up an inline tag:
 a `<template>` with no `shadowrootmode` attribute, a `<noscript>` as read while script runs, an element
 whose `hidden` attribute is not `until-found`, a `<noembed>`, a `<noframes>`, an `<rp>` whose end tag
-comes next, an `<audio>` with no `controls` attribute whose own end tag is the next end tag after it,
-with no `<audio>` between, and a `<title>` once the page's body has begun. Text the page's own styles
+comes next, an `<audio>` with no `controls` attribute whose end tag comes next, and a `<title>` once the
+page's body has begun. Text the page's own styles
 hide is read as the file carries it. The check that reads a site's build sources drops the two Unicode
 classes before it compares. A page holding a NUL byte is refused before any reading runs. A value one of
 these readings finds stops the publish, the refusal naming the reading that found it. That is what these
