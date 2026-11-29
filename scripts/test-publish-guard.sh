@@ -4771,8 +4771,10 @@ m10g_assert
 # SET: Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, kept below as a range list written
 # from that database and not from the publish script. Every member, written raw, is dropped by the fold and by
 # the two fold lines _build_source_hits builds from the definitions, under this host's awk; every code point next
-# to a range end and outside the set is kept by both. Where this host's perl names either property, every code
-# point it names is in the list, so the list is no narrower than the host's own database. Behavioural: a value
+# to a range end and outside the set is kept by both. Where this host's perl names either property at Unicode 17.0
+# or earlier, every code point it names is in the list, so the list is no narrower than the host's own database;
+# a perl carrying a later version is not compared, since a code point that version adds is outside the set by
+# the boundary the definitions state. Behavioural: a value
 # split by a raw zero-width space aborts the render guard, named for the seventh reading; L19y-shy and the
 # L19 sweeps grade the same classes in the build-source check. SENSITIVITY: the scan finds both definitions and
 # four reads, and the list holds members and near misses.
@@ -4801,6 +4803,7 @@ m10h_pop() { # -> "<members> <dropped by the fold> <dropped by awk> <near misses
   m10_set_lines codes > "$WORK/m10h_codes.txt"
   hx="$(perl -e 'my %in = map { chomp; $_ => 1 } do { open my $f, "<", $ARGV[0] or die; <$f> };
     my $ok = eval { "a" =~ /\p{Default_Ignorable_Code_Point}|\p{Cf}/; 1 }; unless ($ok) { print -1; exit }
+    require Unicode::UCD; my ($vj, $vn) = split /\./, Unicode::UCD::UnicodeVersion(); if ($vj > 17 or ($vj == 17 and $vn > 0)) { print -2; exit }
     my $n = 0; for my $c (0 .. 0x10FFFF) { next if $c >= 0xD800 && $c <= 0xDFFF; my $s = chr $c;
       $n++ if ($s =~ /\p{Cf}/ || $s =~ /\p{Default_Ignorable_Code_Point}/) && !$in{$c} } print $n' "$WORK/m10h_codes.txt" 2>/dev/null)"
   printf '%s %s %s %s %s %s %s' "$m" "$fd" "$ad" "$nm" "$fk" "$ak" "${hx:--1}"
@@ -4827,9 +4830,9 @@ M10HPOP
     FAIL "M10h: SENSITIVITY — the range list yields $pm member(s) and $pnm near miss(es) (want at least 4000 and 40), so a sweep over it reads nothing"
   elif [ "$ncf" = 1 ] && [ "$nvs" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 4 ] && [ "$rd" = ' _guard_fold_invisible:2 _build_source_hits:2' ] && [ "${z%%|*}" = 1 ] && [ "${z##*|}" = "$M10_VPRJ" ] \
      && [ "$pfd" = "$pm" ] && [ "$pad" = "$pm" ] && [ "$pfk" = "$pnm" ] && [ "$pak" = "$pnm" ] && [ "$phx" -le 0 ]; then
-    PASS "M10h: one definition of the characters a browser does not draw — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible and _build_source_hits each read both and no other function reads either ($nr reads); all $pm code points of Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, written raw, are dropped by the fold and by the source check's two fold lines under this host's awk, and the $pnm code points next to the set's range ends are kept by both; this host's perl names none outside the list ($phx, -1 where it names neither property); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads, and the list holds $pm members and $pnm near misses"
+    PASS "M10h: one definition of the characters a browser does not draw — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible and _build_source_hits each read both and no other function reads either ($nr reads); all $pm code points of Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, written raw, are dropped by the fold and by the source check's two fold lines under this host's awk, and the $pnm code points next to the set's range ends are kept by both; this host's perl names none outside the list ($phx; -1 where it names neither property, -2 where its Unicode is later than 17.0); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads, and the list holds $pm members and $pnm near misses"
   else
-    FAIL "M10h: the class texts occur $ncf and $nvs time(s) in the script (want 1 each) and $lit time(s) in function bodies (want 0); read by$rd ($nr, want _guard_fold_invisible and _build_source_hits, two each); the zero-width split page reads '$z' (want 1 and '$M10_VPRJ'); of $pm members the fold drops $pfd and the awk lines $pad (want all), of $pnm near misses the fold keeps $pfk and the awk lines $pak (want all); the host's perl names $phx code point(s) outside the list (want 0, or -1)"
+    FAIL "M10h: the class texts occur $ncf and $nvs time(s) in the script (want 1 each) and $lit time(s) in function bodies (want 0); read by$rd ($nr, want _guard_fold_invisible and _build_source_hits, two each); the zero-width split page reads '$z' (want 1 and '$M10_VPRJ'); of $pm members the fold drops $pfd and the awk lines $pad (want all), of $pnm near misses the fold keeps $pfk and the awk lines $pak (want all); the host's perl names $phx code point(s) outside the list (want 0, -1 or -2)"
   fi
 }
 m10h_assert
