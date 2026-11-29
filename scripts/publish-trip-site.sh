@@ -3296,7 +3296,7 @@ verify_ciphertext() { # <enc> <src> [boilerplate_html]
 # _browser_read_markup), <script> and <style> bodies. A change confined to one
 # of those does not move the digest and can ride a standing confirmation. That is
 # the same coverage boundary ADR-008 draws between the visible and the retrievable
-# projections of the guard (which now carries a third, joined, for a word an inline tag
+# projections of the guard (which also carries a joined projection, for a word an inline tag
 # split — a distinction this digest deliberately does not make), and it is
 # the deliberate price of (1): pulling those surfaces in would make every CSS or
 # script edit — including #551's own — read as an itinerary change. THE DECLARATION
@@ -3467,8 +3467,9 @@ _COORD_NOTICE_CAP=512
 # earlier confirmation is on record; since #2286 its message names the reading change, and the remedy
 # is one `confirm` — not a revert, because the plan did not move. On a trip that declares approvers its approval code changes, approvals recorded for the
 # old code stop counting, and the group approves once more. No shim accepts the old digest: the old
-# reading is the one that misses the edit. The guard's two added readings end a body by the same
-# rule (_browser_end_tags), and S32d holds the two to it. Graded by S32a–S32d.
+# reading is the one that misses the edit. The guard's two browser-ended readings end a body by the same
+# rule (_browser_end_tags), and S32d holds the two to it; its two browser-read readings run the same step.
+# Graded by S32a–S32d.
 #
 # THE THREE BROWSER RULES (#2285). _browser_read_markup writes the page back as a browser reads it before
 # the program below runs: a <script> or <style> opener that is not a real start tag is made inert, so a
@@ -3486,7 +3487,8 @@ _COORD_NOTICE_CAP=512
 # approves once more. A render carrying none keeps its digest, because the pre-pass writes it back byte for
 # byte. And a render whose digest now equals the earlier reading's digest of the plan last confirmed — an
 # edit that removed exactly a construct's hidden text — passes once, as it did before this change; the
-# next record taken under reading 2 ends that. Graded by S34a–S34l.
+# next record taken under reading 2 ends that. Graded by S34a–S34l. The plaintext guard's seventh and eighth
+# readings read the same copy, in its guard form (_browser_read_markup <file> guard), graded by M10a–M10j.
 #
 # WHAT STILL STAYS OUT OF THE DIGEST, NAMED SO THIS IS NOT READ AS THE WHOLE ANSWER; the list is what has
 # been found, not a proof that nothing else does:
