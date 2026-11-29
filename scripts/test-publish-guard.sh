@@ -48,6 +48,9 @@
 # arm catches too is still named for the joined arm (M7i).
 # M9 = the guard's fifth and sixth arms (#2117): the visible and joined projections over a copy whose
 # <script>/<style> bodies end where a browser ends them, read and credited after the shape arm.
+# M10 = the guard's seventh, eighth and ninth arms (#2285): the visible and joined projections over the page
+# as a browser tokenizes it, and the joined projection over its render copy, the elements that copy names
+# written out, read and credited after the two browser-ended readings.
 # M8 = the anchors (#2072): every projection reads a long run after a `<` and a long name run in
 # time proportional to its length, under a CPU cap, and the name-run anchor reads what it read.
 # R = the change-summary (#550). R1-R5 grade its CONTENT guard (AC 5) —
@@ -1247,7 +1250,7 @@ pp_legacy_verify() { # <site_html> <trip_dir> -> the legacy guard's status on st
     strip_to_shape_text()     { pp_legacy_pub "$1"; }
     verify_publishable_content "$1" "$2" >/dev/null 2>&1; printf '%s' "$?" )
 }
-PP_FNS='strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _decode_entities _line_sentinels _norm_words _guard_match _guard_arm _guard_words nonpublishable_values'
+PP_FNS='strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _line_sentinels _norm_words _guard_match _guard_arm _guard_words nonpublishable_values'
 PP_CMDS='perl awk sed tr head tail grep cat mktemp rm basename'
 # shellcheck disable=SC2086 # PP_FNS is a word list by construction
 PP_FP="$(declare -f $PP_FNS)"
@@ -2810,7 +2813,9 @@ m1eq_assert M1h "an attribute value" "$M1EQ_AV" "$M1TW_AV" href
 # twin, by exit code and by the projection the abort names, and carries the defect inside the
 # arm (ARMED-RED): the shipped whole-file tag-name rule, run over the raw render ahead of the
 # production projection in a subshell, must publish the `<` render again, so the arm is shown
-# able to fail, and the stub dies with its subshell. Each also reads that the render's own
+# able to fail, and the stub dies with its subshell. The readings of the page as a browser
+# tokenizes it (#2285) read as their twins there, since the seventh and the ninth read an image's alt text
+# as the painted text it is and would catch M1l's page by it. Each also reads that the render's own
 # `<link>` tag NAME is still dropped: reading those surfaces as text must not stop the rule
 # dropping a real tag's name, and no other arm would notice if it did — measured, groups L to O
 # stay green with the tag-name rule removed outright. M1m is the `Name <address>` form, on the
@@ -2854,11 +2859,14 @@ m1lt_assert() { # <id> <surface> <'<'-render> <twin> — one verdict
   mguard "$tw" "$MTD"; rt="$MRC"; pt="$(m1eq_prj)" || pt="NONE"
   mut="$( eval "$(declare -f strip_to_published_text | sed '1s/^strip_to_published_text/m1lt_real/')"
           strip_to_published_text() { m1lt_real <(perl -0777 -pe 's{<\s*/?\s*[A-Za-z][-A-Za-z0-9]*}{ q( ) . ($& =~ tr/\n//cdr) }ge' "$1"); }
+          strip_to_text_blocks_at_browser_read() { strip_to_text_blocks "$@"; }
+          strip_to_joined_text_at_browser_read() { strip_to_joined_text "$@"; }
+          strip_to_joined_text_at_browser_render() { strip_to_joined_text "$@"; }
           verify_publishable_content "$lt" "$MTD" >/dev/null 2>&1; printf '%s' "$?" )"
   tg_in="$(awk '{ c += gsub(/<link/, "&") } END { print c + 0 }' "$lt")"
   tg_out="$(m1eq_n strip_to_published_text "$lt" link)"
   if [ "$rq" -eq 1 ] && [ "$pq" = "$M1EQ_PRJ" ] && [ "$rt" -eq 1 ] && [ "$pt" = "$M1EQ_PRJ" ] && [ "$mut" = "0" ] && [ "$tg_in" -ge 1 ] && [ "$tg_out" -eq 0 ]; then
-    PASS "$id: a key token written directly after '<' in $what is read — the '<' render aborts as a HIT (rc=1) named '$pq', as its twin without the '<' does (rc=$rt); ARMED-RED — the whole-file tag-name rule run ahead of the same projection publishes it (rc=$mut); and the tag name link is still dropped (in the file $tg_in time(s), in the published stream $tg_out)"
+    PASS "$id: a key token written directly after '<' in $what is read — the '<' render aborts as a HIT (rc=1) named '$pq', as its twin without the '<' does (rc=$rt); ARMED-RED — the whole-file tag-name rule run ahead of the same projection, with the two browser-read readings read as their twins, publishes it (rc=$mut); and the tag name link is still dropped (in the file $tg_in time(s), in the published stream $tg_out)"
   else
     FAIL "$id: a key token written after '<' in $what — '<' render rc=$rq '$pq', twin rc=$rt '$pt' (want 1 and '$M1EQ_PRJ' for both); whole-file tag-name mutant rc=$mut (want 0); tag name link in the file $tg_in time(s), in the published stream $tg_out (want at least 1, and 0). A value only the published arm reads publishes, this arm can no longer tell, or a real tag's name now reaches the stream"
   fi
@@ -3298,12 +3306,16 @@ M1T_EX="$WORK/m1t_script_exact.html";  mrender "$M1T_EX" "<script>var a = 1;</sc
 m1t_unfixed() { # <render> <trip_dir> -> the guard's status with the published lookahead put back to the exact closing tag
   # The fourth arm (ADR-050) reads what the mutated projection reads, for M1t's and M1u's
   # ARMED-RED and for M6d: it drops a tag on neither list by shape, so it would catch the leak page.
-  # The fifth and sixth (#2117) read the stretch as visible text and would catch it too, so each
-  # reads as its twin here: the mutation is of the published program, and nothing else may catch.
+  # The fifth and sixth (#2117) and the seventh, eighth and ninth (#2285) read the stretch as visible text
+  # and would catch it too, so each reads as its twin here: the mutation is of the published program, and
+  # nothing else may catch.
   ( eval "$(declare -f strip_to_published_text | sed 's#</\\3\\s\*>#</\\3>#')"
     strip_to_shape_text() { strip_to_published_text "$@"; }
     strip_to_text_blocks_at_browser_end() { strip_to_text_blocks "$@"; }
     strip_to_joined_text_at_browser_end() { strip_to_joined_text "$@"; }
+    strip_to_text_blocks_at_browser_read() { strip_to_text_blocks "$@"; }
+    strip_to_joined_text_at_browser_read() { strip_to_joined_text "$@"; }
+    strip_to_joined_text_at_browser_render() { strip_to_joined_text "$@"; }
     verify_publishable_content "$1" "$2" >/dev/null 2>&1; printf '%s' "$?" )
 }
 m1t_run() { # <projection> <render> -> how many times MV's twelve words stand in its stream as one run
@@ -3319,9 +3331,9 @@ m1t_assert() { # one verdict
   oth=$(( $(m1t_run strip_to_text_blocks "$M1T_SC") + $(m1t_run strip_to_joined_text "$M1T_SC") + $(m1t_run strip_to_text_blocks "$M1T_ST") + $(m1t_run strip_to_joined_text "$M1T_ST") ))
   nf="$(awk '{ c += gsub(/<font>/, "&") } END { print c + 0 }' "$M1T_SC" "$M1T_ST" "$M1T_EX")"
   if [ "$rs" -eq 1 ] && [ "$ps" = "$M1EQ_PRJ" ] && [ "$rt" -eq 1 ] && [ "$pt" = "$M1EQ_PRJ" ] && [ "$rx" -eq 1 ] && [ "$ms" = "0" ] && [ "$mt" = "0" ] && [ "$oth" -eq 0 ] && [ "$nf" -eq 6 ]; then
-    PASS "M1t: a value written after a spaced closing tag is read — the need split twice by a tag on neither list, after '</script >', aborts as a HIT (rc=$rs) named '$ps', so does the same after '</style >' (rc=$rt), and the exact-close twin aborts too (rc=$rx); ARMED-RED — with the published lookahead put back to the exact closing tag and the two browser-ended readings read as their twins, both spaced renders publish (rc=$ms, rc=$mt). The HIT is the published arm's by its name, '$ps': the visible and joined arms carry the need as one run $oth time(s) on the spaced renders, and the browser-ended readings are read and credited after it"
+    PASS "M1t: a value written after a spaced closing tag is read — the need split twice by a tag on neither list, after '</script >', aborts as a HIT (rc=$rs) named '$ps', so does the same after '</style >' (rc=$rt), and the exact-close twin aborts too (rc=$rx); ARMED-RED — with the published lookahead put back to the exact closing tag and the browser-ended and browser-read readings read as their twins, both spaced renders publish (rc=$ms, rc=$mt). The HIT is the published arm's by its name, '$ps': the visible and joined arms carry the need as one run $oth time(s) on the spaced renders, and the browser-ended and browser-read readings are read and credited after it"
   else
-    FAIL "M1t: spaced script render rc=$rs '$ps', spaced style render rc=$rt '$pt' (want 1 and '$M1EQ_PRJ' for both), exact-close twin rc=$rx (want 1); with the published lookahead put back and the two browser-ended readings read as their twins rc=$ms and rc=$mt (want 0 and 0); the need as one run on the visible and joined arms $oth (want 0); splitting tags in the renders $nf (want 6). A value after a spaced closing tag publishes, or this arm can no longer tell"
+    FAIL "M1t: spaced script render rc=$rs '$ps', spaced style render rc=$rt '$pt' (want 1 and '$M1EQ_PRJ' for both), exact-close twin rc=$rx (want 1); with the published lookahead put back and the browser-ended and browser-read readings read as their twins rc=$ms and rc=$mt (want 0 and 0); the need as one run on the visible and joined arms $oth (want 0); splitting tags in the renders $nf (want 6). A value after a spaced closing tag publishes, or this arm can no longer tell"
   fi
 }
 m1t_assert
@@ -3417,9 +3429,12 @@ M9_ATTR='<p>Note: cannot manage more than <span title="see note">one</span> flig
 M9_PLAIN='<p>Note: cannot manage more than one flight of stairs in a single stretch.</p>'
 M9_VPRJ='visible text, a script or style body ended where a browser ends it'
 M9_JPRJ='joined markup, a script or style body ended where a browser ends it'
-m9_off() { # <render> <trip_dir> -> the guard's status with the two added readings reading as their twins
+m9_off() { # <render> <trip_dir> -> the guard's status with the two added readings, and the #2285 adds, reading as their twins
   ( strip_to_text_blocks_at_browser_end() { strip_to_text_blocks "$@"; }
     strip_to_joined_text_at_browser_end() { strip_to_joined_text "$@"; }
+    strip_to_text_blocks_at_browser_read() { strip_to_text_blocks "$@"; }
+    strip_to_joined_text_at_browser_read() { strip_to_joined_text "$@"; }
+    strip_to_joined_text_at_browser_render() { strip_to_joined_text "$@"; }
     verify_publishable_content "$1" "$2" >/dev/null 2>&1; printf '%s' "$?" )
 }
 m9a_assert() { # one verdict
@@ -3439,7 +3454,7 @@ m9a_assert() { # one verdict
     done
   done
   if [ "$i" -eq 14 ] && [ "$hit" -eq 14 ] && [ "$named" -eq 14 ] && [ "$off" -eq 14 ]; then
-    PASS "M9a: a value written after a <script> or <style> end tag of another form and before an exact one aborts as a HIT on all 14 pages — split mid-word by an inline tag, named '$M9_JPRJ', or with an attribute-carrying tag around a word, named '$M9_VPRJ', after each of six script end-tag forms (spaced, tab, line feed, '/', an attribute, upper case) and after '</style >'; ARMED-RED — with the two added readings reading as their twins, all 14 publish"
+    PASS "M9a: a value written after a <script> or <style> end tag of another form and before an exact one aborts as a HIT on all 14 pages — split mid-word by an inline tag, named '$M9_JPRJ', or with an attribute-carrying tag around a word, named '$M9_VPRJ', after each of six script end-tag forms (spaced, tab, line feed, '/', an attribute, upper case) and after '</style >'; ARMED-RED — with the two added readings, and the two that read the page as a browser tokenizes it, reading as their twins, all 14 publish"
   else
     FAIL "M9a: of $i pages $hit aborted as a HIT (want 14:${bad:- none}), $named named by the added reading (want 14), and with the added readings as their twins $off published (want 14)"
   fi
@@ -3927,18 +3942,24 @@ m5lp="$(strip_to_published_text "$M5LINES" | _decode_entities | wc -l | tr -d ' 
 m5ls="$(strip_to_shape_text "$M5LINES" | _decode_entities | wc -l | tr -d ' ')"
 m5lb="$(strip_to_text_blocks_at_browser_end "$M5LINES" | _decode_entities | wc -l | tr -d ' ')"
 m5lk="$(strip_to_joined_text_at_browser_end "$M5LINES" | _decode_entities | wc -l | tr -d ' ')"
+m5le="$(strip_to_text_blocks_at_browser_read "$M5LINES" | _decode_entities | wc -l | tr -d ' ')"
+m5lf="$(strip_to_joined_text_at_browser_read "$M5LINES" | _decode_entities | wc -l | tr -d ' ')"
+m5lg="$(strip_to_joined_text_at_browser_render "$M5LINES" | _decode_entities | wc -l | tr -d ' ')"
 # The pre-pass re-emits the newlines an end tag spans: an end tag broken over two lines, then text.
 M5BLINES="$WORK/m5_browser_lines.html"
 printf '<p>Filler one.</p>\n<script>var a = 1;</script\n>\n<p>Filler four.</p>\n<script>var b = 2;</script>\n<p>Filler six.</p>\n' > "$M5BLINES"
 m5bsrc="$(wc -l < "$M5BLINES" | tr -d ' ')"
 m5bb="$(strip_to_text_blocks_at_browser_end "$M5BLINES" | _decode_entities | wc -l | tr -d ' ')"
 m5bk="$(strip_to_joined_text_at_browser_end "$M5BLINES" | _decode_entities | wc -l | tr -d ' ')"
+m5be="$(strip_to_text_blocks_at_browser_read "$M5BLINES" | _decode_entities | wc -l | tr -d ' ')"
+m5bf="$(strip_to_joined_text_at_browser_read "$M5BLINES" | _decode_entities | wc -l | tr -d ' ')"
+m5bg="$(strip_to_joined_text_at_browser_render "$M5BLINES" | _decode_entities | wc -l | tr -d ' ')"
 printf 'alpha &#10; beta &#13; gamma &#32; delta &#38; epsilon &#82;ho\n' > "$WORK/m5_adv.txt"
 m5adv="$(_decode_entities < "$WORK/m5_adv.txt" | wc -l | tr -d ' ')"
-if [ "$m5src" -ge 13 ] && [ "$m5lj" = "$m5src" ] && [ "$m5lv" = "$m5src" ] && [ "$m5lp" = "$m5src" ] && [ "$m5ls" = "$m5src" ] && [ "$m5lb" = "$m5src" ] && [ "$m5lk" = "$m5src" ] && [ "$m5bsrc" -eq 6 ] && [ "$m5bb" = "$m5bsrc" ] && [ "$m5bk" = "$m5bsrc" ] && [ "$m5adv" = "1" ]; then
-  PASS "M5d: all six projections are line-count-preserving THROUGH the decoder, the two browser-ended readings over an end tag broken across lines as well ($m5bb and $m5bk of $m5bsrc) — a $m5src-line render carrying a <script> block, a tag spanning three lines, a split word and a character reference yields $m5lj / $m5lv / $m5lp / $m5ls lines. The adversarial arm fires too: a single line of newline-yielding references (&#10;, &#13;) decodes to $m5adv line, so no locator downstream of an encoded value can shift"
+if [ "$m5src" -ge 13 ] && [ "$m5lj" = "$m5src" ] && [ "$m5lv" = "$m5src" ] && [ "$m5lp" = "$m5src" ] && [ "$m5ls" = "$m5src" ] && [ "$m5lb" = "$m5src" ] && [ "$m5lk" = "$m5src" ] && [ "$m5le" = "$m5src" ] && [ "$m5lf" = "$m5src" ] && [ "$m5lg" = "$m5src" ] && [ "$m5bsrc" -eq 6 ] && [ "$m5bb" = "$m5bsrc" ] && [ "$m5bk" = "$m5bsrc" ] && [ "$m5be" = "$m5bsrc" ] && [ "$m5bf" = "$m5bsrc" ] && [ "$m5bg" = "$m5bsrc" ] && [ "$m5adv" = "1" ]; then
+  PASS "M5d: all nine projections are line-count-preserving THROUGH the decoder, the browser-ended and browser-read readings over an end tag broken across lines as well ($m5bb, $m5bk, $m5be, $m5bf and $m5bg of $m5bsrc) — a $m5src-line render carrying a <script> block, a tag spanning three lines, a split word and a character reference yields $m5lj / $m5lv / $m5lp / $m5ls lines. The adversarial arm fires too: a single line of newline-yielding references (&#10;, &#13;) decodes to $m5adv line, so no locator downstream of an encoded value can shift"
 else
-  FAIL "M5d: a projection is no longer line-count-preserving (source=$m5src joined=$m5lj visible=$m5lv published=$m5lp shape=$m5ls browser-visible=$m5lb browser-joined=$m5lk; over a broken end tag $m5bb and $m5bk of $m5bsrc; newline-reference arm=$m5adv, want 1). A transform that consumes a newline shifts every reported line after it while the token stream stays valid — the suite would not notice"
+  FAIL "M5d: a projection is no longer line-count-preserving (source=$m5src joined=$m5lj visible=$m5lv published=$m5lp shape=$m5ls browser-visible=$m5lb browser-joined=$m5lk browser-read-visible=$m5le browser-read-joined=$m5lf browser-render-joined=$m5lg; over a broken end tag $m5bb, $m5bk, $m5be, $m5bf and $m5bg of $m5bsrc; newline-reference arm=$m5adv, want 1). A transform that consumes a newline shifts every reported line after it while the token stream stays valid — the suite would not notice"
 fi
 
 # M5e — THE FAIL DIRECTION OF EACH NEW SUBJECT, and both directions are CLOSED. Removing
@@ -4128,8 +4149,9 @@ m7g_assert
 # sort comparator whose `=>` ends that tag's list. A site is given back by a projection when its
 # name stands in that projection's stream fewer times than in the source, which is the assignment's
 # name dropped as an attribute name. The guard ORs its arms, so it gives a site back only when
-# every arm does: the count on its verdict is the sites all six give back — the two browser-ended
-# readings equal their twins on this page, whose end tags are all exact. Fixture integrity is
+# every arm does: the count on its verdict is the sites all nine give back — the two browser-ended
+# and the three browser-read readings equal their twins on this page, whose end tags are all exact and
+# which carries none of what the pre-pass rewrites or drops. Fixture integrity is
 # the site count, and its control is the earlier published program, which gives every site back.
 # One site the published arm keeps carries the Passport value's key token in a twin, which the
 # guard must still abort on, named for the published arm: the fourth arm, which drops it, removes
@@ -4224,10 +4246,19 @@ m7i_assert
 # tag's list (shape 2). Both failed closed — a slow guard, never a pass. The tag head is now
 # possessive in every projection that reads one, the visible and joined block rules among them,
 # and the name run is anchored at the start of the run, carrying a leading `[0-9.]` prefix through
-# as it stood. M8a and M8b run each of the four projections over 256 KB of each shape, and over a
-# control of the same length in a character outside the repeated class, under a five-second CPU
-# cap: each must complete. Each carries the old pattern inside the arm (ARMED-RED), put back into
-# the published projection in a subshell and run over 64 KB, which the cap must stop. M8c grades
+# as it stood. M8a and M8b run each of the nine guard projections and the itinerary projection over
+# 256 KB of each shape, and over a control of the same length in a character outside the repeated
+# class, under a five-second CPU cap: each must complete. Each also runs them over 256 KB of a run of
+# `<a b='>'` with no `>` outside a quote after it, the same ending in an unclosed quote, and their
+# control with the `>` outside the quote; over 256 KB of unclosed comment openers, of comments each ended by
+# `--!>`, of unclosed <template> openers, of unclosed <span hidden> openers, of unclosed <rp> openers and of
+# unclosed <audio> openers, with their controls in `[`-led text; and runs the three browser-read readings and the itinerary
+# projection over 256 KB of unclosed <script> openers, which four of the six earlier readings take
+# time on that grows with the square of the run, as the v0.77.0 digest did. Each carries the old
+# pattern inside the arm (ARMED-RED), put back into the published projection in a subshell and run
+# over 64 KB, which the cap must stop; and the pre-pass's fallback before #2285 rebuilt — a tag the
+# file ends inside cut at its first `>` and the scan resumed there — read by the two browser-read
+# readings over 64 KB of each `<a b='>'` shape, which the cap must stop too. M8c grades
 # that the anchor reads what the unanchored rule read, on a run that opens with a digit, and that
 # the name-start lookbehind the card first proposed would not have: the lookbehind is built in the
 # arm, and it keeps the run whole.
@@ -4246,21 +4277,57 @@ M8_S2M="$WORK/m8_run_names_64k.html";   m8_file "$M8_S2M" '<!-- <span ;' 65536 '
 M8_HEAD_OLD='s#\\s\*+/?\\s\*+#\\s*/?\\s*#g'
 M8_RUN_OLD='s/(?<!\[-A-Za-z0-9_:\.\])(\[0-9\.\]\*+)(\[-A-Za-z_:\]\[-A-Za-z0-9_:\.\]\*+/()([-A-Za-z_:][-A-Za-z0-9_:.]*/'
 M8_RUN_LB='s/(?<!\[-A-Za-z0-9_:\.\])(\[0-9\.\]\*+)/()(?<![-A-Za-z0-9_:.])/'
+M8_READS='strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text strip_to_text_blocks_at_browser_end strip_to_joined_text_at_browser_end strip_to_text_blocks_at_browser_read strip_to_joined_text_at_browser_read strip_to_joined_text_at_browser_render strip_to_itinerary_text'
+m8_unit() { # <out_file> <unit> <count> <tail> — <unit> repeated <count> times, then <tail>
+  perl -e 'print $ARGV[0] x $ARGV[1], $ARGV[2], "\n"' "$2" "$3" "$4" > "$1"
+}
+M8_QA="$WORK/m8_qa.html";  m8_unit "$M8_QA" "<a b='>'" 32768 ''
+M8_QB="$WORK/m8_qb.html";  m8_unit "$M8_QB" "<a b='>'" 32768 '<a b="'
+M8_QC="$WORK/m8_qc.html";  m8_unit "$M8_QC" "<a b=''>" 32768 ''
+M8_QAM="$WORK/m8_qa_64k.html"; m8_unit "$M8_QAM" "<a b='>'" 8192 ''
+M8_QBM="$WORK/m8_qb_64k.html"; m8_unit "$M8_QBM" "<a b='>'" 8192 '<a b="'
+M8_SCR="$WORK/m8_unclosed_script.html"; m8_unit "$M8_SCR" '<script>' 32768 '</p>'
+M8_UC="$WORK/m8_unclosed_comment.html";    m8_unit "$M8_UC" '<!-- ' 52429 '</p>'
+M8_UCC="$WORK/m8_unclosed_comment_ctl.html"; m8_unit "$M8_UCC" '[!-- ' 52429 '</p>'
+M8_BG="$WORK/m8_bang_comment.html";        m8_unit "$M8_BG" '<!-- a --!>' 23832 '</p>'
+M8_BGC="$WORK/m8_bang_comment_ctl.html";   m8_unit "$M8_BGC" '[!-- a --!]' 23832 '</p>'
+M8_TP="$WORK/m8_unclosed_template.html";   m8_unit "$M8_TP" '<template>' 26215 '</p>'
+M8_TPC="$WORK/m8_unclosed_template_ctl.html"; m8_unit "$M8_TPC" '[template]' 26215 '</p>'
+M8_HD="$WORK/m8_unclosed_hidden.html";     m8_unit "$M8_HD" '<span hidden>' 20165 '</p>'
+M8_HDC="$WORK/m8_unclosed_hidden_ctl.html"; m8_unit "$M8_HDC" '[span hidden]' 20165 '</p>'
+M8_RP="$WORK/m8_unclosed_rp.html";         m8_unit "$M8_RP" '<rp>' 65536 '</p>'
+M8_RPC="$WORK/m8_unclosed_rp_ctl.html";    m8_unit "$M8_RPC" '[rp]' 65536 '</p>'
+M8_AU="$WORK/m8_unclosed_audio.html";      m8_unit "$M8_AU" '<audio>' 37450 '</p>'
+M8_AUC="$WORK/m8_unclosed_audio_ctl.html"; m8_unit "$M8_AUC" '[audio]' 37450 '</p>'
+M8_PRE_CUT='if ($e < 0) { $o .= inert(substr($s, $j)); last }'
+M8_PRE_OLD='if ($e < 0) { my $g = index($s, ">", $j + 1); if ($g < 0) { $o .= inert(substr($s, $j)); last } $o .= inert(substr($s, $j, $g + 1 - $j)); $i = $g + 1; next }'
+m8_pre_old() { # the pre-pass with its fallback before #2285 rebuilt, in the caller's subshell
+  local b o="" r; b="$(declare -f _browser_read_markup 2>/dev/null)"; r="$b"
+  while :; do case "$r" in *"$M8_PRE_CUT"*) o="$o${r%%"$M8_PRE_CUT"*}$M8_PRE_OLD"; r="${r#*"$M8_PRE_CUT"}" ;; *) break ;; esac; done
+  eval "$o$r"
+}
 m8_shape_assert() { # <id> <what> <shape file> <control file> <mutant sed> <mutant file> <mutant marker> — one verdict
-  local id="$1" what="$2" sf="$3" cf="$4" sed_old="$5" mf="$6" mark="$7" p st ok=0 n=0 bad="" ms mk sz
-  for p in strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text strip_to_text_blocks_at_browser_end strip_to_joined_text_at_browser_end; do
-    for f in "$sf" "$cf"; do
+  local id="$1" what="$2" sf="$3" cf="$4" sed_old="$5" mf="$6" mark="$7" p st ok=0 n=0 bad="" ms mk sz pa pb pk
+  for p in $M8_READS; do
+    for f in "$sf" "$cf" "$M8_QA" "$M8_QB" "$M8_QC" "$M8_UC" "$M8_UCC" "$M8_BG" "$M8_BGC" "$M8_TP" "$M8_TPC" "$M8_HD" "$M8_HDC" "$M8_RP" "$M8_RPC" "$M8_AU" "$M8_AUC"; do
       n=$((n+1)); st="$(m8_cap "$p" "$f")"
       if [ "$st" = "0" ]; then ok=$((ok+1)); else bad="$bad $p:${f##*/}=$st"; fi
     done
   done
+  for p in strip_to_text_blocks_at_browser_read strip_to_joined_text_at_browser_read strip_to_joined_text_at_browser_render strip_to_itinerary_text; do
+    n=$((n+1)); st="$(m8_cap "$p" "$M8_SCR")"
+    if [ "$st" = "0" ]; then ok=$((ok+1)); else bad="$bad $p:${M8_SCR##*/}=$st"; fi
+  done
   mk="$(declare -f strip_to_published_text | sed "$sed_old" | grep -c -F -- "$mark")"
   ms="$( ulimit -t 5; eval "$(declare -f strip_to_published_text | sed "$sed_old")"; strip_to_published_text "$mf" >/dev/null 2>&1; printf '%s' "$?" )"
+  pk="$(declare -f _browser_read_markup | grep -c -F -- "$M8_PRE_CUT")"
+  pa="$( m8_pre_old; m8_cap strip_to_text_blocks_at_browser_read "$M8_QAM" )"
+  pb="$( m8_pre_old; m8_cap strip_to_joined_text_at_browser_read "$M8_QBM" )"
   sz=$(( $(wc -c < "$sf") + 0 ))
-  if [ "$n" -eq 12 ] && [ "$ok" -eq 12 ] && [ "$sz" -gt 262144 ] && [ "$mk" -ge 1 ] && [ "$ms" -gt 128 ]; then
-    PASS "$id: $what — each of the six projections reads $sz bytes of it, and the same length of its control, inside a five-second CPU cap ($ok of $n complete with status 0); ARMED-RED — the old pattern put back into the published projection ($mk site(s) changed) does not finish 64 KB of it inside the cap (status $ms)"
+  if [ "$n" -eq 174 ] && [ "$ok" -eq 174 ] && [ "$sz" -gt 262144 ] && [ "$mk" -ge 1 ] && [ "$ms" -gt 128 ] && [ "$pk" -eq 1 ] && [ "$pa" -gt 128 ] && [ "$pb" -gt 128 ]; then
+    PASS "$id: $what — each of the nine guard projections and the itinerary projection reads $sz bytes of it, the same length of its control, 256 KB of each <a b='>'> shape and its control, and 256 KB of unclosed comment openers, of comments each ended by --!>, of unclosed <template>, <span hidden>, <rp> and <audio> openers, and of their controls, and the three browser-read readings and the itinerary projection read 256 KB of unclosed <script> openers, inside a five-second CPU cap ($ok of $n complete with status 0); ARMED-RED — the old pattern put back into the published projection ($mk site(s) changed) does not finish 64 KB of it inside the cap (status $ms), and with the pre-pass's earlier fallback rebuilt the two browser-read readings do not finish 64 KB of either <a b='>'> shape (status $pa and $pb)"
   else
-    FAIL "$id: $what — $ok of $n projection runs completed inside the cap (want 12 of 12:${bad:- none failed}), shape bytes $sz (want more than 262144), the old pattern put back at $mk site(s) (want at least 1) and its run over 64 KB status $ms (want the cap to stop it, above 128). A projection is quadratic on this shape again, or this arm can no longer tell"
+    FAIL "$id: $what — $ok of $n projection runs completed inside the cap (want 174 of 174:${bad:- none failed}), shape bytes $sz (want more than 262144), the old pattern put back at $mk site(s) (want at least 1) and its run over 64 KB status $ms (want the cap to stop it, above 128); the pre-pass's earlier fallback rebuilt at $pk site(s) (want 1), the two browser-read readings over 64 KB of each <a b='>'> shape status $pa and $pb (want each above 128). A projection is quadratic on this shape again, or this arm can no longer tell"
   fi
 }
 m8_shape_assert M8a "a '<' followed by a long run of spaces (the tag head)" "$M8_S1" "$M8_C1" "$M8_HEAD_OLD" "$M8_S1M" '\s*/?\s*'
@@ -4279,6 +4346,922 @@ m8c_assert() { # one verdict
   fi
 }
 m8c_assert
+
+# ── M10a–M10u (#2285, the record on reading the page as a browser tokenizes it) — the guard reads the
+# page as a browser tokenizes it, on added readings ──
+#
+# The itinerary digest reads a page as a browser tokenizes it, for three rules, through one pre-pass,
+# _browser_read_markup (group S, S34a–S34l). The guard adds two arms that read the same copy: the visible and
+# the joined projection over the pre-pass's guard copy, with each script and style body then ended at the first
+# end tag of its name followed by white space, `/` or `>` (_browser_end_tags). In those two readings a tag the pre-pass bounded, a script or style start tag aside, and a comment end where a browser ends them, past a quoted `>`
+# and past a `<` or `>` inside a comment; the joined one joins a word across an inline tag that spans lines
+# (_guard_join_spanning_tags); and both drop the characters of the three classes the fold reads, raw or written as
+# a reference, and read a numeric reference as a browser does (_guard_fold_invisible). A third arm reads the joined
+# projection over the pre-pass's render copy, the guard copy with these elements written as one empty inline tag: a
+# <template> with no shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found,
+# a <noembed>, a <noframes>, a <title> once the body has begun, and an <rp>, or an <audio> with no controls
+# attribute, whose own end tag follows its start tag with no other `<` between them. The three
+# are read and credited after the six earlier arms, in that order. A render holding a NUL byte is refused before
+# any of them runs.
+#   M10a  a value the page shows aborts as a HIT, in each shape the added readings read whole, named for the reading
+#         the shape belongs to and at the line the value is on
+#   M10b  over the pages group M renders, every page an earlier arm catches keeps its name and its line
+#   M10c  monotone: a page whose value words a painted attribute text separates keeps its earlier name
+#   M10d  no new false abort: clean renders, a construct-free render of more than 2 MB, and clean pages whose
+#         ordinary words carry characters a browser does not draw, whose comments carry a `<` or a `>`, or which
+#         carry text a browser never renders, publish
+#   M10e  an added reading the guard could not read is UNDETERMINED, and its refusal names that reading
+#   M10f  the added readings keep the page's line count, and a hit reports the line the value is on
+#   M10g  one definition: the pre-pass is read by the digest and by the added readings, and nothing else
+#   M10h  one definition of the two Unicode classes the added readings drop, shared with the build-source check,
+#         and the set Unicode 17.0 names, every member dropped and every code point next to it kept
+#   M10i  on a page carrying no raw \001 byte, the guard's copy differs from the digest's only where a quoted
+#         attribute value carries a `>`, or a comment carries a `<` or a `>` or runs to the end of the file
+#   M10j  the reference fold reads each numeric reference as a browser does, drops a reference to a character of
+#         the three classes, and writes a named reference outside them back as it was
+#   M10k–M10o  a matcher that fails on the stream of the seventh, the eighth, the fifth, the sixth or the ninth
+#         reading alone is UNDETERMINED: each reading's own non-hit code is read
+#   M10p  the seventh and eighth readings do not read the render copy: on every page group M renders their streams
+#         are what they read with the drop taken out, and the render copy is the guard copy wherever a page
+#         carries none of the elements it drops
+#   M10q  a render holding a NUL byte is UNDETERMINED before any reading runs, and its refusal names the byte
+#   M10r  one definition of the control characters Chromium 156 draws nothing for, read by the fold alone, every
+#         member dropped raw and as a reference and every other control character kept
+#   M10s  a second arm beside M10q: a render holding a NUL byte in four more places is UNDETERMINED before any
+#         reading runs, and its refusal names the byte
+#   M10t  on its pages, the text below an <rp> the file leaves unended is read by the ninth reading
+#   M10u  on its pages, the text below an <audio> the file leaves unended is read by the ninth reading
+# Each arm carries its control in the arm. Each is registered with group MD, and carries an armed-red probe,
+# after group S, where the probe helper is defined. The pages are synthetic and built here; the value is
+# Rowan's passport, from M1's traveller model.
+M10_VPRJ='visible text, the page read as a browser tokenizes it'
+M10_JPRJ='joined markup, the page read as a browser tokenizes it'
+M10_RPRJ='joined markup, the page read as a browser tokenizes it, text it never renders dropped'
+M10_TD="$MTD"
+m10_count() { # <text> <phrase> -> how many times the phrase occurs in the text
+  local s="$1" n=0
+  while :; do case "$s" in *"$2"*) n=$((n+1)); s="${s#*"$2"}" ;; *) break ;; esac; done
+  printf '%s' "$n"
+}
+m10_rewrite() { # <function> <old> <new> — the function's definition with every <old> replaced, re-evaluated
+  local b o="" s
+  b="$(declare -f "$1" 2>/dev/null)"; s="$b"
+  while :; do case "$s" in *"$2"*) o="$o${s%%"$2"*}$3"; s="${s#*"$2"}" ;; *) break ;; esac; done
+  eval "$o$s"
+}
+m10_twins() { # the added readings read as their twins, in the caller's subshell
+  strip_to_text_blocks_at_browser_read() { strip_to_text_blocks "$@"; }
+  strip_to_joined_text_at_browser_read() { strip_to_joined_text "$@"; }
+  strip_to_joined_text_at_browser_render() { strip_to_joined_text "$@"; }
+}
+m10_read() { # <render> <trip_dir> [six] -> "<status>|<line>|<projection>" of the guard, outside the recorder; with six, the added readings read as their twins
+  ( PP_ON=0
+    [ "${3:-}" != six ] || m10_twins
+    verify_publishable_content "$1" "$2" >/dev/null 2>"$WORK/m10_read.err"; rc=$?
+    ln=""; pj=""
+    while IFS= read -r l; do
+      if [[ "$l" =~ reached\ the\ published\ file\ at\ .*:([0-9?]+)\ \((.*)\)\. ]]; then ln="${BASH_REMATCH[1]}"; pj="${BASH_REMATCH[2]}"; fi
+    done < "$WORK/m10_read.err"
+    printf '%s|%s|%s' "$rc" "$ln" "$pj" )
+}
+# The design the record rejects, built here: the visible and joined arms read the pre-pass's copy in place,
+# and no reading is added. It is the sensitivity arm of M10b and M10c, and M10c's armed-red.
+m10_inplace_vis() { ( set -o pipefail; _browser_read_markup "$1" | strip_to_text_blocks /dev/stdin ); }
+m10_inplace_joi() { ( set -o pipefail; _browser_read_markup "$1" | strip_to_joined_text /dev/stdin ); }
+M10_INPLACE_SED='s/_guard_arm decode strip_to_text_blocks "\$site_html"/_guard_arm decode m10_inplace_vis "$site_html"/
+s/_guard_arm decode strip_to_joined_text "\$site_html"/_guard_arm decode m10_inplace_joi "$site_html"/'
+m10_inplace_install() { # the in-place design, in the caller's subshell
+  eval "$(pp_body verify_publishable_content | sed "$M10_INPLACE_SED")"
+  m10_twins
+}
+m10_inplace_read() { # <render> <trip_dir> -> the guard's verdict under the in-place design, as m10_read prints it
+  ( m10_inplace_install; m10_read "$1" "$2" )
+}
+M10_SHY="$(printf '\302\255')"; M10_ZW="$(printf '\342\200\213')"; M10_VS="$(printf '\357\270\217')"
+# The control characters of category Cc that Chromium 156 draws nothing for between two letters, measured raw and
+# as a reference, written here from that measurement and not from the publish script. U+0000 is M10q's.
+M10_CC='0008 001D 007F'
+M10_BS="$(printf '\010')"; M10_GS="$(printf '\035')"; M10_DEL="$(printf '\177')"
+M10_SPLIT='Rowan travels on a Rurit<b>anian</b> passport, valid to 2033.'
+M10_PLAIN='Rowan travels on a Ruritanian passport, valid to 2033.'
+# The clean page whose ordinary words carry characters a browser does not draw, raw and as references, and
+# the same page with the value written in it: M10d's specificity page and its control. M10a reads the value
+# on it split by a soft-hyphen reference.
+m10_soft() { # <out_file> <value sentence>
+  mrender "$1" "<p>The water${M10_SHY}front walk, the tile&shy;work museum and the river&#8203;side market fill a slow morning.</p>
+<p>Then the hill&#xAD;top gardens, a cof&zwj;fee by the cathedral, the book${M10_ZW}shop on the corner and the tram${M10_VS} line.</p>
+<p>Evening: the old&ZeroWidthSpace;town lanes, then back to the guest house.</p>
+<p>$2</p>"
+}
+M10_SOFT="$WORK/m10_soft_clean.html"; m10_soft "$M10_SOFT" 'Dinner at the counter two streets over.'
+M10_SOFT_V="$WORK/m10_soft_value.html"; m10_soft "$M10_SOFT_V" "$M10_PLAIN"
+
+# M10a — every page writes Rowan's passport value as a browser draws it, one word, in a shape the two added
+# readings read whole: a word split by an inline tag after a stray `<`, inside a look-alike element, after a
+# commented-out opener, inside both, and inside a custom element; split by a tag that spans lines, or by one
+# carrying a `>` inside a quoted value, single- or double-quoted, after a stray `<` too; split by a comment that
+# carries a `<` or a `>`, ended by `-->` or `--!>`, after a comment a browser ends at once, or over two lines;
+# split by a character a browser does not draw, raw or written as a reference, a legacy one and a control character
+# Chromium draws nothing for among them; with a letter written as a numeric reference in HTML's other forms — no
+# semicolon, a capital X, leading zeros; and the key word written after a spaced `<`; and split by text a browser
+# never renders — a <template>, a <noscript>, an inline or a block element carrying hidden, a <title> in the body,
+# an <rp>, a <noembed>, a <noframes>, an <audio> with no controls; and split by a <template> below a ruby whose
+# <rp> ends unwritten, or below an <audio> left unended, alone, before a later <audio>, before a stray </audio> or
+# with an </audio> inside a comment.
+# Each page aborts as a HIT named for the reading
+# its shape belongs to, at the line the value is on: the seventh where a character is dropped or a reference read, since it is read
+# before the eighth, the eighth where a word is joined across a tag or a comment, and the ninth where text a
+# browser never renders is dropped. The locator page carries a tag spanning two lines above its value.
+# ARMED-RED inside the arm: with the added readings read as their twins, the verdict flips on every page. CONTROL, graded first: the value split by an inline tag with no such context, and
+# the value written plainly, each abort as a HIT an earlier arm names.
+M10A_PAGES=""
+m10a_page() { # <name> <v|j|r> <markup> [line] — a group-M render at $WORK/m10_<name>.html, added to M10a's pages with the reading that names it (v the seventh, j the eighth, r the ninth) and the line, 17 unless given
+  mrender "$WORK/m10_$1.html" "$3"; M10A_PAGES="$M10A_PAGES $1:$2:${4:-17}"
+}
+M10_CGJ="$(printf '\315\217')"; M10_FVS4="$(printf '\341\240\217')"
+m10a_page stray        j "<p>Arrive < 18:30, $M10_SPLIT</p>"
+m10a_page card         j "<script-card><p>$M10_SPLIT</p></script-card><script>var tail = 2;</script>"
+m10a_page comment      j "<!-- <script> --><p>$M10_SPLIT</p><script>var tail = 2;</script>"
+m10a_page card-stray   j "<script-card><p>Arrive < 18:30, $M10_SPLIT</p></script-card><script>var tail = 2;</script>"
+m10a_page guide-card   j "<style-guide><script-card><p>$M10_SPLIT</p></script-card></style-guide><style>.x{color:#333}</style><script>var tail = 2;</script>"
+m10a_page guide        j "<style-guide><p>$M10_SPLIT</p></style-guide><style>.x{color:#333}</style>"
+m10a_page custom       j '<p>Rowan travels on a Rurit<script-x>anian</script-x> passport, valid to 2033.</p><script>var tail = 2;</script>'
+m10a_page arrow        j "<p>Turn left <- then $M10_SPLIT</p>"
+m10a_page span         j "$(printf '<p>Rowan travels on a Rurit<b\nclass="v">anian</b> passport, valid to 2033.</p>')"
+m10a_page quote        j '<p>Rowan travels on a Rurit<b title="a>b">anian</b> passport, valid to 2033.</p>'
+m10a_page quote-1      j "<p>Rowan travels on a Rurit<b data-x='a>b'>anian</b> passport, valid to 2033.</p>"
+m10a_page quote-stray  j '<p>Arrive < 18:30, Rowan travels on a Rurit<b title="a>b">anian</b> passport, valid to 2033.</p>'
+m10a_page com-gt       j '<p>Rowan travels on a Rurit<!-- 1 > 0 -->anian passport, valid to 2033.</p>'
+m10a_page com-block    j '<p>Rowan travels on a Rurit<!-- <p> 1 > 0 -->anian passport, valid to 2033.</p>'
+m10a_page com-bang     j '<p>Rowan travels on a Rurit<!-- a > b --!>anian passport, valid to 2033.</p>'
+m10a_page com-abrupt   j '<p>Rowan travels on a <!-->Rurit<!-- a > b -->anian passport, valid to 2033.</p>'
+m10a_page com-abrupt2  j '<p>Rowan travels on a <!--->Rurit<!-- a > b -->anian passport, valid to 2033.</p>'
+m10a_page com-lines    j "$(printf '<p>Rowan travels on a Rurit<!-- a >\nb -->anian passport, valid to 2033.</p>')"
+m10a_page locator      j "$(printf '<p>A <span\nclass="n">note</span> on the trams.</p>\n<p>Rowan travels on a Rurit<b title="a>b">anian</b> passport, valid to 2033.</p>')" 19
+m10a_page shy-ref      v '<p>Rowan travels on a Rurit&shy;anian passport, valid to 2033.</p>'
+m10a_page shy-legacy   v '<p>Rowan travels on a Rurit&shyanian passport, valid to 2033.</p>'
+m10a_page shy-raw      v "<p>Rowan travels on a Rurit${M10_SHY}anian passport, valid to 2033.</p>"
+m10a_page zw-dec       v '<p>Rowan travels on a Rurit&#8203;anian passport, valid to 2033.</p>'
+m10a_page zw-hex       v '<p>Rowan travels on a Rurit&#x200B;anian passport, valid to 2033.</p>'
+m10a_page zw-raw       v "<p>Rowan travels on a Rurit${M10_ZW}anian passport, valid to 2033.</p>"
+m10a_page vs-raw       v "<p>Rowan travels on a Rurit${M10_VS}anian passport, valid to 2033.</p>"
+m10a_page cgj-raw      v "<p>Rowan travels on a Rurit${M10_CGJ}anian passport, valid to 2033.</p>"
+m10a_page cgj-dec      v '<p>Rowan travels on a Rurit&#847;anian passport, valid to 2033.</p>'
+m10a_page cgj-hex      v '<p>Rowan travels on a Rurit&#x34F;anian passport, valid to 2033.</p>'
+m10a_page fvs4-raw     v "<p>Rowan travels on a Rurit${M10_FVS4}anian passport, valid to 2033.</p>"
+m10a_page num-dec      v '<p>Rowan travels on a Rurit&#97nian passport, valid to 2033.</p>'
+m10a_page num-hex      v '<p>Rowan travels on a Rurit&#x61nian passport, valid to 2033.</p>'
+m10a_page num-cap      v '<p>Rowan travels on a Rurit&#X61;nian passport, valid to 2033.</p>'
+m10a_page num-cap-bare v '<p>Rowan travels on a Rurit&#X61nian passport, valid to 2033.</p>'
+m10a_page num-hex-zero v '<p>Rowan travels on a Rurit&#x0061nian passport, valid to 2033.</p>'
+m10a_page num-dec-zero v '<p>Rowan travels on a Rurit&#00097nian passport, valid to 2033.</p>'
+m10a_page spaced       v '<p>Rowan document: < Ruritanian passport, valid to 2033 > on file.</p>'
+m10a_page tmpl         r '<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>'
+m10a_page noscr        r '<p>Rowan travels on a Rurit<noscript>x</noscript>anian passport, valid to 2033.</p>'
+m10a_page hid-span     r '<p>Rowan travels on a Rurit<span hidden>x</span>anian passport, valid to 2033.</p>'
+m10a_page hid-div      r '<p>Rowan travels on a Ruritanian passport, valid <div hidden>x</div>to 2033.</p>'
+m10a_page title-body   r '<p>Rowan travels on a Rurit<title>x</title>anian passport, valid to 2033.</p>'
+m10a_page rp           r '<p>Rowan travels on a Rurit<rp>x</rp>anian passport, valid to 2033.</p>'
+m10a_page noembed      r '<p>Rowan travels on a Rurit<noembed>x</noembed>anian passport, valid to 2033.</p>'
+m10a_page noframes     r '<p>Rowan travels on a Rurit<noframes>x</noframes>anian passport, valid to 2033.</p>'
+m10a_page audio        r '<p>Rowan travels on a Rurit<audio>x</audio>anian passport, valid to 2033.</p>'
+m10a_page rp-terse     r "$(printf '<p>Tile <ruby>x<rp>(<rt>y<rp>)</ruby> walk.</p>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>')" 18
+m10a_page audio-open   r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>')" 18
+m10a_page audio-later  r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>\n<p><audio controls src="a.mp3"></audio></p>')" 18
+m10a_page audio-stray  r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>\n<p>The end.</audio></p>')" 18
+m10a_page audio-com    r "$(printf '<div><p>Song <audio>fallback<!-- </audio> --></p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>')" 18
+m10a_page cc-bs-raw    v "<p>Rowan travels on a Rurit${M10_BS}anian passport, valid to 2033.</p>"
+m10a_page cc-bs-dec    v '<p>Rowan travels on a Rurit&#8;anian passport, valid to 2033.</p>'
+m10a_page cc-gs-raw    v "<p>Rowan travels on a Rurit${M10_GS}anian passport, valid to 2033.</p>"
+m10a_page cc-gs-hex    v '<p>Rowan travels on a Rurit&#x1D;anian passport, valid to 2033.</p>'
+m10a_page cc-del-raw   v "<p>Rowan travels on a Rurit${M10_DEL}anian passport, valid to 2033.</p>"
+m10a_page cc-del-bare  v '<p>Rowan travels on a Rurit&#127anian passport, valid to 2033.</p>'
+M10A_SOFT="$WORK/m10_soft-split.html"; m10_soft "$M10A_SOFT" 'Rowan travels on a Rurit&shy;anian passport, valid to 2033.'
+M10A_PAGES="$M10A_PAGES soft-split:v:20"
+M10A_CS="$WORK/m10a_ctl_split.html"; mrender "$M10A_CS" "<p>$M10_SPLIT</p>"
+M10A_CP="$WORK/m10a_ctl_plain.html"; mrender "$M10A_CP" "<p>$M10_PLAIN</p>"
+m10a_off() { # <render> -> the guard's status with the added readings read as their twins, outside the recorder
+  ( PP_ON=0; m10_twins; verify_publishable_content "$1" "$M10_TD" >/dev/null 2>&1; printf '%s' "$?" )
+}
+m10a_hit() { # -> "<line>|<projection>" of the HIT the last mguard wrote, or nothing
+  local ln
+  while IFS= read -r ln; do
+    if [[ "$ln" =~ reached\ the\ published\ file\ at\ .*:([0-9?]+)\ \((.*)\)\. ]]; then printf '%s|%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"; return 0; fi
+  done < "$MOUT"
+  return 0
+}
+m10a_assert() { # one verdict
+  local e p w l f g i=0 hit=0 named=0 off=0 bad="" cs cp
+  cs="$(m10_read "$M10A_CS" "$M10_TD")"; cp="$(m10_read "$M10A_CP" "$M10_TD")"
+  if [ "${cs%%|*}" != 1 ] || [ "${cs##*|}" != 'joined markup (an inline tag split a word)' ] || [ "${cp%%|*}" != 1 ] || [ "${cp##*|}" != 'visible text' ]; then
+    FAIL "M10a: CONTROL — the value split with no context read '$cs' and the value written plainly '$cp' (want 1 and an earlier arm's name for each), so the pages below are not measurements"
+    return 0
+  fi
+  for e in $M10A_PAGES; do
+    p="${e%%:*}"; w="${e#*:}"; l="${w#*:}"; w="${w%%:*}"
+    case "$w" in v) w="$M10_VPRJ" ;; j) w="$M10_JPRJ" ;; r) w="$M10_RPRJ" ;; esac
+    i=$((i+1)); f="$WORK/m10_$p.html"
+    mguard "$f" "$M10_TD"; g="$(m10a_hit)"
+    if [ "$MRC" -eq 1 ]; then hit=$((hit+1)); else bad="$bad $p=rc$MRC"; fi
+    if [ "$g" = "$l|$w" ]; then named=$((named+1)); else bad="$bad $p='${g:-no hit}'"; fi
+    [ "$(m10a_off "$f")" = "0" ] && off=$((off+1))
+  done
+  if [ "$i" -eq 58 ] && [ "$hit" -eq "$i" ] && [ "$named" -eq "$i" ] && [ "$off" -eq "$i" ]; then
+    PASS "M10a: a value the page shows aborts as a HIT on all $i pages, each named for the reading its shape belongs to and at the line the value is on — the seventh for a character a browser does not draw, a control character Chromium draws nothing for among them, dropped raw or as a reference, a numeric reference read as HTML reads it, and the text after a spaced '<'; the eighth for a tag ended past a quoted '>', a comment ended where a browser ends it, a word joined across a tag that spans lines, and the text after a stray '<' or a look-alike opener read as text; the ninth for a <template>, a <noscript>, an element carrying hidden, a <title> in the body, an <rp>, a <noembed>, a <noframes> and an <audio> with no controls, dropped, and a value below a ruby whose <rp> ends unwritten or below an <audio> left unended, alone, before a later <audio>, before a stray </audio> or with an </audio> inside a comment; ARMED-RED — with the added readings read as their twins, the verdict flips on all ${off}; CONTROL — the value split with no context and the value written plainly each abort, named '${cs##*|}' and '${cp##*|}'"
+  else
+    FAIL "M10a: of $i pages (want 58) $hit aborted as a HIT (want all), $named were named for the reading and at the line wanted (want all:${bad:- none}), and with the added readings read as their twins $off published (want all)"
+  fi
+}
+m10a_assert
+
+# M10b — A PAGE KEEPS ITS NAME. Over every page group M has rendered — M1's surfaces and twins, M7's and M9's
+# pages — and over a page of each kind whose value only the published reading reads today (after a stray `<`,
+# inside a look-alike element, after a commented-out opener, in an image's alt, an input's placeholder, an
+# option's label and a title), each graded against M1's traveller model: wherever the guard with the
+# added readings read as their twins aborts as a HIT, the guard as it stands aborts with the same projection
+# and the same line. A page the guard as it stands publishes, its twins-read guard publishes too, since the
+# guard ORs its arms, so it is not graded twice. SENSITIVITY, in the arm: the in-place design, the visible and
+# joined arms reading the pre-pass's copy with no reading added, renames at least one page.
+M10B_CLASS=""
+m10b_page() { # <name> <markup>
+  mrender "$WORK/m10b_$1.html" "$2"; M10B_CLASS="$M10B_CLASS $WORK/m10b_$1.html"
+}
+m10b_page stray   "<p>Arrive < 18:30, $M10_PLAIN</p>"
+m10b_page card    "<script-card><p>$M10_PLAIN</p></script-card><script>var tail = 2;</script>"
+m10b_page comment "<!-- <script> --><p>$M10_PLAIN</p><script>var tail = 2;</script>"
+m10b_page alt     "<p>Map.</p><img alt=\"$M10_PLAIN\" src=\"m.png\">"
+m10b_page place   "<form><input placeholder=\"$M10_PLAIN\"></form>"
+m10b_page label   "<select><option label=\"$M10_PLAIN\">x</option></select>"
+m10b_page title   "<p title=\"$M10_PLAIN\">Day 1.</p>"
+m10b_assert() { # one verdict
+  local f w o g n=0 kept=0 bad="" ren=0 nbig=0
+  for f in $M10B_CLASS "$WORK"/m_*.html "$WORK"/m1[a-z]*.html "$WORK"/m7*.html "$WORK"/m9*.html; do
+    [ -r "$f" ] || continue
+    [ "$(wc -c < "$f")" -lt 65536 ] || { nbig=$((nbig+1)); continue; }
+    w="$(m10_read "$f" "$M10_TD")"
+    [ "${w%%|*}" != 0 ] || continue
+    o="$(m10_read "$f" "$M10_TD" six)"
+    [ "${o%%|*}" = 1 ] || continue
+    n=$((n+1))
+    if [ "$w" = "$o" ]; then kept=$((kept+1)); else bad="$bad ${f##*/}($o -> $w)"; break; fi
+  done
+  for f in $M10B_CLASS; do
+    o="$(m10_read "$f" "$M10_TD" six)"; g="$(m10_inplace_read "$f" "$M10_TD")"
+    [ "${o%%|*}" = 1 ] && [ "$g" != "$o" ] && ren=$((ren+1))
+  done
+  if [ "$n" -ge 30 ] && [ "$kept" -eq "$n" ] && [ "$ren" -ge 1 ]; then
+    PASS "M10b: a page keeps its name — on every one of the $n pages an earlier arm catches, among the pages group M has rendered and a page of each kind only the published reading reads, the guard as it stands names the same projection and the same line as with the added readings read as their twins; SENSITIVITY — the in-place design renames $ren of the class pages"
+  else
+    FAIL "M10b: of $n pages an earlier arm catches (want at least 30), $kept keep their name and line (want all:${bad:- none}); the in-place design renamed $ren class page(s) (want at least 1)"
+  fi
+}
+m10b_assert
+
+# M10c — MONOTONE. The value's words are separated on the page by three images whose alt text the pre-pass
+# writes out between them. The visible arm reads the value as one run and names the page; with the added
+# readings present it keeps that name and line. SENSITIVITY: under the in-place design the page is named for
+# a later arm.
+M10C_P="$WORK/m10c_alt_words.html"
+mrender "$M10C_P" '<p>Rowan travels on a Ruritanian <img alt="harbour view" src="a.png"> passport, <img alt="tile panel" src="b.png"> valid to <img alt="river at dusk" src="c.png"> 2033.</p>'
+m10c_assert() { # one verdict
+  local h s g wr hl
+  wr="$(_browser_read_markup "$M10C_P" 2>/dev/null)"
+  h="$(m10_read "$M10C_P" "$M10_TD")"; s="$(m10_read "$M10C_P" "$M10_TD" six)"; g="$(m10_inplace_read "$M10C_P" "$M10_TD")"
+  case "$wr" in *'Ruritanian <img alt="harbour view" src="a.png"> harbour view '*) ;; *)
+    FAIL "M10c: CONTROL — the pre-pass does not write the first image's alt text between the value's words, so the page does not separate them"; return 0 ;; esac
+  hl="${h#*|}"; hl="${hl%%|*}"
+  if [ "${h%%|*}" = 1 ] && [ "${h##*|}" = 'visible text' ] && [ "$s" = "$h" ] && [ "${g%%|*}" = 1 ] && [ "$g" != "$h" ]; then
+    PASS "M10c: monotone — a value whose words a painted alt text separates is named '${h##*|}' at line $hl, with the added readings present and with them read as their twins alike; SENSITIVITY — under the in-place design it is named '${g##*|}'"
+  else
+    FAIL "M10c: the page reads '$h' (want 1, visible text), with the added readings read as their twins '$s' (want the same), under the in-place design '$g' (want 1 and a different name)"
+  fi
+}
+m10c_assert
+
+# M10d — NO NEW FALSE ABORT. L4a's clean render, M1d's, M5c's clean and adjacent-inline renders, a construct-
+# free render of more than 2 MB whose attributes carry a `>` inside a quoted value, the clean page whose
+# ordinary words carry soft hyphens, zero-width characters and a variation selector, raw and as references, a
+# clean page whose ordinary words carry the default-ignorable characters outside category Cf and the control
+# characters Chromium draws nothing for, raw and as references, a clean page whose comments carry a `<` and a
+# `>`, in each form a browser ends one, the last never ended, and a clean page carrying a <template>, a
+# <noscript>, elements carrying hidden, a <title> in the body, an <rp> in a ruby, a <noembed>, a <noframes> and
+# an <audio>, an until-found one, a declared shadow root, an <audio> with controls and a ruby whose <rp> ends
+# unwritten among them, a clean page carrying an <audio> left unended before a closed one, and a clean page led by a
+# UTF-8 byte-order mark, each publish (rc=0). CONTROL, graded first: L1's value page aborts, and the soft-hyphen page with
+# the value written in it aborts. The large render is read last, and only once every other page has read as it
+# should.
+M10D_DI="$WORK/m10d_ignorable.html"
+mrender "$M10D_DI" "<p>The harbour${M10_CGJ} museum, the tram${M10_FVS4} line and the river&#847;side walk fill the morning.</p>
+<p>Then the hill&#x34F;top gardens, a slow lunch and the book$(printf '\341\205\237')shop by the cathedral$(printf '\343\205\244') steps.</p>
+<p>Later the ferry${M10_BS}man, the old${M10_GS}town walls, the fish${M10_DEL}market and the wine&#8;bar, the sea&#x1D;front and the tram&#127stop.</p>
+<p>Dinner at the counter two streets over.</p>"
+M10D_UNR="$WORK/m10d_unrendered.html"
+mrender "$M10D_UNR" '<p>Day 3: the covered <template><p>market</p></template>market at nine, then the tile <noscript>museum, scripts off</noscript>museum by the river.</p>
+<p>Lunch by the <span hidden>harbour</span>water, a <div hidden>long</div> walk, the <span hidden="until-found">hill</span> gardens and the <span><template shadowrootmode="open">cathedral</template></span> steps.</p>
+<p>A <ruby>kanji<rp>(<rt>k<rp>)</ruby> sign by the door.</p>
+<p>Then the <title>museum</title>tram, a <ruby>tile<rp>(</rp><rt>t</rt><rp>)</rp></ruby> walk, the <noembed>map</noembed>garden, the <noframes>menu</noframes>cafe, a <audio>song</audio>quiet hour and the <audio controls>concert</audio> hall.</p>'
+M10D_AUD="$WORK/m10d_audio_open.html"
+mrender "$M10D_AUD" '<p>Day 4: a <span><audio>tune</span> by the harbour door, then the long walk to the lighthouse.</p>
+<p>Evening: the <audio controls src="a.mp3"></audio> concert recording, then dinner by the water.</p>'
+# A clean page led by a UTF-8 byte-order mark, whose head <title> is the head's: M10p grades its two copies equal.
+M10D_BOM="$WORK/m10d_bom.html"
+mrender "$WORK/m10dbomsrc.html" '<p>Day 5: the market at nine, then the slow train along the coast.</p>'
+{ printf '\357\273\277'; cat "$WORK/m10dbomsrc.html"; } > "$M10D_BOM"
+M10D_COM="$WORK/m10d_comments.html"
+mrender "$M10D_COM" '<p>Day 3: the tile <!-- 1 > 0 -->museum, then <!-- <p> a > b --!>lunch by the water.</p>
+<!-->Evening walk<!--->along the river, <!-- a <b> c
+d > e -->then back to the guest house.
+<!-- an unfinished note > here'
+M10D_BIG="$WORK/m10d_big.html"
+perl -e '
+  print qq{<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Porto 2029</title>\n};
+  print qq{<style>.day > .card{margin:0} ul > li{list-style:none}</style></head><body>\n<h1>Itinerary</h1>\n};
+  for my $d (1 .. 4600) {
+    print qq{<section class="day" id="d$d" data-route="Ribeira &gt; Foz" title="walk > tram"><h2>Day $d</h2>\n};
+    print qq{<div class="card" data-popup="<b>Stop $d</b><br>Rua das Flores">The covered market at 09:00, then the riverside walk and lunch by the water.</div>\n};
+    print qq{<details><summary>Notes for day $d</summary><p>Bring water and a hat; the climb to the cathedral is steep after lunch.</p></details>\n};
+    print qq{<table><tr><th>When</th><th>Where</th></tr><tr><td>13:00</td><td>Ribeira</td></tr></table></section>\n};
+  }
+  print qq{<script>var days = 4600; for (var i = 0; i < days; i++) { if (i < 3 && days > 1) { var s = "</div>"; } }</script>\n</body></html>\n};
+' > "$M10D_BIG"
+m10d_assert() { # one verdict
+  local c1 c2 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 rb sz
+  c1="$(m10_read "$LHIT" "$LTD")"; c2="$(m10_read "$M10_SOFT_V" "$M10_TD")"
+  if [ "${c1%%|*}" != 1 ] || [ "${c2%%|*}" != 1 ]; then
+    FAIL "M10d: CONTROL — L1's value page read '$c1' and the soft-hyphen page with the value '$c2' (want 1 for each), so a publish below is not a measurement"
+    return 0
+  fi
+  r1="$(m10_read "$LCLEAN" "$LTD")"; r2="$(m10_read "$MCLEAN" "$M10_TD")"; r3="$(m10_read "$M5CLEAN" "$M10_TD")"
+  r4="$(m10_read "$M5GLUE" "$M10_TD")"; r5="$(m10_read "$M10_SOFT" "$M10_TD")"
+  r6="$(m10_read "$M10D_DI" "$M10_TD")"; r7="$(m10_read "$M10D_COM" "$M10_TD")"; r8="$(m10_read "$M10D_UNR" "$M10_TD")"
+  r9="$(m10_read "$M10D_AUD" "$M10_TD")"; r10="$(m10_read "$M10D_BOM" "$M10_TD")"
+  if [ "${r1%%|*}${r2%%|*}${r3%%|*}${r4%%|*}${r5%%|*}${r6%%|*}${r7%%|*}${r8%%|*}${r9%%|*}${r10%%|*}" != 0000000000 ]; then
+    FAIL "M10d: a clean render did not publish — L4a's '${r1%%|*}', M1d's '${r2%%|*}', M5c's clean '${r3%%|*}' and adjacent-inline '${r4%%|*}', the soft-hyphen page '${r5%%|*}', the default-ignorable page '${r6%%|*}', the comment page '${r7%%|*}', the page of text a browser never renders '${r8%%|*}', the page carrying an <audio> left unended before a closed one '${r9%%|*}', the page led by a byte-order mark '${r10%%|*}' (want 0 for each)"
+    return 0
+  fi
+  sz=$(( $(wc -c < "$M10D_BIG") + 0 ))
+  rb="$(m10_read "$M10D_BIG" "$M10_TD")"
+  if [ "$sz" -ge 2097152 ] && [ "${rb%%|*}" = 0 ]; then
+    PASS "M10d: no new false abort — L4a's clean render, M1d's, M5c's clean and adjacent-inline renders, the clean page whose ordinary words carry soft hyphens, zero-width characters and a variation selector, raw and as references, the clean page whose ordinary words carry default-ignorable characters outside Cf and the control characters Chromium draws nothing for, the clean page whose comments carry a '<' and a '>' in each form a browser ends one, the clean page carrying a <template>, a <noscript>, elements carrying hidden, a <title> in the body, an <rp>, a <noembed>, a <noframes> and an <audio>, until-found, an <audio> with controls and a ruby whose <rp> ends unwritten among them, the clean page carrying an <audio> left unended before a closed one, a clean page led by a byte-order mark, and a construct-free render of $sz bytes whose attributes carry a '>' inside a quoted value each publish (rc=0); CONTROL — L1's value page and the soft-hyphen page with the value written in it abort"
+  else
+    FAIL "M10d: the construct-free render of $sz bytes (want at least 2097152) read '$rb' (want 0)"
+  fi
+}
+m10d_assert
+
+# M10e — AN ADDED READING THE GUARD COULD NOT READ IS UNDETERMINED (rc=2), whatever the caller's `pipefail`,
+# and its refusal names that reading from the closed enum. On a page an earlier arm catches, each step of the
+# seventh reading that the earlier arms do not share fails after writing its output — the pre-pass, the
+# end-tag step over its stream, the fold — and so does the eighth's own join step, and the pre-pass's render
+# copy, which only the ninth reads; and each reading yields nothing. Its strip_to_text_blocks and
+# strip_to_joined_text steps are the first and third arms' own, which refuse first. CONTROL, graded first: with every step working the page aborts as a HIT (rc=1).
+M10E_P="$WORK/m10e_value.html"; mrender "$M10E_P" "<p>$M10_PLAIN</p>"
+m10e_run() { # <cell> <on|off> -> "<status> <named>" — the guard on M10e's page with that one step made to fail, under pipefail on or off
+  ( PP_ON=0
+    case "$1" in
+      pre)  eval "$(declare -f _browser_read_markup | sed '1s/^_browser_read_markup/m10e_real/')"; _browser_read_markup() { m10e_real "$@"; return 1; } ;;
+      ends) eval "$(declare -f _browser_end_tags | sed '1s/^_browser_end_tags/m10e_real/')"; _browser_end_tags() { m10e_real "$@"; [ "$1" != /dev/stdin ] || return 1; } ;;
+      fold) eval "$(declare -f _guard_fold_invisible | sed '1s/^_guard_fold_invisible/m10e_real/')"; _guard_fold_invisible() { m10e_real; return 1; } ;;
+      join) eval "$(declare -f _guard_join_spanning_tags | sed '1s/^_guard_join_spanning_tags/m10e_real/')"; _guard_join_spanning_tags() { m10e_real; return 1; } ;;
+      vis0) strip_to_text_blocks_at_browser_read() { :; } ;;
+      joi0) strip_to_joined_text_at_browser_read() { :; } ;;
+      prer) eval "$(declare -f _browser_read_markup | sed '1s/^_browser_read_markup/m10e_real/')"; _browser_read_markup() { m10e_real "$@"; [ "${2:-}" != render ] || return 1; } ;;
+      ren0) strip_to_joined_text_at_browser_render() { :; } ;;
+    esac
+    if [ "$2" = on ]; then set -o pipefail; else set +o pipefail; fi
+    verify_publishable_content "$M10E_P" "$M10_TD" >/dev/null 2>"$WORK/m10e.err"; st=$?
+    case "$1" in pre|ends|fold|vis0) want="$M10_VPRJ" ;; prer|ren0) want="$M10_RPRJ" ;; *) want="$M10_JPRJ" ;; esac
+    case "$1" in vis0|joi0|ren0) want="could not be read ($want): its pipeline exited 0 and yielded 0 words" ;; *) want="could not be read ($want): its pipeline exited " ;; esac
+    nm=0; case "$(cat "$WORK/m10e.err")" in *"$want"*) nm=1 ;; esac
+    printf '%s %s' "$st" "$nm" )
+}
+m10e_assert() { # one verdict
+  local c pf r ok=0 n=0 bad="" ctl
+  ctl="$( ( PP_ON=0; verify_publishable_content "$M10E_P" "$M10_TD" >/dev/null 2>&1; printf '%s' "$?" ) )"
+  if [ "$ctl" != 1 ]; then
+    FAIL "M10e: CONTROL — with every step working the page read rc=$ctl (want 1), so a refusal below is not a measurement"
+    return 0
+  fi
+  for c in pre ends fold join prer vis0 joi0 ren0; do
+    for pf in on off; do
+      n=$((n+1)); r="$(m10e_run "$c" "$pf")"
+      if [ "$r" = "2 1" ]; then ok=$((ok+1)); else bad="$bad $c/$pf=$r"; fi
+    done
+  done
+  if [ "$n" -eq 16 ] && [ "$ok" -eq 16 ]; then
+    PASS "M10e: an added reading the guard could not read is UNDETERMINED (rc=2) on all $n cells — the pre-pass, the end-tag step over its stream and the fold failing after their output, the eighth reading's join step failing, the pre-pass's render copy failing, and each reading yielding nothing, with the caller's pipefail on and off — and each refusal names that reading from the closed enum; CONTROL — with every step working the page aborts as a HIT (rc=$ctl)"
+  else
+    FAIL "M10e: $ok of $n cells refused as UNDETERMINED, naming the reading (want 16 of 16:${bad:- none}) — an added reading that did not run reached a verdict"
+  fi
+}
+m10e_assert
+
+# M10f — THE LINE MAP. The added readings, through the decoder, keep the line count of a page carrying a
+# placeholder and an alt over two lines each, a <textarea> body over two lines, an inline tag that spans lines,
+# a <template>, an element carrying hidden, a <title> in the body, an <rp> and an <audio> over two lines each,
+# and raw \001 bytes; and on a page with an
+# inline tag spanning lines 9 and 10 and the value split by another spanning lines 12 and 13, the HIT reports line
+# 12. ARMED-RED inside the arm, each in a subshell: the pre-pass writing an attribute's line breaks as they stand,
+# the fold dropping the line breaks the join step keeps, the guard copy keeping raw \001 bytes in the seventh
+# reading, and the render copy dropping the line breaks of what it drops, each move the count.
+M10F_A="$WORK/m10f_lines.html"
+printf '%s\n' '<!DOCTYPE html><html><head><title>T</title></head><body>' '<p>Filler line two with several ordinary words in it.</p>' '<form><input placeholder="first line' 'second line"><img alt="a picture' 'over two lines" src="m.png"></form>' '<textarea>box line one' 'box line two</textarea>' '<p>Filler with a <span' 'class="note">spanning</span> inline tag.</p>' "$(printf '<p>Control bytes\001 inside\001 one\001 line\001 of\001 text\001 here.</p>')" '<p>Filler <template>t one' 'two</template> last <span hidden>h one' 'two</span> here.</p>' '<p>More <title>t one' 'two</title> and <rp>r one' 'two</rp> then <audio>a one' 'two</audio> end.</p>' '</body></html>' > "$M10F_A"
+M10F_B="$WORK/m10f_locator.html"
+printf '%s\n' '<!DOCTYPE html><html><head><title>Porto</title></head><body>' '<h1>Itinerary</h1>' '<p>Day 1: arrive at the river station and drop bags at the guest house.</p>' '<p>Day 2: the harbour museum in the morning and a long lunch by the water.</p>' '<p>Day 3: the hill gardens in the late afternoon when the light is best.</p>' '<p>Packing list: adapter, light rain shell, comfortable shoes for cobbles.</p>' '<p>Day 4: the tile museum, then the old tram line to the beach.</p>' '<p>Day 5: a slow morning, then the bookshop and the cathedral steps.</p>' '<p>A note in an <em' 'class="aside">aside</em> about the trams.</p>' '<p>Day 6: the covered market again for the last lunch.</p>' '<p>Rowan travels on a Rurit<b' 'class="v">anian</b> passport, valid to 2033.</p>' '</body></html>' > "$M10F_B"
+m10f_lines() { # <reading> <file> -> its line count through the decoder
+  "$1" "$2" | _decode_entities | wc -l | tr -d ' '
+}
+m10f_assert() { # one verdict
+  local src v j r m1v m1j m2j m3v m4r b bl
+  src="$(wc -l < "$M10F_A" | tr -d ' ')"
+  v="$(m10f_lines strip_to_text_blocks_at_browser_read "$M10F_A")"; j="$(m10f_lines strip_to_joined_text_at_browser_read "$M10F_A")"
+  r="$(m10f_lines strip_to_joined_text_at_browser_render "$M10F_A")"
+  m4r="$( m10_rewrite _browser_read_markup '("\n" x $nl)' '("")'; m10f_lines strip_to_joined_text_at_browser_render "$M10F_A" )"
+  m1v="$( m10_rewrite _browser_read_markup '$v =~ tr/\n\r/  /; ' ''; m10f_lines strip_to_text_blocks_at_browser_read "$M10F_A" )"
+  m1j="$( m10_rewrite _browser_read_markup '$v =~ tr/\n\r/  /; ' ''; m10f_lines strip_to_joined_text_at_browser_read "$M10F_A" )"
+  m2j="$( m10_rewrite _guard_fold_invisible '$w .= "\n" x $k' '$w .= ""'; m10f_lines strip_to_joined_text_at_browser_read "$M10F_A" )"
+  m3v="$( m10_rewrite _browser_read_markup '$s =~ tr/\001//d if $G; ' ''; m10f_lines strip_to_text_blocks_at_browser_read "$M10F_A" )"
+  b="$(m10_read "$M10F_B" "$M10_TD")"; bl="${b#*|}"; bl="${bl%%|*}"
+  if [ "$src" -eq 18 ] && [ "$v" = "$src" ] && [ "$j" = "$src" ] && [ "$r" = "$src" ] && [ "$b" = "1|12|$M10_JPRJ" ] \
+     && [ "$m1v" -gt "$src" ] && [ "$m1j" -gt "$src" ] && [ "$m2j" -lt "$src" ] && [ "$m3v" -gt "$src" ] && [ "$m4r" -lt "$src" ]; then
+    PASS "M10f: the added readings are line-count-preserving through the decoder — a $src-line page carrying a placeholder, an alt and a <textarea> body over two lines each, an inline tag that spans lines, a <template>, an element carrying hidden, a <title> in the body, an <rp> and an <audio> over two lines each and raw \\001 bytes yields $v, $j and $r lines — and a value split by a tag spanning lines 12 and 13, below another spanning lines 9 and 10, is reported at line $bl; ARMED-RED — an attribute's line breaks written as they stand give $m1v and $m1j lines, the joined reading's kept line breaks dropped gives $m2j, the guard copy keeping raw \\001 bytes gives the seventh reading $m3v, and the render copy dropping the line breaks of what it drops gives the ninth $m4r"
+  else
+    FAIL "M10f: source $src lines (want 18), visible $v, joined $j, render-joined $r (want $src each); the locator page reads '$b' (want 1, line 12, '$M10_JPRJ'); armed-red counts — line breaks as they stand $m1v and $m1j (want more than $src), kept breaks dropped $m2j (want fewer), raw \\001 kept $m3v on the seventh reading (want more), the render copy's dropped line breaks $m4r on the ninth (want fewer)"
+  fi
+}
+m10f_assert
+
+# M10g — ONE DEFINITION. Of every function the publish script defines, read from its own text, exactly four
+# call the pre-pass: strip_to_itinerary_text, with the file alone, the seventh and eighth readings, each with
+# `guard`, and the ninth, with `render`. A copy of the pre-pass under another name is not among them.
+# SENSITIVITY: the scan finds the pre-pass among the script's functions, and finds four call sites.
+M10G_FNS="$(LC_ALL=C sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)() {.*/\1/p' "$SELF_PUBLISH")"
+m10g_assert() { # one verdict
+  local fn c n=0 who="" step='_browser_read' self=0 nf=0 gv gj gr gi
+  step="${step}_markup"   # built in two pieces, so this arm's own body never carries the name it counts
+  for fn in $M10G_FNS; do
+    nf=$((nf+1))
+    if [ "$fn" = "$step" ]; then self=1; continue; fi
+    c="$(m10_count "$(declare -f "$fn" 2>/dev/null)" "$step ")"
+    if [ "$c" -gt 0 ]; then n=$((n+c)); who="$who $fn:$c"; fi
+  done
+  gv="$(m10_count "$(declare -f strip_to_text_blocks_at_browser_read 2>/dev/null)" "$step \"\$1\" guard |")"
+  gj="$(m10_count "$(declare -f strip_to_joined_text_at_browser_read 2>/dev/null)" "$step \"\$1\" guard |")"
+  gr="$(m10_count "$(declare -f strip_to_joined_text_at_browser_render 2>/dev/null)" "$step \"\$1\" render |")"
+  gi="$(m10_count "$(declare -f strip_to_itinerary_text 2>/dev/null)" "$step \"\$1\" |")"
+  if [ "$self" -ne 1 ] || [ "$nf" -lt 100 ]; then
+    FAIL "M10g: SENSITIVITY — the scan read $nf function(s) from the publish script and found the pre-pass among them: $self (want at least 100, and 1), so its call count reads nothing"
+  elif [ "$n" -eq 4 ] && [ "$who" = ' strip_to_text_blocks_at_browser_read:1 strip_to_joined_text_at_browser_read:1 strip_to_joined_text_at_browser_render:1 strip_to_itinerary_text:1' ] && [ "$gv$gj$gr$gi" = 1111 ]; then
+    PASS "M10g: one definition — of the $nf functions the publish script defines, exactly the seventh and eighth readings call the pre-pass, each with guard, the ninth with render, and strip_to_itinerary_text with the file alone; SENSITIVITY — the scan finds the pre-pass among them, and $n call sites"
+  else
+    FAIL "M10g: the pre-pass is called$who ($n site(s), want the three added readings and strip_to_itinerary_text once each); with guard by the seventh and eighth $gv and $gj, with render by the ninth $gr, alone by the digest $gi (want 1 each)"
+  fi
+}
+m10g_assert
+
+# M10h — ONE DEFINITION OF THE TWO UNICODE CLASSES THE ADDED READINGS DROP. The octal text of each class occurs
+# once in the publish script, in _GUARD_CF_OCTAL and _GUARD_DI_OCTAL, and in no function body; the two functions
+# that read the classes, _guard_fold_invisible and _build_source_hits, each name both variables and nothing else does. THE
+# SET: Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, kept below as a range list written
+# from that database and not from the publish script. Every member, written raw, is dropped by the fold and by
+# the two fold lines _build_source_hits builds from the definitions, under this host's awk; every code point next
+# to a range end and outside the set is kept by both. Where this host's perl names either property at Unicode 17.0
+# or earlier, every code point it names is in the list, so the list is no narrower than the host's own database;
+# a perl carrying a later version is not compared, since a code point that version adds is outside the set by
+# the boundary the definitions state. Behavioural: a value
+# split by a raw zero-width space aborts the render guard, named for the seventh reading; L19y-shy and the
+# L19 sweeps grade the same classes in the build-source check. SENSITIVITY: the scan finds both definitions and
+# four reads, and the list holds members and near misses.
+M10H_ZW="$WORK/m10_zw-raw.html"
+M10_SET='00AD 034F 0600-0605 061C 06DD 070F 0890-0891 08E2 115F-1160 17B4-17B5 180B-180F 200B-200F 202A-202E 2060-206F 3164 FE00-FE0F FEFF FFA0 FFF0-FFFB 110BD 110CD 13430-1343F 1BCA0-1BCA3 1D173-1D17A E0000-E0FFF'
+m10_set_lines() { # <members|near|codes> -> members: q<char>z per member; near: the same per code point next to a range end and outside the set; codes: each member's code point in decimal
+  perl -e '
+    my ($mode, @r) = ($ARGV[0], split / /, $ARGV[1]); my (%in, @m);
+    for (@r) { my ($a, $b) = split /-/; $b = $a unless defined $b; for my $c (hex($a) .. hex($b)) { $in{$c} = 1; push @m, $c } }
+    my @n; for (@r) { my ($a, $b) = split /-/; $b = $a unless defined $b;
+      for my $c (hex($a) - 1, hex($b) + 1) { push @n, $c if $c >= 0 && $c <= 0x10FFFF && !($c >= 0xD800 && $c <= 0xDFFF) && !$in{$c} } }
+    my %u; @n = grep { !$u{$_}++ } @n;
+    for my $c ($mode eq "near" ? @n : @m) { if ($mode eq "codes") { print "$c\n"; next } my $u = chr $c; utf8::encode($u); print "q${u}z\n" }
+  ' "$1" "$M10_SET"
+}
+m10h_awk() { # stdin -> each line with the two classes dropped, by the two fold lines _build_source_hits builds
+  LC_ALL=C awk '{ s = $0; gsub(/'"$_GUARD_CF_OCTAL"'/, "", s); gsub(/'"$_GUARD_DI_OCTAL"'/, "", s); print s }'
+}
+m10h_pop() { # -> "<members> <dropped by the fold> <dropped by awk> <near misses> <kept by the fold> <kept by awk> <host-named outside the list or -1>"
+  local m nm fd ad fk ak hx
+  m="$(m10_set_lines members | wc -l | tr -d ' ')"; nm="$(m10_set_lines near | wc -l | tr -d ' ')"
+  fd="$(m10_set_lines members | _guard_fold_invisible 2>/dev/null | grep -c -x 'qz')"
+  ad="$(m10_set_lines members | m10h_awk 2>/dev/null | grep -c -x 'qz')"
+  fk="$(m10_set_lines near > "$WORK/m10h_near.txt"; _guard_fold_invisible < "$WORK/m10h_near.txt" 2>/dev/null | cmp -s - "$WORK/m10h_near.txt" && printf '%s' "$nm" || printf 0)"
+  ak="$(m10h_awk < "$WORK/m10h_near.txt" 2>/dev/null | cmp -s - "$WORK/m10h_near.txt" && printf '%s' "$nm" || printf 0)"
+  m10_set_lines codes > "$WORK/m10h_codes.txt"
+  hx="$(perl -e 'my %in = map { chomp; $_ => 1 } do { open my $f, "<", $ARGV[0] or die; <$f> };
+    my $ok = eval { "a" =~ /\p{Default_Ignorable_Code_Point}|\p{Cf}/; 1 }; unless ($ok) { print -1; exit }
+    require Unicode::UCD; my ($vj, $vn) = split /\./, Unicode::UCD::UnicodeVersion(); if ($vj > 17 or ($vj == 17 and $vn > 0)) { print -2; exit }
+    my $n = 0; for my $c (0 .. 0x10FFFF) { next if $c >= 0xD800 && $c <= 0xDFFF; my $s = chr $c;
+      $n++ if ($s =~ /\p{Cf}/ || $s =~ /\p{Default_Ignorable_Code_Point}/) && !$in{$c} } print $n' "$WORK/m10h_codes.txt" 2>/dev/null)"
+  printf '%s %s %s %s %s %s %s' "$m" "$fd" "$ad" "$nm" "$fk" "$ak" "${hx:--1}"
+}
+m10h_assert() { # one verdict
+  local cf="${_GUARD_CF_OCTAL:-}" vs="${_GUARD_DI_OCTAL:-}" ncf nvs fn b c rd="" nr=0 lit=0 z vn='$_GUARD_' cn vsn pop pm pfd pad pnm pfk pak phx
+  cn="${vn}CF_OCTAL"; vsn="${vn}DI_OCTAL"
+  if [ -z "$cf" ] || [ -z "$vs" ]; then
+    FAIL "M10h: SENSITIVITY — the two class definitions are not defined in this shell (CF '${cf:0:8}', DI '${vs:0:8}'), so a scan for their copies reads nothing"
+    return 0
+  fi
+  pop="$(m10h_pop)"; read -r pm pfd pad pnm pfk pak phx <<M10HPOP
+$pop
+M10HPOP
+  ncf="$(LC_ALL=C grep -c -F -e "$cf" "$SELF_PUBLISH")"; nvs="$(LC_ALL=C grep -c -F -e "$vs" "$SELF_PUBLISH")"
+  for fn in $M10G_FNS; do
+    b="$(declare -f "$fn" 2>/dev/null)"
+    c=$(( $(m10_count "$b" "$cn") + $(m10_count "$b" "$vsn") ))
+    if [ "$c" -gt 0 ]; then nr=$((nr+c)); rd="$rd $fn:$c"; fi
+    lit=$(( lit + $(m10_count "$b" "$cf") + $(m10_count "$b" "$vs") ))
+  done
+  z="$(m10_read "$M10H_ZW" "$M10_TD")"
+  if [ "$pm" -lt 4000 ] || [ "$pnm" -lt 40 ]; then
+    FAIL "M10h: SENSITIVITY — the range list yields $pm member(s) and $pnm near miss(es) (want at least 4000 and 40), so a sweep over it reads nothing"
+  elif [ "$ncf" = 1 ] && [ "$nvs" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 4 ] && [ "$rd" = ' _guard_fold_invisible:2 _build_source_hits:2' ] && [ "${z%%|*}" = 1 ] && [ "${z##*|}" = "$M10_VPRJ" ] \
+     && [ "$pfd" = "$pm" ] && [ "$pad" = "$pm" ] && [ "$pfk" = "$pnm" ] && [ "$pak" = "$pnm" ] && [ "$phx" -le 0 ]; then
+    PASS "M10h: one definition of the two Unicode classes the added readings drop — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible and _build_source_hits each read both and no other function reads either ($nr reads); all $pm code points of Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, written raw, are dropped by the fold and by the source check's two fold lines under this host's awk, and the $pnm code points next to the set's range ends are kept by both; this host's perl names none outside the list ($phx; -1 where it names neither property, -2 where its Unicode is later than 17.0); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads, and the list holds $pm members and $pnm near misses"
+  else
+    FAIL "M10h: the class texts occur $ncf and $nvs time(s) in the script (want 1 each) and $lit time(s) in function bodies (want 0); read by$rd ($nr, want _guard_fold_invisible and _build_source_hits, two each); the zero-width split page reads '$z' (want 1 and '$M10_VPRJ'); of $pm members the fold drops $pfd and the awk lines $pad (want all), of $pnm near misses the fold keeps $pfk and the awk lines $pak (want all); the host's perl names $phx code point(s) outside the list (want 0, -1 or -2)"
+  fi
+}
+m10h_assert
+
+# M10i — THE GUARD'S COPY IS THE DIGEST'S, BUT FOR THREE THINGS. Over every page group M has rendered that carries
+# no raw \001 byte (the copy's third difference, which M10f grades), M10d's comment page and M10d's large render,
+# the digest's copy and the guard's copy are byte-identical once every `&gt;` is read as `>` in both and, in the
+# guard's copy, every `&lt;` inside a comment is read as `<` — save that a page whose file ends inside a comment
+# carries one `>` more, after its last byte, in the guard's copy. A comment in the guard's copy holds no `>` but
+# its closer, so each is read as `<!--`, the bytes up to the next `>`, and that `>`. The large render's digest
+# copy is the render itself, byte for byte, and its guard copy carries a `&gt;` for each `>` inside a quoted
+# value. CONTROL: a page whose title carries a `>`, and a page whose comment carries one, are each written
+# differently by the two.
+M10I_C="$WORK/m10i_title.html"; mrender "$M10I_C" '<p title="a>b">Day 1.</p>'
+M10I_K="$WORK/m10i_comment.html"; mrender "$M10I_K" '<p>Day<!-- 1 > 0 --> 1.</p>'
+m10i_gt() { perl -ne '$c += () = /&gt;/g; END { print $c + 0 }' "$1"; }   # <file> -> how many &gt; it carries
+m10i_norm() { # <digest|guard> -> stdin with every &gt; read as >, and in the guard's copy every &lt; inside a comment read as <
+  perl -0777 -pe 'BEGIN { $G = (shift @ARGV) eq "guard" } s{<!--[^>]*>}{ (my $c = $&) =~ s/&lt;/</g; $c }ge if $G; s/&gt;/>/g' "$1"
+}
+m10i_differs() { # <file> -> 0 when the two copies differ and neither is empty
+  _browser_read_markup "$1" > "$WORK/m10i_d.out" 2>/dev/null; _browser_read_markup "$1" guard > "$WORK/m10i_g.out" 2>/dev/null
+  [ -s "$WORK/m10i_d.out" ] && [ -s "$WORK/m10i_g.out" ] && ! cmp -s "$WORK/m10i_d.out" "$WORK/m10i_g.out"
+}
+m10i_assert() { # one verdict
+  local f n=0 same=0 shut=0 com=0 bad="" big=0 ng nd ctl=0
+  m10i_differs "$M10I_C" && m10i_differs "$M10I_K" && ctl=1
+  if [ "$ctl" -ne 1 ]; then
+    FAIL "M10i: CONTROL — the page whose title carries a '>', or the page whose comment carries one, was written the same by the two copies, or a copy was empty, so an equality below is not a measurement"
+    return 0
+  fi
+  for f in "$WORK"/m_*.html "$WORK"/m1[a-z]*.html "$WORK"/m[2-9]*.html "$WORK"/m10_*.html "$WORK"/m10b_*.html "$M10D_COM" "$M10D_BIG"; do
+    [ -r "$f" ] || continue
+    if LC_ALL=C grep -q "$(printf '\001')" "$f"; then continue; fi
+    n=$((n+1))
+    _browser_read_markup "$f" 2>/dev/null | m10i_norm digest > "$WORK/m10i_d.out"
+    _browser_read_markup "$f" guard 2>/dev/null | m10i_norm guard > "$WORK/m10i_g.out"
+    if [ -s "$WORK/m10i_d.out" ] && cmp -s "$WORK/m10i_d.out" "$WORK/m10i_g.out"; then same=$((same+1))
+    elif [ -s "$WORK/m10i_d.out" ] && printf '>' | cat "$WORK/m10i_d.out" - | cmp -s - "$WORK/m10i_g.out"; then same=$((same+1)); shut=$((shut+1)); [ "$f" != "$M10D_COM" ] || com=1
+    else bad="$bad ${f##*/}"; fi
+  done
+  _browser_read_markup "$M10D_BIG" > "$WORK/m10i_bd.out" 2>/dev/null; _browser_read_markup "$M10D_BIG" guard > "$WORK/m10i_bg.out" 2>/dev/null
+  cmp -s "$WORK/m10i_bd.out" "$M10D_BIG" && big=1
+  nd="$(m10i_gt "$WORK/m10i_bd.out")"; ng="$(m10i_gt "$WORK/m10i_bg.out")"
+  if [ "$n" -ge 40 ] && [ "$same" -eq "$n" ] && [ "$com" -eq 1 ] && [ "$big" -eq 1 ] && [ "$ng" -gt "$nd" ]; then
+    PASS "M10i: on a page carrying no raw \\001 byte, the guard's copy differs from the digest's only where a quoted value carries a '>' or a comment carries a '<' or a '>' — over $n pages, the large render among them, the two copies are byte-identical once every '&gt;' is read as '>' and every '&lt;' inside a comment as '<', save the $shut page(s) whose file ends inside a comment, M10d's comment page among them, which the guard's copy closes with one '>' after the last byte; the large render's digest copy is the render byte for byte, and its guard copy carries $ng '&gt;' to the digest copy's $nd; CONTROL — a page whose title carries a '>', and a page whose comment carries one, are each written differently by the two"
+  else
+    FAIL "M10i: $same of $n pages (want at least 40, all:${bad:- none}) read the same once '&gt;' is read as '>' and '&lt;' inside a comment as '<', M10d's comment page closed by one '>': $com (want 1); the large render's digest copy is the render byte for byte: $big (want 1); its guard copy carries $ng '&gt;' to $nd (want more)"
+  fi
+}
+m10i_assert
+
+# M10j — THE REFERENCE FOLD. _guard_fold_invisible reads a numeric reference as HTML's tokenizer reads it —
+# decimal, or hexadecimal after `x` or `X`, with or without its semicolon, with any leading zeros; zero, a
+# surrogate or a value past U+10FFFF read as U+FFFD; 0x80–0x9F through the Windows-1252 table — and writes one it
+# keeps as `&#<code point>;`; drops a named, legacy or numeric reference to a character of the three classes;
+# and writes a named reference outside the two classes back as it was. The fold lines below are graded one by one,
+# and then the grammar whole: every form of every code point in U+0000–U+00FF, in the set M10h holds or the
+# control characters M10r holds (M10_CC), next to it,
+# and at the scalar range's edges, through the fold and the decoder, against an oracle written here from HTML's
+# rules and not from the fold, with nothing written to stderr. The seventh and eighth then read a letter written as a
+# numeric reference with no semicolon inside the value as the letter. CONTROL: the same letter written with its
+# semicolon decodes to the letter on every one of the nine arms.
+M10J_IN=( 'Rurit&#97nian' 'Rurit&#x61nian' 'x&shy;y' 'x&shyy' 'x&#173;y' 'x&#xAD;y' 'x&#8203y' 'x&ZeroWidthSpace;y' 'x&zwj;y' 'x&NoBreak;y' 'caf&eacute; &amp; more &nbsp; &lt;b&gt;' 'Rurit&#97;nian'
+          'Rurit&#X61nian' 'Rurit&#X61;nian' 'Rurit&#x0000061nian' 'x&#x80y' 'x&#0;y' 'x&#xD800;y' 'x&#x110000;y' 'x&#99999999999999999999;y' 'x&#X200B;y' 'x&#847;y' 'x&#x34Fy' )
+M10J_OUT=( 'Rurit&#97;nian' 'Rurit&#97;nian' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'caf&eacute; &amp; more &nbsp; &lt;b&gt;' 'Rurit&#97;nian'
+           'Rurit&#97;nian' 'Rurit&#97;nian' 'Rurit&#97;nian' 'x&#8364;y' 'x&#65533;y' 'x&#65533;y' 'x&#65533;y' 'x&#65533;y' 'xy' 'xy' 'xy' )
+m10j_grammar() { # <in> <want> — writes each form of each code point to <in> and what a browser draws, through the decoder, to <want>
+  m10_set_lines codes > "$WORK/m10j_set.txt"
+  perl -e '
+    my %set = map { chomp; $_ => 1 } do { open my $f, "<", $ARGV[0] or die; <$f> };
+    my %cc = map { hex($_) => 1 } split / /, $ARGV[3];
+    my %w = map { hex } split / /, "80 20AC 82 201A 83 0192 84 201E 85 2026 86 2020 87 2021 88 02C6 89 2030 8A 0160 8B 2039 8C 0152 8E 017D 91 2018 92 2019 93 201C 94 201D 95 2022 96 2013 97 2014 98 02DC 99 2122 9A 0161 9B 203A 9C 0153 9E 017E 9F 0178";
+    my @c = (0 .. 0xFF, keys %set, 0xD800, 0xDFFF, 0x10FFFF, 0x110000);
+    for my $k (keys %set) { for my $d ($k - 1, $k + 1) { push @c, $d unless $set{$d} || $d < 0 } }
+    my %u; @c = sort { $a <=> $b } grep { !$u{$_}++ } @c;
+    open my $in, ">", $ARGV[1] or die; open my $want, ">", $ARGV[2] or die;
+    for my $c (@c) {
+      my $e = ($c == 0 || ($c >= 0xD800 && $c <= 0xDFFF) || $c > 0x10FFFF) ? 0xFFFD : exists $w{$c} ? $w{$c} : $c;
+      my $v = ($set{$e} || $cc{$e}) ? "" : ($e > 32 && $e < 127) ? chr($e) : " ";
+      for my $f ("$c", "000$c", sprintf("x%X", $c), sprintf("X%x", $c), sprintf("x000%x", $c)) {
+        for my $semi (";", "") { print $in "q&#$f${semi}z\n"; print $want "q${v}z\n" } } }
+  ' "$WORK/m10j_set.txt" "$1" "$2" "$M10_CC"
+}
+M10J_SEMI="$WORK/m10j_semicolon.html"; mrender "$M10J_SEMI" '<p>Rowan travels on a Rurit&#97;nian passport, valid to 2033.</p>'
+m10j_stream() { # <reading> <file> -> 1 when its stream through the decoder carries the word ruritanian, else 0
+  local w
+  w="$( { "$1" "$2" | _decode_entities | _norm_words; } 2>/dev/null )"
+  case "$w" in *ruritanian*) printf 1 ;; *) printf 0 ;; esac
+}
+m10j_assert() { # one verdict
+  local i ok=0 n=0 bad="" got p ctl="" r gn gok
+  for p in strip_to_text_blocks strip_to_published_text strip_to_joined_text strip_to_shape_text strip_to_text_blocks_at_browser_end strip_to_joined_text_at_browser_end strip_to_text_blocks_at_browser_read strip_to_joined_text_at_browser_read strip_to_joined_text_at_browser_render; do
+    ctl="$ctl$(m10j_stream "$p" "$M10J_SEMI")"
+  done
+  if [ "$ctl" != 111111111 ]; then
+    FAIL "M10j: CONTROL — the letter written with its semicolon was read inside the value on the nine arms as [$ctl] (want 111111111), so the decoder does not read it and the fold below is not graded against it"
+    return 0
+  fi
+  for i in "${!M10J_IN[@]}"; do
+    n=$((n+1)); got="$(printf '%s\n' "${M10J_IN[$i]}" | _guard_fold_invisible 2>/dev/null)"
+    if [ "$got" = "${M10J_OUT[$i]}" ]; then ok=$((ok+1)); else bad="$bad $i"; fi
+  done
+  m10j_grammar "$WORK/m10j_in.txt" "$WORK/m10j_want.txt"
+  _guard_fold_invisible < "$WORK/m10j_in.txt" 2>"$WORK/m10j_fold.err" | _decode_entities > "$WORK/m10j_got.txt" 2>>"$WORK/m10j_fold.err"
+  gn="$(wc -l < "$WORK/m10j_want.txt" | tr -d ' ')"
+  gok="$(perl -e 'open my $a, "<", $ARGV[0] or die; open my $b, "<", $ARGV[1] or die; my $k = 0; while (defined(my $x = <$a>)) { my $y = <$b>; $k++ if defined $y && $x eq $y } print $k' "$WORK/m10j_got.txt" "$WORK/m10j_want.txt")"
+  r="$(m10j_stream strip_to_text_blocks_at_browser_read "$WORK/m10_num-dec.html")$(m10j_stream strip_to_joined_text_at_browser_read "$WORK/m10_num-dec.html")$(m10j_stream strip_to_text_blocks_at_browser_read "$WORK/m10_num-hex.html")$(m10j_stream strip_to_joined_text_at_browser_read "$WORK/m10_num-hex.html")$(m10j_stream strip_to_text_blocks_at_browser_read "$WORK/m10_num-cap-bare.html")$(m10j_stream strip_to_joined_text_at_browser_read "$WORK/m10_num-cap-bare.html")"
+  if [ "$gn" -lt 40000 ]; then
+    FAIL "M10j: SENSITIVITY — the grammar's population holds $gn line(s) (want at least 40000), so its sweep reads nothing"
+  elif [ "$n" -eq 23 ] && [ "$ok" -eq 23 ] && [ "$gok" = "$gn" ] && [ ! -s "$WORK/m10j_fold.err" ] && [ "$r" = 111111 ]; then
+    PASS "M10j: the reference fold reads each numeric reference as a browser does — in decimal, or in hexadecimal after x or X, with or without its semicolon and with leading zeros, read as HTML reads it, zero, a surrogate and a value past U+10FFFF as U+FFFD and 0x80–0x9F through the Windows-1252 table; a named, legacy or numeric reference to a character of the three classes is dropped; a named reference outside the two classes is written back as it was ($ok of $n lines); over all $gn forms of the code points graded, the fold and the decoder draw what the oracle draws, with nothing on stderr — and the seventh and eighth readings read the letter written with no semicolon inside the value as the letter, in decimal and in hexadecimal after x and X; CONTROL — with its semicolon the letter decodes on all nine arms"
+  else
+    FAIL "M10j: $ok of $n fold lines as a browser reads them (want 23:${bad:- none}); $gok of $gn forms drawn as the oracle draws them (want all), stderr $(wc -c < "$WORK/m10j_fold.err" | tr -d ' ') byte(s) (want 0); the seventh and eighth readings read the letter written with no semicolon, decimal and hexadecimal after x and X, as [$r] (want 111111)"
+  fi
+}
+m10j_assert
+
+# M10k–M10o — A MATCHER THAT FAILS ON ONE LATER READING'S STREAM ALONE IS UNDETERMINED (rc=2). L17's matcher cell
+# fails the matcher on every joined stream at once, so the third arm's code is the one read. Each of these fails
+# it on the stream of one reading only — the seventh, the eighth, the fifth, the sixth or the ninth — so that reading's own
+# non-hit code is what the guard has to read. L4a's clean render, which publishes with the matcher working, must
+# then be refused as UNDETERMINED. CONTROL, graded first: with nothing stubbed it publishes (rc=0), and the stub
+# leaves a marker on the stream it answered for, so a refusal is that stream's.
+m10_cell() { # <stream> <marker dir> [stub] -> the guard's status on L4a's clean render, outside the recorder; with stub, _guard_match exits 2 on that stream alone and leaves a marker in the directory
+  ( PP_ON=0; m10_st="$1"; m10_md="$2"
+    if [ "${3:-}" = stub ]; then
+      eval "$(declare -f _guard_match | sed '1s/^_guard_match/m10_real_match/')"
+      _guard_match() { case "$3" in */"$m10_st".words) : > "$m10_md/fired"; return 2 ;; esac; m10_real_match "$@"; }
+    fi
+    verify_publishable_content "$LCLEAN" "$LTD" >/dev/null 2>&1; printf '%s' "$?" )
+}
+m10_cell_assert() { # <id> <stream> <reading> — one verdict
+  local id="$1" st="$2" what="$3" c s d fired=0
+  d="$(mktemp -d "$WORK/m10cell.XXXXXX")"
+  c="$(m10_cell "$st" "$d")"
+  if [ -e "$d/fired" ] || [ "$c" != 0 ]; then
+    FAIL "$id: CONTROL — with the matcher working L4a's clean render read rc=$c (want 0), or a marker stood before the stub ran, so a refusal below is not a measurement"
+    return 0
+  fi
+  s="$(m10_cell "$st" "$d" stub)"; [ -e "$d/fired" ] && fired=1
+  if [ "$s" = 2 ] && [ "$fired" -eq 1 ]; then
+    PASS "$id: a matcher that fails on $what's stream alone is UNDETERMINED (rc=2) on L4a's clean render, so that reading's own non-hit code is read; CONTROL — with the matcher working the render publishes (rc=$c), and the stub answered on that stream"
+  else
+    FAIL "$id: with the matcher failing on $what's stream alone L4a's clean render read rc=$s (want 2), the stub answered on that stream: $fired (want 1) — a matcher that could not run on that reading reached a verdict"
+  fi
+}
+m10_cell_assert M10k read-visible     "the seventh reading"
+m10_cell_assert M10l read-joined      "the eighth reading"
+m10_cell_assert M10m browser-visible  "the fifth reading"
+m10_cell_assert M10n browser-joined   "the sixth reading"
+m10_cell_assert M10o render-joined    "the ninth reading"
+
+# M10p — THE SEVENTH AND EIGHTH READINGS DO NOT READ THE RENDER COPY. Over every page group M has rendered, and
+# M10d's pages, the seventh and eighth readings' streams are byte-identical to what they read with the pre-pass's
+# drop taken out; and wherever a page carries none of the elements the render copy drops — no <template>, no
+# <noscript>, no hidden attribute, no <rp>, <noembed>, <noframes> or <audio>, and no <title> after its <body> or
+# beside another — the render copy is the guard copy, byte for byte. So the drop the ninth reads changes nothing
+# the seventh and eighth read. SENSITIVITY: on each of M10a's pages of text a browser never renders,
+# the ninth reading's stream differs from the eighth's.
+m10p_streams() { # <file> <out> — the seventh and eighth readings' streams of the file, one after the other
+  { strip_to_text_blocks_at_browser_read "$1"; printf '\001\n'; strip_to_joined_text_at_browser_read "$1"; } > "$2" 2>/dev/null
+}
+m10p_assert() { # one verdict
+  local f n=0 same=0 m=0 eq=0 sens=0 p bad=""
+  for p in tmpl noscr hid-span hid-div title-body rp noembed noframes audio; do
+    strip_to_joined_text_at_browser_read "$WORK/m10_$p.html" > "$WORK/m10p_j.out" 2>/dev/null
+    strip_to_joined_text_at_browser_render "$WORK/m10_$p.html" > "$WORK/m10p_r.out" 2>/dev/null
+    [ -s "$WORK/m10p_r.out" ] && ! cmp -s "$WORK/m10p_j.out" "$WORK/m10p_r.out" && sens=$((sens+1))
+  done
+  if [ "$sens" -ne 9 ]; then
+    FAIL "M10p: SENSITIVITY — on $sens of M10a's 9 pages of text a browser never renders the ninth reading's stream differs from the eighth's (want 9), so an equality below says nothing about the drop"
+    return 0
+  fi
+  for f in "$WORK"/m_*.html "$WORK"/m1[a-z]*.html "$WORK"/m[2-9]*.html "$WORK"/m10_*.html "$WORK"/m10b_*.html "$WORK"/m10d_*.html; do
+    [ -r "$f" ] || continue
+    [ "$(wc -c < "$f")" -lt 65536 ] || continue
+    n=$((n+1))
+    m10p_streams "$f" "$WORK/m10p_as.out"
+    ( m10_rewrite _browser_read_markup '$R = $m eq "render"' '$R = 0'; m10p_streams "$f" "$WORK/m10p_no.out" )
+    if [ -s "$WORK/m10p_as.out" ] && cmp -s "$WORK/m10p_as.out" "$WORK/m10p_no.out"; then same=$((same+1)); else bad="$bad ${f##*/}"; fi
+    if ! LC_ALL=C grep -qi -e '<template' -e '<noscript' -e 'hidden' -e '<rp' -e '<noembed' -e '<noframes' -e '<audio' "$f" \
+       && ! perl -0777 -ne 'exit((/<body\b.*?<title\b/is || (() = /<title\b/gi) > 1) ? 0 : 1)' "$f"; then
+      m=$((m+1))
+      _browser_read_markup "$f" guard > "$WORK/m10p_g.out" 2>/dev/null; _browser_read_markup "$f" render > "$WORK/m10p_d.out" 2>/dev/null
+      if [ -s "$WORK/m10p_g.out" ] && cmp -s "$WORK/m10p_g.out" "$WORK/m10p_d.out"; then eq=$((eq+1)); else bad="$bad ${f##*/}(copy)"; fi
+    fi
+  done
+  if [ "$n" -ge 100 ] && [ "$same" -eq "$n" ] && [ "$m" -ge 50 ] && [ "$eq" -eq "$m" ]; then
+    PASS "M10p: the seventh and eighth readings do not read the render copy — over $n pages, their streams are byte-identical to what they read with the pre-pass's drop taken out, and on the $m of them that carry none of the elements the render copy drops the render copy is the guard copy byte for byte; SENSITIVITY — on M10a's $sens pages of text a browser never renders, the ninth reading's stream differs from the eighth's"
+  else
+    FAIL "M10p: of $n pages (want at least 100) $same read as they read with the drop taken out (want all), and of $m pages carrying none of the elements it drops (want at least 50) $eq render copies are the guard copy (want all:${bad:- none}) — the drop reached a reading that must not read it"
+  fi
+}
+m10p_assert
+
+# M10q — A RENDER HOLDING A NUL BYTE IS UNDETERMINED (rc=2), refused before any reading runs, its refusal naming the
+# byte, as the build-source check refuses a bound file holding one. One page writes Rowan's passport value whole on
+# a line that carries a NUL byte before it; a clean page carries one in an ordinary sentence. Each is refused, and a
+# stand-in for _guard_arm, which leaves a marker in a fresh directory whenever a reading runs, leaves none. CONTROL,
+# graded first: the pages hold one NUL byte each and the control page none, and the control — the first page with
+# the byte removed — aborts as a HIT the visible arm names at the value's line, a reading having run.
+M10Q_NUL="$WORK/m10q_nul.html"; M10Q_CTL="$WORK/m10q_ctl.html"; M10Q_CLEAN="$WORK/m10q_clean.html"
+mrender "$M10Q_NUL" "<p>Note@NUL@: $M10_PLAIN</p>"; perl -pi -e 's/\@NUL\@/\0/' "$M10Q_NUL"
+mrender "$M10Q_CTL" "<p>Note: $M10_PLAIN</p>"
+mrender "$M10Q_CLEAN" '<p>Dinner at the counter@NUL@ two streets over.</p>'; perl -pi -e 's/\@NUL\@/\0/' "$M10Q_CLEAN"
+m10q_nuls() { # <file> -> how many NUL bytes it holds
+  printf '%s' "$(( $(wc -c < "$1") - $(LC_ALL=C tr -d '\000' < "$1" | wc -c) ))"
+}
+m10q_run() { # <render> -> "<status>|<line>|<projection>|<ran>" — the guard's verdict, outside the recorder, and 1 when a reading ran
+  ( m10q_d="$(mktemp -d "$WORK/m10q.XXXXXX")"
+    eval "$(declare -f _guard_arm | sed '1s/^_guard_arm/m10q_real_arm/')"
+    _guard_arm() { : > "$m10q_d/ran"; m10q_real_arm "$@"; }
+    r="$(m10_read "$1" "$M10_TD")"
+    if [ -e "$m10q_d/ran" ]; then printf '%s|1' "$r"; else printf '%s|0' "$r"; fi )
+}
+m10q_assert() { # one verdict
+  local nn nk nc c n k why=0
+  nn="$(m10q_nuls "$M10Q_NUL")"; nk="$(m10q_nuls "$M10Q_CLEAN")"; nc="$(m10q_nuls "$M10Q_CTL")"
+  c="$(m10q_run "$M10Q_CTL")"
+  if [ "$nn" != 1 ] || [ "$nk" != 1 ] || [ "$nc" != 0 ] || [ "$c" != "1|17|visible text|1" ]; then
+    FAIL "M10q: CONTROL — the two pages hold $nn and $nk NUL byte(s) and the control page $nc (want 1, 1 and 0), and the control page read '$c' (want '1|17|visible text|1'), so a refusal below is not a measurement"
+    return 0
+  fi
+  n="$(m10q_run "$M10Q_NUL")"
+  case "$(cat "$WORK/m10_read.err" 2>/dev/null)" in *"NUL byte"*) why=1 ;; esac
+  k="$(m10q_run "$M10Q_CLEAN")"
+  if [ "$n" = "2|||0" ] && [ "$k" = "2|||0" ] && [ "$why" -eq 1 ]; then
+    PASS "M10q: a render holding a NUL byte is UNDETERMINED (rc=2) before any reading runs, its refusal naming the byte — the page carrying Rowan's passport value whole on the byte's line, and a clean page carrying one in a sentence, each refused with no reading run; CONTROL — the same page with the byte removed aborts, named 'visible text' at line 17, a reading having run, and the pages hold one NUL byte each and the control page none"
+  else
+    FAIL "M10q: the page with the value read '$n' and the clean page '$k' (want '2|||0' for each: refused, no reading run), and the refusal names the byte: $why (want 1) — a render holding a NUL byte reached a reading, or a verdict"
+  fi
+}
+m10q_assert
+
+# M10r — ONE DEFINITION OF THE CONTROL CHARACTERS CHROMIUM 156 DRAWS NOTHING FOR. The octal text of _GUARD_CC_OCTAL
+# occurs once in the publish script, in its definition, and in no function body, and _guard_fold_invisible is the
+# one function that names it. THE SET: M10_CC above, the code points of category Cc that Chromium 156 draws
+# nothing for between two letters. Every member is dropped by the fold, raw and in each numeric form HTML reads; every
+# other code point of category Cc is kept, raw, and as a reference written back as HTML reads it — save U+0000 and
+# U+0001 raw, which the guard refuses (M10q) and the guard copy drops before the fold, and U+000A raw, which ends a
+# line. SENSITIVITY: the scan finds the definition, and the sweep holds every member's forms and the rest of Cc.
+m10r_lines() { # <in> <want> — each code point of category Cc in its forms to <in>, what the fold writes to <want>
+  perl -e '
+    my %cc = map { hex($_) => 1 } split / /, $ARGV[0];
+    my %w = map { hex } split / /, "80 20AC 82 201A 83 0192 84 201E 85 2026 86 2020 87 2021 88 02C6 89 2030 8A 0160 8B 2039 8C 0152 8E 017D 91 2018 92 2019 93 201C 94 201D 95 2022 96 2013 97 2014 98 02DC 99 2122 9A 0161 9B 203A 9C 0153 9E 017E 9F 0178";
+    open my $in, ">", $ARGV[1] or die; open my $want, ">", $ARGV[2] or die;
+    for my $c (0 .. 0x1F, 0x7F .. 0x9F) {
+      my $e = $c == 0 ? 0xFFFD : exists $w{$c} ? $w{$c} : $c;
+      unless ($c == 0 || $c == 1 || $c == 10) { my $u = chr $c; utf8::encode($u); print $in "q${u}z\n"; print $want ($cc{$c} ? "qz\n" : "q${u}z\n") }
+      for my $f ("$c;", "000$c;", sprintf("x%X;", $c), sprintf("X%x;", $c), "$c") { print $in "q&#${f}z\n"; print $want ($cc{$e} ? "qz\n" : "q&#${e};z\n") }
+    }' "$M10_CC" "$1" "$2"
+}
+m10r_assert() { # one verdict
+  local cc="${_GUARD_CC_OCTAL:-}" vn='$_GUARD_' cn fn b c rd="" nr=0 lit=0 ncc gn gm gok
+  cn="${vn}CC_OCTAL"
+  if [ -z "$cc" ]; then
+    FAIL "M10r: SENSITIVITY — the control-character class is not defined in this shell, so a scan for its copies reads nothing"
+    return 0
+  fi
+  m10r_lines "$WORK/m10r_in.txt" "$WORK/m10r_want.txt"
+  gn="$(wc -l < "$WORK/m10r_want.txt" | tr -d ' ')"; gm="$(grep -c -x 'qz' "$WORK/m10r_want.txt")"
+  if [ "$gn" -lt 380 ] || [ "$gm" -ne 18 ]; then
+    FAIL "M10r: SENSITIVITY — the sweep holds $gn line(s), $gm of them a member's form (want at least 380, and 18), so it reads nothing"
+    return 0
+  fi
+  ncc="$(LC_ALL=C grep -c -F -e "$cc" "$SELF_PUBLISH")"
+  for fn in $M10G_FNS; do
+    b="$(declare -f "$fn" 2>/dev/null)"; c="$(m10_count "$b" "$cn")"
+    if [ "$c" -gt 0 ]; then nr=$((nr+c)); rd="$rd $fn:$c"; fi
+    lit=$(( lit + $(m10_count "$b" "$cc") ))
+  done
+  _guard_fold_invisible < "$WORK/m10r_in.txt" > "$WORK/m10r_got.txt" 2>"$WORK/m10r_fold.err"
+  gok="$(perl -e 'open my $a, "<", $ARGV[0] or die; open my $b, "<", $ARGV[1] or die; my $k = 0; while (defined(my $x = <$a>)) { my $y = <$b>; $k++ if defined $y && $x eq $y } print $k' "$WORK/m10r_got.txt" "$WORK/m10r_want.txt")"
+  if [ "$ncc" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 1 ] && [ "$rd" = ' _guard_fold_invisible:1' ] && [ "$gok" = "$gn" ] && [ ! -s "$WORK/m10r_fold.err" ]; then
+    PASS "M10r: one definition of the control characters Chromium 156 draws nothing for — its octal text occurs once in the publish script, in its definition, and in no function body, and _guard_fold_invisible is the one function that reads it (${nr} read); over all $gn lines the fold drops each member, raw and in each numeric form HTML reads, and keeps every other control character, raw and as a reference written back as HTML reads it, with nothing on stderr; SENSITIVITY — the sweep holds $gm member forms among $gn lines"
+  else
+    FAIL "M10r: the class text occurs $ncc time(s) in the script (want 1) and $lit time(s) in function bodies (want 0); read by${rd:- nothing} ($nr, want _guard_fold_invisible once); $gok of $gn lines folded as HTML reads them (want all), stderr $(wc -c < "$WORK/m10r_fold.err" | tr -d ' ') byte(s) (want 0)"
+  fi
+}
+m10r_assert
+
+# M10s — A RENDER HOLDING A NUL BYTE IS UNDETERMINED (rc=2) IN FOUR MORE PLACES, a second arm beside M10q. One page
+# carries the byte in a comment in its head's style sheet and Rowan's passport value whole in its body; one carries it
+# inside the value's word; a clean page carries it after </html>; and another clean page carries it as its first byte.
+# Each is refused before any reading runs, its refusal naming the byte, and M10q's stand-in for _guard_arm leaves no
+# marker. CONTROL, graded first: each page holds one NUL byte, and with the byte removed each value page aborts as a
+# HIT the visible arm names at the value's line, and each clean page publishes, a reading having run on each.
+M10S_PAGES="head word tail lead"
+mrender "$WORK/m10s_head.html" "<p>$M10_PLAIN</p>"; perl -pi -e 's{</style>}{/*\0*/</style>}' "$WORK/m10s_head.html"
+mrender "$WORK/m10s_word.html" '<p>Rowan travels on a Rurit@NUL@anian passport, valid to 2033.</p>'; perl -pi -e 's/\@NUL\@/\0/' "$WORK/m10s_word.html"
+mrender "$WORK/m10s_tail.html" '<p>Dinner at the counter two streets over.</p>'; printf '\000' >> "$WORK/m10s_tail.html"
+mrender "$WORK/m10s_leadsrc.html" '<p>Dinner at the counter two streets over.</p>'
+{ printf '\000'; cat "$WORK/m10s_leadsrc.html"; } > "$WORK/m10s_lead.html"
+m10s_assert() { # one verdict
+  local p f t c w r n=0 ok=0 why=0 ctl=0 bad=""
+  for p in $M10S_PAGES; do
+    f="$WORK/m10s_$p.html"; t="$WORK/m10s_${p}_ctl.html"
+    LC_ALL=C tr -d '\000' < "$f" > "$t"
+    c="$(m10q_run "$t")"
+    case "$p" in head|word) w='1|17|visible text|1' ;; *) w='0|||1' ;; esac
+    if [ "$(m10q_nuls "$f")" = 1 ] && [ "$(m10q_nuls "$t")" = 0 ] && [ "$c" = "$w" ]; then ctl=$((ctl+1)); else bad="$bad $p='$c'"; fi
+  done
+  if [ "$ctl" -ne 4 ]; then
+    FAIL "M10s: CONTROL — $ctl of the 4 pages hold one NUL byte and, with it removed, read as wanted (want 4:${bad}) — each value page '1|17|visible text|1', each clean page '0|||1' — so a refusal below is not a measurement"
+    return 0
+  fi
+  for p in $M10S_PAGES; do
+    n=$((n+1)); r="$(m10q_run "$WORK/m10s_$p.html")"
+    case "$(cat "$WORK/m10_read.err" 2>/dev/null)" in *"NUL byte"*) why=$((why+1)) ;; esac
+    if [ "$r" = "2|||0" ]; then ok=$((ok+1)); else bad="$bad $p='$r'"; fi
+  done
+  if [ "$n" -eq 4 ] && [ "$ok" -eq 4 ] && [ "$why" -eq 4 ]; then
+    PASS "M10s: a render holding a NUL byte is UNDETERMINED (rc=2) before any reading runs, its refusal naming the byte, on four pages beside M10q's — the byte in a comment in the head's style sheet above Rowan's passport value, inside the value's word, after </html> on a clean page, and as a clean page's first byte — each refused with no reading run; CONTROL — each page holds one NUL byte, and with it removed the two value pages abort, named 'visible text' at line 17, and the two clean pages publish, a reading having run on each"
+  else
+    FAIL "M10s: $ok of $n pages read '2|||0' (want 4:${bad:- none}: refused, no reading run), and $why refusal(s) name the byte (want 4) — a render holding a NUL byte reached a reading, or a verdict"
+  fi
+}
+m10s_assert
+
+# M10t and M10u — THE RENDER COPY'S <rp> AND <audio> BOUNDS, A SECOND ARM FOR EACH, beside M10a's pages: on the
+# pages below, the text under an <rp>, or an <audio>, that the file leaves unended is read by the ninth reading.
+# On a page carrying a ruby whose <rp> ends unwritten, or an <rp> the file never ends — and on a page carrying an
+# <audio> left unended, alone, before a later <audio>, before a stray </audio> or with an </audio> inside a comment
+# after its fallback text — every line of the ninth reading's stream below that line is the eighth's, and carries
+# the text written there. CONTROL, graded
+# first: on pages whose <rp>, or <audio>, is ended by its end tag in lowercase, in capitals, with a space before its
+# `>` and over two lines, the ninth reading's stream differs from the eighth's on that element's line and is the
+# eighth's on every line below it.
+M10_BELOW='<p>Then the long market lane past the old harbour wall, and lunch by the water.</p>'
+mrender "$WORK/m10t_end.html"   "$(printf '<p>A tile<rp>q</rp>work sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_upper.html" "$(printf '<p>A tile<RP>q</RP>work sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_space.html" "$(printf '<p>A tile<rp>q</rp >work sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_lines.html" "$(printf '<p>A tile<rp>q</rp\n>work sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_terse.html" "$(printf '<p>A <ruby>tile<rp>(<rt>t<rp>)</ruby> sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_open.html"  "$(printf '<p>A <ruby>tile<rp>(</ruby> sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_end.html"   "$(printf '<p>A quiet<audio>q</audio>hour by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_upper.html" "$(printf '<p>A quiet<AUDIO>q</AUDIO>hour by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_space.html" "$(printf '<p>A quiet<audio>q</audio >hour by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_lines.html" "$(printf '<p>A quiet<audio>q</audio\n>hour by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_open.html"  "$(printf '<div><p>Song <audio>fallback</p></div>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_later.html" "$(printf '<div><p>Song <audio>fallback</p></div>\n%s\n<p><audio controls src="a.mp3"></audio></p>' "$M10_BELOW")"
+mrender "$WORK/m10u_stray.html" "$(printf '<div><p>Song <audio>fallback</p></div>\n%s\n<p>The end.</audio></p>' "$M10_BELOW")"
+mrender "$WORK/m10u_com.html"   "$(printf '<div><p>Song <audio>fallback<!-- </audio> --></p></div>\n%s' "$M10_BELOW")"
+m10tu_below() { # <file> -> 0 when the ninth reading's stream is the eighth's from line 18 on, carrying the text below, and neither is empty
+  strip_to_joined_text_at_browser_read "$1" > "$WORK/m10tu_j.out" 2>/dev/null
+  strip_to_joined_text_at_browser_render "$1" > "$WORK/m10tu_r.out" 2>/dev/null
+  [ -s "$WORK/m10tu_j.out" ] && [ -s "$WORK/m10tu_r.out" ] || return 1
+  tail -n +18 "$WORK/m10tu_j.out" > "$WORK/m10tu_jb.out"; tail -n +18 "$WORK/m10tu_r.out" > "$WORK/m10tu_rb.out"
+  LC_ALL=C grep -q 'harbour' "$WORK/m10tu_rb.out" && cmp -s "$WORK/m10tu_jb.out" "$WORK/m10tu_rb.out"
+}
+m10tu_on() { # -> 0 when the two streams m10tu_below last wrote differ on line 17, the element's
+  [ "$(sed -n 17p "$WORK/m10tu_j.out")" != "$(sed -n 17p "$WORK/m10tu_r.out")" ]
+}
+m10tu_assert() { # <id> <prefix> <element> <unended pages> — one verdict
+  local id="$1" x="$2" el="$3" keep="$4" p n=0 ok=0 ctl=0 bad=""
+  for p in end upper space lines; do
+    if m10tu_below "$WORK/${x}_$p.html" && m10tu_on; then ctl=$((ctl+1)); else bad="$bad $p"; fi
+  done
+  if [ "$ctl" -ne 4 ]; then
+    FAIL "$id: CONTROL — on $ctl of the 4 pages whose $el is ended the ninth reading's stream differs from the eighth's on its line and is the eighth's below it (want 4:${bad}), so an equality below is not a measurement"
+    return 0
+  fi
+  for p in $keep; do
+    n=$((n+1)); if m10tu_below "$WORK/${x}_$p.html"; then ok=$((ok+1)); else bad="$bad $p"; fi
+  done
+  if [ "$n" -gt 0 ] && [ "$ok" -eq "$n" ]; then
+    PASS "$id: the text below an $el the file leaves unended is read by the ninth reading — on all $n pages ($keep) every line of its stream below that line is the eighth's and carries the text written there; CONTROL — on the 4 pages whose $el is ended by its end tag in lowercase, in capitals, with a space before its '>' and over two lines, the ninth reading's stream differs from the eighth's on that line and is the eighth's below it"
+  else
+    FAIL "$id: on $ok of $n pages carrying an $el the file leaves unended the ninth reading's stream below it is the eighth's (want all:${bad:- none}) — the text below it was not read"
+  fi
+}
+m10t_assert() { m10tu_assert M10t m10t '<rp>' 'terse open'; }
+m10u_assert() { m10tu_assert M10u m10u '<audio>' 'open later stray com'; }
+m10t_assert
+m10u_assert
 
 # ── Group N (PR-7 / OB-1) — the conjunctive window is scoped to one block ────
 # W=25 was calibrated on a fixture carrying ONE occurrence of each token. A real
@@ -5621,9 +6604,9 @@ m6d_assert() { # one verdict
   g="$(pp_legacy_verify "$M1T_SC" "$MTD")"
   if pp_regressed "${M1T_SC##*/}" "$h" "$g" "$PP_FENCE"; then fl=yes; fi
   if [ "$h" = "0" ] && [ "$g" = "1" ] && [ "$fl" = "yes" ]; then
-    PASS "M6d: pre-0.60.0 parity — ARMED-RED: #2055's leak page, graded with the published lookahead put back to the exact closing tag and the two browser-ended readings read as their twins, publishes (rc=$h) where the guard before 0.60.0 blocks it (rc=$g), and M6b's predicate flags the pair, so the cells can fail on that two-part mutant"
+    PASS "M6d: pre-0.60.0 parity — ARMED-RED: #2055's leak page, graded with the published lookahead put back to the exact closing tag and the browser-ended and browser-read readings read as their twins, publishes (rc=$h) where the guard before 0.60.0 blocks it (rc=$g), and M6b's predicate flags the pair, so the cells can fail on that two-part mutant"
   else
-    FAIL "M6d: pre-0.60.0 parity — with the published lookahead put back to the exact closing tag and the two browser-ended readings read as their twins the guard gives rc=$h (want 0), the legacy guard rc=$g (want 1), M6b's predicate flagged it: $fl (want yes). The cells could not see the regression #2055 repairs, with the readings #2117 adds taken out of the way"
+    FAIL "M6d: pre-0.60.0 parity — with the published lookahead put back to the exact closing tag and the browser-ended and browser-read readings read as their twins the guard gives rc=$h (want 0), the legacy guard rc=$g (want 1), M6b's predicate flagged it: $fl (want yes). The cells could not see the regression #2055 repairs, with the readings #2117 and #2285 add taken out of the way"
   fi
 }
 m6d_assert
@@ -6413,8 +7396,12 @@ s_fixture() { # <name> <viewpoint-time> <marker> -> echoes the trip dir
   printf '%s' "$d"
 }
 
-s_record() { # <file> <digest> <second-key>
-  printf 'digest=%s\n%s=2027-06-01T00:00:00Z\n' "$2" "$3" > "$1"
+s_record() { # <file> <digest> <second-key> — a record this engine writes ends with its reading (#2286);
+  # a legacy one, CRC-shaped as an engine before #719 wrote it, carries none
+  case "$2" in
+    *-*) printf 'digest=%s\n%s=2027-06-01T00:00:00Z\n' "$2" "$3" > "$1" ;;
+    *)   printf 'digest=%s\n%s=2027-06-01T00:00:00Z\nreading=%s\n' "$2" "$3" "$_ITINERARY_READING" > "$1" ;;
+  esac
 }
 
 # ── S0 — THE DENOMINATOR. Every "unchanged" verdict below is an equality between two
@@ -6834,14 +7821,14 @@ fi
 # cannot fake it. Its sensitivity arm is strip_to_text, which legitimately keeps a
 # fallback and is byte-frozen by #550 AC 5: the detector demonstrably fires on the shape
 # it is looking for, so the zero on this projection is a measurement.
-S11_BODY_ITIN="$(declare -f strip_to_itinerary_text)"
+S11_BODY_ITIN="$(declare -f strip_to_itinerary_text)$(declare -f _itinerary_program)$(declare -f _browser_read_markup)"
 S11_BODY_TEXT="$(declare -f strip_to_text)"
 case "$S11_BODY_ITIN" in *'||'*) S11_ITIN_LIMB=1 ;; *) S11_ITIN_LIMB=0 ;; esac
 case "$S11_BODY_TEXT" in *'||'*) S11_TEXT_LIMB=1 ;; *) S11_TEXT_LIMB=0 ;; esac
 case "$S11_BODY_ITIN" in *zzz_not_a_real_identifier*) S11_ITIN_SPEC=1 ;; *) S11_ITIN_SPEC=0 ;; esac
 if [ "${#S11_BODY_ITIN}" -gt 0 ] && [ "${#S11_BODY_TEXT}" -gt 0 ] \
    && [ "$S11_ITIN_LIMB" -eq 0 ] && [ "$S11_TEXT_LIMB" -eq 1 ] && [ "$S11_ITIN_SPEC" -eq 0 ]; then
-  PASS "S11f: the parsed body of strip_to_itinerary_text (${#S11_BODY_ITIN}B) carries 0 fallback limbs; the sensitivity arm found 1 in strip_to_text (${#S11_BODY_TEXT}B), which legitimately keeps one, and the specificity arm found a fabricated token in 0 of them — the zero is a measurement, and any future second limb of any kind fails here"
+  PASS "S11f: the parsed bodies of strip_to_itinerary_text, _itinerary_program and _browser_read_markup (${#S11_BODY_ITIN}B) carry 0 fallback limbs; the sensitivity arm found 1 in strip_to_text (${#S11_BODY_TEXT}B), which legitimately keeps one, and the specificity arm found a fabricated token in 0 of them — the zero is a measurement, and any future second limb of any kind fails here"
 else
   FAIL "S11f: itinerary-limb=$S11_ITIN_LIMB text-limb=$S11_TEXT_LIMB specificity=$S11_ITIN_SPEC itin=${#S11_BODY_ITIN}B text=${#S11_BODY_TEXT}B — the itinerary projection carries a second limb (or the detector cannot see the one strip_to_text carries, in which case its zero proves nothing)"
 fi
@@ -7147,7 +8134,8 @@ fi
 #         moves the digest, so S13a's equality is caused by the opener and by nothing
 #         else the fixture varies
 #   S13d  THE BOUNDARY IN BYTES — subject and control digest the SAME, which is what
-#         this file's "attribute values are outside the digest" claim means measurably
+#         this file's "an attribute a browser does not render is outside the digest" claim
+#         means measurably
 #   S13e  D12 — `generated:` drift still moves nothing, ON THE HAZARD SHAPE
 #   S13f  AI-013 — #551's build-time prune is still digest-neutral. NAMED and asserted
 #         rather than assumed: the prune is digest-neutral only because this block
@@ -7253,13 +8241,14 @@ else
   FAIL "S13c: the control render, which carries no attribute-borne '<!--' at all, digested '$S13_CA' and '$S13_CB' across a real plan edit — the fixture or the projection cannot see an itinerary change even with nothing to swallow it, so S13a grades nothing"
 fi
 
-# ── S13d — THE BOUNDARY IN BYTES. This file states that attribute values are OUTSIDE
-# the itinerary digest. Subject and control are the same itinerary differing in exactly
-# one attribute value, so that claim has a measurement: they must digest the SAME.
+# ── S13d — THE BOUNDARY IN BYTES. This file states that an attribute a browser does not
+# render is OUTSIDE the itinerary digest, and data-tpl is one. Subject and control are the
+# same itinerary differing in exactly one such attribute value, so that claim has a
+# measurement: they must digest the SAME.
 if [ -z "$S13_SA" ] || [ -z "$S13_CA" ]; then
   FAIL "S13d: a digest was empty (subject='$S13_SA' control='$S13_CA'), so the equality below would compare nothing"
 elif [ "$S13_SA" = "$S13_CA" ] && [ "$S13_SB" = "$S13_CB" ]; then
-  PASS "S13d: adding a data-tpl attribute carrying a '<!--' moves the itinerary digest NOT AT ALL — subject and control agree at $S13_SA before the edit and at $S13_SB after it. That is this file's declared boundary ('attribute values' are outside the digest) stated in bytes rather than in prose, and S13c shows the same pair still discriminates a plan change"
+  PASS "S13d: adding a data-tpl attribute carrying a '<!--' moves the itinerary digest NOT AT ALL — subject and control agree at $S13_SA before the edit and at $S13_SB after it. That is this file's declared boundary (an attribute a browser does not render is outside the digest) stated in bytes rather than in prose, and S13c shows the same pair still discriminates a plan change"
 else
   FAIL "S13d: an attribute value is INSIDE the itinerary digest — subject/control read $S13_SA/$S13_CA before the edit and $S13_SB/$S13_CB after it. A render that merely carries a '<!--' in an attribute digests differently from the identical itinerary without one, so the boundary this file declares is not the boundary it computes"
 fi
@@ -7774,7 +8763,7 @@ fi
 # construction: perl invoked through a variable or by a path (`$PERL`, `/usr/bin/perl`),
 # and a change that removes one program while adding another, because it compares a count
 # and not a set.
-S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _decode_entities strip_to_itinerary_text _digest_of _group_only_scan _flush_path'
+S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path'
 S15I_RE='(^|[[:space:](|;`$])perl[[:space:]]+-'
 s15_perl_lines() { # <file> -> the number of non-comment lines that invoke perl by name
   local line t n=0
@@ -8628,7 +9617,7 @@ fi
 # across two builds months apart.
 T6_ST_BEFORE="$(t6_state "$T6_TRIP_P" "$T6_DOCREC")"
 # shellcheck disable=SC2059  # the format IS the subject — it is read out of cmd_confirm
-printf "$T6_FMT" '4294967295-1234' "$T6_CONF" > "$T6_TRIP_P/$T6_SHIPREC"
+printf "$T6_FMT" '4294967295-1234' "$T6_CONF" "$_ITINERARY_READING" > "$T6_TRIP_P/$T6_SHIPREC"
 T6_ST_AFTER="$(t6_state "$T6_TRIP_P" "$T6_DOCREC")"
 T6_REC_PARSED="$(_record_digest "$T6_TRIP_P/$T6_SHIPREC")"
 if [ -z "$T6_REC_PARSED" ]; then
@@ -8646,7 +9635,7 @@ fi
 # and its `coordination-since` must be the new entry's date rather than the old one's.
 t6_trip "$T6_DIR/tripQ" "$T6_E1" "$T6_E2" >/dev/null
 # shellcheck disable=SC2059  # as above
-printf "$T6_FMT" '4294967295-1234' "$T6_CONF" > "$T6_DIR/tripQ/$T6_SHIPREC"
+printf "$T6_FMT" '4294967295-1234' "$T6_CONF" "$_ITINERARY_READING" > "$T6_DIR/tripQ/$T6_SHIPREC"
 T6_ST_REOPEN="$(t6_state "$T6_DIR/tripQ" "$T6_DOCREC")"
 T6_SINCE_REOPEN="$(t6_newest_entry "$T6_DIR/tripQ/outputs/change-summary.md")"
 if [ "$T6_ST_REOPEN" = 'pending' ] && [ "$T6_SINCE_REOPEN" = "$T6_E2" ]; then
@@ -8958,7 +9947,7 @@ fi
 # forever, because it takes no build date and has no window.
 T8_TRIP="$(t6_trip "$T8_DIR/tripW" "$T6_E1")"
 # shellcheck disable=SC2059  # the format IS the subject — it is read out of cmd_confirm
-printf "$T6_FMT" '4294967295-1234' "$T6_CONF" > "$T8_TRIP/$T6_SHIPREC"
+printf "$T6_FMT" '4294967295-1234' "$T6_CONF" "$_ITINERARY_READING" > "$T8_TRIP/$T6_SHIPREC"
 T8_SINCE="$(t8_since "$T8_TRIP" "$T6_DOCREC")"
 T8_ENTRY="$(t6_newest_entry "$T8_TRIP/outputs/change-summary.md")"
 T8_UNPRUNED="$(t6_state "$T8_TRIP" "$T6_DOCREC")"
@@ -8997,7 +9986,7 @@ fi
 # would stop announcing a change the group never approved, once the build was old enough.
 T8_TRIPV="$(t6_trip "$T8_DIR/tripV" "$T6_E1" "$T6_E2")"
 # shellcheck disable=SC2059  # as above
-printf "$T6_FMT" '4294967295-1234' "$T6_CONF" > "$T8_TRIPV/$T6_SHIPREC"
+printf "$T6_FMT" '4294967295-1234' "$T6_CONF" "$_ITINERARY_READING" > "$T8_TRIPV/$T6_SHIPREC"
 T8_PEND="$(t8_state_at_build "$T8_TRIPV" "$T6_DOCREC" "$T8_BUILD_FAR" "$T8_W" "$T8_NONE")"
 if [ "$T8_PEND" = 'pending' ]; then
   PASS "T8d: SCOPE — a trip carrying a further entry dated $T6_E2, later than the same approval, still resolves 'pending' at the same far build ($T8_BUILD_FAR). The prune is scoped to the \`updated\` limb and does not reach an unapproved change: a pending band has no window to close, § 3 giving the decay to \`is-updated\` alone"
@@ -9448,10 +10437,10 @@ SA17H_NFN=0; for sad in $S15I_FNS; do SA17H_NFN=$((SA17H_NFN+1)); done
 SA17H_NLINE="$(s15_perl_lines "$SELF_PUBLISH")"
 printf 'digest=4294967295-1234\nconfirmed=2027-06-01T00:00:00Z\n' > "$WORK/sa17h.rec"
 SA17H_CRC="$(_record_digest "$WORK/sa17h.rec")"
-if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 11 ] && [ "$SA17H_NLINE" -eq 11 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
-  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 11 and the script has 11 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
+if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 14 ] && [ "$SA17H_NLINE" -eq 14 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
+  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 14 and the script has 14 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
 else
-  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 11 and 11), CRC parse '$SA17H_CRC'"
+  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 14 and 14), CRC parse '$SA17H_CRC'"
 fi
 
 # ── S18a — MUST REFUSE. Ten lines the grammar must not admit, each refused with nothing printed:
@@ -9769,7 +10758,7 @@ _iso_now() { printf '2027-06-10T09:00:00Z'; }
 printf '\n' | ( cmd_confirm "$SA21D" ) >/dev/null 2>&1; SA21E_RC=$?
 sa_restore _confirm_has_terminal; sa_restore _iso_now
 SA21E_REC="$(cat "$SA21D/.change-confirmed" 2>/dev/null)"
-SA21E_WANT="$(printf 'digest=%s\nconfirmed=2027-06-10T09:00:00Z\napproval-count=1' "$SA_P16")"
+SA21E_WANT="$(printf 'digest=%s\nconfirmed=2027-06-10T09:00:00Z\napproval-count=1\nreading=%s' "$SA_P16" "$_ITINERARY_READING")"
 sa_page "$SA21D/outputs/porto-travel-site.html" 1 "$SA_P16" 16:30 updated 2027-06-10
 read -r _ SA21E_CL _ _ <<<"$(sa_push update "$SA21D")"
 SA21E_NOLEDGER=0; [ "$(wc -l < "$SA21D/.approvals" | tr -d ' ')" -eq 1 ] && SA21E_NOLEDGER=1
@@ -10061,9 +11050,9 @@ SA23_R3="$(cat "$SA23/.change-confirmed" 2>/dev/null)"
 SA23_NOW='2027-06-04T09:00:00Z'; sa_rec "$SA23" zqc3 withdraw "$S_DB"; sa_rec "$SA23" zqb2 withdraw "$S_DB"; _record_threshold_met "$SA23" "$S_DB"
 SA23_R4="$(cat "$SA23/.change-confirmed" 2>/dev/null)"
 sa_restore _iso_now
-SA23_W2="$(printf 'digest=%s\nconfirmed=2027-06-02T09:00:00Z\napproval-count=2' "$S_DB")"
-SA23_W3="$(printf 'digest=%s\nconfirmed=2027-06-03T09:00:00Z\napproval-count=3' "$S_DB")"
-SA23_W4="$(printf 'digest=%s\nconfirmed=2027-06-03T09:00:00Z\napproval-count=1' "$S_DB")"
+SA23_W2="$(printf 'digest=%s\nconfirmed=2027-06-02T09:00:00Z\napproval-count=2\nreading=%s' "$S_DB" "$_ITINERARY_READING")"
+SA23_W3="$(printf 'digest=%s\nconfirmed=2027-06-03T09:00:00Z\napproval-count=3\nreading=%s' "$S_DB" "$_ITINERARY_READING")"
+SA23_W4="$(printf 'digest=%s\nconfirmed=2027-06-03T09:00:00Z\napproval-count=1\nreading=%s' "$S_DB" "$_ITINERARY_READING")"
 if [ "$SA23_R1" -eq 0 ] && [ "$SA23_R2" = "$SA23_W2" ] && [ "$SA23_R3" = "$SA23_W3" ] && [ "$SA23_R4" = "$SA23_W4" ]; then
   PASS "S23a: below the threshold no record is written; the act that meets it writes digest=, confirmed= at its instant and approval-count=; a later act while met re-stamps confirmed= to its own instant (C2); a withdrawal below the threshold rewrites only the count, keeping confirmed= — the record mirrors the verdict, and names nobody"
 else
@@ -10071,24 +11060,25 @@ else
 fi
 
 # ── S23b — THE UNDECLARED WRITE IS UNCHANGED: the format group T reads out of cmd_confirm's own
-# body is still exactly the two-line record, so T6's extractor still reads the undeclared limb.
+# body is still exactly the organizer's record, with no count, so T6's extractor still reads the
+# undeclared limb.
 SA23B_FMT="$(t6_confirm_fmt)"
 # ARMED-RED: over a copy of the script whose cmd_confirm writes the declared record FIRST, the same
-# extractor reads the three-line format — so this arm sees the regression it guards against.
+# extractor reads the declared format, with its count — so this arm sees the regression it is written against.
 SA23B_MUT="$WORK/sa23b_mut.sh"; : > "$SA23B_MUT"
 while IFS= read -r saline || [ -n "$saline" ]; do
   printf '%s\n' "$saline" >> "$SA23B_MUT"
   case "$saline" in
-    'cmd_confirm() {'*) printf '%s\n' "  printf 'digest=%s\\nconfirmed=%s\\napproval-count=%s\\n' 1 2 3 >/dev/null" >> "$SA23B_MUT" ;;
+    'cmd_confirm() {'*) printf '%s\n' "  printf 'digest=%s\\nconfirmed=%s\\napproval-count=%s\\nreading=%s\\n' 1 2 3 4 >/dev/null" >> "$SA23B_MUT" ;;
   esac
 done < "$SELF_PUBLISH"
 SA23B_SELF="$SELF_PUBLISH"; SELF_PUBLISH="$SA23B_MUT"
 SA23B_MUTFMT="$(t6_confirm_fmt)"
 SELF_PUBLISH="$SA23B_SELF"
-if [ "$SA23B_FMT" = 'digest=%s\nconfirmed=%s\n' ] && [ "$SA23B_MUTFMT" = 'digest=%s\nconfirmed=%s\napproval-count=%s\n' ]; then
-  PASS "S23b: t6_confirm_fmt reads '$SA23B_FMT' out of cmd_confirm — the first record write in its own body is still the organizer's two-line confirmation, and the declared writer sits outside it; ARMED-RED — over a copy whose cmd_confirm writes the declared record first, it reads the three-line format"
+if [ "$SA23B_FMT" = 'digest=%s\nconfirmed=%s\nreading=%s\n' ] && [ "$SA23B_MUTFMT" = 'digest=%s\nconfirmed=%s\napproval-count=%s\nreading=%s\n' ]; then
+  PASS "S23b: t6_confirm_fmt reads '$SA23B_FMT' out of cmd_confirm — the first record write in its own body is still the organizer's confirmation, with no count, and the declared writer sits outside it; ARMED-RED — over a copy whose cmd_confirm writes the declared record first, it reads the declared format, with its count"
 else
-  FAIL "S23b: t6_confirm_fmt read '$SA23B_FMT' (want the two-line format) and over the mutated copy '$SA23B_MUTFMT' (want the three-line format)"
+  FAIL "S23b: t6_confirm_fmt read '$SA23B_FMT' (want the organizer's format, with no count) and over the mutated copy '$SA23B_MUTFMT' (want the declared format, with its count)"
 fi
 
 # ── S23c — the record the declared writer produces decides `updated` under group T's own
@@ -10132,7 +11122,7 @@ sa_confirm "$SA23D" "$(printf '1\nwithdraw %s\nCONFIRM\n' "$S_DB")" '2027-06-05T
 SA23D_POST="$(wc -l < "$SA23D/.approvals" | tr -d ' ')"
 SA23D_LAST=''; while IFS= read -r saline; do SA23D_LAST="$saline"; done < "$SA23D/.approvals"
 SA23D_REC="$(cat "$SA23D/.change-confirmed")"
-SA23D_WANT="$(printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=1' "$S_DB")"
+SA23D_WANT="$(printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=1\nreading=%s' "$S_DB" "$_ITINERARY_READING")"
 SA23D_ST="$(sa_state "$SA23D")"
 if [ "$SA23D_RC" -eq 0 ] && [ $((SA23D_POST - SA23D_PRE)) -eq 1 ] && [ "$SA23D_LAST" = "organizer-stated zqa1 withdraw $S_DB 2027-06-05T09:00:00Z" ] && [ "$SA23D_REC" = "$SA23D_WANT" ] && [ "$SA23D_ST" = none-pending ]; then
   PASS "S23d: C1 — on a published plan, confirm records a withdrawal as exactly one organizer-stated ledger line, the approval record's count drops to 1 with its date kept, and the gate still reads the published plan unchanged (none-pending); the site's count changes at the next rebuild"
@@ -10150,7 +11140,7 @@ sa_rec "$SA23E" zqa1 approve "$S_DA"; sa_rec "$SA23E" zqa1 approve "$S_DB"
 printf 'digest=%s\nconfirmed=2027-06-03T09:00:00Z\napproval-count=1\n' "$S_DB" > "$SA23E/.change-confirmed"
 sa_confirm "$SA23E" $'\n' '2027-06-06T09:00:00Z'; SA23E_RC=$?
 SA23E_REC="$(cat "$SA23E/.change-confirmed")"
-SA23E_WANT="$(printf 'digest=%s\nconfirmed=2027-06-06T09:00:00Z\napproval-count=1' "$S_DA")"
+SA23E_WANT="$(printf 'digest=%s\nconfirmed=2027-06-06T09:00:00Z\napproval-count=1\nreading=%s' "$S_DA" "$_ITINERARY_READING")"
 if [ "$SA23E_RC" -eq 0 ] && [ "$SA23E_REC" = "$SA23E_WANT" ]; then
   PASS "S23e: C1 — with the plan reverted to the published one and that plan's own approvals meeting the threshold, confirm (recording nothing) re-anchors the approval record to the published plan, dated at the act; the abandoned plan's code leaves the next build"
 else
@@ -10171,7 +11161,7 @@ SA23F_SAME=0; cmp -s "$WORK/sa23f.before" "$SA23F/.change-confirmed" && SA23F_SA
 SA23F_KEPT1=0; for saf in "$SA23F"/.change-confirmed.replaced-*; do [ -e "$saf" ] && SA23F_KEPT1=$((SA23F_KEPT1+1)); done
 sa_confirm "$SA23F" "$(printf '\nCONFIRM\n')" '2027-06-07T09:00:00Z'; SA23F_RC2=$?
 SA23F_REC="$(cat "$SA23F/.change-confirmed")"
-SA23F_WANT="$(printf 'digest=%s\nconfirmed=2027-06-07T09:00:00Z' "$S_DA")"
+SA23F_WANT="$(printf 'digest=%s\nconfirmed=2027-06-07T09:00:00Z\nreading=%s' "$S_DA" "$_ITINERARY_READING")"
 SA23F_KEPT=0; SA23F_KEPTSAME=0
 for saf in "$SA23F"/.change-confirmed.replaced-*; do
   if [ -e "$saf" ]; then SA23F_KEPT=$((SA23F_KEPT+1)); cmp -s "$saf" "$WORK/sa23f.before" && SA23F_KEPTSAME=1; fi
@@ -10224,12 +11214,12 @@ SA23H_R1="$(cat "$SA23H/.change-confirmed")"
 sa_confirm "$SA23H" $'\n' '2027-06-23T09:00:00Z'; SA23H_RC2=$?
 SA23H_R2="$(cat "$SA23H/.change-confirmed")"
 SA23H_NOW=0; case "$(cat "$WORK/sa_conf.out")" in *"dated now"*) SA23H_NOW=1 ;; esac
-SA23H_WANT="$(printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=2' "$S_DB")"
+SA23H_WANT="$(printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=2\nreading=%s' "$S_DB" "$_ITINERARY_READING")"
 SA23H_ST="$(sa_state "$SA23H")"
 SA23H2="$(sa23h_fixture s23h2 "$S_DA")"
 sa_confirm "$SA23H2" $'\n' '2027-06-23T09:00:00Z'; SA23H_RC3=$?
 SA23H_R3="$(cat "$SA23H2/.change-confirmed")"
-SA23H_WANT3="$(printf 'digest=%s\nconfirmed=2027-06-23T09:00:00Z\napproval-count=3' "$S_DB")"
+SA23H_WANT3="$(printf 'digest=%s\nconfirmed=2027-06-23T09:00:00Z\napproval-count=3\nreading=%s' "$S_DB" "$_ITINERARY_READING")"
 SA23H3="$(sa23h_fixture s23h3 "$S_DB")"
 _baseline_matches() { return 1; }   # MUTANT: the published plan reads as not yet published
 sa_confirm "$SA23H3" $'\n' '2027-06-23T09:00:00Z'
@@ -10269,7 +11259,7 @@ sa23i_fixture() { # <name> [<entry-date>...] -> a declaring trip at 2 of 3, publ
   printf '%s' "$d"
 }
 eval "$SA_MOCK_GH"; eval "$SA_MOCK_NPX"
-SA23I_KEPT_WANT="$(printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=3' "$SA_P16")"
+SA23I_KEPT_WANT="$(printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=3\nreading=%s' "$SA_P16" "$_ITINERARY_READING")"
 # The subject.
 SA23I="$(sa23i_fixture s23i 2027-05-30 2027-06-05)"
 SA23I_ST0="$(sa_state "$SA23I")"
@@ -10278,7 +11268,7 @@ SA23I_L0="$(wc -l < "$SA23I/.approvals" | tr -d ' ')"
 sa_confirm "$SA23I" $'\n' '2027-06-10T09:00:00Z'; SA23I_RC=$?
 SA23I_OUT="$(cat "$WORK/sa_conf.out")"
 SA23I_REC="$(cat "$SA23I/.change-confirmed")"
-SA23I_WANT="$(printf 'digest=%s\nconfirmed=2027-06-10T09:00:00Z\napproval-count=3' "$SA_P16")"
+SA23I_WANT="$(printf 'digest=%s\nconfirmed=2027-06-10T09:00:00Z\napproval-count=3\nreading=%s' "$SA_P16" "$_ITINERARY_READING")"
 SA23I_L1="$(wc -l < "$SA23I/.approvals" | tr -d ' ')"
 SA23I_NOW=0; case "$SA23I_OUT" in *"dated now"*) SA23I_NOW=1 ;; esac
 SA23I_KEEPS=0; case "$SA23I_OUT" in *"keeps the date"*) SA23I_KEEPS=1 ;; esac
@@ -10349,7 +11339,7 @@ s23j_trip() { # <name> [<entry-date>...] -> an undeclared trip, published on SA_
   printf '%s' "$d"
 }
 eval "$SA_MOCK_GH"; eval "$SA_MOCK_NPX"
-S23J_WANT="$(printf 'digest=%s\nconfirmed=2027-06-10T09:00:00Z' "$SA_P16")"
+S23J_WANT="$(printf 'digest=%s\nconfirmed=2027-06-10T09:00:00Z\nreading=%s' "$SA_P16" "$_ITINERARY_READING")"
 # J1 — a record dated before the abandoned change's entry.
 S23J1="$(s23j_trip s23j1 2027-05-30 2027-06-05)"; s_record "$S23J1/.change-confirmed" "$SA_P16" confirmed
 S23J1_ST0="$(sa_state "$S23J1")"; S23J1_B0="$(sa_build "$S23J1" 16:30 2027-06-06)"
@@ -10442,7 +11432,7 @@ s23k_page() { sa_page "$1.t" '' '' 16:30 pending; sed "s#<script>var mapReady=1;
 d="$WORK/sa-s23kk"; mkdir -p "$d/outputs"; s23k_page "$d/outputs/porto-travel-site.html" 20:00; s23k_page "$WORK/s23kk_pub.html" 19:00
 s_record "$d/.published-itinerary" "$(itinerary_digest "$WORK/s23kk_pub.html")" published; t6_trip "$d" 2027-06-05 >/dev/null; s_record "$d/.change-confirmed" "$SA_P16" confirmed
 S23K="$S23K k=$(s23k_cell "$d" '')"
-S23K_KM="$( eval "$(declare -f strip_to_itinerary_text | perl -pe 'BEGIN{$o=q{(?=[\t\n\f\r \/>])[^>]*>}} my $i=index($_,$o); substr($_,$i,length $o)=">" if $i>=0')"
+S23K_KM="$( eval "$(declare -f _itinerary_program | perl -pe 'BEGIN{$o=q{(?=[\t\n\f\r \/>])[^>]*>}} my $i=index($_,$o); substr($_,$i,length $o)=">" if $i>=0')"
   s_record "$d/.published-itinerary" "$(itinerary_digest "$WORK/s23kk_pub.html")" published
   _confirm_has_terminal() { return 0; }; printf '\n' | cmd_confirm "$d" 2>/dev/null | grep -c 'Clearing the pending notice' )"
 # m — the ordinary path, on a working copy that differs from the published plan, with the render
@@ -10466,7 +11456,7 @@ S23K_N_REC="$(cat "$d/.change-confirmed")"
 S23K_N_KEPT=0; for f in "$d"/.change-confirmed.replaced-*; do if [ -f "$f" ] && cmp -s "$WORK/s23kn.before" "$f"; then S23K_N_KEPT=$((S23K_N_KEPT + 1)); fi; done
 S23K_N_CTL=0; for f in "$S23J1"/.change-confirmed.replaced-*; do if [ -e "$f" ]; then S23K_N_CTL=$((S23K_N_CTL + 1)); fi; done
 if [ "$S23K" = ' a=1:0:1 b=1:0:1 c=1:0:1 d=1:0:1 e=1:0:1 f=1:0:1 g=1:0:1 h=1:0:1 i=1:1:1 k=1:0:1' ] && [ "$S23K_MSG" = 11111111111 ] && [ "$S23K_J" -eq 1 ] && [ "$S23K_KM" = 1 ] \
-   && [ "$S23K_M_RC" -ne 0 ] && [ "$S23K_M" -eq 1 ] && [ "$S23K_M_CODE" -eq 1 ] && [ "$S23K_MC_RC" -eq 0 ] && [ "$S23K_MC_REC" = "$(printf 'digest=%s\nconfirmed=2027-06-10T09:00:00Z' "$S23K_M_DG")" ] \
+   && [ "$S23K_M_RC" -ne 0 ] && [ "$S23K_M" -eq 1 ] && [ "$S23K_M_CODE" -eq 1 ] && [ "$S23K_MC_RC" -eq 0 ] && [ "$S23K_MC_REC" = "$(printf 'digest=%s\nconfirmed=2027-06-10T09:00:00Z\nreading=%s' "$S23K_M_DG" "$_ITINERARY_READING")" ] \
    && [ "$S23K_N_RC" -eq 0 ] && [ "$S23K_N_NAMED" -eq 1 ] && [ "$S23K_N_REC" = "$S23J_WANT" ] && [ "$S23K_N_KEPT" -eq 1 ] && [ "$S23K_N_CTL" -eq 0 ]; then
   PASS "S23k: the exit is not offered where it is not for, and writes nothing — no entry later than the record, no baseline, no baseline with a staged record naming the plan, a baseline with a staged record (undetermined), a working copy that differs from the published plan, a malformed declaration, a record with no confirmed= date, a record that is a directory, a declined CONFIRM, and a render that moved while the organizer was at the prompt — each refused with its own message and its record byte-unchanged; CIAC-1 — a working copy that differs only after a spaced closing tag meets the change confirmation, not the exit, and ARMED-RED, with the digest's end tag put back to the exact one, the same trip is offered the exit. On the ordinary path the plan's code is printed before the prompt, and a render that moves at the prompt is refused, while the same trip unmoved records its plan; and where the record the exit replaces names another plan, the prompt names it by its code, the record then names the published plan, and the replaced bytes are kept beside it, which a record naming the published plan never leaves"
 else
@@ -11628,7 +12618,7 @@ s32_moves() { # <builder> <closer> -> 1 when an edit inside the stretch moves it
   if [ "$(itinerary_digest "$WORK/s32_a.html")" != "$(itinerary_digest "$WORK/s32_b.html")" ]; then printf 1; else printf 0; fi
 }
 s32_old() { # <command…> -> the command, run with the limb's end tag put back to the exact one, in a subshell
-  ( eval "$(declare -f strip_to_itinerary_text | perl -pe 'BEGIN{$o=q{(?=[\t\n\f\r \/>])[^>]*>}} my $i=index($_,$o); substr($_,$i,length $o)=">" if $i>=0')"; "$@" )
+  ( eval "$(declare -f _itinerary_program | perl -pe 'BEGIN{$o=q{(?=[\t\n\f\r \/>])[^>]*>}} my $i=index($_,$o); substr($_,$i,length $o)=">" if $i>=0')"; "$@" )
 }
 S32_END=( '</script >' $'</script\t>' $'</script\n>' $'</script\r>' $'</script\f>' '</script/>' '</script x>' '</SCRIPT >' '</script x=">">' )
 S32_NOT=( '</scriptx>' '</script-x>' $'</script\v>' )
@@ -11641,7 +12631,7 @@ s32a_assert() { # one verdict
   done
   st="$(s32_moves s32_spage '</style >')"; so="$(s32_old s32_moves s32_spage '</style >')"
   cx="$(s32_moves s32_page '</script>')"; co="$(s32_old s32_moves s32_page '</script>')"
-  mk="$(declare -f strip_to_itinerary_text | grep -c -F -- '(?=[\t\n\f\r \/>])')"
+  mk="$(declare -f _itinerary_program | grep -c -F -- '(?=[\t\n\f\r \/>])')"
   if [ "$n" -eq 9 ] && [ "$mv" -eq 9 ] && [ "$st" = 1 ] && [ "$old" -eq 9 ] && [ "$so" = 0 ] && [ "$cx$co" = 11 ] && [ "$mk" -eq 1 ]; then
     PASS "S32a: an itinerary edit written after a <script> end tag of another form and before an exact one moves the digest, after each of 9 forms — a space, a tab, a line feed, a carriage return, a form feed, '/', an attribute, upper case, a quoted '>' in an attribute — and after '</style >'; ARMED-RED — with the limb's end tag put back to the exact one, none of the ten moves; CONTROL — after an exact end tag the edit moves the digest under both"
   else
@@ -11818,6 +12808,1122 @@ md_flips change_confirmation_state  "S28a" s28a_assert
 md_flips _baseline_record           "S28e" s28e_assert
 md_flips require_recordable_baseline "S29a" s29a_assert
 md_flips itinerary_digest            "S30a" s30a_assert
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group S, #2286 — THE READING VERSION BESIDE EACH DIGEST, AND THE WORDS OF THE ABORT WHEN IT DIFFERS.
+# The published and staged baselines and the confirmation record end with `reading=<n>`, written from
+# _ITINERARY_READING, and a record with no such line reads as reading 1. No verdict reads the field: it
+# chooses the words of an abort the gate has already decided. A reading change is simulated by raising
+# the constant inside a subshell, so a record written outside one with no line is a record of an
+# earlier reading. Every render graded here for the words carries one stray `<` (S33_STRAY), which a
+# later reading of the page reads differently, so no later reading can read such a render the same
+# under both readings and each arm keeps its meaning; each such arm's control requires the render to
+# carry it. No record here is written through s_record or i6_record: those write the line this engine
+# writes, and a record of an earlier reading must not carry it. The push mocks are S21's, re-evaluated
+# here and withdrawn at the block's end.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "The reading version beside each digest — #2286:"
+eval "$SA_MOCK_GH"; eval "$SA_MOCK_NPX"
+S33_R=$(( ${_ITINERARY_READING:-1} + 1 ))
+S33_STRAY='<p>Arrive < 18:30 at the station.</p>'
+s33_page() { # <file> <count-or-empty> <code-or-empty> <plan-time> — sa_page's render, carrying S33_STRAY before its script
+  sa_page "$1" "$2" "$3" "$4"
+  sed "s|<script>|${S33_STRAY}<script>|" "$1" > "$1.s33" && mv -f "$1.s33" "$1"
+}
+s33_trip() { # <name> <count-or-empty> <code-or-empty> <plan-time> -> a fresh trip dir holding an s33_page render and no sidecar
+  local d="$WORK/s33-$1"
+  rm -rf "$d"; mkdir -p "$d/outputs"
+  s33_page "$d/$S15_RENDER" "$2" "$3" "$4"
+  printf '%s' "$d"
+}
+s33_rec() { # <file> <digest> <second-key> [<reading>] — a record of an earlier reading (no line), or one naming <reading>
+  if [ -n "${4:-}" ]; then
+    printf 'digest=%s\n%s=2027-06-01T00:00:00Z\nreading=%s\n' "$2" "$3" "$4" > "$1"
+  else
+    printf 'digest=%s\n%s=2027-06-01T00:00:00Z\n' "$2" "$3" > "$1"
+  fi
+}
+s33_dec() { # <file> <digest> [<reading>] — a declared trip's confirmation record with a count of 1, as s33_rec writes its reading
+  if [ -n "${3:-}" ]; then
+    printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=1\nreading=%s\n' "$2" "$3" > "$1"
+  else
+    printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=1\n' "$2" > "$1"
+  fi
+}
+s33_has() { # <text> <phrase> -> 1 when the text carries the phrase, else 0
+  case "$1" in *"$2"*) printf 1 ;; *) printf 0 ;; esac
+}
+s33_stray() { # <trip> -> 1 when its render carries S33_STRAY, else 0
+  s33_has "$(cat "$1/$S15_RENDER" 2>/dev/null)" "$S33_STRAY"
+}
+s33_gate() { # <trip> -> the gate's abort text, with the engine at the raised reading
+  printf '%s' "$( ( _ITINERARY_READING=$S33_R; require_change_confirmation "$1" ) 2>&1 >/dev/null )"
+}
+s33_count() { # <text> <phrase> -> how many times the phrase occurs in the text
+  local s="$1" n=0
+  while :; do case "$s" in *"$2"*) n=$((n+1)); s="${s#*"$2"}" ;; *) break ;; esac; done
+  printf '%s' "$n"
+}
+s33_sub() { # <text> <old> <new> -> the text with every <old> replaced by <new>
+  local s="$1" o=""
+  while :; do case "$s" in *"$2"*) o="$o${s%%"$2"*}$3"; s="${s#*"$2"}" ;; *) break ;; esac; done
+  printf '%s' "$o$s"
+}
+s33_rewrite() { # <function> <old> <new> — the function's definition with <old> replaced, re-evaluated
+  local b; b="$(declare -f "$1" 2>/dev/null)"
+  eval "$(s33_sub "$b" "$2" "$3")"
+}
+s33_mut() { # <id> <what the mutation is> <mutation, evaluated in the probe's subshell> <assertion-fn> [args…]
+  local id="$1" what="$2" mut="$3" out; shift 3
+  out="$( ( eval "$mut"; pass=0; fail=0; PASS() { pass=$((pass+1)); }; FAIL() { fail=$((fail+1)); }; "$@" >/dev/null 2>&1; printf '%d %d' "$pass" "$fail" ) )"
+  if [ "$out" = "0 1" ]; then
+    PASS "$id: ARMED-RED — with $what, the arm reports pass=0 fail=1, so its green is the property's"
+  else
+    FAIL "$id: ARMED-RED did not fire — with $what, the arm reports '$out' (want '0 1'), so its green proves nothing about the property"
+  fi
+}
+s33_page "$WORK/s33_p14.html" '' '' 14:00; S33_P14="$(itinerary_digest "$WORK/s33_p14.html")"
+s33_page "$WORK/s33_p16.html" '' '' 16:30; S33_P16="$(itinerary_digest "$WORK/s33_p16.html")"
+
+# ── S33a — EVERY WRITER ENDS ITS RECORD WITH THIS ENGINE'S READING. Six writers, each run end to end
+# under a raised reading: the stager, the recorder, confirm's organizer record, the threshold writer's
+# met branch and its short branch (the count rewritten), and the retire. Each record's last line must
+# be reading=<the raised value>, _record_reading must read that value back, and its digest must be the
+# one that writer writes. CONTROL: _record_reading reads 1 from a record with no line, ? from a value
+# it cannot name, and the value from one it can.
+s33a_assert() {
+  local ctl u n c m b x v k f want last r ok=1 why="" dg
+  s33_rec "$WORK/s33a-none" "$S33_P14" published
+  printf 'digest=%s\npublished=2027-06-01T00:00:00Z\nreading=x\n' "$S33_P14" > "$WORK/s33a-x"
+  printf 'digest=%s\npublished=2027-06-01T00:00:00Z\nreading=07\n' "$S33_P14" > "$WORK/s33a-07"
+  s33_rec "$WORK/s33a-7" "$S33_P14" published 7
+  ctl="$(_record_reading "$WORK/s33a-none" 2>/dev/null)|$(_record_reading "$WORK/s33a-x" 2>/dev/null)|$(_record_reading "$WORK/s33a-07" 2>/dev/null)|$(_record_reading "$WORK/s33a-7" 2>/dev/null)|$(_record_reading "$WORK/s33a-no-such-record" 2>/dev/null)"
+  u="$(s33_trip s33a-stage '' '' 16:30)"; s33_rec "$u/.published-itinerary" "$S33_P14" published
+  ( _ITINERARY_READING=$S33_R; stage_baseline_record "$u" "$u/$S15_RENDER" update ) >/dev/null 2>&1
+  n="$(s33_trip s33a-rec '' '' 16:30)"
+  ( _ITINERARY_READING=$S33_R; record_published_itinerary "$n" "$n/$S15_RENDER" ) >/dev/null 2>&1
+  c="$(s33_trip s33a-conf '' '' 16:30)"; s33_rec "$c/.published-itinerary" "$S33_P14" published
+  ( _ITINERARY_READING=$S33_R; sa_confirm "$c" CONFIRM '2027-06-10T09:00:00Z' ) >/dev/null 2>&1
+  m="$(s33_trip s33a-met '' '' 16:30)"; sa_declare "$m" 1 zqa1; sa_rec "$m" zqa1 approve "$S33_P16"
+  ( _ITINERARY_READING=$S33_R; _record_threshold_met "$m" "$S33_P16" ) >/dev/null 2>&1
+  b="$(s33_trip s33a-count '' '' 16:30)"; sa_declare "$b" 2 zqa1 zqb2; sa_rec "$b" zqa1 approve "$S33_P16"
+  printf 'digest=%s\nconfirmed=2027-06-01T09:00:00Z\napproval-count=2\n' "$S33_P16" > "$b/.change-confirmed"
+  ( _ITINERARY_READING=$S33_R; _record_threshold_met "$b" "$S33_P16" ) >/dev/null 2>&1
+  x="$(s33_trip s33a-retire '' '' 14:00)"; s33_rec "$x/.published-itinerary" "$S33_P14" published
+  sa_declare "$x" 1 zqa1; sa_rec "$x" zqa1 approve "$S33_P16"
+  s33_dec "$x/.change-confirmed" "$S33_P16"
+  ( _ITINERARY_READING=$S33_R; sa_confirm "$x" "$(printf '\nCONFIRM\n')" '2027-06-07T09:00:00Z' ) >/dev/null 2>&1
+  for v in "stager|$u/.published-itinerary.next|$S33_P16" "recorder|$n/.published-itinerary|$S33_P16" "confirm|$c/.change-confirmed|$S33_P16" \
+           "met|$m/.change-confirmed|$S33_P16" "short|$b/.change-confirmed|$S33_P16" "retire|$x/.change-confirmed|$S33_P14"; do
+    k="${v%%|*}"; v="${v#*|}"; f="${v%%|*}"; want="${v#*|}"
+    last=""
+    if [ -r "$f" ]; then while IFS= read -r r || [ -n "$r" ]; do last="$r"; done < "$f"; fi
+    dg="$(_record_digest "$f")"
+    if [ "$last" != "reading=$S33_R" ] || [ "$(_record_reading "$f" 2>/dev/null)" != "$S33_R" ] || [ "$dg" != "$want" ]; then
+      ok=0; why="$why $k:[last=${last:-none} read=$(_record_reading "$f" 2>/dev/null) digest=${dg:0:12}]"
+    fi
+  done
+  [ "$(s33_has "$(cat "$b/.change-confirmed" 2>/dev/null)" 'approval-count=1')" = 1 ] || { ok=0; why="$why short:count-not-rewritten"; }
+  [ "$(s33_has "$(cat "$x/.change-confirmed" 2>/dev/null)" 'approval-count=')" = 0 ] || { ok=0; why="$why retire:count-kept"; }
+  if [ "$ctl" != "1|?|?|7|1" ]; then
+    FAIL "S33a: CONTROL — _record_reading read [$ctl] over a record with no reading line, reading=x, reading=07, reading=7 and no record (want [1|?|?|7|1]), so the read-backs below are not measurements"
+  elif [ "$ok" -eq 1 ]; then
+    PASS "S33a: each of the six writers — the stager, the recorder, confirm's organizer record, the threshold writer's met and short branches, and the retire — run under a raised reading ends its record with reading=$S33_R, which _record_reading reads back, beside the digest it writes; control: a record with no line reads 1, a value it cannot name reads ?, and a named one reads itself"
+  else
+    FAIL "S33a: a writer did not end its record with this engine's reading:$why"
+  fi
+}
+
+# ── S33b — A RECORD THAT NAMES NO READING READS AS AN EARLIER READING. Under a raised reading, a baseline
+# with no line selects the reading-change words. And with the engine's reading as it is, a baseline whose
+# reading line names no reading (`reading=x`) selects them too, saying the record names no reading the
+# engine can read. CONTROL: the same baseline written with the raised reading gives the shipped abort,
+# its revert included, and every render carries the stray `<`.
+s33b_assert() {
+  local d c q e ec eq
+  d="$(s33_trip s33b '' '' 16:30)"; s33_rec "$d/.published-itinerary" "$S33_P14" published
+  c="$(s33_trip s33b-c '' '' 16:30)"; s33_rec "$c/.published-itinerary" "$S33_P14" published "$S33_R"
+  q="$(s33_trip s33b-q '' '' 16:30)"; s33_rec "$q/.published-itinerary" "$S33_P14" published x
+  e="$(s33_gate "$d")"; ec="$(s33_gate "$c")"
+  eq="$( ( require_change_confirmation "$q" ) 2>&1 >/dev/null )"
+  if [ "$(s33_stray "$d")$(s33_stray "$c")$(s33_stray "$q")" != 111 ] || [ "$(s33_has "$ec" 'revert the working copy')" != 1 ] || [ "$(s33_has "$ec" 'reads pages differently')" != 0 ]; then
+    FAIL "S33b: CONTROL — the baseline carrying the raised reading did not give the shipped abort with its revert, or a render lacks the stray '<' (renders $(s33_stray "$d")$(s33_stray "$c")$(s33_stray "$q"), want 111), so the reading below is not a measurement"
+  elif [ "$(s33_has "$e" 'reads pages differently')" = 1 ] && [ "$(s33_has "$e" 'revert')" = 0 ] && [ "$(s33_has "$eq" 'reads pages differently')" = 1 ] && [ "$(s33_has "$eq" 'a reading the record does not name')" = 1 ] && [ "$(s33_has "$eq" 'revert')" = 0 ]; then
+    PASS "S33b: a baseline with no reading line reads as an earlier reading — under a raised reading the abort says the engine reads pages differently and names no revert; with the engine's reading as it is, a baseline reading reading=x gets the same words, naming a reading the record does not name; control: the same baseline carrying the raised reading gives the shipped abort, revert included"
+  else
+    FAIL "S33b: a baseline with no reading line, under a raised reading, gave: ${e//"$WORK"/<work>}; a baseline reading reading=x gave: ${eq//"$WORK"/<work>}"
+  fi
+}
+
+# ── S33c — READINGS DIFFER AND DIGESTS MATCH: THE PUSH PROCEEDS AS IT DID. Under a raised reading, with
+# every record written with no line, three trips: a baseline naming the plan going out (none-pending),
+# a confirmation of it on a trip with no approvers (confirmed), and approvals meeting the threshold with
+# the render carrying their pair (confirmed). update reaches the clone on each, with no abort.
+# CONTROL: the same three trips with one itinerary byte moved stop before any clone. It pins behaviour
+# that does not change, so it is green before the reading field exists and after; its falsifier is
+# S33c-mut, a resolver that refuses a record of another reading.
+s33c_trips() { # <suffix> <plan-time> -> three trip dirs: none-pending, confirmed with no approvers, confirmed by approvals
+  local a b c
+  a="$(s33_trip "s33c-np$1" '' '' "$2")"; s33_rec "$a/.published-itinerary" "$S33_P16" published
+  b="$(s33_trip "s33c-cf$1" '' '' "$2")"; s33_rec "$b/.published-itinerary" "$S33_P14" published; s33_rec "$b/.change-confirmed" "$S33_P16" confirmed
+  c="$(s33_trip "s33c-ap$1" 1 "$S33_P16" "$2")"; s33_rec "$c/.published-itinerary" "$S33_P14" published
+  sa_declare "$c" 1 zqa1; sa_rec "$c" zqa1 approve "$S33_P16"; s33_dec "$c/.change-confirmed" "$S33_P16"
+  printf '%s %s %s' "$a" "$b" "$c"
+}
+s33c_assert() {
+  local a b c ma mb mc st la lb lc ea eb ec ra rb rc ca cb cc
+  read -r a b c <<<"$(s33c_trips '' 16:30)"
+  read -r ma mb mc <<<"$(s33c_trips -m 16:31)"
+  st="$( _ITINERARY_READING=$S33_R; printf '%s %s %s' "$(change_confirmation_state "$a" 2>/dev/null)" "$(change_confirmation_state "$b" 2>/dev/null)" "$(change_confirmation_state "$c" 2>/dev/null)" )"
+  read -r _ la _ _ <<<"$( _ITINERARY_READING=$S33_R; sa_push update "$a" )"; ea="$(cat "$WORK/sa_push.err")"
+  read -r _ lb _ _ <<<"$( _ITINERARY_READING=$S33_R; sa_push update "$b" )"; eb="$(cat "$WORK/sa_push.err")"
+  read -r _ lc _ _ <<<"$( _ITINERARY_READING=$S33_R; sa_push update "$c" )"; ec="$(cat "$WORK/sa_push.err")"
+  read -r ra ca _ _ <<<"$( _ITINERARY_READING=$S33_R; sa_push update "$ma" )"
+  read -r rb cb _ _ <<<"$( _ITINERARY_READING=$S33_R; sa_push update "$mb" )"
+  read -r rc cc _ _ <<<"$( _ITINERARY_READING=$S33_R; sa_push update "$mc" )"
+  if [ "$ra" -eq 0 ] || [ "$rb" -eq 0 ] || [ "$rc" -eq 0 ] || [ "$ca$cb$cc" != 000 ]; then
+    FAIL "S33c: CONTROL — with one itinerary byte moved the three trips read rc=$ra/$rb/$rc clone=$ca$cb$cc (want each refused, 000), so a push below would not be attributable to the matching digest"
+  elif [ "$st" = "none-pending confirmed confirmed" ] && [ "$la$lb$lc" = 111 ] && [ "$(s33_has "$ea$eb$ec" 'GUARD ABORTED')" = 0 ]; then
+    PASS "S33c: where a record names an earlier reading and its digest matches the plan going out, the state reads as it did ($st) and update reaches the clone on all three trips with no abort; control: one itinerary byte moved refuses each before any clone"
+  else
+    FAIL "S33c: states [$st] (want none-pending confirmed confirmed), clones $la$lb$lc (want 111), an abort printed=$(s33_has "$ea$eb$ec" 'GUARD ABORTED') (want 0)"
+  fi
+}
+
+# ── S33d — THE WORDS ON A TRIP WITH NO APPROVERS, ON update AND ON rotate. The baseline names an earlier
+# reading and the plan going out differs from it: each push stops before any clone, and its abort says
+# the engine reads pages differently, that it cannot tell whether the plan moved, names one confirm of
+# the trip and update or rotate, states the state, and names no revert; rotate leaves the passphrase
+# file as it was. CONTROL: the same trip with the baseline at the raised reading gives the shipped
+# abort, its revert included, and every render carries the stray `<`.
+s33d_words() { # <abort text> <trip> -> ok, or what is missing from the words
+  local t="$1" w=""
+  [ "$(s33_has "$t" 'reads pages differently')" = 1 ] || w="$w no-reading-words"
+  [ "$(s33_has "$t" 'cannot tell')" = 1 ] || w="$w no-cannot-tell"
+  [ "$(s33_has "$t" "confirm $2 ")" = 1 ] || w="$w no-confirm"
+  [ "$(s33_has "$t" 'update or rotate')" = 1 ] || w="$w no-update-or-rotate"
+  [ "$(s33_has "$t" '(state: unconfirmed)')" = 1 ] || w="$w no-state"
+  [ "$(s33_has "$t" 'revert')" = 0 ] || w="$w revert"
+  printf '%s' "${w:-ok}"
+}
+s33d_assert() {
+  local u r c eu er ec ru cu rr cr hr rc cc wu wr
+  u="$(s33_trip s33d-u '' '' 16:30)"; s33_rec "$u/.published-itinerary" "$S33_P14" published
+  r="$(s33_trip s33d-r '' '' 16:30)"; s33_rec "$r/.published-itinerary" "$S33_P14" published
+  c="$(s33_trip s33d-c '' '' 16:30)"; s33_rec "$c/.published-itinerary" "$S33_P14" published "$S33_R"
+  read -r ru cu _ _ <<<"$( _ITINERARY_READING=$S33_R; sa_push update "$u" )"; eu="$(cat "$WORK/sa_push.err")"
+  read -r rr cr hr <<<"$( _ITINERARY_READING=$S33_R; sa_rotate "$r" )"; er="$(cat "$WORK/sa_rot.err")"
+  read -r rc cc _ _ <<<"$( _ITINERARY_READING=$S33_R; sa_push update "$c" )"; ec="$(cat "$WORK/sa_push.err")"
+  wu="$(s33d_words "$eu" "$u")"; wr="$(s33d_words "$er" "$r")"
+  if [ "$(s33_stray "$u")$(s33_stray "$r")$(s33_stray "$c")" != 111 ] || [ "$rc" -eq 0 ] || [ "$cc" -ne 0 ] || [ "$(s33_has "$ec" 'revert the working copy')" != 1 ] || [ "$(s33_has "$ec" 'reads pages differently')" != 0 ]; then
+    FAIL "S33d: CONTROL — the baseline at the raised reading did not give the shipped abort with its revert before any clone (rc=$rc clone=$cc), or a render lacks the stray '<', so the words below are not a measurement"
+  elif [ "$ru" -ne 0 ] && [ "$cu" -eq 0 ] && [ "$wu" = ok ] && [ "$rr" -ne 0 ] && [ "$cr" -eq 0 ] && [ "$hr" -eq 0 ] && [ "$wr" = ok ]; then
+    PASS "S33d: on a trip with no approvers whose baseline names an earlier reading, update and rotate each stop before any clone, saying the engine reads pages differently and cannot tell whether the plan moved, naming one confirm of the trip and update or rotate, stating the state, and naming no revert; rotate leaves the passphrase file as it was; control: the baseline at the raised reading gives the shipped abort, revert included"
+  else
+    FAIL "S33d: update rc=$ru clone=$cu words[$wu]; rotate rc=$rr clone=$cr passphrase-rewritten=$hr words[$wr]"
+  fi
+}
+
+# ── S33e — THE WORDS ON A TRIP THAT DECLARES APPROVERS. Three records the state is decided from, each
+# naming an earlier reading while the others do not: the baseline ("the published plan"); the
+# confirmation record of a trip never published ("the plan last approved", and no word of a published
+# plan); and the confirmation record behind a baseline at the raised reading ("the plan last approved",
+# and the published plan unchanged). Each abort asks for approval once more, names sharing the approval
+# line and update or rotate, and names no revert. A fourth limb is graded at the engine's reading as it
+# stands, because only there does an approval on file have a code under an earlier reading: a declared
+# trip never published, with one of two approvals given for the plan's code under reading 1, gets the
+# same words for "the plan the approvals on file were given for", and no word of a published plan.
+# A fifth limb, at that reading too: a declared trip at a threshold of 2 whose baseline names reading 1,
+# with one approval on file for the plan's code now, once on a page carrying the stray `<` (the words that
+# cannot tell) and once on a page carrying no construct (the words that the plan itself has moved), is told
+# that the approvals on file for that code do not yet meet the threshold, and never that no approval names
+# it; the instruction to ask, record and rebuild stands, and no revert is named.
+# CONTROL: the same trip with every record at the raised reading gives the shipped abort, revert
+# included, and so does the never-published trip whose one approval names the plan's code now; the
+# fifth limb's two trips read one approval of two for the plan's code now, and the same two trips with
+# no approval on file are told that no approval on file names the code.
+s33e_words() { # <abort text> <what was recorded> <1 when a usable baseline exists, else 0> -> ok, or what is missing
+  local t="$1" w=""
+  [ "$(s33_has "$t" "$2 was recorded by an engine that reads pages differently")" = 1 ] || w="$w no-lead"
+  [ "$(s33_has "$t" 'cannot tell')" = 1 ] || w="$w no-cannot-tell"
+  [ "$(s33_has "$t" 'approval once more')" = 1 ] || w="$w no-once-more"
+  [ "$(s33_has "$t" 'share the approval line')" = 1 ] || w="$w no-share"
+  [ "$(s33_has "$t" 'update or rotate')" = 1 ] || w="$w no-update-or-rotate"
+  [ "$(s33_has "$t" '(state: stale)')" = 1 ] || w="$w no-state"
+  [ "$(s33_has "$t" 'published plan is unchanged')" = "$3" ] || w="$w kept-not-$3"
+  [ "$(s33_has "$t" 'revert')" = 0 ] || w="$w revert"
+  printf '%s' "${w:-ok}"
+}
+s33e_short() { # <abort text> <moved|cannot> <1 when one approval below the threshold is on file, else 0> -> ok, or what is missing
+  local t="$1" w="" n=$((1 - $3))
+  if [ "$2" = moved ]; then [ "$(s33_has "$t" 'reads the same under both, so the plan itself has moved')" = 1 ] || w="$w no-moved"
+  else [ "$(s33_has "$t" 'cannot tell')" = 1 ] || w="$w no-cannot-tell"; fi
+  [ "$(s33_has "$t" 'do not yet meet the threshold')" = "$3" ] || w="$w shortfall-not-$3"
+  [ "$(s33_has "$t" 'no approval on file names')" = "$n" ] || w="$w none-named-not-$n"
+  [ "$(s33_has "$t" 'share the approval line')" = 1 ] || w="$w no-share"
+  [ "$(s33_has "$t" 'Once the approvals meet the threshold')" = 1 ] || w="$w no-instruction"
+  [ "$(s33_has "$t" '(state: unconfirmed)')" = 1 ] || w="$w no-state"
+  [ "$(s33_has "$t" 'revert')" = 0 ] || w="$w revert"
+  printf '%s' "${w:-ok}"
+}
+s33e_plain() { # <name> -> a fresh trip dir holding sa_page's render at 16:30, which carries no construct, and no sidecar
+  local d="$WORK/s33-$1"
+  rm -rf "$d"; mkdir -p "$d/outputs"
+  sa_page "$d/$S15_RENDER" '' '' 16:30
+  printf '%s' "$d"
+}
+s33e_assert() {
+  local p r b c wp wr wb ec l lc lw wl el k kc kn knc tk tkt tn tnt wk wkc wkn wknc
+  p="$(s33_trip s33e-p '' '' 16:30)"; s33_rec "$p/.published-itinerary" "$S33_P14" published
+  sa_declare "$p" 1 zqa1; sa_rec "$p" zqa1 approve "$S33_P14"
+  r="$(s33_trip s33e-r '' '' 16:30)"; s33_dec "$r/.change-confirmed" "$S33_P14"
+  sa_declare "$r" 1 zqa1; sa_rec "$r" zqa1 approve "$S33_P14"
+  b="$(s33_trip s33e-b '' '' 16:30)"; s33_rec "$b/.published-itinerary" "$S33_P14" published "$S33_R"; s33_dec "$b/.change-confirmed" "$S33_P14"
+  sa_declare "$b" 1 zqa1; sa_rec "$b" zqa1 approve "$S33_P14"
+  c="$(s33_trip s33e-c '' '' 16:30)"; s33_rec "$c/.published-itinerary" "$S33_P14" published "$S33_R"; s33_dec "$c/.change-confirmed" "$S33_P14" "$S33_R"
+  sa_declare "$c" 1 zqa1; sa_rec "$c" zqa1 approve "$S33_P14"
+  wp="$(s33e_words "$(s33_gate "$p")" 'the published plan' 1)"
+  wr="$(s33e_words "$(s33_gate "$r")" 'the plan last approved' 0)"
+  wb="$(s33e_words "$(s33_gate "$b")" 'the plan last approved' 1)"
+  ec="$(s33_gate "$c")"
+  l="$(s33_trip s33e-l '' '' 16:30)"; sa_declare "$l" 2 zqa1 zqb2
+  lw="$( _browser_read_markup() { cat "$1"; }; itinerary_digest "$l/$S15_RENDER" )"; sa_rec "$l" zqa1 approve "$lw"
+  lc="$(s33_trip s33e-lc '' '' 16:30)"; sa_declare "$lc" 2 zqa1 zqb2; sa_rec "$lc" zqa1 approve "$(itinerary_digest "$lc/$S15_RENDER")"
+  wl="$(s33e_words "$( ( require_change_confirmation "$l" ) 2>&1 >/dev/null )" 'the plan the approvals on file were given for' 0)"
+  el="$( ( require_change_confirmation "$lc" ) 2>&1 >/dev/null )"
+  k="$(s33_trip s33e-k '' '' 16:30)"; s33_rec "$k/.published-itinerary" "$S33_P14" published; sa_declare "$k" 2 zqa1 zqb2
+  sa_rec "$k" zqa1 approve "$(itinerary_digest "$k/$S15_RENDER")"
+  kc="$(s33_trip s33e-kc '' '' 16:30)"; s33_rec "$kc/.published-itinerary" "$S33_P14" published; sa_declare "$kc" 2 zqa1 zqb2
+  kn="$(s33e_plain s33e-kn)"; s33_rec "$kn/.published-itinerary" "$SA_P14" published; sa_declare "$kn" 2 zqa1 zqb2
+  sa_rec "$kn" zqa1 approve "$(itinerary_digest "$kn/$S15_RENDER")"
+  knc="$(s33e_plain s33e-knc)"; s33_rec "$knc/.published-itinerary" "$SA_P14" published; sa_declare "$knc" 2 zqa1 zqb2
+  read -r tk tkt _ <<<"$(_approval_tally "$k" "$(itinerary_digest "$k/$S15_RENDER")")"
+  read -r tn tnt _ <<<"$(_approval_tally "$kn" "$(itinerary_digest "$kn/$S15_RENDER")")"
+  wk="$(s33e_short "$( ( require_change_confirmation "$k" ) 2>&1 >/dev/null )" cannot 1)"
+  wkc="$(s33e_short "$( ( require_change_confirmation "$kc" ) 2>&1 >/dev/null )" cannot 0)"
+  wkn="$(s33e_short "$( ( require_change_confirmation "$kn" ) 2>&1 >/dev/null )" moved 1)"
+  wknc="$(s33e_short "$( ( require_change_confirmation "$knc" ) 2>&1 >/dev/null )" moved 0)"
+  if [ "$(s33_stray "$k")$(s33_stray "$kc")$(s33_stray "$kn")$(s33_stray "$knc")" != 1100 ] || [ "$tk $tkt $tn $tnt" != '1 2 1 2' ] || [ "$wkc" != ok ] || [ "$wknc" != ok ]; then
+    FAIL "S33e: CONTROL — the fifth limb's trips read one approval of two for the plan's code now [$tk of $tkt] and [$tn of $tnt] (want 1 of 2 each), or carry the stray '<' [$(s33_stray "$k")$(s33_stray "$kc")$(s33_stray "$kn")$(s33_stray "$knc")] (want 1100), or their twins with no approval on file were not told that no approval on file names the code (words [$wkc] [$wknc], want ok ok), so the limb below is not a measurement"
+  elif [ "$(s33_stray "$p")$(s33_stray "$r")$(s33_stray "$b")$(s33_stray "$c")$(s33_stray "$l")" != 11111 ] || [ "$(s33_has "$ec" 'revert the working copy')" != 1 ] || [ "$(s33_has "$ec" 'reads pages differently')" != 0 ] || [ "$(s33_has "$el" 'revert the working copy')" != 1 ] || [ "$(s33_has "$el" 'reads pages differently')" != 0 ]; then
+    FAIL "S33e: CONTROL — the declared trip with every record at the raised reading, or the never-published trip whose one approval names the plan's code now, did not give the shipped abort with its revert, or a render lacks the stray '<', so the words below are not a measurement"
+  elif [ "$wp" = ok ] && [ "$wr" = ok ] && [ "$wb" = ok ] && [ "$wl" = ok ] && [ "$wk" = ok ] && [ "$wkn" = ok ]; then
+    PASS "S33e: on a trip that declares approvers, a baseline, a never-published trip's confirmation record, and a confirmation record behind a baseline at this engine's reading, each naming an earlier reading, are named as what was recorded — the published plan, the plan last approved, the plan last approved — and, at the engine's reading as it stands, a never-published trip with one of two approvals given for the plan's code under reading 1 is told the same of the plan the approvals on file were given for; each abort asks for approval once more, names sharing the approval line and update or rotate, says whether the published plan is unchanged only where a baseline exists, and names no revert; with one of two approvals on file for the plan's code now and a baseline under reading 1, the words that cannot tell and the words that the plan itself has moved each say the approvals on file for that code do not yet meet the threshold, never that no approval names it, still asking for approval and naming no revert; control: every record at the raised reading, and a never-published trip whose approval names the plan's code now, give the shipped abort, revert included, and the fifth limb's trips with no approval on file are told that no approval on file names the code"
+  else
+    FAIL "S33e: the baseline's words[$wp]; the never-published record's words[$wr]; the record behind a current baseline[$wb]; the approvals given under reading 1[$wl]; one approval below a threshold of 2, the words that cannot tell[$wk] and the words that the plan moved[$wkn]"
+  fi
+}
+
+# ── S33f — THE RENDER'S CODE, ON publish. A declared trip never published, whose render carries the code
+# the site verb copied from a confirmation record taken under an earlier reading, stops before the
+# repository is probed: the code was taken by an engine that reads pages differently, the group is
+# asked for approval once more, and the command named is publish, update or rotate — never an abandoned
+# plan, and no revert in any letter case. CONTROL: the record at the raised reading gives the shipped
+# refusal, which names a rebuild and an abandoned plan, and both renders carry the stray `<`.
+s33f_assert() {
+  local d c rd vd kd ed rc vc ec
+  d="$(s33_trip s33f 1 "$S33_P14" 16:30)"; sa_declare "$d" 1 zqa1; sa_rec "$d" zqa1 approve "$S33_P14"; s33_dec "$d/.change-confirmed" "$S33_P14"
+  c="$(s33_trip s33f-c 1 "$S33_P14" 16:30)"; sa_declare "$c" 1 zqa1; sa_rec "$c" zqa1 approve "$S33_P14"; s33_dec "$c/.change-confirmed" "$S33_P14" "$S33_R"
+  read -r rd _ vd kd <<<"$( _ITINERARY_READING=$S33_R; sa_push publish "$d" )"; ed="$(cat "$WORK/sa_push.err")"
+  read -r rc _ vc _ <<<"$( _ITINERARY_READING=$S33_R; sa_push publish "$c" )"; ec="$(cat "$WORK/sa_push.err")"
+  if [ "$(s33_stray "$d")$(s33_stray "$c")" != 11 ] || [ "$rc" -eq 0 ] || [ "$vc" -ne 0 ] || [ "$(s33_has "$ec" 'abandoned')" != 1 ] || [ "$(s33_has "$ec" 'Rebuild the site from the current records')" != 1 ]; then
+    FAIL "S33f: CONTROL — the record at the raised reading did not give the shipped refusal, naming a rebuild and an abandoned plan, before the repository probe (rc=$rc probe=$vc), or a render lacks the stray '<', so the words below are not a measurement"
+  elif [ "$rd" -ne 0 ] && [ "$vd" -eq 0 ] && [ "$kd" -eq 0 ] && [ "$(s33_has "$ed" 'reads pages differently')" = 1 ] && [ "$(s33_has "$ed" 'approval once more')" = 1 ] && [ "$(s33_has "$ed" 'publish, update or rotate')" = 1 ] && [ "$(s33_has "$ed" 'abandoned')" = 0 ] && [ "$(s33_has "$(printf '%s' "$ed" | LC_ALL=C tr 'A-Z' 'a-z')" 'revert')" = 0 ]; then
+    PASS "S33f: publish on a declared trip whose render carries the code of a confirmation record taken under an earlier reading stops before the repository is probed or created, saying the code was taken by an engine that reads pages differently, asking for approval once more and naming publish, update or rotate, and never an abandoned plan or a revert; control: the record at the raised reading gives the shipped refusal"
+  else
+    FAIL "S33f: rc=$rd probe=$vd create=$kd, its words: ${ed//"$WORK"/<work>}"
+  fi
+}
+
+# ── S33g — THE DECISION IS UNCHANGED. Structural: the parsed bodies of change_confirmation_state and of
+# every function it calls name none of _record_reading, _reading_agrees and _ITINERARY_READING, and the
+# gate's proceed arm is exactly `none-pending | confirmed) return 0`. Behavioural: over the five states,
+# the gate's exit status under a raised reading is the same with every record naming that reading and
+# with every record naming none (ten runs). CONTROL, the structural limb's sensitivity: the gate's `*)`
+# arm names _abort_unconfirmed once, and _abort_unconfirmed's body names _reading_measured once.
+S33G_FNS='change_confirmation_state _approval_policy _approvers_grammar _approvals_grammar _approval_tally _baseline_matches _legacy_itinerary_digest _legacy_digest_of itinerary_digest strip_to_itinerary_text _browser_read_markup _itinerary_program _digest_of _record_digest _baseline_record staged_record_path published_itinerary_path change_confirmation_path approver_declaration_path approval_ledger_path resolve_site_html newest_site_html warn die'
+s33g_trips() { # <reading-or-empty> -> five trip dirs: none-pending, confirmed, undetermined, unconfirmed, stale
+  local s="$1" np cf ud uc st
+  np="$(s33_trip "s33g-np$s" '' '' 16:30)"; s33_rec "$np/.published-itinerary" "$S33_P16" published "$s"
+  cf="$(s33_trip "s33g-cf$s" '' '' 16:30)"; s33_rec "$cf/.published-itinerary" "$S33_P14" published "$s"; s33_rec "$cf/.change-confirmed" "$S33_P16" confirmed "$s"
+  ud="$(s33_trip "s33g-ud$s" '' '' 16:30)"; printf 'published=2027-06-01T00:00:00Z\n' > "$ud/.published-itinerary"; [ -z "$s" ] || printf 'reading=%s\n' "$s" >> "$ud/.published-itinerary"
+  uc="$(s33_trip "s33g-uc$s" '' '' 16:30)"; s33_rec "$uc/.published-itinerary" "$S33_P14" published "$s"
+  st="$(s33_trip "s33g-st$s" '' '' 16:30)"; s33_rec "$st/.published-itinerary" "$S33_P14" published "$s"; s33_rec "$st/.change-confirmed" "$SA_WRONG" confirmed "$s"
+  printf '%s %s %s %s %s' "$np" "$cf" "$ud" "$uc" "$st"
+}
+s33g_rcs() { # <trip>… -> the gate's exit status on each, the engine at the raised reading, as one string
+  local t o=""
+  for t in "$@"; do ( _ITINERARY_READING=$S33_R; require_change_confirmation "$t" ) >/dev/null 2>&1; o="$o$?"; done
+  printf '%s' "$o"
+}
+s33g_assert() {
+  local fn b t hit="" n=0 empty=0 proceed star abort sens a1 a2 a3 a4 a5 eq df
+  for fn in $S33G_FNS; do
+    n=$((n+1)); b="$(declare -f "$fn" 2>/dev/null)"
+    [ -n "$b" ] || empty=$((empty+1))
+    for t in _record_reading _reading_agrees _ITINERARY_READING; do case "$b" in *"$t"*) hit="$hit $fn:$t" ;; esac; done
+  done
+  b="$(declare -f require_change_confirmation 2>/dev/null)"
+  proceed="${b#*'case "$state" in'}"; proceed="${proceed%%;;*}"
+  proceed="$(printf '%s' "$proceed" | tr -s '[:space:]' ' ')"; proceed="${proceed# }"; proceed="${proceed% }"
+  star="${b##*'*)'}"
+  abort="$(declare -f _abort_unconfirmed 2>/dev/null)"
+  sens="$(s33_count "$star" _abort_unconfirmed)$(s33_count "$abort" _reading_measured)"
+  read -r a1 a2 a3 a4 a5 <<<"$(s33g_trips "$S33_R")"; eq="$(s33g_rcs "$a1" "$a2" "$a3" "$a4" "$a5")"
+  read -r a1 a2 a3 a4 a5 <<<"$(s33g_trips '')"; df="$(s33g_rcs "$a1" "$a2" "$a3" "$a4" "$a5")"
+  if [ "$sens" != 11 ]; then
+    FAIL "S33g: CONTROL — the gate's *) arm names _abort_unconfirmed and that function names _reading_measured [$sens] times (want 1 and 1), so the scan below is not reading the abort's words"
+  elif [ "$empty" -eq 0 ] && [ -z "$hit" ] && [ "$proceed" = 'none-pending | confirmed) return 0' ] && [ "$eq" = 00111 ] && [ "$df" = 00111 ]; then
+    PASS "S33g: the decision reads no reading — the parsed bodies of the $n functions the decision runs, change_confirmation_state among them, name none of _record_reading, _reading_agrees and _ITINERARY_READING, the proceed arm is exactly none-pending and confirmed, and over none-pending, confirmed, undetermined, unconfirmed and stale the gate's exit statuses read $eq with every record at the raised reading and $df with every record naming none; control: the *) arm reaches the reading-change words through _abort_unconfirmed and _reading_measured"
+  else
+    FAIL "S33g: empty bodies=$empty, names found:${hit:- none}, proceed arm [$proceed], exit statuses at an equal reading $eq and at a different one $df (want 00111 both)"
+  fi
+}
+
+# ── S33h — THE LEDGER KEEPS FIVE FIELDS. An approval recorded through confirm's declared branch, under a
+# raised reading, appends a line _approvals_grammar accepts, of five fields, with no reading in it.
+# CONTROL: a planted six-field line is refused by _approvals_grammar, which is why the ledger carries no
+# reading: an engine before this field reads such a line as a malformed ledger. It pins behaviour that
+# does not change; its falsifier is S33h-mut, a ledger append that writes a sixth field.
+s33h_assert() {
+  local d last line g p pg
+  d="$(s33_trip s33h '' '' 16:30)"; s33_rec "$d/.published-itinerary" "$S33_P14" published
+  sa_declare "$d" 1 zqa1
+  ( _ITINERARY_READING=$S33_R; sa_confirm "$d" "$(printf '1\napprove %s\nCONFIRM\n' "$S33_P16")" '2027-06-10T09:00:00Z' ) >/dev/null 2>&1
+  last=""
+  if [ -r "$d/.approvals" ]; then while IFS= read -r line || [ -n "$line" ]; do last="$line"; done < "$d/.approvals"; fi
+  g="$(_approvals_grammar "$d/.approvals" 2>/dev/null)"
+  p="$WORK/s33h-six"; printf 'organizer-stated zqa1 approve %s 2027-06-01T00:00:00Z reading=%s\n' "$S33_P16" "$S33_R" > "$p"
+  pg="$(_approvals_grammar "$p" 2>/dev/null)"
+  if [ "$(s33_has "$pg" 'five fields')" != 1 ]; then
+    FAIL "S33h: CONTROL — a planted six-field ledger line read [$pg] from _approvals_grammar (want a refusal naming five fields), so the acceptance below is not a measurement"
+  elif [ "$last" = "organizer-stated zqa1 approve $S33_P16 2027-06-10T09:00:00Z" ] && [ -z "$g" ] && [ "$(s33_has "$last" reading)" = 0 ]; then
+    PASS "S33h: an approval recorded under a raised reading appends exactly the five-field line organizer-stated <key> approve <code> <date>, which _approvals_grammar accepts, with no reading in it; control: a six-field line is refused, naming five fields"
+  else
+    FAIL "S33h: the recorded line [$last], the grammar's finding [$g]"
+  fi
+}
+
+# ── S33i — A RECORD THAT NAMES ITS READING READS THE SAME AS ONE THAT DOES NOT. _record_digest and
+# _baseline_record answer the same for a record with no reading line, with one, with a count and one,
+# and with one whose value cannot be named, for a 64-hex and a legacy token: the form an engine before
+# this field reads unchanged. CONTROL: a record with its digest= line removed still reads empty and
+# unusable. It pins behaviour that does not change; its falsifier is S33i-mut, a baseline reader that
+# refuses a record of more than two lines.
+s33i_assert() {
+  local t f ok=1 why="" ctl
+  for t in "$S33_P14" '4294967295-1234'; do
+    printf 'digest=%s\npublished=2027-06-01T00:00:00Z\n' "$t" > "$WORK/s33i-a"
+    printf 'digest=%s\npublished=2027-06-01T00:00:00Z\nreading=%s\n' "$t" "$S33_R" > "$WORK/s33i-b"
+    printf 'digest=%s\nconfirmed=2027-06-01T00:00:00Z\napproval-count=1\nreading=%s\n' "$t" "$S33_R" > "$WORK/s33i-c"
+    printf 'digest=%s\npublished=2027-06-01T00:00:00Z\nreading=x\n' "$t" > "$WORK/s33i-x"
+    for f in a b c x; do
+      if [ "$(_record_digest "$WORK/s33i-$f")" != "$t" ] || [ "$(_baseline_record "$WORK/s33i-$f")" != "$t" ]; then ok=0; why="$why ${t:0:8}:$f"; fi
+    done
+  done
+  printf 'published=2027-06-01T00:00:00Z\nreading=%s\n' "$S33_R" > "$WORK/s33i-n"
+  ctl="[$(_record_digest "$WORK/s33i-n")] $(_baseline_record "$WORK/s33i-n")"
+  if [ "$ctl" != "[] unusable" ]; then
+    FAIL "S33i: CONTROL — a record with no digest= line read $ctl (want [] unusable), so the agreement below is not a measurement"
+  elif [ "$ok" -eq 1 ]; then
+    PASS "S33i: _record_digest and _baseline_record read the same token from a record with no reading line, with one, with a count and one, and with an unnamed value, for a 64-hex and a legacy token; control: a record with no digest= line reads empty and unusable"
+  else
+    FAIL "S33i: a reader's answer moved with the reading line:$why"
+  fi
+}
+
+# ── S33j — THE CONFIRMATION DECIDES IT UNDER THIS ENGINE'S READING. No approvers; the baseline names an
+# earlier reading; the confirmation record, taken under the raised reading, names another plan; a third
+# plan goes out. The state is stale, and the abort says the plan has moved since that confirmation,
+# which this engine recorded, with no revert and no word of a reading change. CONTROL: the confirmed
+# plan going out reads confirmed and passes, and the render carries the stray `<`.
+s33j_assert() {
+  local d c sd sc gc e
+  d="$(s33_trip s33j '' '' 17:45)"; s33_rec "$d/.published-itinerary" "$S33_P14" published; s33_rec "$d/.change-confirmed" "$S33_P16" confirmed "$S33_R"
+  c="$(s33_trip s33j-c '' '' 16:30)"; s33_rec "$c/.published-itinerary" "$S33_P14" published; s33_rec "$c/.change-confirmed" "$S33_P16" confirmed "$S33_R"
+  sd="$( _ITINERARY_READING=$S33_R; change_confirmation_state "$d" 2>/dev/null )"
+  sc="$( _ITINERARY_READING=$S33_R; change_confirmation_state "$c" 2>/dev/null )"
+  ( _ITINERARY_READING=$S33_R; require_change_confirmation "$c" ) >/dev/null 2>&1; gc=$?
+  e="$(s33_gate "$d")"
+  if [ "$sc" != confirmed ] || [ "$gc" -ne 0 ] || [ "$(s33_stray "$d")" != 1 ]; then
+    FAIL "S33j: CONTROL — the confirmed plan going out read '$sc' with gate status $gc (want confirmed and 0), or the render lacks the stray '<', so the words below are not a measurement"
+  elif [ "$sd" = stale ] && [ "$(s33_has "$e" 'since that confirmation')" = 1 ] && [ "$(s33_has "$e" 'which this engine recorded')" = 1 ] && [ "$(s33_has "$e" 'update or rotate')" = 1 ] && [ "$(s33_has "$e" 'revert')" = 0 ] && [ "$(s33_has "$e" 'reads pages differently')" = 0 ]; then
+    PASS "S33j: with the baseline at an earlier reading and the confirmation taken under this engine's reading for another plan, a third plan going out reads stale and the abort says the plan has moved since that confirmation, which this engine recorded, with no revert and no reading-change words; control: the confirmed plan going out reads confirmed and passes"
+  else
+    FAIL "S33j: state '$sd' (want stale), its words: ${e//"$WORK"/<work>}"
+  fi
+}
+
+s33a_assert
+s33b_assert
+s33c_assert
+s33d_assert
+s33e_assert
+s33f_assert
+s33g_assert
+s33h_assert
+s33i_assert
+s33j_assert
+
+# ── ARMED-RED: each arm under the mutation its design row names must report pass=0 fail=1.
+s33a_m_noline()  { s33_rewrite _stage_published_record 'reading=%s\n' ''; }
+s33c_m_refuse()  { eval "$(declare -f change_confirmation_state | sed '1s/^change_confirmation_state/s33_real_state/')"
+                   change_confirmation_state() { if [ "$(_record_reading "$(published_itinerary_path "$1")" 2>/dev/null)" != "${_ITINERARY_READING:-}" ]; then printf 'unconfirmed'; return 0; fi; s33_real_state "$@"; }; }
+s33d_m_silent()  { _reading_measured() { return 0; }; }
+s33e_m_nodecl()  { s33_rewrite _reading_measured 'declared)' 'zzq-declared)'; }
+s33f_m_noread()  { s33_rewrite require_render_approval_code '[ "$rr" != "$_ITINERARY_READING" ]' 'false'; }
+s33g_m_confirm() { eval "$(declare -f change_confirmation_state | sed '1s/^change_confirmation_state/s33_real_state/')"
+                   change_confirmation_state() { if [ "$(_record_reading "$(published_itinerary_path "$1")" 2>/dev/null)" != "${_ITINERARY_READING:-}" ]; then printf 'confirmed'; return 0; fi; s33_real_state "$@"; }; }
+s33h_m_six()     { s33_rewrite _ledger_append 'organizer-stated %s %s %s %s\n' 'organizer-stated %s %s %s %s reading=1\n'; }
+s33i_m_lines()   { eval "$(declare -f _baseline_record | sed '1s/^_baseline_record/s33_real_base/')"
+                   _baseline_record() { local n=0 l; if [ -f "${1:-}" ]; then while IFS= read -r l; do n=$((n+1)); done < "$1"; fi; if [ "$n" -gt 2 ]; then printf 'unusable'; return 0; fi; s33_real_base "$@"; }; }
+s33j_m_nomoved() { s33_rewrite _reading_measured '[ "$state" = stale ]' 'false'; }
+s33_mut "S33a-mut" "the reading line dropped from _stage_published_record" s33a_m_noline s33a_assert
+s33_mut "S33c-mut" "a resolver that refuses a baseline naming another reading" s33c_m_refuse s33c_assert
+s33_mut "S33d-mut" "_reading_measured made to name nothing" s33d_m_silent s33d_assert
+s33_mut "S33e-mut" "_reading_measured's declared limbs removed" s33e_m_nodecl s33e_assert
+s33_mut "S33f-mut" "the render code's reading test removed" s33f_m_noread s33f_assert
+s33_mut "S33g-mut" "a resolver that confirms wherever the baseline names another reading" s33g_m_confirm s33g_assert
+s33_mut "S33h-mut" "a ledger append that writes a sixth field" s33h_m_six s33h_assert
+s33_mut "S33i-mut" "a baseline reader that refuses a record of more than two lines" s33i_m_lines s33i_assert
+s33_mut "S33j-mut" "_reading_measured's moved limb removed" s33j_m_nomoved s33j_assert
+
+# The block's registrations: each re-runs the arm with its subject removed.
+md_flips _stage_published_record     "S33a" s33a_assert
+md_flips _record_reading             "S33b" s33b_assert
+md_flips change_confirmation_state   "S33c" s33c_assert
+md_flips _reading_measured           "S33d" s33d_assert
+md_flips _reading_measured           "S33e" s33e_assert
+md_flips require_render_approval_code "S33f" s33f_assert
+md_flips _abort_unconfirmed          "S33g" s33g_assert
+md_flips _ledger_append              "S33h" s33h_assert
+md_flips _record_digest              "S33i" s33i_assert
+md_flips _reading_measured           "S33j" s33j_assert
+unset -f gh npx
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group S, #2285 — THE DIGEST READS A PAGE AS A BROWSER DOES, FOR THREE RULES. _browser_read_markup writes
+# a render back with three changes before the v0.77.0 program reads it: a <script>/<style> opener that is
+# not a real start tag is made inert; a < before anything but an ASCII letter, /, ! or ? is written as
+# text; and the text a browser paints from an attribute is written out after its tag. That program now
+# lives in _itinerary_program, strip_to_itinerary_text is the one piped into the other, and
+# _ITINERARY_READING is 2. Every page here is synthetic. An arm's armed-red makes the pre-pass a copy of
+# its input (s34_old), which reads a page exactly as the v0.77.0 digest did.
+#
+#   S34a  class (a): an edit after each of seven look-alike openers moves the digest
+#   S34b  class (b): an edit after a stray `<` moves it, and an edit a browser hides moves nothing
+#   S34c  class (d): the attribute text a browser paints, and markup inside a text box or a title
+#   S34d  a construct-free render of more than 2 MB is written back byte for byte, and keeps its digest
+#   S34e  the pre-pass and the digest finish 256 KB or more of each adversarial shape inside a CPU cap
+#   S34f  the bump: both trip kinds stop once with the reading-change words, then pass after one step
+#   S34g  one definition: the digest reads the three rules through one call and carries no copy of them
+#   S34h  each reading's digests are pinned, one append-only set per reading
+#   S34j  the attribute set the pre-pass reads is the set the comment above the digest names
+#   S34k  no digest taken under the earlier reading confirms or approves, one record kind at a time
+#   S34l  where a page reads the same under both readings the plan moved, and no revert is named
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "The digest reads a page as a browser does, for three rules — #2285:"
+eval "$SA_MOCK_GH"; eval "$SA_MOCK_NPX"
+s34_page() { # <file> <body> — a page framed by a real <title>, and a real <style> and <script> at its tail
+  printf '<!DOCTYPE html><html><head><title>Porto 2027</title></head><body>\n<h1>Porto 2027</h1>\n%s\n<p>Day 2: the riverside walk.</p>\n<style>.k{color:#333}</style><script>var tail = 1;</script>\n</body></html>\n' "$2" > "$1"
+}
+s34_old() { # <command…> -> the command, run with the pre-pass made a copy of its input, in a subshell
+  ( _browser_read_markup() { cat "$1"; }; "$@" )
+}
+s34_dg() { # <body> <time> -> the digest of the s34_page carrying <body>, each @T@ in it read as <time>
+  s34_page "$WORK/s34_dg.html" "${1//@T@/$2}"
+  itinerary_digest "$WORK/s34_dg.html"
+}
+s34_moves() { # <body> -> 1 when 19:00 -> 20:00 at its @T@ moves the digest, 0 when it does not, x when a digest is empty
+  local a b
+  a="$(s34_dg "$1" 19:00)"; b="$(s34_dg "$1" 20:00)"
+  if [ -z "$a" ] || [ -z "$b" ]; then printf x; elif [ "$a" != "$b" ]; then printf 1; else printf 0; fi
+}
+s34_reads() { # <body> -> 1 when the digest differs from the one over a copy of the page, 0 when equal, x when either is empty
+  local a b
+  a="$(s34_dg "$1" 19:00)"; b="$(s34_old s34_dg "$1" 19:00)"
+  if [ -z "$a" ] || [ -z "$b" ]; then printf x; elif [ "$a" != "$b" ]; then printf 1; else printf 0; fi
+}
+S34_CTL='<p>Day 1: dinner at @T@.</p>'
+s34_ctl() { # -> two characters: s34_moves of the control body under the pre-pass, then over a copy of the page
+  printf '%s%s' "$(s34_moves "$S34_CTL")" "$(s34_old s34_moves "$S34_CTL")"
+}
+
+# ── S34a — CLASS (a). An edit after each of seven look-alike openers — a custom element named
+# <script-card>, a <script> inside a comment, an attribute value, a <textarea> and a <noscript>,
+# <style-guide>, and <SCRIPT.x> — moves the digest. ARMED-RED inside the arm: with the pre-pass a copy of
+# its input, none of the seven moves. CONTROL: an edit in a <p> moves under both.
+S34A_BODIES=( '<script-card>Day 1: dinner at @T@.</script-card>'
+              '<!-- <script> --><p>Day 1: dinner at @T@.</p>'
+              '<p title="<script>">Day 1: dinner at @T@.</p>'
+              '<textarea><script></textarea><p>Day 1: dinner at @T@.</p>'
+              '<noscript><script></noscript><p>Day 1: dinner at @T@.</p>'
+              '<style-guide>Day 1: dinner at @T@.</style-guide>'
+              '<SCRIPT.x>Day 1: dinner at @T@.' )
+s34a_assert() { # one verdict
+  local b new="" old="" ctl
+  for b in "${S34A_BODIES[@]}"; do new="$new$(s34_moves "$b")"; old="$old$(s34_old s34_moves "$b")"; done
+  ctl="$(s34_ctl)"
+  if [ "$ctl" != 11 ]; then
+    FAIL "S34a: CONTROL — an edit in a <p> moved the digest [$ctl] under the pre-pass and over a copy of the page (want 11), so the rows below are not measurements"
+  elif [ "$new" = 1111111 ] && [ "$old" = 0000000 ]; then
+    PASS "S34a: class (a) — an edit after each of seven look-alike openers (<script-card>; a <script> in a comment, in an attribute value, in a <textarea> and in a <noscript>; <style-guide>; <SCRIPT.x>) moves the digest; ARMED-RED — with the pre-pass a copy of its input, none of the seven moves; CONTROL — an edit in a <p> moves under both"
+  else
+    FAIL "S34a: moved under the pre-pass [$new] (want 1111111) and over a copy of the page [$old] (want 0000000), in the order <script-card>, comment, attribute value, <textarea>, <noscript>, <style-guide>, <SCRIPT.x>"
+  fi
+}
+
+# ── S34b — CLASS (b). An edit after a stray `<` — `< 18:30`, `<3`, `<=`, `<-` — moves the digest, and
+# over a copy of the page none of the four moves. And as a browser reads them: an edit inside `<!x …>`,
+# `<?y …>` or `</ …>` moves nothing, because a browser hides each; `</>` written between two words adds
+# nothing; and `<>` is read as text, so an edit after it moves the digest. CONTROL: an edit in a <p> moves
+# under both.
+S34B_BODIES=( '<p>Arrive < 18:30, then dinner at @T@.</p>'
+              '<p>We <3 the dinner at @T@.</p>'
+              '<p>Budget <= 50, dinner at @T@.</p>'
+              '<p>Turn left <- for dinner at @T@.</p>' )
+S34B_HIDDEN=( '<p>Day 1 <!x @T@> walk.</p>' '<p>Day 1 <?y @T@> walk.</p>' '<p>Day 1 </ @T@> walk.</p>' )
+s34b_assert() { # one verdict
+  local b new="" old="" hid="" emp ang ctl a z
+  for b in "${S34B_BODIES[@]}"; do new="$new$(s34_moves "$b")"; old="$old$(s34_old s34_moves "$b")"; done
+  for b in "${S34B_HIDDEN[@]}"; do hid="$hid$(s34_moves "$b")"; done
+  a="$(s34_dg '<p>Day 1 walk at 19:00.</p>' 19:00)"; z="$(s34_dg '<p>Day 1 </> walk at 19:00.</p>' 19:00)"
+  if [ -z "$a" ] || [ -z "$z" ]; then emp=x; elif [ "$a" = "$z" ]; then emp=0; else emp=1; fi
+  ang="$(s34_moves '<p>Day 1 <> walk at @T@.</p>')"
+  ctl="$(s34_ctl)"
+  if [ "$ctl" != 11 ]; then
+    FAIL "S34b: CONTROL — an edit in a <p> moved the digest [$ctl] under the pre-pass and over a copy of the page (want 11), so the rows below are not measurements"
+  elif [ "$new" = 1111 ] && [ "$old" = 0000 ] && [ "$hid" = 000 ] && [ "$emp" = 0 ] && [ "$ang" = 1 ]; then
+    PASS "S34b: class (b) — an edit after each stray '<' ('< 18:30', '<3', '<=', '<-') moves the digest, and over a copy of the page none of the four moves (ARMED-RED); as a browser reads them, an edit inside '<!x …>', '<?y …>' and '</ …>' moves nothing, '</>' between two words adds nothing, and '<>' is read as text, so an edit after it moves the digest; CONTROL — an edit in a <p> moves under both"
+  else
+    FAIL "S34b: stray '<' moved [$new] (want 1111) and over a copy of the page [$old] (want 0000); hidden constructs moved [$hid] (want 000); '</>' between two words changed the digest [$emp] (want 0); an edit after '<>' moved [$ang] (want 1)"
+  fi
+}
+
+# ── S34c — CLASS (d). The attribute text a browser paints in an element's own box: an <input>'s value
+# (text and button), a placeholder on an input and on a <textarea>, an <option> and an <optgroup> label, an
+# <img> alt and an image input's alt, single-quoted and unquoted values, and a closed <script> written
+# inside a <textarea>, which a browser shows as the box's text. Each of the eleven moves the digest, and
+# over a copy of the page none does. The ten pages out of the set stay unmoved, which pins it: title,
+# aria-label, a hidden and a checkbox value, a <button> value, data-*, a script string, a comment body, an
+# image input's value and a <noscript>'s attribute. And three more rules the browser follows: a <style>
+# that a <noscript> wraps is still removed whole, so that page keeps the digest it had over a copy of
+# itself, while markup written inside a <textarea>, a <title> and an SVG <title> is read as text, so
+# those three pages digest differently. ARMED-RED for the first of those: inert_open replaced by inert
+# reads the wrapped style's text. CONTROL: an edit in a <p> moves under both.
+S34C_IN=( '<form><input type=text value="Dinner at @T@"></form>'
+          '<form><input type=button value="Dinner at @T@"></form>'
+          '<form><input placeholder="Dinner at @T@"></form>'
+          '<form><textarea placeholder="Dinner at @T@"></textarea></form>'
+          '<select><option label="Dinner at @T@">x</option></select>'
+          '<select><optgroup label="Dinner at @T@"><option>x</option></optgroup></select>'
+          '<img alt="Dinner at @T@" src="m.png">'
+          '<form><input type=image alt="Dinner at @T@" src="m.png"></form>'
+          '<textarea><script>Dinner at @T@</script></textarea>'
+          "<form><input value='Dinner at @T@'></form>"
+          '<form><input value=Dinner-@T@></form>' )
+S34C_OUT=( '<p title="Dinner at @T@">Day 1.</p>'
+           '<p aria-label="Dinner at @T@">Day 1.</p>'
+           '<form><input type=hidden value="Dinner at @T@"></form>'
+           '<form><input type=checkbox value="Dinner at @T@"></form>'
+           '<button value="Dinner at @T@">Book</button>'
+           '<p data-time="Dinner at @T@">Day 1.</p>'
+           '<script>var t = "Dinner at @T@";</script>'
+           '<!-- Dinner at @T@ -->'
+           '<form><input type=image value="Dinner at @T@" alt="Map" src="m.png"></form>'
+           '<noscript title="Dinner at @T@"></noscript>' )
+S34C_RAW=( '<noscript><style>.a{color:red}</style></noscript><p>Day 1.</p>'
+           '<textarea><b>Day 1</b> notes</textarea>'
+           '<title>Trip <b>Day</b></title>'
+           '<svg><title>Trip <b>Day</b></title></svg>' )
+s34c_assert() { # one verdict
+  local b new="" old="" out="" raw="" rawm ctl
+  for b in "${S34C_IN[@]}"; do new="$new$(s34_moves "$b")"; old="$old$(s34_old s34_moves "$b")"; done
+  for b in "${S34C_OUT[@]}"; do out="$out$(s34_moves "$b")"; done
+  for b in "${S34C_RAW[@]}"; do raw="$raw$(s34_reads "$b")"; done
+  rawm="$( s33_rewrite _browser_read_markup 'inert_open(substr' 'inert(substr'; s34_reads "${S34C_RAW[0]}" )"
+  ctl="$(s34_ctl)"
+  if [ "$ctl" != 11 ]; then
+    FAIL "S34c: CONTROL — an edit in a <p> moved the digest [$ctl] under the pre-pass and over a copy of the page (want 11), so the rows below are not measurements"
+  elif [ "$new" = 11111111111 ] && [ "$old" = 00000000000 ] && [ "$out" = 0000000000 ] && [ "$raw" = 0111 ] && [ "$rawm" = 1 ]; then
+    PASS "S34c: class (d) — an edit inside each of the eleven attribute texts and text-box bodies a browser paints moves the digest, and over a copy of the page none does (ARMED-RED); the ten out of the set (title, aria-label, a hidden and a checkbox value, a <button> value, data-*, a script string, a comment body, an image input's value, a <noscript> attribute) stay unmoved; a <style> a <noscript> wraps keeps the digest a copy of the page gives, and markup inside a <textarea>, a <title> and an SVG <title> digests differently from it; ARMED-RED — with inert_open replaced by inert, the wrapped style is read; CONTROL — an edit in a <p> moves under both"
+  else
+    FAIL "S34c: the eleven moved [$new] (want 11111111111) and over a copy of the page [$old] (want 00000000000); the ten out of the set moved [$out] (want 0000000000); wrapped style, <textarea>, <title>, SVG <title> against a copy of the page [$raw] (want 0111); the wrapped style with inert_open replaced by inert [$rawm] (want 1)"
+  fi
+}
+
+# ── S34d — A CONSTRUCT-FREE RENDER KEEPS ITS DIGEST. A render of more than 2 MB built here in the shape a
+# site build writes — the declaration block at line 1 carrying the literal <destination> its schema
+# declares, a notice band, a stylesheet link, a style with `>` selectors and a content: escape, and day
+# sections each carrying a comment, a card whose data-popup attribute holds markup, entities, a
+# <details> block, a table, a booking checkbox and a map zone, closed by a script with `<` comparisons
+# and a `</div>` string and a JSON-LD script — carries none of the three constructs. The pre-pass writes
+# it back byte for byte, and its digest equals the digest over a copy of the page, so the equality holds
+# by construction: the program after the pre-pass is the v0.77.0 program. CONTROL: the same render with
+# one stray `<` written into a day's text digests differently under the two.
+s34d_render() { # <file> — the construct-free render, more than 2 MB
+  local f="$1" i=0
+  {
+    printf '<!--\nartifact: %s\nschema-version: 1\ntrip: porto-2027\nwriter: site\nlifecycle: output\nprovenance: derived\npublish: output\ngenerated: 2027-06-02\ncoordination-state: updated\ncoordination-since: 2027-06-02\n-->\n' "$S12_ART"
+    printf '<!DOCTYPE html><html><head><title>Porto 2027</title>\n<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">\n<style>.day > .card{margin:0} ul > li{list-style:none} .tip::after{content:"\\203A"}</style></head><body>\n<div class="coord-notice is-updated">Updated since 2027-06-02</div>\n'
+    while [ "$i" -lt "$S34D_DAYS" ]; do
+      i=$((i+1))
+      printf '<!-- day %d -->\n<section class="day" id="d%d"><h2>Day %d</h2>\n<div class="card" data-popup="<b>Venue %d</b><br>Rua das Flores">Miradouro da Vit&oacute;ria at 14:00&nbsp;then the riverside walk &amp; lunch at the market.</div>\n<details><summary>Notes for day %d</summary><p>Bring water, a hat and the tram pass; the climb to the cathedral is steep after lunch.</p></details>\n<table><tr><th>When</th><th>What</th><th>Where</th></tr><tr><td>09:00</td><td>Market %d</td><td>Bolh&atilde;o</td></tr><tr><td>13:00</td><td>Lunch</td><td>Ribeira</td></tr></table>\n<label><input type="checkbox" name="book%d"> Book the table for day %d</label>\n<div class="map-zone" data-zone="z%d" data-lat="41.14" data-lng="-8.61"></div></section>\n' "$i" "$i" "$i" "$i" "$i" "$i" "$i" "$i" "$i"
+    done
+    printf '<script>var days = %d; for (var i = 0; i < days; i++) { if (i < 3 && days > 1) { var s = "</div>"; } }</script>\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"Trip","name":"Porto 2027"}</script>\n</body></html>\n' "$S34D_DAYS"
+  } > "$f"
+}
+S34D_DAYS=3600
+S34D_F="$WORK/s34d.html"; s34d_render "$S34D_F"
+S34D_G="$WORK/s34d_stray.html"; perl -0777 -pe 's/then the riverside/then < the riverside/' "$S34D_F" > "$S34D_G"
+s34d_assert() { # one verdict
+  local sz pp=0 a b c d
+  sz=$(( $(wc -c < "$S34D_F") + 0 ))
+  if _browser_read_markup "$S34D_F" > "$WORK/s34d.out" 2>/dev/null; then cmp -s "$WORK/s34d.out" "$S34D_F" && pp=1; fi
+  a="$(itinerary_digest "$S34D_F")"; b="$(s34_old itinerary_digest "$S34D_F")"
+  c="$(itinerary_digest "$S34D_G")"; d="$(s34_old itinerary_digest "$S34D_G")"
+  if [ -z "$c" ] || [ -z "$d" ] || [ "$c" = "$d" ]; then
+    FAIL "S34d: CONTROL — with one stray '<' written into a day's text the render digests '${c:0:12}' under the pre-pass and '${d:0:12}' over a copy of itself (want two different digests), so an equality below would not tell the two readings apart"
+  elif [ "$sz" -ge 2097152 ] && [ "$pp" -eq 1 ] && [ -n "$a" ] && [ "$a" = "$b" ]; then
+    PASS "S34d: a construct-free render of $sz bytes — a declaration block at line 1, a notice band, a stylesheet link, a style with '>' selectors and a content: escape, ${S34D_DAYS} day sections with comments, data-popup markup, entities, details, tables, booking checkboxes and map zones, and scripts with '<' comparisons and a '</div>' string — is written back byte for byte by the pre-pass, and its digest (${a:0:12}) equals the digest over a copy of it; CONTROL — one stray '<' makes the two differ"
+  else
+    FAIL "S34d: render bytes $sz (want at least 2097152), written back byte for byte=$pp (want 1), digest '${a:0:12}' against '${b:0:12}' over a copy of it (want equal and non-empty)"
+  fi
+}
+
+# ── S34e — LINEAR TIME. By group M8's own mechanism: each reader, `( ulimit -t 5; <reader> <file> )`, must
+# finish with status 0 over 256 KB or more of each adversarial shape — stray `<`, unclosed <script>
+# openers, a run of spaces after a `<`, a name run, unterminated comments, tag openers with no `>`,
+# unclosed <textarea> openers, a run of `<a b='>'` with no `>` outside a quote after it and the same ending in
+# an unclosed quote, an unclosed title=" over 32768 <script> openers, and each of the four bodies a browser
+# does not paint while script runs (<noscript>, <iframe>, <noembed>, <noframes>) carrying 262144 <script and
+# <style openers, which the pre-pass reads inside a span its scan has already passed — and over a control of the same
+# length in a character outside the repeated class. That last row is 2 MB a body, because a search for the
+# next `>` from every opener there took 5.5 s of CPU for one such body and 20.4 s for the four on the machine
+# this was measured on, against 0.68 s for the four with one cursor kept for that search. The readers are the pre-pass and the digest's
+# reading through it. The band-excision row stays out: a run of `<a title="x ` is slow in the band
+# excision, which the three rules do not change. The opener shapes end in a `</p>`: the v0.77.0 program's
+# body search is skipped outright on a file with no `</` in it, so a shape without one would measure
+# nothing. ARMED-RED inside the arm: (1) with the pre-pass a copy of its input, S34E_RED_N unclosed
+# <script> openers are not finished inside the cap (the quadratic the v0.77.0 reading has there: 7.3 s
+# for 32768 and 29.1 s for 65536 on the machine this was measured on, against 0.12 s with the pre-pass); (2) with the fallback before this change rebuilt — a tag the file ends
+# inside cut at its first `>` and the scan resumed there — 64 KB of each `<a b='>'` shape is not
+# finished inside the cap. That fallback is rebuilt here from its description; its text is not in this
+# repository. (3) With the search for the next `>` made from every opener again, as it was before the pre-pass
+# kept one cursor for it, the four bodies' openers are not finished inside the cap. SENSITIVITY: the page
+# `<p>Day 1 at 18:30.</p><a title="x>y<p>after < 5 then</p>` is written differently by the two, and the
+# cursor step that (3) rewrites is found at one site.
+s34e_file() { # <file> <head> <unit> <count> <tail> — <unit> repeated <count> times between <head> and <tail>
+  perl -e 'print $ARGV[0], $ARGV[1] x $ARGV[2], $ARGV[3], "\n"' "$2" "$3" "$4" "$5" > "$1"
+}
+s34e_cap() { # <reader> <file> -> its status under a five-second CPU cap
+  ( ulimit -t 5; "$1" "$2" >/dev/null 2>&1; printf '%s' "$?" )
+}
+S34E_SHAPES=""
+s34e_pair() { # <name> <head> <unit> <control unit> <count> <tail> — a shape and its control, both listed
+  s34e_file "$WORK/s34e_$1.html" "$2" "$3" "$5" "$6"
+  s34e_file "$WORK/s34e_$1_ctl.html" "$2" "$4" "$5" "$6"
+  S34E_SHAPES="$S34E_SHAPES $1 $1_ctl"
+}
+s34e_pair stray    '<p>'          'a < '       'a = '       65536  '</p>'
+s34e_pair script   ''             '<script>'   '[script]'   32768  '</p>'
+s34e_pair spaces   '<'            ' '          '-'          262144 ''
+s34e_pair names    '<'            'a'          '#'          262144 ''
+s34e_pair comments ''             '<!--'       '[!--'       65536  ''
+s34e_pair opens    ''             '<a '        '[a '        87382  ''
+s34e_pair boxes    ''             '<textarea>' '[textarea]' 26215  '</p>'
+s34e_pair qa       ''             "<a b='>'"   "<a b=''>"   32768  ''
+s34e_pair qb       ''             "<a b='>'"   "<a b=''>"   32768  '<a b="'
+s34e_pair title    '<a title="'   '<script>'   '[script]'   32768  '</p>'
+S34E_INERT_N=131072
+s34e_inert() { # <file> <unit> — each of the four bodies a browser does not paint while script runs, carrying <unit> S34E_INERT_N times
+  perl -e 'my ($u, $n) = @ARGV; for my $t (qw(noscript iframe noembed noframes)) { print "<$t>", $u x $n, "</script></style></$t>" } print "<p>Day 1 at 18:30.</p>\n"' "$2" "$S34E_INERT_N" > "$1"
+}
+s34e_inert "$WORK/s34e_inert.html" '<script <style '
+s34e_inert "$WORK/s34e_inert_ctl.html" '[script [style '
+S34E_SHAPES="$S34E_SHAPES inert inert_ctl"
+S34E_RED_N=65536
+s34e_file "$WORK/s34e_red_script.html" '' '<script>' "$S34E_RED_N" '</p>'
+s34e_file "$WORK/s34e_red_qa.html" '' "<a b='>'" 8192 ''
+s34e_file "$WORK/s34e_red_qb.html" '' "<a b='>'" 8192 '<a b="'
+S34E_SENS="$WORK/s34e_sens.html"; printf '%s\n' '<p>Day 1 at 18:30.</p><a title="x>y<p>after < 5 then</p>' > "$S34E_SENS"
+S34E_CUT='if ($e < 0) { $o .= inert(substr($s, $j)); last }'
+S34E_OLD='if ($e < 0) { my $g = index($s, ">", $j + 1); if ($g < 0) { $o .= inert(substr($s, $j)); last } $o .= inert(substr($s, $j, $g + 1 - $j)); $i = $g + 1; next }'
+S34E_CURSOR='$g = index($v, ">", $-[0]) unless defined $g and ($g < 0 or $g > $-[0]);'
+S34E_PEROPEN='$g = index($v, ">", $-[0]);'
+s34e_assert() { # one verdict
+  local r s st n=0 ok=0 bad="" sz small=0 m1 m2a m2b m3 mk mc sn so sne=0 soe=0
+  for r in _browser_read_markup strip_to_itinerary_text; do
+    for s in $S34E_SHAPES; do
+      n=$((n+1)); st="$(s34e_cap "$r" "$WORK/s34e_$s.html")"
+      if [ "$st" = 0 ]; then ok=$((ok+1)); else bad="$bad $r:$s=$st"; fi
+    done
+  done
+  for s in $S34E_SHAPES; do
+    sz=$(( $(wc -c < "$WORK/s34e_$s.html") + 0 ))
+    [ "$sz" -ge 262144 ] || small=$((small+1))
+  done
+  m1="$( _browser_read_markup() { cat "$1"; }; s34e_cap strip_to_itinerary_text "$WORK/s34e_red_script.html" )"
+  mk="$(s33_count "$(declare -f _browser_read_markup)" "$S34E_CUT")"
+  m2a="$( s33_rewrite _browser_read_markup "$S34E_CUT" "$S34E_OLD"; s34e_cap _browser_read_markup "$WORK/s34e_red_qa.html" )"
+  m2b="$( s33_rewrite _browser_read_markup "$S34E_CUT" "$S34E_OLD"; s34e_cap _browser_read_markup "$WORK/s34e_red_qb.html" )"
+  mc="$(s33_count "$(declare -f _browser_read_markup)" "$S34E_CURSOR")"
+  m3="$( s33_rewrite _browser_read_markup "$S34E_CURSOR" "$S34E_PEROPEN"; s34e_cap _browser_read_markup "$WORK/s34e_inert.html" )"
+  sn="$(_browser_read_markup "$S34E_SENS" 2>/dev/null)"
+  so="$( s33_rewrite _browser_read_markup "$S34E_CUT" "$S34E_OLD"; _browser_read_markup "$S34E_SENS" 2>/dev/null )"
+  [ -n "$sn" ] && sne=1; [ -n "$so" ] && soe=1
+  if [ "$mk" != 1 ] || [ "$mc" != 1 ] || [ -z "$sn" ] || [ -z "$so" ] || [ "$sn" = "$so" ]; then
+    FAIL "S34e: SENSITIVITY — the step the fallback before this change rewrites was found at $mk site(s) (want 1), the cursor step (3) rewrites at $mc (want 1), or the path page was written the same by the two texts (written: ${sne}${soe}, want 11 and different), so a run below would not grade the change"
+  elif [ "$n" -eq 44 ] && [ "$ok" -eq 44 ] && [ "$small" -eq 0 ] && [ "$m1" -gt 128 ] && [ "$m2a" -gt 128 ] && [ "$m2b" -gt 128 ] && [ "$m3" -gt 128 ]; then
+    PASS "S34e: the pre-pass and the digest each finish every one of eleven adversarial shapes and its control, each at least 262144 bytes, inside a five-second CPU cap ($ok of $n with status 0); ARMED-RED — with the pre-pass a copy of its input, $S34E_RED_N unclosed <script> openers are stopped by the cap (status $m1), and with the fallback before this change rebuilt, 64 KB of each <a b='>'> shape is stopped by it (status $m2a and $m2b), and with the search for the next '>' made from every opener again, the four bodies' openers are stopped by it (status $m3); SENSITIVITY — the two texts write the path page differently, and the cursor step is found at one site"
+  else
+    FAIL "S34e: $ok of $n runs finished inside the cap (want 44 of 44:${bad:- none failed}), $small shape file(s) under 262144 bytes (want 0); armed-red statuses: copy of the page over the unclosed openers $m1, the fallback before this change over the two shapes $m2a and $m2b, the search from every opener over the four bodies $m3 (want each above 128)"
+  fi
+}
+
+# Trips for S34f, S34k and S34l: sa_page's render, with one construct of each class written before its
+# script — a custom element named <script-card>, a stray `<`, and an <img> alt — or with none.
+S34_CONSTRUCTS='<script-card>Fado at 21:00.</script-card><p>Arrive < 18:30 at the station.</p><img alt="Tile museum at 11:00" src="t.png">'
+s34_render() { # <file> <count-or-empty> <code-or-empty> <plan-time> <constructs-or-empty> — an sa_page render, the constructs before its script
+  sa_page "$1" "$2" "$3" "$4"
+  if [ -n "$5" ]; then
+    S34_INS="$5" perl -0777 -pe 's/<script>/$ENV{S34_INS}<script>/' "$1" > "$1.s34" && mv -f "$1.s34" "$1"
+  fi
+}
+s34_trip() { # <name> <count-or-empty> <code-or-empty> <plan-time> <constructs-or-empty> -> a fresh trip dir holding an s34_render render and no sidecar
+  local d="$WORK/s34-$1"
+  rm -rf "$d"; mkdir -p "$d/outputs"
+  s34_render "$d/$S15_RENDER" "$2" "$3" "$4" "$5"
+  printf '%s' "$d"
+}
+s34_was() { # <trip> -> the digest of its render over a copy of the page: what the v0.77.0 digest recorded
+  s34_old itinerary_digest "$1/$S15_RENDER"
+}
+
+# ── S34f — THE BUMP, END TO END. _ITINERARY_READING is 2. Two trips whose render carries one construct of
+# each class, each with records as the v0.77.0 engine left them: a baseline holding the digest a copy of
+# the page gives, with no reading line. On the trip with no approvers update stops before any clone with
+# the words S33d grades — the engine reads pages differently, it cannot tell whether the plan moved, one
+# confirm of the trip, update or rotate, no revert — and after one confirm update reaches the clone. On
+# the trip that declares approvers, whose site states the old approval pair, update stops with the words
+# S33e grades for the published plan, and once an approval for the new code meets the threshold and the
+# site is rebuilt with the new pair, update reaches the clone. publish, on a declared trip never published
+# whose render states the old pair, stops before the repository is probed, asking for approval once
+# more and naming no revert in any letter case. CONTROL: the construct-free twins of both trips, records
+# as the v0.77.0 engine left them, reach the clone with no abort, and on each construct trip the two
+# digests differ.
+s34f_assert() { # one verdict
+  local n nw d dw dn p pw nc ncw dc dcw rn cn en rn2 cn2 en2 rd cd ed rd2 cd2 ed2 rp vp kp ep cnc enc cdc edc wn wd
+  n="$(s34_trip f-none '' '' 16:30 "$S34_CONSTRUCTS")"; nw="$(s34_was "$n")"; s33_rec "$n/.published-itinerary" "$nw" published
+  read -r rn cn _ _ <<<"$(sa_push update "$n")"; en="$(cat "$WORK/sa_push.err")"
+  sa_confirm "$n" CONFIRM '2027-06-10T09:00:00Z' >/dev/null 2>&1
+  read -r rn2 cn2 _ _ <<<"$(sa_push update "$n")"; en2="$(cat "$WORK/sa_push.err")"
+  d="$(s34_trip f-decl '' '' 16:30 "$S34_CONSTRUCTS")"; dw="$(s34_was "$d")"
+  s34_render "$d/$S15_RENDER" 1 "$dw" 16:30 "$S34_CONSTRUCTS"
+  s33_rec "$d/.published-itinerary" "$dw" published; s33_dec "$d/.change-confirmed" "$dw"
+  sa_declare "$d" 1 zqa1; sa_rec "$d" zqa1 approve "$dw"
+  read -r rd cd _ _ <<<"$(sa_push update "$d")"; ed="$(cat "$WORK/sa_push.err")"
+  dn="$(itinerary_digest "$d/$S15_RENDER")"
+  sa_confirm "$d" "$(printf '1\napprove %s\nCONFIRM\n' "$dn")" '2027-06-10T09:00:00Z' >/dev/null 2>&1
+  s34_render "$d/$S15_RENDER" 1 "$dn" 16:30 "$S34_CONSTRUCTS"
+  read -r rd2 cd2 _ _ <<<"$(sa_push update "$d")"; ed2="$(cat "$WORK/sa_push.err")"
+  p="$(s34_trip f-pub '' '' 16:30 "$S34_CONSTRUCTS")"; pw="$(s34_was "$p")"
+  s34_render "$p/$S15_RENDER" 1 "$pw" 16:30 "$S34_CONSTRUCTS"
+  s33_dec "$p/.change-confirmed" "$pw"; sa_declare "$p" 1 zqa1; sa_rec "$p" zqa1 approve "$pw"
+  read -r rp _ vp kp <<<"$(sa_push publish "$p")"; ep="$(cat "$WORK/sa_push.err")"
+  nc="$(s34_trip f-none-c '' '' 16:30 '')"; ncw="$(s34_was "$nc")"; s33_rec "$nc/.published-itinerary" "$ncw" published
+  read -r _ cnc _ _ <<<"$(sa_push update "$nc")"; enc="$(cat "$WORK/sa_push.err")"
+  dc="$(s34_trip f-decl-c '' '' 16:30 '')"; dcw="$(s34_was "$dc")"
+  s34_render "$dc/$S15_RENDER" 1 "$dcw" 16:30 ''
+  s33_rec "$dc/.published-itinerary" "$dcw" published; s33_dec "$dc/.change-confirmed" "$dcw"
+  sa_declare "$dc" 1 zqa1; sa_rec "$dc" zqa1 approve "$dcw"
+  read -r _ cdc _ _ <<<"$(sa_push update "$dc")"; edc="$(cat "$WORK/sa_push.err")"
+  wn="$(s33d_words "$en" "$n")"; wd="$(s33e_words "$ed" 'the published plan' 1)"
+  if [ "$cnc$cdc" != 11 ] || [ "$(s33_has "$enc$edc" 'GUARD ABORTED')" != 0 ] || [ -z "$nw" ] || [ -z "$dn" ] || [ "$nw" = "$(itinerary_digest "$n/$S15_RENDER")" ] || [ "$dw" = "$dn" ]; then
+    FAIL "S34f: CONTROL — the construct-free twins reached the clone [$cnc$cdc] (want 11) with an abort printed=$(s33_has "$enc$edc" 'GUARD ABORTED') (want 0), or a construct trip's two digests did not differ, so the stops below are not attributable to the reading"
+  elif [ "$_ITINERARY_READING" = 2 ] && [ "$rn" -ne 0 ] && [ "$cn" -eq 0 ] && [ "$wn" = ok ] && [ "$cn2" -eq 1 ] && [ "$(s33_has "$en2" 'GUARD ABORTED')" = 0 ] \
+       && [ "$rd" -ne 0 ] && [ "$cd" -eq 0 ] && [ "$wd" = ok ] && [ "$cd2" -eq 1 ] && [ "$(s33_has "$ed2" 'GUARD ABORTED')" = 0 ] \
+       && [ "$rp" -ne 0 ] && [ "$vp" -eq 0 ] && [ "$kp" -eq 0 ] && [ "$(s33_has "$ep" 'reads pages differently')" = 1 ] && [ "$(s33_has "$ep" 'approval once more')" = 1 ] && [ "$(s33_has "$ep" 'abandoned')" = 0 ] && [ "$(s33_has "$(printf '%s' "$ep" | LC_ALL=C tr 'A-Z' 'a-z')" 'revert')" = 0 ]; then
+    PASS "S34f: _ITINERARY_READING is 2; on a render carrying one construct of each class, with records as the v0.77.0 engine left them, update on a trip with no approvers stops before any clone with the reading-change words and no revert, and reaches the clone after one confirm; on a trip that declares approvers it stops with the words for the published plan, and reaches the clone once an approval for the new code meets the threshold and the site is rebuilt; publish on a declared trip never published stops before the repository is probed, asking for approval once more and naming no revert; CONTROL — the construct-free twins reach the clone with no abort"
+  else
+    FAIL "S34f: reading ${_ITINERARY_READING}; no approvers: update rc=$rn clone=$cn words[$wn], after confirm clone=$cn2; approvers: update rc=$rd clone=$cd words[$wd], after the threshold and a rebuild clone=$cd2; publish rc=$rp probe=$vp create=$kp, its words: ${ep//"$WORK"/<work>}"
+  fi
+}
+
+# ── S34g — ONE DEFINITION. strip_to_itinerary_text reads the three rules through exactly one call of
+# _browser_read_markup and carries no copy of them: across every function this run defines, the pre-pass's
+# own step (`sub inert_open`) occurs in one parsed body, the pre-pass's. CONTROL: the scan finds that step
+# in _browser_read_markup's body, and finds the one call. M10g holds the call sites across the digest and the
+# guard.
+s34g_assert() { # one verdict
+  local fn calls own hold="" n=0 step='sub inert'
+  step="${step}_open"   # built in two pieces, so this arm's own body never carries the step it scans for
+  calls="$(s33_count "$(declare -f strip_to_itinerary_text 2>/dev/null)" _browser_read_markup)"
+  own="$(s33_count "$(declare -f _browser_read_markup 2>/dev/null)" "$step")"
+  for fn in $(declare -F | sed 's/^declare -f[x]* //'); do
+    case "$(declare -f "$fn")" in *"$step"*) n=$((n+1)); hold="$hold $fn" ;; esac
+  done
+  if [ "$own" != 1 ]; then
+    FAIL "S34g: CONTROL — the pre-pass's body carries its own step $own time(s) (want 1), so a scan for copies of it reads nothing"
+  elif [ "$calls" = 1 ] && [ "$n" -eq 1 ] && [ "$hold" = ' _browser_read_markup' ]; then
+    PASS "S34g: one definition — strip_to_itinerary_text calls _browser_read_markup once, and of every function this run defines only the pre-pass carries the three rules' own step; CONTROL — the scan finds that step in the pre-pass's body"
+  else
+    FAIL "S34g: strip_to_itinerary_text calls the pre-pass $calls time(s) (want 1); the three rules' step is carried by$hold ($n function(s), want _browser_read_markup alone)"
+  fi
+}
+
+# ── S34h — THE READING IS VERSIONED, AS BEHAVIOUR. A fixed corpus built here — one page per construct of
+# classes (a), (b) and (d) above, one carrying a declaration block and a notice band, one carrying the 18
+# characters _ITINERARY_WS_SED rewrites to a space, and one construct-free page — has its digests pinned
+# in append-only sets, one per reading: S34H_PINS_1, S34H_PINS_2, and so on. The live digests must equal
+# the set of the engine's reading, that set must be the newest one pinned, and every earlier set must
+# differ from it as a set. So a digest that moves without a bump fails, and so does a bump whose set was
+# not added, or a set added without a bump. A RE-PIN UNDER ONE READING IS CAUGHT BY REVIEW, NOT BY THIS
+# ARM: rewriting the current set to match a moved digest turns it green, and only the diff shows it.
+# The band page moves with _COORD_NOTICE_CLASS or _COORD_NOTICE_CAP. It pins behaviour, never the text of
+# a function, because `declare -f` lays a body out differently in different bash releases. The pins were
+# computed with BSD sed and tr on macOS; the runner reads the same digests with GNU tools. CONTROL: the
+# corpus's digests are all present and pairwise distinct.
+s34h_corpus() { # -> one "<id>:<digest>" token per page, in corpus order; each page opens with its own id, so no two read alike
+  local b i=0 o="" wsp="" sp p
+  for b in "${S34A_BODIES[@]}"; do i=$((i+1)); o="$o a$i:$(s34_dg "<p>Page a$i.</p>$b" 19:00)"; done
+  i=0; for b in "${S34B_BODIES[@]}"; do i=$((i+1)); o="$o b$i:$(s34_dg "<p>Page b$i.</p>$b" 19:00)"; done
+  i=0; for b in "${S34C_IN[@]}"; do i=$((i+1)); o="$o d$i:$(s34_dg "<p>Page d$i.</p>$b" 19:00)"; done
+  p='<p>Page band.</p><div class="coord-notice is-pending">Pending since 2027-06-01. The plan below is waiting for the group; the organizer records each approval at the console and the band clears once the threshold is met. Nothing in this band is part of the plan, and a rebuild that only moves it is not a change to the plan. It is short by design, so the excision bound is not reached.</div><p>Day 1: dinner at 19:00.</p>'
+  o="$o band:$(s34_dg "$p" 19:00)"
+  for sp in $(printf '%s' "$_ITINERARY_WS_SED" | LC_ALL=C tr ';' '\n' | LC_ALL=C sed 's|^s/||; s|/ /g$||'); do wsp="${wsp}Day${sp}one "; done
+  o="$o spaces:$(s34_dg "<p>Page spaces.</p><p>${wsp}dinner at 19:00.</p>" 19:00)"
+  o="$o plain:$(s34_dg "<p>Page plain.</p>$S34_CTL" 19:00)"
+  printf '%s' "${o# }"
+}
+# Reading 1, the v0.77.0 program over the raw page. Append-only: a set is never edited once pinned.
+# shellcheck disable=SC2034  # read by name, as S34H_PINS_<reading>, in s34h_assert
+S34H_PINS_1='a1:814b3859e04648d1a81b8881d549b7d5693ecb7451cb79a66980c5c290f2e506 a2:6c38439be2bebc1864352c8911df64cd89e9231a66596c9c14c7436b71c2fa7c
+a3:33fe6151d125eaf11995f7e5233e0b83c213362c02aa3205cc7086ed9555b7ae a4:ef294f6022fb7d09140f25c7cde962ed2e9b7d7a75221461cef5f5ca5eea3c34
+a5:4c43976c1aaceeb63f37daef55609fa593bfe507904c234b8c4aea8ec128447a a6:2137d2def5d3f83183b8512bd50b78d76139010220c36769cf570c4ff02bfeca
+a7:8690d70b6ddc9acbfa239b2565673465644fb54d3924796e8be9f1139d7fb09e b1:a1c95273d82b367dffd9020c184bdcd62edde93dcc3eb9a348af0b8e3112f22e
+b2:ebdf63cc86ec994786e0f0c755cc49bd665d83d794a637dabe03cf4dd24f5242 b3:1b25368e57bbf10600d38ebb2fb9fc4fa527e95fc53a0d9c65d0b0732c59036e
+b4:97e8be7d72b0f06283b56f427333f4e1610fb7c6b5bd914bf251948e0d2eed3c d1:96cf9cdfa370ed479646821f2a4be65a8670b06720ec8b65c2db763c41339202
+d2:af6882706c45289529439f35457acd1c57ef62ea67d808b75393b3588529b2ef d3:04e5a49aa5cef0ec4863379652108388d42a8f4e7a9a21fb80a4ec29c036c173
+d4:33e9aee40d6c55af3acd4a4677c45cf67445702e402354cdf252ca9311d06421 d5:929fd23f03fdd7eb421048ce330abf1a72417bda18486a172db8ab0c81febcb6
+d6:a3b2cb038ac588166acd39abb693dcdbe3f9e5c96d81362fa3ec0a07f57441c6 d7:64fa4701eb29ae0330d526979efe4e22602e72b685d8bca3975ffc686cd44120
+d8:5dd4168ac93d4277ccff501c2d883fbbc51abee8f0e53c92ea223ea670d4ca15 d9:bb502f7445bcbd4df20a72fb46cae65f26de840900ef120498066b04fba4cacb
+d10:19322b38ed8382b9c8316e7b91d6c622e5cbe0fe38e5635cc36a013170697ada d11:4af1d37323b753123f6dc83f2e2288209b72863ddd5631b0566d412314ccab54
+band:557c969cf2dc714a9eb3014b09945f0a8176175781564290ee56f812ca610da6 spaces:0fc115050ab3b253882b1e5509c55bda66363d4f77f9829fe0292a1d82ba121e
+plain:f15ccb8c7eecc67e46eea6e09f817e91fd91f5031eeb1894622636d43c817527'
+# Reading 2, that program over the pre-pass's output (#2285).
+# shellcheck disable=SC2034  # read by name, as S34H_PINS_<reading>, in s34h_assert
+S34H_PINS_2='a1:0335bff20066a1863cb924fc69329ebd20c2870796926ecdbb1f237501609754 a2:a6ce59ee93a8f96b7aee8792a64cac4e875e4e226f922e64755c966559b2a0ac
+a3:fef97d9ea5de9e800b4ade5457d5f17690e6757016a388d9de3ca34b7b67b5e2 a4:783c953ecb82be10bd60b06087cd93ca73877de77574315565a342738060dfeb
+a5:8998341a350476affe76ff264952a1efafdcc648d523aebe2e6397faaab921f5 a6:c439da5f407ccc88358216d84611bd389b8f11176579f5f95c9086045a8774fc
+a7:aff97eabed6df8de70d16e19d116b5a09e8e171cb93d1b5ce9f866a0c058ce95 b1:86ce6c65a29424c0eb036c9cfd72216ce606299db34b96f285ea0332125dbce1
+b2:60d22893d8a00070eeff9dc216c51dfdc24a11f4c1092e55da2a67f260487db4 b3:62cd0fb3aa5b834058d6002e619e2a76c0e94dfacc310bddd0101027cfaef81c
+b4:72fba4665b1d5ed4de14729752977e21367338951daea690b533adfda781204b d1:8b8d012e8f2156271ebc5023af95a9010bc0a4feb4df337c28bd709ac21b0af7
+d2:929b5770861103b7d7ac982338abd07ad04bc84012c8b9aa4895d01ca3925886 d3:0b354dad60f60904afb76efb2481e4584bf0dca52d961723ca9d6e84136f943b
+d4:fe21becc69928b9d4d9cbf4a42f14a134cdb89ae06620b17742b5733f04cbc39 d5:f72c067ba0f44a5f73b8aa8864360e8324e0bfb2c21769103fbad36cd02c2e6f
+d6:7ed8e19f81206f50a7c6de7e2e11c0fb4947f1a9dab36acd71af90e43df199ff d7:b798fc375058558dec15ae7050427297d1937529b34f1c18e8472d093681af13
+d8:ed0303fdfa7f4331bf369b2f9c4b00532106322da4963dfb29b2a7c5b119d5cd d9:f2ac1ad6eb7f3ce3c32a985115bf1d4fb43a14677f32f8e2681113d9c00f2501
+d10:fa6f492b75346fbb3c01eb5a80a0bb47fef78a9fd0e31ca304a13fd9e0ec3ad2 d11:b3add86c6335789f2705fa777230258e89da1257b4963b556faee3bd580fa68c
+band:557c969cf2dc714a9eb3014b09945f0a8176175781564290ee56f812ca610da6 spaces:0fc115050ab3b253882b1e5509c55bda66363d4f77f9829fe0292a1d82ba121e
+plain:f15ccb8c7eecc67e46eea6e09f817e91fd91f5031eeb1894622636d43c817527'
+s34h_assert() { # one verdict
+  local live cur v r top=0 earlier="" t dups=0 empty=0 seen=" " n=0 h same=0
+  live="$(s34h_corpus)"
+  for t in $live; do
+    n=$((n+1)); h="${t#*:}"
+    [ -n "$h" ] || empty=$((empty+1))
+    case "$seen" in *" $h "*) dups=$((dups+1)) ;; esac; seen="$seen$h "
+  done
+  r=1; while :; do v="S34H_PINS_$r"; [ -n "${!v:-}" ] || break; top=$r; r=$((r+1)); done
+  v="S34H_PINS_${_ITINERARY_READING}"; cur="$(printf '%s' "${!v:-}" | tr -s '[:space:]' ' ')"; cur="${cur# }"; cur="${cur% }"
+  r=1; while [ "$r" -lt "${_ITINERARY_READING}" ]; do
+    v="S34H_PINS_$r"; t="$(printf '%s' "${!v:-}" | tr -s '[:space:]' ' ')"; t="${t# }"; t="${t% }"
+    if [ "$t" = "$live" ]; then earlier="$earlier $r"; fi
+    r=$((r+1))
+  done
+  if [ "$live" = "$cur" ]; then same=1; fi
+  if [ "$n" -ne 25 ] || [ "$empty" -ne 0 ] || [ "$dups" -ne 0 ]; then
+    FAIL "S34h: CONTROL — the corpus gave $n digest(s) (want 25), $empty empty, $dups repeated (want 0 and 0), so a comparison with the pins would not be a measurement"
+  elif [ -n "$cur" ] && [ "$live" = "$cur" ] && [ "$top" = "${_ITINERARY_READING}" ] && [ -z "$earlier" ]; then
+    PASS "S34h: the corpus's 25 digests equal S34H_PINS_${_ITINERARY_READING}, the set pinned for the engine's reading, which is the newest set pinned, and every earlier set differs from it — a digest that moves without a bump, or a bump without its set, fails here; a re-pin under one reading is caught by review, not by this arm; CONTROL — the 25 digests are present and pairwise distinct"
+  else
+    FAIL "S34h: reading ${_ITINERARY_READING}, newest pinned set $top (want the reading), live digests equal to its set=$same (want 1), earlier sets equal to the live digests:${earlier:- none} (want none)"
+  fi
+}
+
+# ── S34j — ONE ATTRIBUTE SET, STATED WHERE IT IS READ. The element and attribute pairs %SHOWN carries in
+# _browser_read_markup equal the pairs the comment above strip_to_itinerary_text names on its `READ:` line,
+# and that comment's `OUT:` line names title and aria. SENSITIVITY: the same comparison over a copy of the
+# comment with one pair planted reports exactly that pair.
+s34j_shown() { # -> the pairs %SHOWN carries, sorted, as "<element>:<attribute>" tokens
+  declare -f _browser_read_markup 2>/dev/null | perl -0777 -ne 'if (/%SHOWN = \((.*?)\);/s) { my $x = $1; my @p; while ($x =~ /(\w+) => \{([^}]*)\}/g) { my $e = $1; my $l = $2; push @p, "$e:$1" while $l =~ /(\w+) => 1/g } print join(" ", sort @p) }'
+}
+s34j_said() { # <comment text> -> the pairs its READ: line names, sorted, as "<element>:<attribute>" tokens
+  printf '%s\n' "$1" | perl -ne 'if (/^#\s+READ:\s*(.*)$/) { my @p = map { s/^\s+|\s+$//g; join(":", split /\s+/) } split /,/, $1; print join(" ", sort @p) }'
+}
+s34j_comment() { # -> the comment block directly above strip_to_itinerary_text in the publish script
+  perl -ne 'if (/^#/) { push @c, $_ } elsif (/^strip_to_itinerary_text\(\)/) { print @c; exit } else { @c = () }' "$SELF_PUBLISH"
+}
+s34j_assert() { # one verdict
+  local shown said com out plant
+  shown="$(s34j_shown)"; com="$(s34j_comment)"; said="$(s34j_said "$com")"
+  out="$(printf '%s\n' "$com" | perl -ne 'print "$_" if /^#\s+OUT:/')"
+  plant="$(s34j_said "$(printf '%s\n' "$com" | perl -pe 's/^(#\s+READ:.*)$/$1, button value/')")"
+  if [ -z "$said" ] || [ "$plant" = "$said" ] || [ "$(s33_has " $plant " ' button:value ')" != 1 ]; then
+    FAIL "S34j: SENSITIVITY — the comment's READ: line read [$said], and with 'button value' planted in a copy it read [$plant] (want that pair added), so the comparison below does not read the comment"
+  elif [ -n "$shown" ] && [ "$shown" = "$said" ] && [ "$(s33_has "$out" title)" = 1 ] && [ "$(s33_has "$out" aria)" = 1 ]; then
+    PASS "S34j: the attribute pairs %SHOWN carries [$shown] equal the pairs the comment above strip_to_itinerary_text names as read, and its OUT: line names title and aria; SENSITIVITY — a pair planted in a copy of the comment is reported"
+  else
+    FAIL "S34j: %SHOWN carries [$shown], the comment names [$said] as read (want equal and non-empty); its OUT: line [$out] names title=$(s33_has "$out" title) aria=$(s33_has "$out" aria) (want 1 and 1)"
+  fi
+}
+
+# ── S34k — NO EARLIER DIGEST CONFIRMS OR APPROVES, one record kind at a time. On a render carrying
+# a construct, the digest a copy of the page gives, written as the record: as the baseline it gives
+# neither none-pending nor confirmed; as a staged record with no baseline, undetermined; as the
+# confirmation record on a trip with no approvers, stale; and as the approvals on file on a trip that
+# declares approvers, stale, with none of them counting for the plan going out. CONTROL: the
+# construct-free twin with the same records gives none-pending, none-pending, confirmed and confirmed.
+s34k_trips() { # <suffix> <constructs-or-empty> -> four trip dirs, one per record kind, each holding that record
+  local a b c e w
+  a="$(s34_trip "k-base$1" '' '' 16:30 "$2")"; w="$(s34_was "$a")"; s33_rec "$a/.published-itinerary" "$w" published
+  b="$(s34_trip "k-stage$1" '' '' 16:30 "$2")"; s33_rec "$b/.published-itinerary.next" "$w" published
+  c="$(s34_trip "k-conf$1" '' '' 16:30 "$2")"; s33_rec "$c/.published-itinerary" "$SA_WRONG" published; s33_rec "$c/.change-confirmed" "$w" confirmed
+  e="$(s34_trip "k-appr$1" '' '' 16:30 "$2")"; s33_rec "$e/.published-itinerary" "$SA_WRONG" published
+  sa_declare "$e" 1 zqa1; sa_rec "$e" zqa1 approve "$w"
+  printf '%s %s %s %s' "$a" "$b" "$c" "$e"
+}
+s34k_assert() { # one verdict
+  local a b c e sa sb sc se k ca cb cc ce sca scb scc sce
+  read -r a b c e <<<"$(s34k_trips '' "$S34_CONSTRUCTS")"
+  read -r ca cb cc ce <<<"$(s34k_trips -c '')"
+  sa="$(change_confirmation_state "$a" 2>/dev/null)"; sb="$(change_confirmation_state "$b" 2>/dev/null)"
+  sc="$(change_confirmation_state "$c" 2>/dev/null)"; se="$(change_confirmation_state "$e" 2>/dev/null)"
+  read -r k _ _ <<<"$(_approval_tally "$e" "$(itinerary_digest "$e/$S15_RENDER")")"
+  sca="$(change_confirmation_state "$ca" 2>/dev/null)"; scb="$(change_confirmation_state "$cb" 2>/dev/null)"
+  scc="$(change_confirmation_state "$cc" 2>/dev/null)"; sce="$(change_confirmation_state "$ce" 2>/dev/null)"
+  if [ "$sca $scb $scc $sce" != 'none-pending none-pending confirmed confirmed' ]; then
+    FAIL "S34k: CONTROL — the construct-free twin with the same records read [$sca $scb $scc $sce] (want none-pending none-pending confirmed confirmed), so a refusal below would not be attributable to the reading"
+  elif [ "$sa" != none-pending ] && [ "$sa" != confirmed ] && [ "$sa" != undetermined ] && [ -n "$sa" ] && [ "$sb" = undetermined ] && [ "$sc" = stale ] && [ "$se" = stale ] && [ "$k" = 0 ]; then
+    PASS "S34k: on a render carrying a construct, the digest a copy of the page gives confirms and approves nothing — as the baseline it reads $sa, as a staged record undetermined, as the confirmation record stale, and as the approvals on file stale, none counting for the plan going out; CONTROL — the construct-free twin with the same records reads none-pending, none-pending, confirmed and confirmed"
+  else
+    FAIL "S34k: baseline [$sa] (want neither none-pending nor confirmed), staged [$sb] (want undetermined), confirmation record [$sc] (want stale), approvals [$se] with $k counting (want stale and 0)"
+  fi
+}
+
+# ── S34l — THE NARROWING, DECIDED ON READINGS. Where a page reads the same under reading 1 as under reading
+# 2, and _browser_end_tags leaves it as it is, a record of reading 1 that differs is a real move, and the
+# abort says the plan moved and names no revert. One limb per case: a construct-free render with a real
+# edit, against a baseline as the v0.77.0 engine left it, on a trip with no approvers and on one that
+# declares approvers; a published plan that carried an <img> alt, edited to drop it and move a time, and
+# the same trip with the edit reverted, which reads differently under the two readings and gets the
+# words that cannot tell; a page with a spaced script end tag, against a baseline taken by the program
+# before 0.69.0, which gets the words that cannot tell; and the pages with an empty alt and an empty
+# label, each with a real edit. list reads BEHIND on the construct-free and empty-alt trips, and
+# UNDETERMINED on a trip whose render carries a stray `<`. CONTROL: the construct-free trip with its
+# baseline at the engine's reading gives the shipped abort, its revert included. Its falsifiers are
+# S34l-mut, _reading_agrees answering no, and S34l-byte, _reading_agrees made a byte-identity test of the
+# pre-pass's output.
+s34l_old69() { # <command…> -> the command, run with the pre-pass a copy of its input and the program ending a body only at the exact tag
+  ( _browser_read_markup() { cat "$1"; }
+    eval "$(declare -f _itinerary_program | perl -pe 'BEGIN{$o=q{(?=[\t\n\f\r \/>])[^>]*>}} my $i=index($_,$o); substr($_,$i,length $o)=">" if $i>=0')"
+    "$@" )
+}
+s34l_narrow() { # <abort text> <declared|none> -> ok, or what is missing from the narrowed words
+  local t="$1" w=""
+  [ "$(s33_has "$t" 'reads the same under both, so the plan itself has moved')" = 1 ] || w="$w no-moved"
+  [ "$(s33_has "$t" 'revert')" = 0 ] || w="$w revert"
+  [ "$(s33_has "$t" 'cannot tell')" = 0 ] || w="$w cannot-tell"
+  if [ "$2" = declared ]; then [ "$(s33_has "$t" 'share the approval line')" = 1 ] || w="$w no-share"
+  else [ "$(s33_has "$t" 'Confirm the change')" = 1 ] || w="$w no-confirm"; fi
+  printf '%s' "${w:-ok}"
+}
+s34l_cannot() { # <abort text> -> ok, or what is missing from the words that cannot tell
+  local t="$1" w=""
+  [ "$(s33_has "$t" 'reads pages differently')" = 1 ] || w="$w no-reading-words"
+  [ "$(s33_has "$t" 'cannot tell')" = 1 ] || w="$w no-cannot-tell"
+  [ "$(s33_has "$t" 'revert')" = 0 ] || w="$w revert"
+  printf '%s' "${w:-ok}"
+}
+s34l_gate() { # <trip> -> the gate's abort text at the engine's reading
+  printf '%s' "$( ( require_change_confirmation "$1" ) 2>&1 >/dev/null )"
+}
+s34l_assert() { # one verdict
+  local t2 t7 pn pr p69 d1 d7 st ctl w q e2 e7 epn epr e69 ed1 ed7 ec l2 l1 ls
+  t2="$(s34_trip l-t2 '' '' 17:00 '')"; s33_rec "$t2/.published-itinerary" "$(s34_old itinerary_digest "$WORK/sa_p16.html")" published
+  t7="$(s34_trip l-t7 '' '' 17:00 '')"; w="$(s34_old itinerary_digest "$WORK/sa_p16.html")"
+  s33_rec "$t7/.published-itinerary" "$w" published; s33_dec "$t7/.change-confirmed" "$w"; sa_declare "$t7" 1 zqa1; sa_rec "$t7" zqa1 approve "$w"
+  s34_render "$WORK/s34l_pub.html" '' '' 16:30 '<img alt="Tile museum" src="t.png">'
+  pn="$(s34_trip l-pn '' '' 17:00 '')"; s33_rec "$pn/.published-itinerary" "$(s34_old itinerary_digest "$WORK/s34l_pub.html")" published
+  pr="$(s34_trip l-pr '' '' 16:30 '<img alt="Tile museum" src="t.png">')"; s33_rec "$pr/.published-itinerary" "$(s34_old itinerary_digest "$WORK/s34l_pub.html")" published
+  p69="$(s34_trip l-69 '' '' 16:30 '<script>var a = 1;</script ><p>Day 1: dinner at 19:00.</p>')"
+  s33_rec "$p69/.published-itinerary" "$(s34l_old69 itinerary_digest "$p69/$S15_RENDER")" published
+  s34_render "$WORK/s34l_d1p.html" '' '' 16:30 '<img alt="" src="t.png">'
+  d1="$(s34_trip l-d1 '' '' 17:00 '<img alt="" src="t.png">')"; s33_rec "$d1/.published-itinerary" "$(s34_old itinerary_digest "$WORK/s34l_d1p.html")" published
+  s34_render "$WORK/s34l_d7p.html" '' '' 16:30 '<select><option label="">x</option></select>'
+  d7="$(s34_trip l-d7 '' '' 17:00 '<select><option label="">x</option></select>')"; s33_rec "$d7/.published-itinerary" "$(s34_old itinerary_digest "$WORK/s34l_d7p.html")" published
+  st="$(s34_trip l-st '' '' 17:00 '<p>Arrive < 18:30 at the station.</p>')"; s33_rec "$st/.published-itinerary" "$(s34_old itinerary_digest "$WORK/sa_p16.html")" published
+  ctl="$(s34_trip l-ctl '' '' 17:00 '')"; s33_rec "$ctl/.published-itinerary" "$SA_P16" published "$_ITINERARY_READING"
+  e2="$(s34l_gate "$t2")"; e7="$(s34l_gate "$t7")"; epn="$(s34l_gate "$pn")"; epr="$(s34l_gate "$pr")"
+  e69="$(s34l_gate "$p69")"; ed1="$(s34l_gate "$d1")"; ed7="$(s34l_gate "$d7")"; ec="$(s34l_gate "$ctl")"
+  l2="$(build_to_published "$t2")"; l1="$(build_to_published "$d1")"; ls="$(build_to_published "$st")"
+  q="$(s34l_narrow "$e2" none) $(s34l_narrow "$e7" declared) $(s34l_narrow "$epn" none) $(s34l_cannot "$epr") $(s34l_cannot "$e69") $(s34l_narrow "$ed1" none) $(s34l_narrow "$ed7" none)"
+  if [ "$(s33_has "$ec" 'revert the working copy')" != 1 ] || [ "$(s33_has "$ec" 'reads pages differently')" != 0 ] || [ "$(s33_has "$ec" 'reads the same under both')" != 0 ]; then
+    FAIL "S34l: CONTROL — the construct-free trip with its baseline at the engine's reading did not give the shipped abort with its revert, so the narrowed words below are not attributable to the reading"
+  elif [ "$q" = 'ok ok ok ok ok ok ok' ] && [ "$l2" = "BEHIND: $S15_RENDER" ] && [ "$l1" = "BEHIND: $S15_RENDER" ] && [ "$(s33_has "$ls" 'UNDETERMINED: the push record was taken under another reading')" = 1 ]; then
+    PASS "S34l: where a page reads the same under both readings, a differing record of reading 1 is a real move — a construct-free real edit on a trip with no approvers and on one that declares approvers, a published <img> alt dropped with a time moved, and the empty-alt and empty-label pages with a real edit each get the words that the plan itself has moved, with no revert; the same alt trip reverted and a page with a spaced script end tag against a baseline taken before 0.69.0 get the words that cannot tell; list reads BEHIND on the construct-free and empty-alt trips and UNDETERMINED on a stray '<' trip; CONTROL — the baseline at the engine's reading gives the shipped abort, revert included"
+  else
+    FAIL "S34l: words per limb (construct-free none, construct-free declared, alt dropped, alt reverted, pre-0.69.0, empty alt, empty label) [$q] (want ok each); list [$l2] [$l1] [${ls//"$WORK"/<work>}] (want BEHIND, BEHIND, UNDETERMINED on another reading)"
+  fi
+}
+
+s34a_assert
+s34b_assert
+s34c_assert
+s34d_assert
+s34e_assert
+s34f_assert
+s34g_assert
+s34h_assert
+s34j_assert
+s34k_assert
+s34l_assert
+
+# ── ARMED-RED: each arm under the mutation its row names must report pass=0 fail=1.
+s34_m_copy()     { _browser_read_markup() { cat "$1"; }; }
+s34d_m_tail()    { s33_rewrite _browser_read_markup 'print $o;' 'print $o, " ";'; }
+s34h_m_noplace() { s33_rewrite _browser_read_markup 'input => {value => 1, placeholder => 1, alt => 1}' 'input => {value => 1, alt => 1}'; }
+s34j_m_title()   { s33_rewrite _browser_read_markup 'img => {alt => 1}' 'img => {alt => 1, title => 1}'; }
+s34l_m_no()      { _reading_agrees() { return 1; }; }
+s34l_m_byte()    { _reading_agrees() { [ "$2" = 1 ] && [ -r "$1" ] || return 1; _browser_read_markup "$1" > "$WORK/s34l_byte.out" 2>/dev/null || return 1; cmp -s "$WORK/s34l_byte.out" "$1"; }; }
+s33_mut "S34a-mut" "the pre-pass made a copy of its input" s34_m_copy s34a_assert
+s33_mut "S34b-mut" "the pre-pass made a copy of its input" s34_m_copy s34b_assert
+s33_mut "S34c-mut" "the pre-pass made a copy of its input" s34_m_copy s34c_assert
+s33_mut "S34d-mut" "the pre-pass writing one byte more than its input" s34d_m_tail s34d_assert
+s33_mut "S34e-mut" "the pre-pass made a copy of its input" s34_m_copy s34e_assert
+s33_mut "S34f-mut" "the pre-pass made a copy of its input" s34_m_copy s34f_assert
+s33_mut "S34g-mut" "strip_to_itinerary_text reading the page without the pre-pass" 'strip_to_itinerary_text() { _itinerary_program < "$1"; }' s34g_assert
+s33_mut "S34h-mut" "placeholder dropped from %SHOWN's input entry" s34h_m_noplace s34h_assert
+s33_mut "S34j-mut" "title added to %SHOWN's img entry" s34j_m_title s34j_assert
+s33_mut "S34k-mut" "the pre-pass made a copy of its input" s34_m_copy s34k_assert
+s33_mut "S34l-mut" "_reading_agrees answering no" s34l_m_no s34l_assert
+s33_mut "S34l-byte" "_reading_agrees made a byte-identity test of the pre-pass's output" s34l_m_byte s34l_assert
+
+# The block's registrations: each re-runs the arm with its subject removed.
+md_flips _browser_read_markup "S34a" s34a_assert
+md_flips _browser_read_markup "S34b" s34b_assert
+md_flips _browser_read_markup "S34c" s34c_assert
+md_flips _browser_read_markup "S34d" s34d_assert
+md_flips _browser_read_markup "S34e" s34e_assert
+md_flips _browser_read_markup "S34f" s34f_assert
+md_flips _browser_read_markup "S34g" s34g_assert
+md_flips _browser_read_markup "S34h" s34h_assert
+md_flips _browser_read_markup "S34j" s34j_assert
+md_flips _browser_read_markup "S34k" s34k_assert
+md_flips _reading_agrees      "S34l" s34l_assert
+unset -f gh npx
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group T, #719 — THE APPROVAL PAIR ON THE RENDER: the schema's two fields, the band's statement,
@@ -12488,11 +14594,109 @@ md_flips strip_to_shape_text        "M7c" m7c_assert
 md_flips strip_to_shape_text        "M7d" m7d_assert
 md_flips strip_to_shape_text        "M7e" m7e_assert
 md_flips strip_to_shape_text        "M6b" m6b_assert
-# The guard's added readings (#2117). M9a grades an EXACT status on pages only those readings block,
-# so with the pre-pass removed both readings fail, the guard refuses them (rc=2), and the arm's one
-# verdict is a FAIL; M9c reads the streams the pre-pass shapes.
+# The guard's added readings (#2117). M9a grades an EXACT status on pages only those readings and the
+# #2285 adds block, so with the pre-pass removed both readings fail, the guard refuses them (rc=2),
+# and the arm's one verdict is a FAIL; M9c reads the streams the pre-pass shapes.
 md_flips _browser_end_tags          "M9a" m9a_assert
 md_flips _browser_end_tags          "M9c" m9c_assert
+# The guard's readings of the page as a browser tokenizes it (#2285). Each arm grades an EXACT status, count
+# or name, so with its subject removed its one verdict is a FAIL: M10a and M10i rest on the pre-pass, which
+# the added readings run; M10e and M10g on the seventh reading, which the guard then refuses (rc=2); M10h and
+# M10j on the fold, which the added readings run; M10f on the join step the eighth runs. M10b, M10c and M10d grade a
+# page an earlier arm names, or one that publishes, so each rests on the guard, or on the visible arm that
+# names M10c's page.
+md_flips _browser_read_markup                 "M10a" m10a_assert
+md_flips verify_publishable_content           "M10b" m10b_assert
+md_flips strip_to_text_blocks                 "M10c" m10c_assert
+md_flips verify_publishable_content           "M10d" m10d_assert
+md_flips strip_to_text_blocks_at_browser_read "M10e" m10e_assert
+md_flips _guard_join_spanning_tags            "M10f" m10f_assert
+md_flips strip_to_text_blocks_at_browser_read "M10g" m10g_assert
+md_flips _guard_fold_invisible                "M10h" m10h_assert
+md_flips _browser_read_markup                 "M10i" m10i_assert
+md_flips _guard_fold_invisible                "M10j" m10j_assert
+# M10k–M10o grade the guard's reading of one stream's matcher code, so each rests on the guard. M10p rests on
+# the ninth reading, whose stream its sensitivity limb reads.
+md_flips verify_publishable_content           "M10k" m10_cell_assert M10k read-visible    "the seventh reading"
+md_flips verify_publishable_content           "M10l" m10_cell_assert M10l read-joined     "the eighth reading"
+md_flips verify_publishable_content           "M10m" m10_cell_assert M10m browser-visible "the fifth reading"
+md_flips verify_publishable_content           "M10n" m10_cell_assert M10n browser-joined  "the sixth reading"
+md_flips verify_publishable_content           "M10o" m10_cell_assert M10o render-joined   "the ninth reading"
+md_flips strip_to_joined_text_at_browser_render "M10p" m10p_assert
+# M10q grades an EXACT status and its control a HIT, so it rests on the guard; M10r grades what the fold writes.
+md_flips verify_publishable_content           "M10q" m10q_assert
+md_flips _guard_fold_invisible                "M10r" m10r_assert
+# M10s grades an EXACT status and its control a HIT, so it rests on the guard, as M10q does; M10t and M10u read the
+# ninth reading's stream, as M10p's sensitivity limb does.
+md_flips verify_publishable_content           "M10s" m10s_assert
+md_flips strip_to_joined_text_at_browser_render "M10t" m10t_assert
+md_flips strip_to_joined_text_at_browser_render "M10u" m10u_assert
+# ARMED-RED for the same arms: each under the mutation its row names must report pass=0 fail=1. They run here,
+# after group S, because s33_mut is defined there.
+M10B_SWAP='s/if \[ "\$rcv" -eq 0 \]; then/if [ "$rce@" -eq 0 ]; then/
+s/if \[ "\$rce" -eq 0 \]; then/if [ "$rcv" -eq 0 ]; then/
+s/if \[ "\$rce@" -eq 0 \]; then/if [ "$rce" -eq 0 ]; then/
+s/loc="\$locv"/loc="\$loce@"/
+s/loc="\$loce"/loc="\$locv"/
+s/loc="\$loce@"/loc="\$loce"/
+s/proj="visible text"/proj="@"/
+s/proj="visible text, the page read as a browser tokenizes it"/proj="visible text"/
+s/proj="@"/proj="visible text, the page read as a browser tokenizes it"/'
+M10E_NOREFUSE='s/if \[ "\$ste" -ne 0 \] || \[ "\$ne" -eq 0 \]; then/if false; then/'
+m10_m_swap()     { eval "$(pp_body verify_publishable_content | sed "$M10B_SWAP")"; }
+m10_m_insert()   { s33_rewrite _guard_fold_invisible 's/$D//g;' 's/$D/ Ruritanian passport valid to 2033 /g;'; }
+m10_m_norefuse() { eval "$(pp_body verify_publishable_content | sed "$M10E_NOREFUSE")"; }
+m10_m_nobreak()  { s33_rewrite _guard_fold_invisible '$w .= "\n" x $k' '$w .= ""'; }
+m10_m_copy()     { eval "$(declare -f _browser_read_markup | sed '1s/^_browser_read_markup/m10g_copy/')"; s33_rewrite strip_to_text_blocks_at_browser_read '_browser_read_markup "$1" guard' 'm10g_copy "$1" guard'; }
+m10_m_literal()  { s33_rewrite _guard_fold_invisible 'DI="$_GUARD_DI_OCTAL"' "DI='$_GUARD_DI_OCTAL'"; }
+m10_m_lt()       { s33_rewrite _browser_read_markup '$v =~ s/>/&gt;/g;' '$v =~ s/>/&gt;/g; $v =~ s/</&lt;/g;'; }
+m10_m_nosemi()   { s33_rewrite _guard_fold_invisible '([0-9]++));?}' '([0-9]++));}'; }
+# The order the attribution credits the seventh and eighth readings in, swapped: the eighth credited before the seventh.
+M10A_SWAP='s/if \[ "\$rce" -eq 0 \]; then/if [ "$rcf@" -eq 0 ]; then/
+s/if \[ "\$rcf" -eq 0 \]; then/if [ "$rce" -eq 0 ]; then/
+s/if \[ "\$rcf@" -eq 0 \]; then/if [ "$rcf" -eq 0 ]; then/
+s/loc="\$loce"/loc="\$locf@"/
+s/loc="\$locf"/loc="\$loce"/
+s/loc="\$locf@"/loc="\$locf"/
+s/proj="visible text, the page read as a browser tokenizes it"/proj="@"/
+s/proj="joined markup, the page read as a browser tokenizes it"/proj="visible text, the page read as a browser tokenizes it"/
+s/proj="@"/proj="joined markup, the page read as a browser tokenizes it"/'
+m10_m_order()    { eval "$(pp_body verify_publishable_content | sed "$M10A_SWAP")"; }
+m10_m_guarddrop() { s33_rewrite _browser_read_markup '$R = $m eq "render"' '$R = $G'; }
+m10_m_limb()     { eval "$(pp_body verify_publishable_content | sed "s/if \[ \"\\\$rcv\" -eq 1 \] && \[ \"\\\$rc$1\" -ne 1 \]; then/if false; then/")"; }   # <code letter> — that reading's non-hit limb taken out of the combine, as bash 3.2's `else if` or bash 5's `elif`
+s33_mut "M10a-mut" "the added readings read as their twins" m10_twins m10a_assert
+s33_mut "M10a-order" "the eighth reading credited before the seventh" m10_m_order m10a_assert
+s33_mut "M10a-join" "the fold dropping the line breaks the join step keeps" m10_m_nobreak m10a_assert
+s33_mut "M10b-mut" "the seventh reading credited before the visible arm" m10_m_swap m10b_assert
+s33_mut "M10c-mut" "the visible and joined arms reading the pre-pass's copy in place, no reading added" m10_inplace_install m10c_assert
+s33_mut "M10d-mut" "the fold writing a protected value where it drops a character" m10_m_insert m10d_assert
+s33_mut "M10e-mut" "the seventh reading's refusal taken out of the guard" m10_m_norefuse m10e_assert
+s33_mut "M10f-mut" "the fold dropping the line breaks the join step keeps" m10_m_nobreak m10f_assert
+s33_mut "M10g-mut" "the seventh reading calling a copy of the pre-pass" m10_m_copy m10g_assert
+s33_mut "M10h-mut" "the fold carrying the default-ignorable class as a literal" m10_m_literal m10h_assert
+s33_mut "M10i-mut" "the guard copy writing a < inside a quoted value as &lt; too" m10_m_lt m10i_assert
+s33_mut "M10j-mut" "the fold's numeric rule reading only a reference written with its semicolon" m10_m_nosemi m10j_assert
+s33_mut "M10k-mut" "the seventh reading's non-hit code left out of the combine" "m10_m_limb e" m10_cell_assert M10k read-visible "the seventh reading"
+s33_mut "M10l-mut" "the eighth reading's non-hit code left out of the combine" "m10_m_limb f" m10_cell_assert M10l read-joined "the eighth reading"
+s33_mut "M10m-mut" "the fifth reading's non-hit code left out of the combine" "m10_m_limb b" m10_cell_assert M10m browser-visible "the fifth reading"
+s33_mut "M10n-mut" "the sixth reading's non-hit code left out of the combine" "m10_m_limb k" m10_cell_assert M10n browser-joined "the sixth reading"
+s33_mut "M10o-mut" "the ninth reading's non-hit code left out of the combine" "m10_m_limb g" m10_cell_assert M10o render-joined "the ninth reading"
+s33_mut "M10p-mut" "the guard copy dropping what the render copy drops" m10_m_guarddrop m10p_assert
+m10_m_nonul()    { _guard_holds_nul() { return 1; }; }
+m10_m_nocc()     { s33_rewrite _guard_fold_invisible '|$ENV{CC}' ''; }
+s33_mut "M10q-mut" "the guard's test for a NUL byte answering no on every render" m10_m_nonul m10q_assert
+s33_mut "M10r-mut" "the fold reading the two Unicode classes and not the control characters" m10_m_nocc m10r_assert
+# The guard's test for a NUL byte reading the render only up to its first </html>, which leaves M10q's two pages
+# refused; and the render copy's two bounds, each taken out, so the element is written out wherever it stands.
+M10T_BOUND='and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 5)) =~ m{\A</rp[\t\n\f\r />]\z}'
+M10U_BOUND='and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 8)) =~ m{\A</audio[\t\n\f\r />]\z}'
+m10_m_nultail()  { _guard_holds_nul() { perl -0777 -ne 'exit((/\A.*?<\/html>/s ? $& : $_) =~ /\0/ ? 0 : 1)' "$1"; }; }
+m10_m_rpbound()  { s33_rewrite _browser_read_markup "$M10T_BOUND" 'and 1'; }
+m10_m_aubound()  { s33_rewrite _browser_read_markup "$M10U_BOUND" 'and 1'; }
+s33_mut "M10s-mut" "the guard's test for a NUL byte answering no on every render" m10_m_nonul m10s_assert
+s33_mut "M10s-tail" "the guard's test for a NUL byte reading the render only up to its first </html>" m10_m_nultail m10s_assert
+s33_mut "M10t-mut" "the render copy's <rp> bound taken out, every <rp> written out" m10_m_rpbound m10t_assert
+s33_mut "M10u-mut" "the render copy's <audio> bound taken out, every <audio> with no controls written out" m10_m_aubound m10u_assert
 
 
 # ── MD-EXIT-ABORT — a PASS-reporting exit can only come from a run that finished ──
@@ -18635,14 +20839,15 @@ l19u_assert "L19u"
 # marker, and a word joiner inside the label, each of these five written on the plain line L19c-harvest-plain
 # stops on, so the form is the only difference; a person reference written in quotes, so not a minted id, which
 # is named in a note and whose record is not read (an unresolved value source); a label behind a marker the strip
-# does not name (a code span); and, as the folding's own boundary, a look-alike outside it (the Hangul filler
-# before the colon) and digits of another script (Devanagari).
+# does not name (a code span); and, as the folding's own boundary, a look-alike outside it (the Braille pattern
+# blank, U+2800, before the colon — the Hangul filler this arm read before is default-ignorable, so the folding
+# drops it and L19x-di-all grades it) and digits of another script (Devanagari).
 L19HV='Ruritania, document no. X1234567'
 l19_harvest_put() { # <trip_dir> <the traveller file's value line> -> that line in the traveller file, its number in a bound file
   l19_put "$1" "$L19_PROFILE" '---' '---' '# Rowan' '' "$2"
   l19_put "$1" "$L19B1" '# Trip' '' 'Bring X1234567 to the desk.'
 }
-l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harvest|harvestcolon|harvestspace|harvestnum|harvestquote|harvesthead|harvestinvis|quoted|marker|hangul|deva>
+l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harvest|harvestcolon|harvestspace|harvestnum|harvestquote|harvesthead|harvestinvis|quoted|marker|blank|deva>
   local d nt="" hb=""; d="$(l19_trip "l19v-$2")"
   case "$2" in
     date)       l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' "- **${L19S1}:** United States, expires 2031-04-12"
@@ -18669,7 +20874,7 @@ l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harv
                 l19_put "$d" "${_GUARD_PERSON_STORE:-people}/psn-a9c4.md" '---' '---' '# Rowan' '' "- **${L19S1}:** Ruritania, document no. X2468135"
                 l19_put "$d" "$L19B1" '# Trip' '' 'Bring X2468135 to the desk.'; nt="|a person reference that is not a minted id" ;;
     marker)     l19_put "$d" "$L19B1" '# Trip' '' "\`${L19S1}\`: Ruritania" ;;
-    hangul)     l19_put "$d" "$L19B1" '# Trip' '' "${L19S1}$(printf '\343\205\244'): Ruritania" ;;
+    blank)      l19_put "$d" "$L19B1" '# Trip' '' "${L19S1}$(printf '\342\240\200'): Ruritania" ;;
     deva)       l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' "- **${L19S1}:** Ruritania, document no. 12345678"
                 l19_put "$d" "$L19B1" '# Trip' '' "Ref $(printf '\340\245\247\340\245\250\340\245\251\340\245\252\340\245\253\340\245\254\340\245\255\340\245\256') on file." ;;
   esac
@@ -18681,7 +20886,7 @@ l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harv
   fi
   l19_assert "$1" "the declared residual '$2' holds: this shape passes the source check, as declared at the function and in the PR" "$d" 0 "Source check:$nt" "STOPPED"
 }
-for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker hangul deva; do l19v_assert "L19v-$l19c" "$l19c"; done
+for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker blank deva; do l19v_assert "L19v-$l19c" "$l19c"; done
 # ── L19c-harvest-plain — the control for the harvest arms above: the same value line written in the field
 # grammar's own form, `- <selector>: …`, is harvested, and the bound file carrying its number stops, matched
 # exactly. Each harvest arm differs from this trip by its label's form alone, so its pass is that form's.
@@ -18815,15 +21020,17 @@ l19y_assert "L19y-vs" l19y-vs "$L19VX" "Doc X123${L19X_VS16}4567 on the day."
 l19y_assert "L19y-isolate" l19y-isolate "$L19VX" "Doc X123${L19X_LRI}4${L19X_PDI}567 on the day."
 
 # ── L19x-*-all / L19y-*-all — the folding over its whole classes, one verdict each. The members come from perl's
-# own Unicode database, intersected with what Unicode 13.0 assigns (the version the folding names), and never from
-# the publish script: every space separator but U+0020 before the colon, each colon of the named set, and every
-# format character and variation selector inside the selector, each stops by its label; every format character
-# and variation selector inside a value stops, matched exactly. Each member is run through _build_source_hits
-# itself, with the declared selector and a synthetic value, so a member the folding misses is named.
-l19_members() { # <Zs|Cf|VS|CO> -> one line per member: the character itself, in UTF-8
+# own Unicode database, intersected with what Unicode 13.0 assigns, and never from the publish script. The folding
+# names Unicode 17.0; 13.0 is the version this host's perl carries, and every member it assigns is in the 17.0 set,
+# which M10h grades whole. Every space separator but U+0020 before the colon, each colon of the named set, and every
+# format character, variation selector and default-ignorable character inside the selector, each stops by its
+# label; every format character, variation selector and default-ignorable character inside a value stops, matched
+# exactly. Each member is run through _build_source_hits itself, with the declared selector and a synthetic value,
+# so a member the folding misses is named.
+l19_members() { # <Zs|Cf|VS|DI|CO> -> one line per member: the character itself, in UTF-8
   case "$1" in
     CO) printf '\313\220\n\326\211\n\327\203\n\342\210\266\n\352\236\211\n\357\270\223\n\357\271\225\n\357\274\232\n' ;;
-    *)  perl -CO -e 'my $k = shift; my $re = $k eq "Zs" ? qr/\p{Zs}/ : $k eq "Cf" ? qr/\p{Cf}/ : qr/\p{Variation_Selector}/;
+    *)  perl -CO -e 'my $k = shift; my $re = $k eq "Zs" ? qr/\p{Zs}/ : $k eq "Cf" ? qr/\p{Cf}/ : $k eq "DI" ? qr/\p{Default_Ignorable_Code_Point}/ : qr/\p{Variation_Selector}/;
           for my $c (0x80 .. 0x10FFFF) { next if $c >= 0xD800 && $c <= 0xDFFF; my $s = chr $c;
             print "$s\n" if $s =~ $re && $s =~ /\p{Present_In: 13.0}/ }' "$1" ;;
   esac
@@ -18858,7 +21065,7 @@ L19SWEEP
     PASS "$id: every $cls member the oracle lists ($n of $n, Unicode 13.0), placed in a bound line, stops by the ${how} half"
   fi
 }
-L19_SWEEPS='L19x-zs-all:Zs:label L19x-colon-all:CO:label L19x-cf-all:Cf:label L19x-vs-all:VS:label L19y-cf-all:Cf:exact L19y-vs-all:VS:exact'
+L19_SWEEPS='L19x-zs-all:Zs:label L19x-colon-all:CO:label L19x-cf-all:Cf:label L19x-vs-all:VS:label L19x-di-all:DI:label L19y-cf-all:Cf:exact L19y-vs-all:VS:exact L19y-di-all:DI:exact'
 for l19c in $L19_SWEEPS; do
   l19r_="${l19c#*:}"; l19_sweep_assert "${l19c%%:*}" "${l19r_%%:*}" "${l19r_#*:}"
 done
@@ -19501,7 +21708,7 @@ md_flips require_clean_build_sources "L19s-two" l19s_assert "L19s-two" two
 md_flips refuse_group_only_render "L19s-three" l19s_assert "L19s-three" three
 for l19c in email phone docno; do md_flips require_clean_build_sources "L19t-$l19c" l19t_assert "L19t-$l19c" "$l19c"; done
 md_flips require_clean_build_sources "L19u" l19u_assert "L19u"
-for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker hangul deva; do md_flips require_clean_build_sources "L19v-$l19c" l19v_assert "L19v-$l19c" "$l19c"; done
+for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker blank deva; do md_flips require_clean_build_sources "L19v-$l19c" l19v_assert "L19v-$l19c" "$l19c"; done
 md_flips require_clean_build_sources "L19c-harvest-plain" l19c_harvest_assert "L19c-harvest-plain"
 for l19c in stop-242:'07 2019 55':stop stop-422:'2031 55 12':stop stop-224:'55 12 2031':stop stop-24:'19 2031':stop \
             skip-ymd:2031-03-15:skip skip-dmy:15/03/2031:skip skip-dmy-dot:31.12.2031:skip skip-mdy:03/15/2031:skip \
@@ -19619,8 +21826,12 @@ i6_trip() { # <name> -> a trip dir under the scratch data root, holding one rend
   i6_render "$d/outputs/$1-travel-site.html" "$I6_DAY" 2026-11-01 a
   printf '%s' "$d"
 }
-i6_record() { # <trip_dir> <token> — the record a push leaves
-  printf 'digest=%s\npublished=2026-01-01T00:00:00Z\n' "$2" > "$1/.published-itinerary"
+i6_record() { # <trip_dir> <token> — the record a push leaves: with this engine's reading (#2286), or, for a
+  # legacy CRC-shaped token, as an engine before #719 left it, with none
+  case "$2" in
+    *-*) printf 'digest=%s\npublished=2026-01-01T00:00:00Z\n' "$2" > "$1/.published-itinerary" ;;
+    *)   printf 'digest=%s\npublished=2026-01-01T00:00:00Z\nreading=%s\n' "$2" "$_ITINERARY_READING" > "$1/.published-itinerary" ;;
+  esac
 }
 i6_fixture() { # <case> -> trip dir in the state the case names
   local c="$1" d site
@@ -19633,8 +21844,8 @@ i6_fixture() { # <case> -> trip dir in the state the case names
     touch)    i6_record "$d" "$(itinerary_digest "$site")"; touch -t 203001010000 "$site" ;;
     legacy-eq) i6_record "$d" "$(_legacy_itinerary_digest "$site")" ;;
     legacy-ne) i6_record "$d" "$(_legacy_itinerary_digest "$site")"; i6_render "$site" "$I6_DAY And a walk up to the old cathedral before dark." 2026-11-01 a ;;
-    twin)     i6_record "$d" "$(itinerary_digest "$site")"; printf 'digest=%s\npublished=2026-01-02T00:00:00Z\n' "$(itinerary_digest "$site")" > "$d/.published-itinerary.next" ;;
-    twin-norecord) printf 'digest=%s\npublished=2026-01-02T00:00:00Z\n' "$(itinerary_digest "$site")" > "$d/.published-itinerary.next" ;;
+    twin)     i6_record "$d" "$(itinerary_digest "$site")"; printf 'digest=%s\npublished=2026-01-02T00:00:00Z\nreading=%s\n' "$(itinerary_digest "$site")" "$_ITINERARY_READING" > "$d/.published-itinerary.next" ;;
+    twin-norecord) printf 'digest=%s\npublished=2026-01-02T00:00:00Z\nreading=%s\n' "$(itinerary_digest "$site")" "$_ITINERARY_READING" > "$d/.published-itinerary.next" ;;
     dir)      mkdir -p "$d/.published-itinerary" ;;
     garbage)  printf 'digest=not-a-token!\npublished=2026-01-01T00:00:00Z\n' > "$d/.published-itinerary" ;;
     norender) i6_record "$d" "$(itinerary_digest "$site")"; rm -f "$site" ;;
@@ -19804,6 +22015,48 @@ while IFS='|' read -r i6id i6c i6want i6not; do
 done <<<"$I6_CASES"
 md_flips build_to_published "I6k" i6k_assert "I6k"
 md_flips cmd_list "I6n" i6n_assert "I6n"
+
+# ── I7a (#2286) — A PUSH RECORD TAKEN UNDER ANOTHER READING. Under a raised reading, a record with no
+# reading line whose digest differs from the newest render's reads UNDETERMINED, never BEHIND: the
+# difference may be the reading's and not the plan's. One whose digest equals it reads CURRENT, whatever
+# its reading. CONTROL: the same changed render, its record at the raised reading, reads BEHIND. Each
+# render carries a stray `<` after the sentence that changes, which a later reading of the page reads
+# differently, so the arm keeps its meaning when the constant moves; the control requires it.
+I7A_R=$(( ${_ITINERARY_READING:-1} + 1 ))
+I7A_STRAY='Arrive < 18:30 at the station.'
+i7a_fixture() { # <case> <reading-or-empty> -> a trip dir whose record has no reading line, or names <reading>
+  local c="$1" d site dg
+  d="$(i6_trip "i7a-$c")"; site="$d/outputs/i7a-$c-travel-site.html"
+  i6_render "$site" "$I6_DAY $I7A_STRAY" 2026-11-01 a
+  dg="$(itinerary_digest "$site")"
+  if [ -n "${2:-}" ]; then
+    printf 'digest=%s\npublished=2026-01-01T00:00:00Z\nreading=%s\n' "$dg" "$2" > "$d/.published-itinerary"
+  else
+    printf 'digest=%s\npublished=2026-01-01T00:00:00Z\n' "$dg" > "$d/.published-itinerary"
+  fi
+  if [ "$c" != equal ]; then i6_render "$site" "$I6_DAY And a walk up to the old cathedral before dark. $I7A_STRAY" 2026-11-01 a; fi
+  printf '%s' "$d"
+}
+i7a_assert() { # <id>
+  local id="$1" dv de dc cv ce cc behind=0 stray=0
+  dv="$(i7a_fixture differs '')"; de="$(i7a_fixture equal '')"; dc="$(i7a_fixture ctl "$I7A_R")"
+  cv="$( _ITINERARY_READING=$I7A_R; build_to_published "$dv" 2>/dev/null )"
+  ce="$( _ITINERARY_READING=$I7A_R; build_to_published "$de" 2>/dev/null )"
+  cc="$( _ITINERARY_READING=$I7A_R; build_to_published "$dc" 2>/dev/null )"
+  case "$cc" in 'BEHIND: '*) behind=1 ;; esac
+  case "$(cat "$dv/outputs/i7a-differs-travel-site.html" 2>/dev/null)" in *"$I7A_STRAY"*) stray=1 ;; esac
+  if [ "$behind" -ne 1 ] || [ "$stray" -ne 1 ]; then
+    FAIL "$id: CONTROL — the changed render with its record at the raised reading reads '$cc' (want BEHIND), or the render lacks the stray '<' ($stray), so the cells below are not measurements"
+  elif [ "$cv" = 'UNDETERMINED: the push record was taken under another reading of the page; the next push records one' ] && [ "$ce" = CURRENT ]; then
+    PASS "$id: under a raised reading a push record with no reading line reads '$cv' where the newest render differs from it, never BEHIND, and CURRENT where the digests are equal; control: the same changed render with its record at the raised reading reads BEHIND"
+  else
+    FAIL "$id: a record of an earlier reading reads '$cv' against a changed render and '$ce' against an equal one"
+  fi
+}
+i7a_assert "I7a"
+i7a_m_behind() { l18_rewrite build_to_published "printf 'UNDETERMINED: the push record was taken under another reading of the page; the next push records one'" "printf 'BEHIND: %s' \"\$bp_rel\""; }
+l18_mut_assert "I7a-mut" "a record taken under another reading mapped to BEHIND" i7a_m_behind i7a_assert "I7a-mut"
+md_flips build_to_published "I7a" i7a_assert "I7a"
 
 # Teardown: mocks go; the shimmed production functions are RE-DEFINED from the saved
 # definitions, never unset — `unset -f` here would delete the real ones.

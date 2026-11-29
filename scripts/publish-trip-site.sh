@@ -811,7 +811,9 @@ strip_to_text() { # <html_file> -> visible text on stdout
 # the tag-name rule still drops a word written directly after a `<`, with nothing but spaces or a
 # `/` between them — the spaced form included, which a browser shows as text — the visible and
 # joined projections read the same span as a tag up to the next `>`, and the shape projection drops
-# the word as a tag name, so such a word can go unread by all six arms. Markup after a <script> or <style> closing tag written with a space before its
+# the word as a tag name, so the first six arms do not read such a word. The seventh, eighth and ninth,
+# the readings over the page as a browser tokenizes it, read the spaced form as text, as a browser
+# shows it: _browser_read_markup writes that `<` as text (M10a). Markup after a <script> or <style> closing tag written with a space before its
 # `>` is markup like any other, so a word written directly after a `<` there is read as a tag name,
 # as everywhere else in markup.
 #
@@ -939,7 +941,9 @@ strip_to_text_blocks() { # <html_file> -> visible text with block sentinels on s
 # Its stderr is kept, by the rule stated above strip_to_published_text: no fallback, no discard.
 # Its <script>/<style> deletion ends at an exact closing tag only, as strip_to_text_blocks's does,
 # because ending it at a spaced one too would let through pages the guard before 0.60.0 blocked.
-# Its browser-ended twin is the guard's sixth arm, strip_to_joined_text_at_browser_end (M9a).
+# Its browser-ended twin is the guard's sixth arm, strip_to_joined_text_at_browser_end (M9a), and its
+# browser-read twins the eighth and the ninth, strip_to_joined_text_at_browser_read and
+# strip_to_joined_text_at_browser_render (M10a).
 strip_to_joined_text() { # <html_file> -> visible text with INLINE tags removed, NO space
   perl -0777 -pe "
     s{<(script|style)\b[^>]*>.*?</\1>}{ \$& =~ tr/\n//cdr }gise;
@@ -977,6 +981,222 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
   ( set -o pipefail; _browser_end_tags "$1" | strip_to_joined_text /dev/stdin )
 }
 
+# THE PAGE AS A BROWSER TOKENIZES IT, FOR THE THREE RULES THE ITINERARY DIGEST READS (#2285). Writes the file
+# back with three changes and nothing else: (1) a <script>/<style> opener that is not a real start tag in the
+# page's text — a name that runs on (<script-card>), or one inside a comment, an attribute value, a doctype or
+# bogus comment, a text box or another raw-text element — is made inert (<x-script), so no reader opens a
+# body there; a real one whose end tag never comes is made inert too, since no reader can close it; (2) a <
+# before anything but an ASCII letter, /, ! or ? is written &lt;, text, as a browser shows it; (3) after the
+# start tag of an element a browser paints attribute text for — <input> value (save the types whose value is
+# not painted as text), placeholder and an image input's alt, <textarea> placeholder, <option>/<optgroup>
+# label, <img> alt — that text is written out, its line breaks as spaces and its < as &lt;. Bodies a browser
+# paints as written (<textarea>, <title>, <xmp>, and everything after <plaintext>) have every < written &lt;;
+# bodies it does not paint while script runs (<noscript>, <iframe>, <noembed>, <noframes>) keep their bytes, and
+# an opener inside one is made inert unless it is a real start tag whose own end tag follows it there, so a style
+# block a <noscript> wraps is still removed whole. A tag's end is found as a browser finds it, past quoted values;
+# a tag the file ends inside, or whose quoted value never closes, takes the rest of the file, made inert, as a
+# browser reads it. On a page carrying none of the three, the output is byte-identical to the input, so the
+# digest is unchanged by construction (S34d). Linear: every search either consumes its input or ends the scan
+# (S34e). A comment ends where a browser ends it: at <!--> or <!--->, else at the first --> or --!> after its
+# opener, else at the end of the file. A second argument, guard, gives the guard's copy, which differs from the
+# digest's copy in three ways: raw \001 bytes are dropped; a > inside a quoted attribute value of a tag the pre-pass bounded, a script or style start tag aside, is written &gt;;
+# and each < and > inside a comment is written &lt; and &gt;, a comment the file ends inside ended by a > after
+# the file's last byte. So a reading of it ends each such tag and each comment where a browser ends them (M10i). A
+# second argument of render gives the guard's copy with these elements written out: a <template> with no
+# shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, a <noembed>, a
+# <noframes>, an <rp>, and an <audio> with no controls attribute, whose own end tag follows its start tag with no
+# other < between them, and a <title> once the body has begun — after a start
+# tag HTML does not place in a head, <body> among them, or after text other than white space outside a tag, a
+# comment and the body of an element this function reads whole, such as a <style> (a byte-order mark opening the
+# file is not such text). Each, from its
+# start tag to the end of its own end tag, nested elements of its name counted, a void or raw-text one whole in one
+# step and one never ended running to the end of the file, is written as one empty inline tag carrying its line
+# breaks (M10p). Its readers are strip_to_itinerary_text, the
+# guard's seventh and eighth readings with guard, and its ninth with render (M10g).
+_browser_read_markup() { # <html_file> [guard|render] -> the file with the three browser rules written in, on stdout
+  perl -0777 -ne '
+    BEGIN { my $m = shift @ARGV; $G = ($m eq "guard" or $m eq "render"); $R = $m eq "render" }
+    my $s = $_; $s =~ tr/\001//d if $G; my $n = length $s; my $o = ""; my $i = 0; my %noend; my $nocom = 0; my @qs;
+    my ($dn, $dd, $hs, $ho, $pend, $bb) = ("", 0, 0, 0, 0, 0);
+    sub inert { my $v = shift; $v =~ s/<(?=(?:script|style)\b)/<x-/gi; return $v }
+    sub inert_open { my $v = shift; my %last; my $g;
+      while ($v =~ /<\/(script|style)(?=[\t\n\f\r \/>])/gi) { $last{lc $1} = $-[0] }
+      $v =~ s{<(?=(script|style)\b)}{ my $m = lc $1; my $t = substr($v, $-[0] + 1 + length $m, 1);
+        $g = index($v, ">", $-[0]) unless defined $g and ($g < 0 or $g > $-[0]);
+        ($t =~ /\A[\t\n\f\r \/>]\z/ and defined $last{$m} and $g >= 0 and $g < $last{$m}) ? "<" : "<x-" }gie;
+      return $v }
+    sub endtag { my ($nm, $from) = @_;
+      return ($n, $n) if $noend{$nm};
+      pos($s) = $from;
+      return ($-[1], $+[1]) if $s =~ /\G.*?(<\/\Q$nm\E(?=[\t\n\f\r \/>])[^>]*>)/gcsi;
+      $noend{$nm} = 1; return ($n, $n) }
+    sub attrs { my $p = shift; my @a;
+      while (1) {
+        pos($s) = $p; $s =~ /\G[\t\n\f\r \/]*/gc; $p = pos($s);
+        return (-1, \@a) if $p >= $n;
+        return ($p + 1, \@a) if substr($s, $p, 1) eq ">";
+        $s =~ /\G([^\t\n\f\r \/>][^\t\n\f\r \/>=]*)/gc; my $k = lc $1; $p = pos($s);
+        $s =~ /\G[\t\n\f\r ]*/gc;
+        if (pos($s) < $n and substr($s, pos($s), 1) eq "=") {
+          pos($s) = pos($s) + 1; $s =~ /\G[\t\n\f\r ]*/gc; my $q = pos($s); my $c = substr($s, $q, 1);
+          if ($c eq "\x22" or $c eq "\x27") {
+            my $e = index($s, $c, $q + 1);
+            return (-1, \@a) if $e < 0;
+            push @a, [$k, substr($s, $q + 1, $e - $q - 1)]; push @qs, [$q + 1, $e]; $p = $e + 1;
+          } else { pos($s) = $q; $s =~ /\G([^\t\n\f\r >]*)/gc; push @a, [$k, $1]; $p = pos($s) }
+        } else { push @a, [$k, ""] }
+      } }
+    sub tagtext { my ($j, $e) = @_; my $t = substr($s, $j, $e - $j);
+      return $t unless $G;
+      for my $q (reverse @qs) { my $v = substr($t, $q->[0] - $j, $q->[1] - $q->[0]); $v =~ s/>/&gt;/g;
+        substr($t, $q->[0] - $j, $q->[1] - $q->[0]) = $v }
+      return $t }
+    sub comtext { my ($j, $e, $k) = @_; my $w = inert(substr($s, $j + 4, $e - $j - 4 - $k));
+      $w =~ s/</&lt;/g; $w =~ s/>/&gt;/g;
+      return "<!--" . $w . ($k ? substr($s, $e - $k, $k) : ">") }
+    my %WHOLE = map { $_ => 1 } qw(script style textarea title xmp plaintext noscript iframe noembed noframes
+                                   area base br col embed hr img input link meta source track wbr);
+    my %DROP = map { $_ => 1 } qw(noembed noframes);
+    my %HEAD = map { $_ => 1 } qw(html head base basefont bgsound link meta title noscript noframes style script template);
+    sub fin { my $x = shift; my $nl = substr($s, $hs, $x - $hs) =~ tr/\n//;
+      substr($o, $ho) = "<x-hidden" . ("\n" x $nl) . ">"; $dd = 0; $pend = 0 }
+    my %SHOWN = (input => {value => 1, placeholder => 1, alt => 1}, textarea => {placeholder => 1},
+                 option => {label => 1}, optgroup => {label => 1}, img => {alt => 1});
+    my %NOTEXT = map { $_ => 1 } qw(hidden checkbox radio password file image range color);
+    sub shown { my ($tn, $at) = @_; my (%seen, %first, @v);
+      return "" unless $SHOWN{$tn};
+      for my $a (@$at) { $first{$a->[0]} = $a->[1] unless exists $first{$a->[0]} }
+      my $ty = lc(defined $first{type} ? $first{type} : "");
+      for my $a (@$at) { my ($k, $v) = @$a;
+        next if $seen{$k}++; next unless $SHOWN{$tn}{$k};
+        next if $tn eq "input" and $k eq "value" and $NOTEXT{$ty};
+        next if $tn eq "input" and $k eq "alt" and $ty ne "image";
+        $v =~ tr/\n\r/  /; $v =~ s/</&lt;/g; push @v, $v }
+      return @v ? " " . join(" ", @v) . " " : "" }
+    while ($i < $n) {
+      fin($i) if $pend;
+      my $j = index($s, "<", $i);
+      if ($j < 0) { $o .= substr($s, $i); last }
+      $bb = 1 if $R and not $bb and ($i ? substr($s, $i, $j - $i) : substr($s, 0, $j) =~ s/\A\xEF\xBB\xBF//r) =~ /[^\t\n\f\r ]/;
+      $o .= substr($s, $i, $j - $i); $i = $j;
+      my $c1 = substr($s, $j + 1, 1);
+      if (substr($s, $j, 4) eq "<!--") {
+        pos($s) = $j + 4; my ($e, $k);
+        if ($s =~ /\G-?>/gc) { $e = pos($s); $k = $e - $j - 4 }
+        elsif (not $nocom and $s =~ /\G.*?(--!?>)/gcs) { $e = pos($s); $k = length $1 }
+        else { $nocom = 1; $e = $n; $k = 0 }
+        $o .= $G ? comtext($j, $e, $k) : inert(substr($s, $j, $e - $j)); $i = $e; next }
+      if ($c1 eq "!" or $c1 eq "?" or ($c1 eq "/" and substr($s, $j + 2, 1) !~ /^[A-Za-z]$/)) {
+        my $e = index($s, ">", $j + 1); $e = $e < 0 ? $n : $e + 1;
+        $o .= inert(substr($s, $j, $e - $j)); $i = $e; next }
+      if ($c1 =~ /^[A-Za-z]$/ or $c1 eq "/") {
+        my $end = $c1 eq "/";
+        pos($s) = $j + ($end ? 2 : 1); $s =~ /\G([^\t\n\f\r \/>]*)/gc; my $tn = lc $1;
+        @qs = (); my ($e, $at) = attrs(pos($s));
+        if ($e < 0) { $o .= inert(substr($s, $j)); last }
+        my $tag = tagtext($j, $e);
+        if ($R) {
+          my ($ha) = grep { $_->[0] eq "hidden" } @$at;
+          if ($dd) { if ($tn eq $dn) { if ($end) { $pend = 1 unless --$dd } elsif (not $WHOLE{$tn}) { $dd++ } } }
+          elsif (not $end and (($tn eq "template" and not grep { $_->[0] eq "shadowrootmode" } @$at)
+                 or $tn eq "noscript" or ($ha and lc($ha->[1]) ne "until-found") or $DROP{$tn}
+                 or ($tn eq "rp" and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 5)) =~ m{\A</rp[\t\n\f\r />]\z})
+                 or ($tn eq "audio" and not grep({ $_->[0] eq "controls" } @$at)
+                     and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 8)) =~ m{\A</audio[\t\n\f\r />]\z})
+                 or ($tn eq "title" and $bb))) {
+            ($dn, $dd, $hs, $ho, $pend) = ($tn, 1, $j, length $o, $WHOLE{$tn} ? 1 : 0) }
+          $bb = 1 unless $end or $HEAD{$tn} }
+        if (not $end and ($tn eq "script" or $tn eq "style")) {
+          my ($bs, $be) = endtag($tn, $e);
+          if ($bs >= $n) { $o .= inert($tag); $i = $e; next }
+          $o .= substr($s, $j, $be - $j); $i = $be; next }
+        if (not $end and ($tn eq "textarea" or $tn eq "title" or $tn eq "xmp" or $tn eq "plaintext")) {
+          my ($bs, $be) = $tn eq "plaintext" ? ($n, $n) : endtag($tn, $e);
+          my $body = substr($s, $e, $bs - $e); $body =~ s/</&lt;/g;
+          $o .= inert($tag) . shown($tn, $at) . $body . substr($s, $bs, $be - $bs); $i = $be; next }
+        if (not $end and ($tn eq "noscript" or $tn eq "iframe" or $tn eq "noembed" or $tn eq "noframes")) {
+          my ($bs, $be) = endtag($tn, $e);
+          $o .= inert($tag) . inert_open(substr($s, $e, $bs - $e)) . substr($s, $bs, $be - $bs); $i = $be; next }
+        $o .= inert($tag) . ($end ? "" : shown($tn, $at)); $i = $e; next }
+      $bb = 1 if $R; $o .= "&lt;"; $i = $j + 1 }
+    fin($n) if $R and ($pend or $dd);
+    print $o;
+  ' "${2:-digest}" "$1"
+}
+
+# THE EIGHTH READING'S JOIN ACROSS A LINE (#2285). Removes each inline tag that spans lines, with no space, and
+# keeps its line breaks as \001 bytes, which _guard_fold_invisible writes after the word the tag sat in: so the
+# word is read whole, the line count is kept, and a hit reports the tag's first line, where the word now is. A
+# script or style element is matched first and passed through whole, so no line inside a body is touched, and a
+# block tag or a script or style opener is left for strip_to_joined_text, which writes it as a sentinel or a
+# space. Every <…> is matched once, in one alternation, and decided in the callback, so the step is linear.
+_guard_join_spanning_tags() { # stdin -> each line-spanning inline tag removed, its line breaks kept as \001 until its word ends
+  perl -0777 -pe "
+    tr/\001//d;
+    s{(<(script|style)\b[^>]*>.*?</\2>)|<([^>]*)>}{ my (\$m, \$e, \$t) = (\$&, \$1, \$3); defined \$e ? \$e : (\$t =~ tr/\n// and \$t !~ m{\A\s*+/?\s*+(?:$_GUARD_BLOCK_TAGS|script|style)\b}i) ? \"\001\" x (\$t =~ tr/\n//) : \$m }gise;
+  "
+}
+
+# THE ADDED READINGS' LAST STEP (#2285). Writes each kept line break after its word, so the line count is
+# what it was. Drops each character of the three classes _GUARD_CF_OCTAL, _GUARD_DI_OCTAL and _GUARD_CC_OCTAL
+# define, raw, or written as a numeric reference, or as one of the named references whose expansion is in them: the
+# names below are every such name in HTML's table (2,231 entries), and each is dropped only where its code point is
+# in a class. Reads a
+# numeric reference as HTML's tokenizer reads it — decimal, or hexadecimal after x or X, with or without its
+# semicolon and with any leading zeros; zero, a surrogate or a value past U+10FFFF read as U+FFFD, and 0x80–0x9F
+# through the Windows-1252 table HTML names — and writes one it does not drop as &#<code point>;, the form
+# _decode_entities reads. Runs before _guard_arm's decode, line by line, and every substitution consumes what it
+# reads, so it is linear.
+_guard_fold_invisible() { # stdin -> kept line breaks written after their word; a dropped character, raw or as a reference, removed; a numeric reference read as a browser reads it
+  CF="$_GUARD_CF_OCTAL" DI="$_GUARD_DI_OCTAL" CC="$_GUARD_CC_OCTAL" perl -pe '
+    BEGIN { $D = qr/(?:$ENV{CF}|$ENV{DI}|$ENV{CC})/;
+      %N = (shy => 0xAD, ZeroWidthSpace => 0x200B, NegativeVeryThinSpace => 0x200B, NegativeThinSpace => 0x200B,
+            NegativeMediumSpace => 0x200B, NegativeThickSpace => 0x200B, zwnj => 0x200C, zwj => 0x200D, lrm => 0x200E,
+            rlm => 0x200F, NoBreak => 0x2060, ApplyFunction => 0x2061, af => 0x2061, InvisibleTimes => 0x2062,
+            it => 0x2062, InvisibleComma => 0x2063, ic => 0x2063);
+      %W = (0x80 => 0x20AC, 0x82 => 0x201A, 0x83 => 0x0192, 0x84 => 0x201E, 0x85 => 0x2026, 0x86 => 0x2020,
+            0x87 => 0x2021, 0x88 => 0x02C6, 0x89 => 0x2030, 0x8A => 0x0160, 0x8B => 0x2039, 0x8C => 0x0152,
+            0x8E => 0x017D, 0x91 => 0x2018, 0x92 => 0x2019, 0x93 => 0x201C, 0x94 => 0x201D, 0x95 => 0x2022,
+            0x96 => 0x2013, 0x97 => 0x2014, 0x98 => 0x02DC, 0x99 => 0x2122, 0x9A => 0x0161, 0x9B => 0x203A,
+            0x9C => 0x0153, 0x9E => 0x017E, 0x9F => 0x0178) }
+    sub dropped { my $c = shift; return 0 if $c > 0x10FFFF; my $u = chr($c); utf8::encode($u); return $u =~ /\A$D\z/ }
+    sub code { my ($h, $d) = @_; my $v = defined $h ? $h : $d; $v =~ s/\A0+//;
+      return 0xFFFD if length($v) > (defined $h ? 6 : 7);
+      my $c = $v eq "" ? 0 : defined $h ? hex($v) : $v + 0;
+      return 0xFFFD if $c == 0 or $c > 0x10FFFF or ($c >= 0xD800 and $c <= 0xDFFF);
+      return exists $W{$c} ? $W{$c} : $c }
+    s/$D//g;
+    s{&#(?:[xX]([0-9A-Fa-f]++)|([0-9]++));?}{ my $c = code($1, $2); dropped($c) ? "" : "&#$c;" }ge;
+    s{&(shy(?!;)|[A-Za-z]++;)}{ my ($m, $k) = ($&, $1); $k =~ s/;\z//; (exists $N{$k} and dropped($N{$k})) ? "" : $m }ge;
+    if (index($_, "\001") >= 0) { s{(\S+)}{ my $w = $1; my $k = ($w =~ tr/\001//); if ($k) { $w =~ tr/\001//d; $w .= "\n" x $k } $w }ge }
+  '
+}
+
+# The SEVENTH and EIGHTH projections: the visible and the joined projection, each over the guard's copy of the
+# page as a browser tokenizes it — _browser_read_markup's guard copy, each script and style body then ended at
+# the first end tag of its name followed by white space, / or > (_browser_end_tags). The eighth joins a word across an inline tag that spans lines; both then drop the
+# characters of the three classes _guard_fold_invisible reads and read a numeric reference as a browser reads it
+# (_guard_fold_invisible). Read and credited after the six earlier readings, so where an earlier arm hits, the
+# page keeps that arm's name (M10b); a page on which either fails or finds no words is refused before any arm is
+# matched (M10e). Line-count preserving (M10f). `pipefail` is set inside, so a step that fails is this
+# projection's failure, which the guard refuses (M10e).
+strip_to_text_blocks_at_browser_read() { # <html_file> -> strip_to_text_blocks over the page as a browser tokenizes it
+  ( set -o pipefail; _browser_read_markup "$1" guard | _browser_end_tags /dev/stdin | strip_to_text_blocks /dev/stdin | _guard_fold_invisible )
+}
+strip_to_joined_text_at_browser_read() { # <html_file> -> strip_to_joined_text over the same copy, words joined across a line
+  ( set -o pipefail; _browser_read_markup "$1" guard | _browser_end_tags /dev/stdin | _guard_join_spanning_tags | strip_to_joined_text /dev/stdin | _guard_fold_invisible )
+}
+
+# The NINTH projection: the joined projection over the pre-pass's render copy — the guard copy with each element
+# its render mode names written as one empty inline tag carrying its line breaks — read with the eighth's steps, so
+# the text on either side of that tag is read joined, as the eighth reads it across an inline tag. Read and credited
+# after the eighth, so where an earlier arm hits, the page keeps that arm's name (M10b), and the seventh and eighth
+# read what they read without it (M10p); a page on which it fails or finds no words is refused before any arm is
+# matched (M10e). Line-count preserving (M10f); `pipefail` is set inside (M10e).
+strip_to_joined_text_at_browser_render() { # <html_file> -> strip_to_joined_text over the render copy, the elements it names written out
+  ( set -o pipefail; _browser_read_markup "$1" render | _browser_end_tags /dev/stdin | _guard_join_spanning_tags | strip_to_joined_text /dev/stdin | _guard_fold_invisible )
+}
+
 # The FOURTH projection: the published projection as the guard before 0.60.0 wrote it, kept as
 # an arm of its own beside the reading that replaced it (ADR-050). It finds machinery by SHAPE —
 # a tag name is any word directly after a `<`, an attribute name any word before a `=`, wherever
@@ -988,7 +1208,7 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # hold both. The guard ORs its arms, so this one can only add a catch: it restores every catch the
 # earlier reading made, among them a value split by a tag on neither list inside a script string,
 # and it can bring back only that reading's own false aborts. It is read and credited after the
-# joined arm and before the two browser-ended readings (#2117), so a page another arm catches keeps
+# joined arm and before the two browser-ended readings (#2117), so where an earlier arm hits, the page keeps
 # that arm's name. It is the earlier program with #2072's
 # anchors, a possessive tag head and a `=` rule anchored at the start of a name run, which change
 # none of its output and make it linear on a long run of either. Newline-preserving, for the
@@ -1170,6 +1390,22 @@ GUARD_CONJ_SLACK=4
 # match, not a false abort. Both are stated in ADR-008.
 _GUARD_BLOCK='zzguardblockzz'
 _GUARD_BLOCK_TAGS='p|div|h[1-6]|li|tr|td|th|dt|dd|section|article|header|footer|aside|nav|main|ul|ol|dl|table|blockquote|figure|figcaption|br|hr|form|fieldset|pre'
+
+# The two classes of character the build-source check and the added readings drop, as their UTF-8 bytes in
+# octal, generated from the Unicode 17.0 database (the code points are listed in the FOLDING comment inside
+# _build_source_hits): category Cf, and property Default_Ignorable_Code_Point less Cf, so the two are disjoint
+# and together are the union of the two properties at that version. A code point a later Unicode version adds
+# to either property is outside them.
+# ONE definition: _build_source_hits drops both before it compares, and the guard's added readings drop both,
+# raw or written as a reference (_guard_fold_invisible). Octal, so the text names the same bytes to awk
+# and to perl on every host (M10h).
+_GUARD_CF_OCTAL='\302\255|\330[\200-\205\234]|\333\235|\334\217|\340\242[\220\221]|\340\243\242|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\244\246-\257]|\357\273\277|\357\277[\271-\273]|\360\221\202\275|\360\221\203\215|\360\223\220[\260-\277]|\360\233\262[\240-\243]|\360\235\205[\263-\272]|\363\240\200[\201\240-\277]|\363\240\201[\200-\277]'
+_GUARD_DI_OCTAL='\315\217|\341\205[\237\240]|\341\236[\264\265]|\341\240[\213-\215\217]|\342\201\245|\343\205\244|\357\270[\200-\217]|\357\276\240|\357\277[\260-\270]|\363\240\200[\200\202-\237]|\363\240[\202-\277][\200-\277]'
+# A third class, beside the two: the code points of category Cc that Chromium 156 draws nothing for between two
+# letters, measured raw and as a reference — U+0008, U+001D and U+007F. U+0000 is refused whole, in
+# verify_publishable_content. ONE definition, read by the guard's added readings alone (_guard_fold_invisible),
+# raw or written as a numeric reference (M10r).
+_GUARD_CC_OCTAL='\010|\035|\177'
 # The INLINE tags strip_to_published_text keeps as markup inside a comment body, a
 # <script>/<style> body and an attribute value, beside the block tags above, and reads as tags
 # there, so each one's attribute names go with its name. It has one reader, that projection's
@@ -2599,10 +2835,14 @@ $rmerge	$rtarget"
 # values and third-party health needs, and this suite runs in a public Actions log —
 # echoing them would make the guard leak exactly what it exists to protect. Member and
 # field only. Stage 8: this is a decision, not an inconsistency to fix.
+_guard_holds_nul() { # <file> -> 0 when the file holds a NUL byte, by the byte count the build-source check reads
+  [ "$(($(wc -c < "$1")))" -ne "$(($(LC_ALL=C tr -d '\000' < "$1" | wc -c)))" ]
+}
 verify_publishable_content() { # <site_html> <trip_dir>
   local site_html="${1:-}" trip_dir="${2:-}"
   local recs rc rcv rcp rcj rcs rcb rck work rfile pfile jfile sfile bfile kfile vfile n np nj ns nb nk field rule value hit=0 undet=0
   local locv="" locp="" locj="" locs="" locb="" lock="" loc="" proj="" stv=0 stp=0 stj=0 sts=0 stb=0 stk=0
+  local rce rcf efile ffile ne nf loce="" locf="" ste=0 stf=0 rcg gfile ng locg="" stg=0
 
   if [ -z "$site_html" ] || [ -z "$trip_dir" ]; then
     warn "guard: content check needs a rendered site and a trip dir"; return 2
@@ -2610,21 +2850,31 @@ verify_publishable_content() { # <site_html> <trip_dir>
   if [ ! -r "$site_html" ]; then
     warn "guard: the rendered site is absent or unreadable — what would be published cannot be certified"; return 2
   fi
+  # A render holding a NUL byte is refused here, before any reading runs, as the build-source check refuses a bound
+  # file holding one: the readings below read the render as text, and a render holding a NUL byte is not read as
+  # text (M10q).
+  if _guard_holds_nul "$site_html"; then
+    warn "guard: the rendered site holds a NUL byte, so it is not read as text and what would be published cannot be certified. An undetermined result is a failure, never a clean pass, and no reading ran. Save the page without the byte and re-run."; return 2
+  fi
 
   work="$(mktemp -d)" || { warn "guard: could not stage the content check"; return 2; }
   rfile="$work/render.words"; pfile="$work/published.words"; jfile="$work/joined.words"; sfile="$work/shape.words"; bfile="$work/browser-visible.words"; kfile="$work/browser-joined.words"; vfile="$work/value.words"
+  efile="$work/read-visible.words"; ffile="$work/read-joined.words"; gfile="$work/render-joined.words"
 
-  # SIX projections of the same file, matched independently, because publish copies the
+  # NINE projections of the same file, matched independently, because publish copies the
   # file and not the painting of it. The visible arm is what a reader sees; the published
   # arm is what a reader can retrieve; the joined arm is what a reader sees once an inline
   # tag that SPLIT A WORD is closed up; the shape arm is what a reader can retrieve read as the
   # guard before 0.60.0 read it, every tag and attribute name found by its shape, so a page that
   # guard blocked is blocked still (ADR-050); the fifth and sixth are the visible and the joined
   # arm over a copy whose <script>/<style> bodies end where a browser ends them, so the stretch
-  # after an end tag of another form is read as the page it is (#2117). Each runs through
-  # _guard_arm in `decode` mode, so all six use the SAME _norm_words on both sides of the
-  # comparison — one normalization, twelve streams, no chance of the sides drifting — and all six
-  # resolve a character reference before tokenization rather than on whichever arm was remembered.
+  # after an end tag of another form is read as the page it is (#2117); the seventh and eighth are
+  # the visible and the joined projection over the pre-pass's guard copy of the page, and the ninth
+  # the joined projection over its render copy, the elements that copy names written out (#2285). Each
+  # runs through _guard_arm in `decode` mode, so all nine use the SAME _norm_words on both sides of
+  # the comparison — one normalization, eighteen streams, no chance of the sides drifting — and all
+  # nine resolve a character reference before tokenization rather than on whichever arm was
+  # remembered.
   #
   # EACH ARM'S STATUS IS READ, AND AN ARM THE GUARD COULD NOT READ IS UNDETERMINED — NEVER A
   # PASS. An arm is a pipeline of four stages — projection, entity decoding, line sentinels,
@@ -2713,6 +2963,34 @@ verify_publishable_content() { # <site_html> <trip_dir>
     warn "guard: a projection of $site_html could not be read (joined markup, a script or style body ended where a browser ends it): its pipeline exited $stk and yielded $nk words. A projection that failed or yielded nothing has not read the render, so what would be published cannot be certified, and an undetermined result is a failure, never a clean pass. The PROJECTION is the subject here, not the render or a model record: editing either clears nothing until the projection runs."
     return 2
   fi
+  # The seventh and eighth readings, of the page as a browser tokenizes it (#2285). No word floor: on a render that cleared
+  # the floor above, a stream with no words is refused as a failed one is, whether the projection did not run or
+  # read no word of the page. Read after the two browser-ended readings, so every refusal still comes before the
+  # class is read.
+  _guard_arm decode strip_to_text_blocks_at_browser_read "$site_html" "$efile" || ste=$?
+  ne="$(_guard_words "$efile")"; ne="${ne:-0}"
+  if [ "$ste" -ne 0 ] || [ "$ne" -eq 0 ]; then
+    rm -rf "$work"
+    warn "guard: a projection of $site_html could not be read (visible text, the page read as a browser tokenizes it): its pipeline exited $ste and yielded $ne words. A projection that failed or yielded nothing has not read the render, so what would be published cannot be certified, and an undetermined result is a failure, never a clean pass. The PROJECTION is the subject here, not the render or a model record: editing either clears nothing until the projection runs."
+    return 2
+  fi
+  _guard_arm decode strip_to_joined_text_at_browser_read "$site_html" "$ffile" || stf=$?
+  nf="$(_guard_words "$ffile")"; nf="${nf:-0}"
+  if [ "$stf" -ne 0 ] || [ "$nf" -eq 0 ]; then
+    rm -rf "$work"
+    warn "guard: a projection of $site_html could not be read (joined markup, the page read as a browser tokenizes it): its pipeline exited $stf and yielded $nf words. A projection that failed or yielded nothing has not read the render, so what would be published cannot be certified, and an undetermined result is a failure, never a clean pass. The PROJECTION is the subject here, not the render or a model record: editing either clears nothing until the projection runs."
+    return 2
+  fi
+  # The reading of the render copy, the elements it names written out (#2285). No word floor, for the same reason:
+  # a stream with no words is refused, whether the projection did not run or every word the eighth reads sits in
+  # what the render copy writes out. Read after the eighth, so every refusal still comes before the class is read.
+  _guard_arm decode strip_to_joined_text_at_browser_render "$site_html" "$gfile" || stg=$?
+  ng="$(_guard_words "$gfile")"; ng="${ng:-0}"
+  if [ "$stg" -ne 0 ] || [ "$ng" -eq 0 ]; then
+    rm -rf "$work"
+    warn "guard: a projection of $site_html could not be read (joined markup, the page read as a browser tokenizes it, text it never renders dropped): its pipeline exited $stg and yielded $ng words. A projection that failed or yielded nothing has not read the render, so what would be published cannot be certified, and an undetermined result is a failure, never a clean pass. The PROJECTION is the subject here, not the render or a model record: editing either clears nothing until the projection runs."
+    return 2
+  fi
 
   recs="$(nonpublishable_values "$trip_dir" "$site_html")" && rc=0 || rc=$?
   if [ "$rc" -ne 0 ]; then rm -rf "$work"; return 2; fi
@@ -2725,7 +3003,7 @@ verify_publishable_content() { # <site_html> <trip_dir>
     [ -n "${rule:-}" ] || continue
     printf '%s' "$value" | _norm_words > "$vfile"
     # _guard_match now writes the winning render position to stdout on a HIT and nothing
-    # at all otherwise, so all six arms are captured. The exit-status contract is unchanged,
+    # at all otherwise, so all nine arms are captured. The exit-status contract is unchanged,
     # and so is the errexit behaviour: this function already runs as the left operand of
     # `||` at its call site, which suspends errexit through the whole body — the same
     # property the `rcv=$?` idiom depended on before.
@@ -2735,7 +3013,10 @@ verify_publishable_content() { # <site_html> <trip_dir>
     locs="$(_guard_match "$rule" "$vfile" "$sfile")"; rcs=$?
     locb="$(_guard_match "$rule" "$vfile" "$bfile")"; rcb=$?
     lock="$(_guard_match "$rule" "$vfile" "$kfile")"; rck=$?
-    # Combine the six arms. A hit on ANY projection is a hit — the value is in the
+    loce="$(_guard_match "$rule" "$vfile" "$efile")"; rce=$?
+    locf="$(_guard_match "$rule" "$vfile" "$ffile")"; rcf=$?
+    locg="$(_guard_match "$rule" "$vfile" "$gfile")"; rcg=$?
+    # Combine the nine arms. A hit on ANY projection is a hit — the value is in the
     # file either way. Otherwise the first arm, in the arms' own order, whose code is not a
     # plain no-match carries the verdict. Every such code but one is a property of the VALUE
     # (its keyability floor, its distinctiveness) rather than of the projection, so the arms
@@ -2746,12 +3027,15 @@ verify_publishable_content() { # <site_html> <trip_dir>
     # a no-match — unless the visible arm reports the value a declared non-key (4), which carries
     # the verdict before any other arm's code is read, so a matcher failure there is not
     # reported. No value can pass that way: a declared non-key is unmatched on every arm.
-    if   [ "$rcv" -eq 0 ] || [ "$rcp" -eq 0 ] || [ "$rcj" -eq 0 ] || [ "$rcs" -eq 0 ] || [ "$rcb" -eq 0 ] || [ "$rck" -eq 0 ]; then rc=0
+    if   [ "$rcv" -eq 0 ] || [ "$rcp" -eq 0 ] || [ "$rcj" -eq 0 ] || [ "$rcs" -eq 0 ] || [ "$rcb" -eq 0 ] || [ "$rck" -eq 0 ] || [ "$rce" -eq 0 ] || [ "$rcf" -eq 0 ] || [ "$rcg" -eq 0 ]; then rc=0
     elif [ "$rcv" -eq 1 ] && [ "$rcp" -ne 1 ]; then rc="$rcp"
     elif [ "$rcv" -eq 1 ] && [ "$rcj" -ne 1 ]; then rc="$rcj"
     elif [ "$rcv" -eq 1 ] && [ "$rcs" -ne 1 ]; then rc="$rcs"
     elif [ "$rcv" -eq 1 ] && [ "$rcb" -ne 1 ]; then rc="$rcb"
     elif [ "$rcv" -eq 1 ] && [ "$rck" -ne 1 ]; then rc="$rck"
+    elif [ "$rcv" -eq 1 ] && [ "$rce" -ne 1 ]; then rc="$rce"
+    elif [ "$rcv" -eq 1 ] && [ "$rcf" -ne 1 ]; then rc="$rcf"
+    elif [ "$rcv" -eq 1 ] && [ "$rcg" -ne 1 ]; then rc="$rcg"
     else rc="$rcv"; fi
     # The HIT arm reports a position in the EVALUAND — the file the guard was asked to
     # certify — because that is the artifact the operator has to edit. The model
@@ -2760,17 +3044,18 @@ verify_publishable_content() { # <site_html> <trip_dir>
     # `member` column is gone: it only ever carried the declaring parse limb (`entry` or
     # `field`), never a member name, so it named nothing an operator could act on.
     #
-    # Only the four HIT arms carry a locator. The other three fire when NOTHING matched,
+    # Only the nine HIT arms carry a locator. The other three fire when NOTHING matched,
     # so no render position exists and none may be synthesised; their finding is genuinely
     # about the record, so the model coordinate is the right one and each says which
     # surface its remedy is on.
     #
-    # INT-1 — THE PROJECTION ENUM IS CLOSED AND NOW CARRIES SIX VALUES. It shipped as a
-    # closed TWO-value enum; the joined arm required a third, the shape arm a fourth (ADR-050)
-    # and the two browser-ended readings a fifth and a sixth (#2117), and the selection order is
+    # INT-1 — THE PROJECTION ENUM IS CLOSED AND NOW CARRIES NINE VALUES. It shipped as a
+    # closed TWO-value enum; the joined arm required a third, the shape arm a fourth (ADR-050),
+    # the two browser-ended readings a fifth and a sixth (#2117), and the three browser-read readings
+    # a seventh, an eighth and a ninth (#2285), and the selection order is
     # the arms' own order so the attribution names the WEAKEST projection that saw it — visible
     # text first, because that is the one the operator can read on the page, and each added arm
-    # after every earlier one, so a page another arm catches keeps that arm's name. The tag stays a structural fact carrying no class content: a
+    # after every earlier one, so a page an earlier arm hits keeps that arm's name. The tag stays a structural fact carrying no class content: a
     # path, an integer and one enum value, never the matched text.
     case "$rc" in
       0) if   [ "$rcv" -eq 0 ]; then loc="$locv"; proj="visible text"
@@ -2778,7 +3063,10 @@ verify_publishable_content() { # <site_html> <trip_dir>
          elif [ "$rcj" -eq 0 ]; then loc="$locj"; proj="joined markup (an inline tag split a word)"
          elif [ "$rcs" -eq 0 ]; then loc="$locs"; proj="markup read by shape (every tag and attribute name dropped)"
          elif [ "$rcb" -eq 0 ]; then loc="$locb"; proj="visible text, a script or style body ended where a browser ends it"
-         else loc="$lock"; proj="joined markup, a script or style body ended where a browser ends it"; fi
+         elif [ "$rck" -eq 0 ]; then loc="$lock"; proj="joined markup, a script or style body ended where a browser ends it"
+         elif [ "$rce" -eq 0 ]; then loc="$loce"; proj="visible text, the page read as a browser tokenizes it"
+         elif [ "$rcf" -eq 0 ]; then loc="$locf"; proj="joined markup, the page read as a browser tokenizes it"
+         else loc="$locg"; proj="joined markup, the page read as a browser tokenizes it, text it never renders dropped"; fi
          [ -n "${loc:-}" ] && [ "$loc" != "0" ] || loc="?"
          warn "guard: a non-publishable value reached the published file at $site_html:$loc ($proj)."
          warn "guard: fix the RENDER at that line — deleting the model record clears this abort WITHOUT clearing the leak."
@@ -2805,7 +3093,7 @@ EOF
 # ── WHY A SECOND EVALUAND AND NOT A SECOND MECHANISM ─────────────────────────
 # outputs/change-summary.md (C20) is `publish: internal`. It is shared by the
 # organizer out of band and never reaches the render, so verify_publishable_content
-# never sees it: that function is HTML-bound on all six of its projections and is called
+# never sees it: that function is HTML-bound on all nine of its projections and is called
 # from exactly one site, cmd_publish's plaintext limb, on the file being published.
 # Reusing it here would mean either widening it to a second evaluand class or calling
 # it on a file it was not written for.
@@ -3098,10 +3386,11 @@ verify_ciphertext() { # <enc> <src> [boilerplate_html]
 #       excision is bounded — see strip_to_itinerary_text.
 #
 # WHAT IS OUTSIDE THE BOUNDARY, stated rather than implied: markup, C19's
-# declaration block, attribute values, <script> and <style> bodies. A change confined to one
+# declaration block, attribute values other than the text a browser paints from them (see
+# _browser_read_markup), <script> and <style> bodies. A change confined to one
 # of those does not move the digest and can ride a standing confirmation. That is
 # the same coverage boundary ADR-008 draws between the visible and the retrievable
-# projections of the guard (which now carries a third, joined, for a word an inline tag
+# projections of the guard (which also carries a joined projection, for a word an inline tag
 # split — a distinction this digest deliberately does not make), and it is
 # the deliberate price of (1): pulling those surfaces in would make every CSS or
 # script edit — including #551's own — read as an itinerary change. THE DECLARATION
@@ -3268,34 +3557,54 @@ _COORD_NOTICE_CAP=512
 # differently from before — with a later exact tag, because the stretch is now in the digest, and
 # without one, because the body is now out of it — and so does its legacy CRC token,
 # _legacy_itinerary_digest reading this projection too. Such a trip reads as changed once. On a trip
-# that declares no approvers the next update stops as `unconfirmed`, or `stale` where an earlier
-# confirmation is on record, and the remedy is one `confirm` — not a revert, because the plan did
-# not move. On a trip that declares approvers its approval code changes, approvals recorded for the
+# that declares no approvers the next update or rotate stops as `unconfirmed`, or `stale` where an
+# earlier confirmation is on record; since #2286 its message names the reading change, and the remedy
+# is one `confirm` — not a revert, because the plan did not move. On a trip that declares approvers its approval code changes, approvals recorded for the
 # old code stop counting, and the group approves once more. No shim accepts the old digest: the old
-# reading is the one that misses the edit. The guard's two added readings end a body by the same
-# rule (_browser_end_tags), and S32d holds the two to it. Graded by S32a–S32d.
+# reading is the one that misses the edit. The guard's two browser-ended readings end a body by the same
+# rule (_browser_end_tags), and S32d holds the two to it; its three browser-read readings run the same step.
+# Graded by S32a–S32d.
 #
-# WHAT STILL STAYS OUT OF THE DIGEST, NAMED SO THIS LIMB IS NOT READ AS THE WHOLE ANSWER. Four
-# classes of text a reader can see are known to leave the digest unmoved; the list is what has
+# THE THREE BROWSER RULES (#2285). _browser_read_markup writes the page back as a browser reads it before
+# the program below runs: a <script> or <style> opener that is not a real start tag is made inert, so a
+# custom element named <script-card>, or a <script> written inside a comment, an attribute value or a
+# text box, no longer hides what follows it; a stray < (`arrive < 18:30`) is written as text; and the text
+# a browser paints in an element's own box from an attribute is written out after its tag. Markup written
+# inside a text box or a title is read as text too, as a browser shows it. The attribute text read, one
+# element and attribute per entry, which S34j holds equal to the pairs %SHOWN carries:
+#   READ: input value, input placeholder, input alt, textarea placeholder, option label, optgroup label, img alt
+# An <input>'s value is read save where its type is one whose value is not painted as text, the type
+# matched as the page writes it, with no trimming of the space around it, as a browser matches it.
+# THE COST, PAID ONCE AND STATED. A render carrying any of these digests differently from before, so its
+# trip reads as changed once: the gate's message names the reading change (_ITINERARY_READING is 2), one
+# `confirm` clears it on a trip that declares no approvers, and on a trip that declares approvers the group
+# approves once more. A render carrying none keeps its digest, because the pre-pass writes it back byte for
+# byte. And a render whose digest now equals the earlier reading's digest of the plan last confirmed — an
+# edit that removed exactly a construct's hidden text — passes once, as it did before this change; the
+# next record taken under reading 2 ends that. Graded by S34a–S34l. The plaintext guard's seventh and eighth
+# readings read the same copy, in its guard form (_browser_read_markup <file> guard), and its ninth in its render
+# form (_browser_read_markup <file> render), graded by M10a–M10u.
+#
+# WHAT STILL STAYS OUT OF THE DIGEST, NAMED SO THIS IS NOT READ AS THE WHOLE ANSWER; the list is what has
 # been found, not a proof that nothing else does:
-#   (a) text after an opening tag that only looks like a script or style one. A body opens wherever
-#       `<script` or `<style` stands before a word boundary and runs to the next end tag, so a custom
-#       element whose name begins `script` or `style` (`<script-card>`), and an unclosed `<script>`
-#       written inside a comment, an attribute value or a text box such as `<textarea>` or
-#       `<noscript>`, hide what follows them up to that tag. A commented-out script that carries its
-#       own end tag is not in this class: its body ends at that tag, and an edit after it is seen.
-#   (b) text after a stray `<` in the page's text — `arrive < 18:30` — which a browser shows as
-#       text and the tag strip below reads as a tag's start, dropping everything up to the next `>`.
-#   (c) text a script or style draws — a map pop-up, a CSS `content:` label — which this projection
-#       does not read, by design: it reads the page's text, not what its code makes of it.
-#   (d) text a browser shows from an attribute — an `<input>` or button `value`, a `placeholder`,
-#       an `<option>` `label`, an `<img>` `alt` — which the tag strip below removes with its tag;
-#       and the body of a closed `<script>` written inside a text box such as `<textarea>`, which a
-#       browser shows as the box's text and the script-and-style limb removes.
-# (a), (b) and (d) are one family, the digest dropping text a browser shows, and one follow-up card
-# owns them; (c) stays out by design. How many renders carry (a), (b) or (d) is unmeasured: the
-# repository tracks no render.
+#   (c) text a script or style draws — a map pop-up, a CSS `content:` label — which this program does
+#       not read, by design: it reads the page's text, not what its code makes of it; and numbers a
+#       browser generates, such as list markers from <ol start> or <li value>;
+#   attribute text a browser shows outside the element's box — title tooltips, aria-* labels — and the
+#       suggestions a <datalist> draws while its field has focus;
+#   a document embedded through <iframe srcdoc>, which would mean reading an attribute as a page; and
+#   SVG and MathML, which are read by HTML's rules.
+#   OUT: title, aria-*, datalist, srcdoc, svg, mathml
+# How many renders carry a construct is unmeasured: the repository tracks no render.
 strip_to_itinerary_text() { # <html_file> -> visible itinerary text on stdout, or nothing on failure
+  ( set -o pipefail; _browser_read_markup "$1" | _itinerary_program )
+}
+
+# THE v0.77.0 PROGRAM, MOVED HERE UNCHANGED (#2285), reading standard input. Its four substitutions are the
+# ones the comment above strip_to_itinerary_text states, in that order: the band, the script-and-style limb,
+# the declaration block, the tag strip. strip_to_itinerary_text runs it over _browser_read_markup's output,
+# and _itinerary_digest_at_reading_1 over the raw file, which is reading 1, so there is no second copy of it.
+_itinerary_program() { # stdin -> the itinerary text the v0.77.0 program reads from it, on stdout
   COORD_CLASS="$_COORD_NOTICE_CLASS" COORD_CAP="$_COORD_NOTICE_CAP" \
   perl -0777 -pe '
     my $c = quotemeta($ENV{COORD_CLASS}); my $cap = 0 + $ENV{COORD_CAP};
@@ -3303,8 +3612,21 @@ strip_to_itinerary_text() { # <html_file> -> visible itinerary text on stdout, o
     s/<(script|style)\b[^>]*>.*?<\/\1(?=[\t\n\f\r \/>])[^>]*>//gis;
     s/\A<!--\n(?:.*?\n)?-->(?=\n|\z)/ /s;
     s/<[^>]+>/ /g;
-  ' "$1"
+  '
 }
+
+# THE READING (#2286). One number for everything between a render file and its digest: _browser_read_markup,
+# _itinerary_program and strip_to_itinerary_text, the band variables _COORD_NOTICE_CLASS and
+# _COORD_NOTICE_CAP the program reads, _ITINERARY_WS_SED and the normalization in itinerary_digest, and
+# _digest_of. A change to what any of them computes moves it up by one, in the same change; S34h pins each
+# reading's digests, and a re-pin under one reading is caught by review, not by that arm. Reading 1 is the
+# v0.77.0 program over the raw file (_itinerary_digest_at_reading_1); reading 2 is that program over the
+# pre-pass's output (#2285). The published and staged baselines and the confirmation record carry it as
+# their last line, reading=<n>, and a record with none reads as reading 1: it was taken before this field
+# existed. Approval-ledger lines do not carry it: an approval is read against the outgoing plan's code
+# under an earlier reading, where one is known (_reading_measured). No verdict reads it: it chooses the
+# words of an abort that has already been decided (S33g). No environment variable or argument sets it.
+_ITINERARY_READING=2
 
 # SEAM (#88) — the digest primitive, reading STDIN, and since #719 the digest an approval
 # BINDS: SHA-256 over the bytes, printed as 64 lowercase hex characters (ADR-029 § Decision 5).
@@ -3467,7 +3789,7 @@ _itinerary_digest_pair() { # <html_file> -> "<sha256-token> <legacy-token>" from
 pending_change_path()     { printf '%s' "$1/outputs/change-summary.md"; }
 # The organizer's recorded approval, digest-bound to the itinerary it approves.
 change_confirmation_path() { printf '%s' "$1/.change-confirmed"; }
-# The plan as of the last successful push: its digest and the date, on two lines. Written by
+# The plan as of the last successful push: its digest, the date and the reading, on three lines. Written by
 # record_published_itinerary, which cmd_publish, cmd_update and cmd_rotate each call after a
 # push, beside the staged twin staged_record_path names.
 published_itinerary_path() { printf '%s' "$1/.published-itinerary"; }
@@ -3486,7 +3808,7 @@ approval_ledger_path()      { printf '%s' "$1/.approvals"; }
 # record is outstanding. The previous release never opens it.
 staged_record_path()       { printf '%s' "$1/.published-itinerary.next"; }
 
-# The `digest=` line of a two-line record, or NOTHING when the file is absent, the
+# The `digest=` line of a record, or NOTHING when the file is absent, the
 # line is missing, or the token is not a well-formed digest. Folding those three
 # into one empty answer is what keeps a malformed `.change-confirmed` from ever
 # reading as an approval, the conservative direction for that record. The published
@@ -3506,6 +3828,25 @@ _record_digest() { # <record_file> -> digest token, or nothing
     ''|*[!A-Za-z0-9-]*) return 0 ;;
   esac
   printf '%s' "$tok"
+}
+
+# The reading a record's digest was taken under (#2286, the constant _ITINERARY_READING): the value
+# of its `reading=` line; `1` where it has none, a record written before the field existed, and where
+# the file is absent or unreadable; and `?` where the value is not a whole number from 1 to 9999
+# written without a leading zero, which differs from every reading an engine uses. No caller reaches
+# it without first reading a usable digest from the same record. A read loop, as _record_digest is,
+# for the same reason.
+_record_reading() { # <record_file> -> the reading its digest was taken under: <n>, 1 where it names none, ? where unreadable
+  local f="${1:-}" line v="" seen=0
+  [ -r "$f" ] || { printf '1'; return 0; }
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in reading=*) v="${line#reading=}"; seen=1; break ;; esac
+  done < "$f"
+  if [ "$seen" -eq 0 ]; then printf '1'; return 0; fi
+  case "$v" in
+    [123456789]|[123456789][0123456789]|[123456789][0123456789][0123456789]|[123456789][0123456789][0123456789][0123456789]) printf '%s' "$v" ;;
+    *) printf '?' ;;
+  esac
 }
 
 # The published baseline, classified (#1468 case 5). Exactly one answer on stdout:
@@ -3540,14 +3881,14 @@ _baseline_record() { # <record_file> -> absent | unusable | the recorded digest 
 }
 
 # The one staging step for a baseline record (#1468 case 4): a temp file beside <record_file>, in
-# the same directory, holding the two lines the recorder writes. Prints the temp path; returns
+# the same directory, holding the three lines the recorder writes. Prints the temp path; returns
 # non-zero, leaving nothing behind, when the file cannot be created or written. The recorder
 # calls it after a push and require_recordable_baseline calls it before one, so the check before
 # the push cannot pass where the recorder's own staging would fail.
 _stage_published_record() { # <record_file> <digest> -> the staged path on stdout, or non-zero with nothing left
   local tmp
   tmp="$(mktemp "${1}.XXXXXX")" || return 1
-  if printf 'digest=%s\npublished=%s\n' "$2" "$(_iso_now)" > "$tmp"; then
+  if printf 'digest=%s\npublished=%s\nreading=%s\n' "$2" "$(_iso_now)" "$_ITINERARY_READING" > "$tmp"; then
     printf '%s' "$tmp"
     return 0
   fi
@@ -4008,6 +4349,119 @@ change_confirmation_state() { # <trip_dir> -> one token on stdout
   printf 'stale'
 }
 
+# THE READING-CHANGE WORDS (#2286). The gate decides on digests alone; these choose the words of its
+# `*)` abort after that verdict, and never before it. _reading_measured names the record the outgoing
+# plan's state was decided from, where that record names another reading than this engine's: on a
+# trip with no approvers the baseline, and `moved` when the state is stale and the confirmation was
+# taken under this engine's reading; on a declared trip the baseline, then .change-confirmed, then the
+# approvals on file, read by the outgoing plan's code under an earlier reading
+# (_approvals_at_earlier_reading).
+_reading_words() { case "$1" in '?') printf 'a reading the record does not name' ;; *) printf 'reading %s' "$1" ;; esac; }
+_reading_measured() { # <trip_dir> <state> -> nothing | moved | baseline <r> | record <r> | ledger <r>
+  local trip_dir="$1" state="$2" pol rb="" rr="" l
+  pol="$(_approval_policy "$trip_dir" 2>/dev/null)"
+  case "$(_baseline_record "$(published_itinerary_path "$trip_dir")")" in
+    absent|unusable|'') ;;
+    *) rb="$(_record_reading "$(published_itinerary_path "$trip_dir")")" ;;
+  esac
+  if [ -n "$(_record_digest "$(change_confirmation_path "$trip_dir")")" ]; then
+    rr="$(_record_reading "$(change_confirmation_path "$trip_dir")")"
+  fi
+  case "$pol" in
+    none)
+      if [ -z "$rb" ] || [ "$rb" = "$_ITINERARY_READING" ]; then return 0; fi
+      if [ "$state" = stale ] && [ "$rr" = "$_ITINERARY_READING" ]; then printf 'moved'; return 0; fi
+      printf 'baseline %s' "$rb" ;;
+    declared)
+      if [ -n "$rb" ] && [ "$rb" != "$_ITINERARY_READING" ]; then printf 'baseline %s' "$rb"; return 0; fi
+      if [ -n "$rr" ] && [ "$rr" != "$_ITINERARY_READING" ]; then printf 'record %s' "$rr"; return 0; fi
+      l="$(_approvals_at_earlier_reading "$trip_dir")"
+      if [ -n "$l" ]; then printf 'ledger %s' "$l"; fi ;;
+  esac
+  return 0
+}
+# Whether a render reads the same under a record's reading as under this engine's, and whether an
+# approval on file was taken under an earlier reading: each answers only for a pair of readings it can
+# show to read a render alike, and this engine knows one pair, reading 1 and reading 2. _reading_agrees
+# holds for it where the render's reading-1 digest equals its reading-2 digest and _browser_end_tags leaves
+# the render byte-identical, so the page reads the same under the end-tag rule before 0.69.0 as well;
+# _approvals_at_earlier_reading names reading 1 where an approval on file names the outgoing plan's
+# reading-1 code and that code is not its code now. Every other pair, and a step that fails, answers no or
+# names nothing, and the abort then says it cannot tell, the message that claims nothing. Each status
+# chooses a message, never a verdict (S33g). A record taken before 0.60.0's locale pin can differ on
+# non-ASCII text in a way neither conjunct sees; for such a record the narrowed message can say the plan
+# moved when only the locale reading did, which costs one check and never passes a change.
+#
+# The reading-1 digest repeats itinerary_digest's normalization rather than factoring it out, as
+# _legacy_itinerary_digest does and for the reason stated there: itinerary_digest's shape is what groups
+# S11 and S15 grade, and this function must not be able to move it.
+_itinerary_digest_at_reading_1() { # <html_file> -> the digest reading 1 takes of it: _itinerary_program over the raw file
+  [ -r "${1:-}" ] || return 0
+  local text dg
+  text="$( ( set -o pipefail; _itinerary_program < "$1" ) )" || return 0
+  dg="$(set -o pipefail; printf '%s' "$text" | LC_ALL=C sed "$_ITINERARY_WS_SED" | LC_ALL=C tr -s '[:space:]' ' ' | LC_ALL=C sed 's/^ *//; s/ *$//' | _digest_of)" || return 0
+  printf '%s' "$dg"
+}
+_reading_agrees() { # <html_file> <record-reading> -> 0 where the render reads the same under that reading as under this engine's
+  [ "$2" = 1 ] && [ "$_ITINERARY_READING" = 2 ] || return 1
+  [ -r "$1" ] || return 1
+  local now was
+  now="$(itinerary_digest "$1")"; was="$(_itinerary_digest_at_reading_1 "$1")"
+  [ -n "$now" ] && [ "$now" = "$was" ] || return 1
+  _browser_end_tags "$1" | cmp -s - "$1"
+}
+_approvals_at_earlier_reading() { # <trip_dir> -> 1 when an approval on file names the outgoing plan's code under reading 1, and that code is not its code now
+  local trip_dir="$1" site now was k t s
+  [ "$_ITINERARY_READING" = 2 ] || return 0
+  site="$(resolve_site_html "$trip_dir" 2>/dev/null)"; now="$(itinerary_digest "$site")"; was="$(_itinerary_digest_at_reading_1 "$site")"
+  [ -n "$was" ] && [ "$was" != "$now" ] || return 0
+  read -r k t s <<<"$(_approval_tally "$trip_dir" "$was")"
+  case "$k" in ''|*[!0123456789]*) return 0 ;; esac
+  [ "$k" -ge 1 ] && printf '1'
+  return 0
+}
+# The gate's `*)` abort (#2286), which never returns. Every record the state was decided from at this
+# engine's reading, or a malformed approval state: the shipped abort, byte for byte, whose revert does
+# restore the published code there. Otherwise the record named above is said to have been taken under
+# another reading: the plan has moved where the render reads the same under both readings, or since a
+# confirmation this engine recorded; elsewhere the gate cannot tell whether it moved, and names the one
+# step, `confirm` on a trip with no approvers or approval once more on a declared one, and no revert. On a
+# declared trip they say what the approvals on file for the outgoing code come to, read through
+# _approval_tally as the gate reads them: none names it, or they do not yet meet the threshold (S33e).
+_abort_unconfirmed() { # <trip_dir> <state> -> never returns
+  local trip_dir="$1" state="$2" rm_note r what kept='' pol k t s appr_its appr_new
+  pol="$(_approval_policy "$trip_dir" 2>/dev/null)"
+  case "$(_baseline_record "$(published_itinerary_path "$trip_dir")")" in absent|unusable|'') ;; *) kept=' and the published plan is unchanged' ;; esac
+  rm_note="$(_reading_measured "$trip_dir" "$state")"
+  case "$rm_note" in
+    '') die "GUARD ABORTED — the itinerary content differs from the published plan and no organizer confirmation covers it (state: ${state:-empty}). Nothing was pushed and the published plan is unchanged. Either confirm the change:  $(basename "$0") confirm ${trip_dir}  — or revert the working copy to the published plan and re-run." ;;
+    moved) die "GUARD ABORTED — the itinerary content differs from the plan last confirmed, which this engine recorded, so the plan has moved since that confirmation (state: ${state}). Nothing was pushed${kept}. Confirm the change:  $(basename "$0") confirm ${trip_dir}  — and re-run update or rotate." ;;
+  esac
+  r="${rm_note#* }"
+  case "${rm_note%% *}" in baseline) what='the published plan' ;; record) what='the plan last approved' ;; *) what='the plan the approvals on file were given for' ;; esac
+  appr_its='no approval on file names its code'; appr_new='no approval on file names the new code'
+  if [ "$pol" = declared ]; then
+    read -r k t s <<<"$(_approval_tally "$trip_dir" "$(itinerary_digest "$(resolve_site_html "$trip_dir" 2>/dev/null)")")"
+    case "$k$t" in
+      ''|*[!0123456789]*) ;;
+      *) if [ "$k" -ge 1 ] && [ "$k" -lt "$t" ]; then
+           appr_its='the approvals on file for its code do not yet meet the threshold'
+           appr_new='the approvals on file for the new code do not yet meet the threshold'
+         fi ;;
+    esac
+  fi
+  if _reading_agrees "$(resolve_site_html "$trip_dir" 2>/dev/null)" "$r"; then
+    if [ "$pol" = declared ]; then
+      die "GUARD ABORTED — the itinerary content differs from ${what}, which an engine that reads pages differently recorded (that engine used $(_reading_words "$r"); this one uses reading ${_ITINERARY_READING}); this page reads the same under both, so the plan itself has moved, and ${appr_its} (state: ${state}). Nothing was pushed${kept}. Check that the plan going out is the one the group should see, then ask for approval: run  $(basename "$0") confirm ${trip_dir}  at a terminal, share the approval line it prints in the group's thread, and record each reply with it. Once the approvals meet the threshold, rebuild the site and re-run update or rotate."
+    fi
+    die "GUARD ABORTED — the itinerary content differs from ${what}, which an engine that reads pages differently recorded (that engine used $(_reading_words "$r"); this one uses reading ${_ITINERARY_READING}); this page reads the same under both, so the plan itself has moved (state: ${state}). Nothing was pushed${kept}. Confirm the change:  $(basename "$0") confirm ${trip_dir}  — and re-run update or rotate."
+  fi
+  if [ "$pol" = declared ]; then
+    die "GUARD ABORTED — ${what} was recorded by an engine that reads pages differently (that engine used $(_reading_words "$r"); this one uses reading ${_ITINERARY_READING}), so the plan's approval code has changed whether or not the plan has, and the gate cannot tell which; ${appr_new} (state: ${state}). Nothing was pushed${kept}. Check that the plan going out is the one the group should see, then ask for approval once more: run  $(basename "$0") confirm ${trip_dir}  at a terminal, share the approval line it prints in the group's thread, and record each reply with it. Once the approvals meet the threshold, rebuild the site and re-run update or rotate."
+  fi
+  die "GUARD ABORTED — the published plan was recorded by an engine that reads pages differently (that engine used $(_reading_words "$r"); this one uses reading ${_ITINERARY_READING}), so the plan's code has changed whether or not the plan has, and the gate cannot tell which (state: ${state}). Nothing was pushed and the published plan is unchanged. Check that the plan going out is the one you mean to publish, then confirm it once, at a terminal:  $(basename "$0") confirm ${trip_dir}  — and re-run update or rotate."
+}
+
 # SEAM S3 (#85) — THE GATE. One argument, no side effects, no TTY, no network, and
 # bound to the site-HTML artifact rather than to any caller's locals — which is why
 # relocating it onto #85's event-driven path is moving this one call line.
@@ -4036,6 +4490,8 @@ change_confirmation_state() { # <trip_dir> -> one token on stdout
 #     push's baseline record present but unreadable, the outgoing render's identity, or a push's
 #     baseline record still staged (#1468 D-6). It never speaks of change in either direction,
 #     because that is all the gate failed to establish. S15f and S28b grade it, and S31b and S31i.
+#     `*)`'s text is chosen by _abort_unconfirmed after the verdict; it never changes which tokens
+#     proceed (#2286, S33g).
 require_change_confirmation() { # <trip_dir>
   local trip_dir="$1"
   local state out_dg
@@ -4058,7 +4514,7 @@ require_change_confirmation() { # <trip_dir>
         esac
       fi
       die "GUARD ABORTED — could not identify the itinerary content of the outgoing render of ${trip_dir} (state: undetermined): it could not be read, its itinerary text could not be projected, or that text could not be normalized; any error printed above names the cause. Nothing was pushed, and the published site was not touched. confirm refuses this state as well, because a confirmation binds to an identified itinerary and there is none: fix whichever of the three it is, then re-run." ;;
-    *) die "GUARD ABORTED — the itinerary content differs from the published plan and no organizer confirmation covers it (state: ${state:-empty}). Nothing was pushed and the published plan is unchanged. Either confirm the change:  $(basename "$0") confirm ${trip_dir}  — or revert the working copy to the published plan and re-run." ;;
+    *) _abort_unconfirmed "$trip_dir" "$state" ;;
   esac
 }
 
@@ -4266,7 +4722,8 @@ _published_record_date() { # <trip_dir> <digest> -> the kept confirmed= value, o
 #                                         stay, so a withdrawal after publication changes the
 #                                         count the next build renders and nothing else.
 #   k < t, and it does not               -> no write.
-# The record carries a digest, a date and a count, and NOTHING that names anybody (#719 INT-7).
+# The record carries a digest, a date, a count and the reading, and NOTHING that names anybody (#719
+# INT-7); every write ends with reading=<n>, this engine's, under which the digest it writes was taken.
 # Atomic, as confirm's own write is. A top-level function, never inside cmd_confirm: group T reads
 # the FIRST `printf … digest=` in cmd_confirm's own body as the undeclared record's format (T6c).
 _record_threshold_met() { # <trip_dir> <digest> -> 0, or non-zero with nothing changed
@@ -4278,7 +4735,7 @@ _record_threshold_met() { # <trip_dir> <digest> -> 0, or non-zero with nothing c
     when="$(_published_record_date "$trip_dir" "$dg")"
     if [ -z "$when" ]; then when="$(_iso_now)"; fi
     tmp="$(mktemp "${rec}.XXXXXX")" || return 1
-    if printf 'digest=%s\nconfirmed=%s\napproval-count=%s\n' "$dg" "$when" "$k" > "$tmp" && mv -f "$tmp" "$rec"; then
+    if printf 'digest=%s\nconfirmed=%s\napproval-count=%s\nreading=%s\n' "$dg" "$when" "$k" "$_ITINERARY_READING" > "$tmp" && mv -f "$tmp" "$rec"; then
       return 0
     fi
     rm -f "$tmp"; return 1
@@ -4289,7 +4746,7 @@ _record_threshold_met() { # <trip_dir> <digest> -> 0, or non-zero with nothing c
   done < "$rec"
   if [ -z "$conf" ]; then return 0; fi
   tmp="$(mktemp "${rec}.XXXXXX")" || return 1
-  if printf 'digest=%s\nconfirmed=%s\napproval-count=%s\n' "$dg" "$conf" "$k" > "$tmp" && mv -f "$tmp" "$rec"; then
+  if printf 'digest=%s\nconfirmed=%s\napproval-count=%s\nreading=%s\n' "$dg" "$conf" "$k" "$_ITINERARY_READING" > "$tmp" && mv -f "$tmp" "$rec"; then
     return 0
   fi
   rm -f "$tmp"; return 1
@@ -4341,7 +4798,7 @@ _render_approval_pair() { # <site_html> -> "nc nk code"
 # VALUE is never read — only its presence is. Called by update and rotate through
 # require_publish_guards, and by publish on its own, before any repo is probed, created or cloned.
 require_render_approval_code() { # <trip_dir> <site_html> <update|publish>
-  local trip_dir="$1" site_html="$2" path="${3:-update}" nc nk code own own_txt pol state
+  local trip_dir="$1" site_html="$2" path="${3:-update}" nc nk code own own_txt pol state rec rr
   read -r nc nk code <<<"$(_render_approval_pair "$site_html")"
   if [ "$nc" -gt 1 ] || [ "$nk" -gt 1 ]; then
     die "GUARD ABORTED — the render ${site_html} declares approval-count or approval-code more than once, so it does not say which count and which code it states. Nothing was pushed. Rebuild the site."
@@ -4353,6 +4810,13 @@ require_render_approval_code() { # <trip_dir> <site_html> <update|publish>
     own="$(itinerary_digest "$site_html")"
     if [ "$code" != "$own" ]; then
       if [ -n "$own" ]; then own_txt="$(_code_prefix "$own")"; else own_txt="(none — it could not be identified)"; fi
+      # The code the site verb copied from .change-confirmed, where that record was taken under another
+      # reading (#2286): the approval was given for the plan's code under that reading, so whether the
+      # plan also moved cannot be told, and a rebuild alone would change nothing.
+      rec="$(change_confirmation_path "$trip_dir")"; rr="$(_record_reading "$rec")"
+      if [ -n "$own" ] && [ "$(_approval_policy "$trip_dir" 2>/dev/null)" = declared ] && [ "$code" = "$(_record_digest "$rec")" ] && [ "$rr" != "$_ITINERARY_READING" ] && ! _reading_agrees "$site_html" "$rr"; then
+        die "GUARD ABORTED — the render states approval code $(_code_prefix "$code"), which was taken by an engine that reads pages differently (that engine used $(_reading_words "$rr"); this one uses reading ${_ITINERARY_READING}); under this engine's reading the itinerary it carries has code ${own_txt}, and whether the plan also moved cannot be told. Nothing was pushed. Ask the group for approval once more: run  $(basename "$0") confirm ${trip_dir}  at a terminal, share the approval line it prints in the group's thread, and record each reply with it. Once the approvals meet the threshold, rebuild the site and re-run the command that stopped here — publish, update or rotate."
+      fi
       die "GUARD ABORTED — the render states approval code $(_code_prefix "$code"), but the itinerary it carries has code ${own_txt}: a published approval code must be the code of the plan it is published with. Nothing was pushed. Rebuild the site from the current records. If the plan that approval was for has been abandoned, run  $(basename "$0") confirm ${trip_dir}  at a terminal first — it re-anchors the approval record to the plan the render now carries, and the rebuilt site then states that plan's own code."
     fi
     return 0
@@ -4740,17 +5204,18 @@ refuse_group_only_render() {
 # the guard's profile parse, through the same shared helpers, on a line read with a leading UTF-8 byte-order
 # mark and its trailing carriage returns removed.
 #
-# FOLDING (S7P2-02, S7P2-06), worded identically in § 5.6, the CHANGELOG and the PR body: The check reads a bound
+# FOLDING (S7P2-02, S7P2-06), worded identically in § 5.6: The check reads a bound
 # file's lines as UTF-8. Before matching, it reads every Unicode space separator as a space and the colons
 # U+FF1A, U+FE55, U+FE13, U+2236, U+A789, U+02D0, U+0589 and U+05C3 as a colon, drops every format character and
-# variation selector (Unicode 13.0 category Cf and property Variation_Selector), strips a backslash before a
-# colon, and folds full-width and Arabic-Indic digits. A bound file or a value source that opens with a UTF-16
+# default-ignorable character (Unicode 17.0 category Cf and property Default_Ignorable_Code_Point; a code point a
+# later version adds to either is not dropped), strips a backslash before a colon, and folds full-width and
+# Arabic-Indic digits. A bound file or a value source that opens with a UTF-16
 # or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed, stops as
 # unreadable. Anything else is not folded: other scripts' letters and digits, full-width letters, other
 # look-alikes, a dash in place of the colon, a label behind a marker the strip does not name, and the declared
 # separators.
 # The folds are fold() in the program below, applied alike to every bound line and to every stated value; the
-# colon set is a set, not a class, and each class's byte sequences are generated from the Unicode 13.0 database.
+# colon set is a set, not a class, and each class's byte sequences are generated from the Unicode 17.0 database.
 #
 # THE TWO HALVES (D-2156-MATCH, with D-NEW-1). A bound line, folded, stops the publish when:
 #   1. LABEL. Stripped of every leading list marker (bulleted or numbered), task box (`[ ]`, `[x]`), blockquote
@@ -5037,15 +5502,17 @@ EOF
 _build_source_hits() { # <file>
   LC_ALL=C awk "$_GUARD_AWK_HELPERS"'
     # FOLDING (the function comment states it). Each class is named by its UTF-8 bytes in octal, generated from
-    # the Unicode 13.0 database and grouped by leading bytes: category Cf (U+00AD, U+0600–U+0605, U+061C, U+06DD,
-    # U+070F, U+08E2, U+180E, U+200B–U+200F, U+202A–U+202E, U+2060–U+2064, U+2066–U+206F, U+FEFF, U+FFF9–U+FFFB,
-    # U+110BD, U+110CD, U+13430–U+13438, U+1BCA0–U+1BCA3, U+1D173–U+1D17A, U+E0001, U+E0020–U+E007F) and property
-    # Variation_Selector (U+180B–U+180D, U+FE00–U+FE0F, U+E0100–U+E01EF) dropped; category Zs bar U+0020 (U+00A0,
-    # U+1680, U+2000–U+200A, U+202F, U+205F, U+3000) read as a space; the colon set read as `:`; a backslash
-    # before a colon stripped; full-width and Arabic-Indic digits read as ASCII digits.
+    # the Unicode 17.0 database and grouped by leading bytes: category Cf (U+00AD, U+0600–U+0605, U+061C, U+06DD,
+    # U+070F, U+0890–U+0891, U+08E2, U+180E, U+200B–U+200F, U+202A–U+202E, U+2060–U+2064, U+2066–U+206F, U+FEFF,
+    # U+FFF9–U+FFFB, U+110BD, U+110CD, U+13430–U+1343F, U+1BCA0–U+1BCA3, U+1D173–U+1D17A, U+E0001, U+E0020–U+E007F)
+    # and property Default_Ignorable_Code_Point less Cf (U+034F, U+115F–U+1160, U+17B4–U+17B5, U+180B–U+180D,
+    # U+180F, U+2065, U+3164, U+FE00–U+FE0F, U+FFA0, U+FFF0–U+FFF8, U+E0000, U+E0002–U+E001F, U+E0080–U+E0FFF)
+    # dropped, a code point a later version adds to either property being outside them; category Zs bar U+0020
+    # (U+00A0, U+1680, U+2000–U+200A, U+202F, U+205F, U+3000) read as a space; the colon set read as `:`; a
+    # backslash before a colon stripped; full-width and Arabic-Indic digits read as ASCII digits.
     function fold(s,   k) {
-      gsub(/\302\255|\330[\200-\205\234]|\333\235|\334\217|\340\243\242|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\244\246-\257]|\357\273\277|\357\277[\271-\273]|\360\221\202\275|\360\221\203\215|\360\223\220[\260-\270]|\360\233\262[\240-\243]|\360\235\205[\263-\272]|\363\240\200[\201\240-\277]|\363\240\201[\200-\277]/, "", s)
-      gsub(/\341\240[\213-\215]|\357\270[\200-\217]|\363\240[\204-\206][\200-\277]|\363\240\207[\200-\257]/, "", s)
+      gsub(/'"$_GUARD_CF_OCTAL"'/, "", s)
+      gsub(/'"$_GUARD_DI_OCTAL"'/, "", s)
       gsub(/\302\240|\341\232\200|\342\200[\200-\212\257]|\342\201\237|\343\200\200/, " ", s)
       gsub(/\313\220|\326\211|\327\203|\342\210\266|\352\236\211|\357\270\223|\357\271\225|\357\274\232/, ":", s)
       gsub(/\\:/, ":", s)
@@ -5995,7 +6462,7 @@ cmd_confirm() { # <trip_dir>
     if ! cat "$rec" > "$keep"; then rm -f "$keep"; die "could not keep a copy of $rec — nothing was recorded."; fi
   fi
   tmp="$(mktemp "${rec}.XXXXXX")" || die "could not stage the confirmation record beside $rec"
-  printf 'digest=%s\nconfirmed=%s\n' "$dg" "$(_iso_now)" > "$tmp"
+  printf 'digest=%s\nconfirmed=%s\nreading=%s\n' "$dg" "$(_iso_now)" "$_ITINERARY_READING" > "$tmp"
   mv -f "$tmp" "$rec"
 
   # The pending change summary is NOT deleted or promoted here. #551 reads it to
@@ -6134,7 +6601,7 @@ _confirm_declared() { # <trip_dir> <site_html> <state>
       keep="$(mktemp "${rec}.replaced-XXXXXX")" || die "could not stage a copy of $rec — nothing was retired."
       if ! cat "$rec" > "$keep"; then rm -f "$keep"; die "could not keep a copy of $rec — nothing was retired."; fi
       tmp="$(mktemp "${rec}.XXXXXX")" || die "could not stage the retired record beside $rec — nothing was retired; the copy is at $keep."
-      if printf 'digest=%s\nconfirmed=%s\n' "$out_dg" "$(_iso_now)" > "$tmp" && mv -f "$tmp" "$rec"; then
+      if printf 'digest=%s\nconfirmed=%s\nreading=%s\n' "$out_dg" "$(_iso_now)" "$_ITINERARY_READING" > "$tmp" && mv -f "$tmp" "$rec"; then
         ok "Retired. The approval record now names the published plan, with no approval count; the record it replaced is kept at $keep."
       else
         rm -f "$tmp"; die "could not write the retired record — $rec is as it was; the copy is at $keep."
@@ -6293,16 +6760,20 @@ _is_stale() { [ -n "${1:-}" ] && [ -n "${2:-}" ] && [ "$1" -gt "$2" ]; }
 #   6  the digests are equal: CURRENT
 #   7  a legacy (pre-#719 CRC) record that differs reads UNDETERMINED, never BEHIND: that record was taken
 #      under a projection that has since moved, so a difference proves nothing about the plan
-#   8  otherwise BEHIND, naming the render
-# Rows 1 to 5 and 7 are UNDETERMINED, each naming the operand it could not read; a state no row names cannot
-# arise, because row 8 is reached only with both tokens read. It reads only: _baseline_record, the staged
-# twin's presence, newest_site_html and the two digests, and no gh. No publish verb calls it, and nothing
-# may branch on it (reference/trip-resolution.md § Resolving a trip, G8: report-only). Blind spots, declared in the SKILL:
+#   8  a record that differs and names another reading than this engine's (#2286) reads UNDETERMINED, never
+#      BEHIND, save where the render reads the same under both readings (_reading_agrees): the difference
+#      may be the reading's and not the plan's, until the next push records one under this reading
+#   9  otherwise BEHIND, naming the render
+# Rows 1 to 5, 7 and 8 are UNDETERMINED, each naming the operand it could not read; a state no row names
+# cannot arise, because row 9 is reached only with both tokens read. It reads only: _baseline_record, the
+# staged twin's presence, newest_site_html, the two digests and the record's reading, and no gh. No
+# publish verb calls it, and nothing may branch on it (reference/trip-resolution.md § Resolving a trip,
+# G8: report-only). Blind spots, declared in the SKILL:
 # a push from another machine; a takedown, since unpublish leaves the record; text outside the projection
-# (the coordination band, the declaration block, and text a browser shows that the projection drops); and
-# a projection that moved after the record was written, which reads as a change once.
+# (the coordination band, the declaration block, and text a browser shows that the digest still drops, as
+# the comment above strip_to_itinerary_text states).
 build_to_published() { # <trip_dir> -> one cell
-  local trip_dir="$1" bp_nx bp_twin=0 bp_rec bp_site bp_rel bp_dg
+  local trip_dir="$1" bp_nx bp_twin=0 bp_rec bp_site bp_rel bp_dg bp_rr
   bp_nx="$(staged_record_path "$trip_dir")"
   if [ -e "$bp_nx" ] || [ -L "$bp_nx" ]; then bp_twin=1; fi
   if [ "$bp_twin" -eq 1 ]; then
@@ -6331,6 +6802,10 @@ build_to_published() { # <trip_dir> -> one cell
   fi
   if [ "${#bp_rec}" -ne 64 ]; then
     printf 'UNDETERMINED: the push record predates the current digest; the next push records one'; return 0
+  fi
+  bp_rr="$(_record_reading "$(published_itinerary_path "$trip_dir")")"
+  if [ "$bp_rr" != "$_ITINERARY_READING" ] && ! _reading_agrees "$bp_site" "$bp_rr"; then
+    printf 'UNDETERMINED: the push record was taken under another reading of the page; the next push records one'; return 0
   fi
   printf 'BEHIND: %s' "$bp_rel"
   return 0

@@ -851,7 +851,8 @@ Any other value is matched by its label alone. A run whose groups form a calenda
 or month-day-year order — is skipped, so a date the plan carries is not matched. The check reads a
 bound file's lines as UTF-8. Before matching, it reads every Unicode space separator as a space and the
 colons U+FF1A, U+FE55, U+FE13, U+2236, U+A789, U+02D0, U+0589 and U+05C3 as a colon, drops every format
-character and variation selector (Unicode 13.0 category Cf and property Variation_Selector), strips a
+character and default-ignorable character (Unicode 17.0 category Cf and property
+Default_Ignorable_Code_Point; a code point a later version adds to either is not dropped), strips a
 backslash before a colon, and folds full-width and Arabic-Indic digits. A bound file or a value source
 that opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not
 followed by a line feed, stops as unreadable. Anything else is not folded: other scripts' letters and
