@@ -32,7 +32,8 @@ The plaintext guard is the check that reads the published page for a protected v
 answers for what a reader of that page can see. Its six readings ([ADR-008](ADR-008-publish-content-guard.md),
 [ADR-050](ADR-050-reading-by-shape-as-a-fourth-arm.md),
 [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md)) read the file as it is written, the fifth
-and sixth with each script and style body ended where a browser ends it. This record gives the guard
+and sixth with each script and style body ended at the first end tag of its name, in any letter case,
+followed by white space, `/` or `>`. This record gives the guard
 the digest's copy of the page, with the differences Decisions 4 and 5 state, in readings of its own.
 
 Further rules bear on a word read whole. A tag ends at the first `>` outside a quoted attribute
@@ -98,8 +99,8 @@ built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
 [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md) § *Decision* 1,
 `verify_publishable_content` matches `strip_to_text_blocks_at_browser_read` and
 `strip_to_joined_text_at_browser_read`, the visible and the joined projection, each run over the
-pre-pass's guard copy of the page with its script and style bodies then ended where a browser ends
-them by `_browser_end_tags`; and `strip_to_joined_text_at_browser_render`, the joined projection run
+pre-pass's guard copy of the page with each script and style body then ended at the first end tag of
+its name, in any letter case, followed by white space, `/` or `>`, by `_browser_end_tags`; and `strip_to_joined_text_at_browser_render`, the joined projection run
 the same way over the pre-pass's render copy (Decision 5). This supersedes the part of ADR-052
 § *Decision* 1 that sets the projection count at six; the rest of that decision stands.
 

@@ -4352,8 +4352,8 @@ m8c_assert
 #
 # The itinerary digest reads a page as a browser tokenizes it, for three rules, through one pre-pass,
 # _browser_read_markup (group S, S34a–S34l). The guard adds two arms that read the same copy: the visible and
-# the joined projection over the pre-pass's guard copy, each then ended where a browser ends a body
-# (_browser_end_tags). In those two readings a tag and a comment end where a browser ends them, past a quoted `>`
+# the joined projection over the pre-pass's guard copy, with each script and style body then ended at the first
+# end tag of its name followed by white space, `/` or `>` (_browser_end_tags). In those two readings a tag and a comment end where a browser ends them, past a quoted `>`
 # and past a `<` or `>` inside a comment; the joined one joins a word across an inline tag that spans lines
 # (_guard_join_spanning_tags); and both drop the characters of the three classes the fold reads, raw or written as
 # a reference, and read a numeric reference as a browser does (_guard_fold_invisible). A third arm reads the joined
@@ -4389,8 +4389,8 @@ m8c_assert
 #         member dropped raw and as a reference and every other control character kept
 #   M10s  a second arm beside M10q: a render holding a NUL byte in four more places is UNDETERMINED before any
 #         reading runs, and its refusal names the byte
-#   M10t  the text below an <rp> the file leaves unended is read by the ninth reading
-#   M10u  the text below an <audio> the file leaves unended is read by the ninth reading
+#   M10t  on its pages, the text below an <rp> the file leaves unended is read by the ninth reading
+#   M10u  on its pages, the text below an <audio> the file leaves unended is read by the ninth reading
 # Each arm carries its control in the arm. Each is registered with group MD, and carries an armed-red probe,
 # after group S, where the probe helper is defined. The pages are synthetic and built here; the value is
 # Rowan's passport, from M1's traveller model.
@@ -5206,11 +5206,12 @@ m10s_assert() { # one verdict
 }
 m10s_assert
 
-# M10t and M10u — THE TEXT BELOW AN <rp>, OR AN <audio>, THAT THE FILE LEAVES UNENDED IS READ BY THE NINTH READING,
-# a second arm for each of the render copy's two bounds, beside M10a's pages. On a page carrying a ruby whose <rp>
-# ends unwritten, or an <rp> the file never ends — and on a page carrying an <audio> left unended, alone, before a
-# later <audio>, before a stray </audio> or with an </audio> inside a comment after its fallback text — every line of
-# the ninth reading's stream below that line is the eighth's, and carries the text written there. CONTROL, graded
+# M10t and M10u — THE RENDER COPY'S <rp> AND <audio> BOUNDS, A SECOND ARM FOR EACH, beside M10a's pages: on the
+# pages below, the text under an <rp>, or an <audio>, that the file leaves unended is read by the ninth reading.
+# On a page carrying a ruby whose <rp> ends unwritten, or an <rp> the file never ends — and on a page carrying an
+# <audio> left unended, alone, before a later <audio>, before a stray </audio> or with an </audio> inside a comment
+# after its fallback text — every line of the ninth reading's stream below that line is the eighth's, and carries
+# the text written there. CONTROL, graded
 # first: on pages whose <rp>, or <audio>, is ended by its end tag in lowercase, in capitals, with a space before its
 # `>` and over two lines, the ninth reading's stream differs from the eighth's on that element's line and is the
 # eighth's on every line below it.

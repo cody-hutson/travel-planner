@@ -1173,8 +1173,8 @@ _guard_fold_invisible() { # stdin -> kept line breaks written after their word; 
 }
 
 # The SEVENTH and EIGHTH projections: the visible and the joined projection, each over the guard's copy of the
-# page as a browser tokenizes it — _browser_read_markup's guard copy, its script and style bodies then ended
-# where a browser ends them. The eighth joins a word across an inline tag that spans lines; both then drop the
+# page as a browser tokenizes it — _browser_read_markup's guard copy, each script and style body then ended at
+# the first end tag of its name followed by white space, / or > (_browser_end_tags). The eighth joins a word across an inline tag that spans lines; both then drop the
 # characters of the three classes _guard_fold_invisible reads and read a numeric reference as a browser reads it
 # (_guard_fold_invisible). Read and credited after the six earlier readings, so where an earlier arm hits, the
 # page keeps that arm's name (M10b); a page on which either fails or finds no words is refused before any arm is
