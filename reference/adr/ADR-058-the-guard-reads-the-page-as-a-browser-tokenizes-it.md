@@ -37,8 +37,8 @@ record gives the guard the reading of the page the digest has, in readings of it
 Further rules bear on a word read whole. A tag ends at the first `>` outside a quoted attribute
 value, so a `>` inside a quote does not end it. A comment ends at its own closer, so a `<` or a `>`
 inside it does not end it. A tag may span lines. A character a browser does not draw — a soft hyphen,
-a zero-width character, a variation selector — draws nothing between two letters, whether it is
-written raw or as a reference. And a numeric character reference is read as the character it names
+a zero-width character, a variation selector, and in Chromium the control characters U+0008, U+001D
+and U+007F — draws nothing between two letters, whether it is written raw or as a reference. And a numeric character reference is read as the character it names
 in each form HTML accepts: written without its semicolon, with a capital `X`, or with leading zeros.
 
 A browser also draws nothing of some text a page carries. A `<template>`'s content is not rendered
@@ -56,8 +56,8 @@ built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
   this record, as [ADR-050](ADR-050-reading-by-shape-as-a-fourth-arm.md) and
   [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md) keep them.
 - **One definition.** The pre-pass is shared with the digest, so the guard and the digest read one
-  copy; and the characters a browser does not draw have one definition, shared with the build-source
-  check.
+  copy; and each class of characters a browser does not draw has one definition, the two Unicode
+  classes shared with the build-source check.
 - **An undetermined result is a failure, never a clean pass.** An arm the guard could not read is
   refused, whatever the class holds.
 - **Linear time.** A reading that slows on a long run is a guard that gets worked around.
@@ -123,8 +123,9 @@ reading removes each inline tag that spans lines, keeping its line breaks until 
 in ends (`_guard_join_spanning_tags`), so the word is read whole and the line count is kept. Both drop
 the characters of the two classes the build-source check drops — Unicode 17.0's category Cf and
 property Default_Ignorable_Code_Point, a code point a later version adds to either being outside them
-— whether written raw or as a numeric or named reference, from one definition shared with that check;
-and both read a numeric reference as HTML's tokenizer reads it, in decimal or in hexadecimal after `x`
+— whether written raw or as a numeric or named reference, from one definition shared with that check,
+and the three code points of category Cc that Chromium 156 draws nothing for between two letters,
+U+0008, U+001D and U+007F, raw or as a numeric reference, from a definition of their own; and both read a numeric reference as HTML's tokenizer reads it, in decimal or in hexadecimal after `x`
 or `X`, with or without its semicolon, with leading zeros, and with the code point mapped as HTML maps
 it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 
@@ -153,8 +154,9 @@ check refuses a bound file holding one (M10q).
 - Every page an earlier arm catches keeps the name and the line it carried (M10b, M10c), and the
   seventh and eighth read what they read without the render copy (M10p).
 - One pre-pass serves the digest and the guard (M10g), the guard copy differing from the digest's
-  copy only as Decision 4 states (M10i); one definition of the characters a browser does not draw
-  serves the render guard and the build-source check (M10h).
+  copy only as Decision 4 states (M10i); each class of characters a browser does not draw has one
+  definition, the two Unicode classes read by the render guard and the build-source check (M10h), the
+  control characters by the render guard (M10r).
 
 **Costs, and what holds them**
 
@@ -198,7 +200,7 @@ check refuses a bound file holding one (M10q).
   [ADR-048](ADR-048-guard-arm-falsifiability-rule.md).
 - The card and the epic: #2285; #1612.
 - Implementation: `_browser_read_markup`, `_guard_join_spanning_tags`, `_guard_fold_invisible`,
-  `_GUARD_CF_OCTAL` and `_GUARD_DI_OCTAL`, `strip_to_text_blocks_at_browser_read`,
+  `_GUARD_CF_OCTAL`, `_GUARD_DI_OCTAL` and `_GUARD_CC_OCTAL`, `strip_to_text_blocks_at_browser_read`,
   `strip_to_joined_text_at_browser_read`, `strip_to_joined_text_at_browser_render`, `_guard_holds_nul` and
   `verify_publishable_content` in `scripts/publish-trip-site.sh`. Regression coverage:
   `scripts/test-publish-guard.sh` group M, arms M10a–M10r, with M5d and M8a–M8b for the line map and the time; and group L's L19y-shy and its

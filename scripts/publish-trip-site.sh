@@ -1125,17 +1125,18 @@ _guard_join_spanning_tags() { # stdin -> each line-spanning inline tag removed, 
 }
 
 # THE ADDED READINGS' LAST STEP (#2285). Writes each kept line break after its word, so the line count is
-# what it was. Drops each character of the two classes _GUARD_CF_OCTAL and _GUARD_DI_OCTAL define, raw, or written
-# as a numeric reference, or as one of the named references whose expansion is in them: the names below are every
-# such name in HTML's table (2,231 entries), and each is dropped only where its code point is in a class. Reads a
+# what it was. Drops each character of the three classes _GUARD_CF_OCTAL, _GUARD_DI_OCTAL and _GUARD_CC_OCTAL
+# define, raw, or written as a numeric reference, or as one of the named references whose expansion is in them: the
+# names below are every such name in HTML's table (2,231 entries), and each is dropped only where its code point is
+# in a class. Reads a
 # numeric reference as HTML's tokenizer reads it — decimal, or hexadecimal after x or X, with or without its
 # semicolon and with any leading zeros; zero, a surrogate or a value past U+10FFFF read as U+FFFD, and 0x80–0x9F
 # through the Windows-1252 table HTML names — and writes one it does not drop as &#<code point>;, the form
 # _decode_entities reads. Runs before _guard_arm's decode, line by line, and every substitution consumes what it
 # reads, so it is linear.
 _guard_fold_invisible() { # stdin -> kept line breaks written after their word; a dropped character, raw or as a reference, removed; a numeric reference read as a browser reads it
-  CF="$_GUARD_CF_OCTAL" DI="$_GUARD_DI_OCTAL" perl -pe '
-    BEGIN { $D = qr/(?:$ENV{CF}|$ENV{DI})/;
+  CF="$_GUARD_CF_OCTAL" DI="$_GUARD_DI_OCTAL" CC="$_GUARD_CC_OCTAL" perl -pe '
+    BEGIN { $D = qr/(?:$ENV{CF}|$ENV{DI}|$ENV{CC})/;
       %N = (shy => 0xAD, ZeroWidthSpace => 0x200B, NegativeVeryThinSpace => 0x200B, NegativeThinSpace => 0x200B,
             NegativeMediumSpace => 0x200B, NegativeThickSpace => 0x200B, zwnj => 0x200C, zwj => 0x200D, lrm => 0x200E,
             rlm => 0x200F, NoBreak => 0x2060, ApplyFunction => 0x2061, af => 0x2061, InvisibleTimes => 0x2062,
@@ -1384,6 +1385,11 @@ _GUARD_BLOCK_TAGS='p|div|h[1-6]|li|tr|td|th|dt|dd|section|article|header|footer|
 # and to perl on every host (M10h).
 _GUARD_CF_OCTAL='\302\255|\330[\200-\205\234]|\333\235|\334\217|\340\242[\220\221]|\340\243\242|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\244\246-\257]|\357\273\277|\357\277[\271-\273]|\360\221\202\275|\360\221\203\215|\360\223\220[\260-\277]|\360\233\262[\240-\243]|\360\235\205[\263-\272]|\363\240\200[\201\240-\277]|\363\240\201[\200-\277]'
 _GUARD_DI_OCTAL='\315\217|\341\205[\237\240]|\341\236[\264\265]|\341\240[\213-\215\217]|\342\201\245|\343\205\244|\357\270[\200-\217]|\357\276\240|\357\277[\260-\270]|\363\240\200[\200\202-\237]|\363\240[\202-\277][\200-\277]'
+# A third class, beside the two: the code points of category Cc that Chromium 156 draws nothing for between two
+# letters, measured raw and as a reference — U+0008, U+001D and U+007F. U+0000 is refused whole, in
+# verify_publishable_content. ONE definition, read by the guard's added readings alone (_guard_fold_invisible),
+# raw or written as a numeric reference (M10r).
+_GUARD_CC_OCTAL='\010|\035|\177'
 # The INLINE tags strip_to_published_text keeps as markup inside a comment body, a
 # <script>/<style> body and an attribute value, beside the block tags above, and reads as tags
 # there, so each one's attribute names go with its name. It has one reader, that projection's

@@ -46,13 +46,14 @@ already had. In both, a tag ends where a browser ends it, past a `>` inside a qu
 and so does a comment, past a `<` or a `>` inside it; a character of Unicode 17.0's category Cf or
 property Default_Ignorable_Code_Point, such as a soft hyphen or a zero-width space, is dropped whether
 it is written as a character or as a reference, and a code point a later Unicode version adds to either
-is not; and a numeric character reference is read as a browser reads it, with or without its
+is not; so are the three control characters Chromium draws nothing for between two letters, U+0008,
+U+001D and U+007F; and a numeric character reference is read as a browser reads it, with or without its
 semicolon, in decimal or in hexadecimal after `x` or `X`. The joined one also reads a word whole across
 a tag that spans lines. A further reading, of the joined text again, reads the page with the text a
 browser never renders dropped: a `<template>` that declares no shadow root, a `<noscript>` as read
 while script runs, and an element whose `hidden` attribute is not `until-found`; so a word written
 around such text is read whole. Text a style sheet hides is read as the file carries it. The check that
-reads a site's build sources drops the same set of characters before it compares. A page holding a NUL byte is
+reads a site's build sources drops the two Unicode classes before it compares. A page holding a NUL byte is
 refused before any reading runs. Each kind of page this work found is read by one of them, and a value the page
 shows there stops the publish, the refusal naming the reading that found it. That is what these
 readings add, not a claim that nothing else can reach a plaintext page: the guard's decision record
