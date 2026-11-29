@@ -4244,7 +4244,8 @@ m7i_assert
 # 256 KB of each shape, and over a control of the same length in a character outside the repeated
 # class, under a five-second CPU cap: each must complete. Each also runs them over 256 KB of a run of
 # `<a b='>'` with no `>` outside a quote after it, the same ending in an unclosed quote, and their
-# control with the `>` outside the quote; and runs the two browser-read readings and the itinerary
+# control with the `>` outside the quote; over 256 KB of unclosed comment openers and of comments each ended
+# by `--!>`, with their controls in `[`-led text; and runs the two browser-read readings and the itinerary
 # projection over 256 KB of unclosed <script> openers, which four of the six earlier readings take
 # time on that grows with the square of the run, as the v0.77.0 digest did. Each carries the old
 # pattern inside the arm (ARMED-RED), put back into the published projection in a subshell and run
@@ -4279,6 +4280,10 @@ M8_QC="$WORK/m8_qc.html";  m8_unit "$M8_QC" "<a b=''>" 32768 ''
 M8_QAM="$WORK/m8_qa_64k.html"; m8_unit "$M8_QAM" "<a b='>'" 8192 ''
 M8_QBM="$WORK/m8_qb_64k.html"; m8_unit "$M8_QBM" "<a b='>'" 8192 '<a b="'
 M8_SCR="$WORK/m8_unclosed_script.html"; m8_unit "$M8_SCR" '<script>' 32768 '</p>'
+M8_UC="$WORK/m8_unclosed_comment.html";    m8_unit "$M8_UC" '<!-- ' 52429 '</p>'
+M8_UCC="$WORK/m8_unclosed_comment_ctl.html"; m8_unit "$M8_UCC" '[!-- ' 52429 '</p>'
+M8_BG="$WORK/m8_bang_comment.html";        m8_unit "$M8_BG" '<!-- a --!>' 23832 '</p>'
+M8_BGC="$WORK/m8_bang_comment_ctl.html";   m8_unit "$M8_BGC" '[!-- a --!]' 23832 '</p>'
 M8_PRE_CUT='if ($e < 0) { $o .= inert(substr($s, $j)); last }'
 M8_PRE_OLD='if ($e < 0) { my $g = index($s, ">", $j + 1); if ($g < 0) { $o .= inert(substr($s, $j)); last } $o .= inert(substr($s, $j, $g + 1 - $j)); $i = $g + 1; next }'
 m8_pre_old() { # the pre-pass with its fallback before #2285 rebuilt, in the caller's subshell
@@ -4289,7 +4294,7 @@ m8_pre_old() { # the pre-pass with its fallback before #2285 rebuilt, in the cal
 m8_shape_assert() { # <id> <what> <shape file> <control file> <mutant sed> <mutant file> <mutant marker> — one verdict
   local id="$1" what="$2" sf="$3" cf="$4" sed_old="$5" mf="$6" mark="$7" p st ok=0 n=0 bad="" ms mk sz pa pb pk
   for p in $M8_READS; do
-    for f in "$sf" "$cf" "$M8_QA" "$M8_QB" "$M8_QC"; do
+    for f in "$sf" "$cf" "$M8_QA" "$M8_QB" "$M8_QC" "$M8_UC" "$M8_UCC" "$M8_BG" "$M8_BGC"; do
       n=$((n+1)); st="$(m8_cap "$p" "$f")"
       if [ "$st" = "0" ]; then ok=$((ok+1)); else bad="$bad $p:${f##*/}=$st"; fi
     done
@@ -4304,10 +4309,10 @@ m8_shape_assert() { # <id> <what> <shape file> <control file> <mutant sed> <muta
   pa="$( m8_pre_old; m8_cap strip_to_text_blocks_at_browser_read "$M8_QAM" )"
   pb="$( m8_pre_old; m8_cap strip_to_joined_text_at_browser_read "$M8_QBM" )"
   sz=$(( $(wc -c < "$sf") + 0 ))
-  if [ "$n" -eq 48 ] && [ "$ok" -eq 48 ] && [ "$sz" -gt 262144 ] && [ "$mk" -ge 1 ] && [ "$ms" -gt 128 ] && [ "$pk" -eq 1 ] && [ "$pa" -gt 128 ] && [ "$pb" -gt 128 ]; then
-    PASS "$id: $what — each of the eight guard projections and the itinerary projection reads $sz bytes of it, the same length of its control, and 256 KB of each <a b='>'> shape and its control, and the two browser-read readings and the itinerary projection read 256 KB of unclosed <script> openers, inside a five-second CPU cap ($ok of $n complete with status 0); ARMED-RED — the old pattern put back into the published projection ($mk site(s) changed) does not finish 64 KB of it inside the cap (status $ms), and with the pre-pass's earlier fallback rebuilt the two browser-read readings do not finish 64 KB of either <a b='>'> shape (status $pa and $pb)"
+  if [ "$n" -eq 84 ] && [ "$ok" -eq 84 ] && [ "$sz" -gt 262144 ] && [ "$mk" -ge 1 ] && [ "$ms" -gt 128 ] && [ "$pk" -eq 1 ] && [ "$pa" -gt 128 ] && [ "$pb" -gt 128 ]; then
+    PASS "$id: $what — each of the eight guard projections and the itinerary projection reads $sz bytes of it, the same length of its control, 256 KB of each <a b='>'> shape and its control, and 256 KB of unclosed comment openers, of comments each ended by --!>, and of their controls, and the two browser-read readings and the itinerary projection read 256 KB of unclosed <script> openers, inside a five-second CPU cap ($ok of $n complete with status 0); ARMED-RED — the old pattern put back into the published projection ($mk site(s) changed) does not finish 64 KB of it inside the cap (status $ms), and with the pre-pass's earlier fallback rebuilt the two browser-read readings do not finish 64 KB of either <a b='>'> shape (status $pa and $pb)"
   else
-    FAIL "$id: $what — $ok of $n projection runs completed inside the cap (want 48 of 48:${bad:- none failed}), shape bytes $sz (want more than 262144), the old pattern put back at $mk site(s) (want at least 1) and its run over 64 KB status $ms (want the cap to stop it, above 128); the pre-pass's earlier fallback rebuilt at $pk site(s) (want 1), the two browser-read readings over 64 KB of each <a b='>'> shape status $pa and $pb (want each above 128). A projection is quadratic on this shape again, or this arm can no longer tell"
+    FAIL "$id: $what — $ok of $n projection runs completed inside the cap (want 84 of 84:${bad:- none failed}), shape bytes $sz (want more than 262144), the old pattern put back at $mk site(s) (want at least 1) and its run over 64 KB status $ms (want the cap to stop it, above 128); the pre-pass's earlier fallback rebuilt at $pk site(s) (want 1), the two browser-read readings over 64 KB of each <a b='>'> shape status $pa and $pb (want each above 128). A projection is quadratic on this shape again, or this arm can no longer tell"
   fi
 }
 m8_shape_assert M8a "a '<' followed by a long run of spaces (the tag head)" "$M8_S1" "$M8_C1" "$M8_HEAD_OLD" "$M8_S1M" '\s*/?\s*'
@@ -4327,27 +4332,33 @@ m8c_assert() { # one verdict
 }
 m8c_assert
 
-# ── M10a–M10j (#2285, the record on reading the page as a browser tokenizes it) — the guard reads the
+# ── M10a–M10n (#2285, the record on reading the page as a browser tokenizes it) — the guard reads the
 # page as a browser tokenizes it, on two added readings ──
 #
 # The itinerary digest reads a page as a browser tokenizes it, for three rules, through one pre-pass,
 # _browser_read_markup (group S, S34a–S34l). The guard adds two arms that read the same copy: the visible and
 # the joined projection over the pre-pass's guard copy, each then ended where a browser ends a body
-# (_browser_end_tags). In those two readings a tag ends where a browser ends it, past a quoted `>`; the joined
-# one joins a word across an inline tag that spans lines (_guard_join_spanning_tags); and both drop what a
-# browser does not draw, raw or written as a reference, and read a numeric reference written without its
-# semicolon as a browser does (_guard_fold_invisible). Both are read and credited after the six earlier arms.
-#   M10a  a value the page shows aborts as a HIT, in each shape the two readings read whole
+# (_browser_end_tags). In those two readings a tag and a comment end where a browser ends them, past a quoted `>`
+# and past a `<` or `>` inside a comment; the joined one joins a word across an inline tag that spans lines
+# (_guard_join_spanning_tags); and both drop what a browser does not draw, raw or written as a reference, and read
+# a numeric reference as a browser does (_guard_fold_invisible). Both are read and credited after the six earlier
+# arms.
+#   M10a  a value the page shows aborts as a HIT, in each shape the two readings read whole, named for the reading
+#         the shape belongs to and at the line the value is on
 #   M10b  every page an earlier arm catches keeps its name and its line
 #   M10c  monotone: a page whose value words a painted attribute text separates keeps its earlier name
-#   M10d  no new false abort: clean renders, a construct-free render of more than 2 MB, and a clean page whose
-#         ordinary words carry characters a browser does not draw, each publish
+#   M10d  no new false abort: clean renders, a construct-free render of more than 2 MB, and clean pages whose
+#         ordinary words carry characters a browser does not draw, or whose comments carry a `<` or a `>`, publish
 #   M10e  an added reading the guard could not read is UNDETERMINED, and its refusal names that reading
 #   M10f  both added readings keep the page's line count, and a hit reports the line the value is on
 #   M10g  one definition: the pre-pass is read by the digest and by the two added readings, and nothing else
-#   M10h  one definition of the characters a browser does not draw, shared with the build-source check
-#   M10i  the guard's copy differs from the digest's only where a quoted attribute value carries a `>`
+#   M10h  one definition of the characters a browser does not draw, shared with the build-source check, and the
+#         set Unicode 17.0 names, every member dropped and every code point next to it kept
+#   M10i  the guard's copy differs from the digest's only where a quoted attribute value carries a `>`, or a
+#         comment carries a `<` or a `>` or runs to the end of the file
 #   M10j  the reference fold reads each reference as a browser does, and writes every other one back as it was
+#   M10k–M10n  a matcher that fails on the stream of the seventh, the eighth, the fifth or the sixth reading alone
+#         is UNDETERMINED: each reading's own non-hit code is read
 # Each arm carries its control in the arm. Each is registered with group MD, and carries an armed-red probe,
 # after group S, where the probe helper is defined. The pages are synthetic and built here; the value is
 # Rowan's passport, from M1's traveller model.
@@ -4410,63 +4421,92 @@ M10_SOFT_V="$WORK/m10_soft_value.html"; m10_soft "$M10_SOFT_V" "$M10_PLAIN"
 # M10a — every page writes Rowan's passport value as a browser draws it, one word, in a shape the two added
 # readings read whole: a word split by an inline tag after a stray `<`, inside a look-alike element, after a
 # commented-out opener, inside both, and inside a custom element; split by a tag that spans lines, or by one
-# carrying a `>` inside a quoted value, single- or double-quoted, after a stray `<` too; split by a character
-# a browser does not draw, raw or written as a reference, a legacy one among them; with a letter written as a
-# numeric reference with no semicolon; and the key word written after a spaced `<`. Each page aborts as a HIT
-# named for the seventh or the eighth reading. ARMED-RED inside the arm: with the two added readings read as
-# their twins, the verdict flips on every page. CONTROL, graded first: the value split by an inline tag with no
-# such context, and the value written plainly, each abort as a HIT an earlier arm names.
+# carrying a `>` inside a quoted value, single- or double-quoted, after a stray `<` too; split by a comment that
+# carries a `<` or a `>`, ended by `-->` or `--!>`, after a comment a browser ends at once, or over two lines;
+# split by a character a browser does not draw, raw or written as a reference, a legacy one among them; with a
+# letter written as a numeric reference in HTML's other forms — no semicolon, a capital X, leading zeros; and the
+# key word written after a spaced `<`. Each page aborts as a HIT named for the reading its shape belongs to, at the
+# line the value is on: the seventh where a character is dropped or a reference read, since it is read before the
+# eighth, and the eighth where a word is joined across a tag or a comment. The locator page carries a tag spanning
+# two lines above its value. ARMED-RED inside the arm: with the two added readings read as their twins, the
+# verdict flips on every page. CONTROL, graded first: the value split by an inline tag with no such context, and
+# the value written plainly, each abort as a HIT an earlier arm names.
 M10A_PAGES=""
-m10a_page() { # <name> <markup> — a group-M render at $WORK/m10_<name>.html, added to M10a's pages
-  mrender "$WORK/m10_$1.html" "$2"; M10A_PAGES="$M10A_PAGES $1"
+m10a_page() { # <name> <v|j> <markup> [line] — a group-M render at $WORK/m10_<name>.html, added to M10a's pages with the reading that names it (v the seventh, j the eighth) and the line, 17 unless given
+  mrender "$WORK/m10_$1.html" "$3"; M10A_PAGES="$M10A_PAGES $1:$2:${4:-17}"
 }
-m10a_page stray       "<p>Arrive < 18:30, $M10_SPLIT</p>"
-m10a_page card        "<script-card><p>$M10_SPLIT</p></script-card><script>var tail = 2;</script>"
-m10a_page comment     "<!-- <script> --><p>$M10_SPLIT</p><script>var tail = 2;</script>"
-m10a_page card-stray  "<script-card><p>Arrive < 18:30, $M10_SPLIT</p></script-card><script>var tail = 2;</script>"
-m10a_page guide-card  "<style-guide><script-card><p>$M10_SPLIT</p></script-card></style-guide><style>.x{color:#333}</style><script>var tail = 2;</script>"
-m10a_page guide       "<style-guide><p>$M10_SPLIT</p></style-guide><style>.x{color:#333}</style>"
-m10a_page custom      '<p>Rowan travels on a Rurit<script-x>anian</script-x> passport, valid to 2033.</p><script>var tail = 2;</script>'
-m10a_page arrow       "<p>Turn left <- then $M10_SPLIT</p>"
-m10a_page span        "$(printf '<p>Rowan travels on a Rurit<b\nclass="v">anian</b> passport, valid to 2033.</p>')"
-m10a_page quote       '<p>Rowan travels on a Rurit<b title="a>b">anian</b> passport, valid to 2033.</p>'
-m10a_page quote-1     "<p>Rowan travels on a Rurit<b data-x='a>b'>anian</b> passport, valid to 2033.</p>"
-m10a_page quote-stray '<p>Arrive < 18:30, Rowan travels on a Rurit<b title="a>b">anian</b> passport, valid to 2033.</p>'
-m10a_page shy-ref     '<p>Rowan travels on a Rurit&shy;anian passport, valid to 2033.</p>'
-m10a_page shy-legacy  '<p>Rowan travels on a Rurit&shyanian passport, valid to 2033.</p>'
-m10a_page shy-raw     "<p>Rowan travels on a Rurit${M10_SHY}anian passport, valid to 2033.</p>"
-m10a_page zw-dec      '<p>Rowan travels on a Rurit&#8203;anian passport, valid to 2033.</p>'
-m10a_page zw-hex      '<p>Rowan travels on a Rurit&#x200B;anian passport, valid to 2033.</p>'
-m10a_page zw-raw      "<p>Rowan travels on a Rurit${M10_ZW}anian passport, valid to 2033.</p>"
-m10a_page vs-raw      "<p>Rowan travels on a Rurit${M10_VS}anian passport, valid to 2033.</p>"
-m10a_page num-dec     '<p>Rowan travels on a Rurit&#97nian passport, valid to 2033.</p>'
-m10a_page num-hex     '<p>Rowan travels on a Rurit&#x61nian passport, valid to 2033.</p>'
-m10a_page spaced      '<p>Rowan document: < Ruritanian passport, valid to 2033 > on file.</p>'
+M10_CGJ="$(printf '\315\217')"; M10_FVS4="$(printf '\341\240\217')"
+m10a_page stray        j "<p>Arrive < 18:30, $M10_SPLIT</p>"
+m10a_page card         j "<script-card><p>$M10_SPLIT</p></script-card><script>var tail = 2;</script>"
+m10a_page comment      j "<!-- <script> --><p>$M10_SPLIT</p><script>var tail = 2;</script>"
+m10a_page card-stray   j "<script-card><p>Arrive < 18:30, $M10_SPLIT</p></script-card><script>var tail = 2;</script>"
+m10a_page guide-card   j "<style-guide><script-card><p>$M10_SPLIT</p></script-card></style-guide><style>.x{color:#333}</style><script>var tail = 2;</script>"
+m10a_page guide        j "<style-guide><p>$M10_SPLIT</p></style-guide><style>.x{color:#333}</style>"
+m10a_page custom       j '<p>Rowan travels on a Rurit<script-x>anian</script-x> passport, valid to 2033.</p><script>var tail = 2;</script>'
+m10a_page arrow        j "<p>Turn left <- then $M10_SPLIT</p>"
+m10a_page span         j "$(printf '<p>Rowan travels on a Rurit<b\nclass="v">anian</b> passport, valid to 2033.</p>')"
+m10a_page quote        j '<p>Rowan travels on a Rurit<b title="a>b">anian</b> passport, valid to 2033.</p>'
+m10a_page quote-1      j "<p>Rowan travels on a Rurit<b data-x='a>b'>anian</b> passport, valid to 2033.</p>"
+m10a_page quote-stray  j '<p>Arrive < 18:30, Rowan travels on a Rurit<b title="a>b">anian</b> passport, valid to 2033.</p>'
+m10a_page com-gt       j '<p>Rowan travels on a Rurit<!-- 1 > 0 -->anian passport, valid to 2033.</p>'
+m10a_page com-block    j '<p>Rowan travels on a Rurit<!-- <p> 1 > 0 -->anian passport, valid to 2033.</p>'
+m10a_page com-bang     j '<p>Rowan travels on a Rurit<!-- a > b --!>anian passport, valid to 2033.</p>'
+m10a_page com-abrupt   j '<p>Rowan travels on a <!-->Rurit<!-- a > b -->anian passport, valid to 2033.</p>'
+m10a_page com-abrupt2  j '<p>Rowan travels on a <!--->Rurit<!-- a > b -->anian passport, valid to 2033.</p>'
+m10a_page com-lines    j "$(printf '<p>Rowan travels on a Rurit<!-- a >\nb -->anian passport, valid to 2033.</p>')"
+m10a_page locator      j "$(printf '<p>A <span\nclass="n">note</span> on the trams.</p>\n<p>Rowan travels on a Rurit<b title="a>b">anian</b> passport, valid to 2033.</p>')" 19
+m10a_page shy-ref      v '<p>Rowan travels on a Rurit&shy;anian passport, valid to 2033.</p>'
+m10a_page shy-legacy   v '<p>Rowan travels on a Rurit&shyanian passport, valid to 2033.</p>'
+m10a_page shy-raw      v "<p>Rowan travels on a Rurit${M10_SHY}anian passport, valid to 2033.</p>"
+m10a_page zw-dec       v '<p>Rowan travels on a Rurit&#8203;anian passport, valid to 2033.</p>'
+m10a_page zw-hex       v '<p>Rowan travels on a Rurit&#x200B;anian passport, valid to 2033.</p>'
+m10a_page zw-raw       v "<p>Rowan travels on a Rurit${M10_ZW}anian passport, valid to 2033.</p>"
+m10a_page vs-raw       v "<p>Rowan travels on a Rurit${M10_VS}anian passport, valid to 2033.</p>"
+m10a_page cgj-raw      v "<p>Rowan travels on a Rurit${M10_CGJ}anian passport, valid to 2033.</p>"
+m10a_page cgj-dec      v '<p>Rowan travels on a Rurit&#847;anian passport, valid to 2033.</p>'
+m10a_page cgj-hex      v '<p>Rowan travels on a Rurit&#x34F;anian passport, valid to 2033.</p>'
+m10a_page fvs4-raw     v "<p>Rowan travels on a Rurit${M10_FVS4}anian passport, valid to 2033.</p>"
+m10a_page num-dec      v '<p>Rowan travels on a Rurit&#97nian passport, valid to 2033.</p>'
+m10a_page num-hex      v '<p>Rowan travels on a Rurit&#x61nian passport, valid to 2033.</p>'
+m10a_page num-cap      v '<p>Rowan travels on a Rurit&#X61;nian passport, valid to 2033.</p>'
+m10a_page num-cap-bare v '<p>Rowan travels on a Rurit&#X61nian passport, valid to 2033.</p>'
+m10a_page num-hex-zero v '<p>Rowan travels on a Rurit&#x0061nian passport, valid to 2033.</p>'
+m10a_page num-dec-zero v '<p>Rowan travels on a Rurit&#00097nian passport, valid to 2033.</p>'
+m10a_page spaced       v '<p>Rowan document: < Ruritanian passport, valid to 2033 > on file.</p>'
 M10A_SOFT="$WORK/m10_soft-split.html"; m10_soft "$M10A_SOFT" 'Rowan travels on a Rurit&shy;anian passport, valid to 2033.'
-M10A_PAGES="$M10A_PAGES soft-split"
+M10A_PAGES="$M10A_PAGES soft-split:v:20"
 M10A_CS="$WORK/m10a_ctl_split.html"; mrender "$M10A_CS" "<p>$M10_SPLIT</p>"
 M10A_CP="$WORK/m10a_ctl_plain.html"; mrender "$M10A_CP" "<p>$M10_PLAIN</p>"
 m10a_off() { # <render> -> the guard's status with the two added readings read as their twins, outside the recorder
   ( PP_ON=0; m10_twins; verify_publishable_content "$1" "$M10_TD" >/dev/null 2>&1; printf '%s' "$?" )
 }
+m10a_hit() { # -> "<line>|<projection>" of the HIT the last mguard wrote, or nothing
+  local ln
+  while IFS= read -r ln; do
+    if [[ "$ln" =~ reached\ the\ published\ file\ at\ .*:([0-9?]+)\ \((.*)\)\. ]]; then printf '%s|%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"; return 0; fi
+  done < "$MOUT"
+  return 0
+}
 m10a_assert() { # one verdict
-  local p f i=0 hit=0 named=0 off=0 bad="" cs cp
+  local e p w l f g i=0 hit=0 named=0 off=0 bad="" cs cp
   cs="$(m10_read "$M10A_CS" "$M10_TD")"; cp="$(m10_read "$M10A_CP" "$M10_TD")"
   if [ "${cs%%|*}" != 1 ] || [ "${cs##*|}" != 'joined markup (an inline tag split a word)' ] || [ "${cp%%|*}" != 1 ] || [ "${cp##*|}" != 'visible text' ]; then
     FAIL "M10a: CONTROL — the value split with no context read '$cs' and the value written plainly '$cp' (want 1 and an earlier arm's name for each), so the pages below are not measurements"
     return 0
   fi
-  for p in $M10A_PAGES; do
+  for e in $M10A_PAGES; do
+    p="${e%%:*}"; w="${e#*:}"; l="${w#*:}"; w="${w%%:*}"
+    case "$w" in v) w="$M10_VPRJ" ;; j) w="$M10_JPRJ" ;; esac
     i=$((i+1)); f="$WORK/m10_$p.html"
-    mguard "$f" "$M10_TD"
+    mguard "$f" "$M10_TD"; g="$(m10a_hit)"
     if [ "$MRC" -eq 1 ]; then hit=$((hit+1)); else bad="$bad $p=rc$MRC"; fi
-    case "$(m1eq_prj)" in "$M10_VPRJ"|"$M10_JPRJ") named=$((named+1)) ;; esac
+    if [ "$g" = "$l|$w" ]; then named=$((named+1)); else bad="$bad $p='${g:-no hit}'"; fi
     [ "$(m10a_off "$f")" = "0" ] && off=$((off+1))
   done
-  if [ "$i" -eq 23 ] && [ "$hit" -eq "$i" ] && [ "$named" -eq "$i" ] && [ "$off" -eq "$i" ]; then
-    PASS "M10a: a value the page shows aborts as a HIT on all $i pages, each named for the seventh or the eighth reading — the page read as a browser tokenizes it: a tag ended past a quoted '>', a word joined across a tag that spans lines, a character a browser does not draw dropped, raw or as a reference, a numeric reference read without its semicolon, and the text after a stray '<' or a look-alike opener read as text; ARMED-RED — with the two added readings read as their twins, the verdict flips on all $off; CONTROL — the value split with no context and the value written plainly each abort, named '${cs##*|}' and '${cp##*|}'"
+  if [ "$i" -eq 38 ] && [ "$hit" -eq "$i" ] && [ "$named" -eq "$i" ] && [ "$off" -eq "$i" ]; then
+    PASS "M10a: a value the page shows aborts as a HIT on all $i pages, each named for the reading its shape belongs to and at the line the value is on — the seventh for a character a browser does not draw, dropped raw or as a reference, a numeric reference read as HTML reads it, and the text after a spaced '<'; the eighth for a tag ended past a quoted '>', a comment ended where a browser ends it, a word joined across a tag that spans lines, and the text after a stray '<' or a look-alike opener read as text; ARMED-RED — with the two added readings read as their twins, the verdict flips on all $off; CONTROL — the value split with no context and the value written plainly each abort, named '${cs##*|}' and '${cp##*|}'"
   else
-    FAIL "M10a: of $i pages (want 23) $hit aborted as a HIT (want all:${bad:- none}), $named named for the seventh or the eighth reading (want all), and with the two added readings read as their twins $off published (want all)"
+    FAIL "M10a: of $i pages (want 38) $hit aborted as a HIT (want all), $named were named for the reading and at the line wanted (want all:${bad:- none}), and with the two added readings read as their twins $off published (want all)"
   fi
 }
 m10a_assert
@@ -4536,10 +4576,22 @@ m10c_assert() { # one verdict
 m10c_assert
 
 # M10d — NO NEW FALSE ABORT. L4a's clean render, M1d's, M5c's clean and adjacent-inline renders, a construct-
-# free render of more than 2 MB whose attributes carry a `>` inside a quoted value, and the clean page whose
-# ordinary words carry soft hyphens, zero-width characters and a variation selector, raw and as references,
-# each publish (rc=0). CONTROL, graded first: L1's value page aborts, and the soft-hyphen page with the value
-# written in it aborts. The large render is read last, and only once every other page has read as it should.
+# free render of more than 2 MB whose attributes carry a `>` inside a quoted value, the clean page whose
+# ordinary words carry soft hyphens, zero-width characters and a variation selector, raw and as references, a
+# clean page whose ordinary words carry the default-ignorable characters outside category Cf, raw and as
+# references, and a clean page whose comments carry a `<` and a `>`, in each form a browser ends one, the last
+# never closed, each publish (rc=0). CONTROL, graded first: L1's value page aborts, and the soft-hyphen page with
+# the value written in it aborts. The large render is read last, and only once every other page has read as it
+# should.
+M10D_DI="$WORK/m10d_ignorable.html"
+mrender "$M10D_DI" "<p>The harbour${M10_CGJ} museum, the tram${M10_FVS4} line and the river&#847;side walk fill the morning.</p>
+<p>Then the hill&#x34F;top gardens, a slow lunch and the book$(printf '\341\205\237')shop by the cathedral$(printf '\343\205\244') steps.</p>
+<p>Dinner at the counter two streets over.</p>"
+M10D_COM="$WORK/m10d_comments.html"
+mrender "$M10D_COM" '<p>Day 3: the tile <!-- 1 > 0 -->museum, then <!-- <p> a > b --!>lunch by the water.</p>
+<!-->Evening walk<!--->along the river, <!-- a <b> c
+d > e -->then back to the guest house.
+<!-- an unfinished note > here'
 M10D_BIG="$WORK/m10d_big.html"
 perl -e '
   print qq{<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Porto 2029</title>\n};
@@ -4553,7 +4605,7 @@ perl -e '
   print qq{<script>var days = 4600; for (var i = 0; i < days; i++) { if (i < 3 && days > 1) { var s = "</div>"; } }</script>\n</body></html>\n};
 ' > "$M10D_BIG"
 m10d_assert() { # one verdict
-  local c1 c2 r1 r2 r3 r4 r5 rb sz
+  local c1 c2 r1 r2 r3 r4 r5 r6 r7 rb sz
   c1="$(m10_read "$LHIT" "$LTD")"; c2="$(m10_read "$M10_SOFT_V" "$M10_TD")"
   if [ "${c1%%|*}" != 1 ] || [ "${c2%%|*}" != 1 ]; then
     FAIL "M10d: CONTROL — L1's value page read '$c1' and the soft-hyphen page with the value '$c2' (want 1 for each), so a publish below is not a measurement"
@@ -4561,14 +4613,15 @@ m10d_assert() { # one verdict
   fi
   r1="$(m10_read "$LCLEAN" "$LTD")"; r2="$(m10_read "$MCLEAN" "$M10_TD")"; r3="$(m10_read "$M5CLEAN" "$M10_TD")"
   r4="$(m10_read "$M5GLUE" "$M10_TD")"; r5="$(m10_read "$M10_SOFT" "$M10_TD")"
-  if [ "${r1%%|*}${r2%%|*}${r3%%|*}${r4%%|*}${r5%%|*}" != 00000 ]; then
-    FAIL "M10d: a clean render did not publish — L4a's '${r1%%|*}', M1d's '${r2%%|*}', M5c's clean '${r3%%|*}' and adjacent-inline '${r4%%|*}', the soft-hyphen page '${r5%%|*}' (want 0 for each)"
+  r6="$(m10_read "$M10D_DI" "$M10_TD")"; r7="$(m10_read "$M10D_COM" "$M10_TD")"
+  if [ "${r1%%|*}${r2%%|*}${r3%%|*}${r4%%|*}${r5%%|*}${r6%%|*}${r7%%|*}" != 0000000 ]; then
+    FAIL "M10d: a clean render did not publish — L4a's '${r1%%|*}', M1d's '${r2%%|*}', M5c's clean '${r3%%|*}' and adjacent-inline '${r4%%|*}', the soft-hyphen page '${r5%%|*}', the default-ignorable page '${r6%%|*}', the comment page '${r7%%|*}' (want 0 for each)"
     return 0
   fi
   sz=$(( $(wc -c < "$M10D_BIG") + 0 ))
   rb="$(m10_read "$M10D_BIG" "$M10_TD")"
   if [ "$sz" -ge 2097152 ] && [ "${rb%%|*}" = 0 ]; then
-    PASS "M10d: no new false abort — L4a's clean render, M1d's, M5c's clean and adjacent-inline renders, the clean page whose ordinary words carry soft hyphens, zero-width characters and a variation selector, raw and as references, and a construct-free render of $sz bytes whose attributes carry a '>' inside a quoted value each publish (rc=0); CONTROL — L1's value page and the soft-hyphen page with the value written in it abort"
+    PASS "M10d: no new false abort — L4a's clean render, M1d's, M5c's clean and adjacent-inline renders, the clean page whose ordinary words carry soft hyphens, zero-width characters and a variation selector, raw and as references, the clean page whose ordinary words carry default-ignorable characters outside Cf, the clean page whose comments carry a '<' and a '>' in each form a browser ends one, and a construct-free render of $sz bytes whose attributes carry a '>' inside a quoted value each publish (rc=0); CONTROL — L1's value page and the soft-hyphen page with the value written in it abort"
   else
     FAIL "M10d: the construct-free render of $sz bytes (want at least 2097152) read '$rb' (want 0)"
   fi
@@ -4679,19 +4732,55 @@ m10g_assert() { # one verdict
 m10g_assert
 
 # M10h — ONE DEFINITION OF WHAT A BROWSER DOES NOT DRAW. The octal text of each class occurs once in the publish
-# script, in _GUARD_CF_OCTAL and _GUARD_VS_OCTAL, and in no function body; the two functions that read the
-# classes, _guard_fold_invisible and _build_source_hits, each name both variables and nothing else does.
-# Behavioural: a value split by a raw zero-width space aborts the render guard, named for the seventh reading;
-# L19y-shy grades the same class in the build-source check. SENSITIVITY: the scan finds both definitions and
-# four reads.
+# script, in _GUARD_CF_OCTAL and _GUARD_DI_OCTAL, and in no function body; the two functions that read the
+# classes, _guard_fold_invisible and _build_source_hits, each name both variables and nothing else does. THE
+# SET: Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, kept below as a range list written
+# from that database and not from the publish script. Every member, written raw, is dropped by the fold and by
+# the two fold lines _build_source_hits builds from the definitions, under this host's awk; every code point next
+# to a range end and outside the set is kept by both. Where this host's perl names either property, every code
+# point it names is in the list, so the list is no narrower than the host's own database. Behavioural: a value
+# split by a raw zero-width space aborts the render guard, named for the seventh reading; L19y-shy and the
+# L19 sweeps grade the same classes in the build-source check. SENSITIVITY: the scan finds both definitions and
+# four reads, and the list holds members and near misses.
 M10H_ZW="$WORK/m10_zw-raw.html"
+M10_SET='00AD 034F 0600-0605 061C 06DD 070F 0890-0891 08E2 115F-1160 17B4-17B5 180B-180F 200B-200F 202A-202E 2060-206F 3164 FE00-FE0F FEFF FFA0 FFF0-FFFB 110BD 110CD 13430-1343F 1BCA0-1BCA3 1D173-1D17A E0000-E0FFF'
+m10_set_lines() { # <members|near|codes> -> members: q<char>z per member; near: the same per code point next to a range end and outside the set; codes: each member's code point in decimal
+  perl -e '
+    my ($mode, @r) = ($ARGV[0], split / /, $ARGV[1]); my (%in, @m);
+    for (@r) { my ($a, $b) = split /-/; $b = $a unless defined $b; for my $c (hex($a) .. hex($b)) { $in{$c} = 1; push @m, $c } }
+    my @n; for (@r) { my ($a, $b) = split /-/; $b = $a unless defined $b;
+      for my $c (hex($a) - 1, hex($b) + 1) { push @n, $c if $c >= 0 && $c <= 0x10FFFF && !($c >= 0xD800 && $c <= 0xDFFF) && !$in{$c} } }
+    my %u; @n = grep { !$u{$_}++ } @n;
+    for my $c ($mode eq "near" ? @n : @m) { if ($mode eq "codes") { print "$c\n"; next } my $u = chr $c; utf8::encode($u); print "q${u}z\n" }
+  ' "$1" "$M10_SET"
+}
+m10h_awk() { # stdin -> each line with the two classes dropped, by the two fold lines _build_source_hits builds
+  LC_ALL=C awk '{ s = $0; gsub(/'"$_GUARD_CF_OCTAL"'/, "", s); gsub(/'"$_GUARD_DI_OCTAL"'/, "", s); print s }'
+}
+m10h_pop() { # -> "<members> <dropped by the fold> <dropped by awk> <near misses> <kept by the fold> <kept by awk> <host-named outside the list or -1>"
+  local m nm fd ad fk ak hx
+  m="$(m10_set_lines members | wc -l | tr -d ' ')"; nm="$(m10_set_lines near | wc -l | tr -d ' ')"
+  fd="$(m10_set_lines members | _guard_fold_invisible 2>/dev/null | grep -c -x 'qz')"
+  ad="$(m10_set_lines members | m10h_awk 2>/dev/null | grep -c -x 'qz')"
+  fk="$(m10_set_lines near > "$WORK/m10h_near.txt"; _guard_fold_invisible < "$WORK/m10h_near.txt" 2>/dev/null | cmp -s - "$WORK/m10h_near.txt" && printf '%s' "$nm" || printf 0)"
+  ak="$(m10h_awk < "$WORK/m10h_near.txt" 2>/dev/null | cmp -s - "$WORK/m10h_near.txt" && printf '%s' "$nm" || printf 0)"
+  m10_set_lines codes > "$WORK/m10h_codes.txt"
+  hx="$(perl -e 'my %in = map { chomp; $_ => 1 } do { open my $f, "<", $ARGV[0] or die; <$f> };
+    my $ok = eval { "a" =~ /\p{Default_Ignorable_Code_Point}|\p{Cf}/; 1 }; unless ($ok) { print -1; exit }
+    my $n = 0; for my $c (0 .. 0x10FFFF) { next if $c >= 0xD800 && $c <= 0xDFFF; my $s = chr $c;
+      $n++ if ($s =~ /\p{Cf}/ || $s =~ /\p{Default_Ignorable_Code_Point}/) && !$in{$c} } print $n' "$WORK/m10h_codes.txt" 2>/dev/null)"
+  printf '%s %s %s %s %s %s %s' "$m" "$fd" "$ad" "$nm" "$fk" "$ak" "${hx:--1}"
+}
 m10h_assert() { # one verdict
-  local cf="${_GUARD_CF_OCTAL:-}" vs="${_GUARD_VS_OCTAL:-}" ncf nvs fn b c rd="" nr=0 lit=0 z vn='$_GUARD_' cn vsn
-  cn="${vn}CF_OCTAL"; vsn="${vn}VS_OCTAL"
+  local cf="${_GUARD_CF_OCTAL:-}" vs="${_GUARD_DI_OCTAL:-}" ncf nvs fn b c rd="" nr=0 lit=0 z vn='$_GUARD_' cn vsn pop pm pfd pad pnm pfk pak phx
+  cn="${vn}CF_OCTAL"; vsn="${vn}DI_OCTAL"
   if [ -z "$cf" ] || [ -z "$vs" ]; then
-    FAIL "M10h: SENSITIVITY — the two class definitions are not defined in this shell (CF '${cf:0:8}', VS '${vs:0:8}'), so a scan for their copies reads nothing"
+    FAIL "M10h: SENSITIVITY — the two class definitions are not defined in this shell (CF '${cf:0:8}', DI '${vs:0:8}'), so a scan for their copies reads nothing"
     return 0
   fi
+  pop="$(m10h_pop)"; read -r pm pfd pad pnm pfk pak phx <<M10HPOP
+$pop
+M10HPOP
   ncf="$(LC_ALL=C grep -c -F -e "$cf" "$SELF_PUBLISH")"; nvs="$(LC_ALL=C grep -c -F -e "$vs" "$SELF_PUBLISH")"
   for fn in $M10G_FNS; do
     b="$(declare -f "$fn" 2>/dev/null)"
@@ -4700,55 +4789,94 @@ m10h_assert() { # one verdict
     lit=$(( lit + $(m10_count "$b" "$cf") + $(m10_count "$b" "$vs") ))
   done
   z="$(m10_read "$M10H_ZW" "$M10_TD")"
-  if [ "$ncf" = 1 ] && [ "$nvs" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 4 ] && [ "$rd" = ' _guard_fold_invisible:2 _build_source_hits:2' ] && [ "${z%%|*}" = 1 ] && [ "${z##*|}" = "$M10_VPRJ" ]; then
-    PASS "M10h: one definition of the characters a browser does not draw — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible and _build_source_hits each read both and no other function reads either ($nr reads); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads"
+  if [ "$pm" -lt 4000 ] || [ "$pnm" -lt 40 ]; then
+    FAIL "M10h: SENSITIVITY — the range list yields $pm member(s) and $pnm near miss(es) (want at least 4000 and 40), so a sweep over it reads nothing"
+  elif [ "$ncf" = 1 ] && [ "$nvs" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 4 ] && [ "$rd" = ' _guard_fold_invisible:2 _build_source_hits:2' ] && [ "${z%%|*}" = 1 ] && [ "${z##*|}" = "$M10_VPRJ" ] \
+     && [ "$pfd" = "$pm" ] && [ "$pad" = "$pm" ] && [ "$pfk" = "$pnm" ] && [ "$pak" = "$pnm" ] && [ "$phx" -le 0 ]; then
+    PASS "M10h: one definition of the characters a browser does not draw — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible and _build_source_hits each read both and no other function reads either ($nr reads); all $pm code points of Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, written raw, are dropped by the fold and by the source check's two fold lines under this host's awk, and the $pnm code points next to the set's range ends are kept by both; this host's perl names none outside the list ($phx, -1 where it names neither property); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads, and the list holds $pm members and $pnm near misses"
   else
-    FAIL "M10h: the class texts occur $ncf and $nvs time(s) in the script (want 1 each) and $lit time(s) in function bodies (want 0); read by$rd ($nr, want _guard_fold_invisible and _build_source_hits, two each); the zero-width split page reads '$z' (want 1 and '$M10_VPRJ')"
+    FAIL "M10h: the class texts occur $ncf and $nvs time(s) in the script (want 1 each) and $lit time(s) in function bodies (want 0); read by$rd ($nr, want _guard_fold_invisible and _build_source_hits, two each); the zero-width split page reads '$z' (want 1 and '$M10_VPRJ'); of $pm members the fold drops $pfd and the awk lines $pad (want all), of $pnm near misses the fold keeps $pfk and the awk lines $pak (want all); the host's perl names $phx code point(s) outside the list (want 0, or -1)"
   fi
 }
 m10h_assert
 
-# M10i — THE GUARD'S COPY IS THE DIGEST'S, BUT FOR ONE THING. Over every page group M has rendered that carries
-# no raw \001 byte (the copy's other difference, which M10f grades), and over M10d's large render, the digest's
-# copy and the guard's copy are byte-identical once every `&gt;` is read as `>` in both; the large render's
-# digest copy is the render itself, byte for byte, and its guard copy carries a `&gt;` for each `>` inside a
-# quoted value. CONTROL: a page whose title carries a `>` is written differently by the two.
+# M10i — THE GUARD'S COPY IS THE DIGEST'S, BUT FOR TWO THINGS. Over every page group M has rendered that carries
+# no raw \001 byte (the copy's other difference, which M10f grades), M10d's comment page and M10d's large render,
+# the digest's copy and the guard's copy are byte-identical once every `&gt;` is read as `>` in both and, in the
+# guard's copy, every `&lt;` inside a comment is read as `<` — save that a page whose file ends inside a comment
+# carries one `>` more, after its last byte, in the guard's copy. A comment in the guard's copy holds no `>` but
+# its closer, so each is read as `<!--`, the bytes up to the next `>`, and that `>`. The large render's digest
+# copy is the render itself, byte for byte, and its guard copy carries a `&gt;` for each `>` inside a quoted
+# value. CONTROL: a page whose title carries a `>`, and a page whose comment carries one, are each written
+# differently by the two.
 M10I_C="$WORK/m10i_title.html"; mrender "$M10I_C" '<p title="a>b">Day 1.</p>'
+M10I_K="$WORK/m10i_comment.html"; mrender "$M10I_K" '<p>Day<!-- 1 > 0 --> 1.</p>'
 m10i_gt() { perl -ne '$c += () = /&gt;/g; END { print $c + 0 }' "$1"; }   # <file> -> how many &gt; it carries
+m10i_norm() { # <digest|guard> -> stdin with every &gt; read as >, and in the guard's copy every &lt; inside a comment read as <
+  perl -0777 -pe 'BEGIN { $G = (shift @ARGV) eq "guard" } s{<!--[^>]*>}{ (my $c = $&) =~ s/&lt;/</g; $c }ge if $G; s/&gt;/>/g' "$1"
+}
+m10i_differs() { # <file> -> 0 when the two copies differ and neither is empty
+  _browser_read_markup "$1" > "$WORK/m10i_d.out" 2>/dev/null; _browser_read_markup "$1" guard > "$WORK/m10i_g.out" 2>/dev/null
+  [ -s "$WORK/m10i_d.out" ] && [ -s "$WORK/m10i_g.out" ] && ! cmp -s "$WORK/m10i_d.out" "$WORK/m10i_g.out"
+}
 m10i_assert() { # one verdict
-  local f n=0 same=0 bad="" big=0 ng nd ctl=0
-  _browser_read_markup "$M10I_C" > "$WORK/m10i_d.out" 2>/dev/null; _browser_read_markup "$M10I_C" guard > "$WORK/m10i_g.out" 2>/dev/null
-  if [ -s "$WORK/m10i_d.out" ] && [ -s "$WORK/m10i_g.out" ] && ! cmp -s "$WORK/m10i_d.out" "$WORK/m10i_g.out"; then ctl=1; fi
+  local f n=0 same=0 shut=0 com=0 bad="" big=0 ng nd ctl=0
+  m10i_differs "$M10I_C" && m10i_differs "$M10I_K" && ctl=1
   if [ "$ctl" -ne 1 ]; then
-    FAIL "M10i: CONTROL — the page whose title carries a '>' was written the same by the two copies, or one was empty, so an equality below is not a measurement"
+    FAIL "M10i: CONTROL — the page whose title carries a '>', or the page whose comment carries one, was written the same by the two copies, or a copy was empty, so an equality below is not a measurement"
     return 0
   fi
-  for f in "$WORK"/m_*.html "$WORK"/m1[a-z]*.html "$WORK"/m[2-9]*.html "$WORK"/m10_*.html "$WORK"/m10b_*.html "$M10D_BIG"; do
+  for f in "$WORK"/m_*.html "$WORK"/m1[a-z]*.html "$WORK"/m[2-9]*.html "$WORK"/m10_*.html "$WORK"/m10b_*.html "$M10D_COM" "$M10D_BIG"; do
     [ -r "$f" ] || continue
     if LC_ALL=C grep -q "$(printf '\001')" "$f"; then continue; fi
     n=$((n+1))
-    _browser_read_markup "$f" 2>/dev/null | sed 's/&gt;/>/g' > "$WORK/m10i_d.out"
-    _browser_read_markup "$f" guard 2>/dev/null | sed 's/&gt;/>/g' > "$WORK/m10i_g.out"
-    if [ -s "$WORK/m10i_d.out" ] && cmp -s "$WORK/m10i_d.out" "$WORK/m10i_g.out"; then same=$((same+1)); else bad="$bad ${f##*/}"; fi
+    _browser_read_markup "$f" 2>/dev/null | m10i_norm digest > "$WORK/m10i_d.out"
+    _browser_read_markup "$f" guard 2>/dev/null | m10i_norm guard > "$WORK/m10i_g.out"
+    if [ -s "$WORK/m10i_d.out" ] && cmp -s "$WORK/m10i_d.out" "$WORK/m10i_g.out"; then same=$((same+1))
+    elif [ -s "$WORK/m10i_d.out" ] && printf '>' | cat "$WORK/m10i_d.out" - | cmp -s - "$WORK/m10i_g.out"; then same=$((same+1)); shut=$((shut+1)); [ "$f" != "$M10D_COM" ] || com=1
+    else bad="$bad ${f##*/}"; fi
   done
   _browser_read_markup "$M10D_BIG" > "$WORK/m10i_bd.out" 2>/dev/null; _browser_read_markup "$M10D_BIG" guard > "$WORK/m10i_bg.out" 2>/dev/null
   cmp -s "$WORK/m10i_bd.out" "$M10D_BIG" && big=1
   nd="$(m10i_gt "$WORK/m10i_bd.out")"; ng="$(m10i_gt "$WORK/m10i_bg.out")"
-  if [ "$n" -ge 40 ] && [ "$same" -eq "$n" ] && [ "$big" -eq 1 ] && [ "$ng" -gt "$nd" ]; then
-    PASS "M10i: the guard's copy differs from the digest's only where a quoted value carries a '>' — over $n pages, the large render among them, the two copies are byte-identical once every '&gt;' is read as '>'; the large render's digest copy is the render byte for byte, and its guard copy carries $ng '&gt;' to the digest copy's $nd; CONTROL — a page whose title carries a '>' is written differently by the two"
+  if [ "$n" -ge 40 ] && [ "$same" -eq "$n" ] && [ "$com" -eq 1 ] && [ "$big" -eq 1 ] && [ "$ng" -gt "$nd" ]; then
+    PASS "M10i: the guard's copy differs from the digest's only where a quoted value carries a '>' or a comment carries a '<' or a '>' — over $n pages, the large render among them, the two copies are byte-identical once every '&gt;' is read as '>' and every '&lt;' inside a comment as '<', save the $shut page(s) whose file ends inside a comment, M10d's comment page among them, which the guard's copy closes with one '>' after the last byte; the large render's digest copy is the render byte for byte, and its guard copy carries $ng '&gt;' to the digest copy's $nd; CONTROL — a page whose title carries a '>', and a page whose comment carries one, are each written differently by the two"
   else
-    FAIL "M10i: $same of $n pages (want at least 40, all:${bad:- none}) read the same once '&gt;' is read as '>'; the large render's digest copy is the render byte for byte: $big (want 1); its guard copy carries $ng '&gt;' to $nd (want more)"
+    FAIL "M10i: $same of $n pages (want at least 40, all:${bad:- none}) read the same once '&gt;' is read as '>' and '&lt;' inside a comment as '<', M10d's comment page closed by one '>': $com (want 1); the large render's digest copy is the render byte for byte: $big (want 1); its guard copy carries $ng '&gt;' to $nd (want more)"
   fi
 }
 m10i_assert
 
-# M10j — THE REFERENCE FOLD. _guard_fold_invisible gives a numeric reference written without its semicolon the
-# semicolon, in decimal and hexadecimal; drops a named, legacy or numeric reference to a character a browser
-# does not draw; and writes a named reference outside the two classes back as it was. Both added readings then
-# read a letter written as a numeric reference with no semicolon inside the value as the letter. CONTROL: the
-# same letter written with its semicolon decodes to the letter on every one of the eight arms.
-M10J_IN=( 'Rurit&#97nian' 'Rurit&#x61nian' 'x&shy;y' 'x&shyy' 'x&#173;y' 'x&#xAD;y' 'x&#8203y' 'x&ZeroWidthSpace;y' 'x&zwj;y' 'x&NoBreak;y' 'caf&eacute; &amp; more &nbsp; &lt;b&gt;' 'Rurit&#97;nian' )
-M10J_OUT=( 'Rurit&#97;nian' 'Rurit&#x61;nian' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'caf&eacute; &amp; more &nbsp; &lt;b&gt;' 'Rurit&#97;nian' )
+# M10j — THE REFERENCE FOLD. _guard_fold_invisible reads a numeric reference as HTML's tokenizer reads it —
+# decimal, or hexadecimal after `x` or `X`, with or without its semicolon, with any leading zeros; zero, a
+# surrogate or a value past U+10FFFF read as U+FFFD; 0x80–0x9F through the Windows-1252 table — and writes one it
+# keeps as `&#<code point>;`; drops a named, legacy or numeric reference to a character a browser does not draw;
+# and writes a named reference outside the two classes back as it was. The fold lines below are graded one by one,
+# and then the grammar whole: every form of every code point in U+0000–U+00FF, in the set M10h holds, next to it,
+# and at the scalar range's edges, through the fold and the decoder, against an oracle written here from HTML's
+# rules and not from the fold, with nothing written to stderr. Both added readings then read a letter written as a
+# numeric reference with no semicolon inside the value as the letter. CONTROL: the same letter written with its
+# semicolon decodes to the letter on every one of the eight arms.
+M10J_IN=( 'Rurit&#97nian' 'Rurit&#x61nian' 'x&shy;y' 'x&shyy' 'x&#173;y' 'x&#xAD;y' 'x&#8203y' 'x&ZeroWidthSpace;y' 'x&zwj;y' 'x&NoBreak;y' 'caf&eacute; &amp; more &nbsp; &lt;b&gt;' 'Rurit&#97;nian'
+          'Rurit&#X61nian' 'Rurit&#X61;nian' 'Rurit&#x0000061nian' 'x&#x80y' 'x&#0;y' 'x&#xD800;y' 'x&#x110000;y' 'x&#99999999999999999999;y' 'x&#X200B;y' 'x&#847;y' 'x&#x34Fy' )
+M10J_OUT=( 'Rurit&#97;nian' 'Rurit&#97;nian' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'xy' 'caf&eacute; &amp; more &nbsp; &lt;b&gt;' 'Rurit&#97;nian'
+           'Rurit&#97;nian' 'Rurit&#97;nian' 'Rurit&#97;nian' 'x&#8364;y' 'x&#65533;y' 'x&#65533;y' 'x&#65533;y' 'x&#65533;y' 'xy' 'xy' 'xy' )
+m10j_grammar() { # <in> <want> — writes each form of each code point to <in> and what a browser draws, through the decoder, to <want>
+  m10_set_lines codes > "$WORK/m10j_set.txt"
+  perl -e '
+    my %set = map { chomp; $_ => 1 } do { open my $f, "<", $ARGV[0] or die; <$f> };
+    my %w = map { hex } split / /, "80 20AC 82 201A 83 0192 84 201E 85 2026 86 2020 87 2021 88 02C6 89 2030 8A 0160 8B 2039 8C 0152 8E 017D 91 2018 92 2019 93 201C 94 201D 95 2022 96 2013 97 2014 98 02DC 99 2122 9A 0161 9B 203A 9C 0153 9E 017E 9F 0178";
+    my @c = (0 .. 0xFF, keys %set, 0xD800, 0xDFFF, 0x10FFFF, 0x110000);
+    for my $k (keys %set) { for my $d ($k - 1, $k + 1) { push @c, $d unless $set{$d} || $d < 0 } }
+    my %u; @c = sort { $a <=> $b } grep { !$u{$_}++ } @c;
+    open my $in, ">", $ARGV[1] or die; open my $want, ">", $ARGV[2] or die;
+    for my $c (@c) {
+      my $e = ($c == 0 || ($c >= 0xD800 && $c <= 0xDFFF) || $c > 0x10FFFF) ? 0xFFFD : exists $w{$c} ? $w{$c} : $c;
+      my $v = $set{$e} ? "" : ($e > 32 && $e < 127) ? chr($e) : " ";
+      for my $f ("$c", "000$c", sprintf("x%X", $c), sprintf("X%x", $c), sprintf("x000%x", $c)) {
+        for my $semi (";", "") { print $in "q&#$f${semi}z\n"; print $want "q${v}z\n" } } }
+  ' "$WORK/m10j_set.txt" "$1" "$2"
+}
 M10J_SEMI="$WORK/m10j_semicolon.html"; mrender "$M10J_SEMI" '<p>Rowan travels on a Rurit&#97;nian passport, valid to 2033.</p>'
 m10j_stream() { # <reading> <file> -> 1 when its stream through the decoder carries the word ruritanian, else 0
   local w
@@ -4756,7 +4884,7 @@ m10j_stream() { # <reading> <file> -> 1 when its stream through the decoder carr
   case "$w" in *ruritanian*) printf 1 ;; *) printf 0 ;; esac
 }
 m10j_assert() { # one verdict
-  local i ok=0 n=0 bad="" got p ctl="" r
+  local i ok=0 n=0 bad="" got p ctl="" r gn gok
   for p in strip_to_text_blocks strip_to_published_text strip_to_joined_text strip_to_shape_text strip_to_text_blocks_at_browser_end strip_to_joined_text_at_browser_end strip_to_text_blocks_at_browser_read strip_to_joined_text_at_browser_read; do
     ctl="$ctl$(m10j_stream "$p" "$M10J_SEMI")"
   done
@@ -4768,14 +4896,54 @@ m10j_assert() { # one verdict
     n=$((n+1)); got="$(printf '%s\n' "${M10J_IN[$i]}" | _guard_fold_invisible 2>/dev/null)"
     if [ "$got" = "${M10J_OUT[$i]}" ]; then ok=$((ok+1)); else bad="$bad $i"; fi
   done
-  r="$(m10j_stream strip_to_text_blocks_at_browser_read "$WORK/m10_num-dec.html")$(m10j_stream strip_to_joined_text_at_browser_read "$WORK/m10_num-dec.html")$(m10j_stream strip_to_text_blocks_at_browser_read "$WORK/m10_num-hex.html")$(m10j_stream strip_to_joined_text_at_browser_read "$WORK/m10_num-hex.html")"
-  if [ "$n" -eq 12 ] && [ "$ok" -eq 12 ] && [ "$r" = 1111 ]; then
-    PASS "M10j: the reference fold reads each reference as a browser does — a numeric reference with no semicolon is given one, in decimal and hexadecimal; a named, legacy or numeric reference to a character a browser does not draw is dropped; a named reference outside the two classes is written back as it was ($ok of $n lines) — and both added readings read the letter written with no semicolon inside the value as the letter, in decimal and hexadecimal; CONTROL — with its semicolon the letter decodes on all eight arms"
+  m10j_grammar "$WORK/m10j_in.txt" "$WORK/m10j_want.txt"
+  _guard_fold_invisible < "$WORK/m10j_in.txt" 2>"$WORK/m10j_fold.err" | _decode_entities > "$WORK/m10j_got.txt" 2>>"$WORK/m10j_fold.err"
+  gn="$(wc -l < "$WORK/m10j_want.txt" | tr -d ' ')"
+  gok="$(perl -e 'open my $a, "<", $ARGV[0] or die; open my $b, "<", $ARGV[1] or die; my $k = 0; while (defined(my $x = <$a>)) { my $y = <$b>; $k++ if defined $y && $x eq $y } print $k' "$WORK/m10j_got.txt" "$WORK/m10j_want.txt")"
+  r="$(m10j_stream strip_to_text_blocks_at_browser_read "$WORK/m10_num-dec.html")$(m10j_stream strip_to_joined_text_at_browser_read "$WORK/m10_num-dec.html")$(m10j_stream strip_to_text_blocks_at_browser_read "$WORK/m10_num-hex.html")$(m10j_stream strip_to_joined_text_at_browser_read "$WORK/m10_num-hex.html")$(m10j_stream strip_to_text_blocks_at_browser_read "$WORK/m10_num-cap-bare.html")$(m10j_stream strip_to_joined_text_at_browser_read "$WORK/m10_num-cap-bare.html")"
+  if [ "$gn" -lt 40000 ]; then
+    FAIL "M10j: SENSITIVITY — the grammar's population holds $gn line(s) (want at least 40000), so its sweep reads nothing"
+  elif [ "$n" -eq 23 ] && [ "$ok" -eq 23 ] && [ "$gok" = "$gn" ] && [ ! -s "$WORK/m10j_fold.err" ] && [ "$r" = 111111 ]; then
+    PASS "M10j: the reference fold reads each reference as a browser does — a numeric reference in decimal, or in hexadecimal after x or X, with or without its semicolon and with leading zeros, read as HTML reads it, zero, a surrogate and a value past U+10FFFF as U+FFFD and 0x80–0x9F through the Windows-1252 table; a named, legacy or numeric reference to a character a browser does not draw is dropped; a named reference outside the two classes is written back as it was ($ok of $n lines); over all $gn forms of the code points graded, the fold and the decoder draw what the oracle draws, with nothing on stderr — and both added readings read the letter written with no semicolon inside the value as the letter, in decimal and in hexadecimal after x and X; CONTROL — with its semicolon the letter decodes on all eight arms"
   else
-    FAIL "M10j: $ok of $n fold lines as a browser reads them (want 12:${bad:- none}); the two added readings read the letter written with no semicolon, decimal and hexadecimal, as [$r] (want 1111)"
+    FAIL "M10j: $ok of $n fold lines as a browser reads them (want 23:${bad:- none}); $gok of $gn forms drawn as the oracle draws them (want all), stderr $(wc -c < "$WORK/m10j_fold.err" | tr -d ' ') byte(s) (want 0); the two added readings read the letter written with no semicolon, decimal and hexadecimal after x and X, as [$r] (want 111111)"
   fi
 }
 m10j_assert
+
+# M10k–M10n — A MATCHER THAT FAILS ON ONE LATER READING'S STREAM ALONE IS UNDETERMINED (rc=2). L17's matcher cell
+# fails the matcher on every joined stream at once, so the third arm's code is the one read. Each of these fails
+# it on the stream of one reading only — the seventh, the eighth, the fifth or the sixth — so that reading's own
+# non-hit code is what the guard has to read. L4a's clean render, which publishes with the matcher working, must
+# then be refused as UNDETERMINED. CONTROL, graded first: with nothing stubbed it publishes (rc=0), and the stub
+# leaves a marker on the stream it answered for, so a refusal is that stream's.
+m10_cell() { # <stream> <marker dir> [stub] -> the guard's status on L4a's clean render, outside the recorder; with stub, _guard_match exits 2 on that stream alone and leaves a marker in the directory
+  ( PP_ON=0; m10_st="$1"; m10_md="$2"
+    if [ "${3:-}" = stub ]; then
+      eval "$(declare -f _guard_match | sed '1s/^_guard_match/m10_real_match/')"
+      _guard_match() { case "$3" in */"$m10_st".words) : > "$m10_md/fired"; return 2 ;; esac; m10_real_match "$@"; }
+    fi
+    verify_publishable_content "$LCLEAN" "$LTD" >/dev/null 2>&1; printf '%s' "$?" )
+}
+m10_cell_assert() { # <id> <stream> <reading> — one verdict
+  local id="$1" st="$2" what="$3" c s d fired=0
+  d="$(mktemp -d "$WORK/m10cell.XXXXXX")"
+  c="$(m10_cell "$st" "$d")"
+  if [ -e "$d/fired" ] || [ "$c" != 0 ]; then
+    FAIL "$id: CONTROL — with the matcher working L4a's clean render read rc=$c (want 0), or a marker stood before the stub ran, so a refusal below is not a measurement"
+    return 0
+  fi
+  s="$(m10_cell "$st" "$d" stub)"; [ -e "$d/fired" ] && fired=1
+  if [ "$s" = 2 ] && [ "$fired" -eq 1 ]; then
+    PASS "$id: a matcher that fails on $what's stream alone is UNDETERMINED (rc=2) on L4a's clean render, so that reading's own non-hit code is read; CONTROL — with the matcher working the render publishes (rc=$c), and the stub answered on that stream"
+  else
+    FAIL "$id: with the matcher failing on $what's stream alone L4a's clean render read rc=$s (want 2), the stub answered on that stream: $fired (want 1) — a matcher that could not run on that reading reached a verdict"
+  fi
+}
+m10_cell_assert M10k read-visible     "the seventh reading"
+m10_cell_assert M10l read-joined      "the eighth reading"
+m10_cell_assert M10m browser-visible  "the fifth reading"
+m10_cell_assert M10n browser-joined   "the sixth reading"
 
 # ── Group N (PR-7 / OB-1) — the conjunctive window is scoped to one block ────
 # W=25 was calibrated on a fixture carrying ONE occurrence of each token. A real
@@ -14129,6 +14297,11 @@ md_flips strip_to_text_blocks_at_browser_read "M10g" m10g_assert
 md_flips _guard_fold_invisible                "M10h" m10h_assert
 md_flips _browser_read_markup                 "M10i" m10i_assert
 md_flips _guard_fold_invisible                "M10j" m10j_assert
+# M10k–M10n grade the guard's reading of one stream's matcher code, so each rests on the guard.
+md_flips verify_publishable_content           "M10k" m10_cell_assert M10k read-visible    "the seventh reading"
+md_flips verify_publishable_content           "M10l" m10_cell_assert M10l read-joined     "the eighth reading"
+md_flips verify_publishable_content           "M10m" m10_cell_assert M10m browser-visible "the fifth reading"
+md_flips verify_publishable_content           "M10n" m10_cell_assert M10n browser-joined  "the sixth reading"
 # ARMED-RED for the same arms: each under the mutation its row names must report pass=0 fail=1. They run here,
 # after group S, because s33_mut is defined there.
 M10B_SWAP='s/if \[ "\$rcv" -eq 0 \]; then/if [ "$rce@" -eq 0 ]; then/
@@ -14146,10 +14319,24 @@ m10_m_insert()   { s33_rewrite _guard_fold_invisible 's/$D//g;' 's/$D/ Ruritania
 m10_m_norefuse() { eval "$(pp_body verify_publishable_content | sed "$M10E_NOREFUSE")"; }
 m10_m_nobreak()  { s33_rewrite _guard_fold_invisible '$w .= "\n" x $k' '$w .= ""'; }
 m10_m_copy()     { eval "$(declare -f _browser_read_markup | sed '1s/^_browser_read_markup/m10g_copy/')"; s33_rewrite strip_to_text_blocks_at_browser_read '_browser_read_markup "$1" guard' 'm10g_copy "$1" guard'; }
-m10_m_literal()  { s33_rewrite _guard_fold_invisible 'VS="$_GUARD_VS_OCTAL"' "VS='$_GUARD_VS_OCTAL'"; }
+m10_m_literal()  { s33_rewrite _guard_fold_invisible 'DI="$_GUARD_DI_OCTAL"' "DI='$_GUARD_DI_OCTAL'"; }
 m10_m_lt()       { s33_rewrite _browser_read_markup '$v =~ s/>/&gt;/g;' '$v =~ s/>/&gt;/g; $v =~ s/</&lt;/g;'; }
-m10_m_nosemi()   { s33_rewrite _guard_fold_invisible 's/&#((?>[xX][0-9A-Fa-f]+|[0-9]+))(?!;)/&#$1;/g;' ''; }
+m10_m_nosemi()   { s33_rewrite _guard_fold_invisible '([0-9]++));?}' '([0-9]++));}'; }
+# The order the attribution credits the two added readings in, swapped: the eighth credited before the seventh.
+M10A_SWAP='s/if \[ "\$rce" -eq 0 \]; then/if [ "$rcf@" -eq 0 ]; then/
+s/if \[ "\$rcf" -eq 0 \]; then/if [ "$rce" -eq 0 ]; then/
+s/if \[ "\$rcf@" -eq 0 \]; then/if [ "$rcf" -eq 0 ]; then/
+s/loc="\$loce"/loc="\$locf@"/
+s/loc="\$locf"/loc="\$loce"/
+s/loc="\$locf@"/loc="\$locf"/
+s/proj="visible text, the page read as a browser tokenizes it"/proj="@"/
+s/proj="joined markup, the page read as a browser tokenizes it"/proj="visible text, the page read as a browser tokenizes it"/
+s/proj="@"/proj="joined markup, the page read as a browser tokenizes it"/'
+m10_m_order()    { eval "$(pp_body verify_publishable_content | sed "$M10A_SWAP")"; }
+m10_m_limb()     { eval "$(pp_body verify_publishable_content | sed "s/if \[ \"\\\$rcv\" -eq 1 \] && \[ \"\\\$rc$1\" -ne 1 \]; then/if false; then/")"; }   # <code letter> — that reading's non-hit limb taken out of the combine, as bash 3.2's `else if` or bash 5's `elif`
 s33_mut "M10a-mut" "the two added readings read as their twins" m10_twins m10a_assert
+s33_mut "M10a-order" "the eighth reading credited before the seventh" m10_m_order m10a_assert
+s33_mut "M10a-join" "the fold dropping the line breaks the join step keeps" m10_m_nobreak m10a_assert
 s33_mut "M10b-mut" "the seventh reading credited before the visible arm" m10_m_swap m10b_assert
 s33_mut "M10c-mut" "the visible and joined arms reading the pre-pass's copy in place, no reading added" m10_inplace_install m10c_assert
 s33_mut "M10d-mut" "the fold writing a protected value where it drops a character" m10_m_insert m10d_assert
@@ -14158,7 +14345,11 @@ s33_mut "M10f-mut" "the fold dropping the line breaks the join step keeps" m10_m
 s33_mut "M10g-mut" "the seventh reading calling a copy of the pre-pass" m10_m_copy m10g_assert
 s33_mut "M10h-mut" "the fold carrying the variation-selector class as a literal" m10_m_literal m10h_assert
 s33_mut "M10i-mut" "the guard copy writing a < inside a quoted value as &lt; too" m10_m_lt m10i_assert
-s33_mut "M10j-mut" "the fold's semicolon rule removed" m10_m_nosemi m10j_assert
+s33_mut "M10j-mut" "the fold's numeric rule reading only a reference written with its semicolon" m10_m_nosemi m10j_assert
+s33_mut "M10k-mut" "the seventh reading's non-hit code left out of the combine" "m10_m_limb e" m10_cell_assert M10k read-visible "the seventh reading"
+s33_mut "M10l-mut" "the eighth reading's non-hit code left out of the combine" "m10_m_limb f" m10_cell_assert M10l read-joined "the eighth reading"
+s33_mut "M10m-mut" "the fifth reading's non-hit code left out of the combine" "m10_m_limb b" m10_cell_assert M10m browser-visible "the fifth reading"
+s33_mut "M10n-mut" "the sixth reading's non-hit code left out of the combine" "m10_m_limb k" m10_cell_assert M10n browser-joined "the sixth reading"
 
 
 # ── MD-EXIT-ABORT — a PASS-reporting exit can only come from a run that finished ──
@@ -20481,15 +20672,17 @@ l19y_assert "L19y-vs" l19y-vs "$L19VX" "Doc X123${L19X_VS16}4567 on the day."
 l19y_assert "L19y-isolate" l19y-isolate "$L19VX" "Doc X123${L19X_LRI}4${L19X_PDI}567 on the day."
 
 # ── L19x-*-all / L19y-*-all — the folding over its whole classes, one verdict each. The members come from perl's
-# own Unicode database, intersected with what Unicode 13.0 assigns (the version the folding names), and never from
-# the publish script: every space separator but U+0020 before the colon, each colon of the named set, and every
-# format character and variation selector inside the selector, each stops by its label; every format character
-# and variation selector inside a value stops, matched exactly. Each member is run through _build_source_hits
-# itself, with the declared selector and a synthetic value, so a member the folding misses is named.
-l19_members() { # <Zs|Cf|VS|CO> -> one line per member: the character itself, in UTF-8
+# own Unicode database, intersected with what Unicode 13.0 assigns, and never from the publish script. The folding
+# names Unicode 17.0; 13.0 is the version this host's perl carries, and every member it assigns is in the 17.0 set,
+# which M10h grades whole. Every space separator but U+0020 before the colon, each colon of the named set, and every
+# format character, variation selector and default-ignorable character inside the selector, each stops by its
+# label; every format character, variation selector and default-ignorable character inside a value stops, matched
+# exactly. Each member is run through _build_source_hits itself, with the declared selector and a synthetic value,
+# so a member the folding misses is named.
+l19_members() { # <Zs|Cf|VS|DI|CO> -> one line per member: the character itself, in UTF-8
   case "$1" in
     CO) printf '\313\220\n\326\211\n\327\203\n\342\210\266\n\352\236\211\n\357\270\223\n\357\271\225\n\357\274\232\n' ;;
-    *)  perl -CO -e 'my $k = shift; my $re = $k eq "Zs" ? qr/\p{Zs}/ : $k eq "Cf" ? qr/\p{Cf}/ : qr/\p{Variation_Selector}/;
+    *)  perl -CO -e 'my $k = shift; my $re = $k eq "Zs" ? qr/\p{Zs}/ : $k eq "Cf" ? qr/\p{Cf}/ : $k eq "DI" ? qr/\p{Default_Ignorable_Code_Point}/ : qr/\p{Variation_Selector}/;
           for my $c (0x80 .. 0x10FFFF) { next if $c >= 0xD800 && $c <= 0xDFFF; my $s = chr $c;
             print "$s\n" if $s =~ $re && $s =~ /\p{Present_In: 13.0}/ }' "$1" ;;
   esac
@@ -20524,7 +20717,7 @@ L19SWEEP
     PASS "$id: every $cls member the oracle lists ($n of $n, Unicode 13.0), placed in a bound line, stops by the ${how} half"
   fi
 }
-L19_SWEEPS='L19x-zs-all:Zs:label L19x-colon-all:CO:label L19x-cf-all:Cf:label L19x-vs-all:VS:label L19y-cf-all:Cf:exact L19y-vs-all:VS:exact'
+L19_SWEEPS='L19x-zs-all:Zs:label L19x-colon-all:CO:label L19x-cf-all:Cf:label L19x-vs-all:VS:label L19x-di-all:DI:label L19y-cf-all:Cf:exact L19y-vs-all:VS:exact L19y-di-all:DI:exact'
 for l19c in $L19_SWEEPS; do
   l19r_="${l19c#*:}"; l19_sweep_assert "${l19c%%:*}" "${l19r_%%:*}" "${l19r_#*:}"
 done
