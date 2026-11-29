@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-11-26 — Every edit a reader can see counts as a change to the plan, and the gate says when the reading changed
+## [0.83.0] — 2026-11-26 — Every edit a reader can see counts as a change to the plan, and the gate says when the reading changed
 
 **Some trips are asked to confirm their plan once more, and the gate now says why.** The check that
 tells a changed plan from the published one now reads a page as a browser does where it did not before,
