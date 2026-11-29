@@ -57,9 +57,9 @@ are built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
 
 ## Options considered
 
-1. **(A) Two added arms: the visible and the joined projection over the pre-pass's copy of the page,
-   kept beside the six.** **Chosen — see below.** The six keep reading what they read, so every page
-   they catch keeps its name.
+1. **(A) Added arms: the visible and the joined projection over the pre-pass's copy of the page,
+   kept beside the readings the guard has.** **Chosen — see below.** Those readings keep reading what
+   they read, so every page they catch keeps its name.
 2. **(B) The visible and joined readings consume the pre-pass in place.** **Rejected, measured.**
    *Kill-reason: it renames pages the guard catches.* A value the published reading alone named before
    is named for the visible reading after, which breaks the driver that a page keeps its name; group
