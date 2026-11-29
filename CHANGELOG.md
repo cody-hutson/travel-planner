@@ -64,7 +64,7 @@ very long page.
 
 **Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
 scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or dropped, and no file
-owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 2,259 bytes to 82,258,
+owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 2,278 bytes to 82,277,
 beneath 83,538; `reference/adr/ADR-029-group-approval-return-and-threshold.md` grew 606 to 59,801,
 beneath 64,173; `reference/adr/README.md` grew 580 to 28,896, beneath 31,148;
 `reference/data-architecture.md` grew 79 to 139,231, beneath 147,099; `skills/trip/SKILL.md` grew 49 to
