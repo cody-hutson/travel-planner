@@ -1004,8 +1004,8 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # the file's last byte. So a reading of it ends each tag and each comment where a browser ends them (M10i). A
 # second argument of render gives the guard's copy with these elements written out: a <template> with no
 # shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, a <noembed>, a
-# <noframes>, an <rp> whose own end tag is the next tag after it, an <audio> with no controls attribute whose own
-# end tag is the next tag after it, and a <title> once the body has begun — after a start
+# <noframes>, an <rp>, and an <audio> with no controls attribute, whose own end tag follows its start tag with no
+# other < between them, and a <title> once the body has begun — after a start
 # tag HTML does not place in a head, <body> among them, or after text other than white space outside a tag, a
 # comment and the body of an element this function reads whole, such as a <style> (a byte-order mark opening the
 # file is not such text). Each, from its
@@ -1174,11 +1174,12 @@ _guard_fold_invisible() { # stdin -> kept line breaks written after their word; 
 
 # The SEVENTH and EIGHTH projections: the visible and the joined projection, each over the guard's copy of the
 # page as a browser tokenizes it — _browser_read_markup's guard copy, its script and style bodies then ended
-# where a browser ends them. The eighth joins a word across an inline tag that spans lines; both then drop what a
-# browser does not draw and read a numeric reference as a browser reads it (_guard_fold_invisible). Read and
-# credited after the six earlier readings, so a page another arm catches keeps its name (M10b). Line-count
-# preserving (M10f). `pipefail` is set inside, so a step that fails is this projection's failure, which the
-# guard refuses (M10e).
+# where a browser ends them. The eighth joins a word across an inline tag that spans lines; both then drop the
+# characters of the three classes _guard_fold_invisible reads and read a numeric reference as a browser reads it
+# (_guard_fold_invisible). Read and credited after the six earlier readings, so where an earlier arm hits, the
+# page keeps that arm's name (M10b); a page on which either fails or finds no words is refused before any arm is
+# matched (M10e). Line-count preserving (M10f). `pipefail` is set inside, so a step that fails is this
+# projection's failure, which the guard refuses (M10e).
 strip_to_text_blocks_at_browser_read() { # <html_file> -> strip_to_text_blocks over the page as a browser tokenizes it
   ( set -o pipefail; _browser_read_markup "$1" guard | _browser_end_tags /dev/stdin | strip_to_text_blocks /dev/stdin | _guard_fold_invisible )
 }
@@ -1189,9 +1190,10 @@ strip_to_joined_text_at_browser_read() { # <html_file> -> strip_to_joined_text o
 # The NINTH projection: the joined projection over the pre-pass's render copy — the guard copy with each element
 # its render mode names written as one empty inline tag carrying its line breaks — read with the eighth's steps, so
 # the text on either side of that tag is read joined, as the eighth reads it across an inline tag. Read and credited
-# after the eighth, so a page another arm catches keeps its name (M10b), and the seventh and eighth read what they
-# read without it (M10p). Line-count preserving (M10f); `pipefail` is set inside (M10e).
-strip_to_joined_text_at_browser_render() { # <html_file> -> strip_to_joined_text over the render copy, text a browser never renders dropped
+# after the eighth, so where an earlier arm hits, the page keeps that arm's name (M10b), and the seventh and eighth
+# read what they read without it (M10p); a page on which it fails or finds no words is refused before any arm is
+# matched (M10e). Line-count preserving (M10f); `pipefail` is set inside (M10e).
+strip_to_joined_text_at_browser_render() { # <html_file> -> strip_to_joined_text over the render copy, the elements it names written out
   ( set -o pipefail; _browser_read_markup "$1" render | _browser_end_tags /dev/stdin | _guard_join_spanning_tags | strip_to_joined_text /dev/stdin | _guard_fold_invisible )
 }
 
@@ -1389,10 +1391,11 @@ GUARD_CONJ_SLACK=4
 _GUARD_BLOCK='zzguardblockzz'
 _GUARD_BLOCK_TAGS='p|div|h[1-6]|li|tr|td|th|dt|dd|section|article|header|footer|aside|nav|main|ul|ol|dl|table|blockquote|figure|figcaption|br|hr|form|fieldset|pre'
 
-# The two classes of character a browser does not draw, as their UTF-8 bytes in octal, generated from the
-# Unicode 17.0 database (the code points are listed in the FOLDING comment inside _build_source_hits): category
-# Cf, and property Default_Ignorable_Code_Point less Cf, so the two are disjoint and together are the union of the
-# two properties at that version. A code point a later Unicode version adds to either property is outside them.
+# The two classes of character the build-source check and the added readings drop, as their UTF-8 bytes in
+# octal, generated from the Unicode 17.0 database (the code points are listed in the FOLDING comment inside
+# _build_source_hits): category Cf, and property Default_Ignorable_Code_Point less Cf, so the two are disjoint
+# and together are the union of the two properties at that version. A code point a later Unicode version adds
+# to either property is outside them.
 # ONE definition: _build_source_hits drops both before it compares, and the guard's added readings drop both,
 # raw or written as a reference (_guard_fold_invisible). Octal, so the text names the same bytes to awk
 # and to perl on every host (M10h).
@@ -2866,8 +2869,8 @@ verify_publishable_content() { # <site_html> <trip_dir>
   # guard blocked is blocked still (ADR-050); the fifth and sixth are the visible and the joined
   # arm over a copy whose <script>/<style> bodies end where a browser ends them, so the stretch
   # after an end tag of another form is read as the page it is (#2117); the seventh and eighth are
-  # the visible and the joined projection over the page as a browser tokenizes it, and the ninth the
-  # joined projection over that page with the text a browser never renders dropped (#2285). Each
+  # the visible and the joined projection over the pre-pass's guard copy of the page, and the ninth
+  # the joined projection over its render copy, the elements that copy names written out (#2285). Each
   # runs through _guard_arm in `decode` mode, so all nine use the SAME _norm_words on both sides of
   # the comparison — one normalization, eighteen streams, no chance of the sides drifting — and all
   # nine resolve a character reference before tokenization rather than on whichever arm was
@@ -2961,8 +2964,9 @@ verify_publishable_content() { # <site_html> <trip_dir>
     return 2
   fi
   # The seventh and eighth readings, of the page as a browser tokenizes it (#2285). No word floor: on a render that cleared
-  # the floor above, a stream with no words means a projection that did not run, and it is refused as a failed
-  # one is. Read after the two browser-ended readings, so every refusal still comes before the class is read.
+  # the floor above, a stream with no words is refused as a failed one is, whether the projection did not run or
+  # read no word of the page. Read after the two browser-ended readings, so every refusal still comes before the
+  # class is read.
   _guard_arm decode strip_to_text_blocks_at_browser_read "$site_html" "$efile" || ste=$?
   ne="$(_guard_words "$efile")"; ne="${ne:-0}"
   if [ "$ste" -ne 0 ] || [ "$ne" -eq 0 ]; then
@@ -2977,8 +2981,9 @@ verify_publishable_content() { # <site_html> <trip_dir>
     warn "guard: a projection of $site_html could not be read (joined markup, the page read as a browser tokenizes it): its pipeline exited $stf and yielded $nf words. A projection that failed or yielded nothing has not read the render, so what would be published cannot be certified, and an undetermined result is a failure, never a clean pass. The PROJECTION is the subject here, not the render or a model record: editing either clears nothing until the projection runs."
     return 2
   fi
-  # The reading of the page with the text a browser never renders dropped (#2285). No word floor, for the same
-  # reason, and read after the eighth, so every refusal still comes before the class is read.
+  # The reading of the render copy, the elements it names written out (#2285). No word floor, for the same reason:
+  # a stream with no words is refused, whether the projection did not run or every word the eighth reads sits in
+  # what the render copy writes out. Read after the eighth, so every refusal still comes before the class is read.
   _guard_arm decode strip_to_joined_text_at_browser_render "$site_html" "$gfile" || stg=$?
   ng="$(_guard_words "$gfile")"; ng="${ng:-0}"
   if [ "$stg" -ne 0 ] || [ "$ng" -eq 0 ]; then
@@ -3050,7 +3055,7 @@ verify_publishable_content() { # <site_html> <trip_dir>
     # a seventh, an eighth and a ninth (#2285), and the selection order is
     # the arms' own order so the attribution names the WEAKEST projection that saw it — visible
     # text first, because that is the one the operator can read on the page, and each added arm
-    # after every earlier one, so a page another arm catches keeps that arm's name. The tag stays a structural fact carrying no class content: a
+    # after every earlier one, so a page an earlier arm hits keeps that arm's name. The tag stays a structural fact carrying no class content: a
     # path, an integer and one enum value, never the matched text.
     case "$rc" in
       0) if   [ "$rcv" -eq 0 ]; then loc="$locv"; proj="visible text"

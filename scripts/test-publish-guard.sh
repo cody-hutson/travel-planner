@@ -49,8 +49,8 @@
 # M9 = the guard's fifth and sixth arms (#2117): the visible and joined projections over a copy whose
 # <script>/<style> bodies end where a browser ends them, read and credited after the shape arm.
 # M10 = the guard's seventh, eighth and ninth arms (#2285): the visible and joined projections over the page
-# as a browser tokenizes it, and the joined projection over that page with the text a browser never renders
-# dropped, read and credited after the two browser-ended readings.
+# as a browser tokenizes it, and the joined projection over its render copy, the elements that copy names
+# written out, read and credited after the two browser-ended readings.
 # M8 = the anchors (#2072): every projection reads a long run after a `<` and a long name run in
 # time proportional to its length, under a CPU cap, and the name-run anchor reads what it read.
 # R = the change-summary (#550). R1-R5 grade its CONTENT guard (AC 5) —
@@ -4355,16 +4355,17 @@ m8c_assert
 # the joined projection over the pre-pass's guard copy, each then ended where a browser ends a body
 # (_browser_end_tags). In those two readings a tag and a comment end where a browser ends them, past a quoted `>`
 # and past a `<` or `>` inside a comment; the joined one joins a word across an inline tag that spans lines
-# (_guard_join_spanning_tags); and both drop what a browser does not draw, raw or written as a reference, and read
-# a numeric reference as a browser does (_guard_fold_invisible). A third arm reads the joined projection over the
-# pre-pass's render copy, the guard copy with these elements written as one empty inline tag: a <template> with no
-# shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, an <rp>, a
-# <noembed>, a <noframes>, an <audio> with no controls attribute, and a <title> once the body has begun. The three
+# (_guard_join_spanning_tags); and both drop the characters of the three classes the fold reads, raw or written as
+# a reference, and read a numeric reference as a browser does (_guard_fold_invisible). A third arm reads the joined
+# projection over the pre-pass's render copy, the guard copy with these elements written as one empty inline tag: a
+# <template> with no shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found,
+# a <noembed>, a <noframes>, a <title> once the body has begun, and an <rp>, or an <audio> with no controls
+# attribute, whose own end tag follows its start tag with no other `<` between them. The three
 # are read and credited after the six earlier arms, in that order. A render holding a NUL byte is refused before
 # any of them runs.
 #   M10a  a value the page shows aborts as a HIT, in each shape the added readings read whole, named for the reading
 #         the shape belongs to and at the line the value is on
-#   M10b  every page an earlier arm catches keeps its name and its line
+#   M10b  over the pages group M renders, every page an earlier arm catches keeps its name and its line
 #   M10c  monotone: a page whose value words a painted attribute text separates keeps its earlier name
 #   M10d  no new false abort: clean renders, a construct-free render of more than 2 MB, and clean pages whose
 #         ordinary words carry characters a browser does not draw, whose comments carry a `<` or a `>`, or which
@@ -4372,18 +4373,19 @@ m8c_assert
 #   M10e  an added reading the guard could not read is UNDETERMINED, and its refusal names that reading
 #   M10f  the added readings keep the page's line count, and a hit reports the line the value is on
 #   M10g  one definition: the pre-pass is read by the digest and by the added readings, and nothing else
-#   M10h  one definition of the characters a browser does not draw, shared with the build-source check, and the
-#         set Unicode 17.0 names, every member dropped and every code point next to it kept
-#   M10i  the guard's copy differs from the digest's only where a quoted attribute value carries a `>`, or a
-#         comment carries a `<` or a `>` or runs to the end of the file
-#   M10j  the reference fold reads each reference as a browser does, and writes every other one back as it was
+#   M10h  one definition of the two Unicode classes the added readings drop, shared with the build-source check,
+#         and the set Unicode 17.0 names, every member dropped and every code point next to it kept
+#   M10i  on a page carrying no raw \001 byte, the guard's copy differs from the digest's only where a quoted
+#         attribute value carries a `>`, or a comment carries a `<` or a `>` or runs to the end of the file
+#   M10j  the reference fold reads each numeric reference as a browser does, drops a reference to a character of
+#         the three classes, and writes a named reference outside them back as it was
 #   M10k–M10o  a matcher that fails on the stream of the seventh, the eighth, the fifth, the sixth or the ninth
 #         reading alone is UNDETERMINED: each reading's own non-hit code is read
 #   M10p  the seventh and eighth readings do not read the render copy: on every page group M renders their streams
 #         are what they read with the drop taken out, and the render copy is the guard copy wherever a page
 #         carries none of the elements it drops
 #   M10q  a render holding a NUL byte is UNDETERMINED before any reading runs, and its refusal names the byte
-#   M10r  one definition of the control characters a browser draws nothing for, read by the fold alone, every
+#   M10r  one definition of the control characters Chromium 156 draws nothing for, read by the fold alone, every
 #         member dropped raw and as a reference and every other control character kept
 #   M10s  a second arm beside M10q: a render holding a NUL byte in four more places is UNDETERMINED before any
 #         reading runs, and its refusal names the byte
@@ -4817,9 +4819,9 @@ m10g_assert() { # one verdict
 }
 m10g_assert
 
-# M10h — ONE DEFINITION OF WHAT A BROWSER DOES NOT DRAW. The octal text of each class occurs once in the publish
-# script, in _GUARD_CF_OCTAL and _GUARD_DI_OCTAL, and in no function body; the two functions that read the
-# classes, _guard_fold_invisible and _build_source_hits, each name both variables and nothing else does. THE
+# M10h — ONE DEFINITION OF THE TWO UNICODE CLASSES THE ADDED READINGS DROP. The octal text of each class occurs
+# once in the publish script, in _GUARD_CF_OCTAL and _GUARD_DI_OCTAL, and in no function body; the two functions
+# that read the classes, _guard_fold_invisible and _build_source_hits, each name both variables and nothing else does. THE
 # SET: Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, kept below as a range list written
 # from that database and not from the publish script. Every member, written raw, is dropped by the fold and by
 # the two fold lines _build_source_hits builds from the definitions, under this host's awk; every code point next
@@ -4882,15 +4884,15 @@ M10HPOP
     FAIL "M10h: SENSITIVITY — the range list yields $pm member(s) and $pnm near miss(es) (want at least 4000 and 40), so a sweep over it reads nothing"
   elif [ "$ncf" = 1 ] && [ "$nvs" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 4 ] && [ "$rd" = ' _guard_fold_invisible:2 _build_source_hits:2' ] && [ "${z%%|*}" = 1 ] && [ "${z##*|}" = "$M10_VPRJ" ] \
      && [ "$pfd" = "$pm" ] && [ "$pad" = "$pm" ] && [ "$pfk" = "$pnm" ] && [ "$pak" = "$pnm" ] && [ "$phx" -le 0 ]; then
-    PASS "M10h: one definition of the characters a browser does not draw — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible and _build_source_hits each read both and no other function reads either ($nr reads); all $pm code points of Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, written raw, are dropped by the fold and by the source check's two fold lines under this host's awk, and the $pnm code points next to the set's range ends are kept by both; this host's perl names none outside the list ($phx; -1 where it names neither property, -2 where its Unicode is later than 17.0); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads, and the list holds $pm members and $pnm near misses"
+    PASS "M10h: one definition of the two Unicode classes the added readings drop — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible and _build_source_hits each read both and no other function reads either ($nr reads); all $pm code points of Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, written raw, are dropped by the fold and by the source check's two fold lines under this host's awk, and the $pnm code points next to the set's range ends are kept by both; this host's perl names none outside the list ($phx; -1 where it names neither property, -2 where its Unicode is later than 17.0); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads, and the list holds $pm members and $pnm near misses"
   else
     FAIL "M10h: the class texts occur $ncf and $nvs time(s) in the script (want 1 each) and $lit time(s) in function bodies (want 0); read by$rd ($nr, want _guard_fold_invisible and _build_source_hits, two each); the zero-width split page reads '$z' (want 1 and '$M10_VPRJ'); of $pm members the fold drops $pfd and the awk lines $pad (want all), of $pnm near misses the fold keeps $pfk and the awk lines $pak (want all); the host's perl names $phx code point(s) outside the list (want 0, -1 or -2)"
   fi
 }
 m10h_assert
 
-# M10i — THE GUARD'S COPY IS THE DIGEST'S, BUT FOR TWO THINGS. Over every page group M has rendered that carries
-# no raw \001 byte (the copy's other difference, which M10f grades), M10d's comment page and M10d's large render,
+# M10i — THE GUARD'S COPY IS THE DIGEST'S, BUT FOR THREE THINGS. Over every page group M has rendered that carries
+# no raw \001 byte (the copy's third difference, which M10f grades), M10d's comment page and M10d's large render,
 # the digest's copy and the guard's copy are byte-identical once every `&gt;` is read as `>` in both and, in the
 # guard's copy, every `&lt;` inside a comment is read as `<` — save that a page whose file ends inside a comment
 # carries one `>` more, after its last byte, in the guard's copy. A comment in the guard's copy holds no `>` but
@@ -4929,7 +4931,7 @@ m10i_assert() { # one verdict
   cmp -s "$WORK/m10i_bd.out" "$M10D_BIG" && big=1
   nd="$(m10i_gt "$WORK/m10i_bd.out")"; ng="$(m10i_gt "$WORK/m10i_bg.out")"
   if [ "$n" -ge 40 ] && [ "$same" -eq "$n" ] && [ "$com" -eq 1 ] && [ "$big" -eq 1 ] && [ "$ng" -gt "$nd" ]; then
-    PASS "M10i: the guard's copy differs from the digest's only where a quoted value carries a '>' or a comment carries a '<' or a '>' — over $n pages, the large render among them, the two copies are byte-identical once every '&gt;' is read as '>' and every '&lt;' inside a comment as '<', save the $shut page(s) whose file ends inside a comment, M10d's comment page among them, which the guard's copy closes with one '>' after the last byte; the large render's digest copy is the render byte for byte, and its guard copy carries $ng '&gt;' to the digest copy's $nd; CONTROL — a page whose title carries a '>', and a page whose comment carries one, are each written differently by the two"
+    PASS "M10i: on a page carrying no raw \\001 byte, the guard's copy differs from the digest's only where a quoted value carries a '>' or a comment carries a '<' or a '>' — over $n pages, the large render among them, the two copies are byte-identical once every '&gt;' is read as '>' and every '&lt;' inside a comment as '<', save the $shut page(s) whose file ends inside a comment, M10d's comment page among them, which the guard's copy closes with one '>' after the last byte; the large render's digest copy is the render byte for byte, and its guard copy carries $ng '&gt;' to the digest copy's $nd; CONTROL — a page whose title carries a '>', and a page whose comment carries one, are each written differently by the two"
   else
     FAIL "M10i: $same of $n pages (want at least 40, all:${bad:- none}) read the same once '&gt;' is read as '>' and '&lt;' inside a comment as '<', M10d's comment page closed by one '>': $com (want 1); the large render's digest copy is the render byte for byte: $big (want 1); its guard copy carries $ng '&gt;' to $nd (want more)"
   fi
@@ -4939,7 +4941,7 @@ m10i_assert
 # M10j — THE REFERENCE FOLD. _guard_fold_invisible reads a numeric reference as HTML's tokenizer reads it —
 # decimal, or hexadecimal after `x` or `X`, with or without its semicolon, with any leading zeros; zero, a
 # surrogate or a value past U+10FFFF read as U+FFFD; 0x80–0x9F through the Windows-1252 table — and writes one it
-# keeps as `&#<code point>;`; drops a named, legacy or numeric reference to a character a browser does not draw;
+# keeps as `&#<code point>;`; drops a named, legacy or numeric reference to a character of the three classes;
 # and writes a named reference outside the two classes back as it was. The fold lines below are graded one by one,
 # and then the grammar whole: every form of every code point in U+0000–U+00FF, in the set M10h holds or the
 # control characters M10r holds (M10_CC), next to it,
@@ -4995,7 +4997,7 @@ m10j_assert() { # one verdict
   if [ "$gn" -lt 40000 ]; then
     FAIL "M10j: SENSITIVITY — the grammar's population holds $gn line(s) (want at least 40000), so its sweep reads nothing"
   elif [ "$n" -eq 23 ] && [ "$ok" -eq 23 ] && [ "$gok" = "$gn" ] && [ ! -s "$WORK/m10j_fold.err" ] && [ "$r" = 111111 ]; then
-    PASS "M10j: the reference fold reads each reference as a browser does — a numeric reference in decimal, or in hexadecimal after x or X, with or without its semicolon and with leading zeros, read as HTML reads it, zero, a surrogate and a value past U+10FFFF as U+FFFD and 0x80–0x9F through the Windows-1252 table; a named, legacy or numeric reference to a character a browser does not draw is dropped; a named reference outside the two classes is written back as it was ($ok of $n lines); over all $gn forms of the code points graded, the fold and the decoder draw what the oracle draws, with nothing on stderr — and the seventh and eighth readings read the letter written with no semicolon inside the value as the letter, in decimal and in hexadecimal after x and X; CONTROL — with its semicolon the letter decodes on all nine arms"
+    PASS "M10j: the reference fold reads each numeric reference as a browser does — in decimal, or in hexadecimal after x or X, with or without its semicolon and with leading zeros, read as HTML reads it, zero, a surrogate and a value past U+10FFFF as U+FFFD and 0x80–0x9F through the Windows-1252 table; a named, legacy or numeric reference to a character of the three classes is dropped; a named reference outside the two classes is written back as it was ($ok of $n lines); over all $gn forms of the code points graded, the fold and the decoder draw what the oracle draws, with nothing on stderr — and the seventh and eighth readings read the letter written with no semicolon inside the value as the letter, in decimal and in hexadecimal after x and X; CONTROL — with its semicolon the letter decodes on all nine arms"
   else
     FAIL "M10j: $ok of $n fold lines as a browser reads them (want 23:${bad:- none}); $gok of $gn forms drawn as the oracle draws them (want all), stderr $(wc -c < "$WORK/m10j_fold.err" | tr -d ' ') byte(s) (want 0); the seventh and eighth readings read the letter written with no semicolon, decimal and hexadecimal after x and X, as [$r] (want 111111)"
   fi
@@ -5041,8 +5043,8 @@ m10_cell_assert M10o render-joined    "the ninth reading"
 # M10d's pages, the seventh and eighth readings' streams are byte-identical to what they read with the pre-pass's
 # drop taken out; and wherever a page carries none of the elements the render copy drops — no <template>, no
 # <noscript>, no hidden attribute, no <rp>, <noembed>, <noframes> or <audio>, and no <title> after its <body> or
-# beside another — the render copy is the guard copy, byte for byte. So the drop the ninth reads leaves every catch
-# the seventh and eighth make where it was. SENSITIVITY: on each of M10a's pages of text a browser never renders,
+# beside another — the render copy is the guard copy, byte for byte. So the drop the ninth reads changes nothing
+# the seventh and eighth read. SENSITIVITY: on each of M10a's pages of text a browser never renders,
 # the ninth reading's stream differs from the eighth's.
 m10p_streams() { # <file> <out> — the seventh and eighth readings' streams of the file, one after the other
   { strip_to_text_blocks_at_browser_read "$1"; printf '\001\n'; strip_to_joined_text_at_browser_read "$1"; } > "$2" 2>/dev/null
@@ -5119,7 +5121,7 @@ m10q_assert() { # one verdict
 }
 m10q_assert
 
-# M10r — ONE DEFINITION OF THE CONTROL CHARACTERS A BROWSER DRAWS NOTHING FOR. The octal text of _GUARD_CC_OCTAL
+# M10r — ONE DEFINITION OF THE CONTROL CHARACTERS CHROMIUM 156 DRAWS NOTHING FOR. The octal text of _GUARD_CC_OCTAL
 # occurs once in the publish script, in its definition, and in no function body, and _guard_fold_invisible is the
 # one function that names it. THE SET: M10_CC above, the code points of category Cc that Chromium 156 draws
 # nothing for between two letters. Every member is dropped by the fold, raw and in each numeric form HTML reads; every
@@ -5159,7 +5161,7 @@ m10r_assert() { # one verdict
   _guard_fold_invisible < "$WORK/m10r_in.txt" > "$WORK/m10r_got.txt" 2>"$WORK/m10r_fold.err"
   gok="$(perl -e 'open my $a, "<", $ARGV[0] or die; open my $b, "<", $ARGV[1] or die; my $k = 0; while (defined(my $x = <$a>)) { my $y = <$b>; $k++ if defined $y && $x eq $y } print $k' "$WORK/m10r_got.txt" "$WORK/m10r_want.txt")"
   if [ "$ncc" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 1 ] && [ "$rd" = ' _guard_fold_invisible:1' ] && [ "$gok" = "$gn" ] && [ ! -s "$WORK/m10r_fold.err" ]; then
-    PASS "M10r: one definition of the control characters a browser draws nothing for — its octal text occurs once in the publish script, in its definition, and in no function body, and _guard_fold_invisible is the one function that reads it (${nr} read); over all $gn lines the fold drops each member, raw and in each numeric form HTML reads, and keeps every other control character, raw and as a reference written back as HTML reads it, with nothing on stderr; SENSITIVITY — the sweep holds $gm member forms among $gn lines"
+    PASS "M10r: one definition of the control characters Chromium 156 draws nothing for — its octal text occurs once in the publish script, in its definition, and in no function body, and _guard_fold_invisible is the one function that reads it (${nr} read); over all $gn lines the fold drops each member, raw and in each numeric form HTML reads, and keeps every other control character, raw and as a reference written back as HTML reads it, with nothing on stderr; SENSITIVITY — the sweep holds $gm member forms among $gn lines"
   else
     FAIL "M10r: the class text occurs $ncc time(s) in the script (want 1) and $lit time(s) in function bodies (want 0); read by${rd:- nothing} ($nr, want _guard_fold_invisible once); $gok of $gn lines folded as HTML reads them (want all), stderr $(wc -c < "$WORK/m10r_fold.err" | tr -d ' ') byte(s) (want 0)"
   fi

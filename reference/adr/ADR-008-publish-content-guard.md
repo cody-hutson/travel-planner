@@ -705,9 +705,10 @@ scope decision taken at the Stage 9 re-gate:**
    projection removes an inline tag splitting a word with no space in its place.
    [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds readings that read
    further shapes of both as a browser does: a numeric reference in HTML's other forms, a reference to
-   a character a browser does not draw, and a word split by a tag that spans lines or carries a `>`
-   inside a quoted value, by a comment that carries a `<` or a `>`, or by text a browser never
-   renders. That says what the guard reads of each class, not that either is closed. Paraphrase is
+   a character of the classes those readings drop, and a word split by a tag that spans lines or carries a `>`
+   inside a quoted value, by a comment that carries a `<` or a `>`, or by text inside one of the
+   elements its Decision 5 names. That says what the guard reads of each class, not that either is
+   closed. Paraphrase is
    residual 1 above.
 6. **The same-block over-block, dispositioned: FIXED, with one irreducible survivor.** The
    conjunctive rule paired both class tokens inside a flat word window, so on a trip to the country

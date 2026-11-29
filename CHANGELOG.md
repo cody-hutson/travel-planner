@@ -39,33 +39,36 @@ a field shows while you type in it, text meant only for assistive technology, a 
 record was taken under the earlier version. Records this release writes remain readable if the release
 is reverted.
 
-**A plaintext publish reads the page as a browser does, too.** The guard that stops a protected value
-from reaching a plaintext page now also reads the published file as a browser tokenizes it: its
-visible text and its joined text, each over that reading of the page, read after the readings it
-already had. In both, a tag ends where a browser ends it, past a `>` inside a quoted attribute value,
-and so does a comment, past a `<` or a `>` inside it; a character of Unicode 17.0's category Cf or
-property Default_Ignorable_Code_Point, such as a soft hyphen or a zero-width space, is dropped whether
-it is written as a character or as a reference, and a code point a later Unicode version adds to either
-is not; so are the three control characters Chromium draws nothing for between two letters, U+0008,
-U+001D and U+007F; and a numeric character reference is read as a browser reads it, with or without its
-semicolon, in decimal or in hexadecimal after `x` or `X`. The joined one also reads a word whole across
-a tag that spans lines. A further reading, of the joined text again, reads the page with these elements
-each written as one empty inline tag, which it closes up as the joined reading closes up an inline tag:
-a `<template>` with no `shadowrootmode` attribute, a `<noscript>` as read while script runs, an element
-whose `hidden` attribute is not `until-found`, a `<noembed>`, a `<noframes>`, an `<rp>` whose end tag
-comes next, an `<audio>` with no `controls` attribute whose end tag comes next, and a `<title>` once the
-page's body has begun. Text the page's own styles
-hide is read as the file carries it. The check that reads a site's build sources drops the two Unicode
-classes before it compares. A page holding a NUL byte is refused before any reading runs. A value one of
-these readings finds stops the publish, the refusal naming the reading that found it. That is what these
-readings add, and it is not a claim that nothing else can reach a plaintext page. A page the guard
-stopped before is stopped still: one holding a NUL byte as undetermined, any other under the same name
-and at the same line. A plaintext publish takes longer, a little more than half as long again on a
-very long page.
+**A plaintext publish reads the page as a browser does in more places, too.** The guard that stops a
+protected value from reaching a plaintext page now also reads the published file by the rules the check
+above now reads a page by, and by further rules a browser applies: its visible text and its joined
+text, each over that reading of the page, read after the readings it already had. In both, a tag ends
+where a browser ends it, past a `>` inside a quoted attribute value, and so does a comment, past a `<`
+or a `>` inside it; a character of Unicode 17.0's category Cf or property Default_Ignorable_Code_Point,
+such as a soft hyphen or a zero-width space, is dropped whether it is written as a character or as a
+reference, and a code point a later Unicode version adds to either is not; so are the three control
+characters Chromium draws nothing for between two letters, U+0008, U+001D and U+007F; and a numeric
+character reference is read as a browser reads it, with or without its semicolon, in decimal or in
+hexadecimal after `x` or `X`. The joined one also reads a word whole across an inline tag that spans
+lines. A further reading, of the joined text again, reads the page with these elements each written as
+one empty inline tag, which it closes up as the joined reading closes up an inline tag: a `<template>`
+with no `shadowrootmode` attribute, a `<noscript>` as read while script runs, an element whose `hidden`
+attribute is not `until-found`, a `<noembed>`, a `<noframes>`, a `<title>` once the page's body has
+begun, and an `<rp>`, or an `<audio>` with no `controls` attribute, whose own end tag follows its start
+tag with no other `<` between them. Text the page's own styles hide is read as the file carries it. The
+check that reads a site's build sources drops the two Unicode classes before it compares. A page
+holding a NUL byte is refused before any reading runs. A value one of these readings finds stops the
+publish. It is named for the first reading, in the guard's order, that finds it, unless the guard
+refuses the page as undetermined before it reads for the value, as it refuses a page on which one of
+these readings fails or finds no words, naming that reading. That is what these readings add, and it is
+not a claim that nothing else can reach a plaintext page. A page the guard stopped before is stopped
+still, and one it named keeps its name and its line, save one holding a NUL byte, or one on which an
+added reading fails or finds no words, which is refused as undetermined. A plaintext publish takes
+longer, a little more than half as long again on a very long page.
 
 **Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
 scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or dropped, and no file
-owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 2,278 bytes to 82,277,
+owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 2,316 bytes to 82,315,
 beneath 83,538; `reference/adr/ADR-029-group-approval-return-and-threshold.md` grew 606 to 59,801,
 beneath 64,173; `reference/adr/README.md` grew 580 to 28,896, beneath 31,148;
 `reference/data-architecture.md` grew 79 to 139,231, beneath 147,099; `skills/trip/SKILL.md` grew 49 to

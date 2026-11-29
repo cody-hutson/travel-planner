@@ -6,8 +6,8 @@
   the gate says when only the reading changed* milestone. Its design gave the itinerary digest a
   pre-pass that reads a page as a browser tokenizes it, for three rules, and gave the plaintext
   content guard the same copy to read, in readings of its own beside the six it had, with further
-  rules a browser applies read in them, and one reading of that copy with the text a browser never
-  renders dropped. It chose that over a change to the readings in place. This record states that
+  rules a browser applies read in them, and one reading of that copy with the elements Decision 5
+  names written out. It chose that over a change to the readings in place. This record states that
   decision.
 - **What this record is.** A decision about **which projections of the published file the
   plaintext content guard matches, what the ones it adds read, in what order they are read and
@@ -31,8 +31,9 @@ with those three rules applied, and the itinerary digest reads it through that o
 The plaintext guard is the check that reads the published page for a protected value, and it
 answers for what a reader of that page can see. Its six readings ([ADR-008](ADR-008-publish-content-guard.md),
 [ADR-050](ADR-050-reading-by-shape-as-a-fourth-arm.md),
-[ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md)) read the file as it is written. This
-record gives the guard the reading of the page the digest has, in readings of its own.
+[ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md)) read the file as it is written, the fifth
+and sixth with each script and style body ended where a browser ends it. This record gives the guard
+the digest's copy of the page, with the differences Decisions 4 and 5 state, in readings of its own.
 
 Further rules bear on a word read whole. A tag ends at the first `>` outside a quoted attribute
 value, so a `>` inside a quote does not end it. A comment ends at its own closer, so a `<` or a `>`
@@ -52,12 +53,15 @@ built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
 ## Decision drivers
 
 - **Monotone in catches.** A change aimed at what the guard reads must not open another gap; under an
-  OR composition an added arm can only add catches.
+  OR composition an added arm cannot let a stopped page through: a hit on it is a hit, and a page on
+  which it fails or finds no words is refused.
 - **A page keeps its name.** A page another arm catches keeps the name and the line it carried before
   this record, as [ADR-050](ADR-050-reading-by-shape-as-a-fourth-arm.md) and
-  [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md) keep them.
+  [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md) keep them, save one holding a NUL byte,
+  or one on which an added reading fails or finds no words, each refused as undetermined (Decisions 6
+  and 2).
 - **One definition.** The pre-pass is shared with the digest, so the guard and the digest read one
-  copy; and each class of characters a browser does not draw has one definition, the two Unicode
+  copy; and each class of characters the added readings drop has one definition, the two Unicode
   classes shared with the build-source check.
 - **An undetermined result is a failure, never a clean pass.** An arm the guard could not read is
   refused, whatever the class holds.
@@ -68,7 +72,7 @@ built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
 
 1. **(A) Added arms: the visible and the joined projection over the pre-pass's copy of the page,
    kept beside the readings the guard has.** **Chosen — see below.** Those readings keep reading what
-   they read, so every page they catch keeps its name.
+   they read, so a page they catch keeps its name unless it is refused first, as Decisions 2 and 6 say.
 2. **(B) The visible and joined readings consume the pre-pass in place.** **Rejected, measured.**
    *Kill-reason: it renames pages the guard catches.* A value the published reading alone named before
    is named for the visible reading after, which breaks the driver that a page keeps its name; group
@@ -81,8 +85,9 @@ built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
    than the one a reader sees.* The operator's standing rule is that what follow-up work on an
    advisory finds is fixed in that work, and #2285 is such work under #1612.
 5. **(E) The visible reading over the render copy as well, beside the joined one.** **Rejected,
-   measured.** *Kill-reason: it adds no catch.* Over a page of each kind of text a browser never
-   renders, written inside a word and across a block between a value's words, the visible reading of
+   measured.** *Kill-reason: it adds no catch.* Over a page of each kind of text in a `<template>`, a
+   `<noscript>` and an element carrying `hidden`, written inside a word and across a block between a
+   value's words, the visible reading of
    the render copy caught only pages the joined reading of it caught, and none of the pages with the
    text inside a word, which the joined reading caught. A visible reading of the same page already
    stands beside the joined one: the seventh, which reads that text where the file carries it.
@@ -134,7 +139,8 @@ it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 with these elements written out: a `<template>` with no `shadowrootmode` attribute; a
 `<noscript>`; an element whose `hidden` attribute has any value but `until-found`, in any letter case;
 a `<noembed>` and a `<noframes>`; an `<rp>`, and an `<audio>` with no `controls` attribute, whose own
-end tag is the next tag after it; and a `<title>` once the body has begun, that is after a start tag HTML does not place in a head,
+end tag follows its start tag with no other `<` between them (M10a, M10t, M10u);
+and a `<title>` once the body has begun, that is after a start tag HTML does not place in a head,
 `<body>` among them, or after text other than white space outside a tag, a comment and the body of an
 element the pre-pass reads whole, such as a `<style>` (a byte-order mark opening the file is not such
 text). Each such element, from its start tag to the end of its own end
@@ -142,8 +148,8 @@ tag, nested elements of its name counted, a void or raw-text one taken whole and
 running to the end of the file, is written as one empty inline tag carrying the element's line
 breaks. The ninth reading reads that copy with the eighth's steps, so the text on either side of that
 tag is read joined, as the eighth reads the text on either side of an inline tag. The seventh and eighth read the guard copy and never the render
-copy (M10p), so the catches they make stand, and text written inside such an element is read as text
-by each other reading.
+copy (M10p), so the render copy changes nothing they read, and text written inside such an element is
+read as text by each other reading.
 
 **6. A render holding a NUL byte is refused before any reading runs.** `verify_publishable_content`
 refuses it as undetermined, naming the byte, before any of the nine readings runs, as the build-source
@@ -154,13 +160,15 @@ check refuses a bound file holding one (M10q, M10s).
 **Positive**
 
 - Each shape of page the design found is read by one of the added readings, and a value written in
-  it aborts a plaintext publish, the refusal naming the reading that found it; group M, arm M10a,
-  grades each shape.
+  it stops a plaintext publish, as a hit named for the first arm in the guard's order that finds it
+  (Decision 2), unless the guard refuses the page as undetermined first; group M, arm M10a, grades
+  each shape.
 - A page an earlier arm catches keeps the name and the line it carried (M10b, M10c), save one
-  holding a NUL byte, which is refused as Decision 6 says; and the seventh and eighth read what they
-  read without the render copy (M10p).
+  holding a NUL byte, or one on which an added reading fails or finds no words, each refused as
+  undetermined (Decisions 6 and 2); and the seventh and eighth read what they read without the render
+  copy (M10p).
 - One pre-pass serves the digest and the guard (M10g), the guard copy differing from the digest's
-  copy only as Decision 4 states (M10i); each class of characters a browser does not draw has one
+  copy only as Decision 4 states (M10i); each class of characters the added readings drop has one
   definition, the two Unicode classes read by the render guard and the build-source check (M10h), the
   control characters by the render guard (M10r).
 
