@@ -3,7 +3,7 @@
 - **Status:** Accepted (2026-11-13). **Superseded in part (2026-11-26, Thursday)** — § *Decision* 1, as far
   as it sets the projection count at six, § *Decision* 2, as far as it reads and credits this record's two
   arms last, and § *Decision* 3, as far as it closes the projection enum at six values, by
-  [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md). The rest of all three decisions, and
+  [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md). The rest of all three decisions, and
   every other part of this record, stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #2117, in the *Approvals stay true when the roster or the plan changes*
@@ -79,7 +79,7 @@ reverse. The guard ORs its arms, so a reading of each kind per reader catches ev
 ## Decision
 
 **1. The guard matches six projections.** *(Superseded in part (2026-11-26, Thursday) by
-[ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), as far as this decision sets the
+[ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), as far as this decision sets the
 count at six; the rest of this decision stands.)* Beside the visible, published and joined projections of
 [ADR-008](ADR-008-publish-content-guard.md) § *Decision* 3 and the shape projection of
 [ADR-050](ADR-050-reading-by-shape-as-a-fourth-arm.md) § *Decision* 1, `verify_publishable_content`
@@ -91,7 +91,7 @@ that decision stands.
 
 **2. They are read after the shape arm and credited after it, the visible reading before the
 joined one.** *(Superseded in part (2026-11-26, Thursday) by
-[ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), whose arms are read and
+[ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), whose arms are read and
 credited after these; the rest of this decision stands.)* Each runs through the same arm helper and the same word count as every other arm, and
 each refuses a pipeline that failed or a stream that came back empty, with no word floor. In the
 combine, a hit on either is a hit; on a non-hit, its code is read after the shape arm's. In the
@@ -101,7 +101,7 @@ attribution, each is named only when no earlier arm hit. This supersedes the par
 **3. Their names are a fifth and a sixth value of the projection enum:** `visible text, a script or
 style body ended where a browser ends it` and `joined markup, a script or style body ended where a
 browser ends it`. *(Superseded in part (2026-11-26, Thursday) by
-[ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), which adds a seventh, an
+[ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), which adds a seventh, an
 eighth and a ninth value; the rest of this decision stands.)* A hit attributed to either arm is named with its value, and a refusal of either
 names it, from the same closed enum. This supersedes the part of ADR-050 § *Decision* 3 that closes
 the enum at four values; the rest of that decision stands.
@@ -130,7 +130,7 @@ the enum at four values; the rest of that decision stands.
   `<noscript>` — is read as the readers have always read it, as a body that runs to the next end
   tag. A commented-out script that carries its own end tag is not in that class: its body ends at
   that tag. That residual is stated, not closed, by this record. *(The readings
-  [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds read such an opener as a
+  [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds read such an opener as a
   browser does (2026-11-26, Thursday); this bullet stands as decided.)*
 - **A quoted `>` inside an end tag's attribute ends the tag early**, leaving the rest of it as text:
   more words in a stream, the closed direction.
@@ -146,7 +146,7 @@ the enum at four values; the rest of that decision stands.
 - Every statement in `scripts/publish-trip-site.sh` and `scripts/test-publish-guard.sh` that counts
   the guard's arms counts six, and the comments above the visible and joined projections name the
   reading that now ends a body where the browser does. *(Superseded in part (2026-11-26, Thursday) by
-  [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md): those statements count
+  [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md): those statements count
   nine.)*
 - The itinerary digest's projection reads the same end tag, and the suite holds the two to one rule.
   The text a reader can see that still stays outside that digest is stated in the comment above
@@ -196,11 +196,11 @@ the clause that no old digest is accepted stays.
 
 **Amendment (2026-11-26, Thursday) — the `Status:` line, § *Decision* 1, 2 and 3, and two bullets of
 § *Consequences*: the partial supersession by
-[ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) recorded; no decision changes here.**
-ADR-057 adds projections to the set § *Decision* 1 counts, reads and credits them after this
+[ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) recorded; no decision changes here.**
+ADR-058 adds projections to the set § *Decision* 1 counts, reads and credits them after this
 record's arms, and adds a value for each to the enum § *Decision* 3 closes, and leaves the rest of
 all three standing. This amendment records that decision and takes none: the `Status:` line carries the
 supersession, and an inline marker points forward at each of the three decisions, at the *Costs*
-bullet on an opener that only looks like a script or style one, which ADR-057's readings read as a
+bullet on an opener that only looks like a script or style one, which ADR-058's readings read as a
 browser does, and at the bullet that counts the guard's arms. The superseded text is retained as
 decided, so no wording is replaced.

@@ -68,7 +68,7 @@ beneath 64,173; `reference/adr/README.md` grew 580 to 28,896, beneath 31,148;
 115,137, beneath 118,008; and `skills/trip-publish/SKILL.md` grew 157 to 48,605, beneath 48,711.
 `reference/adr/ADR-052-a-body-ends-where-the-browser-ends-it.md`, amended in this release, grew 3,364
 bytes to 15,574 and is below its class floor, so it owes no row; and
-`reference/adr/ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md`, new in this release, owes
+`reference/adr/ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md`, new in this release, owes
 none for the same reason.
 
 ## [0.82.0] — 2026-11-27 — The release scaffolding's own limits are each dispositioned and checked

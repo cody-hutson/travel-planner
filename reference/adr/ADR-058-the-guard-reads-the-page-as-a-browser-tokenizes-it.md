@@ -1,4 +1,4 @@
-# ADR-057: The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, and the joined reading over it with the text a browser never renders dropped, kept beside the six, read and credited after them, and named by a seventh, an eighth and a ninth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part
+# ADR-058: The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, and the joined reading over it with the text a browser never renders dropped, kept beside the six, read and credited after them, and named by a seventh, an eighth and a ninth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part
 
 - **Status:** Proposed
 - **Deciders:** repo maintainer

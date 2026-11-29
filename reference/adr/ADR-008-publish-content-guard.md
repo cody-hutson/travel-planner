@@ -658,7 +658,7 @@ scope decision taken at the Stage 9 re-gate:**
 
    **No reading applies a style sheet.** Text a style rule keeps from rendering, such as an element
    styled `display: none`, is read as the file carries it, on each projection.
-   [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) records the text HTML's own
+   [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) records the text HTML's own
    rules keep from rendering that one of its readings drops, and the text it reads as written.
 2. **The exit-4 declared non-key — a stopword-only third-party name, OR a stopword-only short
    third-party value.** `is_stop` applies to the name arm as it always did to the other two, so a
@@ -703,7 +703,7 @@ scope decision taken at the Stage 9 re-gate:**
    normalizer could close them."* Each projection resolves a numeric character reference written with
    its semicolon, and a hexadecimal one written with a lowercase `x`, before tokenization, and a third
    projection removes an inline tag splitting a word with no space in its place.
-   [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds readings that read
+   [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds readings that read
    further shapes of both as a browser does: a numeric reference in HTML's other forms, a reference to
    a character a browser does not draw, and a word split by a tag that spans lines or carries a `>`
    inside a quoted value, by a comment that carries a `<` or a `>`, or by text a browser never
@@ -982,12 +982,12 @@ points to it, and a paragraph of residual 1 on style sheets: the claim that enti
 tag splitting were closed is corrected; no decision changes.** Residual 5 said of the two classes *"They are closed"* and ended *"What remains
 is residual 1 above, and nothing else."*, and residual 1 said *"two of those have since been closed"*.
 A transform class is read shape by shape: the changes that resolved a numeric reference and closed up an
-inline tag read the shapes measured when they were made, and [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md)
+inline tag read the shapes measured when they were made, and [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md)
 adds readings that read further shapes of both as a browser does. Each sentence now says what the
 guard reads and where that is recorded, and the claim that nothing but paraphrase remains is
 withdrawn; paraphrase is still residual 1. Residual 5's sentence *"A numeric or hexadecimal character
 reference is resolved before tokenization on every projection"* now names the forms each projection
 resolves — a reference written with its semicolon, and a lowercase `x` for a hexadecimal one — and
-leaves HTML's other numeric forms to ADR-057's readings. Residual 1 gains a paragraph saying that no
+leaves HTML's other numeric forms to ADR-058's readings. Residual 1 gains a paragraph saying that no
 reading applies a style sheet. The `Status:` line's account of the seventh amendment
 records what that amendment did, and stands as written.
