@@ -1,6 +1,6 @@
 # ADR-058: The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, and the joined reading over it with the elements its Decision 5 names written out, kept beside the six, read and credited after them, and named by a seventh, an eighth and a ninth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-11-28)
 - **Deciders:** repo maintainer
 - **Driving work:** #2285, in the *Every edit a reader can see counts as a change to the plan, and
   the gate says when only the reading changed* milestone. Its design gave the itinerary digest a
