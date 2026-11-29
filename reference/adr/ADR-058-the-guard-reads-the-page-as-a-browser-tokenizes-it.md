@@ -134,10 +134,11 @@ it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 with these elements written out: a `<template>` with no `shadowrootmode` attribute; a
 `<noscript>`; an element whose `hidden` attribute has any value but `until-found`, in any letter case;
 a `<noembed>` and a `<noframes>`; an `<rp>` whose own end tag is the next tag after it; an `<audio>`
-with no `controls` attribute whose end tag the file carries after it; and a `<title>` once the body has
-begun, that is after a start tag HTML does not place in a head, `<body>` among them, or after text other
-than white space outside a tag, a comment and the body of an element the pre-pass reads whole, such as
-a `<style>`. Each such element, from its start tag to the end of its own end
+with no `controls` attribute whose own end tag comes after it before any other end tag or `<audio>`;
+and a `<title>` once the body has begun, that is after a start tag HTML does not place in a head,
+`<body>` among them, or after text other than white space outside a tag, a comment and the body of an
+element the pre-pass reads whole, such as a `<style>` (a byte-order mark opening the file is not such
+text). Each such element, from its start tag to the end of its own end
 tag, nested elements of its name counted, a void or raw-text one taken whole and one never ended
 running to the end of the file, is written as one empty inline tag carrying the element's line
 breaks. The ninth reading reads that copy with the eighth's steps, so the text on either side of that

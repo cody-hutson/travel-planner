@@ -1004,10 +1004,11 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # the file's last byte. So a reading of it ends each tag and each comment where a browser ends them (M10i). A
 # second argument of render gives the guard's copy with these elements written out: a <template> with no
 # shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, a <noembed>, a
-# <noframes>, an <rp> whose own end tag is the next tag after it, an <audio> with no controls attribute whose end
-# tag the file carries after it, and a <title> once the body has begun — after a start tag HTML does not place in
-# a head, <body> among them, or after text other than white space outside a tag, a comment and the body of an
-# element this function reads whole, such as a <style>. Each, from its
+# <noframes>, an <rp> whose own end tag is the next tag after it, an <audio> with no controls attribute whose own
+# end tag comes after it before any other end tag or <audio>, and a <title> once the body has begun — after a start
+# tag HTML does not place in a head, <body> among them, or after text other than white space outside a tag, a
+# comment and the body of an element this function reads whole, such as a <style> (a byte-order mark opening the
+# file is not such text). Each, from its
 # start tag to the end of its own end tag, nested elements of its name counted, a void or raw-text one whole in one
 # step and one never ended running to the end of the file, is written as one empty inline tag carrying its line
 # breaks (M10p). Its readers are strip_to_itinerary_text, the
@@ -1076,7 +1077,7 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
       fin($i) if $pend;
       my $j = index($s, "<", $i);
       if ($j < 0) { $o .= substr($s, $i); last }
-      $bb = 1 if $R and not $bb and substr($s, $i, $j - $i) =~ /[^\t\n\f\r ]/;
+      $bb = 1 if $R and not $bb and ($i ? substr($s, $i, $j - $i) : substr($s, 0, $j) =~ s/\A\xEF\xBB\xBF//r) =~ /[^\t\n\f\r ]/;
       $o .= substr($s, $i, $j - $i); $i = $j;
       my $c1 = substr($s, $j + 1, 1);
       if (substr($s, $j, 4) eq "<!--") {
@@ -1100,7 +1101,8 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
           elsif (not $end and (($tn eq "template" and not grep { $_->[0] eq "shadowrootmode" } @$at)
                  or $tn eq "noscript" or ($ha and lc($ha->[1]) ne "until-found") or $DROP{$tn}
                  or ($tn eq "rp" and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 5)) =~ m{\A</rp[\t\n\f\r />]\z})
-                 or ($tn eq "audio" and not grep({ $_->[0] eq "controls" } @$at) and (endtag("audio", $e))[0] < $n)
+                 or ($tn eq "audio" and not grep({ $_->[0] eq "controls" } @$at) and do { pos($s) = $e;
+                     $s =~ /\G.*?(<\/[A-Za-z][^\t\n\f\r \/>]*|<audio(?=[\t\n\f\r \/>]))/gcsi and lc($1) eq "</audio" })
                  or ($tn eq "title" and $bb))) {
             ($dn, $dd, $hs, $ho, $pend) = ($tn, 1, $j, length $o, $WHOLE{$tn} ? 1 : 0) }
           $bb = 1 unless $end or $HEAD{$tn} }
