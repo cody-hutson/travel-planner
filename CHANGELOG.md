@@ -52,7 +52,8 @@ a tag that spans lines. A further reading, of the joined text again, reads the p
 browser never renders dropped: a `<template>` that declares no shadow root, a `<noscript>` as read
 while script runs, and an element whose `hidden` attribute is not `until-found`; so a word written
 around such text is read whole. Text a style sheet hides is read as the file carries it. The check that
-reads a site's build sources drops the same set of characters before it compares. Each kind of page this work found is read by one of them, and a value the page
+reads a site's build sources drops the same set of characters before it compares. A page holding a NUL byte is
+refused before any reading runs. Each kind of page this work found is read by one of them, and a value the page
 shows there stops the publish, the refusal naming the reading that found it. That is what these
 readings add, not a claim that nothing else can reach a plaintext page: the guard's decision record
 states what it still does not read. Every page the guard stopped before is stopped as before, under

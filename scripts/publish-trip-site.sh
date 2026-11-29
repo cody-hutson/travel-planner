@@ -2813,6 +2813,9 @@ $rmerge	$rtarget"
 # values and third-party health needs, and this suite runs in a public Actions log —
 # echoing them would make the guard leak exactly what it exists to protect. Member and
 # field only. Stage 8: this is a decision, not an inconsistency to fix.
+_guard_holds_nul() { # <file> -> 0 when the file holds a NUL byte, by the byte count the build-source check reads
+  [ "$(($(wc -c < "$1")))" -ne "$(($(LC_ALL=C tr -d '\000' < "$1" | wc -c)))" ]
+}
 verify_publishable_content() { # <site_html> <trip_dir>
   local site_html="${1:-}" trip_dir="${2:-}"
   local recs rc rcv rcp rcj rcs rcb rck work rfile pfile jfile sfile bfile kfile vfile n np nj ns nb nk field rule value hit=0 undet=0
@@ -2824,6 +2827,12 @@ verify_publishable_content() { # <site_html> <trip_dir>
   fi
   if [ ! -r "$site_html" ]; then
     warn "guard: the rendered site is absent or unreadable — what would be published cannot be certified"; return 2
+  fi
+  # A render holding a NUL byte is refused here, before any reading runs, as the build-source check refuses a bound
+  # file holding one: the readings below read the render as text, and a render holding a NUL byte is not read as
+  # text (M10q).
+  if _guard_holds_nul "$site_html"; then
+    warn "guard: the rendered site holds a NUL byte, so it is not read as text and what would be published cannot be certified. An undetermined result is a failure, never a clean pass, and no reading ran. Save the page without the byte and re-run."; return 2
   fi
 
   work="$(mktemp -d)" || { warn "guard: could not stage the content check"; return 2; }
