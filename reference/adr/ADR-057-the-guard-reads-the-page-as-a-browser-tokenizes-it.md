@@ -1,15 +1,16 @@
-# ADR-057: The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, kept beside the six, read and credited after them, and named by a seventh and an eighth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part
+# ADR-057: The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, and the joined reading over it with the text a browser never renders dropped, kept beside the six, read and credited after them, and named by a seventh, an eighth and a ninth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part
 
 - **Status:** Proposed
 - **Deciders:** repo maintainer
 - **Driving work:** #2285, in the *Every edit a reader can see counts as a change to the plan, and
   the gate says when only the reading changed* milestone. Its design gave the itinerary digest a
   pre-pass that reads a page as a browser tokenizes it, for three rules, and gave the plaintext
-  content guard the same copy to read, in two readings of its own beside the six it had, with four
-  further rules a browser applies read in those two. It chose that over a change to the readings in
-  place. This record states that decision.
+  content guard the same copy to read, in readings of its own beside the six it had, with further
+  rules a browser applies read in them, and one reading of that copy with the text a browser never
+  renders dropped. It chose that over a change to the readings in place. This record states that
+  decision.
 - **What this record is.** A decision about **which projections of the published file the
-  plaintext content guard matches, what the two it adds read, in what order they are read and
+  plaintext content guard matches, what the ones it adds read, in what order they are read and
   credited, and how a hit or a refusal on each is named.** It is addressed to whoever edits
   `verify_publishable_content`, `_browser_read_markup`, or any projection the guard reads in
   `scripts/publish-trip-site.sh`.
@@ -31,15 +32,21 @@ The plaintext guard is the check that reads the published page for a protected v
 answers for what a reader of that page can see. Its six readings ([ADR-008](ADR-008-publish-content-guard.md),
 [ADR-050](ADR-050-reading-by-shape-as-a-fourth-arm.md),
 [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md)) read the file as it is written. This
-record gives the guard the reading of the page the digest has, in two readings of its own.
+record gives the guard the reading of the page the digest has, in readings of its own.
 
 Further rules bear on a word read whole. A tag ends at the first `>` outside a quoted attribute
 value, so a `>` inside a quote does not end it. A comment ends at its own closer, so a `<` or a `>`
 inside it does not end it. A tag may span lines. A character a browser does not draw — a soft hyphen,
 a zero-width character, a variation selector — draws nothing between two letters, whether it is
 written raw or as a reference. And a numeric character reference is read as the character it names
-in each form HTML accepts: written without its semicolon, with a capital `X`, or with leading zeros. The page shapes this record's readings read
-are built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
+in each form HTML accepts: written without its semicolon, with a capital `X`, or with leading zeros.
+
+A browser also draws nothing of some text a page carries. A `<template>`'s content is not rendered
+unless the template declares a shadow root; a `<noscript>`'s content is not rendered while script
+runs, as a browser runs it by default; and an element carrying the `hidden` attribute is not rendered
+unless the attribute's value is `until-found`. Text written there sits between the words around it in
+the file, and draws nothing between them on the page. The page shapes this record's readings read are
+built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
 
 ## Decision drivers
 
@@ -72,32 +79,41 @@ are built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
 4. **(D) State it as a limit.** **Rejected.** *Kill-reason: the guard would answer for a page other
    than the one a reader sees.* The operator's standing rule is that what follow-up work on an
    advisory finds is fixed in that work, and #2285 is such work under #1612.
+5. **(E) The visible reading over the render copy as well, beside the joined one.** **Rejected,
+   measured.** *Kill-reason: it adds no catch.* Over a page of each kind of text a browser never
+   renders, written inside a word and across a block between a value's words, the visible reading of
+   the render copy caught only pages the joined reading of it caught, and none of the pages with the
+   text inside a word, which the joined reading caught. A visible reading of the same page already
+   stands beside the joined one: the seventh, which reads that text where the file carries it.
 
 ## Decision
 
-**1. The guard matches eight projections.** Beside the six of
+**1. The guard matches nine projections.** Beside the six of
 [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md) § *Decision* 1,
 `verify_publishable_content` matches `strip_to_text_blocks_at_browser_read` and
-`strip_to_joined_text_at_browser_read`: the visible and the joined projection, each run over the
+`strip_to_joined_text_at_browser_read`, the visible and the joined projection, each run over the
 pre-pass's guard copy of the page with its script and style bodies then ended where a browser ends
-them by `_browser_end_tags`. This supersedes the part of ADR-052 § *Decision* 1 that sets the
-projection count at six; the rest of that decision stands.
+them by `_browser_end_tags`; and `strip_to_joined_text_at_browser_render`, the joined projection run
+the same way over the pre-pass's render copy (Decision 5). This supersedes the part of ADR-052
+§ *Decision* 1 that sets the projection count at six; the rest of that decision stands.
 
 **2. They are read after the two browser-ended readings and credited after them, the visible
-reading before the joined one.** Each runs through the same arm helper and the same word count as
-every other arm, and each refuses a pipeline that failed or a stream that came back empty, with no
-word floor. In the combine, a hit on either is a hit; on a non-hit, its code is read after the
-browser-ended readings'. In the attribution, each is named only when no earlier arm hit. This
-supersedes the part of ADR-052 § *Decision* 2 that reads and credits the browser-ended readings
-last; the rest of that decision stands.
+reading of the guard copy first, then its joined reading, then the joined reading of the render
+copy.** Each runs through the same arm helper and the same word count as every other arm, and each
+refuses a pipeline that failed or a stream that came back empty, with no word floor. In the combine,
+a hit on any is a hit; on a non-hit, its code is read after the browser-ended readings', in the same
+order. In the attribution, each is named only when no earlier arm hit. This supersedes the part of
+ADR-052 § *Decision* 2 that reads and credits the browser-ended readings last; the rest of that
+decision stands.
 
-**3. Their names are a seventh and an eighth value of the projection enum:** `visible text, the page
-read as a browser tokenizes it` and `joined markup, the page read as a browser tokenizes it`. A hit
-attributed to either arm is named with its value, and a refusal of either names it, from the same
+**3. Their names are a seventh, an eighth and a ninth value of the projection enum:** `visible text,
+the page read as a browser tokenizes it`, `joined markup, the page read as a browser tokenizes it` and
+`joined markup, the page read as a browser tokenizes it, text it never renders dropped`. A hit
+attributed to any of these arms is named with its value, and a refusal of one names it, from the same
 closed enum. This supersedes the part of ADR-052 § *Decision* 3 that closes the enum at six values;
 the rest of that decision stands.
 
-**4. What the two read.** The guard copy, `_browser_read_markup <file> guard`, is the digest's copy
+**4. What the seventh and eighth read.** The guard copy, `_browser_read_markup <file> guard`, is the digest's copy
 with three differences: a `>` inside a quoted attribute value of a tag the pre-pass bounded is written
 `&gt;`, so a reading of it ends each tag where a browser ends it; each `<` and `>` inside a comment is
 written `&lt;` and `&gt;`, and a comment the file ends inside is ended by a `>` after the file's last
@@ -112,27 +128,42 @@ and both read a numeric reference as HTML's tokenizer reads it, in decimal or in
 or `X`, with or without its semicolon, with leading zeros, and with the code point mapped as HTML maps
 it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 
+**5. What the ninth reads.** The render copy, `_browser_read_markup <file> render`, is the guard copy
+with the text a browser does not render while script runs written out: a `<template>` that declares no
+shadow root (`shadowrootmode`), a `<noscript>`, and an element whose `hidden` attribute has any value
+but `until-found`, in any letter case. Each such element, from its start tag to the end of its own end
+tag, nested elements of its name counted, a void or raw-text one taken whole and one never ended
+running to the end of the file, is written as one empty inline tag carrying the element's line
+breaks. The ninth reading reads that copy with the eighth's steps, so a word written around such text
+is read whole, as a browser draws it. The seventh and eighth read the guard copy and never the render
+copy (M10p), so the catches they make stand, and text written inside such an element is read as text
+by each other reading.
+
 ## Consequences
 
 **Positive**
 
-- Each shape of page the design found is read by one of the two readings, and a value written in
+- Each shape of page the design found is read by one of the added readings, and a value written in
   it aborts a plaintext publish, the refusal naming the reading that found it; group M, arm M10a,
   grades each shape.
-- Every page an earlier arm catches keeps the name and the line it carried (M10b, M10c).
+- Every page an earlier arm catches keeps the name and the line it carried (M10b, M10c), and the
+  seventh and eighth read what they read without the render copy (M10p).
 - One pre-pass serves the digest and the guard (M10g), the guard copy differing from the digest's
   copy only as Decision 4 states (M10i); one definition of the characters a browser does not draw
   serves the render guard and the build-source check (M10h).
 
 **Costs, and what holds them**
 
-- **Two more streams per plaintext publish**, read from the same file through the same helper, and a
-  pre-pass run for each. A guard run on a render of about 2 MB takes about a third longer.
-- **This record states what the two readings read, and no more.** It does not say that no other
+- **Three more streams per plaintext publish**, read from the same file through the same helper, and a
+  pre-pass run for each. A guard run on a render of about 2 MB takes a little more than half as long
+  again.
+- **This record states what the added readings read, and no more.** It does not say that no other
   shape of page carries a value past the guard: a shape found later is read by a later change, and
   the guard's coverage boundary is [ADR-008](ADR-008-publish-content-guard.md)'s. The copy's own
   stated limits — the text the comment above `strip_to_itinerary_text` names as still read otherwise,
-  SVG and MathML among it — hold for both readings.
+  SVG and MathML among it — hold for each of them: an SVG `<title>` or `<desc>` and a MathML
+  annotation are read as text. None of them applies a style sheet, so text a style rule keeps from
+  rendering, such as an element styled `display: none`, is read as the file carries it.
 - **A page whose ordinary words carry characters a browser does not draw is read with them dropped,**
   so a word is read as a browser draws it. That cannot remove a word or add one, and no clean page
   the suite renders gains an abort (M10d).
@@ -144,13 +175,13 @@ it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 - [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md) records the partial supersession of
   § *Decision* 1, 2 and 3 in its `Status:` line, retains the superseded text as decided, and carries
   an inline marker at each of the three, at the consequence that counts the guard's arms, and at the
-  residual on an opener that only looks like a script or style one, which the two readings read as a
+  residual on an opener that only looks like a script or style one, which the added readings read as a
   browser does.
 - [ADR-008](ADR-008-publish-content-guard.md) § *Coverage boundary*, residual 5, says what the guard
   reads of the two mechanical transform classes and where that is recorded, rather than that they are
-  closed.
+  closed; residual 1 says that no reading applies a style sheet.
 - Every statement in `scripts/publish-trip-site.sh` and `scripts/test-publish-guard.sh` that counts
-  the guard's arms counts eight.
+  the guard's arms counts nine.
 
 ## References
 
@@ -164,7 +195,7 @@ it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 - The card and the epic: #2285; #1612.
 - Implementation: `_browser_read_markup`, `_guard_join_spanning_tags`, `_guard_fold_invisible`,
   `_GUARD_CF_OCTAL` and `_GUARD_DI_OCTAL`, `strip_to_text_blocks_at_browser_read`,
-  `strip_to_joined_text_at_browser_read` and `verify_publishable_content` in
-  `scripts/publish-trip-site.sh`. Regression coverage: `scripts/test-publish-guard.sh` group M, arms
-  M10a–M10n, with M5d and M8a–M8b for the line map and the time; and group L's L19y-shy and its
+  `strip_to_joined_text_at_browser_read`, `strip_to_joined_text_at_browser_render` and
+  `verify_publishable_content` in `scripts/publish-trip-site.sh`. Regression coverage:
+  `scripts/test-publish-guard.sh` group M, arms M10a–M10p, with M5d and M8a–M8b for the line map and the time; and group L's L19y-shy and its
   class sweeps for the classes the build-source check shares.

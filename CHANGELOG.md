@@ -48,22 +48,26 @@ property Default_Ignorable_Code_Point, such as a soft hyphen or a zero-width spa
 it is written as a character or as a reference, and a code point a later Unicode version adds to either
 is not; and a numeric character reference is read as a browser reads it, with or without its
 semicolon, in decimal or in hexadecimal after `x` or `X`. The joined one also reads a word whole across
-a tag that spans lines. The check that reads a site's build sources drops the same set of characters
-before it compares. Each kind of page this work found is read by one of them, and a value the page
+a tag that spans lines. A further reading, of the joined text again, reads the page with the text a
+browser never renders dropped: a `<template>` that declares no shadow root, a `<noscript>` as read
+while script runs, and an element whose `hidden` attribute is not `until-found`; so a word written
+around such text is read whole. Text a style sheet hides is read as the file carries it. The check that
+reads a site's build sources drops the same set of characters before it compares. Each kind of page this work found is read by one of them, and a value the page
 shows there stops the publish, the refusal naming the reading that found it. That is what these
 readings add, not a claim that nothing else can reach a plaintext page: the guard's decision record
 states what it still does not read. Every page the guard stopped before is stopped as before, under
-the same name and at the same line. A plaintext publish takes a little longer, about a third more on
-a very long page.
+the same name and at the same line. A plaintext publish takes longer, a little more than half as long
+again on a very long page.
 
 **Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
 scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or dropped, and no file
-owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 1,290 bytes to 81,289,
+owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 2,259 bytes to 82,258,
 beneath 83,538; `reference/adr/ADR-029-group-approval-return-and-threshold.md` grew 606 to 59,801,
-beneath 64,173; `reference/adr/README.md` grew 493 to 28,809, beneath 31,148; `skills/trip/SKILL.md`
-grew 49 to 115,137, beneath 118,008; and `skills/trip-publish/SKILL.md` grew 157 to 48,605, beneath
-48,711. `reference/adr/ADR-052-a-body-ends-where-the-browser-ends-it.md`, amended in this release, grew
-3,366 bytes to 15,576 and is below its class floor, so it owes no row; and
+beneath 64,173; `reference/adr/README.md` grew 580 to 28,896, beneath 31,148;
+`reference/data-architecture.md` grew 79 to 139,231, beneath 147,099; `skills/trip/SKILL.md` grew 49 to
+115,137, beneath 118,008; and `skills/trip-publish/SKILL.md` grew 157 to 48,605, beneath 48,711.
+`reference/adr/ADR-052-a-body-ends-where-the-browser-ends-it.md`, amended in this release, grew 3,364
+bytes to 15,574 and is below its class floor, so it owes no row; and
 `reference/adr/ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md`, new in this release, owes
 none for the same reason.
 

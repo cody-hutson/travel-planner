@@ -91,7 +91,7 @@ that decision stands.
 
 **2. They are read after the shape arm and credited after it, the visible reading before the
 joined one.** *(Superseded in part (2026-11-26, Thursday) by
-[ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), whose two arms are read and
+[ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), whose arms are read and
 credited after these; the rest of this decision stands.)* Each runs through the same arm helper and the same word count as every other arm, and
 each refuses a pipeline that failed or a stream that came back empty, with no word floor. In the
 combine, a hit on either is a hit; on a non-hit, its code is read after the shape arm's. In the
@@ -101,8 +101,8 @@ attribution, each is named only when no earlier arm hit. This supersedes the par
 **3. Their names are a fifth and a sixth value of the projection enum:** `visible text, a script or
 style body ended where a browser ends it` and `joined markup, a script or style body ended where a
 browser ends it`. *(Superseded in part (2026-11-26, Thursday) by
-[ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), which adds a seventh and an
-eighth value; the rest of this decision stands.)* A hit attributed to either arm is named with its value, and a refusal of either
+[ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md), which adds a seventh, an
+eighth and a ninth value; the rest of this decision stands.)* A hit attributed to either arm is named with its value, and a refusal of either
 names it, from the same closed enum. This supersedes the part of ADR-050 § *Decision* 3 that closes
 the enum at four values; the rest of that decision stands.
 
@@ -129,7 +129,7 @@ the enum at four values; the rest of that decision stands.
   `<script>` written inside a comment, an attribute value or a text box such as `<textarea>` or
   `<noscript>` — is read as the readers have always read it, as a body that runs to the next end
   tag. A commented-out script that carries its own end tag is not in that class: its body ends at
-  that tag. That residual is stated, not closed, by this record. *(The two readings
+  that tag. That residual is stated, not closed, by this record. *(The readings
   [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds read such an opener as a
   browser does (2026-11-26, Thursday); this bullet stands as decided.)*
 - **A quoted `>` inside an end tag's attribute ends the tag early**, leaving the rest of it as text:
@@ -147,7 +147,7 @@ the enum at four values; the rest of that decision stands.
   the guard's arms counts six, and the comments above the visible and joined projections name the
   reading that now ends a body where the browser does. *(Superseded in part (2026-11-26, Thursday) by
   [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md): those statements count
-  eight.)*
+  nine.)*
 - The itinerary digest's projection reads the same end tag, and the suite holds the two to one rule.
   The text a reader can see that still stays outside that digest is stated in the comment above
   `strip_to_itinerary_text` in `scripts/publish-trip-site.sh`, and group S, arms S34a–S34c, pins what
@@ -197,10 +197,10 @@ the clause that no old digest is accepted stays.
 **Amendment (2026-11-26, Thursday) — the `Status:` line, § *Decision* 1, 2 and 3, and two bullets of
 § *Consequences*: the partial supersession by
 [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) recorded; no decision changes here.**
-ADR-057 adds two projections to the set § *Decision* 1 counts, reads and credits them after this
-record's arms, and adds two values to the enum § *Decision* 3 closes, and leaves the rest of all
-three standing. This amendment records that decision and takes none: the `Status:` line carries the
+ADR-057 adds projections to the set § *Decision* 1 counts, reads and credits them after this
+record's arms, and adds a value for each to the enum § *Decision* 3 closes, and leaves the rest of
+all three standing. This amendment records that decision and takes none: the `Status:` line carries the
 supersession, and an inline marker points forward at each of the three decisions, at the *Costs*
-bullet on an opener that only looks like a script or style one, which ADR-057's two readings read as a
+bullet on an opener that only looks like a script or style one, which ADR-057's readings read as a
 browser does, and at the bullet that counts the guard's arms. The superseded text is retained as
 decided, so no wording is replaced.

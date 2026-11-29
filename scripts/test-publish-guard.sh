@@ -4888,7 +4888,7 @@ m10i_assert
 # and writes a named reference outside the two classes back as it was. The fold lines below are graded one by one,
 # and then the grammar whole: every form of every code point in U+0000–U+00FF, in the set M10h holds, next to it,
 # and at the scalar range's edges, through the fold and the decoder, against an oracle written here from HTML's
-# rules and not from the fold, with nothing written to stderr. Both added readings then read a letter written as a
+# rules and not from the fold, with nothing written to stderr. The seventh and eighth then read a letter written as a
 # numeric reference with no semicolon inside the value as the letter. CONTROL: the same letter written with its
 # semicolon decodes to the letter on every one of the nine arms.
 M10J_IN=( 'Rurit&#97nian' 'Rurit&#x61nian' 'x&shy;y' 'x&shyy' 'x&#173;y' 'x&#xAD;y' 'x&#8203y' 'x&ZeroWidthSpace;y' 'x&zwj;y' 'x&NoBreak;y' 'caf&eacute; &amp; more &nbsp; &lt;b&gt;' 'Rurit&#97;nian'
@@ -4938,9 +4938,9 @@ m10j_assert() { # one verdict
   if [ "$gn" -lt 40000 ]; then
     FAIL "M10j: SENSITIVITY — the grammar's population holds $gn line(s) (want at least 40000), so its sweep reads nothing"
   elif [ "$n" -eq 23 ] && [ "$ok" -eq 23 ] && [ "$gok" = "$gn" ] && [ ! -s "$WORK/m10j_fold.err" ] && [ "$r" = 111111 ]; then
-    PASS "M10j: the reference fold reads each reference as a browser does — a numeric reference in decimal, or in hexadecimal after x or X, with or without its semicolon and with leading zeros, read as HTML reads it, zero, a surrogate and a value past U+10FFFF as U+FFFD and 0x80–0x9F through the Windows-1252 table; a named, legacy or numeric reference to a character a browser does not draw is dropped; a named reference outside the two classes is written back as it was ($ok of $n lines); over all $gn forms of the code points graded, the fold and the decoder draw what the oracle draws, with nothing on stderr — and both added readings read the letter written with no semicolon inside the value as the letter, in decimal and in hexadecimal after x and X; CONTROL — with its semicolon the letter decodes on all nine arms"
+    PASS "M10j: the reference fold reads each reference as a browser does — a numeric reference in decimal, or in hexadecimal after x or X, with or without its semicolon and with leading zeros, read as HTML reads it, zero, a surrogate and a value past U+10FFFF as U+FFFD and 0x80–0x9F through the Windows-1252 table; a named, legacy or numeric reference to a character a browser does not draw is dropped; a named reference outside the two classes is written back as it was ($ok of $n lines); over all $gn forms of the code points graded, the fold and the decoder draw what the oracle draws, with nothing on stderr — and the seventh and eighth readings read the letter written with no semicolon inside the value as the letter, in decimal and in hexadecimal after x and X; CONTROL — with its semicolon the letter decodes on all nine arms"
   else
-    FAIL "M10j: $ok of $n fold lines as a browser reads them (want 23:${bad:- none}); $gok of $gn forms drawn as the oracle draws them (want all), stderr $(wc -c < "$WORK/m10j_fold.err" | tr -d ' ') byte(s) (want 0); the two added readings read the letter written with no semicolon, decimal and hexadecimal after x and X, as [$r] (want 111111)"
+    FAIL "M10j: $ok of $n fold lines as a browser reads them (want 23:${bad:- none}); $gok of $gn forms drawn as the oracle draws them (want all), stderr $(wc -c < "$WORK/m10j_fold.err" | tr -d ' ') byte(s) (want 0); the seventh and eighth readings read the letter written with no semicolon, decimal and hexadecimal after x and X, as [$r] (want 111111)"
   fi
 }
 m10j_assert
@@ -14401,7 +14401,7 @@ m10_m_copy()     { eval "$(declare -f _browser_read_markup | sed '1s/^_browser_r
 m10_m_literal()  { s33_rewrite _guard_fold_invisible 'DI="$_GUARD_DI_OCTAL"' "DI='$_GUARD_DI_OCTAL'"; }
 m10_m_lt()       { s33_rewrite _browser_read_markup '$v =~ s/>/&gt;/g;' '$v =~ s/>/&gt;/g; $v =~ s/</&lt;/g;'; }
 m10_m_nosemi()   { s33_rewrite _guard_fold_invisible '([0-9]++));?}' '([0-9]++));}'; }
-# The order the attribution credits the two added readings in, swapped: the eighth credited before the seventh.
+# The order the attribution credits the seventh and eighth readings in, swapped: the eighth credited before the seventh.
 M10A_SWAP='s/if \[ "\$rce" -eq 0 \]; then/if [ "$rcf@" -eq 0 ]; then/
 s/if \[ "\$rcf" -eq 0 \]; then/if [ "$rce" -eq 0 ]; then/
 s/if \[ "\$rcf@" -eq 0 \]; then/if [ "$rcf" -eq 0 ]; then/

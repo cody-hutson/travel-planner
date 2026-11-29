@@ -811,8 +811,8 @@ strip_to_text() { # <html_file> -> visible text on stdout
 # the tag-name rule still drops a word written directly after a `<`, with nothing but spaces or a
 # `/` between them — the spaced form included, which a browser shows as text — the visible and
 # joined projections read the same span as a tag up to the next `>`, and the shape projection drops
-# the word as a tag name, so the first six arms do not read such a word. The seventh and eighth, the
-# two readings over the page as a browser tokenizes it, read the spaced form as text, as a browser
+# the word as a tag name, so the first six arms do not read such a word. The seventh, eighth and ninth,
+# the readings over the page as a browser tokenizes it, read the spaced form as text, as a browser
 # shows it: _browser_read_markup writes that `<` as text (M10a). Markup after a <script> or <style> closing tag written with a space before its
 # `>` is markup like any other, so a word written directly after a `<` there is read as a tag name,
 # as everywhere else in markup.
@@ -942,7 +942,8 @@ strip_to_text_blocks() { # <html_file> -> visible text with block sentinels on s
 # Its <script>/<style> deletion ends at an exact closing tag only, as strip_to_text_blocks's does,
 # because ending it at a spaced one too would let through pages the guard before 0.60.0 blocked.
 # Its browser-ended twin is the guard's sixth arm, strip_to_joined_text_at_browser_end (M9a), and its
-# browser-read twin the eighth, strip_to_joined_text_at_browser_read (M10a).
+# browser-read twins the eighth and the ninth, strip_to_joined_text_at_browser_read and
+# strip_to_joined_text_at_browser_render (M10a).
 strip_to_joined_text() { # <html_file> -> visible text with INLINE tags removed, NO space
   perl -0777 -pe "
     s{<(script|style)\b[^>]*>.*?</\1>}{ \$& =~ tr/\n//cdr }gise;
@@ -1000,12 +1001,18 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # opener, else at the end of the file. A second argument, guard, gives the guard's copy, which differs from the
 # digest's copy in three ways: raw \001 bytes are dropped; a > inside a quoted attribute value is written &gt;;
 # and each < and > inside a comment is written &lt; and &gt;, a comment the file ends inside ended by a > after
-# the file's last byte. So a reading of it ends each tag and each comment where a browser ends them (M10i). Its
-# readers are strip_to_itinerary_text and the guard's seventh and eighth readings (M10g).
-_browser_read_markup() { # <html_file> [guard] -> the file with the three browser rules written in, on stdout
+# the file's last byte. So a reading of it ends each tag and each comment where a browser ends them (M10i). A
+# second argument of render gives the guard's copy with what a browser draws nothing of while script runs written
+# out: a <template> that declares no shadow root (shadowrootmode), a <noscript>, and an element whose hidden
+# attribute is not until-found, each from its start tag to the end of its own end tag, nested elements of its name
+# counted, a void or raw-text one whole in one step and one never ended running to the end of the file, is
+# written as one empty inline tag carrying its line breaks (M10p). Its readers are strip_to_itinerary_text, the
+# guard's seventh and eighth readings with guard, and its ninth with render (M10g).
+_browser_read_markup() { # <html_file> [guard|render] -> the file with the three browser rules written in, on stdout
   perl -0777 -ne '
-    BEGIN { $G = (shift @ARGV) eq "guard" }
+    BEGIN { my $m = shift @ARGV; $G = ($m eq "guard" or $m eq "render"); $R = $m eq "render" }
     my $s = $_; $s =~ tr/\001//d if $G; my $n = length $s; my $o = ""; my $i = 0; my %noend; my $nocom = 0; my @qs;
+    my ($dn, $dd, $hs, $ho, $pend) = ("", 0, 0, 0, 0);
     sub inert { my $v = shift; $v =~ s/<(?=(?:script|style)\b)/<x-/gi; return $v }
     sub inert_open { my $v = shift; my %last; my $g;
       while ($v =~ /<\/(script|style)(?=[\t\n\f\r \/>])/gi) { $last{lc $1} = $-[0] }
@@ -1042,6 +1049,10 @@ _browser_read_markup() { # <html_file> [guard] -> the file with the three browse
     sub comtext { my ($j, $e, $k) = @_; my $w = inert(substr($s, $j + 4, $e - $j - 4 - $k));
       $w =~ s/</&lt;/g; $w =~ s/>/&gt;/g;
       return "<!--" . $w . ($k ? substr($s, $e - $k, $k) : ">") }
+    my %WHOLE = map { $_ => 1 } qw(script style textarea title xmp plaintext noscript iframe noembed noframes
+                                   area base br col embed hr img input link meta source track wbr);
+    sub fin { my $x = shift; my $nl = substr($s, $hs, $x - $hs) =~ tr/\n//;
+      substr($o, $ho) = "<x-hidden" . ("\n" x $nl) . ">"; $dd = 0; $pend = 0 }
     my %SHOWN = (input => {value => 1, placeholder => 1, alt => 1}, textarea => {placeholder => 1},
                  option => {label => 1}, optgroup => {label => 1}, img => {alt => 1});
     my %NOTEXT = map { $_ => 1 } qw(hidden checkbox radio password file image range color);
@@ -1056,6 +1067,7 @@ _browser_read_markup() { # <html_file> [guard] -> the file with the three browse
         $v =~ tr/\n\r/  /; $v =~ s/</&lt;/g; push @v, $v }
       return @v ? " " . join(" ", @v) . " " : "" }
     while ($i < $n) {
+      fin($i) if $pend;
       my $j = index($s, "<", $i);
       if ($j < 0) { $o .= substr($s, $i); last }
       $o .= substr($s, $i, $j - $i); $i = $j;
@@ -1075,6 +1087,12 @@ _browser_read_markup() { # <html_file> [guard] -> the file with the three browse
         @qs = (); my ($e, $at) = attrs(pos($s));
         if ($e < 0) { $o .= inert(substr($s, $j)); last }
         my $tag = tagtext($j, $e);
+        if ($R) {
+          my ($ha) = grep { $_->[0] eq "hidden" } @$at;
+          if ($dd) { if ($tn eq $dn) { if ($end) { $pend = 1 unless --$dd } elsif (not $WHOLE{$tn}) { $dd++ } } }
+          elsif (not $end and (($tn eq "template" and not grep { $_->[0] eq "shadowrootmode" } @$at)
+                 or $tn eq "noscript" or ($ha and lc($ha->[1]) ne "until-found"))) {
+            ($dn, $dd, $hs, $ho, $pend) = ($tn, 1, $j, length $o, $WHOLE{$tn} ? 1 : 0) } }
         if (not $end and ($tn eq "script" or $tn eq "style")) {
           my ($bs, $be) = endtag($tn, $e);
           if ($bs >= $n) { $o .= inert($tag); $i = $e; next }
@@ -1088,6 +1106,7 @@ _browser_read_markup() { # <html_file> [guard] -> the file with the three browse
           $o .= inert($tag) . inert_open(substr($s, $e, $bs - $e)) . substr($s, $bs, $be - $bs); $i = $be; next }
         $o .= inert($tag) . ($end ? "" : shown($tn, $at)); $i = $e; next }
       $o .= "&lt;"; $i = $j + 1 }
+    fin($n) if $R and ($pend or $dd);
     print $o;
   ' "${2:-digest}" "$1"
 }
@@ -1105,7 +1124,7 @@ _guard_join_spanning_tags() { # stdin -> each line-spanning inline tag removed, 
   "
 }
 
-# THE TWO ADDED READINGS' LAST STEP (#2285). Writes each kept line break after its word, so the line count is
+# THE ADDED READINGS' LAST STEP (#2285). Writes each kept line break after its word, so the line count is
 # what it was. Drops each character of the two classes _GUARD_CF_OCTAL and _GUARD_DI_OCTAL define, raw, or written
 # as a numeric reference, or as one of the named references whose expansion is in them: the names below are every
 # such name in HTML's table (2,231 entries), and each is dropped only where its code point is in a class. Reads a
@@ -1151,6 +1170,15 @@ strip_to_text_blocks_at_browser_read() { # <html_file> -> strip_to_text_blocks o
 }
 strip_to_joined_text_at_browser_read() { # <html_file> -> strip_to_joined_text over the same copy, words joined across a line
   ( set -o pipefail; _browser_read_markup "$1" guard | _browser_end_tags /dev/stdin | _guard_join_spanning_tags | strip_to_joined_text /dev/stdin | _guard_fold_invisible )
+}
+
+# The NINTH projection: the joined projection over the pre-pass's render copy — the guard copy with the text a
+# browser never renders dropped, each such element written as one empty inline tag carrying its line breaks —
+# read with the eighth's steps, so a word around such text is read whole, as a browser draws it. Read and credited
+# after the eighth, so a page another arm catches keeps its name (M10b), and the seventh and eighth read what they
+# read without it (M10p). Line-count preserving (M10f); `pipefail` is set inside (M10e).
+strip_to_joined_text_at_browser_render() { # <html_file> -> strip_to_joined_text over the render copy, text a browser never renders dropped
+  ( set -o pipefail; _browser_read_markup "$1" render | _browser_end_tags /dev/stdin | _guard_join_spanning_tags | strip_to_joined_text /dev/stdin | _guard_fold_invisible )
 }
 
 # The FOURTH projection: the published projection as the guard before 0.60.0 wrote it, kept as
@@ -1351,8 +1379,8 @@ _GUARD_BLOCK_TAGS='p|div|h[1-6]|li|tr|td|th|dt|dd|section|article|header|footer|
 # Unicode 17.0 database (the code points are listed in the FOLDING comment inside _build_source_hits): category
 # Cf, and property Default_Ignorable_Code_Point less Cf, so the two are disjoint and together are the union of the
 # two properties at that version. A code point a later Unicode version adds to either property is outside them.
-# ONE definition: _build_source_hits drops both before it compares, and the guard's seventh and eighth readings
-# drop both, raw or written as a reference (_guard_fold_invisible). Octal, so the text names the same bytes to awk
+# ONE definition: _build_source_hits drops both before it compares, and the guard's added readings drop both,
+# raw or written as a reference (_guard_fold_invisible). Octal, so the text names the same bytes to awk
 # and to perl on every host (M10h).
 _GUARD_CF_OCTAL='\302\255|\330[\200-\205\234]|\333\235|\334\217|\340\242[\220\221]|\340\243\242|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\244\246-\257]|\357\273\277|\357\277[\271-\273]|\360\221\202\275|\360\221\203\215|\360\223\220[\260-\277]|\360\233\262[\240-\243]|\360\235\205[\263-\272]|\363\240\200[\201\240-\277]|\363\240\201[\200-\277]'
 _GUARD_DI_OCTAL='\315\217|\341\205[\237\240]|\341\236[\264\265]|\341\240[\213-\215\217]|\342\201\245|\343\205\244|\357\270[\200-\217]|\357\276\240|\357\277[\260-\270]|\363\240\200[\200\202-\237]|\363\240[\202-\277][\200-\277]'
@@ -2789,7 +2817,7 @@ verify_publishable_content() { # <site_html> <trip_dir>
   local site_html="${1:-}" trip_dir="${2:-}"
   local recs rc rcv rcp rcj rcs rcb rck work rfile pfile jfile sfile bfile kfile vfile n np nj ns nb nk field rule value hit=0 undet=0
   local locv="" locp="" locj="" locs="" locb="" lock="" loc="" proj="" stv=0 stp=0 stj=0 sts=0 stb=0 stk=0
-  local rce rcf efile ffile ne nf loce="" locf="" ste=0 stf=0
+  local rce rcf efile ffile ne nf loce="" locf="" ste=0 stf=0 rcg gfile ng locg="" stg=0
 
   if [ -z "$site_html" ] || [ -z "$trip_dir" ]; then
     warn "guard: content check needs a rendered site and a trip dir"; return 2
@@ -2800,20 +2828,21 @@ verify_publishable_content() { # <site_html> <trip_dir>
 
   work="$(mktemp -d)" || { warn "guard: could not stage the content check"; return 2; }
   rfile="$work/render.words"; pfile="$work/published.words"; jfile="$work/joined.words"; sfile="$work/shape.words"; bfile="$work/browser-visible.words"; kfile="$work/browser-joined.words"; vfile="$work/value.words"
-  efile="$work/read-visible.words"; ffile="$work/read-joined.words"
+  efile="$work/read-visible.words"; ffile="$work/read-joined.words"; gfile="$work/render-joined.words"
 
-  # EIGHT projections of the same file, matched independently, because publish copies the
+  # NINE projections of the same file, matched independently, because publish copies the
   # file and not the painting of it. The visible arm is what a reader sees; the published
   # arm is what a reader can retrieve; the joined arm is what a reader sees once an inline
   # tag that SPLIT A WORD is closed up; the shape arm is what a reader can retrieve read as the
   # guard before 0.60.0 read it, every tag and attribute name found by its shape, so a page that
   # guard blocked is blocked still (ADR-050); the fifth and sixth are the visible and the joined
   # arm over a copy whose <script>/<style> bodies end where a browser ends them, so the stretch
-  # after an end tag of another form is read as the page it is (#2117); and the seventh and eighth
-  # are the visible and the joined projection over the page as a browser tokenizes it (#2285). Each
-  # runs through _guard_arm in `decode` mode, so all eight use the SAME _norm_words on both sides of
-  # the comparison — one normalization, sixteen streams, no chance of the sides drifting — and all
-  # eight resolve a character reference before tokenization rather than on whichever arm was
+  # after an end tag of another form is read as the page it is (#2117); the seventh and eighth are
+  # the visible and the joined projection over the page as a browser tokenizes it, and the ninth the
+  # joined projection over that page with the text a browser never renders dropped (#2285). Each
+  # runs through _guard_arm in `decode` mode, so all nine use the SAME _norm_words on both sides of
+  # the comparison — one normalization, eighteen streams, no chance of the sides drifting — and all
+  # nine resolve a character reference before tokenization rather than on whichever arm was
   # remembered.
   #
   # EACH ARM'S STATUS IS READ, AND AN ARM THE GUARD COULD NOT READ IS UNDETERMINED — NEVER A
@@ -2903,7 +2932,7 @@ verify_publishable_content() { # <site_html> <trip_dir>
     warn "guard: a projection of $site_html could not be read (joined markup, a script or style body ended where a browser ends it): its pipeline exited $stk and yielded $nk words. A projection that failed or yielded nothing has not read the render, so what would be published cannot be certified, and an undetermined result is a failure, never a clean pass. The PROJECTION is the subject here, not the render or a model record: editing either clears nothing until the projection runs."
     return 2
   fi
-  # The two readings of the page as a browser tokenizes it (#2285). No word floor: on a render that cleared
+  # The seventh and eighth readings, of the page as a browser tokenizes it (#2285). No word floor: on a render that cleared
   # the floor above, a stream with no words means a projection that did not run, and it is refused as a failed
   # one is. Read after the two browser-ended readings, so every refusal still comes before the class is read.
   _guard_arm decode strip_to_text_blocks_at_browser_read "$site_html" "$efile" || ste=$?
@@ -2920,6 +2949,15 @@ verify_publishable_content() { # <site_html> <trip_dir>
     warn "guard: a projection of $site_html could not be read (joined markup, the page read as a browser tokenizes it): its pipeline exited $stf and yielded $nf words. A projection that failed or yielded nothing has not read the render, so what would be published cannot be certified, and an undetermined result is a failure, never a clean pass. The PROJECTION is the subject here, not the render or a model record: editing either clears nothing until the projection runs."
     return 2
   fi
+  # The reading of the page with the text a browser never renders dropped (#2285). No word floor, for the same
+  # reason, and read after the eighth, so every refusal still comes before the class is read.
+  _guard_arm decode strip_to_joined_text_at_browser_render "$site_html" "$gfile" || stg=$?
+  ng="$(_guard_words "$gfile")"; ng="${ng:-0}"
+  if [ "$stg" -ne 0 ] || [ "$ng" -eq 0 ]; then
+    rm -rf "$work"
+    warn "guard: a projection of $site_html could not be read (joined markup, the page read as a browser tokenizes it, text it never renders dropped): its pipeline exited $stg and yielded $ng words. A projection that failed or yielded nothing has not read the render, so what would be published cannot be certified, and an undetermined result is a failure, never a clean pass. The PROJECTION is the subject here, not the render or a model record: editing either clears nothing until the projection runs."
+    return 2
+  fi
 
   recs="$(nonpublishable_values "$trip_dir" "$site_html")" && rc=0 || rc=$?
   if [ "$rc" -ne 0 ]; then rm -rf "$work"; return 2; fi
@@ -2932,7 +2970,7 @@ verify_publishable_content() { # <site_html> <trip_dir>
     [ -n "${rule:-}" ] || continue
     printf '%s' "$value" | _norm_words > "$vfile"
     # _guard_match now writes the winning render position to stdout on a HIT and nothing
-    # at all otherwise, so all eight arms are captured. The exit-status contract is unchanged,
+    # at all otherwise, so all nine arms are captured. The exit-status contract is unchanged,
     # and so is the errexit behaviour: this function already runs as the left operand of
     # `||` at its call site, which suspends errexit through the whole body — the same
     # property the `rcv=$?` idiom depended on before.
@@ -2944,7 +2982,8 @@ verify_publishable_content() { # <site_html> <trip_dir>
     lock="$(_guard_match "$rule" "$vfile" "$kfile")"; rck=$?
     loce="$(_guard_match "$rule" "$vfile" "$efile")"; rce=$?
     locf="$(_guard_match "$rule" "$vfile" "$ffile")"; rcf=$?
-    # Combine the eight arms. A hit on ANY projection is a hit — the value is in the
+    locg="$(_guard_match "$rule" "$vfile" "$gfile")"; rcg=$?
+    # Combine the nine arms. A hit on ANY projection is a hit — the value is in the
     # file either way. Otherwise the first arm, in the arms' own order, whose code is not a
     # plain no-match carries the verdict. Every such code but one is a property of the VALUE
     # (its keyability floor, its distinctiveness) rather than of the projection, so the arms
@@ -2955,7 +2994,7 @@ verify_publishable_content() { # <site_html> <trip_dir>
     # a no-match — unless the visible arm reports the value a declared non-key (4), which carries
     # the verdict before any other arm's code is read, so a matcher failure there is not
     # reported. No value can pass that way: a declared non-key is unmatched on every arm.
-    if   [ "$rcv" -eq 0 ] || [ "$rcp" -eq 0 ] || [ "$rcj" -eq 0 ] || [ "$rcs" -eq 0 ] || [ "$rcb" -eq 0 ] || [ "$rck" -eq 0 ] || [ "$rce" -eq 0 ] || [ "$rcf" -eq 0 ]; then rc=0
+    if   [ "$rcv" -eq 0 ] || [ "$rcp" -eq 0 ] || [ "$rcj" -eq 0 ] || [ "$rcs" -eq 0 ] || [ "$rcb" -eq 0 ] || [ "$rck" -eq 0 ] || [ "$rce" -eq 0 ] || [ "$rcf" -eq 0 ] || [ "$rcg" -eq 0 ]; then rc=0
     elif [ "$rcv" -eq 1 ] && [ "$rcp" -ne 1 ]; then rc="$rcp"
     elif [ "$rcv" -eq 1 ] && [ "$rcj" -ne 1 ]; then rc="$rcj"
     elif [ "$rcv" -eq 1 ] && [ "$rcs" -ne 1 ]; then rc="$rcs"
@@ -2963,6 +3002,7 @@ verify_publishable_content() { # <site_html> <trip_dir>
     elif [ "$rcv" -eq 1 ] && [ "$rck" -ne 1 ]; then rc="$rck"
     elif [ "$rcv" -eq 1 ] && [ "$rce" -ne 1 ]; then rc="$rce"
     elif [ "$rcv" -eq 1 ] && [ "$rcf" -ne 1 ]; then rc="$rcf"
+    elif [ "$rcv" -eq 1 ] && [ "$rcg" -ne 1 ]; then rc="$rcg"
     else rc="$rcv"; fi
     # The HIT arm reports a position in the EVALUAND — the file the guard was asked to
     # certify — because that is the artifact the operator has to edit. The model
@@ -2971,15 +3011,15 @@ verify_publishable_content() { # <site_html> <trip_dir>
     # `member` column is gone: it only ever carried the declaring parse limb (`entry` or
     # `field`), never a member name, so it named nothing an operator could act on.
     #
-    # Only the eight HIT arms carry a locator. The other three fire when NOTHING matched,
+    # Only the nine HIT arms carry a locator. The other three fire when NOTHING matched,
     # so no render position exists and none may be synthesised; their finding is genuinely
     # about the record, so the model coordinate is the right one and each says which
     # surface its remedy is on.
     #
-    # INT-1 — THE PROJECTION ENUM IS CLOSED AND NOW CARRIES EIGHT VALUES. It shipped as a
+    # INT-1 — THE PROJECTION ENUM IS CLOSED AND NOW CARRIES NINE VALUES. It shipped as a
     # closed TWO-value enum; the joined arm required a third, the shape arm a fourth (ADR-050),
-    # the two browser-ended readings a fifth and a sixth (#2117), and the two browser-read readings
-    # a seventh and an eighth (#2285), and the selection order is
+    # the two browser-ended readings a fifth and a sixth (#2117), and the three browser-read readings
+    # a seventh, an eighth and a ninth (#2285), and the selection order is
     # the arms' own order so the attribution names the WEAKEST projection that saw it — visible
     # text first, because that is the one the operator can read on the page, and each added arm
     # after every earlier one, so a page another arm catches keeps that arm's name. The tag stays a structural fact carrying no class content: a
@@ -2992,7 +3032,8 @@ verify_publishable_content() { # <site_html> <trip_dir>
          elif [ "$rcb" -eq 0 ]; then loc="$locb"; proj="visible text, a script or style body ended where a browser ends it"
          elif [ "$rck" -eq 0 ]; then loc="$lock"; proj="joined markup, a script or style body ended where a browser ends it"
          elif [ "$rce" -eq 0 ]; then loc="$loce"; proj="visible text, the page read as a browser tokenizes it"
-         else loc="$locf"; proj="joined markup, the page read as a browser tokenizes it"; fi
+         elif [ "$rcf" -eq 0 ]; then loc="$locf"; proj="joined markup, the page read as a browser tokenizes it"
+         else loc="$locg"; proj="joined markup, the page read as a browser tokenizes it, text it never renders dropped"; fi
          [ -n "${loc:-}" ] && [ "$loc" != "0" ] || loc="?"
          warn "guard: a non-publishable value reached the published file at $site_html:$loc ($proj)."
          warn "guard: fix the RENDER at that line — deleting the model record clears this abort WITHOUT clearing the leak."
@@ -3019,7 +3060,7 @@ EOF
 # ── WHY A SECOND EVALUAND AND NOT A SECOND MECHANISM ─────────────────────────
 # outputs/change-summary.md (C20) is `publish: internal`. It is shared by the
 # organizer out of band and never reaches the render, so verify_publishable_content
-# never sees it: that function is HTML-bound on all eight of its projections and is called
+# never sees it: that function is HTML-bound on all nine of its projections and is called
 # from exactly one site, cmd_publish's plaintext limb, on the file being published.
 # Reusing it here would mean either widening it to a second evaluand class or calling
 # it on a file it was not written for.
@@ -3488,7 +3529,7 @@ _COORD_NOTICE_CAP=512
 # is one `confirm` — not a revert, because the plan did not move. On a trip that declares approvers its approval code changes, approvals recorded for the
 # old code stop counting, and the group approves once more. No shim accepts the old digest: the old
 # reading is the one that misses the edit. The guard's two browser-ended readings end a body by the same
-# rule (_browser_end_tags), and S32d holds the two to it; its two browser-read readings run the same step.
+# rule (_browser_end_tags), and S32d holds the two to it; its three browser-read readings run the same step.
 # Graded by S32a–S32d.
 #
 # THE THREE BROWSER RULES (#2285). _browser_read_markup writes the page back as a browser reads it before
@@ -3508,7 +3549,8 @@ _COORD_NOTICE_CAP=512
 # byte. And a render whose digest now equals the earlier reading's digest of the plan last confirmed — an
 # edit that removed exactly a construct's hidden text — passes once, as it did before this change; the
 # next record taken under reading 2 ends that. Graded by S34a–S34l. The plaintext guard's seventh and eighth
-# readings read the same copy, in its guard form (_browser_read_markup <file> guard), graded by M10a–M10n.
+# readings read the same copy, in its guard form (_browser_read_markup <file> guard), and its ninth in its render
+# form (_browser_read_markup <file> render), graded by M10a–M10p.
 #
 # WHAT STILL STAYS OUT OF THE DIGEST, NAMED SO THIS IS NOT READ AS THE WHOLE ANSWER; the list is what has
 # been found, not a proof that nothing else does:
