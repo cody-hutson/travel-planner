@@ -653,8 +653,8 @@ scope decision taken at the Stage 9 re-gate:**
    they stop being true.
 
    **Paraphrase is not the only missed transform** — an earlier revision of this section implied it
-   was. It later named **three** transform classes; two of those have since been closed, and
-   residual 5 below records what is left.
+   was. It later named **three** transform classes; residual 5 below says what the guard reads of the
+   two mechanical ones, and where that is recorded.
 2. **The exit-4 declared non-key — a stopword-only third-party name, OR a stopword-only short
    third-party value.** `is_stop` applies to the name arm as it always did to the other two, so a
    member named **Will** is a *declared non-key* and their name reaching the render is not caught
@@ -692,13 +692,16 @@ scope decision taken at the Stage 9 re-gate:**
    a member named like an attribute the page carries does not abort the publish (M1r). A render
    containing the literal sentinel `zzguardblockzz` would split a block that should not have split —
    a missed match, never a false abort.
-5. **Paraphrase, and it is the only transform class left.** This residual used to name three classes
-   — paraphrase, entity encoding and mid-word tag splitting — and stated that the latter two were
-   *"open, not accepted: unlike paraphrase they are mechanical and a normalizer could close them."*
-   They are closed. A numeric or hexadecimal character reference is now resolved before tokenization
-   on every projection, and an inline tag splitting a word is closed up on a third projection; both
-   were measured publishing at `rc=0` against a verbatim control at `rc=1` before the change, and
-   aborting after it. What remains is residual 1 above, and nothing else.
+5. **Paraphrase, and what the guard reads of the two mechanical transform classes.** This residual
+   used to name three classes — paraphrase, entity encoding and mid-word tag splitting — and stated
+   that the latter two were *"open, not accepted: unlike paraphrase they are mechanical and a
+   normalizer could close them."* A numeric or hexadecimal character reference is resolved before
+   tokenization on every projection, and an inline tag splitting a word is closed up on a third
+   projection. [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds two readings that read
+   further shapes of both as a browser does: a reference written without its semicolon, a reference to
+   a character a browser does not draw, and a word split by a tag that spans lines or carries a `>`
+   inside a quoted value. That says what the guard reads of each class, not that either is closed.
+   Paraphrase is residual 1 above.
 6. **The same-block over-block, dispositioned: FIXED, with one irreducible survivor.** The
    conjunctive rule paired both class tokens inside a flat word window, so on a trip to the country
    named in the passport, in the passport's own year, ordinary destination guidance aborted the
@@ -966,3 +969,14 @@ that the attribute's own name is dropped, and M1r, whose renders expect a member
 attribute the page carries to publish, both fail. The sentence now cites M1h and M1r. It also
 read "Neither projection covers them", which was written when the guard matched two projections;
 none of them covers these names, so it reads "No projection".
+
+**Amendment (2026-11-26, Thursday) — § *Coverage boundary*, residual 5, and the sentence of residual 1
+that points to it: the claim that entity encoding and mid-word tag splitting were closed is corrected;
+no decision changes.** Residual 5 said of the two classes *"They are closed"* and ended *"What remains
+is residual 1 above, and nothing else."*, and residual 1 said *"two of those have since been closed"*.
+A transform class is read shape by shape: the changes that resolved a numeric reference and closed up an
+inline tag read the shapes measured when they were made, and [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md)
+adds two readings that read further shapes of both as a browser does. Each sentence now says what the
+guard reads and where that is recorded, and the claim that nothing but paraphrase remains is
+withdrawn; paraphrase is still residual 1. The `Status:` line's account of the seventh amendment
+records what that amendment did, and stands as written.
