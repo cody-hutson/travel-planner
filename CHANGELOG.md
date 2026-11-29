@@ -49,18 +49,18 @@ it is written as a character or as a reference, and a code point a later Unicode
 is not; so are the three control characters Chromium draws nothing for between two letters, U+0008,
 U+001D and U+007F; and a numeric character reference is read as a browser reads it, with or without its
 semicolon, in decimal or in hexadecimal after `x` or `X`. The joined one also reads a word whole across
-a tag that spans lines. A further reading, of the joined text again, reads the page with the text a
-browser never renders dropped: a `<template>` that declares no shadow root, a `<noscript>` as read
-while script runs, an element whose `hidden` attribute is not `until-found`, an `<rp>`, a `<noembed>`,
-a `<noframes>`, an `<audio>` with no `controls` attribute, and a `<title>` once the page's body has
-begun; so a word written around such text is read whole. Text a style sheet hides is read as the file carries it. The check that
-reads a site's build sources drops the two Unicode classes before it compares. A page holding a NUL byte is
-refused before any reading runs. Each kind of page this work found is read by one of them, and a value the page
-shows there stops the publish, the refusal naming the reading that found it. That is what these
-readings add, not a claim that nothing else can reach a plaintext page: the guard's decision record
-states what it still does not read. Every page the guard stopped before is stopped as before, under
-the same name and at the same line. A plaintext publish takes longer, a little more than half as long
-again on a very long page.
+a tag that spans lines. A further reading, of the joined text again, reads the page with these elements
+each written as one empty inline tag, which it closes up as the joined reading closes up an inline tag:
+a `<template>` with no `shadowrootmode` attribute, a `<noscript>` as read while script runs, an element
+whose `hidden` attribute is not `until-found`, an `<rp>`, a `<noembed>`, a `<noframes>`, an `<audio>`
+with no `controls` attribute, and a `<title>` once the page's body has begun. Text the page's own styles
+hide is read as the file carries it. The check that reads a site's build sources drops the two Unicode
+classes before it compares. A page holding a NUL byte is refused before any reading runs. A value one of
+these readings finds stops the publish, the refusal naming the reading that found it. That is what these
+readings add, and it is not a claim that nothing else can reach a plaintext page. Every page the guard
+stopped before is stopped still: one holding a NUL byte as undetermined, and every other under the same
+name and at the same line. A plaintext publish takes longer, a little more than half as long again on a
+very long page.
 
 **Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
 scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or dropped, and no file

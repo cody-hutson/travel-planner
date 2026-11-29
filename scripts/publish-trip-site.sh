@@ -1180,9 +1180,9 @@ strip_to_joined_text_at_browser_read() { # <html_file> -> strip_to_joined_text o
   ( set -o pipefail; _browser_read_markup "$1" guard | _browser_end_tags /dev/stdin | _guard_join_spanning_tags | strip_to_joined_text /dev/stdin | _guard_fold_invisible )
 }
 
-# The NINTH projection: the joined projection over the pre-pass's render copy — the guard copy with the text a
-# browser never renders dropped, each such element written as one empty inline tag carrying its line breaks —
-# read with the eighth's steps, so a word around such text is read whole, as a browser draws it. Read and credited
+# The NINTH projection: the joined projection over the pre-pass's render copy — the guard copy with each element
+# its render mode names written as one empty inline tag carrying its line breaks — read with the eighth's steps, so
+# the text on either side of that tag is read joined, as the eighth reads it across an inline tag. Read and credited
 # after the eighth, so a page another arm catches keeps its name (M10b), and the seventh and eighth read what they
 # read without it (M10p). Line-count preserving (M10f); `pipefail` is set inside (M10e).
 strip_to_joined_text_at_browser_render() { # <html_file> -> strip_to_joined_text over the render copy, text a browser never renders dropped

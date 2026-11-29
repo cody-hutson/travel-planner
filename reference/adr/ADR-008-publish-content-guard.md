@@ -656,8 +656,8 @@ scope decision taken at the Stage 9 re-gate:**
    was. It later named **three** transform classes; residual 5 below says what the guard reads of the
    two mechanical ones, and where that is recorded.
 
-   **No reading applies a style sheet.** Text a style rule keeps from rendering, such as an element
-   styled `display: none`, is read as the file carries it, on each projection.
+   **No reading applies a style sheet.** Text a rule in the page's own styles keeps from rendering, such
+   as an element styled `display: none`, is read as the file carries it, on each projection.
    [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) records the text HTML's own
    rules keep from rendering that one of its readings drops, and the text it reads as written.
 2. **The exit-4 declared non-key — a stopword-only third-party name, OR a stopword-only short

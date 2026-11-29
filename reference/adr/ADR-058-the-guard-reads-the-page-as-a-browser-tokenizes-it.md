@@ -131,15 +131,15 @@ or `X`, with or without its semicolon, with leading zeros, and with the code poi
 it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 
 **5. What the ninth reads.** The render copy, `_browser_read_markup <file> render`, is the guard copy
-with these elements written out: a `<template>` that declares no shadow root (`shadowrootmode`); a
+with these elements written out: a `<template>` with no `shadowrootmode` attribute; a
 `<noscript>`; an element whose `hidden` attribute has any value but `until-found`, in any letter case;
 an `<rp>`, a `<noembed>` and a `<noframes>`; an `<audio>` with no `controls` attribute; and a
 `<title>` once the body has begun, that is after a start tag HTML does not place in a head, `<body>`
 among them, or after text other than white space. Each such element, from its start tag to the end of its own end
 tag, nested elements of its name counted, a void or raw-text one taken whole and one never ended
 running to the end of the file, is written as one empty inline tag carrying the element's line
-breaks. The ninth reading reads that copy with the eighth's steps, so a word written around such text
-is read whole, as a browser draws it. The seventh and eighth read the guard copy and never the render
+breaks. The ninth reading reads that copy with the eighth's steps, so the text on either side of that
+tag is read joined, as the eighth reads the text on either side of an inline tag. The seventh and eighth read the guard copy and never the render
 copy (M10p), so the catches they make stand, and text written inside such an element is read as text
 by each other reading.
 
@@ -154,8 +154,9 @@ check refuses a bound file holding one (M10q).
 - Each shape of page the design found is read by one of the added readings, and a value written in
   it aborts a plaintext publish, the refusal naming the reading that found it; group M, arm M10a,
   grades each shape.
-- Every page an earlier arm catches keeps the name and the line it carried (M10b, M10c), and the
-  seventh and eighth read what they read without the render copy (M10p).
+- Every page an earlier arm catches keeps the name and the line it carried (M10b, M10c), save one
+  holding a NUL byte, which is refused as Decision 6 says; and the seventh and eighth read what they
+  read without the render copy (M10p).
 - One pre-pass serves the digest and the guard (M10g), the guard copy differing from the digest's
   copy only as Decision 4 states (M10i); each class of characters a browser does not draw has one
   definition, the two Unicode classes read by the render guard and the build-source check (M10h), the
@@ -171,11 +172,11 @@ check refuses a bound file holding one (M10q).
   the guard's coverage boundary is [ADR-008](ADR-008-publish-content-guard.md)'s. The copy's own
   stated limits — the text the comment above `strip_to_itinerary_text` names as still read otherwise,
   SVG and MathML among it — hold for each of them: an SVG `<desc>` and a MathML annotation are read as
-  text, and so is an SVG `<title>`, save in the ninth, which drops a `<title>` once the body has begun. None of them applies a style sheet, so text a style rule keeps from
+  text, and so is an SVG `<title>`, save in the ninth, which drops a `<title>` once the body has
+  begun. None of them applies a style sheet: text a rule in the page's own styles keeps from
   rendering, such as an element styled `display: none`, is read as the file carries it.
-- **A page whose ordinary words carry characters a browser does not draw is read with them dropped,**
-  so a word is read as a browser draws it. That cannot remove a word or add one, and no clean page
-  the suite renders gains an abort (M10d).
+- **A page whose ordinary words carry characters of these classes is read with them dropped,** and no
+  clean page the suite renders gains an abort (M10d).
 - **Line counts are graded, not assumed:** each reading's steps keep the page's line count, and a hit
   reports the line the value is on (M10f).
 

@@ -4979,9 +4979,9 @@ m10j_assert() { # one verdict
 }
 m10j_assert
 
-# M10k–M10n — A MATCHER THAT FAILS ON ONE LATER READING'S STREAM ALONE IS UNDETERMINED (rc=2). L17's matcher cell
+# M10k–M10o — A MATCHER THAT FAILS ON ONE LATER READING'S STREAM ALONE IS UNDETERMINED (rc=2). L17's matcher cell
 # fails the matcher on every joined stream at once, so the third arm's code is the one read. Each of these fails
-# it on the stream of one reading only — the seventh, the eighth, the fifth or the sixth — so that reading's own
+# it on the stream of one reading only — the seventh, the eighth, the fifth, the sixth or the ninth — so that reading's own
 # non-hit code is what the guard has to read. L4a's clean render, which publishes with the matcher working, must
 # then be refused as UNDETERMINED. CONTROL, graded first: with nothing stubbed it publishes (rc=0), and the stub
 # leaves a marker on the stream it answered for, so a refusal is that stream's.
