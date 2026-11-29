@@ -4381,16 +4381,16 @@ m10_read() { # <render> <trip_dir> [six] -> "<status>|<line>|<projection>" of th
 }
 # The design the record rejects, built here: the visible and joined arms read the pre-pass's copy in place,
 # and no reading is added. It is the sensitivity arm of M10b and M10c, and M10c's armed-red.
-m10_gb_vis() { ( set -o pipefail; _browser_read_markup "$1" | strip_to_text_blocks /dev/stdin ); }
-m10_gb_joi() { ( set -o pipefail; _browser_read_markup "$1" | strip_to_joined_text /dev/stdin ); }
-M10_GB_SED='s/_guard_arm decode strip_to_text_blocks "\$site_html"/_guard_arm decode m10_gb_vis "$site_html"/
-s/_guard_arm decode strip_to_joined_text "\$site_html"/_guard_arm decode m10_gb_joi "$site_html"/'
-m10_gb_install() { # the in-place design, in the caller's subshell
-  eval "$(pp_body verify_publishable_content | sed "$M10_GB_SED")"
+m10_inplace_vis() { ( set -o pipefail; _browser_read_markup "$1" | strip_to_text_blocks /dev/stdin ); }
+m10_inplace_joi() { ( set -o pipefail; _browser_read_markup "$1" | strip_to_joined_text /dev/stdin ); }
+M10_INPLACE_SED='s/_guard_arm decode strip_to_text_blocks "\$site_html"/_guard_arm decode m10_inplace_vis "$site_html"/
+s/_guard_arm decode strip_to_joined_text "\$site_html"/_guard_arm decode m10_inplace_joi "$site_html"/'
+m10_inplace_install() { # the in-place design, in the caller's subshell
+  eval "$(pp_body verify_publishable_content | sed "$M10_INPLACE_SED")"
   m10_twins
 }
-m10_gb_read() { # <render> <trip_dir> -> the guard's verdict under the in-place design, as m10_read prints it
-  ( m10_gb_install; m10_read "$1" "$2" )
+m10_inplace_read() { # <render> <trip_dir> -> the guard's verdict under the in-place design, as m10_read prints it
+  ( m10_inplace_install; m10_read "$1" "$2" )
 }
 M10_SHY="$(printf '\302\255')"; M10_ZW="$(printf '\342\200\213')"; M10_VS="$(printf '\357\270\217')"
 M10_SPLIT='Rowan travels on a Rurit<b>anian</b> passport, valid to 2033.'
@@ -4479,9 +4479,9 @@ m10a_assert
 # and the same line. A page the guard as it stands publishes, its twins-read guard publishes too, since the
 # guard ORs its arms, so it is not graded twice. SENSITIVITY, in the arm: the in-place design, the visible and
 # joined arms reading the pre-pass's copy with no reading added, renames at least one page.
-M10B_E5=""
+M10B_CLASS=""
 m10b_page() { # <name> <markup>
-  mrender "$WORK/m10b_$1.html" "$2"; M10B_E5="$M10B_E5 $WORK/m10b_$1.html"
+  mrender "$WORK/m10b_$1.html" "$2"; M10B_CLASS="$M10B_CLASS $WORK/m10b_$1.html"
 }
 m10b_page stray   "<p>Arrive < 18:30, $M10_PLAIN</p>"
 m10b_page card    "<script-card><p>$M10_PLAIN</p></script-card><script>var tail = 2;</script>"
@@ -4492,7 +4492,7 @@ m10b_page label   "<select><option label=\"$M10_PLAIN\">x</option></select>"
 m10b_page title   "<p title=\"$M10_PLAIN\">Day 1.</p>"
 m10b_assert() { # one verdict
   local f w o g n=0 kept=0 bad="" ren=0 nbig=0
-  for f in $M10B_E5 "$WORK"/m_*.html "$WORK"/m1[a-z]*.html "$WORK"/m7*.html "$WORK"/m9*.html; do
+  for f in $M10B_CLASS "$WORK"/m_*.html "$WORK"/m1[a-z]*.html "$WORK"/m7*.html "$WORK"/m9*.html; do
     [ -r "$f" ] || continue
     [ "$(wc -c < "$f")" -lt 65536 ] || { nbig=$((nbig+1)); continue; }
     w="$(m10_read "$f" "$M10_TD")"
@@ -4502,8 +4502,8 @@ m10b_assert() { # one verdict
     n=$((n+1))
     if [ "$w" = "$o" ]; then kept=$((kept+1)); else bad="$bad ${f##*/}($o -> $w)"; break; fi
   done
-  for f in $M10B_E5; do
-    o="$(m10_read "$f" "$M10_TD" six)"; g="$(m10_gb_read "$f" "$M10_TD")"
+  for f in $M10B_CLASS; do
+    o="$(m10_read "$f" "$M10_TD" six)"; g="$(m10_inplace_read "$f" "$M10_TD")"
     [ "${o%%|*}" = 1 ] && [ "$g" != "$o" ] && ren=$((ren+1))
   done
   if [ "$n" -ge 30 ] && [ "$kept" -eq "$n" ] && [ "$ren" -ge 1 ]; then
@@ -4523,7 +4523,7 @@ mrender "$M10C_P" '<p>Rowan travels on a Ruritanian <img alt="harbour view" src=
 m10c_assert() { # one verdict
   local h s g wr hl
   wr="$(_browser_read_markup "$M10C_P" 2>/dev/null)"
-  h="$(m10_read "$M10C_P" "$M10_TD")"; s="$(m10_read "$M10C_P" "$M10_TD" six)"; g="$(m10_gb_read "$M10C_P" "$M10_TD")"
+  h="$(m10_read "$M10C_P" "$M10_TD")"; s="$(m10_read "$M10C_P" "$M10_TD" six)"; g="$(m10_inplace_read "$M10C_P" "$M10_TD")"
   case "$wr" in *'Ruritanian <img alt="harbour view" src="a.png"> harbour view '*) ;; *)
     FAIL "M10c: CONTROL — the pre-pass does not write the first image's alt text between the value's words, so the page does not separate them"; return 0 ;; esac
   hl="${h#*|}"; hl="${hl%%|*}"
@@ -4716,7 +4716,7 @@ m10h_assert
 M10I_C="$WORK/m10i_title.html"; mrender "$M10I_C" '<p title="a>b">Day 1.</p>'
 m10i_gt() { perl -ne '$c += () = /&gt;/g; END { print $c + 0 }' "$1"; }   # <file> -> how many &gt; it carries
 m10i_assert() { # one verdict
-  local f n=0 same=0 bad="" big=0 gb gd ctl=0
+  local f n=0 same=0 bad="" big=0 ng nd ctl=0
   _browser_read_markup "$M10I_C" > "$WORK/m10i_d.out" 2>/dev/null; _browser_read_markup "$M10I_C" guard > "$WORK/m10i_g.out" 2>/dev/null
   if [ -s "$WORK/m10i_d.out" ] && [ -s "$WORK/m10i_g.out" ] && ! cmp -s "$WORK/m10i_d.out" "$WORK/m10i_g.out"; then ctl=1; fi
   if [ "$ctl" -ne 1 ]; then
@@ -4733,11 +4733,11 @@ m10i_assert() { # one verdict
   done
   _browser_read_markup "$M10D_BIG" > "$WORK/m10i_bd.out" 2>/dev/null; _browser_read_markup "$M10D_BIG" guard > "$WORK/m10i_bg.out" 2>/dev/null
   cmp -s "$WORK/m10i_bd.out" "$M10D_BIG" && big=1
-  gd="$(m10i_gt "$WORK/m10i_bd.out")"; gb="$(m10i_gt "$WORK/m10i_bg.out")"
-  if [ "$n" -ge 40 ] && [ "$same" -eq "$n" ] && [ "$big" -eq 1 ] && [ "$gb" -gt "$gd" ]; then
-    PASS "M10i: the guard's copy differs from the digest's only where a quoted value carries a '>' — over $n pages, the large render among them, the two copies are byte-identical once every '&gt;' is read as '>'; the large render's digest copy is the render byte for byte, and its guard copy carries $gb '&gt;' to the digest copy's $gd; CONTROL — a page whose title carries a '>' is written differently by the two"
+  nd="$(m10i_gt "$WORK/m10i_bd.out")"; ng="$(m10i_gt "$WORK/m10i_bg.out")"
+  if [ "$n" -ge 40 ] && [ "$same" -eq "$n" ] && [ "$big" -eq 1 ] && [ "$ng" -gt "$nd" ]; then
+    PASS "M10i: the guard's copy differs from the digest's only where a quoted value carries a '>' — over $n pages, the large render among them, the two copies are byte-identical once every '&gt;' is read as '>'; the large render's digest copy is the render byte for byte, and its guard copy carries $ng '&gt;' to the digest copy's $nd; CONTROL — a page whose title carries a '>' is written differently by the two"
   else
-    FAIL "M10i: $same of $n pages (want at least 40, all:${bad:- none}) read the same once '&gt;' is read as '>'; the large render's digest copy is the render byte for byte: $big (want 1); its guard copy carries $gb '&gt;' to $gd (want more)"
+    FAIL "M10i: $same of $n pages (want at least 40, all:${bad:- none}) read the same once '&gt;' is read as '>'; the large render's digest copy is the render byte for byte: $big (want 1); its guard copy carries $ng '&gt;' to $nd (want more)"
   fi
 }
 m10i_assert
@@ -13169,7 +13169,8 @@ s34f_assert() { # one verdict
 # ── S34g — ONE DEFINITION. strip_to_itinerary_text reads the three rules through exactly one call of
 # _browser_read_markup and carries no copy of them: across every function this run defines, the pre-pass's
 # own step (`sub inert_open`) occurs in one parsed body, the pre-pass's. CONTROL: the scan finds that step
-# in _browser_read_markup's body, and finds the one call.
+# in _browser_read_markup's body, and finds the one call. M10g holds the call sites across the digest and the
+# guard.
 s34g_assert() { # one verdict
   local fn calls own hold="" n=0 step='sub inert'
   step="${step}_open"   # built in two pieces, so this arm's own body never carries the step it scans for
@@ -14150,7 +14151,7 @@ m10_m_lt()       { s33_rewrite _browser_read_markup '$v =~ s/>/&gt;/g;' '$v =~ s
 m10_m_nosemi()   { s33_rewrite _guard_fold_invisible 's/&#((?>[xX][0-9A-Fa-f]+|[0-9]+))(?!;)/&#$1;/g;' ''; }
 s33_mut "M10a-mut" "the two added readings read as their twins" m10_twins m10a_assert
 s33_mut "M10b-mut" "the seventh reading credited before the visible arm" m10_m_swap m10b_assert
-s33_mut "M10c-mut" "the visible and joined arms reading the pre-pass's copy in place, no reading added" m10_gb_install m10c_assert
+s33_mut "M10c-mut" "the visible and joined arms reading the pre-pass's copy in place, no reading added" m10_inplace_install m10c_assert
 s33_mut "M10d-mut" "the fold writing a protected value where it drops a character" m10_m_insert m10d_assert
 s33_mut "M10e-mut" "the seventh reading's refusal taken out of the guard" m10_m_norefuse m10e_assert
 s33_mut "M10f-mut" "the fold dropping the line breaks the join step keeps" m10_m_nobreak m10f_assert
