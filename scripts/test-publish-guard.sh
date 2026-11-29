@@ -14343,7 +14343,7 @@ s33_mut "M10d-mut" "the fold writing a protected value where it drops a characte
 s33_mut "M10e-mut" "the seventh reading's refusal taken out of the guard" m10_m_norefuse m10e_assert
 s33_mut "M10f-mut" "the fold dropping the line breaks the join step keeps" m10_m_nobreak m10f_assert
 s33_mut "M10g-mut" "the seventh reading calling a copy of the pre-pass" m10_m_copy m10g_assert
-s33_mut "M10h-mut" "the fold carrying the variation-selector class as a literal" m10_m_literal m10h_assert
+s33_mut "M10h-mut" "the fold carrying the default-ignorable class as a literal" m10_m_literal m10h_assert
 s33_mut "M10i-mut" "the guard copy writing a < inside a quoted value as &lt; too" m10_m_lt m10i_assert
 s33_mut "M10j-mut" "the fold's numeric rule reading only a reference written with its semicolon" m10_m_nosemi m10j_assert
 s33_mut "M10k-mut" "the seventh reading's non-hit code left out of the combine" "m10_m_limb e" m10_cell_assert M10k read-visible "the seventh reading"

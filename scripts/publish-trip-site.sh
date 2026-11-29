@@ -996,9 +996,12 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # a tag the file ends inside, or whose quoted value never closes, takes the rest of the file, made inert, as a
 # browser reads it. On a page carrying none of the three, the output is byte-identical to the input, so the
 # digest is unchanged by construction (S34d). Linear: every search either consumes its input or ends the scan
-# (S34e). A second argument, guard, gives the guard's copy: raw \001 bytes dropped, and a > inside a quoted
-# attribute value written &gt;, so a reading of it ends each tag where a browser ends it (M10i). Its readers are
-# strip_to_itinerary_text and the guard's seventh and eighth readings (M10g).
+# (S34e). A comment ends where a browser ends it: at <!--> or <!--->, else at the first --> or --!> after its
+# opener, else at the end of the file. A second argument, guard, gives the guard's copy, which differs from the
+# digest's copy in three ways: raw \001 bytes are dropped; a > inside a quoted attribute value is written &gt;;
+# and each < and > inside a comment is written &lt; and &gt;, a comment the file ends inside ended by a > after
+# the file's last byte. So a reading of it ends each tag and each comment where a browser ends them (M10i). Its
+# readers are strip_to_itinerary_text and the guard's seventh and eighth readings (M10g).
 _browser_read_markup() { # <html_file> [guard] -> the file with the three browser rules written in, on stdout
   perl -0777 -ne '
     BEGIN { $G = (shift @ARGV) eq "guard" }
@@ -1036,6 +1039,9 @@ _browser_read_markup() { # <html_file> [guard] -> the file with the three browse
       for my $q (reverse @qs) { my $v = substr($t, $q->[0] - $j, $q->[1] - $q->[0]); $v =~ s/>/&gt;/g;
         substr($t, $q->[0] - $j, $q->[1] - $q->[0]) = $v }
       return $t }
+    sub comtext { my ($j, $e, $k) = @_; my $w = inert(substr($s, $j + 4, $e - $j - 4 - $k));
+      $w =~ s/</&lt;/g; $w =~ s/>/&gt;/g;
+      return "<!--" . $w . ($k ? substr($s, $e - $k, $k) : ">") }
     my %SHOWN = (input => {value => 1, placeholder => 1, alt => 1}, textarea => {placeholder => 1},
                  option => {label => 1}, optgroup => {label => 1}, img => {alt => 1});
     my %NOTEXT = map { $_ => 1 } qw(hidden checkbox radio password file image range color);
@@ -1055,11 +1061,11 @@ _browser_read_markup() { # <html_file> [guard] -> the file with the three browse
       $o .= substr($s, $i, $j - $i); $i = $j;
       my $c1 = substr($s, $j + 1, 1);
       if (substr($s, $j, 4) eq "<!--") {
-        pos($s) = $j + 4; my $e;
-        if ($s =~ /\G-?>/gc) { $e = pos($s) }
-        elsif (not $nocom and $s =~ /\G.*?--!?>/gcs) { $e = pos($s) }
-        else { $nocom = 1; $e = $n }
-        $o .= inert(substr($s, $j, $e - $j)); $i = $e; next }
+        pos($s) = $j + 4; my ($e, $k);
+        if ($s =~ /\G-?>/gc) { $e = pos($s); $k = $e - $j - 4 }
+        elsif (not $nocom and $s =~ /\G.*?(--!?>)/gcs) { $e = pos($s); $k = length $1 }
+        else { $nocom = 1; $e = $n; $k = 0 }
+        $o .= $G ? comtext($j, $e, $k) : inert(substr($s, $j, $e - $j)); $i = $e; next }
       if ($c1 eq "!" or $c1 eq "?" or ($c1 eq "/" and substr($s, $j + 2, 1) !~ /^[A-Za-z]$/)) {
         my $e = index($s, ">", $j + 1); $e = $e < 0 ? $n : $e + 1;
         $o .= inert(substr($s, $j, $e - $j)); $i = $e; next }
@@ -1100,23 +1106,35 @@ _guard_join_spanning_tags() { # stdin -> each line-spanning inline tag removed, 
 }
 
 # THE TWO ADDED READINGS' LAST STEP (#2285). Writes each kept line break after its word, so the line count is
-# what it was. Drops each character of the two classes _GUARD_CF_OCTAL and _GUARD_VS_OCTAL define, raw, or written
+# what it was. Drops each character of the two classes _GUARD_CF_OCTAL and _GUARD_DI_OCTAL define, raw, or written
 # as a numeric reference, or as one of the named references whose expansion is in them: the names below are every
-# such name in HTML's table (2,231 entries), and each is dropped only where its code point is in a class. Writes the
-# semicolon into a numeric reference written without one, so _decode_entities reads it as a browser does. Runs
-# before _guard_arm's decode, line by line, and every substitution consumes what it reads, so it is linear.
-_guard_fold_invisible() { # stdin -> kept line breaks written after their word; a dropped character, raw or as a reference, removed; a numeric reference given its semicolon
-  CF="$_GUARD_CF_OCTAL" VS="$_GUARD_VS_OCTAL" perl -pe '
-    BEGIN { $D = qr/(?:$ENV{CF}|$ENV{VS})/;
+# such name in HTML's table (2,231 entries), and each is dropped only where its code point is in a class. Reads a
+# numeric reference as HTML's tokenizer reads it — decimal, or hexadecimal after x or X, with or without its
+# semicolon and with any leading zeros; zero, a surrogate or a value past U+10FFFF read as U+FFFD, and 0x80–0x9F
+# through the Windows-1252 table HTML names — and writes one it does not drop as &#<code point>;, the form
+# _decode_entities reads. Runs before _guard_arm's decode, line by line, and every substitution consumes what it
+# reads, so it is linear.
+_guard_fold_invisible() { # stdin -> kept line breaks written after their word; a dropped character, raw or as a reference, removed; a numeric reference read as a browser reads it
+  CF="$_GUARD_CF_OCTAL" DI="$_GUARD_DI_OCTAL" perl -pe '
+    BEGIN { $D = qr/(?:$ENV{CF}|$ENV{DI})/;
       %N = (shy => 0xAD, ZeroWidthSpace => 0x200B, NegativeVeryThinSpace => 0x200B, NegativeThinSpace => 0x200B,
             NegativeMediumSpace => 0x200B, NegativeThickSpace => 0x200B, zwnj => 0x200C, zwj => 0x200D, lrm => 0x200E,
             rlm => 0x200F, NoBreak => 0x2060, ApplyFunction => 0x2061, af => 0x2061, InvisibleTimes => 0x2062,
-            it => 0x2062, InvisibleComma => 0x2063, ic => 0x2063) }
+            it => 0x2062, InvisibleComma => 0x2063, ic => 0x2063);
+      %W = (0x80 => 0x20AC, 0x82 => 0x201A, 0x83 => 0x0192, 0x84 => 0x201E, 0x85 => 0x2026, 0x86 => 0x2020,
+            0x87 => 0x2021, 0x88 => 0x02C6, 0x89 => 0x2030, 0x8A => 0x0160, 0x8B => 0x2039, 0x8C => 0x0152,
+            0x8E => 0x017D, 0x91 => 0x2018, 0x92 => 0x2019, 0x93 => 0x201C, 0x94 => 0x201D, 0x95 => 0x2022,
+            0x96 => 0x2013, 0x97 => 0x2014, 0x98 => 0x02DC, 0x99 => 0x2122, 0x9A => 0x0161, 0x9B => 0x203A,
+            0x9C => 0x0153, 0x9E => 0x017E, 0x9F => 0x0178) }
     sub dropped { my $c = shift; return 0 if $c > 0x10FFFF; my $u = chr($c); utf8::encode($u); return $u =~ /\A$D\z/ }
+    sub code { my ($h, $d) = @_; my $v = defined $h ? $h : $d; $v =~ s/\A0+//;
+      return 0xFFFD if length($v) > (defined $h ? 6 : 7);
+      my $c = $v eq "" ? 0 : defined $h ? hex($v) : $v + 0;
+      return 0xFFFD if $c == 0 or $c > 0x10FFFF or ($c >= 0xD800 and $c <= 0xDFFF);
+      return exists $W{$c} ? $W{$c} : $c }
     s/$D//g;
-    s{&#(?:[xX]([0-9A-Fa-f]++)|([0-9]++));?}{ dropped(defined $1 ? hex($1) : $2) ? "" : $& }ge;
+    s{&#(?:[xX]([0-9A-Fa-f]++)|([0-9]++));?}{ my $c = code($1, $2); dropped($c) ? "" : "&#$c;" }ge;
     s{&(shy(?!;)|[A-Za-z]++;)}{ my ($m, $k) = ($&, $1); $k =~ s/;\z//; (exists $N{$k} and dropped($N{$k})) ? "" : $m }ge;
-    s/&#((?>[xX][0-9A-Fa-f]+|[0-9]+))(?!;)/&#$1;/g;
     if (index($_, "\001") >= 0) { s{(\S+)}{ my $w = $1; my $k = ($w =~ tr/\001//); if ($k) { $w =~ tr/\001//d; $w .= "\n" x $k } $w }ge }
   '
 }
@@ -1124,7 +1142,7 @@ _guard_fold_invisible() { # stdin -> kept line breaks written after their word; 
 # The SEVENTH and EIGHTH projections: the visible and the joined projection, each over the guard's copy of the
 # page as a browser tokenizes it — _browser_read_markup's guard copy, its script and style bodies then ended
 # where a browser ends them. The eighth joins a word across an inline tag that spans lines; both then drop what a
-# browser does not draw and give a bare numeric reference its semicolon (_guard_fold_invisible). Read and
+# browser does not draw and read a numeric reference as a browser reads it (_guard_fold_invisible). Read and
 # credited after the six earlier readings, so a page another arm catches keeps its name (M10b). Line-count
 # preserving (M10f). `pipefail` is set inside, so a step that fails is this projection's failure, which the
 # guard refuses (M10e).
@@ -1330,12 +1348,14 @@ _GUARD_BLOCK='zzguardblockzz'
 _GUARD_BLOCK_TAGS='p|div|h[1-6]|li|tr|td|th|dt|dd|section|article|header|footer|aside|nav|main|ul|ol|dl|table|blockquote|figure|figcaption|br|hr|form|fieldset|pre'
 
 # The two classes of character a browser does not draw, as their UTF-8 bytes in octal, generated from the
-# Unicode 13.0 database (the code points are listed in the FOLDING comment inside _build_source_hits): category
-# Cf, and property Variation_Selector. ONE definition: _build_source_hits drops both before it compares, and the
-# guard's seventh and eighth readings drop both, raw or written as a reference (_guard_fold_invisible). Octal, so
-# the text names the same bytes to awk and to perl on every host (M10h).
-_GUARD_CF_OCTAL='\302\255|\330[\200-\205\234]|\333\235|\334\217|\340\243\242|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\244\246-\257]|\357\273\277|\357\277[\271-\273]|\360\221\202\275|\360\221\203\215|\360\223\220[\260-\270]|\360\233\262[\240-\243]|\360\235\205[\263-\272]|\363\240\200[\201\240-\277]|\363\240\201[\200-\277]'
-_GUARD_VS_OCTAL='\341\240[\213-\215]|\357\270[\200-\217]|\363\240[\204-\206][\200-\277]|\363\240\207[\200-\257]'
+# Unicode 17.0 database (the code points are listed in the FOLDING comment inside _build_source_hits): category
+# Cf, and property Default_Ignorable_Code_Point less Cf, so the two are disjoint and together are the union of the
+# two properties at that version. A code point a later Unicode version adds to either property is outside them.
+# ONE definition: _build_source_hits drops both before it compares, and the guard's seventh and eighth readings
+# drop both, raw or written as a reference (_guard_fold_invisible). Octal, so the text names the same bytes to awk
+# and to perl on every host (M10h).
+_GUARD_CF_OCTAL='\302\255|\330[\200-\205\234]|\333\235|\334\217|\340\242[\220\221]|\340\243\242|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\244\246-\257]|\357\273\277|\357\277[\271-\273]|\360\221\202\275|\360\221\203\215|\360\223\220[\260-\277]|\360\233\262[\240-\243]|\360\235\205[\263-\272]|\363\240\200[\201\240-\277]|\363\240\201[\200-\277]'
+_GUARD_DI_OCTAL='\315\217|\341\205[\237\240]|\341\236[\264\265]|\341\240[\213-\215\217]|\342\201\245|\343\205\244|\357\270[\200-\217]|\357\276\240|\357\277[\260-\270]|\363\240\200[\200\202-\237]|\363\240[\202-\277][\200-\277]'
 # The INLINE tags strip_to_published_text keeps as markup inside a comment body, a
 # <script>/<style> body and an attribute value, beside the block tags above, and reads as tags
 # there, so each one's attribute names go with its name. It has one reader, that projection's
@@ -3488,7 +3508,7 @@ _COORD_NOTICE_CAP=512
 # byte. And a render whose digest now equals the earlier reading's digest of the plan last confirmed — an
 # edit that removed exactly a construct's hidden text — passes once, as it did before this change; the
 # next record taken under reading 2 ends that. Graded by S34a–S34l. The plaintext guard's seventh and eighth
-# readings read the same copy, in its guard form (_browser_read_markup <file> guard), graded by M10a–M10j.
+# readings read the same copy, in its guard form (_browser_read_markup <file> guard), graded by M10a–M10n.
 #
 # WHAT STILL STAYS OUT OF THE DIGEST, NAMED SO THIS IS NOT READ AS THE WHOLE ANSWER; the list is what has
 # been found, not a proof that nothing else does:
@@ -5109,17 +5129,18 @@ refuse_group_only_render() {
 # the guard's profile parse, through the same shared helpers, on a line read with a leading UTF-8 byte-order
 # mark and its trailing carriage returns removed.
 #
-# FOLDING (S7P2-02, S7P2-06), worded identically in § 5.6, the CHANGELOG and the PR body: The check reads a bound
+# FOLDING (S7P2-02, S7P2-06), worded identically in § 5.6: The check reads a bound
 # file's lines as UTF-8. Before matching, it reads every Unicode space separator as a space and the colons
 # U+FF1A, U+FE55, U+FE13, U+2236, U+A789, U+02D0, U+0589 and U+05C3 as a colon, drops every format character and
-# variation selector (Unicode 13.0 category Cf and property Variation_Selector), strips a backslash before a
-# colon, and folds full-width and Arabic-Indic digits. A bound file or a value source that opens with a UTF-16
+# default-ignorable character (Unicode 17.0 category Cf and property Default_Ignorable_Code_Point; a code point a
+# later version adds to either is not dropped), strips a backslash before a colon, and folds full-width and
+# Arabic-Indic digits. A bound file or a value source that opens with a UTF-16
 # or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed, stops as
 # unreadable. Anything else is not folded: other scripts' letters and digits, full-width letters, other
 # look-alikes, a dash in place of the colon, a label behind a marker the strip does not name, and the declared
 # separators.
 # The folds are fold() in the program below, applied alike to every bound line and to every stated value; the
-# colon set is a set, not a class, and each class's byte sequences are generated from the Unicode 13.0 database.
+# colon set is a set, not a class, and each class's byte sequences are generated from the Unicode 17.0 database.
 #
 # THE TWO HALVES (D-2156-MATCH, with D-NEW-1). A bound line, folded, stops the publish when:
 #   1. LABEL. Stripped of every leading list marker (bulleted or numbered), task box (`[ ]`, `[x]`), blockquote
@@ -5406,15 +5427,17 @@ EOF
 _build_source_hits() { # <file>
   LC_ALL=C awk "$_GUARD_AWK_HELPERS"'
     # FOLDING (the function comment states it). Each class is named by its UTF-8 bytes in octal, generated from
-    # the Unicode 13.0 database and grouped by leading bytes: category Cf (U+00AD, U+0600–U+0605, U+061C, U+06DD,
-    # U+070F, U+08E2, U+180E, U+200B–U+200F, U+202A–U+202E, U+2060–U+2064, U+2066–U+206F, U+FEFF, U+FFF9–U+FFFB,
-    # U+110BD, U+110CD, U+13430–U+13438, U+1BCA0–U+1BCA3, U+1D173–U+1D17A, U+E0001, U+E0020–U+E007F) and property
-    # Variation_Selector (U+180B–U+180D, U+FE00–U+FE0F, U+E0100–U+E01EF) dropped; category Zs bar U+0020 (U+00A0,
-    # U+1680, U+2000–U+200A, U+202F, U+205F, U+3000) read as a space; the colon set read as `:`; a backslash
-    # before a colon stripped; full-width and Arabic-Indic digits read as ASCII digits.
+    # the Unicode 17.0 database and grouped by leading bytes: category Cf (U+00AD, U+0600–U+0605, U+061C, U+06DD,
+    # U+070F, U+0890–U+0891, U+08E2, U+180E, U+200B–U+200F, U+202A–U+202E, U+2060–U+2064, U+2066–U+206F, U+FEFF,
+    # U+FFF9–U+FFFB, U+110BD, U+110CD, U+13430–U+1343F, U+1BCA0–U+1BCA3, U+1D173–U+1D17A, U+E0001, U+E0020–U+E007F)
+    # and property Default_Ignorable_Code_Point less Cf (U+034F, U+115F–U+1160, U+17B4–U+17B5, U+180B–U+180D,
+    # U+180F, U+2065, U+3164, U+FE00–U+FE0F, U+FFA0, U+FFF0–U+FFF8, U+E0000, U+E0002–U+E001F, U+E0080–U+E0FFF)
+    # dropped, a code point a later version adds to either property being outside them; category Zs bar U+0020
+    # (U+00A0, U+1680, U+2000–U+200A, U+202F, U+205F, U+3000) read as a space; the colon set read as `:`; a
+    # backslash before a colon stripped; full-width and Arabic-Indic digits read as ASCII digits.
     function fold(s,   k) {
       gsub(/'"$_GUARD_CF_OCTAL"'/, "", s)
-      gsub(/'"$_GUARD_VS_OCTAL"'/, "", s)
+      gsub(/'"$_GUARD_DI_OCTAL"'/, "", s)
       gsub(/\302\240|\341\232\200|\342\200[\200-\212\257]|\342\201\237|\343\200\200/, " ", s)
       gsub(/\313\220|\326\211|\327\203|\342\210\266|\352\236\211|\357\270\223|\357\271\225|\357\274\232/, ":", s)
       gsub(/\\:/, ":", s)

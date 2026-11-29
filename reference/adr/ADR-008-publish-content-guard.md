@@ -695,13 +695,14 @@ scope decision taken at the Stage 9 re-gate:**
 5. **Paraphrase, and what the guard reads of the two mechanical transform classes.** This residual
    used to name three classes — paraphrase, entity encoding and mid-word tag splitting — and stated
    that the latter two were *"open, not accepted: unlike paraphrase they are mechanical and a
-   normalizer could close them."* A numeric or hexadecimal character reference is resolved before
-   tokenization on every projection, and an inline tag splitting a word is closed up on a third
-   projection. [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds two readings that read
-   further shapes of both as a browser does: a reference written without its semicolon, a reference to
+   normalizer could close them."* Each projection resolves a numeric character reference written with
+   its semicolon, and a hexadecimal one written with a lowercase `x`, before tokenization, and a third
+   projection removes an inline tag splitting a word with no space in its place.
+   [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) adds two readings that read
+   further shapes of both as a browser does: a numeric reference in HTML's other forms, a reference to
    a character a browser does not draw, and a word split by a tag that spans lines or carries a `>`
-   inside a quoted value. That says what the guard reads of each class, not that either is closed.
-   Paraphrase is residual 1 above.
+   inside a quoted value, or by a comment that carries a `<` or a `>`. That says what the guard reads of
+   each class, not that either is closed. Paraphrase is residual 1 above.
 6. **The same-block over-block, dispositioned: FIXED, with one irreducible survivor.** The
    conjunctive rule paired both class tokens inside a flat word window, so on a trip to the country
    named in the passport, in the passport's own year, ordinary destination guidance aborted the
@@ -978,5 +979,8 @@ A transform class is read shape by shape: the changes that resolved a numeric re
 inline tag read the shapes measured when they were made, and [ADR-057](ADR-057-the-guard-reads-the-page-as-a-browser-tokenizes-it.md)
 adds two readings that read further shapes of both as a browser does. Each sentence now says what the
 guard reads and where that is recorded, and the claim that nothing but paraphrase remains is
-withdrawn; paraphrase is still residual 1. The `Status:` line's account of the seventh amendment
+withdrawn; paraphrase is still residual 1. Residual 5's sentence *"A numeric or hexadecimal character
+reference is resolved before tokenization on every projection"* now names the forms each projection
+resolves — a reference written with its semicolon, and a lowercase `x` for a hexadecimal one — and
+leaves HTML's other numeric forms to ADR-057's readings. The `Status:` line's account of the seventh amendment
 records what that amendment did, and stands as written.

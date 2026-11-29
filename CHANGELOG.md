@@ -42,11 +42,14 @@ is reverted.
 **A plaintext publish reads the page as a browser does, too.** The guard that stops a protected value
 from reaching a plaintext page now also reads the published file as a browser tokenizes it: its
 visible text and its joined text, each over that reading of the page, read after the readings it
-already had. In those readings a tag ends where a browser ends it, past a `>` inside a quoted
-attribute value; a word is read whole across a tag that spans lines; a character a browser does not
-draw, such as a soft hyphen or a zero-width space, is dropped whether it is written as a character
-or as a reference; and a numeric character reference written without its semicolon is read as a
-browser reads it. Each kind of page this work found is read by one of them, and a value the page
+already had. In both, a tag ends where a browser ends it, past a `>` inside a quoted attribute value,
+and so does a comment, past a `<` or a `>` inside it; a character of Unicode 17.0's category Cf or
+property Default_Ignorable_Code_Point, such as a soft hyphen or a zero-width space, is dropped whether
+it is written as a character or as a reference, and a code point a later Unicode version adds to either
+is not; and a numeric character reference is read as a browser reads it, with or without its
+semicolon, in decimal or in hexadecimal after `x` or `X`. The joined one also reads a word whole across
+a tag that spans lines. The check that reads a site's build sources drops the same set of characters
+before it compares. Each kind of page this work found is read by one of them, and a value the page
 shows there stops the publish, the refusal naming the reading that found it. That is what these
 readings add, not a claim that nothing else can reach a plaintext page: the guard's decision record
 states what it still does not read. Every page the guard stopped before is stopped as before, under
