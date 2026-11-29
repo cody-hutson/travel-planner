@@ -1003,9 +1003,11 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # and each < and > inside a comment is written &lt; and &gt;, a comment the file ends inside ended by a > after
 # the file's last byte. So a reading of it ends each tag and each comment where a browser ends them (M10i). A
 # second argument of render gives the guard's copy with these elements written out: a <template> with no
-# shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, an <rp>, a
-# <noembed>, a <noframes>, an <audio> with no controls attribute, and a <title> once the body has begun — after a
-# start tag HTML does not place in a head, <body> among them, or after text other than white space. Each, from its
+# shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, a <noembed>, a
+# <noframes>, an <rp> whose own end tag is the next tag after it, an <audio> with no controls attribute whose end
+# tag the file carries after it, and a <title> once the body has begun — after a start tag HTML does not place in
+# a head, <body> among them, or after text other than white space outside a tag, a comment and the body of an
+# element this function reads whole, such as a <style>. Each, from its
 # start tag to the end of its own end tag, nested elements of its name counted, a void or raw-text one whole in one
 # step and one never ended running to the end of the file, is written as one empty inline tag carrying its line
 # breaks (M10p). Its readers are strip_to_itinerary_text, the
@@ -1053,7 +1055,7 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
       return "<!--" . $w . ($k ? substr($s, $e - $k, $k) : ">") }
     my %WHOLE = map { $_ => 1 } qw(script style textarea title xmp plaintext noscript iframe noembed noframes
                                    area base br col embed hr img input link meta source track wbr);
-    my %DROP = map { $_ => 1 } qw(rp noembed noframes);
+    my %DROP = map { $_ => 1 } qw(noembed noframes);
     my %HEAD = map { $_ => 1 } qw(html head base basefont bgsound link meta title noscript noframes style script template);
     sub fin { my $x = shift; my $nl = substr($s, $hs, $x - $hs) =~ tr/\n//;
       substr($o, $ho) = "<x-hidden" . ("\n" x $nl) . ">"; $dd = 0; $pend = 0 }
@@ -1097,7 +1099,9 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
           if ($dd) { if ($tn eq $dn) { if ($end) { $pend = 1 unless --$dd } elsif (not $WHOLE{$tn}) { $dd++ } } }
           elsif (not $end and (($tn eq "template" and not grep { $_->[0] eq "shadowrootmode" } @$at)
                  or $tn eq "noscript" or ($ha and lc($ha->[1]) ne "until-found") or $DROP{$tn}
-                 or ($tn eq "audio" and not grep { $_->[0] eq "controls" } @$at) or ($tn eq "title" and $bb))) {
+                 or ($tn eq "rp" and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 5)) =~ m{\A</rp[\t\n\f\r />]\z})
+                 or ($tn eq "audio" and not grep({ $_->[0] eq "controls" } @$at) and (endtag("audio", $e))[0] < $n)
+                 or ($tn eq "title" and $bb))) {
             ($dn, $dd, $hs, $ho, $pend) = ($tn, 1, $j, length $o, $WHOLE{$tn} ? 1 : 0) }
           $bb = 1 unless $end or $HEAD{$tn} }
         if (not $end and ($tn eq "script" or $tn eq "style")) {

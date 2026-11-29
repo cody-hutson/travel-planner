@@ -133,9 +133,11 @@ it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 **5. What the ninth reads.** The render copy, `_browser_read_markup <file> render`, is the guard copy
 with these elements written out: a `<template>` with no `shadowrootmode` attribute; a
 `<noscript>`; an element whose `hidden` attribute has any value but `until-found`, in any letter case;
-an `<rp>`, a `<noembed>` and a `<noframes>`; an `<audio>` with no `controls` attribute; and a
-`<title>` once the body has begun, that is after a start tag HTML does not place in a head, `<body>`
-among them, or after text other than white space. Each such element, from its start tag to the end of its own end
+a `<noembed>` and a `<noframes>`; an `<rp>` whose own end tag is the next tag after it; an `<audio>`
+with no `controls` attribute whose end tag the file carries after it; and a `<title>` once the body has
+begun, that is after a start tag HTML does not place in a head, `<body>` among them, or after text other
+than white space outside a tag, a comment and the body of an element the pre-pass reads whole, such as
+a `<style>`. Each such element, from its start tag to the end of its own end
 tag, nested elements of its name counted, a void or raw-text one taken whole and one never ended
 running to the end of the file, is written as one empty inline tag carrying the element's line
 breaks. The ninth reading reads that copy with the eighth's steps, so the text on either side of that
@@ -154,7 +156,7 @@ check refuses a bound file holding one (M10q).
 - Each shape of page the design found is read by one of the added readings, and a value written in
   it aborts a plaintext publish, the refusal naming the reading that found it; group M, arm M10a,
   grades each shape.
-- Every page an earlier arm catches keeps the name and the line it carried (M10b, M10c), save one
+- A page an earlier arm catches keeps the name and the line it carried (M10b, M10c), save one
   holding a NUL byte, which is refused as Decision 6 says; and the seventh and eighth read what they
   read without the render copy (M10p).
 - One pre-pass serves the digest and the guard (M10g), the guard copy differing from the digest's

@@ -52,14 +52,15 @@ semicolon, in decimal or in hexadecimal after `x` or `X`. The joined one also re
 a tag that spans lines. A further reading, of the joined text again, reads the page with these elements
 each written as one empty inline tag, which it closes up as the joined reading closes up an inline tag:
 a `<template>` with no `shadowrootmode` attribute, a `<noscript>` as read while script runs, an element
-whose `hidden` attribute is not `until-found`, an `<rp>`, a `<noembed>`, a `<noframes>`, an `<audio>`
-with no `controls` attribute, and a `<title>` once the page's body has begun. Text the page's own styles
+whose `hidden` attribute is not `until-found`, a `<noembed>`, a `<noframes>`, an `<rp>` whose end tag
+comes next, an `<audio>` with no `controls` attribute whose end tag the page carries, and a `<title>` once
+the page's body has begun. Text the page's own styles
 hide is read as the file carries it. The check that reads a site's build sources drops the two Unicode
 classes before it compares. A page holding a NUL byte is refused before any reading runs. A value one of
 these readings finds stops the publish, the refusal naming the reading that found it. That is what these
-readings add, and it is not a claim that nothing else can reach a plaintext page. Every page the guard
-stopped before is stopped still: one holding a NUL byte as undetermined, and every other under the same
-name and at the same line. A plaintext publish takes longer, a little more than half as long again on a
+readings add, and it is not a claim that nothing else can reach a plaintext page. A page the guard
+stopped before is stopped still: one holding a NUL byte as undetermined, any other under the same name
+and at the same line. A plaintext publish takes longer, a little more than half as long again on a
 very long page.
 
 **Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
