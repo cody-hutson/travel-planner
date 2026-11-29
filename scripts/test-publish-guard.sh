@@ -4347,7 +4347,7 @@ m8c_assert() { # one verdict
 }
 m8c_assert
 
-# ── M10a–M10r (#2285, the record on reading the page as a browser tokenizes it) — the guard reads the
+# ── M10a–M10u (#2285, the record on reading the page as a browser tokenizes it) — the guard reads the
 # page as a browser tokenizes it, on added readings ──
 #
 # The itinerary digest reads a page as a browser tokenizes it, for three rules, through one pre-pass,
@@ -4385,6 +4385,10 @@ m8c_assert
 #   M10q  a render holding a NUL byte is UNDETERMINED before any reading runs, and its refusal names the byte
 #   M10r  one definition of the control characters a browser draws nothing for, read by the fold alone, every
 #         member dropped raw and as a reference and every other control character kept
+#   M10s  a second arm beside M10q: a render holding a NUL byte in four more places is UNDETERMINED before any
+#         reading runs, and its refusal names the byte
+#   M10t  the text below an <rp> the file leaves unended is read by the ninth reading
+#   M10u  the text below an <audio> the file leaves unended is read by the ninth reading
 # Each arm carries its control in the arm. Each is registered with group MD, and carries an armed-red probe,
 # after group S, where the probe helper is defined. The pages are synthetic and built here; the value is
 # Rowan's passport, from M1's traveller model.
@@ -5161,6 +5165,100 @@ m10r_assert() { # one verdict
   fi
 }
 m10r_assert
+
+# M10s — A RENDER HOLDING A NUL BYTE IS UNDETERMINED (rc=2) IN FOUR MORE PLACES, a second arm beside M10q. One page
+# carries the byte in a comment in its head's style sheet and Rowan's passport value whole in its body; one carries it
+# inside the value's word; a clean page carries it after </html>; and another clean page carries it as its first byte.
+# Each is refused before any reading runs, its refusal naming the byte, and M10q's stand-in for _guard_arm leaves no
+# marker. CONTROL, graded first: each page holds one NUL byte, and with the byte removed each value page aborts as a
+# HIT the visible arm names at the value's line, and each clean page publishes, a reading having run on each.
+M10S_PAGES="head word tail lead"
+mrender "$WORK/m10s_head.html" "<p>$M10_PLAIN</p>"; perl -pi -e 's{</style>}{/*\0*/</style>}' "$WORK/m10s_head.html"
+mrender "$WORK/m10s_word.html" '<p>Rowan travels on a Rurit@NUL@anian passport, valid to 2033.</p>'; perl -pi -e 's/\@NUL\@/\0/' "$WORK/m10s_word.html"
+mrender "$WORK/m10s_tail.html" '<p>Dinner at the counter two streets over.</p>'; printf '\000' >> "$WORK/m10s_tail.html"
+mrender "$WORK/m10s_leadsrc.html" '<p>Dinner at the counter two streets over.</p>'
+{ printf '\000'; cat "$WORK/m10s_leadsrc.html"; } > "$WORK/m10s_lead.html"
+m10s_assert() { # one verdict
+  local p f t c w r n=0 ok=0 why=0 ctl=0 bad=""
+  for p in $M10S_PAGES; do
+    f="$WORK/m10s_$p.html"; t="$WORK/m10s_${p}_ctl.html"
+    LC_ALL=C tr -d '\000' < "$f" > "$t"
+    c="$(m10q_run "$t")"
+    case "$p" in head|word) w='1|17|visible text|1' ;; *) w='0|||1' ;; esac
+    if [ "$(m10q_nuls "$f")" = 1 ] && [ "$(m10q_nuls "$t")" = 0 ] && [ "$c" = "$w" ]; then ctl=$((ctl+1)); else bad="$bad $p='$c'"; fi
+  done
+  if [ "$ctl" -ne 4 ]; then
+    FAIL "M10s: CONTROL — $ctl of the 4 pages hold one NUL byte and, with it removed, read as wanted (want 4:${bad}) — each value page '1|17|visible text|1', each clean page '0|||1' — so a refusal below is not a measurement"
+    return 0
+  fi
+  for p in $M10S_PAGES; do
+    n=$((n+1)); r="$(m10q_run "$WORK/m10s_$p.html")"
+    case "$(cat "$WORK/m10_read.err" 2>/dev/null)" in *"NUL byte"*) why=$((why+1)) ;; esac
+    if [ "$r" = "2|||0" ]; then ok=$((ok+1)); else bad="$bad $p='$r'"; fi
+  done
+  if [ "$n" -eq 4 ] && [ "$ok" -eq 4 ] && [ "$why" -eq 4 ]; then
+    PASS "M10s: a render holding a NUL byte is UNDETERMINED (rc=2) before any reading runs, its refusal naming the byte, on four pages beside M10q's — the byte in a comment in the head's style sheet above Rowan's passport value, inside the value's word, after </html> on a clean page, and as a clean page's first byte — each refused with no reading run; CONTROL — each page holds one NUL byte, and with it removed the two value pages abort, named 'visible text' at line 17, and the two clean pages publish, a reading having run on each"
+  else
+    FAIL "M10s: $ok of $n pages read '2|||0' (want 4:${bad:- none}: refused, no reading run), and $why refusal(s) name the byte (want 4) — a render holding a NUL byte reached a reading, or a verdict"
+  fi
+}
+m10s_assert
+
+# M10t and M10u — THE TEXT BELOW AN <rp>, OR AN <audio>, THAT THE FILE LEAVES UNENDED IS READ BY THE NINTH READING,
+# a second arm for each of the render copy's two bounds, beside M10a's pages. On a page carrying a ruby whose <rp>
+# ends unwritten, or an <rp> the file never ends — and on a page carrying an <audio> left unended, alone, before a
+# later <audio>, before a stray </audio> or with an </audio> inside a comment after its fallback text — every line of
+# the ninth reading's stream below that line is the eighth's, and carries the text written there. CONTROL, graded
+# first: on pages whose <rp>, or <audio>, is ended by its end tag in lowercase, in capitals, with a space before its
+# `>` and over two lines, the ninth reading's stream differs from the eighth's on that element's line and is the
+# eighth's on every line below it.
+M10_BELOW='<p>Then the long market lane past the old harbour wall, and lunch by the water.</p>'
+mrender "$WORK/m10t_end.html"   "$(printf '<p>A tile<rp>q</rp>work sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_upper.html" "$(printf '<p>A tile<RP>q</RP>work sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_space.html" "$(printf '<p>A tile<rp>q</rp >work sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_lines.html" "$(printf '<p>A tile<rp>q</rp\n>work sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_terse.html" "$(printf '<p>A <ruby>tile<rp>(<rt>t<rp>)</ruby> sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10t_open.html"  "$(printf '<p>A <ruby>tile<rp>(</ruby> sign by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_end.html"   "$(printf '<p>A quiet<audio>q</audio>hour by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_upper.html" "$(printf '<p>A quiet<AUDIO>q</AUDIO>hour by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_space.html" "$(printf '<p>A quiet<audio>q</audio >hour by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_lines.html" "$(printf '<p>A quiet<audio>q</audio\n>hour by the door.</p>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_open.html"  "$(printf '<div><p>Song <audio>fallback</p></div>\n%s' "$M10_BELOW")"
+mrender "$WORK/m10u_later.html" "$(printf '<div><p>Song <audio>fallback</p></div>\n%s\n<p><audio controls src="a.mp3"></audio></p>' "$M10_BELOW")"
+mrender "$WORK/m10u_stray.html" "$(printf '<div><p>Song <audio>fallback</p></div>\n%s\n<p>The end.</audio></p>' "$M10_BELOW")"
+mrender "$WORK/m10u_com.html"   "$(printf '<div><p>Song <audio>fallback<!-- </audio> --></p></div>\n%s' "$M10_BELOW")"
+m10tu_below() { # <file> -> 0 when the ninth reading's stream is the eighth's from line 18 on, carrying the text below, and neither is empty
+  strip_to_joined_text_at_browser_read "$1" > "$WORK/m10tu_j.out" 2>/dev/null
+  strip_to_joined_text_at_browser_render "$1" > "$WORK/m10tu_r.out" 2>/dev/null
+  [ -s "$WORK/m10tu_j.out" ] && [ -s "$WORK/m10tu_r.out" ] || return 1
+  tail -n +18 "$WORK/m10tu_j.out" > "$WORK/m10tu_jb.out"; tail -n +18 "$WORK/m10tu_r.out" > "$WORK/m10tu_rb.out"
+  LC_ALL=C grep -q 'harbour' "$WORK/m10tu_rb.out" && cmp -s "$WORK/m10tu_jb.out" "$WORK/m10tu_rb.out"
+}
+m10tu_on() { # -> 0 when the two streams m10tu_below last wrote differ on line 17, the element's
+  [ "$(sed -n 17p "$WORK/m10tu_j.out")" != "$(sed -n 17p "$WORK/m10tu_r.out")" ]
+}
+m10tu_assert() { # <id> <prefix> <element> <unended pages> — one verdict
+  local id="$1" x="$2" el="$3" keep="$4" p n=0 ok=0 ctl=0 bad=""
+  for p in end upper space lines; do
+    if m10tu_below "$WORK/${x}_$p.html" && m10tu_on; then ctl=$((ctl+1)); else bad="$bad $p"; fi
+  done
+  if [ "$ctl" -ne 4 ]; then
+    FAIL "$id: CONTROL — on $ctl of the 4 pages whose $el is ended the ninth reading's stream differs from the eighth's on its line and is the eighth's below it (want 4:${bad}), so an equality below is not a measurement"
+    return 0
+  fi
+  for p in $keep; do
+    n=$((n+1)); if m10tu_below "$WORK/${x}_$p.html"; then ok=$((ok+1)); else bad="$bad $p"; fi
+  done
+  if [ "$n" -gt 0 ] && [ "$ok" -eq "$n" ]; then
+    PASS "$id: the text below an $el the file leaves unended is read by the ninth reading — on all $n pages ($keep) every line of its stream below that line is the eighth's and carries the text written there; CONTROL — on the 4 pages whose $el is ended by its end tag in lowercase, in capitals, with a space before its '>' and over two lines, the ninth reading's stream differs from the eighth's on that line and is the eighth's below it"
+  else
+    FAIL "$id: on $ok of $n pages carrying an $el the file leaves unended the ninth reading's stream below it is the eighth's (want all:${bad:- none}) — the text below it was not read"
+  fi
+}
+m10t_assert() { m10tu_assert M10t m10t '<rp>' 'terse open'; }
+m10u_assert() { m10tu_assert M10u m10u '<audio>' 'open later stray com'; }
+m10t_assert
+m10u_assert
 
 # ── Group N (PR-7 / OB-1) — the conjunctive window is scoped to one block ────
 # W=25 was calibrated on a fixture carrying ONE occurrence of each token. A real
@@ -14525,6 +14623,11 @@ md_flips strip_to_joined_text_at_browser_render "M10p" m10p_assert
 # M10q grades an EXACT status and its control a HIT, so it rests on the guard; M10r grades what the fold writes.
 md_flips verify_publishable_content           "M10q" m10q_assert
 md_flips _guard_fold_invisible                "M10r" m10r_assert
+# M10s grades an EXACT status and its control a HIT, so it rests on the guard, as M10q does; M10t and M10u read the
+# ninth reading's stream, as M10p's sensitivity limb does.
+md_flips verify_publishable_content           "M10s" m10s_assert
+md_flips strip_to_joined_text_at_browser_render "M10t" m10t_assert
+md_flips strip_to_joined_text_at_browser_render "M10u" m10u_assert
 # ARMED-RED for the same arms: each under the mutation its row names must report pass=0 fail=1. They run here,
 # after group S, because s33_mut is defined there.
 M10B_SWAP='s/if \[ "\$rcv" -eq 0 \]; then/if [ "$rce@" -eq 0 ]; then/
@@ -14580,6 +14683,17 @@ m10_m_nonul()    { _guard_holds_nul() { return 1; }; }
 m10_m_nocc()     { s33_rewrite _guard_fold_invisible '|$ENV{CC}' ''; }
 s33_mut "M10q-mut" "the guard's test for a NUL byte answering no on every render" m10_m_nonul m10q_assert
 s33_mut "M10r-mut" "the fold reading the two Unicode classes and not the control characters" m10_m_nocc m10r_assert
+# The guard's test for a NUL byte reading the render only up to its first </html>, which leaves M10q's two pages
+# refused; and the render copy's two bounds, each taken out, so the element is written out wherever it stands.
+M10T_BOUND='and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 5)) =~ m{\A</rp[\t\n\f\r />]\z}'
+M10U_BOUND='and lc(substr($s, index($s, "<", $e) < 0 ? $n : index($s, "<", $e), 8)) =~ m{\A</audio[\t\n\f\r />]\z}'
+m10_m_nultail()  { _guard_holds_nul() { perl -0777 -ne 'exit((/\A.*?<\/html>/s ? $& : $_) =~ /\0/ ? 0 : 1)' "$1"; }; }
+m10_m_rpbound()  { s33_rewrite _browser_read_markup "$M10T_BOUND" 'and 1'; }
+m10_m_aubound()  { s33_rewrite _browser_read_markup "$M10U_BOUND" 'and 1'; }
+s33_mut "M10s-mut" "the guard's test for a NUL byte answering no on every render" m10_m_nonul m10s_assert
+s33_mut "M10s-tail" "the guard's test for a NUL byte reading the render only up to its first </html>" m10_m_nultail m10s_assert
+s33_mut "M10t-mut" "the render copy's <rp> bound taken out, every <rp> written out" m10_m_rpbound m10t_assert
+s33_mut "M10u-mut" "the render copy's <audio> bound taken out, every <audio> with no controls written out" m10_m_aubound m10u_assert
 
 
 # ── MD-EXIT-ABORT — a PASS-reporting exit can only come from a run that finished ──

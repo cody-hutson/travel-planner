@@ -3578,7 +3578,7 @@ _COORD_NOTICE_CAP=512
 # edit that removed exactly a construct's hidden text — passes once, as it did before this change; the
 # next record taken under reading 2 ends that. Graded by S34a–S34l. The plaintext guard's seventh and eighth
 # readings read the same copy, in its guard form (_browser_read_markup <file> guard), and its ninth in its render
-# form (_browser_read_markup <file> render), graded by M10a–M10p.
+# form (_browser_read_markup <file> render), graded by M10a–M10u.
 #
 # WHAT STILL STAYS OUT OF THE DIGEST, NAMED SO THIS IS NOT READ AS THE WHOLE ANSWER; the list is what has
 # been found, not a proof that nothing else does:

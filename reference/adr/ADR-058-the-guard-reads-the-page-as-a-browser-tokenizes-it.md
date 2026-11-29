@@ -147,7 +147,7 @@ by each other reading.
 
 **6. A render holding a NUL byte is refused before any reading runs.** `verify_publishable_content`
 refuses it as undetermined, naming the byte, before any of the nine readings runs, as the build-source
-check refuses a bound file holding one (M10q).
+check refuses a bound file holding one (M10q, M10s).
 
 ## Consequences
 
@@ -209,5 +209,5 @@ check refuses a bound file holding one (M10q).
   `_GUARD_CF_OCTAL`, `_GUARD_DI_OCTAL` and `_GUARD_CC_OCTAL`, `strip_to_text_blocks_at_browser_read`,
   `strip_to_joined_text_at_browser_read`, `strip_to_joined_text_at_browser_render`, `_guard_holds_nul` and
   `verify_publishable_content` in `scripts/publish-trip-site.sh`. Regression coverage:
-  `scripts/test-publish-guard.sh` group M, arms M10a–M10r, with M5d and M8a–M8b for the line map and the time; and group L's L19y-shy and its
+  `scripts/test-publish-guard.sh` group M, arms M10a–M10u, with M5d and M8a–M8b for the line map and the time; and group L's L19y-shy and its
   class sweeps for the classes the build-source check shares.
