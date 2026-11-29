@@ -1002,17 +1002,19 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # digest's copy in three ways: raw \001 bytes are dropped; a > inside a quoted attribute value is written &gt;;
 # and each < and > inside a comment is written &lt; and &gt;, a comment the file ends inside ended by a > after
 # the file's last byte. So a reading of it ends each tag and each comment where a browser ends them (M10i). A
-# second argument of render gives the guard's copy with what a browser draws nothing of while script runs written
-# out: a <template> that declares no shadow root (shadowrootmode), a <noscript>, and an element whose hidden
-# attribute is not until-found, each from its start tag to the end of its own end tag, nested elements of its name
-# counted, a void or raw-text one whole in one step and one never ended running to the end of the file, is
-# written as one empty inline tag carrying its line breaks (M10p). Its readers are strip_to_itinerary_text, the
+# second argument of render gives the guard's copy with these elements written out: a <template> with no
+# shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, an <rp>, a
+# <noembed>, a <noframes>, an <audio> with no controls attribute, and a <title> once the body has begun — after a
+# start tag HTML does not place in a head, <body> among them, or after text other than white space. Each, from its
+# start tag to the end of its own end tag, nested elements of its name counted, a void or raw-text one whole in one
+# step and one never ended running to the end of the file, is written as one empty inline tag carrying its line
+# breaks (M10p). Its readers are strip_to_itinerary_text, the
 # guard's seventh and eighth readings with guard, and its ninth with render (M10g).
 _browser_read_markup() { # <html_file> [guard|render] -> the file with the three browser rules written in, on stdout
   perl -0777 -ne '
     BEGIN { my $m = shift @ARGV; $G = ($m eq "guard" or $m eq "render"); $R = $m eq "render" }
     my $s = $_; $s =~ tr/\001//d if $G; my $n = length $s; my $o = ""; my $i = 0; my %noend; my $nocom = 0; my @qs;
-    my ($dn, $dd, $hs, $ho, $pend) = ("", 0, 0, 0, 0);
+    my ($dn, $dd, $hs, $ho, $pend, $bb) = ("", 0, 0, 0, 0, 0);
     sub inert { my $v = shift; $v =~ s/<(?=(?:script|style)\b)/<x-/gi; return $v }
     sub inert_open { my $v = shift; my %last; my $g;
       while ($v =~ /<\/(script|style)(?=[\t\n\f\r \/>])/gi) { $last{lc $1} = $-[0] }
@@ -1051,6 +1053,8 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
       return "<!--" . $w . ($k ? substr($s, $e - $k, $k) : ">") }
     my %WHOLE = map { $_ => 1 } qw(script style textarea title xmp plaintext noscript iframe noembed noframes
                                    area base br col embed hr img input link meta source track wbr);
+    my %DROP = map { $_ => 1 } qw(rp noembed noframes);
+    my %HEAD = map { $_ => 1 } qw(html head base basefont bgsound link meta title noscript noframes style script template);
     sub fin { my $x = shift; my $nl = substr($s, $hs, $x - $hs) =~ tr/\n//;
       substr($o, $ho) = "<x-hidden" . ("\n" x $nl) . ">"; $dd = 0; $pend = 0 }
     my %SHOWN = (input => {value => 1, placeholder => 1, alt => 1}, textarea => {placeholder => 1},
@@ -1070,6 +1074,7 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
       fin($i) if $pend;
       my $j = index($s, "<", $i);
       if ($j < 0) { $o .= substr($s, $i); last }
+      $bb = 1 if $R and not $bb and substr($s, $i, $j - $i) =~ /[^\t\n\f\r ]/;
       $o .= substr($s, $i, $j - $i); $i = $j;
       my $c1 = substr($s, $j + 1, 1);
       if (substr($s, $j, 4) eq "<!--") {
@@ -1091,8 +1096,10 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
           my ($ha) = grep { $_->[0] eq "hidden" } @$at;
           if ($dd) { if ($tn eq $dn) { if ($end) { $pend = 1 unless --$dd } elsif (not $WHOLE{$tn}) { $dd++ } } }
           elsif (not $end and (($tn eq "template" and not grep { $_->[0] eq "shadowrootmode" } @$at)
-                 or $tn eq "noscript" or ($ha and lc($ha->[1]) ne "until-found"))) {
-            ($dn, $dd, $hs, $ho, $pend) = ($tn, 1, $j, length $o, $WHOLE{$tn} ? 1 : 0) } }
+                 or $tn eq "noscript" or ($ha and lc($ha->[1]) ne "until-found") or $DROP{$tn}
+                 or ($tn eq "audio" and not grep { $_->[0] eq "controls" } @$at) or ($tn eq "title" and $bb))) {
+            ($dn, $dd, $hs, $ho, $pend) = ($tn, 1, $j, length $o, $WHOLE{$tn} ? 1 : 0) }
+          $bb = 1 unless $end or $HEAD{$tn} }
         if (not $end and ($tn eq "script" or $tn eq "style")) {
           my ($bs, $be) = endtag($tn, $e);
           if ($bs >= $n) { $o .= inert($tag); $i = $e; next }
@@ -1105,7 +1112,7 @@ _browser_read_markup() { # <html_file> [guard|render] -> the file with the three
           my ($bs, $be) = endtag($tn, $e);
           $o .= inert($tag) . inert_open(substr($s, $e, $bs - $e)) . substr($s, $bs, $be - $bs); $i = $be; next }
         $o .= inert($tag) . ($end ? "" : shown($tn, $at)); $i = $e; next }
-      $o .= "&lt;"; $i = $j + 1 }
+      $bb = 1 if $R; $o .= "&lt;"; $i = $j + 1 }
     fin($n) if $R and ($pend or $dd);
     print $o;
   ' "${2:-digest}" "$1"

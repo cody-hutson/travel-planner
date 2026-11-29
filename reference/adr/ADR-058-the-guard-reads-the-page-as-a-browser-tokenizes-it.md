@@ -44,8 +44,9 @@ in each form HTML accepts: written without its semicolon, with a capital `X`, or
 A browser also draws nothing of some text a page carries. A `<template>`'s content is not rendered
 unless the template declares a shadow root; a `<noscript>`'s content is not rendered while script
 runs, as a browser runs it by default; and an element carrying the `hidden` attribute is not rendered
-unless the attribute's value is `until-found`. Text written there sits between the words around it in
-the file, and draws nothing between them on the page. The page shapes this record's readings read are
+unless the attribute's value is `until-found`. HTML's own style sheet hides a `<title>` in the body, an
+`<rp>`, a `<noembed>`, a `<noframes>` and an `<audio>` with no `controls` attribute. Text written there
+sits between the words around it in the file, and draws nothing between them on the page. The page shapes this record's readings read are
 built and graded in `scripts/test-publish-guard.sh`, group M, arm M10a.
 
 ## Decision drivers
@@ -130,9 +131,11 @@ or `X`, with or without its semicolon, with leading zeros, and with the code poi
 it, writing it back in the form the decoder reads (`_guard_fold_invisible`).
 
 **5. What the ninth reads.** The render copy, `_browser_read_markup <file> render`, is the guard copy
-with the text a browser does not render while script runs written out: a `<template>` that declares no
-shadow root (`shadowrootmode`), a `<noscript>`, and an element whose `hidden` attribute has any value
-but `until-found`, in any letter case. Each such element, from its start tag to the end of its own end
+with these elements written out: a `<template>` that declares no shadow root (`shadowrootmode`); a
+`<noscript>`; an element whose `hidden` attribute has any value but `until-found`, in any letter case;
+an `<rp>`, a `<noembed>` and a `<noframes>`; an `<audio>` with no `controls` attribute; and a
+`<title>` once the body has begun, that is after a start tag HTML does not place in a head, `<body>`
+among them, or after text other than white space. Each such element, from its start tag to the end of its own end
 tag, nested elements of its name counted, a void or raw-text one taken whole and one never ended
 running to the end of the file, is written as one empty inline tag carrying the element's line
 breaks. The ninth reading reads that copy with the eighth's steps, so a word written around such text
@@ -167,8 +170,8 @@ check refuses a bound file holding one (M10q).
   shape of page carries a value past the guard: a shape found later is read by a later change, and
   the guard's coverage boundary is [ADR-008](ADR-008-publish-content-guard.md)'s. The copy's own
   stated limits — the text the comment above `strip_to_itinerary_text` names as still read otherwise,
-  SVG and MathML among it — hold for each of them: an SVG `<title>` or `<desc>` and a MathML
-  annotation are read as text. None of them applies a style sheet, so text a style rule keeps from
+  SVG and MathML among it — hold for each of them: an SVG `<desc>` and a MathML annotation are read as
+  text, and so is an SVG `<title>`, save in the ninth, which drops a `<title>` once the body has begun. None of them applies a style sheet, so text a style rule keeps from
   rendering, such as an element styled `display: none`, is read as the file carries it.
 - **A page whose ordinary words carry characters a browser does not draw is read with them dropped,**
   so a word is read as a browser draws it. That cannot remove a word or add one, and no clean page

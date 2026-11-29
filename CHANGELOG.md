@@ -51,8 +51,9 @@ U+001D and U+007F; and a numeric character reference is read as a browser reads 
 semicolon, in decimal or in hexadecimal after `x` or `X`. The joined one also reads a word whole across
 a tag that spans lines. A further reading, of the joined text again, reads the page with the text a
 browser never renders dropped: a `<template>` that declares no shadow root, a `<noscript>` as read
-while script runs, and an element whose `hidden` attribute is not `until-found`; so a word written
-around such text is read whole. Text a style sheet hides is read as the file carries it. The check that
+while script runs, an element whose `hidden` attribute is not `until-found`, an `<rp>`, a `<noembed>`,
+a `<noframes>`, an `<audio>` with no `controls` attribute, and a `<title>` once the page's body has
+begun; so a word written around such text is read whole. Text a style sheet hides is read as the file carries it. The check that
 reads a site's build sources drops the two Unicode classes before it compares. A page holding a NUL byte is
 refused before any reading runs. Each kind of page this work found is read by one of them, and a value the page
 shows there stops the publish, the refusal naming the reading that found it. That is what these
