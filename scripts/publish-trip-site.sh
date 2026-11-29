@@ -999,9 +999,9 @@ strip_to_joined_text_at_browser_end() { # <html_file> -> strip_to_joined_text ov
 # digest is unchanged by construction (S34d). Linear: every search either consumes its input or ends the scan
 # (S34e). A comment ends where a browser ends it: at <!--> or <!--->, else at the first --> or --!> after its
 # opener, else at the end of the file. A second argument, guard, gives the guard's copy, which differs from the
-# digest's copy in three ways: raw \001 bytes are dropped; a > inside a quoted attribute value is written &gt;;
+# digest's copy in three ways: raw \001 bytes are dropped; a > inside a quoted attribute value of a tag the pre-pass bounded, a script or style start tag aside, is written &gt;;
 # and each < and > inside a comment is written &lt; and &gt;, a comment the file ends inside ended by a > after
-# the file's last byte. So a reading of it ends each tag and each comment where a browser ends them (M10i). A
+# the file's last byte. So a reading of it ends each such tag and each comment where a browser ends them (M10i). A
 # second argument of render gives the guard's copy with these elements written out: a <template> with no
 # shadowrootmode attribute, a <noscript>, an element whose hidden attribute is not until-found, a <noembed>, a
 # <noframes>, an <rp>, and an <audio> with no controls attribute, whose own end tag follows its start tag with no
@@ -1208,7 +1208,7 @@ strip_to_joined_text_at_browser_render() { # <html_file> -> strip_to_joined_text
 # hold both. The guard ORs its arms, so this one can only add a catch: it restores every catch the
 # earlier reading made, among them a value split by a tag on neither list inside a script string,
 # and it can bring back only that reading's own false aborts. It is read and credited after the
-# joined arm and before the two browser-ended readings (#2117), so a page another arm catches keeps
+# joined arm and before the two browser-ended readings (#2117), so where an earlier arm hits, the page keeps
 # that arm's name. It is the earlier program with #2072's
 # anchors, a possessive tag head and a `=` rule anchored at the start of a name run, which change
 # none of its output and make it linear on a long run of either. Newline-preserving, for the

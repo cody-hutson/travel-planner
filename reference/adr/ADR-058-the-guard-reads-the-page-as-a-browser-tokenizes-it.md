@@ -1,4 +1,4 @@
-# ADR-058: The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, and the joined reading over it with the text a browser never renders dropped, kept beside the six, read and credited after them, and named by a seventh, an eighth and a ninth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part
+# ADR-058: The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, and the joined reading over it with the elements its Decision 5 names written out, kept beside the six, read and credited after them, and named by a seventh, an eighth and a ninth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part
 
 - **Status:** Proposed
 - **Deciders:** repo maintainer
@@ -121,8 +121,8 @@ closed enum. This supersedes the part of ADR-052 § *Decision* 3 that closes the
 the rest of that decision stands.
 
 **4. What the seventh and eighth read.** The guard copy, `_browser_read_markup <file> guard`, is the digest's copy
-with three differences: a `>` inside a quoted attribute value of a tag the pre-pass bounded is written
-`&gt;`, so a reading of it ends each tag where a browser ends it; each `<` and `>` inside a comment is
+with three differences: a `>` inside a quoted attribute value of a tag the pre-pass bounded, a script or style start tag aside, is written
+`&gt;`, so a reading of it ends each such tag where a browser ends it; each `<` and `>` inside a comment is
 written `&lt;` and `&gt;`, and a comment the file ends inside is ended by a `>` after the file's last
 byte, so a reading of it ends each comment where a browser ends it — at `<!-->` or `<!--->`, else at
 the first `-->` or `--!>`, else at the end of the file; and raw `\001` bytes are dropped. The eighth

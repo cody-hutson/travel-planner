@@ -707,7 +707,7 @@ scope decision taken at the Stage 9 re-gate:**
    further shapes of both as a browser does: a numeric reference in HTML's other forms, a reference to
    a character of the classes those readings drop, and a word split by a tag that spans lines or carries a `>`
    inside a quoted value, by a comment that carries a `<` or a `>`, or by text inside one of the
-   elements its Decision 5 names. That says what the guard reads of each class, not that either is
+   elements its Decision 5 names, where the word itself lies outside every element that Decision writes out. That says what the guard reads of each class, not that either is
    closed. Paraphrase is
    residual 1 above.
 6. **The same-block over-block, dispositioned: FIXED, with one irreducible survivor.** The

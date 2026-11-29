@@ -42,7 +42,7 @@ is reverted.
 **A plaintext publish reads the page as a browser does in more places, too.** The guard that stops a
 protected value from reaching a plaintext page now also reads the published file by the rules the check
 above now reads a page by, and by further rules a browser applies: its visible text and its joined
-text, each over that reading of the page, read after the readings it already had. In both, a tag ends
+text, each over that reading of the page, read after the readings it already had. In both, a tag, a script or style start tag aside, ends
 where a browser ends it, past a `>` inside a quoted attribute value, and so does a comment, past a `<`
 or a `>` inside it; a character of Unicode 17.0's category Cf or property Default_Ignorable_Code_Point,
 such as a soft hyphen or a zero-width space, is dropped whether it is written as a character or as a
@@ -68,9 +68,9 @@ longer, a little more than half as long again on a very long page.
 
 **Size fence.** Read against `v0.80.0`, the previous release tag, `CH_EMIT=growth bash
 scripts/test-corpus-hygiene.sh` lists every row kept, none new, raised, lowered or dropped, and no file
-owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 2,316 bytes to 82,315,
+owing a row without one. `reference/adr/ADR-008-publish-content-guard.md` grew 2,391 bytes to 82,390,
 beneath 83,538; `reference/adr/ADR-029-group-approval-return-and-threshold.md` grew 606 to 59,801,
-beneath 64,173; `reference/adr/README.md` grew 580 to 28,896, beneath 31,148;
+beneath 64,173; `reference/adr/README.md` grew 585 to 28,901, beneath 31,148;
 `reference/data-architecture.md` grew 79 to 139,231, beneath 147,099; `skills/trip/SKILL.md` grew 49 to
 115,137, beneath 118,008; and `skills/trip-publish/SKILL.md` grew 157 to 48,605, beneath 48,711.
 `reference/adr/ADR-052-a-body-ends-where-the-browser-ends-it.md`, amended in this release, grew 3,364

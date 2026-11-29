@@ -4353,7 +4353,7 @@ m8c_assert
 # The itinerary digest reads a page as a browser tokenizes it, for three rules, through one pre-pass,
 # _browser_read_markup (group S, S34a–S34l). The guard adds two arms that read the same copy: the visible and
 # the joined projection over the pre-pass's guard copy, with each script and style body then ended at the first
-# end tag of its name followed by white space, `/` or `>` (_browser_end_tags). In those two readings a tag and a comment end where a browser ends them, past a quoted `>`
+# end tag of its name followed by white space, `/` or `>` (_browser_end_tags). In those two readings a tag the pre-pass bounded, a script or style start tag aside, and a comment end where a browser ends them, past a quoted `>`
 # and past a `<` or `>` inside a comment; the joined one joins a word across an inline tag that spans lines
 # (_guard_join_spanning_tags); and both drop the characters of the three classes the fold reads, raw or written as
 # a reference, and read a numeric reference as a browser does (_guard_fold_invisible). A third arm reads the joined
