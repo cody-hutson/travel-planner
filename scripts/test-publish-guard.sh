@@ -4460,7 +4460,8 @@ M10_SOFT_V="$WORK/m10_soft_value.html"; m10_soft "$M10_SOFT_V" "$M10_PLAIN"
 # semicolon, a capital X, leading zeros; and the key word written after a spaced `<`; and split by text a browser
 # never renders — a <template>, a <noscript>, an inline or a block element carrying hidden, a <title> in the body,
 # an <rp>, a <noembed>, a <noframes>, an <audio> with no controls; and split by a <template> below a ruby whose
-# <rp> ends unwritten, or below an <audio> left unended, alone, before a later <audio> or before a stray </audio>.
+# <rp> ends unwritten, or below an <audio> left unended, alone, before a later <audio>, before a stray </audio> or
+# with an </audio> inside a comment.
 # Each page aborts as a HIT named for the reading
 # its shape belongs to, at the line the value is on: the seventh where a character is dropped or a reference read, since it is read
 # before the eighth, the eighth where a word is joined across a tag or a comment, and the ninth where text a
@@ -4522,6 +4523,7 @@ m10a_page rp-terse     r "$(printf '<p>Tile <ruby>x<rp>(<rt>y<rp>)</ruby> walk.<
 m10a_page audio-open   r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>')" 18
 m10a_page audio-later  r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>\n<p><audio controls src="a.mp3"></audio></p>')" 18
 m10a_page audio-stray  r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>\n<p>The end.</audio></p>')" 18
+m10a_page audio-com    r "$(printf '<div><p>Song <audio>fallback<!-- </audio> --></p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>')" 18
 m10a_page cc-bs-raw    v "<p>Rowan travels on a Rurit${M10_BS}anian passport, valid to 2033.</p>"
 m10a_page cc-bs-dec    v '<p>Rowan travels on a Rurit&#8;anian passport, valid to 2033.</p>'
 m10a_page cc-gs-raw    v "<p>Rowan travels on a Rurit${M10_GS}anian passport, valid to 2033.</p>"
@@ -4558,10 +4560,10 @@ m10a_assert() { # one verdict
     if [ "$g" = "$l|$w" ]; then named=$((named+1)); else bad="$bad $p='${g:-no hit}'"; fi
     [ "$(m10a_off "$f")" = "0" ] && off=$((off+1))
   done
-  if [ "$i" -eq 57 ] && [ "$hit" -eq "$i" ] && [ "$named" -eq "$i" ] && [ "$off" -eq "$i" ]; then
-    PASS "M10a: a value the page shows aborts as a HIT on all $i pages, each named for the reading its shape belongs to and at the line the value is on — the seventh for a character a browser does not draw, a control character Chromium draws nothing for among them, dropped raw or as a reference, a numeric reference read as HTML reads it, and the text after a spaced '<'; the eighth for a tag ended past a quoted '>', a comment ended where a browser ends it, a word joined across a tag that spans lines, and the text after a stray '<' or a look-alike opener read as text; the ninth for a <template>, a <noscript>, an element carrying hidden, a <title> in the body, an <rp>, a <noembed>, a <noframes> and an <audio> with no controls, dropped, and a value below a ruby whose <rp> ends unwritten or below an <audio> left unended, alone, before a later <audio> or before a stray </audio>; ARMED-RED — with the added readings read as their twins, the verdict flips on all ${off}; CONTROL — the value split with no context and the value written plainly each abort, named '${cs##*|}' and '${cp##*|}'"
+  if [ "$i" -eq 58 ] && [ "$hit" -eq "$i" ] && [ "$named" -eq "$i" ] && [ "$off" -eq "$i" ]; then
+    PASS "M10a: a value the page shows aborts as a HIT on all $i pages, each named for the reading its shape belongs to and at the line the value is on — the seventh for a character a browser does not draw, a control character Chromium draws nothing for among them, dropped raw or as a reference, a numeric reference read as HTML reads it, and the text after a spaced '<'; the eighth for a tag ended past a quoted '>', a comment ended where a browser ends it, a word joined across a tag that spans lines, and the text after a stray '<' or a look-alike opener read as text; the ninth for a <template>, a <noscript>, an element carrying hidden, a <title> in the body, an <rp>, a <noembed>, a <noframes> and an <audio> with no controls, dropped, and a value below a ruby whose <rp> ends unwritten or below an <audio> left unended, alone, before a later <audio>, before a stray </audio> or with an </audio> inside a comment; ARMED-RED — with the added readings read as their twins, the verdict flips on all ${off}; CONTROL — the value split with no context and the value written plainly each abort, named '${cs##*|}' and '${cp##*|}'"
   else
-    FAIL "M10a: of $i pages (want 57) $hit aborted as a HIT (want all), $named were named for the reading and at the line wanted (want all:${bad:- none}), and with the added readings read as their twins $off published (want all)"
+    FAIL "M10a: of $i pages (want 58) $hit aborted as a HIT (want all), $named were named for the reading and at the line wanted (want all:${bad:- none}), and with the added readings read as their twins $off published (want all)"
   fi
 }
 m10a_assert
