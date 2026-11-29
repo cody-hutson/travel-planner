@@ -4460,7 +4460,8 @@ M10_SOFT_V="$WORK/m10_soft_value.html"; m10_soft "$M10_SOFT_V" "$M10_PLAIN"
 # semicolon, a capital X, leading zeros; and the key word written after a spaced `<`; and split by text a browser
 # never renders — a <template>, a <noscript>, an inline or a block element carrying hidden, a <title> in the body,
 # an <rp>, a <noembed>, a <noframes>, an <audio> with no controls; and split by a <template> below a ruby whose
-# <rp> ends unwritten, or below an <audio> the file never ends. Each page aborts as a HIT named for the reading
+# <rp> ends unwritten, or below an <audio> left unended, alone, before a later <audio> or before a stray </audio>.
+# Each page aborts as a HIT named for the reading
 # its shape belongs to, at the line the value is on: the seventh where a character is dropped or a reference read, since it is read
 # before the eighth, the eighth where a word is joined across a tag or a comment, and the ninth where text a
 # browser never renders is dropped. The locator page carries a tag spanning two lines above its value.
@@ -4519,6 +4520,8 @@ m10a_page noframes     r '<p>Rowan travels on a Rurit<noframes>x</noframes>anian
 m10a_page audio        r '<p>Rowan travels on a Rurit<audio>x</audio>anian passport, valid to 2033.</p>'
 m10a_page rp-terse     r "$(printf '<p>Tile <ruby>x<rp>(<rt>y<rp>)</ruby> walk.</p>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>')" 18
 m10a_page audio-open   r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>')" 18
+m10a_page audio-later  r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>\n<p><audio controls src="a.mp3"></audio></p>')" 18
+m10a_page audio-stray  r "$(printf '<div><p>Song <audio>fallback</p></div>\n<p>Rowan travels on a Rurit<template>x</template>anian passport, valid to 2033.</p>\n<p>The end.</audio></p>')" 18
 m10a_page cc-bs-raw    v "<p>Rowan travels on a Rurit${M10_BS}anian passport, valid to 2033.</p>"
 m10a_page cc-bs-dec    v '<p>Rowan travels on a Rurit&#8;anian passport, valid to 2033.</p>'
 m10a_page cc-gs-raw    v "<p>Rowan travels on a Rurit${M10_GS}anian passport, valid to 2033.</p>"
@@ -4555,10 +4558,10 @@ m10a_assert() { # one verdict
     if [ "$g" = "$l|$w" ]; then named=$((named+1)); else bad="$bad $p='${g:-no hit}'"; fi
     [ "$(m10a_off "$f")" = "0" ] && off=$((off+1))
   done
-  if [ "$i" -eq 55 ] && [ "$hit" -eq "$i" ] && [ "$named" -eq "$i" ] && [ "$off" -eq "$i" ]; then
-    PASS "M10a: a value the page shows aborts as a HIT on all $i pages, each named for the reading its shape belongs to and at the line the value is on — the seventh for a character a browser does not draw, a control character Chromium draws nothing for among them, dropped raw or as a reference, a numeric reference read as HTML reads it, and the text after a spaced '<'; the eighth for a tag ended past a quoted '>', a comment ended where a browser ends it, a word joined across a tag that spans lines, and the text after a stray '<' or a look-alike opener read as text; the ninth for a <template>, a <noscript>, an element carrying hidden, a <title> in the body, an <rp>, a <noembed>, a <noframes> and an <audio> with no controls, dropped, and a value below a ruby whose <rp> ends unwritten or below an <audio> the file never ends; ARMED-RED — with the added readings read as their twins, the verdict flips on all ${off}; CONTROL — the value split with no context and the value written plainly each abort, named '${cs##*|}' and '${cp##*|}'"
+  if [ "$i" -eq 57 ] && [ "$hit" -eq "$i" ] && [ "$named" -eq "$i" ] && [ "$off" -eq "$i" ]; then
+    PASS "M10a: a value the page shows aborts as a HIT on all $i pages, each named for the reading its shape belongs to and at the line the value is on — the seventh for a character a browser does not draw, a control character Chromium draws nothing for among them, dropped raw or as a reference, a numeric reference read as HTML reads it, and the text after a spaced '<'; the eighth for a tag ended past a quoted '>', a comment ended where a browser ends it, a word joined across a tag that spans lines, and the text after a stray '<' or a look-alike opener read as text; the ninth for a <template>, a <noscript>, an element carrying hidden, a <title> in the body, an <rp>, a <noembed>, a <noframes> and an <audio> with no controls, dropped, and a value below a ruby whose <rp> ends unwritten or below an <audio> left unended, alone, before a later <audio> or before a stray </audio>; ARMED-RED — with the added readings read as their twins, the verdict flips on all ${off}; CONTROL — the value split with no context and the value written plainly each abort, named '${cs##*|}' and '${cp##*|}'"
   else
-    FAIL "M10a: of $i pages (want 55) $hit aborted as a HIT (want all), $named were named for the reading and at the line wanted (want all:${bad:- none}), and with the added readings read as their twins $off published (want all)"
+    FAIL "M10a: of $i pages (want 57) $hit aborted as a HIT (want all), $named were named for the reading and at the line wanted (want all:${bad:- none}), and with the added readings read as their twins $off published (want all)"
   fi
 }
 m10a_assert
@@ -4635,7 +4638,8 @@ m10c_assert
 # `>`, in each form a browser ends one, the last never ended, and a clean page carrying a <template>, a
 # <noscript>, elements carrying hidden, a <title> in the body, an <rp> in a ruby, a <noembed>, a <noframes> and
 # an <audio>, an until-found one, a declared shadow root, an <audio> with controls and a ruby whose <rp> ends
-# unwritten among them, and a clean page carrying an <audio> the file never ends, each publish (rc=0). CONTROL, graded first: L1's value page aborts, and the soft-hyphen page with
+# unwritten among them, a clean page carrying an <audio> left unended before a closed one, and a clean page led by a
+# UTF-8 byte-order mark, each publish (rc=0). CONTROL, graded first: L1's value page aborts, and the soft-hyphen page with
 # the value written in it aborts. The large render is read last, and only once every other page has read as it
 # should.
 M10D_DI="$WORK/m10d_ignorable.html"
@@ -4649,7 +4653,12 @@ mrender "$M10D_UNR" '<p>Day 3: the covered <template><p>market</p></template>mar
 <p>A <ruby>kanji<rp>(<rt>k<rp>)</ruby> sign by the door.</p>
 <p>Then the <title>museum</title>tram, a <ruby>tile<rp>(</rp><rt>t</rt><rp>)</rp></ruby> walk, the <noembed>map</noembed>garden, the <noframes>menu</noframes>cafe, a <audio>song</audio>quiet hour and the <audio controls>concert</audio> hall.</p>'
 M10D_AUD="$WORK/m10d_audio_open.html"
-mrender "$M10D_AUD" '<p>Day 4: a <span><audio>tune</span> by the harbour door, then the long walk to the lighthouse.</p>'
+mrender "$M10D_AUD" '<p>Day 4: a <span><audio>tune</span> by the harbour door, then the long walk to the lighthouse.</p>
+<p>Evening: the <audio controls src="a.mp3"></audio> concert recording, then dinner by the water.</p>'
+# A clean page led by a UTF-8 byte-order mark, whose head <title> is the head's: M10p grades its two copies equal.
+M10D_BOM="$WORK/m10d_bom.html"
+mrender "$WORK/m10dbomsrc.html" '<p>Day 5: the market at nine, then the slow train along the coast.</p>'
+{ printf '\357\273\277'; cat "$WORK/m10dbomsrc.html"; } > "$M10D_BOM"
 M10D_COM="$WORK/m10d_comments.html"
 mrender "$M10D_COM" '<p>Day 3: the tile <!-- 1 > 0 -->museum, then <!-- <p> a > b --!>lunch by the water.</p>
 <!-->Evening walk<!--->along the river, <!-- a <b> c
@@ -4668,7 +4677,7 @@ perl -e '
   print qq{<script>var days = 4600; for (var i = 0; i < days; i++) { if (i < 3 && days > 1) { var s = "</div>"; } }</script>\n</body></html>\n};
 ' > "$M10D_BIG"
 m10d_assert() { # one verdict
-  local c1 c2 r1 r2 r3 r4 r5 r6 r7 r8 r9 rb sz
+  local c1 c2 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 rb sz
   c1="$(m10_read "$LHIT" "$LTD")"; c2="$(m10_read "$M10_SOFT_V" "$M10_TD")"
   if [ "${c1%%|*}" != 1 ] || [ "${c2%%|*}" != 1 ]; then
     FAIL "M10d: CONTROL — L1's value page read '$c1' and the soft-hyphen page with the value '$c2' (want 1 for each), so a publish below is not a measurement"
@@ -4677,15 +4686,15 @@ m10d_assert() { # one verdict
   r1="$(m10_read "$LCLEAN" "$LTD")"; r2="$(m10_read "$MCLEAN" "$M10_TD")"; r3="$(m10_read "$M5CLEAN" "$M10_TD")"
   r4="$(m10_read "$M5GLUE" "$M10_TD")"; r5="$(m10_read "$M10_SOFT" "$M10_TD")"
   r6="$(m10_read "$M10D_DI" "$M10_TD")"; r7="$(m10_read "$M10D_COM" "$M10_TD")"; r8="$(m10_read "$M10D_UNR" "$M10_TD")"
-  r9="$(m10_read "$M10D_AUD" "$M10_TD")"
-  if [ "${r1%%|*}${r2%%|*}${r3%%|*}${r4%%|*}${r5%%|*}${r6%%|*}${r7%%|*}${r8%%|*}${r9%%|*}" != 000000000 ]; then
-    FAIL "M10d: a clean render did not publish — L4a's '${r1%%|*}', M1d's '${r2%%|*}', M5c's clean '${r3%%|*}' and adjacent-inline '${r4%%|*}', the soft-hyphen page '${r5%%|*}', the default-ignorable page '${r6%%|*}', the comment page '${r7%%|*}', the page of text a browser never renders '${r8%%|*}', the page carrying an <audio> the file never ends '${r9%%|*}' (want 0 for each)"
+  r9="$(m10_read "$M10D_AUD" "$M10_TD")"; r10="$(m10_read "$M10D_BOM" "$M10_TD")"
+  if [ "${r1%%|*}${r2%%|*}${r3%%|*}${r4%%|*}${r5%%|*}${r6%%|*}${r7%%|*}${r8%%|*}${r9%%|*}${r10%%|*}" != 0000000000 ]; then
+    FAIL "M10d: a clean render did not publish — L4a's '${r1%%|*}', M1d's '${r2%%|*}', M5c's clean '${r3%%|*}' and adjacent-inline '${r4%%|*}', the soft-hyphen page '${r5%%|*}', the default-ignorable page '${r6%%|*}', the comment page '${r7%%|*}', the page of text a browser never renders '${r8%%|*}', the page carrying an <audio> left unended before a closed one '${r9%%|*}', the page led by a byte-order mark '${r10%%|*}' (want 0 for each)"
     return 0
   fi
   sz=$(( $(wc -c < "$M10D_BIG") + 0 ))
   rb="$(m10_read "$M10D_BIG" "$M10_TD")"
   if [ "$sz" -ge 2097152 ] && [ "${rb%%|*}" = 0 ]; then
-    PASS "M10d: no new false abort — L4a's clean render, M1d's, M5c's clean and adjacent-inline renders, the clean page whose ordinary words carry soft hyphens, zero-width characters and a variation selector, raw and as references, the clean page whose ordinary words carry default-ignorable characters outside Cf and the control characters Chromium draws nothing for, the clean page whose comments carry a '<' and a '>' in each form a browser ends one, the clean page carrying a <template>, a <noscript>, elements carrying hidden, a <title> in the body, an <rp>, a <noembed>, a <noframes> and an <audio>, until-found, an <audio> with controls and a ruby whose <rp> ends unwritten among them, the clean page carrying an <audio> the file never ends, and a construct-free render of $sz bytes whose attributes carry a '>' inside a quoted value each publish (rc=0); CONTROL — L1's value page and the soft-hyphen page with the value written in it abort"
+    PASS "M10d: no new false abort — L4a's clean render, M1d's, M5c's clean and adjacent-inline renders, the clean page whose ordinary words carry soft hyphens, zero-width characters and a variation selector, raw and as references, the clean page whose ordinary words carry default-ignorable characters outside Cf and the control characters Chromium draws nothing for, the clean page whose comments carry a '<' and a '>' in each form a browser ends one, the clean page carrying a <template>, a <noscript>, elements carrying hidden, a <title> in the body, an <rp>, a <noembed>, a <noframes> and an <audio>, until-found, an <audio> with controls and a ruby whose <rp> ends unwritten among them, the clean page carrying an <audio> left unended before a closed one, a clean page led by a byte-order mark, and a construct-free render of $sz bytes whose attributes carry a '>' inside a quoted value each publish (rc=0); CONTROL — L1's value page and the soft-hyphen page with the value written in it abort"
   else
     FAIL "M10d: the construct-free render of $sz bytes (want at least 2097152) read '$rb' (want 0)"
   fi
