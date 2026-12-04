@@ -201,6 +201,7 @@ record until the change that lands the held one.
 056       ADR-056-what-a-verb-reads-before-it-acts.md
 057       ADR-057-required-check-run-limits-dispositioned.md
 058       ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md
+059       ADR-059-the-declared-approvers-approve-the-plan-only.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
