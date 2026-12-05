@@ -187,8 +187,8 @@ The option set, and where each option fell:
 | **Consumption** | a hard exclusion · a veto · a soft per-traveller signal | **Soft and per-traveller.** It never removes a destination or a candidate for the party, never gates the validator, and is never scored. A traveller's own `Desire` on this trip governs over their `Dislikes` where the two name the same thing |
 | **Marker** (`ADR-023` D2.4) | `closed` · `open` | **`open`.** The examples are suggestive, and any kind of outing is a legitimate answer |
 
-**Where a composed change to the field routes is not a sub-choice of this record.** § 3 states the
-unrouted posture and names the pending decision that owns it.
+**Where a composed change to the field routes is not a sub-choice of this record.** § 3 names the
+section of `reference/data-model.md` that states it.
 
 **Widening `Interests` to carry both polarities — rejected.** The operator's decision at the design
 gate binds a new field, and the rejection also stands on three grounds of its own:
@@ -401,12 +401,12 @@ four-surface change set is empty.
 | **Class / `Ovr?` / Scope** | **`DEFAULT`** / **Y** / **`slot`**, by the decision rule's tests; its siblings `Interests`, `Cuisine appetite`, `Rather skip`, `Day rhythm`, `Journey comfort` and `Pace` are all `DEFAULT` / `slot` |
 | **Horizon** | **`admissible`**, the operator's decision. A present `[VALID-THROUGH <YYYY-MM>]` mark is honoured (`ADR-015` clause 8); none is owed or asked for; `HZ2` is unchanged. **The epic's AC-8, honestly:** the field declares a value on the total axis, but a re-confirmation path exists only where a month is marked. An unmarked dislike composes as answered indefinitely — the trade accepted over `required` |
 | **Subject, delineated** | Kinds of activity or outing the person would rather not be offered **at a destination**. It excludes **where** (`Rather skip`, a destination veto), **when** (`Day rhythm`), **how full a day is** (`Pace`), **travel days** (`Journey comfort`), **food** (`Cuisine appetite`) and **anything unsafe** (a Need, `PERSON`) |
-| **Classification row** | Row 32, after `Cuisine appetite`, with rows 32–39 renumbered to 33–40. No citation of those row numbers exists at `b199dc1` |
+| **Classification row** | After `Cuisine appetite`, in the classification table of `reference/data-model.md` § *Field Scope*, which states the row, its number and every count it moves. No citation of those row numbers exists at `b199dc1` |
 | **Form-contract row** | `ADR-023` D2.6 Q3 key **(`Interests & tastes`, `Dislikes`)**, with the section resolved as a leading segment. `ADR-024` § 1 key **(the durable form's single owned region — the whole form, `writer: human`) × (the trivially true condition — the writer does not vary with artifact existence or lifecycle)**. D2.4 marker **`open`**. Output class `people/<person>.md` (C22) |
 | **Composition** | `K5` and `K6` unchanged; `EXPIRED` and `HORIZON-UNCONFIRMED` arise only from a present mark (`ANSWERED()` clauses (i) and (ii)); no disposition is added |
 | **Provenance** | Outside `## Needs`, so no `[OPERATOR-PROVIDED]`; `[THIRD-PARTY]` is refused in C22. **Always first-party** (`reference/schemas/person-record.md`) |
 | **Consumption** | Carried through by label in the interests-&-tastes facet enumeration (W1b-3). A **per-traveller soft signal** in candidate selection and placement (W1b-5): never a veto for the party, never a validator gate, never scored — the epic adds no satisfaction metric, and the validator gates *"on Desires only"*. **A traveller's own `Desire` on this trip governs over their `Dislikes` where both name the same thing** |
-| **Routing a composed change** | **Unrouted.** A composed `Dislikes` change — a record edit (enrichment trigger `T1`) or a lapsed voluntary mark (trigger `T7`), landing at the report's exit 1 — is reported under **no** router class, exactly as `Interests` and `Cuisine appetite` are today. The enrichment prompt's *"The mapping is total"* has no class for any interests-&-tastes facet, and the router's classes admit no fifth (*"never add a fifth"*). Where every unmapped `DEFAULT` facet routes is one decision, pending (see *References*); it decides `Dislikes` with its siblings, rather than this record deciding it alone. The report line names the field, never its value |
+| **Routing a composed change** | **Classed by its section.** A composed `Dislikes` change — a record edit (enrichment trigger `T1`) or a lapsed voluntary mark (trigger `T7`), landing at the report's exit 1 — takes the class `reference/data-model.md` § *The update-signal route* states for its section, as its siblings' changes do. The router's classes admit no fifth (*"never add a fifth"*). The report line names the field, never its value |
 | **Merge** | Inherited from `ADR-012` § 1: unequal values refuse, and an expired value loses to a live one |
 
 **Wording sources for Wave 1b.** `ADR-023` D2.3 makes the bracket the authoritative home, so Wave
@@ -593,8 +593,8 @@ record reverses, narrows and re-opens none of its decisions.
 - Renders are tallies, never text.
 - The group view reads each candidate's roster, which is wider than `history`'s ceiling.
 - An unmarked dislike composes as answered indefinitely.
-- A composed `Dislikes` change is reported under no router class until the pending router decision
-  lands, as its siblings are.
+- A composed `Dislikes` change is routed as `reference/data-model.md` § *The update-signal route*
+  states for its section.
 - The group view multiplies the transcript, one line per member per confirmed trip, on an
   `observers` axis that admits a third party.
 - The relation's verdict is an order among named files and nothing more, and it carries stated
@@ -703,19 +703,17 @@ it rather than with the offer.
   commit as its row**, because the schema suite resolves fixture bullets against the live table.
 - **W1b-3.** `Dislikes:` joins the interests-&-tastes enumeration in `agents/00-enrichment.md` and
   the facet table in `reference/data-model.md`. Without it the field never reaches C12.
-- **W1b-4.** A composed `Dislikes` change is reported under no router class — exactly as `Interests`
-  and `Cuisine appetite` are — until the pending router decision assigns a class to every unmapped
-  `DEFAULT` facet at once. No fifth class is added, and the report names the field and never its
-  value.
+- **W1b-4.** A composed `Dislikes` change takes the class `reference/data-model.md`
+  § *The update-signal route* states for its section. No fifth class is added, and the report names
+  the field and never its value.
 - **W1b-5.** `agents/01-activities.md` and `agents/07-nightlife.md` read it as a per-traveller soft
   signal in candidate selection, and `agents/05-hub-planner.md` respects it at placement. It is
   never a veto for the party, never a validator gate, and never scored. A traveller's own `Desire`
   governs where both name the same thing.
-- **W1b-6.** The `open` marker is written once the person form carries the `ADR-023` D2.4 markers:
-  whichever of this slice and the person-form contract slice lands second writes it. The `Fields:`
-  line is updated only if it still exists.
-- **W1b-7.** Recommended rather than required: the person-record witness gains a `Dislikes` bullet,
-  so a tracked instance exercises the label.
+- **W1b-6.** The `Dislikes` bullet carries the `open` marker; the person form carries the `ADR-023`
+  D2.4 markers and no `Fields:` line.
+- **W1b-7.** The person-record witness carries a `Dislikes` bullet; arm `RL3` of
+  `scripts/test-artifact-schema.sh` requires it.
 - **W1b-8.** No `HZ2` change. `HZ1` needs the new cell to read `admissible`.
 - **W1b-9.** Every numeral Wave 1b restates keeps its basis — arithmetic written out, as
   § *The denominator* already does — or its `count-assertion-digest` row moves in the same commit.
@@ -836,3 +834,5 @@ of the driving card ran when it raised the omission (#1387, finding F-1).
 **Amendment (2026-11-21, Saturday) — *Context*, § *Decision* 1 and *References*: citations of the archived-trip freeze rule re-pointed to `reference/trip-lifecycle.md`; no decision changes.** The rule moved out of `CLAUDE.md` into `reference/trip-lifecycle.md` under the same heading, and each of these cited it in the charter. The A2 row under *Options considered* keeps its citation as written: it is a rejected option's reason, and no amendment rewords one.
 
 **Amendment (2026-11-22, Sunday) — § *References*: the resolution ladder's citation re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the `CLAUDE.md` item is split so the ladder's gates are listed under that file and the item keeps § *Key Rules*. It replaces "`CLAUDE.md` — § *Resolving a trip* (`G1`, `G4`, `G8`) and § *Key Rules*".
+
+**Amendment (2026-12-04, Friday) — § *Options considered* C, § *Decision* 3, § *Consequences* and § *Follow-on build slices* Wave 1b: the `Dislikes` field's row, route and witness read at current state; no decision changes.** The field landed after the router decision this record called pending and after the classification table had grown past the rows it counted. § *Decision* 3's *Classification row* cell now names the classification table in `reference/data-model.md` § *Field Scope* as the home of the row and every count it moves; it replaces "Row 32, after `Cuisine appetite`, with rows 32–39 renumbered to 33–40", and its sentence anchored at `b199dc1` stands. The *Routing a composed change* cell, the § *Consequences* bullet on routing, W1b-4 and the note under option C now name `reference/data-model.md` § *The update-signal route*, which classes a composed change by its section. In the cell they replace "**Unrouted.**", "is reported under **no** router class, exactly as `Interests` and `Cuisine appetite` are today", "The enrichment prompt's *"The mapping is total"* has no class for any interests-&-tastes facet, and" and "Where every unmapped `DEFAULT` facet routes is one decision, pending (see *References*); it decides `Dislikes` with its siblings, rather than this record deciding it alone"; the cell's trigger clause, its fifth-class fact and its closing sentence stand. Elsewhere they replace "reported under no router class until the pending router decision lands, as its siblings are", "is reported under no router class — exactly as `Interests` and `Cuisine appetite` are — until the pending router decision assigns a class to every unmapped `DEFAULT` facet at once" and "§ 3 states the unrouted posture and names the pending decision that owns it". W1b-7 and W1b-6 now read at current state. W1b-7 names arm `RL3` of `scripts/test-artifact-schema.sh`, which requires the witness's bullet; it replaces "Recommended rather than required: the person-record witness gains a `Dislikes` bullet, so a tracked instance exercises the label". W1b-6 states the bullet's marker and the form's; it replaces "The `open` marker is written once the person form carries the `ADR-023` D2.4 markers: whichever of this slice and the person-form contract slice lands second writes it. The `Fields:` line is updated only if it still exists".
