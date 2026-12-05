@@ -42,12 +42,15 @@ saying any of it aloud:
 
 **What is not observed, stated so.** That no `Dislikes` value reaches a file a prompt writes, or a
 bound page, rests on prompt text: no suite scans the written files for it, and a search for the
-value's words could not see an attributed paraphrase. One dispatched check, run once on one
-fixture, found a planted token from the value in none of the four bound files the hub wrote, nor
-in `trip-context.md`, while the traveller model carried it. W11 is not exercised by the generated route; in dispatched
-runs the person half was read and said only after a yes, and not on a no or on silence. That the
-hub weighs a `Dislikes` softly rather than as a veto is not observed: the check's veto control
-placed the same private guided walk as the positive run, so the two could not be told apart.
+value's words could not see an attributed paraphrase. Two dispatched checks, each run once on its
+own fixture, found a planted token from the value in none of the four bound files the hub wrote,
+nor in `trip-context.md`, while the traveller model carried it. W11 is not exercised by the
+generated route; in dispatched runs the person half was read and said only after a yes, and not on
+a no or on silence. That a `Dislikes` does not act as a veto at the hub is observed once, as an
+outcome. On one fixture, a traveller's `Dislikes` and `Desire` named the same shared group tour,
+the only way to meet that desire. The hub placed the tour and counted the desire covered, and the
+same hub with its `Dislikes` text replaced by a veto dropped it. Why the hub placed it is not
+observed: that run's own text never names the `Dislikes`.
 
 **Suite.** Arm FT12 of `scripts/test-artifact-schema.sh` reads every figure the data model's prose
 states beside the field table — the class, scope and horizon totals, their sums, the denominator

@@ -1530,7 +1530,7 @@ with no site carries no row.
 
 ```count-assertion-digest
 # sites  path
-40      CHANGELOG.md
+41      CHANGELOG.md
 2       CLAUDE.md
 1       SECURITY.md
 3       agents/00-enrichment.md
