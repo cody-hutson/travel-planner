@@ -101,6 +101,7 @@ same reader. Rows stand in byte order of the path.
 29243      reference/adr/ADR-043-required-check-census-parser.md
 78668      reference/adr/ADR-045-interview-conversation-conduct.md
 96483      reference/adr/ADR-046-interview-rating-and-engagement-record.md
+26102      reference/adr/ADR-059-the-declared-approvers-approve-the-plan-only.md
 31148      reference/adr/README.md
 147099     reference/data-architecture.md
 246314     reference/data-model.md
