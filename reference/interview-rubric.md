@@ -59,6 +59,12 @@ The levels are binary judgments per dimension, never a scale or an average.
   `ND` is never counted as a pass (`ADR-045`).
 - Both routes are the same as for a disputed dimension. `R-2`, `R-3`, `R-4` and `R-9` cite their
   checks by id.
+- A dimension that cites a check whole is not marked by a fail of a bullet that another dimension
+  cites by number.
+- Where more than one holds for one dimension, an unruled `ND` makes it `ND`; otherwise an unruled
+  fail makes it `NOT MET`; otherwise a ruling that overturns it makes it the operator's value;
+  otherwise it keeps the grader's. An unruled mech line therefore outranks a ruling on the same
+  dimension, upheld or overturned, until the mech line is ruled.
 
 ## Not graded
 
@@ -114,8 +120,10 @@ keeps the grade it replaced.
   traveller graded is invented.
 - **A grade is of one model on one route** — the model its conversation names, on the card route —
   and says nothing of another model or another route.
-- **A grade is dated.** It is stale once the rubric, the card, the form or the model changes, and a
-  stale grade is reported, never failed.
+- **A grade is dated.** It is stale once the rubric, the card, the form or the model changes.
+  Only one check asks for work on a stale grade: on a pull request that changes the conduct, the
+  conduct-suite job's freshness limb fails a stale grade the pull request leaves undeclared. The
+  schema suite, and any other read of freshness, reports a stale grade and never fails on it.
 - **`ND` is never a pass.**
 - **The generated route exercises the shared rules as the card carries them and the form's own
   ask-prose, and nothing else.** So it leaves unexercised, among others: the conduct file's
