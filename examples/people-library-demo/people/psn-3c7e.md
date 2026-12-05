@@ -27,7 +27,7 @@ sentinel type-checks as the required `trip:` slug and no tool resolves it to a d
 which is what lets a cross-trip artifact sit inside a model whose universal block requires
 a trip.
 
-**Eight sections, seventeen bullets, plus the H1 — eighteen durable answers.** Every label
+**Eight sections, eighteen bullets, plus the H1 — nineteen durable answers.** Every label
 is byte-identical to the one the trip intake form uses, because composition matches by
 label and a relabelled durable field is an invisible miss. The four sections the trip form
 carries that are **absent** here are absent by classification, not by omission: `About you`
@@ -116,6 +116,7 @@ is the normative home for the mark's grammar and its expiry semantics.
 
 - ⭐ **Interests:** Markets, coastal walks, small museums.
 - **Cuisine appetite:** Adventurous, minus the allergy above.
+- **Dislikes:** Theme parks and big guided group tours.
 
 **The two destination-scoped fields the trip form carries here are absent.**
 `Been here before?` and `Already done` are answers about a *destination*, not about this

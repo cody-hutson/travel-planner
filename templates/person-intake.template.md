@@ -39,7 +39,7 @@ publish: internal-hard
 >   trip's passphrase, which the organizer gives the group, so anyone it is passed on to can open
 >   it.
 > - **A trip's site may show its group** your destination leanings, where you set out from, how
->   you like to travel there, the kind of place you sleep in, your interests and tastes, and your
+>   you like to travel there, the kind of place you sleep in, your interests and how you eat, and your
 >   pace and day rhythm. Your other answers shape the plan too, and the plan on the site can
 >   reflect them and say whose need or wish a step serves — a rest stop, or a step-free route.
 >   The passport line is handled differently, as the note under it says.
@@ -197,8 +197,8 @@ output: people/<person>.md
 
 ## Interests & tastes
 
-> The broad stuff you're drawn to — a soft signal that helps shape what gets picked on any
-> trip. Skip either line if nothing stands out.
+> The broad stuff you're drawn to, and anything you'd rather not be offered — a soft signal
+> that helps shape what gets picked on any trip. Skip any line if nothing stands out.
 >
 > **Tick what sparks.** Scan the list and copy across the ones that land — add anything
 > that's missing. Three or four is plenty; there's no right number.
@@ -210,6 +210,7 @@ output: people/<person>.md
 
 - ⭐ **Interests:** [Copy across the ones that spark from the list above, comma-separated — e.g., "museums, food & markets, walking a neighbourhood." Skip if you're open to anything.]
 - **Cuisine appetite:** [open: How you eat when you travel — adventurous / familiar / specific loves & avoids — e.g., "adventurous; love street food; not big on seafood." Skip if no strong feelings.]
+- **Dislikes:** [open: Kinds of activity or outing you'd rather not be offered on a trip — e.g., "theme parks, big guided group tours, shopping, nightclubs". Where you'd rather not go is Rather skip; early starts and late nights are Day rhythm; how full a day gets is Pace; travel days are Journey comfort; food is Cuisine appetite; anything that would make a trip unsafe for you is a Need. Skip if nothing comes to mind.]
 
 > This is a soft signal that informs selection. Whether you have been to a *particular*
 > destination before, and what you already did there, are per-trip answers and are asked on
@@ -317,7 +318,9 @@ stray from the familiar, and planned versus spontaneous.
 
 ### Step 7 — Interests & tastes
 Read out the tick list from the section and let them pick — three or four is plenty. Then how
-they eat when they travel, including anything they avoid.
+they eat when they travel, including anything they avoid. Then any kind of activity or outing
+they'd rather not be offered — not places, times, pace, travel days, food or anything unsafe,
+which have their own lines.
 
 ### Step 8 — People dynamics & togetherness
 What they would love to do on their own given the chance.

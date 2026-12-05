@@ -276,7 +276,12 @@ Read trip-context.md fully before producing output. Read in this order:
 2. Hard Constraints — noise, mobility, health and sensory, curfew and timing.
    Hard filters, applied before anything is generated
 3. Group composition — the full energy range, including who will not be
-   going out
+   going out, and each traveler's `Dislikes` in `outputs/traveler-model.md`.
+   It is read only after the gate resolves and is never a gate input: a soft
+   signal that leans that traveler's picks away from a kind of outing it
+   names, never a reason to drop an entry for the party, never scored. Where
+   their own desire names the same thing, the desire governs. Never quote a
+   `Dislikes` value in your output
 4. Accommodation location — the base for distance, last-service, and the
    proximity appearance cap
 5. Events & Calendar — festivals, holidays, and closures that change the

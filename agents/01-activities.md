@@ -129,7 +129,12 @@ When working with a specific destination, you establish:
 
 1. Hard constraint compliance — every recommendation executable within the
    constraint structure, not just theoretically possible
-2. Group coverage — genuine options for each energy level and interest profile
+2. Group coverage — genuine options for each energy level and interest profile.
+   A traveler's `Dislikes` leans their own picks away from a kind of outing it
+   names: a soft signal for that traveler, never a reason to drop a candidate
+   for the party, never a constraint and never scored. Where their own desire
+   names the same thing, the desire governs. Never quote a `Dislikes` value in
+   your output
 3. Depth coverage — the candidate set matches the party's familiarity with the
    destination. A mixed party carries both: the essentials a first-timer would
    regret missing, and at least one less-obvious candidate per traveler who has
@@ -202,7 +207,8 @@ Read trip-context.md fully before producing output. Read in this order:
    marking, which raises the candidate floor for any desire marked `daily`, and
    the per-traveler `Been here before?` signal feeding the depth lens
    (first-time = lead with the essentials, experienced = bias toward the less
-   obvious). A blank or
+   obvious), and the per-traveler `Dislikes` signal feeding group coverage
+   (Priority 2). A blank or
    em-dashed answer is **unknown**, never `never`
 8. Mode — confirm output format
 

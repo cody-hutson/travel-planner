@@ -1530,7 +1530,7 @@ with no site carries no row.
 
 ```count-assertion-digest
 # sites  path
-39      CHANGELOG.md
+41      CHANGELOG.md
 2       CLAUDE.md
 1       SECURITY.md
 3       agents/00-enrichment.md
@@ -1593,7 +1593,7 @@ with no site carries no row.
 4       reference/trip-resolution.md
 4       skills/trip-decommission/SKILL.md
 7       skills/trip-new/SKILL.md
-14      skills/trip-record/SKILL.md
+15      skills/trip-record/SKILL.md
 6       skills/trip/SKILL.md
 1       templates/person-intake.template.md
 1       templates/traveler-intake.template.md

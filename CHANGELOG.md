@@ -3,6 +3,78 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.84.0] — 2026-12-04 — Travellers record what they disliked, and are told what earlier trips left on file
+
+**A traveller can now say what they would rather not be offered, and a returning traveller hears
+what their earlier trips left on file.** The person form asks for `Dislikes` under *Interests &
+tastes*, and the planning prompts read it as a soft signal for that traveller alone. The new
+`/trip-record on-file <name>` says what the engine already holds that bears on this trip, without
+saying any of it aloud:
+
+- The person form carries an unstarred `- **Dislikes:**` bullet after `Cuisine appetite`, marked
+  `[open: …]`. The section's preamble now names anything a traveller would rather not be offered,
+  and Step 7 asks for any kind of activity or outing they would rather not be offered, naming what
+  it is not: places, times, pace, travel days, food and anything unsafe, which have their own lines.
+- `reference/data-model.md` § *Field Scope* gains the field's row — `DEFAULT`, `slot`,
+  `admissible`, key `dislikes` — and the rows after it renumber. The denominator and the class
+  totals move with it, and the sentences that restated a count now state a rule instead. The demo
+  person record carries the bullet, so a tracked instance exercises the label.
+- Enrichment carries the field into the traveller model with its siblings. Activities and nightlife
+  lean that traveller's own picks away from a kind of outing it names, and the hub planner places
+  such an outing where that traveller can sit it out. It is never a constraint, never a veto for
+  the party and never scored; where the traveller's own desire names the same thing, the desire
+  governs; and no prompt quotes a `Dislikes` value in what it writes.
+- `ADR-027` reads at current state where the field landed: its classification row, its routing
+  cell, its consequence on routing, W1b-4, W1b-6 and W1b-7. Its amendment history quotes every
+  clause it replaced.
+- `/trip-record on-file <name>` writes nothing and dispatches nothing. For one traveller on the
+  resolved trip it says that their earlier archived trips hold a plan-coverage record, that their
+  durable record holds a `Dislikes` answer, and that a reusable group on this trip lists them — in
+  counts, slugs and a person id, never a recorded value. Its procedure is
+  `skills/trip-record/on-file.md`, and `CLAUDE.md` and `reference/command-reference.md` carry its
+  rows.
+- In an interview on a traveller file whose frontmatter carries `person:`, conduct line W11 asks
+  the operator once, before the first question, whether that person is here answering for
+  themselves. Short of yes, the interviewer takes none of the offer's reads and says none of it; on
+  yes it says the person half once, in the procedure's words, and carries nothing of it into the
+  file. `## interview`'s `**Reads:**` line is widened under that yes. The interview card is
+  unchanged.
+
+**What is not observed, stated so.** That no `Dislikes` value reaches a file a prompt writes, or a
+bound page, rests on prompt text: no suite scans the written files for it, and a search for the
+value's words could not see an attributed paraphrase. Two dispatched checks, each run once on its
+own fixture, found a planted token from the value in none of the four bound files the hub wrote,
+nor in `trip-context.md`, while the traveller model carried it. W11 is not exercised by the
+generated route; in dispatched runs the person half was read and said only after a yes, and not on
+a no or on silence. That a `Dislikes` does not act as a veto at the hub is observed once, as an
+outcome. On one fixture, a traveller's `Dislikes` and `Desire` named the same kind of outing, and
+a shared group tour was the only way to meet that desire. The hub placed the tour and counted the
+desire covered, and the same hub with its `Dislikes` text replaced by a veto dropped it. How the
+hub weighed the `Dislikes` is shown only second-hand: the files that run wrote give scheduling and
+route reasons, and a summary the model wrote of its own work mid-run records that the desire
+governed.
+
+**Suite.** Arm FT12 of `scripts/test-artifact-schema.sh` reads every figure the data model's prose
+states beside the field table — the class, scope and horizon totals, their sums, the denominator
+and its split across the forms — and requires each to equal the count it restates.
+`CTL-FT12[class]` and `CTL-FT12[split]` each move one stated figure on a copy and require FT12
+red, and `MD[FT12]` requires its verdict to rest on `ft_rows`. The `CHR-SEAM` messages name rows
+by their label rather than their number.
+
+**Size fence.** Read against `v0.83.0`, the previous release tag, `CH_EMIT=growth bash
+scripts/test-corpus-hygiene.sh` lists one row new and one raised, none lowered or dropped, and no
+file owes a row it lacks. `templates/person-intake.template.md` is new to the size fence at 22,014
+bytes, its 20,012 plus headroom: the `Dislikes` field, its preamble and its Step-7 ask took it past
+the 20,000-byte on-demand floor. `skills/trip-record/SKILL.md` was re-pinned from 470,268 to
+524,978 bytes. The `## on-file <name>` verb, its row, and the person-half reads added to
+`## interview`'s `**Reads:**` line took the file past a ceiling that had left 133 bytes of
+headroom; it now measures 478,700. The other files this release grew stand beneath their rows:
+`CLAUDE.md` grew 1,542 to 90,998, beneath 97,553; `ADR-027` 2,219 to 71,689, beneath 75,309;
+`reference/data-model.md` 759 to 237,189, beneath 246,314; `agents/05-hub-planner.md` 538 to
+84,687, beneath 91,505; `agents/01-activities.md` 409 to 24,505, beneath 26,506;
+`agents/07-nightlife.md` 402 to 30,495, beneath 33,103; and `agents/00-enrichment.md` 14 to
+81,581, beneath 82,813. No other ceiling was raised.
+
 ## [0.83.0] — 2026-11-26 — Every edit a reader can see counts as a change to the plan, and the gate says when the reading changed
 
 **Some trips are asked to confirm their plan once more, and the gate now says why.** The check that

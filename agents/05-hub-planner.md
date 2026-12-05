@@ -208,6 +208,13 @@ elsewhere in this agent.
   `PROFILE MISSING` has needs that are unknown, never "no constraints"
   (`agents/00-enrichment.md` § *Missing or blank profile*): never confirm a need of
   theirs as honored, and never read their empty need set as a plan that fits them.
+- **A traveler's `Dislikes` is a soft signal at placement, never a need.** Read it
+  from `outputs/traveler-model.md`. Where a kind of outing it names stays in the
+  plan, place it where that traveler can sit it out — a split track or a free
+  slot beside it — rather than drop it for the party. It never enters the needs
+  box, never vetoes an option for the group and is never scored; where their own
+  desire names the same thing, the desire governs. It is personal: never name or
+  quote a `Dislikes` value in any file you write.
 - **Then reconcile the three competing objectives.** Inside the needs box, three
   engine objectives pull against each other and rarely all maximize at once:
   - **efficient routing** — the scheduler's routing signal (Required input 4,
