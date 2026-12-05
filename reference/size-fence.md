@@ -109,7 +109,7 @@ same reader. Rows stand in byte order of the path.
 60026      skills/trip-decommission/SKILL.md
 40851      skills/trip-new/SKILL.md
 48711      skills/trip-publish/SKILL.md
-470268     skills/trip-record/SKILL.md
+524978     skills/trip-record/SKILL.md
 118008     skills/trip/SKILL.md
 22014      templates/person-intake.template.md
 22110      templates/traveler-intake.template.md
