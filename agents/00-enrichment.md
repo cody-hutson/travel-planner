@@ -204,7 +204,7 @@ link against. Specifically:
   `Rooming:`), **budget appetite** (`Comfort range:` / `Splurge appetite:`),
   **travel style & pace** (`Pace:` / `Day rhythm:` / `Novelty vs comfort:` /
   `Planning style:`), **interests & tastes** (`Interests:` /
-  `Cuisine appetite:` / `Been here before?:` / `Already done:`), and
+  `Cuisine appetite:` / `Dislikes:` / `Been here before?:` / `Already done:`), and
   **people dynamics & togetherness** (`Group time:` /
   `Split off with:` / `Solo, I'd:` / `Whole-group moments:`). Carry each
   traveler's facets through into `outputs/traveler-model.md` `[DERIVED]`,
