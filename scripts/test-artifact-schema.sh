@@ -5481,6 +5481,180 @@ ft11_assert() {   # ft11_assert <skill> <enrichment> <ideation> <data-model> —
   fi
 }
 
+# ── FT12 — the figures the prose states beside the field table are the table's and the forms' own
+# counts. FT1 grades the one figure the denominator rule declares as the row count; nothing graded
+# the others, so a table or a form could move and leave them behind with the suite green. FT12 reads
+# each by its markup from the data model, read as one whitespace-collapsed line so a wrap cannot hide
+# one, and grades it against what it restates:
+#   class    `**Totals ` … `across the labelled fields**` — each `NAME` n pair is the number of
+#            labelled rows whose Class cell is NAME, every class that column carries is stated, and
+#            the pairs sum to the labelled rows
+#   scope    `**Scope totals ` … `**` — each pair is the number of rows, the free-text slot included,
+#            whose Scope cell is NAME, and every scope that column carries is stated
+#   horizon  `**Horizon totals ` … `**` — as scope, over the Horizon column; the sum written after
+#            `, and` restates the pairs in order and adds up; and its total is the row count the
+#            denominator rule declares
+#   split    the denominator's `**<N> distinct labelled bullets` sentence — the figure before each
+#            form's phrase is the number of distinct rows that form's bullets reach, each form read as
+#            FT5 reads it; the sentence's `**a + b + c = <N> bullets` restates the same figures in the
+#            same order; and they sum to N
+# A form is named by the phrase its figure stands before, in FT12_SPLIT, so a form the sentence
+# stops naming reads as a FAIL rather than as a smaller sum. Every figure is read from the document
+# and every count from the table or a form: no count is spelled here.
+FT12_SPLIT="$(printf '%s\t%s\n' 'on the trip form' 'templates/traveler-intake.template.md' \
+  'on the person form' 'templates/person-intake.template.md' \
+  "in trip-context's" 'templates/trip-context.template.md')"
+# ft12_stated <data-model> — the stated figures, as TAB records:
+#   AXIS<TAB>axis<TAB>sentences      how many sentences open with that axis's marker
+#   PAIR<TAB>axis<TAB>name<TAB>n     one `NAME` n pair of an axis's sentence
+#   HSUM<TAB>terms<TAB>total         the horizon sentence's written sum, its terms space-joined
+#   DEN<TAB>sentences<TAB>N          the denominator's `**<N> distinct labelled bullets` sentence
+#   SPLIT<TAB>phrase<TAB>n<TAB>pos   the figure before one FT12_SPLIT phrase, and where it stands
+#   EQ<TAB>sentences<TAB>terms<TAB>N the `**a + b + … = <N> bullets` equation
+ft12_stated() {
+  awk -F'\t' '
+    function nocc(h, x,   n, i) { n = 0; while ((i = index(h, x)) > 0) { n++; h = substr(h, i + length(x)) } return n }
+    function seg(h, op, cl,   i, r, j) {
+      i = index(h, op); if (i == 0) return ""
+      r = substr(h, i + length(op)); j = index(r, cl)
+      return (j == 0) ? "" : substr(r, 1, j - 1)
+    }
+    function pairs(axis, g,   m, nm, n) {
+      while (match(g, /`[A-Za-z][A-Za-z-]*` [0-9]+/)) {
+        m = substr(g, RSTART, RLENGTH); g = substr(g, RSTART + RLENGTH)
+        nm = m; sub(/^`/, "", nm); sub(/`.*$/, "", nm); n = m; sub(/^.* /, "", n)
+        printf "PAIR\t%s\t%s\t%s\n", axis, nm, n
+      }
+    }
+    FILENAME == ARGV[1] { if ($1 != "") { np++; ph[np] = $1 }; next }
+    { s = s " " $0 }
+    END {
+      gsub(/[ \t\r]+/, " ", s)
+      printf "AXIS\tclass\t%d\n", nocc(s, "**Totals ")
+      pairs("class", seg(s, "**Totals ", "across the labelled fields**"))
+      printf "AXIS\tscope\t%d\n", nocc(s, "**Scope totals ")
+      pairs("scope", seg(s, "**Scope totals ", "**"))
+      printf "AXIS\thorizon\t%d\n", nocc(s, "**Horizon totals ")
+      h = seg(s, "**Horizon totals ", "**"); k = index(h, ", and ")
+      if (k > 0) {
+        pairs("horizon", substr(h, 1, k - 1)); t = substr(h, k + 6)
+        if (match(t, /^[0-9]+( \+ [0-9]+)+ = [0-9]+/)) {
+          t = substr(t, RSTART, RLENGTH); tot = t; sub(/^.* = /, "", tot); sub(/ = .*$/, "", t); gsub(/ \+ /, " ", t)
+          printf "HSUM\t%s\t%s\n", t, tot
+        }
+      }
+      d = s; nd = 0
+      while (match(d, /\*\*[0-9]+ distinct labelled bullets/)) {
+        nd++; if (nd == 1) { N = substr(d, RSTART + 2, RLENGTH - 2); sub(/ .*$/, "", N); dg = substr(d, RSTART + RLENGTH); dg = substr(dg, 1, index(dg, "**") - 1) }
+        d = substr(d, RSTART + RLENGTH)
+      }
+      printf "DEN\t%d\t%s\n", nd, N
+      for (i = 1; i <= np; i++) {
+        p = index(dg, " " ph[i]); if (p == 0) continue
+        pre = substr(dg, 1, p - 1)
+        if (match(pre, /[0-9]+$/)) printf "SPLIT\t%s\t%s\t%d\n", ph[i], substr(pre, RSTART, RLENGTH), p
+      }
+      e = s; ne = 0
+      while (match(e, /\*\*[0-9]+( \+ [0-9]+)+ = [0-9]+ bullets/)) {
+        ne++; if (ne == 1) { q = substr(e, RSTART + 2, RLENGTH - 10); eN = q; sub(/^.* = /, "", eN); sub(/ = .*$/, "", q); gsub(/ \+ /, " ", q) }
+        e = substr(e, RSTART + RLENGTH)
+      }
+      printf "EQ\t%d\t%s\t%s\n", ne, q, eN
+    }' <(printf '%s\n' "$FT12_SPLIT" | cut -f1) "$1"
+}
+# ft12_report <data-model> <forms> — one record per graded figure, and one per figure that could not
+# be read: FIG<TAB>what<TAB>stated<TAB>measured, or UNREAD<TAB>what. <forms> is ft_declared's output.
+ft12_report() {
+  local st rows all d form rel mode path nrow
+  st="$(ft12_stated "$1")"
+  rows="$(ft_rows "$1")"; all="$(ft_rows "$1" all)"; d="$(ft_decl_rows "$1")"
+  {
+    printf '%s\n' "$st"
+    printf '%s\n' "$rows" | awk -F'\t' 'NF { printf "MCLASS\t%s\n", $4 }'
+    printf '%s\n' "$all" | awk -F'\t' 'NF { printf "MSCOPE\t%s\nMHOR\t%s\n", $6, $7 }'
+    printf 'MDECL\t%s\n' "$(awk 'NF { print; exit }' <<<"$d")"
+    # A declared form the split map does not name is a form the sentence can leave out unseen.
+    awk -F'\t' 'FILENAME == ARGV[1] { if ($2 != "") m[$2] = 1; next }
+      NF >= 2 { k = 0; for (p in m) if (length($2) > length(p) && substr($2, length($2) - length(p)) == "/" p) k = 1
+                if (!k) printf "UNMAPPED\t%s\n", $2 }' <(printf '%s\n' "$FT12_SPLIT") <(printf '%s\n' "$2")
+    while IFS="$(printf '\t')" read -r form rel; do
+      [ -n "$rel" ] || continue
+      IFS="$(printf '\t')" read -r mode path <<<"$(awk -F'\t' -v p="$rel" '!d && length($2) > length(p) && substr($2, length($2) - length(p)) == "/" p { print $1 "\t" $2; d = 1 }' <<<"$2")"
+      if [ -z "$path" ]; then printf 'MFORM\t%s\t-\n' "$form"; continue; fi
+      nrow="$(ft_bullets "$path" "$mode" | ft_resolve <(printf '%s\n' "$rows") \
+        | awk -F'\t' '$1 == "ONE" && !($2 in h) { h[$2] = 1; n++ } END { print n + 0 }')"
+      printf 'MFORM\t%s\t%s\n' "$form" "$nrow"
+    done <<<"$FT12_SPLIT"
+  } | awk -F'\t' '
+    $1 == "UNMAPPED" { printf "UNREAD\tthe declared form %s is named by no phrase of the denominator split this arm reads\n", $2; next }
+    $1 == "AXIS"   { ax[$2] = $3 + 0; next }
+    $1 == "PAIR"   { k = $2 SUBSEP $3; sv[k] = $4; if (!(k in seen)) { seen[k] = 1; no[$2]++; on[$2, no[$2]] = $3 }; ssum[$2] += $4; next }
+    $1 == "HSUM"   { hs = $2; ht = $3; hsok = 1; next }
+    $1 == "DEN"    { dn = $2 + 0; dN = $3; next }
+    $1 == "SPLIT"  { spl[$2] = $3; sp[$2] = $4; next }
+    $1 == "EQ"     { en = $2 + 0; et = $3; eN = $4; next }
+    $1 == "MCLASS" { mv["class", $2]++; if (!(("class", $2) in ms)) { ms["class", $2] = 1; mo["class"]++; mn["class", mo["class"]] = $2 }; nlab++; next }
+    $1 == "MSCOPE" { mv["scope", $2]++; if (!(("scope", $2) in ms)) { ms["scope", $2] = 1; mo["scope"]++; mn["scope", mo["scope"]] = $2 }; nall++; next }
+    $1 == "MHOR"   { mv["horizon", $2]++; if (!(("horizon", $2) in ms)) { ms["horizon", $2] = 1; mo["horizon"]++; mn["horizon", mo["horizon"]] = $2 }; next }
+    $1 == "MDECL"  { decl = $2; next }
+    $1 == "MFORM"  { nf++; fp[nf] = $2; fm[$2] = $3; next }
+    END {
+      printf "LAB\t%d\nALL\t%d\n", nlab, nall
+      for (a = 1; a <= 3; a++) {
+        x = (a == 1) ? "class" : ((a == 2) ? "scope" : "horizon")
+        if (ax[x] != 1) { printf "UNREAD\tthe %s totals sentence: %d found where one is owed\n", x, ax[x] + 0; continue }
+        if (no[x] < 1) { printf "UNREAD\tthe %s totals sentence carries no `NAME` n pair\n", x; continue }
+        for (i = 1; i <= no[x]; i++) printf "FIG\t%s %s\t%s\t%d\n", x, on[x, i], sv[x, on[x, i]], mv[x, on[x, i]]
+        for (i = 1; i <= mo[x]; i++) if (!((x SUBSEP mn[x, i]) in seen)) printf "FIG\t%s %s\t(not stated)\t%d\n", x, mn[x, i], mv[x, mn[x, i]]
+      }
+      if (ax["class"] == 1 && no["class"] >= 1) printf "FIG\tclass totals sum\t%d\t%d\n", ssum["class"], nlab
+      if (ax["horizon"] == 1 && no["horizon"] >= 1) {
+        if (!hsok) printf "UNREAD\tthe horizon totals sentence writes no `, and a + b = c` sum\n"
+        else {
+          w = ""; for (i = 1; i <= no["horizon"]; i++) w = w (i > 1 ? " " : "") sv["horizon", on["horizon", i]]
+          printf "FIG\thorizon sum terms\t%s\t%s\n", hs, w
+          n = split(hs, tt, " "); t = 0; for (i = 1; i <= n; i++) t += tt[i]
+          printf "FIG\thorizon sum\t%s\t%d\n", ht, t
+          printf "FIG\thorizon total = declared rows\t%s\t%s\n", ht, decl
+        }
+      }
+      if (dn != 1) printf "UNREAD\tthe denominator sentence: %d `**<N> distinct labelled bullets` found where one is owed\n", dn
+      else {
+        w = ""; t = 0; m = 0
+        for (i = 1; i <= nf; i++) {
+          f = fp[i]
+          if (!(f in spl)) { printf "UNREAD\tthe denominator sentence carries no figure before \"%s\"\n", f; m++; continue }
+          printf "FIG\tsplit %s\t%s\t%s\n", f, spl[f], fm[f]
+          t += spl[f]; ord[i] = sp[f]; val[i] = spl[f]
+        }
+        if (m == 0) {
+          for (i = 1; i <= nf; i++) for (j = i + 1; j <= nf; j++) if (ord[j] < ord[i]) { x = ord[i]; ord[i] = ord[j]; ord[j] = x; x = val[i]; val[i] = val[j]; val[j] = x }
+          for (i = 1; i <= nf; i++) w = w (i > 1 ? " " : "") val[i]
+          printf "FIG\tsplit sum\t%s\t%d\n", dN, t
+          if (en != 1) printf "UNREAD\tthe denominator equation: %d `**a + b + c = <N> bullets` found where one is owed\n", en
+          else { printf "FIG\tequation terms\t%s\t%s\n", et, w; printf "FIG\tequation total\t%s\t%s\n", eN, dN }
+        }
+      }
+    }'
+}
+ft12_assert() {
+  local rep lab all nfig nbad nun
+  rep="$(ft12_report "$@")"
+  lab="$(awk -F'\t' '$1 == "LAB" { print $2; exit }' <<<"$rep")"
+  all="$(awk -F'\t' '$1 == "ALL" { print $2; exit }' <<<"$rep")"
+  nfig="$(awk -F'\t' '$1 == "FIG" { n++ } END { print n + 0 }' <<<"$rep")"
+  nbad="$(awk -F'\t' '$1 == "FIG" && $3 != $4 { n++ } END { print n + 0 }' <<<"$rep")"
+  nun="$(awk -F'\t' '$1 == "UNREAD" { n++ } END { print n + 0 }' <<<"$rep")"
+  if [ "${lab:-0}" -lt 1 ] || [ "${all:-0}" -lt 1 ] || [ "${nfig:-0}" -lt 1 ]; then
+    FAIL "FT12: the field table extracted to ${all:-0} row(s), ${lab:-0} labelled, and ${nfig:-0} stated figure(s) were graded, so nothing here is a figure held to a count — a broken extractor or a restructured document, never figures that agree"
+  elif [ "$nun" -ne 0 ] || [ "$nbad" -ne 0 ]; then
+    FAIL "FT12: $nbad stated figure(s) disagree with the table or the forms they restate, and $nun could not be read — a figure that did not move with its table or form reads as still true. Each line is what, as stated, then as counted:"
+    awk -F'\t' '$1 == "UNREAD" { printf "      unread: %s\n", $2 } $1 == "FIG" && $3 != $4 { printf "      %s: stated %s, counted %s\n", $2, $3, $4 }' <<<"$rep"
+  else
+    PASS "FT12: all $nfig figure(s) the prose states beside the field table equal what they restate — the class totals over the $lab labelled row(s) and their sum, the scope and horizon totals over all $all row(s), the horizon sum and its total against the declared row count, and the denominator's per-form split against the distinct rows each form's bullets reach, its sum and its equation. Every figure is read from its sentence and every count from the table or a form; CTL-FT12[class] and CTL-FT12[split] each move one stated figure on a copy and read this arm red"
+  fi
+}
+
 # ── The key-addressed table writer, and the shared copy a criterion-4 arm reads (#2211 criterion 4).
 #
 # ft_row_set <data-model> <key> <column> <value> — in place, the ONE row of the classification table
@@ -5732,6 +5906,7 @@ ft10_assert "$FT_DOC" "$ROOT"
 FT_ENRICH="$ROOT/agents/00-enrichment.md"
 FT_IDEATE="$ROOT/agents/destination-ideation.md"
 ft11_assert "$FT_SKILL" "$FT_ENRICH" "$FT_IDEATE" "$FT_DOC"
+ft12_assert "$FT_DOC" "$FT_FORMS"
 
 # ── The controls. Each mutates a COPY under $WORK, asserts the mutation LANDED, and compares the
 # copy's report with this run's LIVE report as a delta, so replaying a mutation on the tracked
@@ -6357,6 +6532,36 @@ if [ "$FT_OK" -eq 1 ]; then
       PASS "CTL-FT11-STRIP[$ft11_h]: MUST FIRE — with the home's '$(ft11_phrase "$ft11_l")' stripped from a copy, FT11 reads one FAIL naming $ft11_h:$ft11_l and no other home"
     else
       FAIL "CTL-FT11-STRIP[$ft11_h]: MUST FIRE — the strip landed=$ft11_ld, and FT11 read '$ft11_v' (verdicts, verdict) naming '${ft11_named:-nothing}' where one FAIL naming $ft11_h:$ft11_l alone is owed"
+    fi
+  done
+
+  # ── FT12's controls, CTL-FT12[<limb>]. Each moves one stated figure down by one on a copy of the data
+  # model — the `DEFAULT` class total, and the person form's figure in the denominator split — inside the
+  # one sentence that states it, asserts the move LANDED, and reads FT12 over the copy: one FAIL, naming
+  # the figure moved. The figures are found by their markup, so no count is spelled here either.
+  ft12_move() {   # ft12_move <file> <sentence> <anchor> <after|before> <out> — 1 when no figure moved
+    LIT_M="$2" LIT_A="$3" LIT_S="$4" LC_ALL=C awk 'BEGIN { m = ENVIRON["LIT_M"]; a = ENVIRON["LIT_A"]; s = ENVIRON["LIT_S"] }
+      !d && (k = index($0, m)) > 0 && (i = index(substr($0, k), a)) > 0 {
+        i += k - 1
+        if (s == "after") { r = substr($0, i + length(a)); if (match(r, /^[0-9]+/)) { $0 = substr($0, 1, i + length(a) - 1) (substr(r, 1, RLENGTH) - 1) substr(r, RLENGTH + 1); d = 1 } }
+        else { l = substr($0, 1, i - 1); if (match(l, /[0-9]+$/)) { $0 = substr(l, 1, RSTART - 1) (substr(l, RSTART) - 1) substr($0, i); d = 1 } }
+      }
+      { print }
+      END { exit !d }' "$1" > "$5"
+  }
+  for ft12_l in class split; do
+    case "$ft12_l" in
+      class) ft12_m='**Totals '; ft12_a='`DEFAULT` '; ft12_s=after; ft12_w='class DEFAULT' ;;
+      split) ft12_m=' distinct labelled bullets'; ft12_a=' on the person form'; ft12_s=before; ft12_w='split on the person form' ;;
+    esac
+    ft12_x="$WORK/ft/ft12-$ft12_l.md"; ft12_ld=0
+    ft12_move "$FT_DOC" "$ft12_m" "$ft12_a" "$ft12_s" "$ft12_x" && ! cmp -s "$FT_DOC" "$ft12_x" && ft12_ld=1
+    ft12_out="$(ft_capture ft12_assert "$ft12_x" "$FT_FORMS")"
+    ft12_v="$(awk -F'\t' '/^[PFV]\t/ { n++; v = $1 } END { printf "%d %s", n + 0, (n == 1) ? v : "-" }' <<<"$ft12_out")"
+    if [ "$ft12_ld" -eq 1 ] && [ "$ft12_v" = "1 F" ] && grep -qF -- "      $ft12_w: stated " <<<"$ft12_out"; then
+      PASS "CTL-FT12[$ft12_l]: MUST FIRE — with the figure $ft12_s '$ft12_a' in the sentence carrying '$ft12_m' moved down by one on a copy of the data model, FT12 reads one FAIL naming $ft12_w"
+    else
+      FAIL "CTL-FT12[$ft12_l]: MUST FIRE — the move landed=$ft12_ld, and FT12 read '$ft12_v' (verdicts, verdict) where one FAIL naming '$ft12_w' is owed"
     fi
   done
 fi
@@ -19621,13 +19826,14 @@ md_flips ft_rows       'FT7-table'   ft_route_assert "$FT_DOC" "$FT_FORMS"
 md_flips ft_rows       'FT8'         ft_keycol_assert "$FT_DOC"
 md_flips ft_former_rows 'FT9'        ft_former_assert "$FT_DOC"
 md_flips ft_resolve    'FT7-resolve' ft_route_assert "$FT_DOC" "$FT_FORMS"
-# FT10, FT4w and FT11, each on the function its one verdict rests on. FT10 is registered twice: on the
+# FT10, FT4w, FT11 and FT12, each on the function its one verdict rests on. FT10 is registered twice: on the
 # extractor, which must FAIL it rather than leave it VACUOUS, and on the mention scan, whose absence must
 # FAIL it rather than read as a clean population.
 md_flips ft_former_rows     'FT10'        ft10_assert "$FT_DOC" "$ROOT"
 md_flips ft_former_mentions 'FT10-scan'   ft10_assert "$FT_DOC" "$ROOT"
 md_flips ft_resolve_written 'FT4-written' ft_resolve_written_assert
 md_flips ft_region          'FT11'        ft11_assert "$FT_SKILL" "$FT_ENRICH" "$FT_IDEATE" "$FT_DOC"
+md_flips ft_rows            'FT12'        ft12_assert "$FT_DOC" "$FT_FORMS"
 # ── Group ST's conformance arm, REGISTERED on every function its form verdict rests on — the
 # evaluator, the boundary resolver, the surface reader the stop lives in, the resolver the join goes
 # through and the reader of the contract's keys — plus its two list assertions on the function each
