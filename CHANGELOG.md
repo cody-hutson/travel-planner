@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-12-04 — Travellers record what they disliked, and are told what earlier trips left on file
+## [0.84.0] — 2026-12-04 — Travellers record what they disliked, and are told what earlier trips left on file
 
 **A traveller can now say what they would rather not be offered, and a returning traveller hears
 what their earlier trips left on file.** The person form asks for `Dislikes` under *Interests &
