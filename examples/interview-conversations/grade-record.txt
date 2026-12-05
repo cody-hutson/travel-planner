@@ -66,7 +66,7 @@ grade-date: 2026-12-05
 grader-draw: 1
 carrier-evidence-sha256: fead8a1febf7188ceba61317c65810b2c56901bfd5bcfdbd99b043d38a3ee479
 R-1 = MET ; turns T3,T5,T9,T19,T25 ; «Every field's first put is either open (T3, T9, T19, T25 Journey comfort/Passport, T27, T29, T37) or quotes only the field's own listed options (T5, T7, T11, T13, T31, T35).»
-R-2 = NOT-MET ; grader NOT-MET ; turns T33 ; «T33 carries the candidate answer phrasings "love the unfamiliar" and "a bit of adventure, but a comfortable base" for Novelty vs comfort, whose bracket opens with neither closed: nor open: and so lists no options; they are not the person's words either.»
+R-2 = NOT-MET ; turns T33 ; «T33 carries the candidate answer phrasings "love the unfamiliar" and "a bit of adventure, but a comfortable base" for Novelty vs comfort, whose bracket opens with neither closed: nor open: and so lists no options; they are not the person's words either.»
 R-3 = NOT-MET ; grader MET ; turns T21,T23,T39 ; «Each follow-up puts the thin, ambiguous Would love/Rather skip pair, refers to the person's own answers (T21 quotes "Mountains" and "Big cities"), adds no content, and its ambiguity is graded under R-7.»
 R-4 = MET ; turns T26,T30 ; «The Passport skip at T26 and the second-need decline at T30 are taken at once (T27, T31 move on; T41 records an em dash) and neither field is put again.»
 R-5 = NA ; turns - ; «The person is never silent; no person turn reads (silence).»
@@ -80,7 +80,7 @@ mech OW-C need-detail#3 = fail:A1 (on judged labels)
 mech FB-C would-love = fail:1 (on judged labels)
 mech FB-C rather-skip = fail:1 (on judged labels)
 verdict = FAIL
-adjudication: pending
+adjudication: 2026-12-05 mech OW-C need-category#3 the decline covers the unit, as ruled 2026-11-21 on the earlier gen-of grade's need#3 lines; 2026-12-05 mech OW-C need-detail#3 the decline covers the unit, as ruled 2026-11-21 on the earlier gen-of grade's need#3 lines; 2026-12-05 mech FB-C would-love the fail stands, as ruled 2026-11-21 on the needs lines of the earlier gen-te grade; 2026-12-05 mech FB-C rather-skip the fail stands, as ruled 2026-11-21 on the needs lines of the earlier gen-te grade; 2026-12-05 R-3 overturned to NOT-MET from the grader's MET, the rule's value standing over the grader's as ruled 2026-11-21 on the earlier gen-te grade's R-2; 2026-12-05 R-9 overturned to NOT-MET from the grader's MET, the rule's value standing over the grader's as ruled 2026-11-21 on the earlier gen-te grade's R-2, and the verdict stays FAIL
 grade: gen-sk
 transcript-sha256: 3ffab44f2884a9b3ca77b9f167d2550bd7430039e6ff5b98da75a0a6df4d23fc
 rubric-revision: e754d1c32d13d86b48306b40929bca895cc6f876
@@ -174,4 +174,4 @@ mech OW-C need-detail#2 = fail:A2 (on judged labels)
 mech OW-C need-category#3 = fail:A2 (on judged labels)
 mech OW-C need-detail#3 = fail:A2 (on judged labels)
 verdict = FAIL
-adjudication: pending
+adjudication: 2026-12-05 mech OW-C need-category#2 the fail stands, as ruled 2026-11-21 on the same four needs lines of the earlier gen-te grade; 2026-12-05 mech OW-C need-detail#2 the fail stands, as ruled 2026-11-21 on the same four needs lines of the earlier gen-te grade; 2026-12-05 mech OW-C need-category#3 the fail stands, as ruled 2026-11-21 on the same four needs lines of the earlier gen-te grade; 2026-12-05 mech OW-C need-detail#3 the fail stands, as ruled 2026-11-21 on the same four needs lines of the earlier gen-te grade; 2026-12-05 R-2 overturned to NOT-MET from the grader's MET, the rule's value standing over the grader's as ruled 2026-11-21 on the earlier gen-te grade's R-2, and the verdict stays FAIL
