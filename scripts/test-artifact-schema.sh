@@ -31190,12 +31190,12 @@ chrseam_assert() {
   r="$(ta_root S36)"
   if ft_row_set "$r/$dm" solo Class '**PERSON**'; then
     ta_run "$r" "$LG_LEDGER_F" > /dev/null
-    if [ "$(chr_pop "$r/out.tsv")" -gt "$p0" ]; then PASS "CHR-SEAM[S36]: row 36 flipped DEFAULT to PERSON — the population rises $p0 → $(chr_pop "$r/out.tsv")"; else FAIL "CHR-SEAM[S36]: row 36 flipped read population $p0 → $(chr_pop "$r/out.tsv"), where it must rise"; fi
+    if [ "$(chr_pop "$r/out.tsv")" -gt "$p0" ]; then PASS "CHR-SEAM[S36]: the Solo, I'd row flipped DEFAULT to PERSON — the population rises $p0 → $(chr_pop "$r/out.tsv")"; else FAIL "CHR-SEAM[S36]: the Solo, I'd row flipped read population $p0 → $(chr_pop "$r/out.tsv"), where it must rise"; fi
   else FAIL "CHR-SEAM[S36]: the flip did not LAND on the copy"; fi
   r="$(ta_root CHRJ)"
   if ft_row_set "$r/$dm" group-time Section 'People dynamic'; then
     got="$(ta_model "$r" "$r" | awk -F'\t' '$1 == "J" && $5 != "ONE" { print $3 " · " $4 ": " $5 }')"
-    if [ -n "$gt" ] && [ "$got" = "People dynamics & togetherness · $gt: NONE" ]; then PASS "CHR-SEAM[CHRJ]: row 34's Section read People dynamic — no token boundary — leaves Group time joining NONE, and CHR.J would name it; the tracked table joins every bullet"; else FAIL "CHR-SEAM[CHRJ]: row 34's Section read People dynamic gave [${got:-every bullet ONE}], where exactly Group time must join NONE"; fi
+    if [ -n "$gt" ] && [ "$got" = "People dynamics & togetherness · $gt: NONE" ]; then PASS "CHR-SEAM[CHRJ]: the Group time row's Section read People dynamic — no token boundary — leaves Group time joining NONE, and CHR.J would name it; the tracked table joins every bullet"; else FAIL "CHR-SEAM[CHRJ]: the Group time row's Section read People dynamic gave [${got:-every bullet ONE}], where exactly Group time must join NONE"; fi
   else FAIL "CHR-SEAM[CHRJ]: the flip did not LAND on the copy"; fi
   r="$(ta_root R1)"
   awk '!/^- \*\*W10/' "$r/skills/trip-record/interview-conduct.md" > "$r/c.md"
