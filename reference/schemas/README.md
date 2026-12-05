@@ -66,7 +66,8 @@ and both are asserted against the document.
 
 ## The artifact grammar (what the gate parses in a selected file)
 
-- **Markdown classes (C1–C18):** the first bytes are `---` and a newline; a closing `---` on
+- **Every class but C19:** the first bytes are `---` and a newline, whether or not the file is
+  named `.md` — C25 and C26 are not; a closing `---` on
   its own line terminates the block.
 - **The HTML class (C19):** the declaration rides an `<!--` … `-->` comment block as the
   first construct, per § 4.5. **The keys are identical.** One grammar, two fences.
@@ -100,10 +101,11 @@ this directory contains two of those: `trip-context.md` and `trip-log.md`. The a
 fix was an exclusion for `reference/schemas/`, which the corpus does not declare and should
 not have to — the selector was over-broad, and that is where the defect was.
 
-**The one cross-trip class anchors at the store's two roots instead, on the same principle.**
+**A cross-trip class anchors at the store's two roots instead, on the same principle.**
 C22 `people/<person>.md` belongs to no trip, so a trip-relative anchor has nothing to anchor to;
 it declares `people/*.md` — the store at the repo root — and `examples/*/people/*.md` for its
-tracked witness. The rule that actually generalises is *anchor at the roots the class can occupy
+tracked witness. C23 anchors the same way at `groups/`, and C26 at `people/.*.interviews`, whose
+leading dot keeps C22's `*.md` patterns and every listing of person records off it. The rule that actually generalises is *anchor at the roots the class can occupy
 and never at `**/`*, and the trip-root pair is that rule applied to a per-trip class. Anchoring
 matters more here rather than less: the store's own contents live under the operator's data root
 (`reference/data-model.md` § *Composition — the trip-side read of a durable record*), so the
@@ -136,8 +138,8 @@ checkout; asserting the glob itself would have been the easier check and the wro
 | `skills/*/SKILL.md` | `skills/*/SKILL.md` | § 11 — an upstream schema this repo does not own |
 | `templates/*.template.md` | `templates/*.template.md` | § 11 — emitters, not instances |
 | `examples/*/README.md` | `examples/*/README.md` | § 1.3 — fixture documentation |
-| `**/outputs/.staticrypt.json` | `outputs/.staticrypt.json` | § 1.2 C29 — third-party tool state |
-| `.publish/**` | `.publish/` | § 1.2 C30 — publish staging clone, never traversed |
+| `**/outputs/.staticrypt.json` | `outputs/.staticrypt.json` | § 1.2 C31 — third-party tool state |
+| `.publish/**` | `.publish/` | § 1.2 C32 — publish staging clone, never traversed |
 
 **This directory is not on that list, deliberately.** Excluding `reference/schemas/*.md` would
 need a warrant the corpus does not carry, and it does not need one: no class path-pattern
@@ -182,10 +184,10 @@ repo-consistency findings off the local arm is an open decision, not one this do
 Every schema declares exactly one of them, and the gate reports the split on every run:
 
 ```
-CV: <n> witness / <m> no-witness / 24 total
+CV: <n> witness / <m> no-witness / 26 total
 ```
 
-That line is the coverage answer. It replaces a twenty-four-file manual audit with a read, and
+That line is the coverage answer. It replaces a twenty-six-file manual audit with a read, and
 it lets the gate's teeth grow **with** the migration instead of all at once: as each
 migration slice versions a class's in-repo instance it flips that class's declaration to
 `witness: <path>`, and from that commit forward a stripped or unversioned witness is finding
@@ -193,7 +195,7 @@ migration slice versions a class's in-repo instance it flips that class's declar
 rule**, because the failing assertion is the class's own coverage declaration and not the
 skip predicate.
 
-The migration is complete and the split reads **23 witness / 1 no-witness / 24 total**.
+The migration is complete and the split reads **25 witness / 1 no-witness / 26 total**.
 It got there in three moves, and only the first was a change to the *corpus* alone. All
 three are worth stating, because the corpus spent a release unable to declare coverage it
 had already earned, and because the third one falsified a prediction this section used to

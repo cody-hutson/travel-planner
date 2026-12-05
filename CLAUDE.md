@@ -435,8 +435,8 @@ travel-planner/
 │   ├── 06-validator.md
 │   ├── 07-nightlife.md
 │   └── destination-ideation.md
-├── examples/                 ← worked examples, sanitized: tokyo-2026, ideation-demo, two-origin-demo, data-architecture-demo, single-origin-demo, archived-trip-demo, erasure-reach-demo, evening-boundary-demo, people-library-demo, returning-party-demo, returning-party-first-demo, returning-party-second-demo, interview-conversations
-├── people/                   ← skeleton of the durable cross-trip person store — ships README.md only; real records live under <data-root>/people/
+├── examples/                 ← worked examples, sanitized: tokyo-2026, ideation-demo, two-origin-demo, data-architecture-demo, single-origin-demo, archived-trip-demo, erasure-reach-demo, evening-boundary-demo, people-library-demo, returning-party-demo, returning-party-first-demo, returning-party-second-demo, interview-conversations, interview-returns
+├── people/                   ← skeleton of the durable cross-trip person store — ships README.md only; real records live under <data-root>/people/, each beside an optional .<person-id>.interviews file of interview entries that only /trip-record writes
 ├── reference/                ← engine reference specs
 │   ├── adr/                       ← architecture decision records (one file per decision)
 │   ├── channel-and-engagement-model.md ← channel and engagement model (the registered memberships: the channel-set and its admission test, the G8 class, the freshness verdicts, the names)
@@ -464,7 +464,7 @@ travel-planner/
     └── <destination>-<year>/ ← one folder per trip
         ├── trip-context.md            ← source of truth for the trip
         ├── trip-log.md                ← decision history, session bridge
-        ├── travelers/                 ← per-traveler trip files (under <data-root>), one .md per traveler — human-authored; an optional person: line points at that traveler's record in people/
+        ├── travelers/                 ← per-traveler trip files (under <data-root>), one .md per traveler — human-authored; an optional person: line points at that traveler's record in people/; beside each, an optional .<traveler>.interviews file of interview entries that only /trip-record writes
         └── outputs/
             ├── destination-shortlist.md ← ranked group shortlist (IDEATION, pre-destination)
             ├── activities-list.md     ← accumulates across sessions

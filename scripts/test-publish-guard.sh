@@ -563,6 +563,21 @@ if git -C "$HERE/.." rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   else
     PASS "K4: the negation pattern re-includes trips/README.md (the rule, not just the index, is intact)"
   fi
+  # K5 (negative) — a traveller's file of interview entries (C25), a DOT-file beside the
+  # profile. trips/* is a contents rule, and a contents rule reaches a dot entry as it reaches
+  # any other; this arm holds that, because a rewrite to trips/*/travelers/*.md would leave
+  # K2 green while making every entries file committable (#1770, R-10).
+  if git -C "$HERE/.." -c core.ignorecase=false check-ignore -q "trips/zzz-probe-2026/travelers/.probe.interviews"; then
+    PASS "K5: a synthetic trips/<trip>/travelers/.<key>.interviews is still git-ignored — the trip rule reaches the dot-file beside a profile"
+  else
+    FAIL "K5: A TRAVELLER'S FILE OF INTERVIEW ENTRIES IS NOT IGNORED — trips/<trip>/travelers/.<key>.interviews is committable, so a session's counts and rating can reach the public repository"
+  fi
+  # K6 (control arm for K5) — the same dot-file shape OUTSIDE the trip root, untracked and
+  # matched by no rule, must come back NOT ignored. Without it K5 cannot tell the trip rule
+  # from an evaluator that ignores every dot-file. Graded on the exact status: check-ignore -q
+  # answers 1 for not ignored, so a git error (128) or an absent git (127) reads red here.
+  expect_rc 1 "K6" "control arm fires (the same dot-file shape under examples/ is not ignored) — K5's verdict is the trip rule's" -- \
+    git -C "$HERE/.." -c core.ignorecase=false check-ignore -q "examples/zzq-probe-demo/travelers/.probe.interviews"
 else
   SKIP "K: not a git work tree"
 fi
@@ -750,6 +765,21 @@ EOF
   else
     FAIL "U5: $U5_BAD of $U5_N tracked example witness record(s) are IGNORED — the people/ rule has been widened (**/people/* or an unrooted people/) and the schema's witness has silently left the index"
   fi
+
+  # U6 (negative) — a person's file of interview entries in the store (C26), a DOT-file
+  # beside the record. The store rule is a contents rule and must reach a dot entry; a rewrite
+  # to /people/psn-* or /people/*.md leaves U2 green and this red (#1770, R-10).
+  if git -C "$HERE/.." -c core.ignorecase=false check-ignore -q "people/.psn-zzzz.interviews"; then
+    PASS "U6: a synthetic people/.<person-id>.interviews is still git-ignored — the store rule reaches the dot-file beside a record"
+  else
+    FAIL "U6: A PERSON'S FILE OF INTERVIEW ENTRIES IS NOT IGNORED — people/.<person-id>.interviews is committable, and that class is internal-hard"
+  fi
+  # U7 (control arm for U6) — the same dot-file shape under examples/, untracked and matched
+  # by no rule, must come back NOT ignored: the store rule is rooted, so U6's verdict is the
+  # rule's and not an evaluator that ignores every dot-file. Graded on the exact status, as
+  # K6 is: 1 is not ignored, and 128 or 127 reads red.
+  expect_rc 1 "U7" "control arm fires (the same dot-file shape under examples/ is not ignored) — U6's verdict is the rooted store rule's" -- \
+    git -C "$HERE/.." -c core.ignorecase=false check-ignore -q "examples/zzq-probe-demo/people/.psn-zzzz.interviews"
 
 else
   SKIP "U: not a git work tree"

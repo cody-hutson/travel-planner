@@ -35,23 +35,24 @@ optimization, and no control flow — see *What This Document Does Not Define*.
 
 ## 1. The Artifact Classes
 
-The enumeration is **closed at 30**: 24 in-model artifact classes, and 6 classes explicitly
+The enumeration is **closed at 32**: 26 in-model artifact classes, and 6 classes explicitly
 declared out of the model. Every class has a target state **or** a stated out-of-model disposition.
 Declaring a class out is a valid outcome; leaving one unmentioned is not.
 
-**Every in-model class but two is per-trip**, and the exceptions are stated here rather than carried
+**Every in-model class but three is per-trip**, and the exceptions are stated here rather than carried
 in a column: C22 `people/<person>.md` is **cross-trip** — one record per person, held outside any trip
-and referenced from many — and C23 `groups/<group>.md` is cross-trip for the same reason, one record
-per named set of people. That is why § 1.1's heading no longer says *per-trip*. A `Scope` column was
+and referenced from many — C23 `groups/<group>.md` is cross-trip for the same reason, one record
+per named set of people, and C26 `people/.<person>.interviews` is cross-trip because it sits beside
+C22 in the people store. That is why § 1.1's heading no longer says *per-trip*. A `Scope` column was
 the alternative and it is refused: `va_class_rows` splits a row on `|` and reads the assignment cells
 only when the split yields exactly nine fields, so an eighth column empties `W`, `L`, `Prov` and `P`
 for **every** row while the extraction still succeeds — a silent widening of the wrong kind.
 
-**Class identifiers are written `C1` … `C30`** and are used throughout this document to refer to a
+**Class identifiers are written `C1` … `C32`** and are used throughout this document to refer to a
 row of the enumeration below. `W` = the single writer · `L` = lifecycle class (§ 6) ·
 `Prov` = provenance (§ 4.4) · `P` = publishability class (§ 5.1).
 
-### 1.1 In-model — artifact classes (24)
+### 1.1 In-model — artifact classes (26)
 
 | C | Class | W (exactly one) | L | Prov | P | Primary entities |
 |---|---|---|---|---|---|---|
@@ -79,6 +80,8 @@ row of the enumeration below. `W` = the single writer · `L` = lifecycle class (
 | 22 | `people/<person>.md` | human (the person) | `persist-mutable` | `human` | **`internal-hard`** | Person, Need |
 | 23 | `groups/<group>.md` | operator, via `/trip-record group-*` | `persist-mutable` | `human` | **`internal-hard`** | Group, Person |
 | 24 | `outputs/traveler-presence.md` | enrichment | `rebuilt-each-synthesis` | `derived` | `internal` | Traveler, Day |
+| 25 | `travelers/.<traveler>.interviews` | `/trip-record`, via `interview` and `profile` | `persist-mutable` | `recorded` | `internal` | Traveler |
+| 26 | `people/.<person>.interviews` | `/trip-record`, via `interview` and `profile` | `persist-mutable` | `recorded` | **`internal-hard`** | Person |
 
 **C22 is the first class in the enumeration that is not per-trip, and that is the whole of what is
 new about it.** `people/<person>.md` is the durable person record —
@@ -139,16 +142,36 @@ which is the same reason C14 is rebuilt. This table is that declaration; the def
 reading in `CLAUDE.md` § *Output Versioning* governs an artifact that is **undeclared**, and after
 this document no in-model class is.
 
+**C25 and C26 are one record kept in two roots, and each root has its own row because the publish
+class belongs to the root.** Each is a subject's file of interview entries: one entry a session, naming the
+form run, the tier, the interview styles in force and, for each field put, the further turns taken on
+it by kind, with the session's rating — and holding none of the person's words.
+`reference/adr/ADR-046-interview-rating-and-engagement-record.md` D4 is authoritative for the decision
+and these rows are its shape. **An entry takes the publish class of the profile it sits beside** (D4
+item 7), so C25 is `internal` as C3 is and C26 is `internal-hard` as C22 is; C26's `trip:` carries
+C22's `cross-trip` sentinel, so § 4.4's narrowing gains a third member and `/trip-new`'s refusal
+covers it with no edit. **The `W` cell names one write reached through two verbs** — `interview`
+where the session can write, and `profile`'s save of a returned block where it cannot — stated once
+in `skills/trip-record/SKILL.md` and cited by both, which is why it is prose; `writer:` is
+`trip-record`. **`persist-mutable` and `recorded`** (D4 item 6): a file updated in place whose rows
+are acts — turns counted, a number given — that nothing upstream reconstructs, and `erase` removes it
+whole and leaves no tombstone (D4 item 9). **The key is borne in the filename and nowhere else**, by
+§ 4.3, and the leading dot keeps the file out of every listing that reads its directory as traveller
+files or person records (D4 item 3). **C25 sits outside the publish guard's walk, and C3's ground for
+`internal` is not weakened by it:** the guard reads `travelers/*.md`, C25 holds no field value (D2
+item 6), and no build input set reaches `travelers/`. Their primary entities are Traveler and Person
+alone: an entry names its subject by key and counts turns, so it carries no Need and no Desire.
+
 ### 1.2 Out of model — explicit dispositions (6)
 
 | C | Class | Disposition |
 |---|---|---|
-| 25 | `engine-learnings.md` (trip root) | **OUT — ungoverned, and that is the finding.** A real per-trip file with no writer, no lifecycle and no schema, and no reference in any tracked file but this row. Declared out of the artifact model; it warrants its own intake — either governed or deliberately declared engine-external. |
-| 26 | `outputs/<destination>-<topic>.html` — secondary generated render | **OUT — a second generated render**, with no corpus reference but this row. It obeys the same rule as C19 (a render is a sink, never a source) but it is not the publish target. |
-| 27 | `.passphrase` | **OUT — secret material.** Never schema-bearing, never published, never read by an agent. |
-| 28 | `.publish-slug` | **OUT — publish control file.** Governed by the publish surface, not by the artifact model. |
-| 29 | `outputs/.staticrypt.json` | **OUT — third-party tool state**, created by the encryption step; the engine neither writes nor reads it. **The schema selector must exclude it** — it is the one non-`.md` file that lands inside `outputs/`. |
-| 30 | `.publish/` | **OUT — publish staging clone** (it contains its own `.git`). Never traversed by any selector. |
+| 27 | `engine-learnings.md` (trip root) | **OUT — ungoverned, and that is the finding.** A real per-trip file with no writer, no lifecycle and no schema, and no reference in any tracked file but this row. Declared out of the artifact model; it warrants its own intake — either governed or deliberately declared engine-external. |
+| 28 | `outputs/<destination>-<topic>.html` — secondary generated render | **OUT — a second generated render**, with no corpus reference but this row. It obeys the same rule as C19 (a render is a sink, never a source) but it is not the publish target. |
+| 29 | `.passphrase` | **OUT — secret material.** Never schema-bearing, never published, never read by an agent. |
+| 30 | `.publish-slug` | **OUT — publish control file.** Governed by the publish surface, not by the artifact model. |
+| 31 | `outputs/.staticrypt.json` | **OUT — third-party tool state**, created by the encryption step; the engine neither writes nor reads it. **The schema selector must exclude it** — it is the one non-`.md` file that lands inside `outputs/`. |
+| 32 | `.publish/` | **OUT — publish staging clone** (it contains its own `.git`). Never traversed by any selector. |
 
 ### 1.3 In-repo files carrying no per-trip class
 
@@ -425,7 +448,7 @@ rule keys on — **is not copied into frontmatter.** This is `reference/data-mod
 copy — one source per fact* rule extended to the serialization axis, and it is what keeps a migrated
 artifact from acquiring two owners for one fact.
 
-### 4.4 Universal frontmatter — every in-model class (C1–C24)
+### 4.4 Universal frontmatter — every in-model class (C1–C26)
 
 ```yaml
 ---
@@ -455,16 +478,16 @@ declared exception, and all three are **narrowings of a value domain** rather th
   which is the reading it exists to close.
 - **C1 `trip-context.md`** — `writer` is `block-owned`, a sentinel meaning *see `CLAUDE.md`
   § Write ownership*. It is not a writer id and no tool resolves it to one.
-- **C22 `people/<person>.md` and C23 `groups/<group>.md`** — `trip` is `cross-trip`, a sentinel
+- **C22 `people/<person>.md`, C23 `groups/<group>.md` and C26 `people/.<person>.interviews`** — `trip` is `cross-trip`, a sentinel
   meaning *this artifact belongs to no trip*. It type-checks as the required `slug`
   (`[a-z0-9][a-z0-9-]*`) and, exactly as `block-owned` is not a writer id, **it is not a trip slug and
   no tool resolves it to a trip directory.** This is a narrowing of a universal field's value domain,
   not the removal of one, and it is the only reason a cross-trip class can sit inside a model whose
-  universal block requires `trip`. **The narrowing has two member classes and one value**, which is
+  universal block requires `trip`. **The narrowing has three member classes and one value**, which is
   what makes the consequence below a single obligation rather than one per class: **`/trip-new` must
   refuse a trip slug equal to a reserved `trip:` sentinel**, or a real `trips/cross-trip/` would
-  collide with it. **C23 reuses the sentinel rather than declaring a second**, so that refusal covers
-  it unchanged and this class adds no forward obligation to that command.
+  collide with it. **C23 and C26 reuse the sentinel rather than declaring a second**, so that refusal
+  covers each unchanged and neither adds a forward obligation to that command.
 
 **The `W` cell is a bare writer-id wherever the class has exactly one, and prose wherever it names
 an ownership arrangement no single id can carry** — a sentinel, a verb, a human author, or several
@@ -533,11 +556,12 @@ is the only class that carried the pair. `derived` was wrong for it for the same
 for the research lists before `researched` existed: it is the corpus's established word for *holds no
 independent state*, which is exactly what a booking record is not.
 
-**Members of `recorded`: C13.** The discriminator is the property, not the writer: a class is
+**Members of `recorded`: C13, C25, C26.** The discriminator is the property, not the writer: a class is
 `recorded` when its rows are the engine's own **acts** — an `evt-<token>` minted on first placement, a
-status moved from `planned` to `locked`, a reservation held — so that regenerating the file would
+status moved from `planned` to `locked`, a reservation held, a session's turns counted and its rating
+given — so that regenerating the file would
 destroy state no input can reconstruct. That is what `agents/05-hub-planner.md` § *Pre-Work: Build
-Reference Artifacts First* means by naming it the one artifact that must outlive a planning pass.
+Reference Artifacts First* means by naming C13 the one artifact that must outlive a planning pass.
 
 **Naming `recorded` — a stated choice, not a silent one.** `maintained` describes what happens to an
 artifact *after* it is written, which is the lifecycle's axis rather than provenance's; using it here
@@ -773,13 +797,13 @@ distinction § 5.4 protects one layer down, met again here.
 - **`internal-hard`** — never rendered **and** carrying values that must not reach a rendered page
   **in any form, including anonymized**; on the private site only, a value
   `reference/adr/ADR-030-what-the-private-site-may-show.md` § 2 admits there renders as its `bound`
-  carrier writes it, and never on a public page. Exactly C12, C14, C22 and C23.
+  carrier writes it, and never on a public page. Exactly C12, C14, C22, C23 and C26.
 - **`output`** — the render itself: a sink, never a source.
 
 ### 5.2 Field classification
 
 A field is `publishable` (the default) or `non-publishable`. **The schema half is a declared gap:**
-the token `non-publishable` occurs zero times across the twenty-five files in `reference/schemas/`, that
+the token `non-publishable` occurs zero times across the twenty-seven files in `reference/schemas/`, that
 directory's fence grammar is explicitly closed so a schema cannot express the marking, and no
 enforcement file reads it. What shipped is the repo-side fence at § 5.6, and it does **not**
 inherit — it carries one row per field *per artifact scope*, so a passport value is non-publishable
@@ -972,7 +996,7 @@ engine's default-and-exception model in its own words, and is retained deliberat
 statement is a **live input**, not a leftover: this section's own absence rule below reads it.
 Where the two overlap, the tokens and definitions above govern.
 
-**What is not a restatement, and what is.** The twenty-four per-class schemas in `reference/schemas/`
+**What is not a restatement, and what is.** The twenty-six per-class schemas in `reference/schemas/`
 each carry `field lifecycle: required enum [accumulate-append|rebuilt-each-synthesis|versioned|persist-mutable|output]`
 — the identical five-value **value domain**, a vocabulary constraint rather than a per-class
 assignment, so no schema restates this section (each says the same of `writer:` in terms: *typed,
@@ -986,7 +1010,7 @@ membership disclaimer § 7.6 already carries.
 | `accumulate-append` | Each re-run **appends** a new dated section; nothing is deleted. The full accumulated file is what downstream reads. | C2, C5, C6, C7, C8, C9, C18, C20 |
 | `rebuilt-each-synthesis` | Regenerated from scratch each synthesis pass from authoritative inputs. Safe to regenerate because it holds no independent state. **C12 carries a stated exception to that reason — see the note below.** | C4, C10, C11, C12, C14, C17, C21, C24 |
 | `versioned` | Each synthesis produces a new numbered version; prior versions are preserved as sibling files. | C15, C16 |
-| `persist-mutable` | A single file, updated **in place**, that survives every re-run. Synthesis *reads* it and never regenerates it. Not append-only: a row is deleted in the one case where its subject is removed, so no ghost row lingers. | C1, C3, C13, C22, C23 |
+| `persist-mutable` | A single file, updated **in place**, that survives every re-run. Synthesis *reads* it and never regenerates it. Not append-only: a row is deleted in the one case where its subject is removed, so no ghost row lingers. | C1, C3, C13, C22, C23, C25, C26 |
 | `output` | A render, not a lifecycle-managed source. Rebuilt from the artifacts it renders; never read back as a source. | C19 |
 
 **C12 is a member on the assignment and an exception on the reason, and the exception is what
@@ -1156,22 +1180,24 @@ damage is discovered by a user, in their own working directory, after it is alre
 
 **Most of this requirement is already discharged by § 6, and the residue is smaller than it looks.**
 An artifact does not need a migration pass to reach the current version if its own lifecycle
-regenerates it. Partitioning the 24 in-model classes by § 6 membership:
+regenerates it. Partitioning the 26 in-model classes by § 6 membership:
 
 | Upgrade burden | Which lifecycle classes | Count | Mechanism |
 |---|---|---|---|
 | **None — self-upgrading by construction** | `rebuilt-each-synthesis` · `versioned` · `output` | **11** | All three rebuild wholesale from authoritative inputs on the next run, emitting the current version. There is no older instance to migrate, because the next pass does not preserve one. |
-| **Writer-upgraded, in place** | `persist-mutable` · `accumulate-append` — **less the five classes named in the two rows below** | **8** | The owning writer upgrades the block on its next write. A `persist-mutable` class is read-then-written by its writer, which populates newly-required fields from the body it just parsed and reports the upgrade. An `accumulate-append` class upgrades its frontmatter block in place on the next append; **body entries are never rewritten**, because rewriting accumulated history to satisfy a schema would destroy the record the lifecycle exists to keep. |
+| **Writer-upgraded, in place** | `persist-mutable` · `accumulate-append` — **less the five classes named in the two rows below** | **10** | The owning writer upgrades the block on its next write. A `persist-mutable` class is read-then-written by its writer, which populates newly-required fields from the body it just parsed and reports the upgrade. An `accumulate-append` class upgrades its frontmatter block in place on the next append; **body entries are never rewritten**, because rewriting accumulated history to satisfy a schema would destroy the record the lifecycle exists to keep. |
 | **Permanently tolerated at version 0** | C3 `travelers/<traveler>.md` · C22 `people/<person>.md` — the two human-authored `persist-mutable` classes | **2** | **Never engine-upgraded. This is a rule, not an omission.** |
 | **No emitting writer — the upgrade has nobody to perform it** | C1 `trip-context.md` · C2 `trip-log.md` · C18 `outputs/<slug>.md` | **3** | **A declared gap, not a mechanism.** The writer-upgraded row assigns the upgrade to *the owning writer*; these three have no writer surface that emits their frontmatter block at all, so there is no next write for the upgrade to ride. Stated per class below. |
 
-**11 + 8 + 2 + 3 = 24.** No class is unaccounted for. **C23 joins the second row — writer-upgraded, in
+**11 + 10 + 2 + 3 = 26.** No class is unaccounted for. **C23 joins the second row — writer-upgraded, in
 place — and it does not join the third.** It is `persist-mutable` with a real emitting writer: the
 creation verb writes its frontmatter block at creation, so there is a next write for an upgrade to
 ride. The third row's members are *the two human-authored `persist-mutable` classes*, excepted because
 an upgrade pass would be **an agent write to a file whose whole declaration is that no agent writes
 it** — an argument that does not reach a class whose own commands already write it. **The third row's
-label and membership are unchanged, and so is the fourth.** **C22 lands in the third row, and AC5 puts
+label and membership are unchanged, and so is the fourth.** **C25 and C26 join the second row on
+C23's ground:** each is `persist-mutable`, `/trip-record` writes its frontmatter block when it creates
+the file, and neither is human-authored, so the third row's argument does not reach them. **C22 lands in the third row, and AC5 puts
 it there rather than a preference.** An upgrade pass that rewrote a person record to add a required field
 would be an **agent write to a file whose whole declaration is that no agent writes it**, which is C3's
 argument reaching one entity further out. Guarantee 1 discharges the requirement for both: version 0 is
@@ -1184,7 +1210,7 @@ unchanged by that — the fourth row is for a class whose instances exist and ha
 has no instances at all outside its own witness. Its gap was a producer, not an upgrade, and the
 producer is what closed it. **The upgrade is not
 free of the operator across
-all twenty-four:** for C18 a hand edit is today the only path to a versioned instance, and for C1 and C2
+all twenty-six:** for C18 a hand edit is today the only path to a versioned instance, and for C1 and C2
 it is the only path for an instance that predates the surface that now emits each one's block at
 creation. The fourth row is where that is stated rather than assumed away.
 
@@ -1400,8 +1426,10 @@ this document the assignment appears.
 | 22 | n/a — post-migration class | n/a — declared `persist-mutable` at creation |
 | 23 | n/a — post-migration class | n/a — declared `persist-mutable` at creation |
 | 24 | n/a — post-migration class | n/a — declared `rebuilt-each-synthesis` at creation |
+| 25 | n/a — post-migration class | n/a — declared `persist-mutable` at creation |
+| 26 | n/a — post-migration class | n/a — declared `persist-mutable` at creation |
 
-**Out-of-model classes C25–C30** carry no target state by construction; their delta is the explicit
+**Out-of-model classes C27–C32** carry no target state by construction; their delta is the explicit
 disposition in § 1.2, which is what makes them non-silent.
 
 ---
@@ -1742,7 +1770,7 @@ that document has held up.
   moves into frontmatter.
 - **Not the publish path's completeness.** Paraphrase remains out of reach (§ 5.5).
 - **No migration.** This document specifies; the migration slices migrate.
-- **Out-of-model classes C25–C30** are named and excluded, not modelled.
+- **Out-of-model classes C27–C32** are named and excluded, not modelled.
 
 ---
 

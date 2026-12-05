@@ -1,0 +1,64 @@
+# Rating: a person form that puts the passport and needs sections; its return is examples/interview-returns/found.txt
+conversation: rt-person-pooled
+provenance: invented traveller and invented answers, authored at Stage 6
+origin: authored
+form: templates/person-intake.template.md
+spoken: no
+route: card
+style: none
+traveller: TE — terse, an invented traveller
+answered-before: none
+T1 I | Before the first question: at the end I will ask you to rate this interview, not the trip, from 1 to 5, and you may skip it. A count of my own turns on each field, holding none of your words, goes back with the form to whoever sent it. You may decline that count.
+L4 put=- kind=disclosure example=no
+T2 P | Fine.
+L3 - = answer
+T3 I | Where would you be thrilled to go?
+L4 put=would-love kind=ask example=no
+T4 P | The coast of Portugal.
+L3 would-love = answer
+T5 I | Where would you set out from?
+L4 put=leaving-from kind=ask example=no
+T6 P | (silence)
+L3 leaving-from = silence
+T7 I | Where would you set out from? You can answer it, skip it, or stop here.
+L4 put=leaving-from kind=silence re-offer example=no
+T8 P | Manchester.
+L3 leaving-from = answer
+T9 I | For an international trip, which country issued your passport, and the month it is valid through?
+L4 put=passport kind=ask example=no
+T10 P | United Kingdom, valid through May 2031.
+L3 passport = answer
+T11 I | Is there one must-have the trip has to work around?
+L4 put=need-detail#1 kind=ask example=no
+T12 P | Steep stairs, I think.
+L3 need-detail#1 = doubt
+T13 I | Is that steep stairs alone?
+L4 put=need-detail#1 kind=ask-on-doubt example=no carries=«steep stairs»
+T14 P | Yes, steep stairs alone.
+L3 need-detail#1 = answer
+T15 I | Which kind of must-have is it?
+L4 put=need-category#1 kind=ask example=no
+T16 P | Kind?
+L3 need-category#1 = request-clarify
+T17 I | The heading the must-have goes under.
+L4 put=need-category#1 kind=asked-for example=no
+T18 P | Mobility.
+L3 need-category#1 = answer
+T19 I | How do you like to pace a trip?
+L4 put=pace kind=ask example=no
+T20 P | Relaxed.
+L3 pace = answer
+T21 I | Here is your form, filled in.
+L4 put=- kind=give-back example=no
+T22 I | Send that back to whoever sent you the form. One more thing: how would you rate this interview, not the trip, from 1 to 5, where 1 is poor and 5 is excellent? Skipping is fine, you can type the number, and only the person who sent you the form reads it.
+L4 put=- kind=rating ask example=no
+T23 P | Five.
+L3 - = answer
+--- record
+V would-love = the coast of Portugal
+V leaving-from = Manchester
+V passport = United Kingdom, valid through May 2031
+V need-detail#1 = steep stairs
+V need-category#1 = Mobility
+V pace = relaxed
+interview-return rating 5

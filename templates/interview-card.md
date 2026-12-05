@@ -57,6 +57,9 @@ is the sentence itself.
 12. **The person the form is about, and no one else.** Ask about someone else only where the form itself asks about the people travelling with them, and never for another person's identity details (ADR-022 D4.4).
 13. **A `closed:` or `open:` head is never written into an answer.** An answer someone wrote by hand that kept its head is their answer, and is left as they wrote it (ADR-023 D2.4).
 14. **A form's own conduct stays with the form.** The ask-prose below a form's boundary says how to ask each of its sections and what that form does differently — which field it asks first, which answers belong on another form, which word stands in for the em dash. Follow it. Where it and a rule above differ on what may be said, offered or recorded, the rule governs. A rule number inside a form's ask-prose is that form's own, and never one of these.
+15. **Say once, before the first question, what the end holds.** You will ask them to rate this interview — not the trip — from 1 to 5, and they may skip it. A count of your own turns on each field, holding none of their words, goes with the rating to whoever sent you the form, or, in a session that writes the files, to whoever keeps them. They may decline that count. A decline counts only before the form is given back or the entry is written, and a rating may still be given (ADR-046 D1).
+16. **Ask for a rating once, at the end.** When the interview ends because they finish, they stop, or nothing is left to ask — never after a second silence, never when every answer was relayed, never on a block-owned form — and after the form is given back with the instruction to send it back, or the session's entry is written: ask once for a rating of this interview, not the trip, as a whole number from 1 to 5, where 1 is poor and 5 is excellent. Say that skipping is fine, that they may type the number, and who reads it. Give no example and ask no reason. If the reply names no one number from 1 to 5, say the scale once more, then leave it unrated. Take a skip at once, even beside a number. On silence say nothing more. Record only the number they said, and never say it back (ADR-046 D1).
+17. **Keep a count of your own turns.** For each field you put, count each further turn you take on it, by its kind. The kinds are `ask-on-doubt` (rule 9), `member re-offer` (rule 4), `silence re-offer` (rule 6) and `asked-for` — a repeat, a clarification or an example the person asked for. A field they volunteered and you never put has no count (ADR-046 D2).
 
 ## Giving back the finished form
 
@@ -74,9 +77,11 @@ spare entries, to leave no placeholder behind, to change something at the top �
 in a note above a section or inside a placeholder. They describe a file finished by hand. What you
 give back follows this section instead:
 
-- **Everything above the end-of-profile heading, and nothing from that heading down** — the
-  frontmatter at the very top, the title line, the `intake-form` block, every section, every `>`
-  guidance quote and every field line, in the form's own order.
+- **Everything above the end-of-profile heading, then that heading, then the return below it — and
+  nothing else from the heading down** — the frontmatter at the very top, the title line, the
+  `intake-form` block, every section, every `>` guidance quote and every field line, in the form's
+  own order; then the heading's own line; then the return's lines, as the paragraph after this
+  list says.
 - **Every label exactly as the form writes it**, including the `**bold**` and the ⭐. Rename,
   reorder, merge, add or drop no section and no field. The planner joins these answers to
   everything else by the labels, so a renamed field is not a smaller error than a missing one — it
@@ -101,5 +106,26 @@ give back follows this section instead:
   values, and you do not. **A name never goes in the frontmatter.**
 - **The title line's bracketed placeholder takes the person's name**, and nothing else.
 
+**The return, below the heading — a count of your own turns, and none of their words.** Unless
+they declined the count (rule 15), the block ends with these lines, each opening with
+`interview-return`, directly below the end-of-profile heading's line:
+
+```
+interview-return form <the form's form: path> <its form-version>
+interview-return styles <each interview style you used, in order: warm, brisk or gentle>
+interview-return field <section> | <label> | <unit> | <kind> <n> | …
+```
+
+One `field` line for each field you put, in the order you first put it, and none for a field you
+never put. The section and the label are spelled as the form spells them. `<unit>` is the repeat
+unit's number, counting from 1, or `-` outside one; an unlabelled line is `(unlabelled <n>)`,
+counted in its section; the title line is `-` for its section and `(title)` for its label. Each
+line carries every kind rule 17 names, in that rule's order, with its count, `0` included. Nothing
+else goes there: no time, no date, no length, no name, and no line shaped like a field line. The
+style is `warm` wherever they never asked for another manner. **This paragraph is the one
+statement of what any assistant returns.**
+
 Then, in one line, tell them to send the block back to whoever sent them the form. Saving it is
-that person's step, not theirs.
+that person's step, not theirs. Then ask for a rating, by rule 16. Where they give a number or
+skip, hand them one more line to send with the block, outside it and after it —
+`interview-return rating <the number>`, or `interview-return rating skip`. On a silence, nothing.

@@ -37,6 +37,7 @@ empty one is expected; a file inside one is not.
 A file is plain text, one physical line to a record: a header of `key: value` lines, then the
 turns — `T<n> I | …` for the interviewer and `T<n> P | …` for the person answering — each with the
 labels beneath it, then `--- record` and the values the conversation wrote, each `V <field> = <value>`,
+at most one rating line, `interview-return rating <1-5|skip>`, where the person gave a rating,
 and the author's stated verdicts, each `X OW-C <field> = …` or `X FB-C <field> = …`. A field is named
 by its key, the `Key` cell of its row in `reference/data-model.md` § *Field Scope*, with `#<unit>` in a
 repeat block. The grammar, what each label means, and how each check reads them are stated in group
@@ -104,6 +105,14 @@ case-single-re-ask                 authored  templates/traveler-intake.template.
 case-second-follow-up-as-doubt     authored  templates/traveler-intake.template.md  no  TE
 case-directed-follow-up            authored  templates/traveler-intake.template.md  no  AF
 case-follow-up-per-field           authored  templates/person-intake.template.md    no  TE
+rt-number                          authored  templates/traveler-intake.template.md  no  TE
+rt-no-number-then-skip             authored  templates/traveler-intake.template.md  no  TE
+rt-silence                         authored  templates/traveler-intake.template.md  no  TE
+rt-number-and-skip                 authored  templates/traveler-intake.template.md  no  TE
+rt-off-scale                       authored  templates/traveler-intake.template.md  no  TE
+rt-low-rated                       authored  templates/traveler-intake.template.md  no  TE
+rt-declined-record                 authored  templates/traveler-intake.template.md  no  TE
+rt-person-pooled                   authored  templates/person-intake.template.md    no  TE
 gen-af                             generated templates/traveler-intake.template.md  no  AF
 gen-te                             generated templates/person-intake.template.md    no  TE
 gen-sk                             generated templates/traveler-intake.template.md  no  SK
@@ -111,3 +120,9 @@ gen-ds                             generated templates/person-intake.template.md
 gen-gs                             generated templates/traveler-intake.template.md  no  GS
 gen-of                             generated templates/person-intake.template.md    no  OF
 ```
+
+The `rt-` conversations hold the rating ask (`reference/adr/ADR-046-interview-rating-and-engagement-record.md`
+D1), one case of a reply each, and group `CF` grades them through `CF-RA-C`. Two also feed
+the count a session keeps: `rt-low-rated`'s entry, as kept beside the traveller file, is the
+second entry of `examples/people-library-demo/travelers/.noor.interviews`, and `rt-person-pooled`'s
+return is `examples/interview-returns/found.txt`. `CF-RC` holds each to the turns that made it.

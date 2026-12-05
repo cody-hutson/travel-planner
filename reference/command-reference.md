@@ -91,6 +91,12 @@ Once `trips/` holds more than one trip, every command also takes `--trip <slug>`
 | `/trip-record` | `on-file` | `<name>` | ACTIVE | any | any | G8 |
 <!-- /command-surface -->
 
+**`profile` also takes a person id in `<name>`'s place.** An argument of the id's shape saves the
+interview record a returned person-form block carries, and nothing of the person record
+(`skills/trip-record/SKILL.md` § `profile`). The cell above still reads `<name>`, because the region
+derives each verb's arguments from its section heading, and the decision records cite that heading
+as written.
+
 ## Where this fits
 
 The command files own the taxonomy — [`reference/adr/ADR-007-command-entry-point.md`](adr/ADR-007-command-entry-point.md)
