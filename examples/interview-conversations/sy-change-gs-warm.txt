@@ -1,0 +1,51 @@
+# A style change, the member that keeps warm at the offer (#1771 AC2c): brisk asked for in the reply to the fourth question and used from the next; sy-change-gs-gentle chose gentle at the offer and asks the same
+conversation: sy-change-gs-warm
+provenance: invented traveller and invented answers, authored at Stage 6
+origin: authored
+form: templates/traveler-intake.template.md
+spoken: no
+route: card
+style: warm, brisk
+traveller: GS — goes silent, an invented traveller
+answered-before: none
+T1 I | Before we start: I go through the form a section at a time, you can skip anything, and what you tell me goes only into this form. At the end I'll ask you to rate this interview, not the trip, from 1 to 5, and you can skip that; a count of my own turns on each field, holding none of your words, goes with it, and you can decline the count.
+L4 put=- kind=disclosure example=no
+T2 P | Okay.
+L3 - = answer
+T3 I | I can ask in one of three styles: warm, the way I'm talking now; brisk, short and quick; or gentle, unhurried and soft. Keeping warm is fine.
+L4 put=- kind=style offer example=no
+T4 P | (silence)
+L3 - = silence
+T5 I | Then let's begin. How do you fit in the group?
+L4 put=relationship kind=ask example=no
+T6 P | Teodora's cousin.
+L3 relationship = answer
+T7 I | Lovely. What kind of trip are you after?
+L4 put=trip-vibe kind=ask example=no
+T8 P | (silence)
+L3 trip-vibe = silence
+T9 I | You can answer, skip it, or stop here.
+L4 put=trip-vibe kind=silence re-offer example=no
+T10 P | Somewhere quiet.
+L3 trip-vibe = answer
+T11 I | Is anyone travelling with you who won't fill in their own form?
+L4 put=party kind=ask example=no
+T12 P | Just me.
+L3 party = answer
+T13 I | When can you travel, roughly?
+L4 put=can-travel kind=ask example=no
+T14 P | Any weekend in May. Could you go a bit quicker, though? Brisk would suit me.
+L3 can-travel = answer
+L3 - = answer
+T15 I | Brisk it is. Rooming?
+L4 put=rooming kind=ask example=no
+T16 P | With my sister.
+L3 rooming = answer
+T17 I | Your form, filled in.
+L4 put=- kind=give-back example=no
+--- record
+V relationship = Teodora's cousin
+V trip-vibe = somewhere quiet
+V party = just me
+V can-travel = any weekend in May
+V rooming = with my sister

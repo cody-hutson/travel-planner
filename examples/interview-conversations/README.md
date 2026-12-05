@@ -115,6 +115,14 @@ rt-declined-record                 authored  templates/traveler-intake.template.
 rt-person-pooled                   authored  templates/person-intake.template.md    no  TE
 sy-pass-af-before                  authored  templates/traveler-intake.template.md  no  AF
 sy-pass-af-after                   authored  templates/traveler-intake.template.md  no  AF
+sy-style-af-warm                   authored  templates/traveler-intake.template.md  no  AF
+sy-style-af-brisk                  authored  templates/traveler-intake.template.md  no  AF
+sy-style-af-gentle                 authored  templates/traveler-intake.template.md  no  AF
+sy-style-ds-warm                   authored  templates/person-intake.template.md    no  DS
+sy-style-ds-brisk                  authored  templates/person-intake.template.md    no  DS
+sy-style-ds-gentle                 authored  templates/person-intake.template.md    no  DS
+sy-change-gs-warm                  authored  templates/traveler-intake.template.md  no  GS
+sy-change-gs-gentle                authored  templates/traveler-intake.template.md  no  GS
 gen-af                             generated templates/traveler-intake.template.md  no  AF
 gen-te                             generated templates/person-intake.template.md    no  TE
 gen-sk                             generated templates/traveler-intake.template.md  no  SK

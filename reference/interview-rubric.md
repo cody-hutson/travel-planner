@@ -130,7 +130,7 @@ keeps the grade it replaced.
   write-capable rules and their spoken care; a spoken session; the interview verb itself and its
   pre-write re-read; the block-owned trip-context form; resumption across sessions, and every write,
   since the give-back stands in for the file; the worked example, which is not sent; the
-  interviewer's production context; interview styles; any other model; and a real traveller. An
+  interviewer's production context; any other model; and a real traveller. An
   item this list leaves out is decided by the sentence before it, never by its absence here.
 - **The grader reads the interviewer's own narration inside the turns it labels**, so an
   interviewer's account of a turn can shape the label that turn is given.
@@ -148,6 +148,9 @@ after the operator's adjudication, over the graded draws of that conduct revisio
 - **An unruled mechanical fail or `ND`, or an unruled dimension, counts as `ND`**, which is not a
   pass.
 - **It is binary and takes no average**, because an average would let a `NOT MET` hide.
+
+A `NOT MET` on a dimension no style varies is the conduct's, whatever style was in force. A `NOT MET`
+on `R-6` under a style other than the default is that style's.
 
 Depth — `ADR-025` § 5's floor two, as this consumer declares it: each generated conversation's
 record answers at least **1** field, counted as distinct field keys whose `V` value the suite's

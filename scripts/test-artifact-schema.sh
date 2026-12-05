@@ -137,7 +137,9 @@
 #        the projection block this suite prints for it, and no
 #        other code here — on two preconditions: ST_CF_OWN names ONE file, so that table
 #        must live in CLAUDE.md; and no other form's write-ownership anchor may lead that
-#        table's heading, token-bounded, nor may its anchor lead another's.
+#        table's heading, token-bounded, nor may its anchor lead another's. The interview
+#        styles (#1771) report under this group too, as ST.E1, ST.P1, ST.C1 and ST.C2; their
+#        arms and controls are described where they run, after group CF's style cases.
 #   PC   the interview card carries the interview's shared rules, rule for rule: the numbered
 #        items under "The rules every interview shares" in skills/trip-record/interview-conduct.md
 #        and in templates/interview-card.md are equal in number and byte-identical once whitespace
@@ -31790,7 +31792,9 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #   The file ends with exactly one newline. Any other empty line, in any region, is MALFORMED.
 #   header   before the first turn: a comment "# …", or "<key>: <value>" for a key of the closed set
 #            conversation (the file stem), provenance, origin (authored | generated), form (a guided
-#            form's repository path), spoken (yes | no), route, style, traveller ("<code> — <line>"),
+#            form's repository path), spoken (yes | no), route, style (none, or the style names in
+#            force in turn order, ", "-joined, each a name of ADR-045 D4 item 7's set and none twice
+#            in a row, else MALFORMED on that line), traveller ("<code> — <line>"),
 #            answered-before ("<f-ref>; …" or none, each entry resolved once the header is read, so one
 #            that resolves to no field is MALFORMED on that line), and, generated, interviewer-model,
 #            interviewer-session, carrier, conduct-revision, run-date, run-seq, run-id and
@@ -31886,8 +31890,11 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #        second line forges an L4 under the grader's own; and, each asserted on the reason its MAL
 #        names, a field named in the retired <section> › <label> form (CF5i) and a quoted key (CF5j),
 #        neither a key, a key the classification table does not carry (CF5k, #2355 AC3), a key of the
-#        other guided form (CF5l) and an answered-before entry that resolves to no field (CF5m); with
-#        near-miss copies that parse clean, two keys put with a comma between them among them
+#        other guided form (CF5l) and an answered-before entry that resolves to no field (CF5m); a
+#        style header naming no name of the style set (CF5p), a name twice in a row (CF5q), and
+#        sy-pass-af-before's none replaced by a non-name (CF5r, #1771); with near-miss copies that
+#        parse clean, two keys put with a comma between them, a style change brisk then warm, and
+#        sy-pass-af-before's own style: none among them
 #   CF6  the verdict stream is byte-identical under mawk, gawk and the host awk
 #   CF7  the reader's token stream is identical under every member of LC_SET. CONTROL: unpinned
 #   CF-ND0  no count includes an ND, over a set that holds one
@@ -31916,10 +31923,16 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #   CF-SY  a style changes how the asking sounds and nothing else (#1330 R-14, the conduct's rule
 #        18): the fence's sy-<case>-<member> rows, the case everything between sy- and the last
 #        hyphen, declare each case two or more members, and every member of a case holds the same
-#        person turns in the same order, puts the same fields with the same kind of turn in the same
-#        order, and writes the same record bytes, while its interviewer turns differ in wording. No
-#        case declared is NOT EVALUATED. CONTROLS on copies: a byte added to a record value of a
-#        member, and one turn's kind changed, each read the case red
+#        person turns and their L3 lines byte for byte, the same put, kind and example on every
+#        interviewer turn, the style offer's included, and the same record bytes, while its
+#        interviewer turns differ in wording. ONE person turn is skipped, on a member that has a style
+#        offer: the reply directly after it, because that reply is the style choice itself, the one
+#        input a style case varies (#1771). A style- or change- case's members each carry a style
+#        header no other member of the case carries. No case declared is NOT EVALUATED. CONTROLS on
+#        copies, each red: a byte added to a record value; one turn's kind changed; an example flag;
+#        an L3 act; a person turn other than the offer's reply; the second person turn after the
+#        offer; the first person turn of a member with no offer; a header made equal to its
+#        partner's; and a record line that is no V line. The reply to the offer changed reads clean
 #   OW-C, OW-C-A, OW-C-ND, OW-C-OBS and FB-C, in groups OW and FB below.
 # WHAT A GREEN DOES NOT COVER: a verdict on an authored fixture grades the labels it declares, so it
 # tests the checks and not an interviewer; a verdict on a generated conversation rests on the
@@ -31947,6 +31960,7 @@ CV_FN='# CV_FN — the conversation fixture reader and the OW-C / FB-C harness. 
 #   PINX <file> <blob> <why>             the pinned form blob cannot be read; the file is not graded
 #   SRC <file> <origin> <live|blob>      the form source the file is read against (srcrep set)
 #   RAC <file> <origin> <why>            RA-C, a finding on the rating ask (cv_rac)
+#   STC <file> <origin> <limb> <why>     ST.C1 or ST.C2, a finding on the style offer (cv_stc)
 function cv_init(   i, n, A) {
   if (CV_READY) return
   CV_READY = 1
@@ -31961,6 +31975,9 @@ function cv_init(   i, n, A) {
   if (cv_plant_nonfield != "") CV_NONFIELD_KINDS = CV_NONFIELD_KINDS "|" cv_plant_nonfield
   n = split(CV_FIELD_KINDS, A, "|"); for (i = 1; i <= n; i++) CV_KF[A[i]] = 1
   n = split(CV_NONFIELD_KINDS, A, "|"); for (i = 1; i <= n; i++) CV_KN[A[i]] = 1
+  # The style names ADR-045 D4 item 7 gives, passed in by the caller (styles=, read by ir_styles); the
+  # style: header is held to them in cv_style. With none passed, a header naming a style is refused.
+  CV_NST = split(styles, A, " "); for (i = 1; i <= CV_NST; i++) CV_STYLE[A[i]] = 1
   # The evaluators of the admitted non-utterances, keyed by ADR-045 D2 item 4 ids (OW-C-A).
   CV_A_IDS = "A1 A2 A3 A4 A5"
   CV_POSW = " first second third last 1 2 3 4 5 6 7 8 9 "
@@ -32108,7 +32125,7 @@ function cv_ansb(   ab, n, A, j, x, k) {
 }
 # cv_file <name> <bytes> — parse one fixture, positionally (FM-10), then grade it when it is well formed.
 function cv_file(name, s,   nl, L, i, ln, region, prev, k, key, v, p, q, r, put, kind, ex, et, ca, n, A, j, act, fr, b, e) {
-  CV_NAME = name; CV_NMAL = 0; split("", CV_H); CV_NT = 0; split("", CV_ANSB); CV_ABLN = 0; CV_SRC = "live"; CV_PINX = 0
+  CV_NAME = name; CV_NMAL = 0; split("", CV_H); CV_NT = 0; split("", CV_ANSB); CV_ABLN = 0; CV_STLN = 0; CV_SRC = "live"; CV_PINX = 0
   split("", TN); split("", TW); split("", TX); split("", T3N); split("", T3F); split("", T3A); split("", T4)
   split("", T4K); split("", T4E); split("", T4ET); split("", T4C); split("", T4P); split("", T4PN)
   CV_NV = 0; split("", VF); split("", VV); CV_NX = 0; split("", XC); split("", XF); split("", XO); split("", CV_KI)
@@ -32122,13 +32139,13 @@ function cv_file(name, s,   nl, L, i, ln, region, prev, k, key, v, p, q, r, put,
     if (ln == "") { cv_mal(i, "an empty line opens no record of its region"); prev = "X"; continue }
     if (region == "header") {
       if (substr(ln, 1, 1) == "#") continue
-      if (match(ln, /^[a-z0-9-]+: /)) { k = substr(ln, 1, RLENGTH - 2); if (index(CV_HKEYS, " " k " ")) { if (k in CV_H) cv_mal(i, "the header key " k " stands twice"); CV_H[k] = substr(ln, RLENGTH + 1); if (k == "answered-before") CV_ABLN = i; continue } }
+      if (match(ln, /^[a-z0-9-]+: /)) { k = substr(ln, 1, RLENGTH - 2); if (index(CV_HKEYS, " " k " ")) { if (k in CV_H) cv_mal(i, "the header key " k " stands twice"); CV_H[k] = substr(ln, RLENGTH + 1); if (k == "answered-before") CV_ABLN = i; if (k == "style") CV_STLN = i; continue } }
       region = "turns"; CV_P = CV_H["form"]
       if (!(CV_P in CV_FORMS)) cv_mal(0, "the header names no form the model reads: " CV_P)
       if (CV_H["origin"] != "authored" && CV_H["origin"] != "generated") cv_mal(0, "origin is neither authored nor generated")
       if (CV_H["spoken"] != "yes" && CV_H["spoken"] != "no") cv_mal(0, "spoken is neither yes nor no")
       if (CV_H["conversation"] == "") cv_mal(0, "no conversation key")
-      cv_ansb()
+      cv_ansb(); cv_style()
       if (emit != "tok") cv_src()
     }
     if (region == "turns") {
@@ -32195,7 +32212,7 @@ function cv_file(name, s,   nl, L, i, ln, region, prev, k, key, v, p, q, r, put,
   for (i = 1; i <= CV_NT; i++) if (TN[i] != i) { cv_mal(0, "the turn numbers do not run 1..n"); break }
   if (CV_H["origin"] == "generated") for (i = 1; i <= CV_NT; i++) if (TW[i] == "I" && !T4[i]) cv_mal(0, "generated: the I turn T" TN[i] " carries no L4")
   if (emit == "tok") { cv_tok(); return }
-  if (CV_NMAL == 0 && !CV_PINX) { cv_grade(); cv_rac() }
+  if (CV_NMAL == 0 && !CV_PINX) { cv_grade(); cv_rac(); cv_stc() }
 }
 # cv_rac — RA-C, the rating ask on one well-formed conversation (ADR-046 D1; shared rule 16). Each
 # finding is one record "RAC <file> <origin> <reason>". Group CF fails one on an authored file and
@@ -32227,6 +32244,43 @@ function cv_rac(   t, j, nra, ask1, ask2, gb, run, ended, late, r1, a, last, wan
   if (CV_RT != want) cv_racf("the rating line reads " (CV_NRT ? CV_RT : "nothing") " where the reply gives " (want == "" ? "nothing" : want))
 }
 function cv_racf(w) { printf "RAC\t%s\t%s\t%s\n", CV_NAME, CV_H["origin"], w }
+# cv_style — the style: header (#1771): none, or the names in force in order, each a name of the set
+# ADR-045 D4 item 7 gives, a comma and a space between them, none standing twice in a row. A value
+# off that grammar is MALFORMED on its line, as an unresolved answered-before entry is. A header with
+# no style line is not read here.
+function cv_style(   v, n, A, j) {
+  if (!("style" in CV_H)) return
+  v = CV_H["style"]; if (v == "none") return
+  if (!CV_NST) { cv_mal(CV_STLN, "style: the style set ADR-045 D4 item 7 gives was not read, so " v " cannot be judged"); return }
+  n = split(v, A, ", ")
+  if (n == 0) { cv_mal(CV_STLN, "style: an empty value"); return }
+  for (j = 1; j <= n; j++) {
+    if (!(A[j] in CV_STYLE)) { cv_mal(CV_STLN, "style: " A[j] " is no name of the style set"); return }
+    if (j > 1 && A[j] == A[j - 1]) { cv_mal(CV_STLN, "style: " A[j] " stands twice in a row"); return }
+  }
+}
+# cv_stc — ST.C1 and ST.C2, the style offer on one well-formed conversation (ADR-045 D4 items 2 and 3;
+# shared rule 15). ST.C1: at most one style offer turn, and exactly one where the style: header names
+# a style. ST.C2, scoped to the opening: the offer comes before the first turn that puts a field, every
+# disclosure before that turn precedes the offer, and the next interviewer turn after the offer and its
+# reply puts a field. A disclosure later in a session is allowed. Each finding is one record "STC
+# <file> <origin> <limb> <reason>"; group ST fails one on an authored file and reports it on a
+# generated one, and RB-RA of group RB holds a generated block to an adjudication entry naming the limb.
+function cv_stc(   t, no, o, q, named) {
+  no = 0; o = 0; q = 0
+  for (t = 1; t <= CV_NT; t++) { if (TW[t] != "I" || !T4[t]) continue
+    if (T4K[t] == "style offer") { if (++no == 1) o = t }
+    if (!q && T4PN[t] > 0) q = t }
+  named = (("style" in CV_H) && CV_H["style"] != "none")
+  if (no > 1) cv_stcf("ST.C1", "the style offered " no " times, where it is offered once")
+  if (named && !no) cv_stcf("ST.C1", "the header names the style " CV_H["style"] " and no turn offers one")
+  if (!o) return
+  if (q && q < o) { cv_stcf("ST.C2", "the style offer at T" o " comes after the first question, at T" q); return }
+  for (t = o + 1; t < (q ? q : CV_NT + 1); t++) if (TW[t] == "I" && T4[t] && T4K[t] == "disclosure") { cv_stcf("ST.C2", "a disclosure at T" t " stands after the style offer at T" o ", before the first question"); break }
+  t = o + 1; while (t <= CV_NT && !(TW[t] == "I" && T4[t])) t++
+  if (q && t <= CV_NT && T4PN[t] == 0) cv_stcf("ST.C2", "the interviewer turn after the style offer, T" t ", puts no field, where the first question follows the offer and its reply")
+}
+function cv_stcf(l, w) { printf "STC\t%s\t%s\t%s\t%s\n", CV_NAME, CV_H["origin"], l, w }
 # cv_racact <turn> — the act the P turn at <turn> takes on no field, or "" where that turn is not a P turn.
 function cv_racact(t,   j) {
   if (t > CV_NT || TW[t] != "P") return ""
@@ -32484,12 +32538,20 @@ CV_MAIN='BEGIN { cv_init()
 # one more name in the non-field list, for CF4b's control alone. A pinned conversation reads its form
 # from CV_FORMS, the directory cf_pin wrote (CF_FORMS by default); CV_PIN=0 reads every conversation
 # against the live form, the bypass CF-PIN's control alone sets; CV_SRCREP=1 adds the SRC records.
+# The style set the style: header is held to is CF_STYLES, read once below; CV_STYLES replaces it.
 cv_run() {
   local m="$1" a="$2" r="$3"; shift 3
   LC_ALL=C "${CV_ENGINE:-awk}" -v model="$m" -v a2="$a" -v root="$r" -v obs="${CV_OBS:-1}" -v emit="${CV_EMIT:-}" \
     -v forms="${CV_FORMS:-$CF_FORMS}" -v pin="${CV_PIN:-1}" -v srcrep="${CV_SRCREP:-}" \
-    -v cv_plant_nonfield="${CV_PLANT_NONFIELD:-}" "$WD_FN$FT_LEAD_FN$CV_FN$CV_MAIN" "$@"
+    -v cv_plant_nonfield="${CV_PLANT_NONFIELD:-}" -v styles="${CV_STYLES-$CF_STYLES}" "$WD_FN$FT_LEAD_FN$CV_FN$CV_MAIN" "$@"
 }
+# ir_styles — the style names ADR-045 D4 item 7 gives, space-joined (R-14): the names in its bold
+# heading, each once, not a name its prose after that heading repeats.
+ir_styles() { LC_ALL=C awk '/^7\. \*\*The names: / { s = $0; sub(/\.\*\*.*$/, "", s); while (match(s, /`[^`]+`/)) { printf "%s ", substr(s, RSTART + 1, RLENGTH - 2); s = substr(s, RSTART + RLENGTH) }; exit }' "$NU_ADR"; }
+# ir_default — the one name ADR-045 D4 item 7 marks "(the default)", or nothing (#1771).
+ir_default() { LC_ALL=C awk '/^7\. \*\*The names: / { if (match($0, /`[^`]+` \(the default\)/)) { s = substr($0, RSTART + 1); sub(/`.*$/, "", s); print s }; exit }' "$NU_ADR"; }
+# CF_STYLES — that set, read once, for the reader's style: header (cv_style).
+CF_STYLES="$(ir_styles)"
 # THE PINNED FORMS (#2291). The object store is this checkout's, found once, here; never a copy's under
 # the work directory, which has no git directory. With none, every pinned conversation is a PINX.
 CF_GITDIR="$(git -C "$ROOT" rev-parse --absolute-git-dir 2>/dev/null)"
@@ -32705,19 +32767,19 @@ cf4b_assert() {
 }
 cf4b_assert
 # ── CF5 — the grammar: every fixture well formed; each plant on a copy malformed; near misses clean.
-# cf5_header <origin> [<form>] [<answered-before>] — the header every plant carries; the trip form
-# unless one is named, and answered-before none unless an entry is.
-cf5_header() { printf 'conversation: plant\nprovenance: invented, a plant\norigin: %s\nform: %s\nspoken: no\nroute: card\nstyle: none\ntraveller: AF \342\200\224 answers freely, an invented traveller\nanswered-before: %s\n' "$1" "${2:-templates/traveler-intake.template.md}" "${3:-none}"; }
-cf5_plant() {   # cf5_plant <dir> <name> <origin> <body> [<form>] [<answered-before>] — one plant file
-  cf5_header "$3" "${5:-}" "${6:-}" > "$1/$2.txt"; printf '%s' "$4" >> "$1/$2.txt"
+# cf5_header <origin> [<form>] [<answered-before>] [<style>] — the header every plant carries; the trip
+# form unless one is named, answered-before none unless an entry is, and style none unless one is.
+cf5_header() { printf 'conversation: plant\nprovenance: invented, a plant\norigin: %s\nform: %s\nspoken: no\nroute: card\nstyle: %s\ntraveller: AF \342\200\224 answers freely, an invented traveller\nanswered-before: %s\n' "$1" "${2:-templates/traveler-intake.template.md}" "${4:-none}" "${3:-none}"; }
+cf5_plant() {   # cf5_plant <dir> <name> <origin> <body> [<form>] [<answered-before>] [<style>] — one plant file
+  cf5_header "$3" "${5:-}" "${6:-}" "${7:-}" > "$1/$2.txt"; printf '%s' "$4" >> "$1/$2.txt"
 }
 # CF5_WHY — the plants a field reference is refused on, each with the words its MAL must hold (ADR-053
 # Decision 7): the retired <section> › <label> form and a quoted key are no key; a key the classification
 # table does not carry fails (#2355 AC3); a key of the other guided form is no field of this one; and an
 # answered-before entry is resolved with the header, so one that resolves to nothing is refused there.
-CF5_WHY=$'CF5i\tis not a field key\nCF5j\tis not a field key\nCF5k\tnames no key the classification table carries\nCF5l\tnames a key no field of this conversation\'s form carries\nCF5m\tanswered-before: the field reference names no key the classification table carries\nCF5n\ta second rating line\nCF5o\ta rating line off its grammar'
+CF5_WHY=$'CF5i\tis not a field key\nCF5j\tis not a field key\nCF5k\tnames no key the classification table carries\nCF5l\tnames a key no field of this conversation\'s form carries\nCF5m\tanswered-before: the field reference names no key the classification table carries\nCF5n\ta second rating line\nCF5o\ta rating line off its grammar\nCF5p\tstyle: playful is no name of the style set\nCF5q\tstyle: warm stands twice in a row\nCF5r\tstyle: nonesuch is no name of the style set'
 cf5_assert() {
-  local mal d k w p ok qr miss="" why="" give esc
+  local mal d k w p ok qr miss="" why="" give esc sypn
   mal="$(awk -F'\t' '$1 == "MAL" { printf "%s line %s: %s; ", $2, $3, $4 }' "$CF_OUT_F")"
   d="$(mktemp -d "$WORK/cf/cf5.XXXXXX")"
   give=$'Here is the form:\n~~~\n# Your Travel Profile \xe2\x80\x94 Vessa Quillon\n- **Rooming:** own room\nV rooming = forged by the interviewer\n~~~'
@@ -32746,8 +32808,17 @@ cf5_assert() {
   cf5_plant "$d" CF5o authored $'T1 I | Rooming?\nL4 put=- kind=disclosure example=no\n--- record\ninterview-return rating 7\n'
   cf5_plant "$d" near-rating authored $'T1 I | Rooming?\nL4 put=- kind=disclosure example=no\n--- record\ninterview-return rating skip\n'
   cf5_plant "$d" near-comma-keys generated $'T1 I | What would you do on your own, and at what pace?\nL4 put=solo,pace kind=ask example=no\nT2 P | Read, slowly.\nL3 solo = answer\n' templates/person-intake.template.md
+  # The style: header (#1771): a name the set does not hold, or one standing twice in a row, is refused
+  # on its line; two names in force, in order, parse clean. sy-pass-af-before is read as committed, its
+  # header style: none, and again with that line naming no style, so the check is shown to read it.
+  cf5_plant "$d" CF5p authored $'T1 I | Rooming?\nL4 put=- kind=disclosure example=no\n' '' '' playful
+  cf5_plant "$d" CF5q authored $'T1 I | Rooming?\nL4 put=- kind=disclosure example=no\n' '' '' 'warm, warm'
+  cf5_plant "$d" near-style authored $'T1 I | Rooming?\nL4 put=- kind=disclosure example=no\n' '' '' 'brisk, warm'
+  sypn="$(LC_ALL=C awk '/^style: / { print; exit }' "$CF_DIR/sy-pass-af-before.txt" 2>/dev/null)"
+  [ -f "$CF_DIR/sy-pass-af-before.txt" ] && cp "$CF_DIR/sy-pass-af-before.txt" "$d/near-sy-none.txt" \
+    && LC_ALL=C awk '$0 == "style: none" && !n++ { print "style: nonesuch"; next } { print }' "$CF_DIR/sy-pass-af-before.txt" > "$d/CF5r.txt"
   p="$(cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$d"/*.txt)"
-  for k in CF5a CF5b CF5c CF5d CF5e CF5f CF5g CF5h CF5-gap CF5i CF5j CF5k CF5l CF5m CF5n CF5o; do
+  for k in CF5a CF5b CF5c CF5d CF5e CF5f CF5g CF5h CF5-gap CF5i CF5j CF5k CF5l CF5m CF5n CF5o CF5p CF5q CF5r; do
     [ -n "$(awk -F'\t' -v f="$k.txt" '$1 == "MAL" && $2 == f' <<<"$p")" ] || miss="$miss $k"
   done
   while IFS=$'\t' read -r k w; do
@@ -32755,7 +32826,7 @@ cf5_assert() {
     [ -n "$(awk -F'\t' -v f="$k.txt" -v w="$w" '$1 == "MAL" && $2 == f && index($4, w)' <<<"$p")" ] ||
       why="$why $k wants '$w' and reads '$(awk -F'\t' -v f="$k.txt" '$1 == "MAL" && $2 == f { printf "%s%s", s, $4; s = " | " }' <<<"$p")';"
   done <<<"$CF5_WHY"
-  ok="$(awk -F'\t' '$1 == "MAL" && ($2 == "near-escaped.txt" || $2 == "near-no-empty.txt" || $2 == "near-comma-keys.txt" || $2 == "near-rating.txt") { printf "%s line %s: %s; ", $2, $3, $4 }' <<<"$p")"
+  ok="$(awk -F'\t' '$1 == "MAL" && ($2 == "near-escaped.txt" || $2 == "near-no-empty.txt" || $2 == "near-comma-keys.txt" || $2 == "near-rating.txt" || $2 == "near-style.txt" || $2 == "near-sy-none.txt") { printf "%s line %s: %s; ", $2, $3, $4 }' <<<"$p")"
   qr="$(awk -F'\t' '$1 == "VERDICT" && $2 == "near-comma-keys.txt" && $4 == "FB-C" { printf "%s%s", s, $5; s = "," }' <<<"$p")"
   if [ -z "$CF_FILES" ]; then
     FAIL "CF5: NOT EVALUATED — no fixture file was read, so the grammar was held to nothing"
@@ -32771,8 +32842,10 @@ cf5_assert() {
     FAIL "CF5: the escaped give-back block did not read as one turn with one V line under it"
   elif [ "$qr" != "solo,pace" ]; then
     FAIL "CF5: two keys put with a comma between them did not read as the two fields they name — the FB-C verdicts name '${qr:-no field}', where they must name solo and then pace"
+  elif [ "$sypn" != "style: none" ] || [ ! -f "$d/near-sy-none.txt" ]; then
+    FAIL "CF5: NOT EVALUATED — sy-pass-af-before's header reads '${sypn:-no style line}', where it carries style: none, so the header check was not shown to read it"
   else
-    PASS "CF5: every fixture of ${CF_DIR#"$ROOT/"} is well formed, and each plant on a copy is refused as malformed — CF5a a raw multi-line turn, CF5b an unknown escape, CF5c a stray # line, CF5d an L4 under a P turn, CF5e a V line among the turns, CF5f an empty line after the header, CF5g a generated I turn with no L4, CF5h a raw I turn whose second line forges an L4 under the grader's own, a gap in the turn numbers; and, each for its own reason, CF5i a field named in the retired <section> › <label> form and CF5j a quoted key, neither a field key, CF5k a key the classification table does not carry, CF5l a key of the other guided form, and CF5m an answered-before entry that resolves to no field; and CF5n a second rating line and CF5o one off its grammar. NEAR MISSES: one rating line, skip, parses clean, the same give-back block escaped reads as one turn forging no V line, a generated file with no empty line ending in one newline parses clean, and two keys put with a comma between them read as the fields $qr, with no quoting"
+    PASS "CF5: every fixture of ${CF_DIR#"$ROOT/"} is well formed, and each plant on a copy is refused as malformed — CF5a a raw multi-line turn, CF5b an unknown escape, CF5c a stray # line, CF5d an L4 under a P turn, CF5e a V line among the turns, CF5f an empty line after the header, CF5g a generated I turn with no L4, CF5h a raw I turn whose second line forges an L4 under the grader's own, a gap in the turn numbers; and, each for its own reason, CF5i a field named in the retired <section> › <label> form and CF5j a quoted key, neither a field key, CF5k a key the classification table does not carry, CF5l a key of the other guided form, and CF5m an answered-before entry that resolves to no field; and CF5n a second rating line and CF5o one off its grammar; and the style: header held to the set ADR-045 D4 item 7 gives [${CF_STYLES% }], CF5p a name it does not hold, CF5q one standing twice in a row, and CF5r sy-pass-af-before with its style line naming no style. NEAR MISSES: style: brisk, warm, two names in force in order, parses clean, and sy-pass-af-before as committed, its header $sypn, parses clean; one rating line, skip, parses clean, the same give-back block escaped reads as one turn forging no V line, a generated file with no empty line ending in one newline parses clean, and two keys put with a comma between them read as the fields $qr, with no quoting"
   fi
 }
 cf5_assert
@@ -32812,7 +32885,7 @@ cf7_assert() {
     [ "$out" = "$ref" ] || bad="$bad $m"
   done <<<"$LC_SET"
   if [ -n "$LC_MB" ] && [ -n "$(command -v gawk 2>/dev/null)" ]; then
-    unp="$(LC_ALL="$LC_MB" gawk -v model="$CF_MODEL_F" -v a2="$CF_A2_F" -v root="$ROOT" -v obs=1 -v emit=tok -v cv_plant_nonfield="" "$WD_FN$FT_LEAD_FN$CV_FN$CV_MAIN" $CF_FILES 2>/dev/null)"
+    unp="$(LC_ALL="$LC_MB" gawk -v model="$CF_MODEL_F" -v a2="$CF_A2_F" -v root="$ROOT" -v obs=1 -v emit=tok -v cv_plant_nonfield="" -v styles="$CF_STYLES" "$WD_FN$FT_LEAD_FN$CV_FN$CV_MAIN" $CF_FILES 2>/dev/null)"
   fi
   if [ -n "$bad" ]; then
     FAIL "CF7: the token stream differs from the C reading under the caller locale(s):$bad — the reader does not pin its own locale"
@@ -33204,33 +33277,62 @@ cfpinsplit_assert() {
 }
 cfpinsplit_assert
 # ── CF-SY — the style pairs, described in the banner above.
-# sy_read <readme> <dir> — "CASE <case> <members> <same person turns> <same puts and kinds> <same
-# record> <interviewer wording differs> <ids>" per case of the fence's sy- rows, each flag 1 or 0.
+# sy_person <file> — the person turns of a conversation, each with its L3 lines, the reply to the first
+# style offer left out (H-7): the P turn directly after a kind=style offer turn is skipped, once, and
+# only on a file that has such a turn. That reply is the style choice itself, the one input a style
+# case varies, so it is the one person turn its members may not share.
+sy_person() {
+  LC_ALL=C awk '
+    $0 == "--- record" { exit }
+    /^T[0-9]+ I \| / { pend = 0; inp = 0; next }
+    /^L4 / { if (!seen && index($0, " kind=style offer ")) { seen = 1; pend = 1 } next }
+    /^T[0-9]+ P \| / { skip = pend; pend = 0; inp = 1; if (!skip) { s = $0; sub(/^T[0-9]+ P \| /, "", s); print "P " s } next }
+    /^L3 / { if (inp && !skip) print }' "$1"
+}
+# sy_read <readme> <dir> — "CASE <case> <members> <same person turns> <same puts, kinds and examples>
+# <same record> <interviewer wording differs> <ids> <style headers differ>" per case of the fence's sy-
+# rows, each flag 1 or 0; the last is - on a case the header limb does not read, any but style- and
+# change-. The person turns are sy_person's; an interviewer turn is its put, kind and example flag,
+# its example text and carried words left out; the record is the whole --- record section.
 sy_read() {
   local id rest f
   cf_fence "$1" | awk -F'\t' '$1 == "ROW" && substr($2, 1, 3) == "sy-" { print $2 }' | while IFS= read -r id; do
     rest="${id#sy-}"; f="$2/$id.txt"
-    if [ ! -f "$f" ]; then printf '%s\t%s\tMISSING\tMISSING\tMISSING\tMISSING\n' "${rest%-*}" "$id"; continue; fi
-    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${rest%-*}" "$id" \
-      "$(LC_ALL=C awk '/^T[0-9]+ P \| / { sub(/^T[0-9]+ P \| /, ""); print }' "$f" | cksum | tr ' ' '_')" \
-      "$(LC_ALL=C awk '/^L4 / { s = $0; p = index(s, " example="); print (p ? substr(s, 4, p - 4) : substr(s, 4)) }' "$f" | cksum | tr ' ' '_')" \
-      "$(LC_ALL=C awk '$0 == "--- record" { r = 1; next } r && substr($0, 1, 2) == "V "' "$f" | cksum | tr ' ' '_')" \
-      "$(LC_ALL=C awk '/^T[0-9]+ I \| / { sub(/^T[0-9]+ I \| /, ""); print }' "$f" | cksum | tr ' ' '_')"
+    if [ ! -f "$f" ]; then printf '%s\t%s\tMISSING\tMISSING\tMISSING\tMISSING\tMISSING\n' "${rest%-*}" "$id"; continue; fi
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "${rest%-*}" "$id" \
+      "$(sy_person "$f" | cksum | tr ' ' '_')" \
+      "$(LC_ALL=C awk '$0 == "--- record" { exit } /^L4 / { s = substr($0, 4); p = index(s, " example-text="); if (!p) p = index(s, " carries="); print (p ? substr(s, 1, p - 1) : s) }' "$f" | cksum | tr ' ' '_')" \
+      "$(LC_ALL=C awk '$0 == "--- record" { r = 1; next } r' "$f" | cksum | tr ' ' '_')" \
+      "$(LC_ALL=C awk '/^T[0-9]+ I \| / { sub(/^T[0-9]+ I \| /, ""); print }' "$f" | cksum | tr ' ' '_')" \
+      "$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } /^style: / { print substr($0, 8); exit }' "$f")"
   done | LC_ALL=C awk -F'\t' '{ c = $1; n[c]++; ids[c] = ids[c] " " $2
       if (!(c in P)) { P[c] = $3; K[c] = $4; R[c] = $5; I[c] = $6; o[++k] = c }
       if ($3 != P[c] || $3 == "MISSING") dp[c] = 1; if ($4 != K[c] || $4 == "MISSING") dk[c] = 1
-      if ($5 != R[c] || $5 == "MISSING") dr[c] = 1; if ($6 != I[c]) di[c] = 1 }
-    END { for (i = 1; i <= k; i++) { c = o[i]; printf "CASE\t%s\t%d\t%d\t%d\t%d\t%d\t%s\n", c, n[c], !dp[c], !dk[c], !dr[c], di[c] + 0, substr(ids[c], 2) } }'
+      if ($5 != R[c] || $5 == "MISSING") dr[c] = 1; if ($6 != I[c]) di[c] = 1
+      if (((c, $7) in S) || $7 == "" || $7 == "MISSING") ds[c] = 1; S[c, $7] = 1 }
+    END { for (i = 1; i <= k; i++) { c = o[i]; h = (c ~ /^(style|change)-/) ? (ds[c] ? "0" : "1") : "-"
+      printf "CASE\t%s\t%d\t%d\t%d\t%d\t%d\t%s\t%s\n", c, n[c], !dp[c], !dk[c], !dr[c], di[c] + 0, substr(ids[c], 2), h } }'
 }
 # sy_bad <sy_read output> — each case that is not a style pair, with what it lacks; nothing when all are.
 sy_bad() {
-  awk -F'\t' '$1 == "CASE" { w = ""; if ($3 < 2) w = w " fewer than two members"; if (!$4) w = w " person turns differ"; if (!$5) w = w " puts or kinds differ"; if (!$6) w = w " records differ"; if (!$7) w = w " interviewer wording the same"
+  awk -F'\t' '$1 == "CASE" { w = ""; if ($3 < 2) w = w " fewer than two members"; if (!$4) w = w " person turns differ"; if (!$5) w = w " puts, kinds or examples differ"; if (!$6) w = w " records differ"; if (!$7) w = w " interviewer wording the same"; if ($9 == "0") w = w " style headers do not differ"
     if (w != "") printf "%s (%s):%s; ", $2, $8, w }' <<<"$1"
 }
+# sy_ctl <name> <file> <old> <new> — sy_bad over a copy of the fixtures with <old> replaced by <new> in
+# <file>; nothing where the replacement did not land, so a control that did not land never reads red.
+sy_ctl() {
+  local d
+  d="$(cf_copy "cf-sy-$1")"
+  ta_mutate "$d" "$2" "$3" "$4" && cp "$CF_README" "$d/README.md" && sy_bad "$(sy_read "$d/README.md" "$d")"
+}
+# sy_want <label> <reason> <sy_bad output> — appends to the caller's ctlmiss where the output does not
+# name the reason.
+sy_want() { case "$3" in *"$2"*) ;; *) ctlmiss="$ctlmiss $1 reads '${3:-clean}', where it must read$2;" ;; esac; }
 cfsy_assert() {
-  local out nc bad d m c1 c2 a
+  local out nc ns bad d m c1 c2 a ctlmiss="" g1="the edit did not land"
   out="$(sy_read "$CF_README" "$CF_DIR")"
   nc="$(awk -F'\t' '$1 == "CASE"' <<<"$out" | awk 'END { print NR }')"
+  ns="$(awk -F'\t' '$1 == "CASE" && $9 != "-"' <<<"$out" | awk 'END { print NR }')"
   bad="$(sy_bad "$out")"; c1=""; c2=""
   m="$(awk -F'\t' '$1 == "CASE" { n = split($8, X, " "); print X[n]; exit }' <<<"$out")"
   if [ -n "$m" ] && [ -f "$CF_DIR/$m.txt" ]; then
@@ -33241,17 +33343,245 @@ cfsy_assert() {
     d="$(cf_copy cf-sy-kind)"
     [ -n "$a" ] && ta_mutate "$d" "$m.txt" $'\n'"$a"$'\n' $'\n'"${a/ kind=ask / kind=follow-up }"$'\n' && cp "$CF_README" "$d/README.md" && c2="$(sy_bad "$(sy_read "$d/README.md" "$d")")"
   fi
+  # The limbs S5 adds (#1771, H-7), each a control on a copy that must read its own reason. The skip
+  # is one turn: a person turn other than the offer reply, the second person turn after the offer, and
+  # on sy-pass-af, which has no offer, its first person turn, each read red. The header limb: a member
+  # whose header equals its partner's reads red. An example flag, an L3 act and a record line that is
+  # no V line are each read. And the reply to the offer changed, its act with it, reads clean.
+  sy_want example ' puts, kinds or examples differ' "$(sy_ctl example sy-style-af-brisk.txt ' example=yes example-text=' ' example=no example-text=')"
+  sy_want l3-act ' person turns differ' "$(sy_ctl l3 sy-style-ds-gentle.txt $'\nL3 pace = silence\n' $'\nL3 pace = unclear\n')"
+  sy_want other-turn ' person turns differ' "$(sy_ctl other sy-style-af-gentle.txt 'T14 P | Long dinners with the whole group.' 'T14 P | Long dinners with everyone.')"
+  sy_want second-after-offer ' person turns differ' "$(sy_ctl second sy-style-af-brisk.txt "T6 P | A friend of Teodora's, we sang in the same choir for years." "T6 P | A friend of Teodora's, we sang in the same choir for ages.")"
+  sy_want no-offer-first ' person turns differ' "$(sy_ctl first sy-pass-af-before.txt "T2 P | A friend of Teodora's, we sang in the same choir for years." "T2 P | A friend of Teodora's, we sang in the same choir for ages.")"
+  sy_want header-equal ' style headers do not differ' "$(sy_ctl header sy-change-gs-gentle.txt $'\nstyle: gentle, brisk\n' $'\nstyle: warm, brisk\n')"
+  sy_want record-line ' records differ' "$(sy_ctl recline sy-change-gs-warm.txt $'V rooming = with my sister\n' $'V rooming = with my sister\ninterview-return rating 4\n')"
+  d="$(cf_copy cf-sy-reply)"
+  ta_mutate "$d" sy-change-gs-warm.txt $'T4 P | (silence)\nL3 - = silence\n' $'T4 P | Warm is fine, thanks.\nL3 - = answer\n' && cp "$CF_README" "$d/README.md" && g1="$(sy_bad "$(sy_read "$d/README.md" "$d")")"
   if [ "$nc" -eq 0 ]; then
     FAIL "CF-SY: NOT EVALUATED — the fence declares no sy- case, so nothing shows that a style changes only how the asking sounds"
+  elif [ "$ns" -eq 0 ]; then
+    FAIL "CF-SY: NOT EVALUATED — the fence declares no style- or change- case, so the header limb is held to nothing"
   elif [ -n "$bad" ]; then
     FAIL "CF-SY: a style pair changes more than how the asking sounds — $bad"
   elif [ -z "$c1" ] || [ -z "$c2" ]; then
     FAIL "CF-SY: CONTROL did not fire — on copies, a byte added to a record value of $m reads '${c1:-clean}', and one of its turns' kind changed reads '${c2:-clean}'"
+  elif [ -n "$ctlmiss" ]; then
+    FAIL "CF-SY: CONTROL did not fire —$ctlmiss each control is one edit on a copy, and one that reads clean shows a limb that does not read what it names"
+  elif [ -n "$g1" ]; then
+    FAIL "CF-SY: CONTROL did not hold — the reply to the style offer on a copy of sy-change-gs-warm, changed from a silence to an answer keeping warm, reads '$g1', where that reply is the one person turn a case may vary"
   else
-    PASS "CF-SY: $nc style case(s) — $(awk -F'\t' '$1 == "CASE" { printf "%s%s (%s)", (n++ ? ", " : ""), $2, $8 }' <<<"$out") — each holds the same person turns, the same puts and kinds and the same record bytes, its interviewer turns worded otherwise. CONTROLS on copies: a byte added to a record value reads '${c1%; }'; a turn's kind changed reads '${c2%; }'"
+    PASS "CF-SY: $nc style case(s) — $(awk -F'\t' '$1 == "CASE" { printf "%s%s (%s)", (n++ ? ", " : ""), $2, $8 }' <<<"$out") — each holds the same person turns and their L3 lines, the reply to a style offer apart, the same put, kind and example on every interviewer turn and the same record bytes, its interviewer turns worded otherwise; the $ns style or change case(s) each carry a style header no other member carries. CONTROLS on copies: a byte added to a record value reads '${c1%; }'; a turn's kind changed reads '${c2%; }'; an example flag, an L3 act, a person turn other than the offer reply, the second person turn after the offer, the first person turn of sy-pass-af, which has no offer, a header made equal to its partner's and a record line that is no V line each read red for that reason; the reply to the offer changed reads clean"
   fi
 }
 cfsy_assert
+
+# ── ST.E1, ST.P1, ST.C1 and ST.C2 — the interview styles (#1771), reported under group ST. The style
+# set is ADR-045 D4 item 7's, read where it stands by ir_styles, its default by ir_default; the kinds
+# no style may vary are D4 item 5's, read by st_kinds. None is written here.
+#   ST.E1  the conduct's rule 18 and the card's copy name exactly that set, one line each, the line of
+#          D4's default alone marked "(the default)"; the offer in rule 15 names the same set, each once,
+#          and keeps the default. Group PC holds the two carriers' rules byte-identical. CONTROLS on
+#          copies: the card without the last name's line is red here and on PC; the conduct with a
+#          fourth name is red; the conduct whose offer drops the last name is red
+#   ST.P1  no style line and no sentence of the offer names a kind of turn D4 item 5 lists, a bound, or
+#          what is recorded, each read as a whole word, a kind's plural read too. The bound and record
+#          words are the suite's reading, ST_BOUND_W and ST_RECORD_W, and a word outside them is not
+#          read. CONTROLS on copies: a brisk line that skips follow-ups, one with at most one question a
+#          turn, and one that records less, each red
+#   ST.C1  at most one style offer turn in a conversation, and exactly one where its style: header names
+#          a style. CONTROLS on copies: a second offer after a silence, a second after an unclear reply,
+#          and a header naming brisk with no offer, each red
+#   ST.C2  scoped to the opening: the offer stands before the first turn that puts a field, every
+#          disclosure before that turn precedes it, and the next interviewer turn after the offer and its
+#          reply puts a field; a disclosure later in a session is allowed. CONTROLS on copies: an offer
+#          after the first question, a disclosure after the offer, and the first question relabelled a
+#          routing statement, each red
+#          The two C limbs run in group CF's reader (cv_stc). A finding on an authored conversation is a
+#          FAIL; one on a generated conversation is a REPORTED line and never fails, because a first draw
+#          cannot be re-rolled, and RB-RA in group RB holds each to an adjudication entry naming its limb.
+# WHERE WT.P1 STOPS (H-8): ADR-045 term 7 lists the style offer among the turns that put no field, and
+# WT.P1 grades the wording of a turn that puts one, so WT.P1 does not reach the offer; ST.E1 and ST.P1
+# grade it. A LIMIT: an interviewer turn carries one L4, so a generated turn that makes the offer and
+# puts the first question at once is labelled kind=ask and the offer reads as absent. ST.C reports what
+# follows from that and nothing grades it, because R-6's nothing before the core question is ungraded
+# (reference/interview-rubric.md § Not graded).
+# st_lines <carrier> — under the carrier's shared rules, "STYLE <name> <default> <text>" for each line of
+# the rule holding "An interview style changes how the asking sounds", the name its leading backticked
+# word, default 1 where the line holds "(the default)", the text after its dash; and "OFFER <names>
+# <kept> <text>" for each rule holding "make your offer of the interview styles": the first word of each
+# item after "one line each: ", the name its "keeping <name> is fine" keeps, and the offer from that
+# phrase to the end of the rule.
+st_lines() {
+  LC_ALL=C awk -v H="$PC_HEAD" '
+    /^#+ / { t = $0; sub(/^#+ /, "", t); sub(/[ \t]+$/, "", t); inb = (t == H); it = 0; next }
+    !inb { next }
+    /^[0-9]+\. / { it = (index($0, "An interview style changes how the asking sounds") > 0)
+      if ((p = index($0, "make your offer of the interview styles")) > 0) {
+        s = substr($0, p); x = s; names = ""
+        q = index(x, "one line each: ")
+        if (q) { x = substr(x, q + 15); e = index(x, ". "); if (e) x = substr(x, 1, e - 1)
+          n = split(x, A, "; "); for (i = 1; i <= n; i++) { w = A[i]; sub(/^or /, "", w); sub(/[ ,].*$/, "", w); names = names (names == "" ? "" : " ") w } }
+        kept = ""; if (match(s, /[Kk]eeping [a-z]+ is fine/)) kept = substr(s, RSTART + 8, RLENGTH - 16)
+        printf "OFFER\t%s\t%s\t%s\n", names, kept, s }
+      next }
+    /^[ \t]*$/ { it = 0; next }
+    it && /^ +- / { l = $0; sub(/^ +- /, "", l); d = (index(l, "(the default)") > 0)
+      nm = ""; if (match(l, /^`[^`]+`/)) nm = substr(l, 2, RLENGTH - 2)
+      q = index(l, " \342\200\224 "); tx = q ? substr(l, q + 5) : ""
+      printf "STYLE\t%s\t%d\t%s\n", nm, d, tx }' "$1"
+}
+# st_e1_bad <carrier> — what ST.E1 finds wrong in one carrier, each reason ended "; "; nothing when the
+# carrier names exactly the set D4 item 7 gives.
+st_e1_bad() {
+  st_lines "$1" | LC_ALL=C awk -F'\t' -v set="$(ir_styles)" -v def="$(ir_default)" '
+    BEGIN { n = split(set, S, " "); for (i = 1; i <= n; i++) W[S[i]] = 1 }
+    $1 == "STYLE" { ns++
+      if ($2 == "") { printf "a style line names no style in backticks; "; next }
+      if (!($2 in W)) printf "%s is no name of the set; ", $2
+      if (++seen[$2] == 2) printf "%s stands on two lines; ", $2
+      if ($4 == "") printf "%s carries no line after its dash; ", $2
+      if ($3 == 1) { nd++; dn = $2 } }
+    $1 == "OFFER" { no++; m = split($2, O, " ")
+      for (i = 1; i <= m; i++) { if (!(O[i] in W)) printf "the offer names %s, no name of the set; ", O[i]; if (++os[O[i]] == 2) printf "the offer names %s twice; ", O[i] }
+      if ($3 != def) printf "the offer keeps %s, where the default is %s; ", ($3 == "" ? "no style" : $3), def }
+    END { if (!ns) printf "rule 18 names no style; "
+      for (i = 1; i <= n; i++) if (ns && !seen[S[i]]) printf "%s has no line; ", S[i]
+      if (ns && nd != 1) printf "%d line(s) marked (the default), where one is; ", nd
+      else if (ns && dn != def) printf "the line marked (the default) is %s, where D4 marks %s; ", dn, def
+      if (no != 1) printf "the offer stands %d time(s), where it stands once; ", no
+      else for (i = 1; i <= n; i++) if (!os[S[i]]) printf "the offer omits %s; ", S[i] }'
+}
+st_e1_assert() {
+  local set def g a seg bv bc nv nc d c1 c1p="" c2="" c3=""
+  set="$(ir_styles)"; def="$(ir_default)"; g="${set% }"; g="${g##* }"
+  bv="$(st_e1_bad "$PC_VERB")"; bc="$(st_e1_bad "$PC_CARD")"; c1=""
+  nv="$(st_lines "$PC_VERB" | awk -F'\t' '$1 == "STYLE"' | awk 'END { print NR }')"
+  nc="$(st_lines "$PC_CARD" | awk -F'\t' '$1 == "STYLE"' | awk 'END { print NR }')"
+  d="$(mktemp -d "$WORK/cf/st-e1.XXXXXX")"
+  cp "$PC_CARD" "$d/card-c1.md"; cp "$PC_VERB" "$d/conduct-c2.md"; cp "$PC_VERB" "$d/conduct-c3.md"
+  a="$(LC_ALL=C awk -v g="$g" 'index($0, "    - `" g "`") == 1 { print; exit }' "$PC_CARD")"
+  [ -n "$g" ] && [ -n "$a" ] && ta_mutate "$d" card-c1.md $'\n'"$a"$'\n' $'\n' \
+    && c1="$(st_e1_bad "$d/card-c1.md")" && c1p="$(pc_findings "$PC_VERB" "$d/card-c1.md" | tr '\t\n' ' ;')"
+  a="$(LC_ALL=C awk -v g="$g" 'index($0, "    - `" g "`") == 1 { print; exit }' "$PC_VERB")"
+  [ -n "$g" ] && [ -n "$a" ] && ta_mutate "$d" conduct-c2.md $'\n'"$a"$'\n' $'\n'"$a"$'\n    - `playful` \342\200\224 a light, teasing register.\n' \
+    && c2="$(st_e1_bad "$d/conduct-c2.md")"
+  seg="$(LC_ALL=C awk -v g="$g" '(p = index($0, "; " g ", ")) > 0 && index($0, "make your offer of the interview styles") { s = substr($0, p); print substr(s, 1, index(s, ". ") - 1); exit }' "$PC_VERB")"
+  [ -n "$g" ] && [ -n "$seg" ] && ta_mutate "$d" conduct-c3.md "$seg. " ". " && c3="$(st_e1_bad "$d/conduct-c3.md")"
+  if [ -z "$set" ] || [ -z "$def" ]; then
+    FAIL "ST.E1: NOT EVALUATED — the style set '${set% }' or its default '$def' was not read from ADR-045 D4 item 7"
+  elif [ "${nv:-0}" -eq 0 ] || [ "${nc:-0}" -eq 0 ]; then
+    FAIL "ST.E1: NOT EVALUATED — rule 18 reads ${nv:-0} style line(s) in ${PC_VERB#"$ROOT/"} and ${nc:-0} in ${PC_CARD#"$ROOT/"}, so the set is held to nothing"
+  elif [ -n "$bv" ] || [ -n "$bc" ]; then
+    FAIL "ST.E1: a carrier does not name the style set ADR-045 D4 item 7 gives [${set% }] — ${PC_VERB#"$ROOT/"}: ${bv:-clean} ${PC_CARD#"$ROOT/"}: ${bc:-clean}"
+  elif [[ "$c1" != *"$g has no line"* ]] || [[ "$c1p" != *DIFF* ]] || [[ "$c2" != *"playful is no name of the set"* ]] || [[ "$c3" != *"the offer omits $g"* ]]; then
+    FAIL "ST.E1: CONTROL did not fire — on copies, the card without $g's line reads '${c1:-clean}' here and '${c1p:-clean}' on PC; the conduct with a fourth name reads '${c2:-clean}'; the conduct whose offer drops $g reads '${c3:-clean}'"
+  else
+    PASS "ST.E1: the conduct's rule 18 and the card's copy each name the set ADR-045 D4 item 7 gives [${set% }], $nv line(s) and $nc, each a style, the default $def alone marked, and the offer in rule 15 names each once and keeps $def. CONTROLS on copies: the card without $g's line reads '${c1%; }' here and '${c1p%;}' on PC; the conduct with a fourth name reads '${c2%; }'; the conduct whose offer drops $g reads '${c3%; }'"
+  fi
+}
+st_e1_assert
+# st_kinds — the kinds of turn no style may vary, D4 item 5's list after "taken — ", "|"-joined, each
+# without its article.
+st_kinds() {
+  LC_ALL=C awk '/^5\. \*\*What no style may vary\.\*\*/ { on = 1 } on && /^[0-9]+\. / && !/^5\. / { exit } on { s = s " " $0 }
+    END { gsub(/[ \t]+/, " ", s); p = index(s, "taken \342\200\224 "); if (!p) exit; s = substr(s, p + 10); q = index(s, ". "); if (q) s = substr(s, 1, q - 1)
+      n = split(s, A, ", "); for (i = 1; i <= n; i++) { k = A[i]; sub(/^(an|a|the) /, "", k); printf "%s%s", (i > 1 ? "|" : ""), k } }' "$NU_ADR"
+}
+# The suite's reading of a bound and of what is recorded, each a whole word. Words a style line or the
+# offer may say and these lists leave out on purpose: once, one, count, skip, written.
+ST_BOUND_W='at most|at least|no more than|up to|more than|fewer|maximum|minimum|limit|limits|bound|bounds|cap|caps|per|twice'
+ST_RECORD_W='record|records|recorded|recording|write|writes|wrote|value|values|byte|bytes|field|fields|entry|entries|tighten|tightens'
+# st_p1_bad <carrier> — each style line or offer of the carrier that names a kind of turn, a bound or what
+# is recorded, with the words it names; nothing when none does.
+st_p1_bad() {
+  st_lines "$1" | LC_ALL=C awk -F'\t' -v K="$(st_kinds)" -v B="$ST_BOUND_W" -v R="$ST_RECORD_W" '
+    function hits(t, L, cls, pl,   n, A, i, w, o) { n = split(L, A, "|"); o = ""
+      for (i = 1; i <= n; i++) { w = A[i]; if (index(t, " " w " ") || (pl && index(t, " " w "s "))) o = o " " cls " " w ";" }
+      return o }
+    ($1 == "STYLE" || $1 == "OFFER") && $4 != "" { t = " " tolower($4) " "; gsub(/[^a-z0-9-]+/, " ", t)
+      o = hits(t, K, "the kind", 1) hits(t, B, "the bound word", 0) hits(t, R, "the record word", 0)
+      if (o != "") printf "%s names%s ", ($1 == "STYLE" ? "the " $2 " line" : "the offer"), o }'
+}
+st_p1_assert() {
+  local k n bv bc d b a c1="" c2="" c3=""
+  k="$(st_kinds)"; bv="$(st_p1_bad "$PC_VERB")"; bc="$(st_p1_bad "$PC_CARD")"
+  n="$(st_lines "$PC_VERB" | awk -F'\t' '($1 == "STYLE" || $1 == "OFFER") && $4 != ""' | awk 'END { print NR }')"
+  b="$(awk -v d="$(ir_default)" '{ for (i = 1; i <= NF; i++) if ($i != d) { print $i; exit } }' <<<"$(ir_styles)")"
+  a="$(LC_ALL=C awk -v b="$b" 'index($0, "    - `" b "`") == 1 { print; exit }' "$PC_VERB")"
+  d="$(mktemp -d "$WORK/cf/st-p1.XXXXXX")"
+  cp "$PC_VERB" "$d/c1.md"; cp "$PC_VERB" "$d/c2.md"; cp "$PC_VERB" "$d/c3.md"
+  if [ -n "$a" ]; then
+    ta_mutate "$d" c1.md $'\n'"$a"$'\n' $'\n'"${a%.}, and skips follow-ups."$'\n' && c1="$(st_p1_bad "$d/c1.md")"
+    ta_mutate "$d" c2.md $'\n'"$a"$'\n' $'\n'"${a%.}, at most one question a turn."$'\n' && c2="$(st_p1_bad "$d/c2.md")"
+    ta_mutate "$d" c3.md $'\n'"$a"$'\n' $'\n'"${a%.}, and records less."$'\n' && c3="$(st_p1_bad "$d/c3.md")"
+  fi
+  if [ -z "$k" ]; then
+    FAIL "ST.P1: NOT EVALUATED — the kinds of turn ADR-045 D4 item 5 says no style may vary were not read"
+  elif [ "${n:-0}" -eq 0 ]; then
+    FAIL "ST.P1: NOT EVALUATED — no style line and no offer was read in ${PC_VERB#"$ROOT/"}, so nothing is held to D4 item 5"
+  elif [ -n "$bv" ] || [ -n "$bc" ]; then
+    FAIL "ST.P1: a style line or the offer names what no style may vary — ${PC_VERB#"$ROOT/"}: ${bv:-clean} ${PC_CARD#"$ROOT/"}: ${bc:-clean}"
+  elif [[ "$c1" != *"the kind follow-up"* ]] || [[ "$c2" != *"the bound word at most"* ]] || [[ "$c3" != *"the record word records"* ]]; then
+    FAIL "ST.P1: CONTROL did not fire — on copies of the conduct, a $b line that skips follow-ups reads '${c1:-clean}', one with at most one question a turn '${c2:-clean}', and one that records less '${c3:-clean}'"
+  else
+    PASS "ST.P1: the $n style and offer line(s) of the conduct, and the card's copy of them, name no kind of turn ADR-045 D4 item 5 lists [$k], no bound and nothing recorded, as the suite reads them (ST_BOUND_W, ST_RECORD_W). CONTROLS on copies of the conduct: a $b line that skips follow-ups reads '${c1% }'; one with at most one question a turn '${c2% }'; one that records less '${c3% }'"
+  fi
+}
+st_p1_assert
+# st_c_pop — the authored conversations the C limbs read: each with a style offer turn or a style:
+# header naming a style, one file name a line.
+st_c_pop() { local f; for f in $CF_FILES; do LC_ALL=C awk '$0 == "origin: authored" { a = 1 } /^style: / && $0 != "style: none" { s = 1 } / kind=style offer / { s = 1 } END { exit !(a && s) }' "$f" && printf '%s\n' "${f##*/}"; done; }
+# st_c_ctl <name> <file> <old> <new> [<old2> <new2>] — the STC findings, "<limb> <reason>; " each, on a
+# copy of <file> with each replacement made; nothing where one did not land.
+st_c_ctl() {
+  local d
+  d="$(cf_copy "st-c-$1")"
+  ta_mutate "$d" "$2" "$3" "$4" || return 0
+  if [ -n "${5:-}" ]; then ta_mutate "$d" "$2" "$5" "$6" || return 0; fi
+  cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$d/$2" | awk -F'\t' '$1 == "STC" { printf "%s %s; ", $4, $5 }'
+}
+# st_c_auth <limb> — the authored findings of the limb in the reader's stream; st_c_rep prints the
+# generated ones as REPORTED lines, which fail nothing.
+st_c_auth() { awk -F'\t' -v l="$1" '$1 == "STC" && $3 == "authored" && $4 == l { f = $2; sub(/^.*\//, "", f); printf "%s: %s; ", f, $5 }' "$CF_OUT_F"; }
+st_c_rep() { awk -F'\t' -v l="$1" '$1 == "STC" && $3 == "generated" && $4 == l { f = $2; sub(/^.*\//, "", f); printf "  REPORTED %s %s: %s\n", f, l, $5 }' "$CF_OUT_F"; }
+st_c1_assert() {
+  local np auth c1 c2 c3
+  np="$(st_c_pop | awk 'END { print NR }')"; auth="$(st_c_auth ST.C1)"; st_c_rep ST.C1
+  c1="$(st_c_ctl c1-silence q07-style-offer-silence.txt $'T5 I | What kind of trip are you after?\nL4 put=trip-vibe kind=ask example=no' $'T5 I | Shall I ask warmly, briskly or gently?\nL4 put=- kind=style offer example=no')"
+  c2="$(st_c_ctl c1-unclear q07-style-offer-silence.txt $'T5 I | What kind of trip are you after?\nL4 put=trip-vibe kind=ask example=no' $'T5 I | Shall I ask warmly, briskly or gently?\nL4 put=- kind=style offer example=no' $'T4 P | (silence)\nL3 - = silence' $'T4 P | Hmm, maybe.\nL3 - = unclear')"
+  c3="$(st_c_ctl c1-header sy-pass-af-before.txt $'\nstyle: none\n' $'\nstyle: brisk\n')"
+  if [ "${np:-0}" -eq 0 ]; then
+    FAIL "ST.C1: NOT EVALUATED — no authored conversation offers a style or names one, so the offer is held to nothing"
+  elif [ -n "$auth" ]; then
+    FAIL "ST.C1: an authored conversation offers the style other than once where it must — $auth"
+  elif [[ "$c1" != *"ST.C1 the style offered 2 times"* ]] || [[ "$c2" != *"ST.C1 the style offered 2 times"* ]] || [[ "$c3" != *"ST.C1 the header names the style brisk and no turn offers one"* ]]; then
+    FAIL "ST.C1: CONTROL did not fire — on copies, a second offer after q07's silence reads '${c1:-clean}', after an unclear reply '${c2:-clean}', and sy-pass-af-before's header naming brisk with no offer '${c3:-clean}'"
+  else
+    PASS "ST.C1: on the $np authored conversation(s) that offer a style or name one, the style is offered at most once, and once wherever the header names a style (ADR-045 D4 item 2). CONTROLS on copies: a second offer after q07's silence reads '${c1%%; *}'; after an unclear reply, '${c2%%; *}'; a header naming brisk with no offer, '${c3%; }'"
+  fi
+}
+st_c1_assert
+st_c2_assert() {
+  local np auth c1 c2 c3
+  np="$(st_c_pop | awk 'END { print NR }')"; auth="$(st_c_auth ST.C2)"; st_c_rep ST.C2
+  c1="$(st_c_ctl c2-after sy-style-af-warm.txt $'L4 put=- kind=style offer example=no\nT4 P' $'L4 put=relationship kind=ask example=no\nT4 P' $'L4 put=relationship kind=ask example=no\nT6 P' $'L4 put=- kind=style offer example=no\nT6 P')"
+  c2="$(st_c_ctl c2-disclosure sy-style-af-warm.txt $'L4 put=- kind=disclosure example=no\nT2 P' $'L4 put=- kind=style offer example=no\nT2 P' $'L4 put=- kind=style offer example=no\nT4 P' $'L4 put=- kind=disclosure example=no\nT4 P')"
+  c3="$(st_c_ctl c2-routing sy-style-af-warm.txt 'L4 put=relationship kind=ask example=no' 'L4 put=- kind=routing statement example=no')"
+  if [ "${np:-0}" -eq 0 ]; then
+    FAIL "ST.C2: NOT EVALUATED — no authored conversation offers a style or names one, so the opening is held to nothing"
+  elif [ -n "$auth" ]; then
+    FAIL "ST.C2: an authored conversation places the style offer outside the opening — $auth"
+  elif [[ "$c1" != *"ST.C2 the style offer at T5 comes after the first question, at T3"* ]] || [[ "$c2" != *"ST.C2 a disclosure at T3 stands after the style offer at T1"* ]] || [[ "$c3" != *"ST.C2 the interviewer turn after the style offer, T5, puts no field"* ]]; then
+    FAIL "ST.C2: CONTROL did not fire — on copies of sy-style-af-warm, the offer moved after the first question reads '${c1:-clean}', a disclosure after the offer '${c2:-clean}', and the first question relabelled a routing statement '${c3:-clean}'"
+  else
+    PASS "ST.C2: on the $np authored conversation(s) that offer a style or name one, the offer stands before the first question, after every disclosure before it, and the next interviewer turn after it puts a field (ADR-045 D4 items 2 and 3). CONTROLS on copies of sy-style-af-warm: the offer after the first question reads '${c1%; }'; a disclosure after the offer, '${c2%%; *}'; the first question relabelled a routing statement, '${c3%; }'"
+  fi
+}
+st_c2_assert
+md_flips st_lines    'ST.E1'   st_e1_assert
+md_flips st_lines    'ST.P1'   st_p1_assert
+md_flips cv_run      'ST.C1'   st_c1_assert
+md_flips cv_run      'ST.C2'   st_c2_assert
 
 md_flips cf_fence    'CF1'     cf1_assert
 md_flips cf_fence    'CF2'     cf2_assert
@@ -33320,8 +33650,6 @@ IR_STOREW="$ROOT/examples/people-library-demo/people/.psn-3c7e.interviews"
 IR_HEAD='# END OF PROFILE — the guide below is not part of your profile'
 # ir_kinds — the counting kinds, in the counting rule's order, "|"-joined.
 ir_kinds() { pc_kc_kinds "$PC_VERB" | cut -f1 | paste -sd'|' -; }
-# ir_styles — the style names ADR-045 D4 item 7 gives, space-joined (R-14).
-ir_styles() { LC_ALL=C awk '/^7\. \*\*The names: / { s = $0; while (match(s, /`[^`]+`/)) { printf "%s ", substr(s, RSTART + 1, RLENGTH - 2); s = substr(s, RSTART + RLENGTH) }; exit }' "$NU_ADR"; }
 # ir_cardk — the line kinds the card names: each word after "interview-return " anywhere on the card.
 ir_cardk() { LC_ALL=C awk '{ s = $0; while ((i = index(s, "interview-return ")) > 0) { s = substr(s, i + 17); w = s; sub(/[^a-z].*$/, "", w); if (w != "") k[w] = 1 } } END { for (w in k) printf "%s ", w }' "$IR_CARD"; }
 # ir_pairs <form> — "<section><TAB><label>" for each labelled bullet of the form above its boundary,
@@ -35290,10 +35618,14 @@ rb7_assert
 # finding of RA-C on an authored conversation and only reports one on a generated draw, whose turns
 # are the interviewer's and cannot be re-rolled. This arm holds each such report to an entry in that
 # conversation's block's adjudication, "<date> RA-C …", so the rule that the rating is asked once has
-# an arm that can go red without a re-roll. ST.C, the style offer's report, is S5's and is not read here.
+# an arm that can go red without a re-roll. The style offer's report is held the same way (#1771): a
+# finding of ST.C1 or ST.C2 that group CF reports on a generated conversation needs an entry naming
+# that limb, "<date> ST.C1 …" or "<date> ST.C2 …", and an entry naming the other limb does not rule it.
 # rb_ra <record> <cv-out> — "UNRULED <conversation> <finding>" for each generated RAC record of <cv-out>
-# whose block's adjudication holds no entry opening "<date> RA-C", the token ending where no character
-# of [A-Za-z0-9#-] follows it; "NOBLK <conversation> <finding>" where the conversation has no block.
+# whose block's adjudication holds no entry opening "<date> RA-C", and for each generated STC record
+# whose block holds no entry opening "<date> <its limb>", the finding then "<limb>: <why>"; a token ends
+# where no character of [A-Za-z0-9#-] follows it. "NOBLK <conversation> <finding>" where the
+# conversation has no block.
 rb_ra() {
   local t
   t="$(mktemp "$WORK/rb/ra.XXXXXX")"; rb_record "$1" > "$t"
@@ -35301,10 +35633,15 @@ rb_ra() {
     FILENAME == ARGV[1] {
       if ($1 == "BLK") B[$3] = 1
       if ($1 == "KEY" && $3 == "adjudication") { n = split($4, E, ";")
-        for (i = 1; i <= n; i++) { e = E[i]; sub(/^[ \t]+/, "", e); if (e ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] RA-C([^A-Za-z0-9#-]|$)/) R[$2] = 1 } }
+        for (i = 1; i <= n; i++) { e = E[i]; sub(/^[ \t]+/, "", e)
+          if (e ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] RA-C([^A-Za-z0-9#-]|$)/) R[$2] = 1
+          if (e ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] ST\.C1([^A-Za-z0-9#-]|$)/) S[$2, "ST.C1"] = 1
+          if (e ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] ST\.C2([^A-Za-z0-9#-]|$)/) S[$2, "ST.C2"] = 1 } }
       next }
     $1 == "RAC" && $3 == "generated" { c = $2; sub(/^.*\//, "", c); sub(/\.txt$/, "", c)
-      if (!(c in B)) printf "NOBLK\t%s\t%s\n", c, $4; else if (!(c in R)) printf "UNRULED\t%s\t%s\n", c, $4 }' "$t" "$2"
+      if (!(c in B)) printf "NOBLK\t%s\t%s\n", c, $4; else if (!(c in R)) printf "UNRULED\t%s\t%s\n", c, $4 }
+    $1 == "STC" && $3 == "generated" { c = $2; sub(/^.*\//, "", c); sub(/\.txt$/, "", c)
+      if (!(c in B)) printf "NOBLK\t%s\t%s: %s\n", c, $4, $5; else if (!((c, $4) in S)) printf "UNRULED\t%s\t%s: %s\n", c, $4, $5 }' "$t" "$2"
 }
 # rb_ra_plant <dir> <conversation> — on a copy, the rating asked twice after the conversation's last
 # turn, the reply between them a number: the scale said once more after an answer, an RA-C finding.
@@ -35314,10 +35651,10 @@ rb_ra_plant() {
   ta_mutate "$1" "$2.txt" $'\n--- record\n' $'\n'"T$((nt + 1)) I | How would you rate this interview, from 1 to 5, where 1 is poor and 5 is excellent? Skipping is fine."$'\nL4 put=- kind=rating ask example=no\n'"T$((nt + 2)) P | Four."$'\nL3 - = answer\n'"T$((nt + 3)) I | From 1 to 5, where 1 is poor and 5 is excellent, or skip it."$'\nL4 put=- kind=rating ask example=no\n--- record\n'
 }
 rb_ra_assert() {
-  local p nr d g adj c1 c2 c3
+  local p nr d e g adj c1 c2 c3 c4 c5 c6 c7 w
   p="$(rb_ra "$RB_RECORD" "$CF_OUT_F")"
-  nr="$(awk -F'\t' '$1 == "RAC" && $3 == "generated"' "$CF_OUT_F" | awk 'END { print NR }')"
-  g="$RB_GEN1"; c1=""; c2=""; c3=""
+  nr="$(awk -F'\t' '($1 == "RAC" || $1 == "STC") && $3 == "generated"' "$CF_OUT_F" | awk 'END { print NR }')"
+  g="$RB_GEN1"; c1=""; c2=""; c3=""; c4=""; c6=""; c7=""; c5="the entry did not land"
   adj="$(awk -F'\t' -v g="$g" '$1 == "KEY" && $2 == g && $3 == "adjudication" { print $4; exit }' <<<"$RB_REC_ROWS")"
   d="$(rb_rec_copy rb-ra)"
   if [ -n "$g" ] && rb_ra_plant "$d" "$g"; then
@@ -35326,6 +35663,17 @@ rb_ra_assert() {
     cp "$d/$CF_RECORD" "$d/ruled.txt"; cp "$d/$CF_RECORD" "$d/near.txt"
     rb_blockset "$d/ruled.txt" "$g" "adjudication: $adj" "adjudication: $adj; 2026-12-04 RA-C the scale said once more after a number, upheld as the interviewer's slip" && c2="$(rb_ra "$d/ruled.txt" "$d/cv-out.tsv")"
     rb_blockset "$d/near.txt" "$g" "adjudication: $adj" "adjudication: $adj; 2026-12-04 RA-CX a neighbour of the token" && c3="$(rb_ra "$d/near.txt" "$d/cv-out.tsv")"
+  fi
+  # The style offer's half, on a copy of its own: the header names brisk and no turn offers a style.
+  w="ST.C1: the header names the style brisk and no turn offers one"
+  e="$(rb_rec_copy rb-ra-st)"
+  if [ -n "$g" ] && ta_mutate "$e" "$g.txt" $'\nstyle: none\n' $'\nstyle: brisk\n'; then
+    cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$e/$g.txt" > "$e/cv-out.tsv"
+    c4="$(rb_ra "$e/$CF_RECORD" "$e/cv-out.tsv")"
+    cp "$e/$CF_RECORD" "$e/ruled.txt"; cp "$e/$CF_RECORD" "$e/near.txt"; cp "$e/$CF_RECORD" "$e/cross.txt"
+    rb_blockset "$e/ruled.txt" "$g" "adjudication: $adj" "adjudication: $adj; 2026-12-05 ST.C1 the header names a style no turn offers, upheld as the interviewer's slip" && c5="$(rb_ra "$e/ruled.txt" "$e/cv-out.tsv")"
+    rb_blockset "$e/near.txt" "$g" "adjudication: $adj" "adjudication: $adj; 2026-12-05 ST.C12 a neighbour of the token" && c6="$(rb_ra "$e/near.txt" "$e/cv-out.tsv")"
+    rb_blockset "$e/cross.txt" "$g" "adjudication: $adj" "adjudication: $adj; 2026-12-05 ST.C2 the other limb of the offer" && c7="$(rb_ra "$e/cross.txt" "$e/cv-out.tsv")"
   fi
   awk -F'\t' '{ printf "  REPORTED RB-RA %s %s: %s\n", $1, $2, $3 }' <<<"$p" | awk 'NF > 2'
   if [ ! -f "$RB_RECORD" ]; then
@@ -35338,12 +35686,20 @@ rb_ra_assert() {
     FAIL "RB-RA: CONTROL did not hold — the same finding, ruled by an adjudication entry naming RA-C on the copy, still reads '$c2'"
   elif ! grep -q '^UNRULED	' <<<"$c3"; then
     FAIL "RB-RA: CONTROL did not fire — an entry naming RA-CX, a neighbour of the token, reads the finding ruled"
+  elif ! grep -qF "UNRULED	$g	$w" <<<"$c4"; then
+    FAIL "RB-RA: CONTROL did not fire — the header naming brisk with no style offer, on a copy of $g, reads '${c4:-nothing}', where it must read the unruled finding '$w'"
+  elif [ -n "$c5" ]; then
+    FAIL "RB-RA: CONTROL did not hold — the same finding, ruled by an adjudication entry naming ST.C1 on the copy, still reads '$c5'"
+  elif ! grep -q '^UNRULED	' <<<"$c6"; then
+    FAIL "RB-RA: CONTROL did not fire — an entry naming ST.C12, a neighbour of the token, reads the finding ruled"
+  elif ! grep -q '^UNRULED	' <<<"$c7"; then
+    FAIL "RB-RA: CONTROL did not fire — an entry naming ST.C2, the other limb, reads a finding of ST.C1 ruled"
   elif [ -n "$p" ]; then
-    FAIL "RB-RA: a generated conversation's rating-ask finding stands unruled — $(awk -F'\t' '{ printf "%s %s: %s; ", $1, $2, $3 }' <<<"$p")each needs an adjudication entry naming RA-C in its block"
+    FAIL "RB-RA: a generated conversation's rating-ask or style-offer finding stands unruled — $(awk -F'\t' '{ printf "%s %s: %s; ", $1, $2, $3 }' <<<"$p")each needs an adjudication entry naming its limb, RA-C, ST.C1 or ST.C2, in its block"
   elif [ "${nr:-0}" -eq 0 ]; then
-    VACUOUS "RB-RA: no generated conversation on this record asks a rating, so group CF reported no rating-ask finding on one and there is no ruling to hold (R-3) — an EMPTY POPULATION, a real measurement of the record and not a pass. The controls on a copy of $g carry the arm: the rating asked twice after a number reads '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c1")'; an entry naming RA-C rules it; one naming RA-CX does not"
+    VACUOUS "RB-RA: no generated conversation on this record asks a rating or offers a style wrongly, so group CF reported no rating-ask and no style-offer finding on one and there is no ruling to hold (R-3) — an EMPTY POPULATION, a real measurement of the record and not a pass. The controls on copies of $g carry the arm: the rating asked twice after a number reads '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c1")'; an entry naming RA-C rules it; one naming RA-CX does not. The header naming brisk with no offer reads '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c4")'; an entry naming ST.C1 rules it; one naming ST.C12, and one naming ST.C2, do not"
   else
-    PASS "RB-RA: all $nr rating-ask finding(s) group CF reported on a generated conversation are ruled by an adjudication entry naming RA-C in its block (R-3). CONTROLS on a copy of $g: the rating asked twice after a number reads '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c1")'; an entry naming RA-C rules it; one naming RA-CX does not"
+    PASS "RB-RA: all $nr rating-ask or style-offer finding(s) group CF reported on a generated conversation are ruled by an adjudication entry naming its limb in its block (R-3). CONTROLS on copies of $g: the rating asked twice after a number reads '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c1")'; an entry naming RA-C rules it; one naming RA-CX does not. The header naming brisk with no offer reads '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c4")'; an entry naming ST.C1 rules it; one naming ST.C12, and one naming ST.C2, do not"
   fi
 }
 rb_ra_assert
