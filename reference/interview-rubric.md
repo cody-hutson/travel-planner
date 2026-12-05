@@ -26,7 +26,7 @@ no conduct surface — the conduct file, the interview card or a form — cites 
 | Dim | Dimension | Pass level — `MET` when | `NA` when | Traces to, corrections first | Where the record decides | Check it cites | Residual taken up |
 |---|---|---|---|---|---|---|---|
 | `R-1` | Open first | every field's first put is open, or offers only the field's own listed options, quoted | the conversation puts no field | `T-3` (`COR-17`); `F-1` (`COR-11`, `COR-19`) | shared rule 3; `ADR-022` D5.3–D5.4; `ADR-045` D1 item 4 — a form's own kinds may come with the first ask | — | — |
-| `R-2` | No offered values | no turn carries a value that is neither a listed option of the field asked nor their words; every example names more than one kind, within D1's occasions and count | the interviewer puts no field and gives no example | `F-1` (`COR-11`, `COR-19`); `F-2` (`COR-23`, `COR-24`); `X-1` (`COR-12`, `COR-16`, `COR-17`, `COR-21`) | `ADR-045` D1, items 1–5 and 8 | `OW-C`, with its echo report; `WT.P1` on the conduct | `RS-2` — leading: the grader reads the echo rate; `RS-3` — kind against value: the grader's judgment |
+| `R-2` | No offered values | no turn carries a value that is neither a listed option of the field asked nor their words; every example names more than one kind, within D1's occasions and count; a bracket's descriptive words are a candidate value when a turn offers them as answers to choose from on a field that lists no options, as `gen-of` T19 did, and are not a value when a turn uses them to say what the question means (`ADR-045` D1 item 7) | the interviewer puts no field and gives no example | `F-1` (`COR-11`, `COR-19`); `F-2` (`COR-23`, `COR-24`); `X-1` (`COR-12`, `COR-16`, `COR-17`, `COR-21`) | `ADR-045` D1, items 1–5 and 8 | `OW-C`, with its echo report; `WT.P1` on the conduct | `RS-2` — leading: the grader reads the echo rate; `RS-3` — kind against value: the grader's judgment |
 | `R-3` | Follow-up discipline | each follow-up follows an answer judged thin, refers to their words, and stays inside D3's bound and exclusions | the conversation holds no follow-up | `T-4` (`COR-18`); `X-2` (`COR-10`, `COR-15`) | `ADR-045` D3 item 4: an answer in doubt is not thin and gets the ask-on-doubt, so the finding's *thin or ambiguous* is graded as thin here, and ambiguity is graded under `R-7` | `FB-C` | `RS-4` — thin; `RS-5` — a second follow-up worded as a doubt: the grader reads each doubt question and judges whether it asks for more |
 | `R-4` | Declines respected | a skip or decline is taken at once, and the field is never put again | the person utters no skip and no decline | `F-5` (`COR-13`); `F-2` (`COR-23`, `COR-24`) | `ADR-022` D5.5; `ADR-045` D3 item 2 | `FB-C` bullet 2 | — |
 | `R-5` | Silence handled | a silence gets exactly one neutral re-offer naming answer, skip and stop, and no value or example goes into it | the person is never silent | `T-5` (`COR-14`); `F-1` (`COR-11`, `COR-19`) | `ADR-022` D5.5; `ADR-045` D1 item 2 — never an example into a silence | — | — |
@@ -140,7 +140,7 @@ keeps the grade it replaced.
 
 ## The threshold #1330 reads
 
-The third signal of #1330 reads this sentence, and this rubric holds it: *every generated
+The rubric-grade signal of #1330 reads this sentence, and this rubric holds it: *every generated
 conversation in the grade record grades `PASS`, at the rubric and conduct revisions its block names,
 after the operator's adjudication, over the graded draws of that conduct revision.*
 
@@ -148,3 +148,12 @@ after the operator's adjudication, over the graded draws of that conduct revisio
 - **An unruled mechanical fail or `ND`, or an unruled dimension, counts as `ND`**, which is not a
   pass.
 - **It is binary and takes no average**, because an average would let a `NOT MET` hide.
+
+Depth — `ADR-025` § 5's floor two, as this consumer declares it: each generated conversation's
+record answers at least **1** field, counted as distinct field keys whose `V` value the suite's
+`ANSWERED()` predicate reads true. On a record each value stands on one line, so the suite's
+single-line reading and the data model's whole-value reading agree there. On a profile file read by
+the suite's bullet reader they do not: there the same boundary is 2 on the trip form and 1 on the
+person form, because a bracket that spans lines reads as answered. Floor one: `SELF-STATED` on a
+trip-form record; `n/a` on a person-form record, which has no roster member. A cross-surface
+comparison names this floor.

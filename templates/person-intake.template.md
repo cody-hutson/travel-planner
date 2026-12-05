@@ -109,7 +109,7 @@ output: people/<person>.md
 > you. Skip anything that doesn't apply to you.
 
 - ⭐ **Leaving from:** [The city or airport you'd set out from — e.g., "Austin (AUS)", "Manchester". Skip if it changes from trip to trip.]
-- **Journey comfort:** [What you can take on a travel day — long-haul, red-eyes, layovers — and whether you lean towards flying, rail, or driving — e.g., "one long-haul is fine, no red-eyes; happy to take the train if it's under 5 hours". Skip if you're easy.]
+- **Journey comfort:** [What you can take on a travel day — long-haul, red-eyes, layovers — and whether you lean towards flying, rail, or driving — e.g., "one long-haul is fine, no red-eyes; happy to go by rail if it's under 5 hours". Skip if you're easy.]
 - **Passport:** [*International trips only — the issuing country and the month it's valid through. Never the number.* **Yours alone — not your party's.** e.g., "United States, valid through March 2029". Skip for a domestic trip.]
 
 > These refine a trip's Logistics — they never set them. Your usual origin tells the planner
@@ -282,7 +282,7 @@ standing leanings, not a vote on any one trip.
 
 ### Step 2 — Getting there & back
 Where do they usually set out from? Journey comfort covers long-haul, red-eyes, layovers,
-and whether they lean towards flying, train, or driving. Passport is for international
+and whether they lean towards flying, rail, or driving. Passport is for international
 trips and is **country and expiry month only — never a passport number.** If they start to
 give you a number, stop them. It covers **this person alone, never their party** — if the
 answer comes back party-shaped ("two of us are Canadian, one is Australian"), record only
@@ -317,8 +317,9 @@ Offer packed, balanced, or relaxed. Then morning or evening person, how far they
 stray from the familiar, and planned versus spontaneous.
 
 ### Step 7 — Interests & tastes
-Read out the tick list from the section and let them pick — three or four is plenty. Then how
-they eat when they travel, including anything they avoid. Then any kind of activity or outing
+Describe what the section's tick list covers, and never read it out; let them name what
+draws them — three or four is plenty. Then how they eat when they travel,
+including anything they avoid. Then any kind of activity or outing
 they'd rather not be offered — not places, times, pace, travel days, food or anything unsafe,
 which have their own lines.
 

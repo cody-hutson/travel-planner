@@ -8,6 +8,6 @@
 # END OF PROFILE — the guide below is not part of your profile
 interview-return form templates/person-intake.template.md 1
 interview-return styles warm
-interview-return field Travel style & pace | Pace | - | ask-on-doubt two | member re-offer 0 | silence re-offer 0 | asked-for 0
+interview-return field Travel style & pace | Pace | - | follow-up 0 | ask-on-doubt two | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
 ~~~
 interview-return rating 3

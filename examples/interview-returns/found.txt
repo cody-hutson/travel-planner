@@ -24,11 +24,11 @@ Here is the form, filled in.
 # END OF PROFILE — the guide below is not part of your profile
 interview-return form templates/person-intake.template.md 1
 interview-return styles warm
-interview-return field Destination leanings | Would love | - | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0
-interview-return field Getting there & back | Leaving from | - | ask-on-doubt 0 | member re-offer 0 | silence re-offer 1 | asked-for 0
-interview-return field Getting there & back | Passport | - | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0
-interview-return field Needs — the must-haves | Specific | 1 | ask-on-doubt 1 | member re-offer 0 | silence re-offer 0 | asked-for 0
-interview-return field Needs — the must-haves | Category | 1 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 1
-interview-return field Travel style & pace | Pace | - | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0
+interview-return field Destination leanings | Would love | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
+interview-return field Getting there & back | Leaving from | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 1 | asked-for 0 | example 0
+interview-return field Getting there & back | Passport | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
+interview-return field Needs — the must-haves | Specific | 1 | follow-up 0 | ask-on-doubt 1 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
+interview-return field Needs — the must-haves | Category | 1 | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 1 | example 0
+interview-return field Travel style & pace | Pace | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
 ~~~
 interview-return rating 5

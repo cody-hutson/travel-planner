@@ -328,15 +328,15 @@ nobody wrote down anywhere is the one thing this engine cannot plan around, and 
 first-time traveller filling only this form has no other place to put it.
 
 ### Step 6 — Desires — what you want
-Offer the archetype menu from the section as starting points — an archetype on its own is
-a complete first pass. Then make each one specific to
+Describe what the archetype list covers, and never read it out — an archetype on its own
+is a complete first pass. Then make each one specific to
 them. For every desire, ask for exactly one priority tier — *anchor* (would be genuinely
 disappointed to miss it), *wish* (try hard, but it can yield), or *nice-to-have* (a bonus).
 Then ask whether it is a one-off or something they want every day they are there — a
 morning ritual, a daily swim. Record `daily` only when they say so; anything else is
 `one-off`. It is a separate question from how much it matters: ask both, never one
-instead of the other. Suggest a theme tag or two, reusing the archetype wording where
-it fits. Leave **Overlap** blank.
+instead of the other. Ask for a theme tag or two, in their own words.
+Leave **Overlap** blank.
 
 ### Step 7 — Interests & tastes
 Ask whether they have been here before — offer the four options (never, once, a few times,

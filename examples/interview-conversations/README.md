@@ -113,6 +113,8 @@ rt-off-scale                       authored  templates/traveler-intake.template.
 rt-low-rated                       authored  templates/traveler-intake.template.md  no  TE
 rt-declined-record                 authored  templates/traveler-intake.template.md  no  TE
 rt-person-pooled                   authored  templates/person-intake.template.md    no  TE
+sy-pass-af-before                  authored  templates/traveler-intake.template.md  no  AF
+sy-pass-af-after                   authored  templates/traveler-intake.template.md  no  AF
 gen-af                             generated templates/traveler-intake.template.md  no  AF
 gen-te                             generated templates/person-intake.template.md    no  TE
 gen-sk                             generated templates/traveler-intake.template.md  no  SK

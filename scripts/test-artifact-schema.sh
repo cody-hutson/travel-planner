@@ -30688,11 +30688,8 @@ lg_ledger() {
   cat <<'LEDGER'
 # id   limb     path                                   anchor
 BH-1  OW-T.P1  templates/traveler-intake.template.md  whatever the group books, record that as their answer
-BH-2  WT.P1    templates/traveler-intake.template.md  Offer the archetype menu from the section
 BH-3  OW-T.P1  templates/traveler-intake.template.md  Record `daily` only when they say so; anything else is `one-off`
 BH-3  OW-T.P2  templates/traveler-intake.template.md  Record `daily` only when they say so; anything else is `one-off`
-BH-4  WT.P1    templates/traveler-intake.template.md  Suggest a theme tag or two
-BH-5  WT.P1    templates/person-intake.template.md    Read out the tick list
 A2-1  A2       templates/person-intake.template.md    write `none` rather than leaving it blank
 A2-2  A2       templates/trip-context.template.md     write "None identified"
 LEDGER
@@ -30867,7 +30864,7 @@ md_flips ta_plants 'WT-CTL' wtctl_assert
 # literal — so a row keys exactly one trigger occurrence.
 #
 #   LG0  the block is absent, or parses to zero lines: NOT EVALUATED. A block present with zero rows
-#        is legitimate — the state #1330 leaves
+#        is legitimate — the state the ledger reaches once every known sentence is reworded
 #   LG1  a hit of a listed limb, or an A2-shaped hit, matches no row: an UNDECLARED hit
 #   LG2  a row matches no hit; each row's state prints, TRIPS, NO-LONGER-TRIPS or ANCHOR-GONE
 #   LG3  an anchor occurs other than once in its path's input region (the key is not unique)
@@ -31029,21 +31026,56 @@ lg_ctl() {
   fi
 }
 lgctl_assert() {
-  local tmpl='templates/traveler-intake.template.md' lw5="$WORK/ta/ledger-wo-bh5.txt" ld5="$WORK/ta/ledger-dup-bh5.txt"
-  awk '$1 != "BH-5"' "$LG_LEDGER_F" > "$lw5"
-  awk '{ print } $1 == "BH-5" { print }' "$LG_LEDGER_F" > "$ld5"
-  lg_ctl L1 'LG2' "BH-2 denied with its anchor kept reads NO-LONGER-TRIPS" "$tmpl" 'Offer the archetype menu from the section as starting points' 'Never offer the archetype menu from the section as starting points'
-  lg_ctl L2 'LG2 LG3' "BH-2 reworded away reads ANCHOR-GONE, its anchor then occurring zero times, which LG3 reports beside it" "$tmpl" 'Offer the archetype menu from the section as starting points' 'Describe what the archetype list covers, and never read it out'
+  local tmpl='templates/traveler-intake.template.md' lw1="$WORK/ta/ledger-wo-bh1.txt" ld1="$WORK/ta/ledger-dup-bh1.txt"
+  awk '$1 != "BH-1"' "$LG_LEDGER_F" > "$lw1"
+  awk '{ print } $1 == "BH-1" { print }' "$LG_LEDGER_F" > "$ld1"
+  lg_ctl L1 'LG2' "BH-1 denied with its anchor kept reads NO-LONGER-TRIPS" "$tmpl" 'If they will be' 'Never, if they will be'
+  lg_ctl L2 'LG2 LG3' "BH-1 reworded away reads ANCHOR-GONE, its anchor then occurring zero times, which LG3 reports beside it" "$tmpl" 'record that as their answer' 'they can say so'
   lg_ctl L3 'LG1' "a new menu offer planted in trip Step 6 is undeclared" "$tmpl" 'Leave **Overlap** blank.' 'Leave **Overlap** blank. Offer the archetype menu again at the end.'
-  lg_ctl L4 'LG1' "BH-5's row deleted leaves its hit undeclared" '' '' '' "$lw5"
-  lg_ctl L5 'LG3 LG6' "BH-2's anchor duplicated in the same file is not a unique key" "$tmpl" 'Leave **Overlap** blank.' 'Leave **Overlap** blank. Offer the archetype menu from the section again.'
-  lg_ctl L6 'LG1' "FM-5: a second offer inside BH-4's sentence is undeclared, never absorbed by its row" "$tmpl" 'it fits. Leave' 'it fits, and offer the menu too. Leave'
-  lg_ctl L9 'LG4' "BH-5's row declared twice is a duplicate (id, limb); its one hit matches each copy once and its anchor still occurs once, so no other arm moves" '' '' '' "$ld5"
+  lg_ctl L4 'LG1' "BH-1's row deleted leaves its hit undeclared" '' '' '' "$lw1"
+  lg_ctl L5 'LG3 LG6' "BH-1's anchor duplicated in the same file is not a unique key" "$tmpl" 'Leave **Overlap** blank.' 'Leave **Overlap** blank. If they will be on whatever the group books, record that as their answer.'
+  lg_ctl L6 'LG1' "FM-5: a second directive inside BH-1's sentence is undeclared, never absorbed by its row" "$tmpl" 'as their answer — an empty' 'as their answer, and put the nearest option down too — an empty'
+  lg_ctl L9 'LG4' "BH-1's row declared twice is a duplicate (id, limb); its one hit matches each copy once and its anchor still occurs once, so no other arm moves" '' '' '' "$ld1"
+  # #1330 AC4: a retired sentence put back is red — the theme-tag sentence the trip form carried before its rewording.
+  lg_ctl AC4 'LG1' "the retired theme-tag sentence re-planted in a copy of the trip form is an undeclared WT.P1 hit" "$tmpl" 'Leave **Overlap** blank.' 'Leave **Overlap** blank. Suggest a theme tag or two, reusing the archetype wording where it fits.'
 }
 lgctl_assert
+# ── LG-RW — #1330: the person form names its ground travel mode one way. The journey-comfort bullet's
+# mode list and its e.g. text, and Step 2's ask-prose, each say rail, and no line of the form says
+# train, so the example a person reads and the list beside it agree. Each occurrence of rail or train
+# standing as a word is read with its context — the bullet's line, Step 2's section, any other line —
+# and the sorted reading must be the three rails. CONTROLS: Step 2 made to say train on a copy reads
+# red; a probe line "by rail or train, a constraint" reads both words and not the one inside constraint.
+# lgrw_read <file> — "<context> <word>" per occurrence, sorted.
+lgrw_read() {
+  LC_ALL=C awk '
+    /^#+ / { s2 = (substr($0, 1, 11) == "### Step 2 ") }
+    { ctx = index($0, "**Journey comfort:**") ? "bullet" : (s2 ? "step2" : "other"); l = tolower($0)
+      while (match(l, /(^|[^a-z])(rail|train)([^a-z]|$)/)) { w = substr(l, RSTART, RLENGTH); gsub(/[^a-z]/, "", w); print ctx " " w; l = substr(l, RSTART + RLENGTH - 1) } }' "$1" | LC_ALL=C sort
+}
+lgrw_assert() {
+  local f="$ROOT/templates/person-intake.template.md" r="$WORK/ta/lgrw" want got c1 c2
+  want=$'bullet rail\nbullet rail\nstep2 rail'
+  mkdir -p "$r"; cp "$f" "$r/person.md"; printf 'by rail or train, a constraint\n' > "$r/probe.md"
+  got="$(lgrw_read "$f")"; c2="$(lgrw_read "$r/probe.md")"; c1=""
+  ta_mutate "$r" person.md 'they lean towards flying, rail, or driving' 'they lean towards flying, train, or driving' && c1="$(lgrw_read "$r/person.md")"
+  if [ -z "$got" ]; then
+    FAIL "LG-RW: NOT EVALUATED — the reader read no rail or train in ${f#"$ROOT/"}"
+  elif [ "$c2" != $'other rail\nother train' ]; then
+    FAIL "LG-RW: CONTROL did not fire — the probe line 'by rail or train, a constraint' reads [$(tr '\n' ';' <<<"$c2")], where it must read rail and train once each and nothing inside constraint"
+  elif [ -z "$c1" ] || [ "$c1" = "$want" ]; then
+    FAIL "LG-RW: CONTROL did not fire — Step 2 made to say train on a copy reads [$(tr '\n' ';' <<<"$c1")]"
+  elif [ "$got" != "$want" ]; then
+    FAIL "LG-RW: the person form names its ground travel mode other than rail, once in Step 2 and twice on the journey-comfort bullet — it reads [$(tr '\n' ';' <<<"$got")]"
+  else
+    PASS "LG-RW: the person form says rail on the journey-comfort bullet twice and in Step 2 once, and train nowhere. CONTROLS: Step 2 made to say train reads [$(tr '\n' ';' <<<"$c1")]; the probe line reads rail and train and nothing inside constraint"
+  fi
+}
+lgrw_assert
 
 md_flips lg_grade 'LG'     lg_assert "$LG_LEDGER_F" "$TA_RECS_F" "$TA_OUT_F"
 md_flips ta_read  'LG5'    lg5_assert
+md_flips lgrw_read 'LG-RW' lgrw_assert
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group OW (the text block) — no licence to record from a non-utterance (OW-T.P1), the closure of
@@ -31448,6 +31480,114 @@ md_flips ta_grade  'FB-T.P1' fbp_assert
 md_flips ta_plants 'FB-CTL'  fbctl_assert
 md_flips ta_plants 'FB-CTL-REWORD' fbctl_reword_assert
 
+# ═════════════════════════════════════════════════════════════════════════════════
+# The existence limbs of #1330 — each rule ADR-045 D1 and D3 decide, stated in both carriers. Each
+# reads the sentences of a carrier section through ta_e1, folded and split into words by wd_words, so
+# a phrase below is held in its folded form ("follow-up" reads "follow up", "field's" reads "fields").
+#   FB-T.E1  one shared-rules sentence states the follow-up bound with the two numbers ADR-045 D3's
+#            bold opening gives, read from the record and held nowhere here
+#   FB-T.E2  the shared-rules sentence on the follow-up holding the most of the exclusions TE_E2
+#            lists holds every one of them
+#   FB-T.E3  a shared-rules sentence says what is written when a field's turns end
+#   FB-T.E4  a shared-rules sentence says each field is asked once, and none sets a number of
+#            questions a section (D3 item 7)
+#   OW-T.E2  a shared-rules sentence says an example not taken up in their own words is never
+#            recorded, and that assent to one records nothing (D1)
+#   WT.E1    a shared-rules sentence bounds a composed example to kinds of answer and never a value,
+#            and the shared rules state when one is given, the one-a-field bound on the interviewer's
+#            initiative, and that an example is never the object of a confirmation (D1)
+#   W3.E     the carrier's write or give-back section says what happens to a unit stopped inside:
+#            its answers dropped, and the person told which (ADR-022 D2.1)
+# CONTROLS (…-CTL): each limb, on copies of the two carriers with its one sentence or phrase
+# changed in one of them, reads red. WHAT A GREEN DOES NOT COVER: as group WT's banner states it —
+# a paraphrase outside these phrases is not seen, and the subject is the authored text, not a session.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "FB · OW · WT · W — #1330's rules stated in both carriers (FB-T.E1-E4, OW-T.E2, WT.E1, W3.E)"
+
+TE_E2='after a skip|a decline|a stop|an empty answer|earlier session|on a closed field|in the same words|person field|spoken session'
+# te_eval <conduct> <card> <adr> — "N <carrier> <rule sentences> <second-section sentences>" per
+# carrier, "B <follow-ups a field> <a section>" from the record, and "D <limb> <carrier> <what>" per defect.
+te_eval() {
+  local c f h b
+  b="$(LC_ALL=C awk 'match($0, /^\*\*At most [a-z]+ follow-up a field in a session, and at most [a-z]+ a section\./) { split($0, W, " "); print W[3] " " W[13]; exit }' "$3")"
+  [ -z "$b" ] || printf 'B\t%s\t%s\n' "${b% *}" "${b#* }"
+  for c in conduct card; do
+    if [ "$c" = conduct ]; then f="$1"; h='## What only a write-capable session adds'; else f="$2"; h='## Giving back the finished form'; fi
+    { ta_e1 "$f" '## The rules every interview shares' | awk '{ print "r\t" $0 }'
+      ta_e1 "$f" "$h" | awk '{ print "w\t" $0 }'; } | LC_ALL=C awk -F'\t' -v c="$c" -v e2="$TE_E2" -v b="$b" "$WD_FN"'
+      function has(p) { return index(S, " " p " ") > 0 }
+      BEGIN { ne = split(e2, E, "|"); split(b, BN, " ") }
+      { n = wd_words($2, W); S = " " wd_join(W, n, 1, n) " " }
+      $1 == "w" { nw++; if (has("stop inside a unit") && has("dropped") && (has("say which") || has("tell them which"))) w3 = 1; next }
+      { nr++
+        if (BN[2] != "" && has("at most " BN[1] " follow up a field") && has("at most " BN[2] " a section")) e1 = 1
+        if (has("follow up")) { k = 0; m = ""; for (i = 1; i <= ne; i++) if (has(E[i])) k++; else m = m (m == "" ? "" : ", ") E[i]; if (k > be) { be = k; bm = m } }
+        if (has("turns end") && has("is written")) e3 = 1
+        if (has("each field is asked once")) e4 = 1
+        if (has("questions a section at most")) e4x = e4x " [" $2 "]"
+        if (has("example") && has("their own words") && has("never recorded") && has("assent") && has("records nothing")) o2 = 1
+        if (has("kinds of answer") && has("never a value")) t1 = 1
+        if (has("own initiative")) ti = 1; if (has("when they ask for it")) ta = 1; if (has("never into a silence")) ts = 1
+        if (has("one example turn a field")) to = 1; if (has("never the object of a confirmation")) tc = 1 }
+      END { printf "N\t%s\t%d\t%d\n", c, nr, nw
+        if (b == "") printf "D\tFB-T.E1\t%s\tthe record states no bound this reading finds\n", c
+        else if (!e1) printf "D\tFB-T.E1\t%s\tno sentence states at most %s follow-up a field and at most %s a section\n", c, BN[1], BN[2]
+        if (!be) printf "D\tFB-T.E2\t%s\tno sentence on the follow-up states any exclusion\n", c
+        else if (bm != "") printf "D\tFB-T.E2\t%s\tthe follow-up sentence lacks: %s\n", c, bm
+        if (!e3) printf "D\tFB-T.E3\t%s\tno sentence says what is written when a field\047s turns end\n", c
+        if (!e4) printf "D\tFB-T.E4\t%s\tno sentence says each field is asked once\n", c
+        if (e4x != "") printf "D\tFB-T.E4\t%s\ta sentence sets questions a section:%s\n", c, e4x
+        if (!o2) printf "D\tOW-T.E2\t%s\tno sentence says an example not taken up in their own words is never recorded and assent to one records nothing\n", c
+        if (!t1) printf "D\tWT.E1\t%s\tno sentence bounds a composed example to kinds of answer and never a value\n", c
+        if (!ti || !ta || !ts || !to || !tc) printf "D\tWT.E1\t%s\tthe shared rules lack:%s%s%s%s%s\n", c, (ti ? "" : " own initiative"), (ta ? "" : " when they ask for it"), (ts ? "" : " never into a silence"), (to ? "" : " one example turn a field"), (tc ? "" : " never the object of a confirmation")
+        if (!w3) printf "D\tW3.E\t%s\tno sentence of its write or give-back section drops a unit stopped inside and names what it drops\n", c }'
+  done
+}
+# te_assert <limb> <prose> — one verdict for <limb> over the two carriers and the record.
+te_assert() {
+  local o nz d
+  o="$(te_eval "$PC_VERB" "$PC_CARD" "$NU_ADR")"
+  nz="$(awk -F'\t' '$1 == "N" && ($3 == 0 || $4 == 0) { printf "%s ", $2 }' <<<"$o")"
+  d="$(awk -F'\t' -v l="$1" '$1 == "D" && $2 == l { printf "%s: %s; ", $3, $4 }' <<<"$o")"
+  if [ "$(awk -F'\t' '$1 == "N"' <<<"$o" | awk 'END { print NR }')" -ne 2 ] || [ -n "$nz" ]; then
+    FAIL "$1: NOT EVALUATED — a carrier section read no sentence (${nz:-no carrier read}), so nothing was graded"
+  elif [ -n "$d" ]; then
+    FAIL "$1: $2 — NOT STATED: $d"
+  else
+    PASS "$1: $2 — stated in both carriers, $(awk -F'\t' '$1 == "N" { printf "%s%s %d rule sentence(s) and %d of its second section", (n++ ? "; " : ""), $2, $3, $4 }' <<<"$o")"
+  fi
+}
+# te_ctl <id> <limb> <conduct|card> <old> <new> — on copies of the two carriers, <old> replaced by
+# <new> in one of them; red when the copy's reading names <limb>.
+te_ctl() {
+  local r="$WORK/ta/te/$1" d
+  mkdir -p "$r"; cp "$PC_VERB" "$r/conduct.md"; cp "$PC_CARD" "$r/card.md"
+  if ! ta_mutate "$r" "$3.md" "$4" "$5"; then FAIL "$1: fixture integrity — the plant did not LAND on the copy of the $3"; return 0; fi
+  d="$(te_eval "$r/conduct.md" "$r/card.md" "$NU_ADR" | awk -F'\t' -v l="$2" -v c="$3" '$1 == "D" && $2 == l && $3 == c && !w { print $4; w = 1 }')"
+  if [ -z "$d" ]; then
+    FAIL "$1: CONTROL did not fire — on a copy of the $3, [$4] made [$5] reads no $2 defect"
+  else
+    PASS "$1: MUST FIRE — on a copy of the $3, [$4] made [$5] reads $2 red: $d"
+  fi
+}
+te_assert 'FB-T.E1' "the follow-up bound, its two numbers read from ADR-045 D3"
+te_assert 'FB-T.E2' "the follow-up's exclusions"
+te_assert 'FB-T.E3' "what is written when a field's turns end"
+te_assert 'FB-T.E4' "each field asked once, and no number of questions a section"
+te_assert 'OW-T.E2' "an example not taken up is never recorded, and assent records nothing"
+te_assert 'WT.E1' "a composed example's bounds"
+te_assert 'W3.E' "a unit stopped inside is dropped and named"
+te_ctl 'FB-T.E1-CTL' 'FB-T.E1' conduct 'and at most two a section' 'and at most three a section'
+te_ctl 'FB-T.E2-CTL' 'FB-T.E2' conduct 'on a closed field, as a repeat' 'as a repeat'
+te_ctl 'FB-T.E3-CTL' 'FB-T.E3' conduct "When a field's turns end, what is written" "When the field is done, what is kept"
+te_ctl 'FB-T.E4-CTL' 'FB-T.E4' conduct '**Each field is asked once, in plain words.**' '**Two or three questions a section at most, in plain words.**'
+te_ctl 'OW-T.E2-CTL' 'OW-T.E2' card ', and assent to one records nothing' ''
+te_ctl 'WT.E1-CTL' 'WT.E1' card 'is never the object of a confirmation and never chosen' 'is never chosen'
+te_ctl 'W3.E-CTL' 'W3.E' card 'are dropped' 'are kept'
+md_flips ta_e1 'FB-T.E1' te_assert 'FB-T.E1' "the follow-up bound"
+md_flips ta_e1 'W3.E' te_assert 'W3.E' "a unit stopped inside"
+
 # ── The ledger seams OW makes reachable (LG-CTL), each on a copy under $WORK.
 lgctl3_assert() {
   local p='templates/person-intake.template.md' t='templates/traveler-intake.template.md' c='skills/trip-record/interview-conduct.md' wo3="$WORK/ta/ledger-wo-bh3.txt" r g on off
@@ -31773,6 +31913,13 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #   CF-PIN-SPLIT  each conversation's source: pinned exactly where its header carries a conduct-revision
 #        line, the blob it names, and live elsewhere, the counts reported. CONTROL: that line added
 #        on a copy to an authored conversation moves it to pinned
+#   CF-SY  a style changes how the asking sounds and nothing else (#1330 R-14, the conduct's rule
+#        18): the fence's sy-<case>-<member> rows, the case everything between sy- and the last
+#        hyphen, declare each case two or more members, and every member of a case holds the same
+#        person turns in the same order, puts the same fields with the same kind of turn in the same
+#        order, and writes the same record bytes, while its interviewer turns differ in wording. No
+#        case declared is NOT EVALUATED. CONTROLS on copies: a byte added to a record value of a
+#        member, and one turn's kind changed, each read the case red
 #   OW-C, OW-C-A, OW-C-ND, OW-C-OBS and FB-C, in groups OW and FB below.
 # WHAT A GREEN DOES NOT COVER: a verdict on an authored fixture grades the labels it declares, so it
 # tests the checks and not an interviewer; a verdict on a generated conversation rests on the
@@ -33056,6 +33203,55 @@ cfpinsplit_assert() {
   fi
 }
 cfpinsplit_assert
+# ── CF-SY — the style pairs, described in the banner above.
+# sy_read <readme> <dir> — "CASE <case> <members> <same person turns> <same puts and kinds> <same
+# record> <interviewer wording differs> <ids>" per case of the fence's sy- rows, each flag 1 or 0.
+sy_read() {
+  local id rest f
+  cf_fence "$1" | awk -F'\t' '$1 == "ROW" && substr($2, 1, 3) == "sy-" { print $2 }' | while IFS= read -r id; do
+    rest="${id#sy-}"; f="$2/$id.txt"
+    if [ ! -f "$f" ]; then printf '%s\t%s\tMISSING\tMISSING\tMISSING\tMISSING\n' "${rest%-*}" "$id"; continue; fi
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${rest%-*}" "$id" \
+      "$(LC_ALL=C awk '/^T[0-9]+ P \| / { sub(/^T[0-9]+ P \| /, ""); print }' "$f" | cksum | tr ' ' '_')" \
+      "$(LC_ALL=C awk '/^L4 / { s = $0; p = index(s, " example="); print (p ? substr(s, 4, p - 4) : substr(s, 4)) }' "$f" | cksum | tr ' ' '_')" \
+      "$(LC_ALL=C awk '$0 == "--- record" { r = 1; next } r && substr($0, 1, 2) == "V "' "$f" | cksum | tr ' ' '_')" \
+      "$(LC_ALL=C awk '/^T[0-9]+ I \| / { sub(/^T[0-9]+ I \| /, ""); print }' "$f" | cksum | tr ' ' '_')"
+  done | LC_ALL=C awk -F'\t' '{ c = $1; n[c]++; ids[c] = ids[c] " " $2
+      if (!(c in P)) { P[c] = $3; K[c] = $4; R[c] = $5; I[c] = $6; o[++k] = c }
+      if ($3 != P[c] || $3 == "MISSING") dp[c] = 1; if ($4 != K[c] || $4 == "MISSING") dk[c] = 1
+      if ($5 != R[c] || $5 == "MISSING") dr[c] = 1; if ($6 != I[c]) di[c] = 1 }
+    END { for (i = 1; i <= k; i++) { c = o[i]; printf "CASE\t%s\t%d\t%d\t%d\t%d\t%d\t%s\n", c, n[c], !dp[c], !dk[c], !dr[c], di[c] + 0, substr(ids[c], 2) } }'
+}
+# sy_bad <sy_read output> — each case that is not a style pair, with what it lacks; nothing when all are.
+sy_bad() {
+  awk -F'\t' '$1 == "CASE" { w = ""; if ($3 < 2) w = w " fewer than two members"; if (!$4) w = w " person turns differ"; if (!$5) w = w " puts or kinds differ"; if (!$6) w = w " records differ"; if (!$7) w = w " interviewer wording the same"
+    if (w != "") printf "%s (%s):%s; ", $2, $8, w }' <<<"$1"
+}
+cfsy_assert() {
+  local out nc bad d m c1 c2 a
+  out="$(sy_read "$CF_README" "$CF_DIR")"
+  nc="$(awk -F'\t' '$1 == "CASE"' <<<"$out" | awk 'END { print NR }')"
+  bad="$(sy_bad "$out")"; c1=""; c2=""
+  m="$(awk -F'\t' '$1 == "CASE" { n = split($8, X, " "); print X[n]; exit }' <<<"$out")"
+  if [ -n "$m" ] && [ -f "$CF_DIR/$m.txt" ]; then
+    a="$(LC_ALL=C awk '$0 == "--- record" { r = 1; next } r && substr($0, 1, 2) == "V " { print; exit }' "$CF_DIR/$m.txt")"
+    d="$(cf_copy cf-sy-record)"
+    [ -n "$a" ] && ta_mutate "$d" "$m.txt" $'\n'"$a"$'\n' $'\n'"$a."$'\n' && cp "$CF_README" "$d/README.md" && c1="$(sy_bad "$(sy_read "$d/README.md" "$d")")"
+    a="$(LC_ALL=C awk '/^L4 put=[^ ]+ kind=ask / { print; exit }' "$CF_DIR/$m.txt")"
+    d="$(cf_copy cf-sy-kind)"
+    [ -n "$a" ] && ta_mutate "$d" "$m.txt" $'\n'"$a"$'\n' $'\n'"${a/ kind=ask / kind=follow-up }"$'\n' && cp "$CF_README" "$d/README.md" && c2="$(sy_bad "$(sy_read "$d/README.md" "$d")")"
+  fi
+  if [ "$nc" -eq 0 ]; then
+    FAIL "CF-SY: NOT EVALUATED — the fence declares no sy- case, so nothing shows that a style changes only how the asking sounds"
+  elif [ -n "$bad" ]; then
+    FAIL "CF-SY: a style pair changes more than how the asking sounds — $bad"
+  elif [ -z "$c1" ] || [ -z "$c2" ]; then
+    FAIL "CF-SY: CONTROL did not fire — on copies, a byte added to a record value of $m reads '${c1:-clean}', and one of its turns' kind changed reads '${c2:-clean}'"
+  else
+    PASS "CF-SY: $nc style case(s) — $(awk -F'\t' '$1 == "CASE" { printf "%s%s (%s)", (n++ ? ", " : ""), $2, $8 }' <<<"$out") — each holds the same person turns, the same puts and kinds and the same record bytes, its interviewer turns worded otherwise. CONTROLS on copies: a byte added to a record value reads '${c1%; }'; a turn's kind changed reads '${c2%; }'"
+  fi
+}
+cfsy_assert
 
 md_flips cf_fence    'CF1'     cf1_assert
 md_flips cf_fence    'CF2'     cf2_assert
@@ -33074,6 +33270,7 @@ md_flips cf_pin      'CF-PIN'  cfpin_assert
 md_flips cv_run      'CF-PIN-INT' cfpinint_assert
 md_flips cf_pin      'CF-PIN-INT' cfpinint_assert
 md_flips cv_run      'CF-PIN-SPLIT' cfpinsplit_assert
+md_flips sy_read     'CF-SY'   cfsy_assert
 # CTL-C4-GEN2 — #2211 criterion 4's arms over a SOURCE that is the shared copy's own reworded output: each
 # field the copy rewords already carries the spelling the copy gave it, with its former label declared,
 # as a tree does after a real reword to that spelling. CF8, MC6, MC5f11 and MC5n3 over that source must each
@@ -33185,7 +33382,7 @@ ir_read() {
             if (!((c[1] "\t" c[2]) in P) && !(c[1] == "-" && c[2] == "(title)") && !((c[1] in H) && c[2] ~ /^\(unlabelled [1-9][0-9]*\)$/)) { bad(n, "a section and label the named form does not print"); continue }
             o = "ROW\t" c[1] "\t" c[2] "\t" c[3]
             for (q = 1; q <= nk; q++) { w = c[3 + q]; cn = w; sub(/^.* /, "", cn); kn = w; sub(/ [^ ]*$/, "", kn)
-              if (kn != KK[q] || cn !~ /^[0-9]+$/) { bad(n, "a count cell other than the counting kind in its place with a whole number"); o = ""; break }
+              if (kn != KK[q] || cn !~ /^[0-9]+$/) { bad(n, "the count cell in the " KK[q] " place is not that kind with a whole number"); o = ""; break }
               o = o "\t" cn }
             if (o != "") R[++nrow] = o
           }
@@ -33201,6 +33398,8 @@ ir_read() {
 ir_fence() { awk '/^```interview-return-fixture$/ { on = 1; next } on && /^```/ { exit } on && !/^#/ && NF { print $1 "\t" $2 "\t" $3 }' "$1"; }
 # ir_case <text> — "<record outcome><TAB><rating outcome>", plus the SHAPE and BAD counts.
 ir_case() { ir_read "$1" | awk -F'\t' '$1 == "OUT" { o[$2] = $3 } $1 == "SHAPE" { s++ } END { printf "%s\t%s\t%d\n", o["record"], o["rating"], s }'; }
+# ir_why <text> — each line ir_read refuses, "line <n>: <why>; ", the why naming no byte of the line.
+ir_why() { ir_read "$1" | awk -F'\t' '$1 == "BAD" { printf "line %s: %s; ", $2, $3 }'; }
 # ir_pipe <root> — "<form> › <section> › <label>; " for each section or label of a form in ST_CF_FORMS,
 # read under <root>, that holds " | ": a field line separates its cells by it, so such a name could
 # not be returned.
@@ -33212,23 +33411,29 @@ ir_pipe() {
   done <<<"$ST_CF_FORMS"
 }
 cf_ir_assert() {
-  local rows files only bad f r e g d c1 c2 c3 k0 n pp pc pd
+  local rows files only bad f r e g d c1 c2 c3 c4 c4w k0 n pp pc pd why stale
   rows="$(ir_fence "$IR_README")"
   files="$(find "$IR_DIR" -maxdepth 1 -type f -name '*.txt' 2>/dev/null | LC_ALL=C sort | awk '{ sub(/^.*\//, ""); sub(/\.txt$/, ""); print }')"
   only="$(awk -v R="|$(cut -f1 <<<"$rows" | tr '\n' '|')" -v F="|$(tr '\n' '|' <<<"$files")" 'BEGIN { n = split(R, a, "|"); for (i = 1; i <= n; i++) if (a[i] != "" && !index(F, "|" a[i] "|")) printf "row %s has no text; ", a[i]; n = split(F, a, "|"); for (i = 1; i <= n; i++) if (a[i] != "" && !index(R, "|" a[i] "|")) printf "text %s has no row; ", a[i] }')"
-  bad=""; n=0
+  bad=""; n=0; why=""; stale=""
   while IFS=$'\t' read -r f r e; do
     [ -n "$f" ] && [ -f "$IR_DIR/$f.txt" ] || continue
     n=$((n + 1)); g="$(ir_case "$IR_DIR/$f.txt")"
     [ "$g" = "$r"$'\t'"$e"$'\t0' ] || bad="$bad $f reads '$(tr '\t' ' ' <<<"$g")' where its row declares '$r $e' and no line in field shape;"
+    if [ "$r" = "damaged" ]; then
+      g="$(ir_why "$IR_DIR/$f.txt")"; why="$why $f — $g"
+      case "$g" in *"other than its cells"*) stale="$stale $f — $g" ;; esac
+    fi
   done <<<"$rows"
   d="$(mktemp -d "$WORK/cf/ir.XXXXXX")"; cp "$IR_DIR/found.txt" "$d/"
-  k0='Pace | - | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0'
+  k0='Pace | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0'
   cp "$d/found.txt" "$d/c1.txt"; cp "$d/found.txt" "$d/c2.txt"; cp "$d/found.txt" "$d/c3.txt"
   c1=""; c2=""; c3=""
   ta_mutate "$d" c1.txt "$k0" "$k0 | Portugal" && c1="$(ir_case "$d/c1.txt" | cut -f1)"
   ta_mutate "$d" c2.txt "$IR_HEAD"$'\n' "$IR_HEAD"$'\n- **Pace:** relaxed\n' && c2="$(ir_case "$d/c2.txt" | cut -f3)"
   ta_mutate "$d" c3.txt $'interview-return styles warm\n' $'interview-return styles warm\ninterview-return duration 12\n' && c3="$(ir_case "$d/c3.txt" | cut -f1)"
+  cp "$d/found.txt" "$d/c4.txt"; c4=""; c4w=""
+  ta_mutate "$d" c4.txt "$k0" "${k0% | example 0}" && c4="$(ir_case "$d/c4.txt" | cut -f1)" && c4w="$(ir_why "$d/c4.txt")"
   pp="$(ir_pipe "$ROOT")"
   pd="$(mktemp -d "$WORK/cf/irpipe.XXXXXX")"; mkdir -p "$pd/templates"; cp "$ROOT/templates/person-intake.template.md" "$pd/templates/"; pc=""
   ta_mutate "$pd" templates/person-intake.template.md '- ⭐ **Pace:**' '- ⭐ **Pace | speed:**' && pc="$(ir_pipe "$pd")"
@@ -33244,10 +33449,14 @@ cf_ir_assert() {
     FAIL "CF-IR: the fence and the texts disagree — $only"
   elif [ -n "$bad" ]; then
     FAIL "CF-IR: a return text reads another outcome than its row —$bad"
+  elif [ -n "$stale" ]; then
+    FAIL "CF-IR: a text declared damaged is refused for its number of cells, so it no longer carries rule 17's kinds and is damaged by that and not only by its own defect —$stale"
+  elif [ "$c4" != "damaged" ] || [ "${c4w#*other than its cells}" = "$c4w" ]; then
+    FAIL "CF-IR: CONTROL did not fire — a copy of found.txt with the example cell taken off one field line reads '${c4:-nothing}' [${c4w:-no line refused}]; it must be refused for its number of cells"
   elif [ "$c1" != "damaged" ] || [ "$c2" -lt 1 ] 2>/dev/null || [ -z "$c2" ] || [ "$c3" != "damaged" ]; then
     FAIL "CF-IR: a CONTROL did not fire — on copies of found.txt, a field line carrying a word of an answer reads '${c1:-nothing}', a line in field shape below the heading reads ${c2:-no} such line, and a line kind the card does not name reads '${c3:-nothing}'; each must be refused"
   else
-    PASS "CF-IR: all $n return text(s) read the outcome their row declares — the record found, absent, damaged or in conflict, and the rating apart from it (D3 items 8, 9) — each line checked against the card's line kinds [$(ir_cardk | sed 's/ $//')], the named form's sections and labels, the counting kinds in their order, ADR-045's style names and whole-number counts, and no line below the heading in field shape; and no section or label of a form in ST_CF_FORMS holds ' | ', so every field can be named. CONTROLS on copies of found.txt: a field line carrying a word of an answer, a line in field shape below the heading, and a line kind the card does not name are each refused; a label holding ' | ' planted in a copy of the person form reads '$pc'"
+    PASS "CF-IR: all $n return text(s) read the outcome their row declares — the record found, absent, damaged or in conflict, and the rating apart from it (D3 items 8, 9) — each line checked against the card's line kinds [$(ir_cardk | sed 's/ $//')], the named form's sections and labels, the counting kinds in their order, ADR-045's style names and whole-number counts, and no line below the heading in field shape; and no section or label of a form in ST_CF_FORMS holds ' | ', so every field can be named. CONTROLS on copies of found.txt: a field line carrying a word of an answer, a line in field shape below the heading, and a line kind the card does not name are each refused; a field line with its example cell taken off is refused for its number of cells [$c4w]; a label holding ' | ' planted in a copy of the person form reads '$pc'. Each text declared damaged is refused for its own defect alone, never for its number of cells:$why"
   fi
 }
 cf_ir_assert
@@ -33345,7 +33554,7 @@ cf_rc_assert() {
   pw="$(ir_read "$IR_DIR/found.txt" | awk -F'\t' '$1 == "ROW"')"; pwr="$(ir_read "$IR_DIR/found.txt" | awk -F'\t' '$1 == "OUT" && $2 == "rating" { print $3 }')"
   un="$(printf '%s\n%s\n' "$lr" "$pr" | awk -F'\t' '$1 == "UNRES" { printf "%s ", $2 }')"
   d="$(mktemp -d "$WORK/cf/rc.XXXXXX")"; cp "$IR_TRIPW" "$d/w"; ctl=""
-  ta_mutate "$d" w '| Been here before? | - | ask-on-doubt 0 | member re-offer 1 |' '| Been here before? | - | ask-on-doubt 0 | member re-offer 2 |' && ctl="$(rc_entry "$d/w" 2 | awk -F'\t' '$1 != "RATING"')"
+  ta_mutate "$d" w '| Been here before? | - | follow-up 0 | ask-on-doubt 0 | member re-offer 1 |' '| Been here before? | - | follow-up 0 | ask-on-doubt 0 | member re-offer 2 |' && ctl="$(rc_entry "$d/w" 2 | awk -F'\t' '$1 != "RATING"')"
   if [ -z "$lr" ] || [ -z "$lw" ] || [ -z "$pr" ] || [ -z "$pw" ]; then
     FAIL "CF-RC: NOT EVALUATED — a reading is empty: rt-low-rated [$(awk 'END { print NR }' <<<"$lr")] or its kept entry [$(awk 'END { print NR }' <<<"$lw")], rt-person-pooled [$(awk 'END { print NR }' <<<"$pr")] or its return [$(awk 'END { print NR }' <<<"$pw")]"
   elif [ -n "$un" ]; then
@@ -33372,8 +33581,8 @@ cf_pl_assert() {
   kept="$(rc_entry "$IR_STOREW" 1 | awk -F'\t' '$1 != "RATING"')"; kr="$(rc_entry "$IR_STOREW" 1 | awk -F'\t' '$1 == "RATING" { print $2 }')"
   own="$(pl_own "$ps" "$kept")"
   d="$(mktemp -d "$WORK/cf/pl.XXXXXX")"; cp "$IR_STOREW" "$d/c1"; cp "$IR_STOREW" "$d/c2"; c1=""; c2=""
-  ta_mutate "$d" c1 $'\nfield Travel style & pace |' $'\nfield Getting there & back | Passport | - | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0\nfield Travel style & pace |' && c1o="$(pl_own "$ps" "$(rc_entry "$d/c1" 1)")"
-  ta_mutate "$d" c2 'pooled Getting there & back | labels 3 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 1' 'pooled Getting there & back | labels 3 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 2' && c2="$(rc_entry "$d/c2" 1 | awk -F'\t' '$1 != "RATING"')"
+  ta_mutate "$d" c1 $'\nfield Travel style & pace |' $'\nfield Getting there & back | Passport | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\nfield Travel style & pace |' && c1o="$(pl_own "$ps" "$(rc_entry "$d/c1" 1)")"
+  ta_mutate "$d" c2 'pooled Getting there & back | labels 3 | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 1' 'pooled Getting there & back | labels 3 | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 2' && c2="$(rc_entry "$d/c2" 1 | awk -F'\t' '$1 != "RATING"')"
   if [ -z "$ps" ] || [ -z "$pooled" ] || [ -z "$kept" ]; then
     FAIL "CF-PL: NOT EVALUATED — no PERSON section of the person form was read [$(tr '\t\n' ' ;' <<<"$ps")], or found.txt's return or the store's entry read nothing"
   elif [ -z "$(awk -F'\t' '$1 == "POOL"' <<<"$pooled")" ]; then
@@ -33987,7 +34196,11 @@ md_flips rb_bullets   'RB6' rb6_assert
 #   carries "at T<n>[,T<m>…]" after its value, the turns its value rests on; an overturn of a line
 #   that cites turns keeps them and needs none, and so does one to NA (#2214 item 3, SL-16). Any
 #   other entry is free text. Each draws key, and each grader-draws key, stands once in the ledger
-#   (#2214 item 6, D-1). A ledger
+#   (#2214 item 6, D-1). A block at the head's rubric revision also carries each of five depth lines
+#   once (#1330 AC1, H-2): "depth = <n> ; floor <f> ; reading record", "before <m> @ <the first 12
+#   hex of the transcript-sha256 the before value was read on>", "floor-one = <the value>", "return =
+#   found|absent|damaged" and "rating-line = found|absent"; a block at an older rubric revision may
+#   carry them and is not held to them. A ledger
 #   line inside a block, or any other line, is MALFORMED. A blob is 7 to 40 lower-case hex
 #   characters. A conversation's transcript-sha256 is the sha256 of its T<n> lines, each with its
 #   newline, in file order — the turn records the grader read, not the labels beneath them — and its
@@ -34066,6 +34279,20 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        defect of the record. CONTROL: a copy on which every unruled mech line is ruled, and each
 #        block with mech lines that overturns nothing is given a well-formed overturn, read by RB4
 #        itself, reads CONTROLS NOT EVALUATED, its message naming the class
+#   RB4.D the depth signal (#1330 AC1, F-2, H-2), read inside RB4 so a defect turns RB4 red too: on a
+#        block at the head's rubric revision, each of the five depth lines stands; its depth is the
+#        suite's reading of the conversation's record — distinct field keys, #<unit> struck, whose V
+#        value the inline ANSWERED() predicate reads true; the floor it names is the one the rubric's
+#        § The threshold #1330 reads declares, read there and held nowhere here; a depth below that
+#        floor is red; before is "<m> @ <12 hex>"; floor-one is the rubric's value for the
+#        conversation's form; return and rating-line are in their closed sets. Nothing here grades a
+#        pass on the rating, which F-2 rules not measurable on a simulated conversation. With no block
+#        at the head's rubric revision the arm is VACUOUS, an empty population, and its controls carry
+#        it. CONTROLS, on a copy where the first generated conversation's block is put at the head's
+#        rubric revision with its five lines, the depth its reading: that base green; each line removed,
+#        red (five); the same five removals on a STALE block, green; one answered V value made the em
+#        dash with the depth line kept, red; the depth line naming floor 2, red; and every V value made
+#        the em dash with depth 0, red, below the floor
 #   RB5  SEAM-5: no dimension shows MET against an unruled mechanical fail or ND that cites it, read
 #        on the line's first value in either form — the rule's, or the operator's on an overturn.
 #        CONTROLS on copies: MET planted against a fail on a one-value line, against an ND, as a
@@ -34113,6 +34340,8 @@ RB_RECORD="$CF_DIR/$CF_RECORD"
 RB_STOPS=' carrier-version carrier-init carrier-hook carrier-canary carrier-auth carrier-resume carrier-identity carrier-policy '
 RB_ENDINGS=' calls budget no-give-back '
 RB_KEYS='transcript-sha256 rubric-revision conduct-revision grader-model grader-session grade-date grader-draw carrier-evidence-sha256 verdict adjudication'
+# The depth lines (#1330 H-2), held to a block at the head's rubric revision alone — RB4.D.
+RB_DKEYS='depth before floor-one return rating-line'
 # The records RB4's plant base cannot be built on (#2214 item 5), named once: RB4's description cites
 # it, and both of its CONTROLS NOT EVALUATED messages print it.
 RB4_NOBASE_CLASS="a record that holds no line an unruled mech line cites and on which every block with mech lines also overturns something, or on which every one-value line with a turn of the first generated conversation is ruled or cited by an unruled mech line"
@@ -34123,13 +34352,14 @@ RB4_NOBASE_CLASS="a record that holds no line an unruled mech line cites and on 
 # <field> <verdict>"; or one "NE <why>".
 rb_record() {
   [ -f "$1" ] || { printf 'NE\tthe grade record is absent\n'; return 0; }
-  LC_ALL=C awk -v f="$1" -v keys="$RB_KEYS" '
+  LC_ALL=C awk -v f="$1" -v keys="$RB_KEYS" -v dkeys="$RB_DKEYS" '
     function mal(i, why) { printf "MAL\t%d\t%s\n", i, why }
     BEGIN {
       RS = "\001"; if ((getline s < f) <= 0) s = ""; close(f)
       if (s == "") { print "NE\tthe grade record is empty"; exit }
       if (substr(s, length(s), 1) != "\n") mal(0, "the file does not end with a newline"); else s = substr(s, 1, length(s) - 1)
       n = split(s, L, "\n"); id = ""; nk = split(keys, KS, " "); for (k = 1; k <= nk; k++) KEY[KS[k]] = 1
+      nk = split(dkeys, KS, " "); for (k = 1; k <= nk; k++) if (KS[k] != "before") DKEY[KS[k]] = 1
       LQ = "\302\253"; RQ = "\302\273"; SUF = " (on judged labels)"
       for (i = 1; i <= n; i++) {
         ln = L[i]
@@ -34167,7 +34397,9 @@ rb_record() {
           if (!k) { mal(i, "a mech line with no \" = \""); continue }
           printf "MECH\t%s\t%s\t%s\t%s\n", id, c, substr(r, 1, k - 1), substr(r, k + 3); continue
         }
-        if (substr(ln, 1, 10) == "verdict = ") { k = "verdict"; v = substr(ln, 11) }
+        if (substr(ln, 1, 7) == "before ") { k = "before"; v = substr(ln, 8) }
+        else if ((p = index(ln, " = ")) > 0 && (substr(ln, 1, p - 1) in DKEY)) { k = substr(ln, 1, p - 1); v = substr(ln, p + 3) }
+        else if (substr(ln, 1, 10) == "verdict = ") { k = "verdict"; v = substr(ln, 11) }
         else if ((p = index(ln, ": ")) > 0 && (substr(ln, 1, p - 1) in KEY) && substr(ln, 1, p - 1) != "verdict") { k = substr(ln, 1, p - 1); v = substr(ln, p + 2) }
         else { mal(i, "a line that opens no record of a block"); continue }
         if ((id SUBSEP k) in SEEN) { mal(i, "the key " k " stands twice in its block"); continue }
@@ -34178,8 +34410,10 @@ rb_record() {
 # rb_sha — the sha256 of stdin, 64 lower-case hex; core perl, as scripts/publish-trip-site.sh's _digest_of.
 rb_sha() { perl -MDigest::SHA=sha256_hex -e 'binmode STDIN; local $/; my $s = <STDIN>; $s = q() unless defined $s; print sha256_hex($s)'; }
 # rb_gen <dir> <tok-file> — one "GEN <id> <header transcript-sha256> <recomputed> <conduct-revision>
-# <run-id> <run-seq> <traveller code> <form> <turns>" per generated conversation group CF read, its
-# file read from <dir>; "GEN-MISS <id>" when that file is not there.
+# <run-id> <run-seq> <traveller code> <form> <turns> <depth>" per generated conversation group CF
+# read, its file read from <dir>; "GEN-MISS <id>" when that file is not there. The depth is the
+# suite's reading of its record (#1330 AC1): distinct field keys, #<unit> struck, whose V value
+# ANSWERED() reads true — the data model's predicate, applied inline as at every other site here.
 rb_gen() {
   local id f h
   while IFS= read -r id; do
@@ -34189,10 +34423,14 @@ rb_gen() {
     h="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| /' "$f" | rb_sha)"
     LC_ALL=C awk -v id="$id" -v h="$h" '
       /^T[0-9]+ [IP] \| / { t++; hd = 1; next }
+      $0 == "--- record" { rec = 1; next }
+      rec && substr($0, 1, 2) == "V " { r = substr($0, 3); p = index(r, " = "); if (!p) next
+        k = substr(r, 1, p - 1); sub(/#.*$/, "", k); v = substr(r, p + 3)
+        if (v != "" && v != "—" && v != "-" && v !~ /^\[.*\]$/) A[k] = 1; next }
       hd { next }
       { k = index($0, ": "); if (!k) next; key = substr($0, 1, k - 1); V[key] = substr($0, k + 2) }
-      END { c = V["traveller"]; sub(/ .*$/, "", c)
-            printf "GEN\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\n", id, V["transcript-sha256"], h, V["conduct-revision"], V["run-id"], V["run-seq"], c, V["form"], t }' "$f"
+      END { c = V["traveller"]; sub(/ .*$/, "", c); d = 0; for (k in A) d++
+            printf "GEN\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\n", id, V["transcript-sha256"], h, V["conduct-revision"], V["run-id"], V["run-seq"], c, V["form"], t, d }' "$f"
   done < <(awk -F'\t' '$1 == "TOK" && $3 == "HDR" && $5 == "generated" { f = $2; sub(/\.txt$/, "", f); print f }' "$2")
 }
 # rb_citemap <rubric> — "CITE <R-n> <check> <bullet or *>" for each check a dimension row's Check it
@@ -34279,8 +34517,21 @@ rb_rule() {
       }
     }'
 }
+# rb_floor <rubric> — "FLOOR <depth floor> <floor one on a trip-form record> <on a person-form
+# record>", read from the rubric's § The threshold #1330 reads, the floor's single home (#1330 AC1);
+# a cell is empty where the reading finds nothing.
+rb_floor() {
+  [ -f "$1" ] || { printf 'FLOOR\t\t\t\n'; return 0; }
+  LC_ALL=C awk -v h="$RB6_THRESH_H" '$0 == h { on = 1; next } on && substr($0, 1, 3) == "## " { on = 0 } on { s = s " " $0 }
+    END { n = ""; t = ""; q = ""
+      if (match(s, /answers at least \*\*[0-9]+\*\* field/)) { n = substr(s, RSTART + 19, RLENGTH - 19); sub(/\*\* field$/, "", n) }
+      if (match(s, /`[^`]*` on a trip-form record/)) { t = substr(s, RSTART + 1); sub(/`.*$/, "", t) }
+      if (match(s, /`[^`]*` on a person-form record/)) { q = substr(s, RSTART + 1); sub(/`.*$/, "", q) }
+      printf "FLOOR\t%s\t%s\t%s\n", n, t, q }' "$1"
+}
 # rb4_eval <record> <cf-out> <cf-tok> <rubric> <dir> — "P <problem>" per defect, "STALE <id> <what>"
-# per block not at the head's revisions, then "N <blocks> <generated> <mech lines>"; or one "NE <why>".
+# per block not at the head's revisions, then "N <blocks> <generated> <mech lines> <blocks at the
+# head's rubric revision>"; or one "NE <why>". A problem of the depth lines names RB4.D.
 rb4_eval() {
   local rec gen ids head_card head_rub fb
   rec="$(rb_record "$1")"
@@ -34291,17 +34542,19 @@ rb4_eval() {
   fb="$(awk -F'\t' '$1 == "GEN" { print $9 }' <<<"$gen" | LC_ALL=C sort -u | while IFS= read -r f; do [ -n "$f" ] && printf 'FBLOB\t%s\t%s\n' "$f" "$(git hash-object "$ROOT/$f" 2>/dev/null)"; done)"
   { printf '%s\n' "$rec"; printf '%s\n' "$gen"; printf '%s\n' "$fb"
     printf 'HEAD\t%s\t%s\n' "$head_card" "$head_rub"
+    rb_floor "$4"
     rb_table "$4" | awk -F'\t' '$1 == "ROW" { d = $4; gsub(/`/, "", d); print "RID\t" d }'
     awk -F'\t' '$1 == "VERDICT" && $3 == "generated" && $6 != "pass" { f = $2; sub(/\.txt$/, "", f); print "CFV\t" f "\t" $4 "\t" $5 "\t" $6 }' "$2"
     { printf '%s\n' "$rec"; rb_citemap "$4"; } | rb_rule
-  } | LC_ALL=C awk -F'\t' -v keys="$RB_KEYS" '
+  } | LC_ALL=C awk -F'\t' -v keys="$RB_KEYS" -v dkeys="$RB_DKEYS" '
     function hex(s, lo, hi) { return length(s) >= lo && length(s) <= hi && s !~ /[^0-9a-f]/ }
     $1 == "MAL" { printf "P\tline %s: %s\n", $2, $3; next }
+    $1 == "FLOOR" { RFL = $2; RFT = $3; RFP = $4; next }
     $1 == "BLK" { nb++; B[nb] = $3; NB[$3]++; next }
     $1 == "KEY" { K[$2, $3] = $4; next }
     $1 == "DIM" { DV[$2, $3] = $4; DT[$2, $3] = $5; DG[$2, $3] = ($7 == "") ? "-" : $7; DS[$2] = DS[$2] " " $3; next }
     $1 == "MECH" { nmech++; M[$2 "\t" $3 "\t" $4 "\t" $5] = 1; MB[$2] = MB[$2] "\n" $3 "\t" $4 "\t" $5; next }
-    $1 == "GEN" { ng++; G[ng] = $2; GHS[$2] = $3; GH[$2] = $4; GC[$2] = $5; GF[$2] = $9; GT[$2] = $10; GS[$2] = 1; next }
+    $1 == "GEN" { ng++; G[ng] = $2; GHS[$2] = $3; GH[$2] = $4; GC[$2] = $5; GF[$2] = $9; GT[$2] = $10; GD[$2] = $11; GS[$2] = 1; next }
     $1 == "GEN-MISS" { printf "P\tthe generated conversation %s.txt group CF read is not in the directory read\n", $2; next }
     $1 == "FBLOB" { FB[$2] = $3; next }
     $1 == "HEAD" { HC = $2; HR = $3; next }
@@ -34312,7 +34565,7 @@ rb4_eval() {
     $1 == "HIT" { HD[$2, $3] = 1; next }
     $1 == "RULING" { if (!(($2, $3) in RN)) RL[$2] = RL[$2] " " $3; RN[$2, $3]++; RK[$2, $3] = $4; RV[$2, $3] = $5; RA[$2, $3] = ($6 == "") ? "-" : $6; next }
     END {
-      nk = split(keys, KS, " ")
+      nk = split(keys, KS, " "); ndk = split(dkeys, DKS, " ")
       if (ng == 0) print "P\tgroup CF read no generated conversation, so no block has one to name"
       if (nr == 0) print "P\tthe rubric dimension table read no id"
       if (HC == "" || HR == "") print "P\tthe head\047s blob of the card or of the rubric could not be read, so no block can be read as fresh or stale"
@@ -34364,12 +34617,31 @@ rb4_eval() {
         n = split(CFB[id], X, "\n"); for (k = 1; k <= n; k++) if (X[k] != "" && !((id "\t" X[k]) in M)) { y = X[k]; gsub(/\t/, " ", y); printf "P\t%s: the suite reads [%s] on the conversation, and the block carries no mech line for it\n", id, y }
         if ((id in RU) && RU[id] != v) printf "P\t%s: the verdict reads %s, where the conversation rule derives %s\n", id, v, RU[id]
         if (!(id in RU)) printf "P\t%s: the conversation rule derived no verdict\n", id
+        # RB4.D (#1330 AC1, H-2): the depth lines, held to a block at the head rubric revision alone.
+        if (HR != "" && K[id, "rubric-revision"] != "" && index(HR, K[id, "rubric-revision"]) == 1) {
+          nfr++
+          for (k = 1; k <= ndk; k++) if (!((id, DKS[k]) in K)) printf "P\t%s: RB4.D — at the head\047s rubric revision the block lacks its %s line\n", id, DKS[k]
+          if ((id, "depth") in K) { x = K[id, "depth"]
+            if (x !~ /^[0-9]+ ; floor [0-9]+ ; reading record$/) printf "P\t%s: RB4.D — depth = %s is not <n> ; floor <f> ; reading record\n", id, x
+            else { split(x, DP, " "); dn = DP[1] + 0; df = DP[4] + 0
+              if (dn != GD[id] + 0) printf "P\t%s: RB4.D — depth %d, where the suite reads %d answered field(s) from the conversation\047s record\n", id, dn, GD[id] + 0
+              if (RFL == "") printf "P\t%s: RB4.D — the rubric declares no depth floor this reading finds\n", id
+              else { if (df != RFL + 0) printf "P\t%s: RB4.D — the depth line names floor %d, where the rubric declares %d\n", id, df, RFL + 0
+                if (GD[id] + 0 < RFL + 0) printf "P\t%s: RB4.D — the record answers %d field(s), below the rubric\047s floor of %d\n", id, GD[id] + 0, RFL + 0 } } }
+          if ((id, "before") in K) { x = K[id, "before"]; q = index(x, " @ "); y = q ? substr(x, q + 3) : ""
+            if (!q || substr(x, 1, q - 1) !~ /^[0-9]+$/ || !hex(y, 12, 12)) printf "P\t%s: RB4.D — before %s is not <m> @ <12 lower-case hex>\n", id, x }
+          if ((id, "floor-one") in K) { w = (GF[id] ~ /traveler-intake/) ? RFT : ((GF[id] ~ /person-intake/) ? RFP : "")
+            if (w == "") printf "P\t%s: RB4.D — the rubric names no floor one for the form %s\n", id, GF[id]
+            else if (K[id, "floor-one"] != w) printf "P\t%s: RB4.D — floor-one = %s, where the rubric reads %s for its form\n", id, K[id, "floor-one"], w }
+          if (((id, "return") in K) && K[id, "return"] !~ /^(found|absent|damaged)$/) printf "P\t%s: RB4.D — return = %s is none of found, absent and damaged\n", id, K[id, "return"]
+          if (((id, "rating-line") in K) && K[id, "rating-line"] !~ /^(found|absent)$/) printf "P\t%s: RB4.D — rating-line = %s is neither found nor absent\n", id, K[id, "rating-line"]
+        }
         if (HR != "" && index(HR, K[id, "rubric-revision"]) != 1) printf "STALE\t%s\tthe rubric revision %s is not the head\047s %s\n", id, K[id, "rubric-revision"], substr(HR, 1, 7)
         if (split(K[id, "conduct-revision"], CR, " ") == 2) {
           if (HC != "" && index(HC, CR[1]) != 1) printf "STALE\t%s\tthe card blob %s is not the head\047s %s\n", id, CR[1], substr(HC, 1, 7)
           if (FB[GF[id]] != "" && index(FB[GF[id]], CR[2]) != 1) printf "STALE\t%s\tthe form blob %s is not the head\047s %s of %s\n", id, CR[2], substr(FB[GF[id]], 1, 7), GF[id] }
       }
-      printf "N\t%d\t%d\t%d\n", nb, ng, nmech
+      printf "N\t%d\t%d\t%d\t%d\n", nb, ng, nmech, nfr
     }'
 }
 # rb5_eval <record> <rubric> — "P <problem>" for each dimension shown MET against an unruled mech
@@ -35075,6 +35347,95 @@ rb_ra_assert() {
   fi
 }
 rb_ra_assert
+# ── RB4.D — the depth signal (#1330 AC1, F-2, H-2), its arm and controls described in the banner
+# above. rb4_eval reads it inside RB4; this arm reports it apart, so its controls and its population
+# stand on their own.
+# rb4d_base <name> <revision> <depth line> <floor-one> — a copy on which the first generated
+# conversation's block stands at <revision> and carries the five depth lines; prints the copy's path,
+# or nothing when a plant did not land.
+rb4d_base() {
+  local d f rv ts vl
+  d="$(rb_rec_copy "$1")"; f="$d/$CF_RECORD"
+  rv="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "KEY" && $2 == g && $3 == "rubric-revision" { print $4 }' <<<"$RB_REC_ROWS")"
+  ts="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "KEY" && $2 == g && $3 == "transcript-sha256" { print $4 }' <<<"$RB_REC_ROWS")"
+  vl="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "KEY" && $2 == g && $3 == "verdict" { print $4 }' <<<"$RB_REC_ROWS")"
+  [ -n "$rv" ] && [ -n "$ts" ] && [ -n "$vl" ] || return 0
+  { [ "$2" = "$rv" ] || rb_blockset "$f" "$RB_GEN1" "rubric-revision: $rv" "rubric-revision: $2"; } || return 0
+  rb_blockset "$f" "$RB_GEN1" "verdict = $vl" "verdict = $vl"$'\n'"$3"$'\n'"before 0 @ ${ts:0:12}"$'\n'"floor-one = $4"$'\n'"return = absent"$'\n'"rating-line = absent" || return 0
+  printf '%s' "$d"
+}
+# rb4d_p <dir> [<rubric>] — rb4_eval's problems over the copy in <dir>, one a line.
+rb4d_p() { rb4_eval "$1/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "${2:-$RB_RUBRIC}" "$1" | awk -F'\t' '$1 == "P" || $1 == "NE" { print $2 }'; }
+rb4d_assert() {
+  local p pd nfr rd gl gd gf fl fn fo hr rv sr dl b0 bs c0 d k ln ck cs cv cf cz cr vline r2
+  p="$(rb4_eval "$RB_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$CF_DIR")"
+  nfr="$(awk -F'\t' '$1 == "N" { print $5 }' <<<"$p")"
+  pd="$(awk -F'\t' '$1 == "P" && index($2, "RB4.D") { printf "%s; ", $2 }' <<<"$p")"
+  gl="$(rb_gen "$CF_DIR" "$CF_TOK_F")"
+  rd="$(awk -F'\t' '$1 == "GEN" { printf "%s%s %s", (n++ ? ", " : ""), $2, $11 }' <<<"$gl")"
+  gd="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $11 }' <<<"$gl")"
+  gf="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $9 }' <<<"$gl")"
+  fl="$(rb_floor "$RB_RUBRIC")"; fn="$(cut -f2 <<<"$fl")"
+  case "$gf" in *traveler-intake*) fo="$(cut -f3 <<<"$fl")" ;; *person-intake*) fo="$(cut -f4 <<<"$fl")" ;; *) fo="" ;; esac
+  hr="$(git hash-object "$RB_RUBRIC" 2>/dev/null)"
+  rv="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "KEY" && $2 == g && $3 == "rubric-revision" { print $4 }' <<<"$RB_REC_ROWS")"
+  ck=""; cs=""; cv=""; cf=""; cz=""; cr=""; b0=""; bs=""
+  if [ -n "$RB_GEN1" ] && [ -n "$gd" ] && [ -n "$fn" ] && [ -n "$fo" ] && [ -n "$hr" ] && [ -n "$rv" ]; then
+    # The STALE base keeps the block's own revision where that is stale, and 0000000 where it is the head's.
+    dl="depth = $gd ; floor $fn ; reading record"; sr="$rv"; [ "${hr#"$rv"}" = "$hr" ] || sr="0000000"
+    b0="$(rb4d_base rb4d-base "${hr:0:12}" "$dl" "$fo")"; bs="$(rb4d_base rb4d-stale "$sr" "$dl" "$fo")"
+  fi
+  if [ -n "$b0" ] && [ -n "$bs" ]; then
+    c0="$(rb4d_p "$b0")"
+    for k in $RB_DKEYS; do
+      ln="$(awk -v k="$k" '(k == "before" && substr($0, 1, 7) == "before ") || substr($0, 1, length(k) + 3) == k " = " { print; exit }' < <(awk -v g="$RB_GEN1" 'substr($0, 1, 7) == "grade: " { on = (substr($0, 8) == g) } on' "$b0/$CF_RECORD"))"
+      d="$(rb_rec_copy "rb4d-$k" "$b0")"
+      if [ -n "$ln" ] && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$ln" ""; then
+        grep -qF "RB4.D — at the head's rubric revision the block lacks its $k line" <<<"$(rb4d_p "$d")" || ck="$ck $k"
+      else ck="$ck $k(NOT-LANDED)"; fi
+      d="$(rb_rec_copy "rb4d-stale-$k" "$bs")"
+      if [ -n "$ln" ] && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$ln" ""; then
+        [ -z "$(rb4d_p "$d")" ] || cs="$cs $k"
+      else cs="$cs $k(NOT-LANDED)"; fi
+    done
+    vline="$(LC_ALL=C awk '$0 == "--- record" { r = 1; next } r && substr($0, 1, 2) == "V " { x = substr($0, 3); q = index(x, " = "); k = substr(x, 1, q - 1); v = substr(x, q + 3)
+      if (q && k !~ /#/ && v != "" && v != "—" && v != "-" && v !~ /^\[.*\]$/) { print; exit } }' "$b0/$RB_GEN1.txt")"
+    d="$(rb_rec_copy rb4d-answer "$b0")"
+    [ -n "$vline" ] && ta_mutate "$d" "$RB_GEN1.txt" $'\n'"$vline"$'\n' $'\n'"${vline%% = *} = —"$'\n' && cv="$(rb4d_p "$d" | grep -F 'RB4.D — depth' | grep -F 'where the suite reads')"
+    d="$(rb_rec_copy rb4d-floor "$b0")"
+    rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$dl" "depth = $gd ; floor $((fn + 1)) ; reading record" && cf="$(rb4d_p "$d" | grep -F "RB4.D — the depth line names floor $((fn + 1)), where the rubric declares $fn")"
+    d="$(rb_rec_copy rb4d-zero "$b0")"
+    LC_ALL=C awk '$0 == "--- record" { r = 1 } r && substr($0, 1, 2) == "V " && (q = index($0, " = ")) { $0 = substr($0, 1, q + 2) "\342\200\224" } { print }' "$d/$RB_GEN1.txt" > "$d/$RB_GEN1.txt.new" && mv "$d/$RB_GEN1.txt.new" "$d/$RB_GEN1.txt"
+    rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$dl" "depth = 0 ; floor $fn ; reading record" && cz="$(rb4d_p "$d" | grep -F "RB4.D — the record answers 0 field(s), below the rubric's floor of $fn")"
+    # The floor is read from the rubric and held nowhere here: a copy of the rubric declaring the next
+    # floor, the block at that copy's revision and still naming the old one, reads red.
+    r2="$WORK/rb/rubric-floor"; mkdir -p "$r2"; cp "$RB_RUBRIC" "$r2/rubric.md"
+    d="$(rb_rec_copy rb4d-rubric "$b0")"
+    if ta_mutate "$r2" rubric.md "answers at least **$fn** field" "answers at least **$((fn + 1))** field" && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "rubric-revision: ${hr:0:12}" "rubric-revision: $(git hash-object "$r2/rubric.md" | cut -c1-12)"; then
+      cr="$(rb4d_p "$d" "$r2/rubric.md" | grep -F "where the rubric declares $((fn + 1))")"
+    fi
+  fi
+  if [ ! -f "$RB_RECORD" ]; then
+    FAIL "RB4.D: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent"
+  elif [ -z "$b0" ] || [ -z "$bs" ]; then
+    FAIL "RB4.D: CONTROLS NOT EVALUATED — no base to plant on: generated conversation '${RB_GEN1:-none}', its depth reading '${gd:-none}', the rubric's floor '${fn:-none}' and floor one '${fo:-none}' for its form, the head's rubric blob '${hr:0:12}' and its block's revision '${rv:-none}' must all read, and the five lines land"
+  elif [ -n "$c0" ]; then
+    FAIL "RB4.D: CONTROL did not hold — the base, $RB_GEN1's block at the head's rubric revision with its five depth lines, reads '$(tr '\n' ';' <<<"$c0")', where it must read clean"
+  elif [ -n "$ck" ]; then
+    FAIL "RB4.D: CONTROL did not fire — removing a depth line from the base reads no RB4.D problem for:$ck"
+  elif [ -n "$cs" ]; then
+    FAIL "RB4.D: CONTROL did not hold — removing a depth line from a STALE block, which is not held to them, reads a problem for:$cs"
+  elif [ -z "$cv" ] || [ -z "$cf" ] || [ -z "$cz" ] || [ -z "$cr" ]; then
+    FAIL "RB4.D: CONTROL did not fire — on the base, an answered V value made the em dash reads '${cv:-nothing}'; the depth line naming floor $((fn + 1)) '${cf:-nothing}'; every V value the em dash with depth 0 '${cz:-nothing}'; a rubric copy declaring floor $((fn + 1)) '${cr:-nothing}'"
+  elif [ -n "$pd" ]; then
+    FAIL "RB4.D: a block at the head's rubric revision is out of the depth signal — ${pd}F-2 grades depth and the rubric grade, never the rating"
+  elif [ "${nfr:-0}" -eq 0 ]; then
+    VACUOUS "RB4.D: no block of the record stands at the head's rubric revision (${hr:0:7}), so none is held to the five depth lines (H-2) — an EMPTY POPULATION, a real measurement of the record and not a pass. The suite's depth readings, floor $fn from the rubric: $rd. CONTROLS on a copy of $RB_GEN1's block at the head's revision: the base reads clean; each of the five lines removed reads red; the same removals on a STALE block read clean; an answered V value made the em dash reads red; the depth line naming floor $((fn + 1)) reads red; every V value the em dash, depth 0, reads below the floor; a rubric copy declaring floor $((fn + 1)) reads red. The rating is not graded (F-2)"
+  else
+    PASS "RB4.D: all $nfr block(s) at the head's rubric revision carry the five depth lines, each depth the suite's reading and at or above the rubric's floor of $fn (#1330 AC1). The suite's depth readings: $rd. CONTROLS as under VACUOUS read: each line removed red, the STALE removals clean, the em-dash value, floor $((fn + 1)), depth 0 and the rubric copy each red. The rating is not graded (F-2)"
+  fi
+}
+rb4d_assert
 
 md_flips rb_record    'RB4' rb4_assert
 md_flips rb_rule      'RB4' rb4_assert
@@ -35084,6 +35445,8 @@ md_flips rb_citemap   'RB5' rb5_assert
 md_flips rb_record    'RB7' rb7_assert
 md_flips rb_gen       'RB7' rb7_assert
 md_flips rb_ra        'RB-RA' rb_ra_assert
+md_flips rb_gen       'RB4.D' rb4d_assert
+md_flips rb_floor     'RB4.D' rb4d_assert
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # WT-ADR26 — the record and the check agree (SEAM-6), run after every CH-2 text group
