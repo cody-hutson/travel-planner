@@ -49,8 +49,9 @@ generated route; in dispatched runs the person half was read and said only after
 a no or on silence. That a `Dislikes` does not act as a veto at the hub is observed once, as an
 outcome. On one fixture, a traveller's `Dislikes` and `Desire` named the same shared group tour,
 the only way to meet that desire. The hub placed the tour and counted the desire covered, and the
-same hub with its `Dislikes` text replaced by a veto dropped it. Why the hub placed it is not
-observed: that run's own text never names the `Dislikes`.
+same hub with its `Dislikes` text replaced by a veto dropped it. Whether the hub weighed the
+`Dislikes` is not observed: that run gives scheduling and route reasons for the placement, and
+none that bears on the `Dislikes`.
 
 **Suite.** Arm FT12 of `scripts/test-artifact-schema.sh` reads every figure the data model's prose
 states beside the field table — the class, scope and horizon totals, their sums, the denominator
