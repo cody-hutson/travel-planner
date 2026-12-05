@@ -13,7 +13,9 @@ produced by the interviewer under test, its labels assigned by an independent gr
 verdict on it is reported as resting on judged labels. Six here are generated, one for each
 traveller, and `grade-record.txt` beside them holds their grades: it is the one file here that is not
 a conversation, and its grammar is stated in group `RB`'s banner in `scripts/test-artifact-schema.sh`.
-Every other file here is authored.
+Every other file here is authored. A conversation whose header carries a `conduct-revision` line, as
+every generated one does, is read against the form blob that line names, the form it ran on; an
+authored one is read against the form as it stands now.
 
 **Where a sitting runs — the maintainer's concern alone.** Nobody who installs or uses the planner
 runs a sitting, needs this folder or takes any step for it, and nothing in the planner reads it. The
