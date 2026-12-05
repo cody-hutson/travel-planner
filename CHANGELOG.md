@@ -59,7 +59,7 @@ the 20,000-byte on-demand floor. `skills/trip-record/SKILL.md` was re-pinned fro
 524,978 bytes. The `## on-file <name>` verb, its row, and the person-half reads added to
 `## interview`'s `**Reads:**` line took the file past a ceiling that had left 133 bytes of
 headroom; it now measures 478,700. The other files this release grew stand beneath their rows:
-`CLAUDE.md` grew 1,542 to 90,998, beneath 97,553; `ADR-027` 2,000 to 71,470, beneath 75,309;
+`CLAUDE.md` grew 1,542 to 90,998, beneath 97,553; `ADR-027` 2,219 to 71,689, beneath 75,309;
 `reference/data-model.md` 759 to 237,189, beneath 246,314; `agents/05-hub-planner.md` 538 to
 84,687, beneath 91,505; `agents/01-activities.md` 409 to 24,505, beneath 26,506;
 `agents/07-nightlife.md` 402 to 30,495, beneath 33,103; and `agents/00-enrichment.md` 14 to
