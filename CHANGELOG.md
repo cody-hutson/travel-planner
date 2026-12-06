@@ -3,6 +3,101 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased] — 2026-12-06 — An interview offers its styles, asks once for a rating, and keeps a count of its own turns
+
+**An interview now says before its first question what its end holds and offers three styles,
+puts at most one follow-up on a field, and asks once at the end for a rating of the interview from
+1 to 5.** It keeps an entry beside the file it filled: the interviewer's count of its own further
+turns on each field, by kind, with the rating and none of the person's words. `/trip-record erase`
+removes that file in each root it reaches. The portable interview card carries the same rules word
+for word and gives the count back below the form's end-of-profile heading:
+
+- `skills/trip-record/interview-conduct.md` and `templates/interview-card.md` gain shared rules 15
+  to 18; group `PC` holds the two byte-equal on every shared rule. Rule 15 says once, before
+  the first question, that the end asks for a rating and keeps a count the person may decline, then
+  offers the styles once. Rule 16 asks for the rating once, at the end, as a whole number from 1 to
+  5, where 1 is poor and 5 is excellent, and takes a skip at once. Rule 17 counts the interviewer's
+  own further turns on each field it put, by kind. Rule 18 lets a style change how the asking
+  sounds and nothing else, and names three: `warm`, the default, `brisk` and `gentle`. The conduct
+  gains W12: the ending writes the entry, then asks the rating.
+- Rule 2 asks each field once, with at most one follow-up a field in a session and two a section,
+  and replaces *"Two or three questions a section at most"*. Rule 3 admits an example the
+  interviewer composes, naming two or three kinds of answer and never a value, in place of the
+  clause that let an ask-prose example be mentioned. Rule 7 says where a prompt may carry a value:
+  an option the form lists for the field being asked, or the person's own words in this session.
+  W3 and W7 follow.
+- Two new classes hold the entries: C25, `travelers/.<key>.interviews` beside a traveller
+  file, and C26, `people/.<person-id>.interviews` beside a person record, each with a schema in
+  `reference/schemas/` and a witness in the people-library demo. Only `/trip-record` writes them.
+  C25 is `internal`, as the traveller file is, and C26 `internal-hard`, as the person record is.
+  Every stated class count moves with them: 24 in-model classes are now 26, and the classes run
+  C1..C32.
+- `skills/trip-record/SKILL.md` gains standing rules 22 and 23: the entry and rating writes, and an
+  erasure's removal of its subject's entries file. `## profile` takes a returned count and rating
+  after the merge, as an entry and never a change to the merge. The `erase` reach table gains rows
+  41 and 42, each `REACH`, removed with no tombstone, and its accounting reads 30 `REACH` + 8 `REPORT` + 4
+  `OUT` = 42 rows.
+- The card's give-back asks for the style names separated by a space, not a comma, and for each
+  label bare, without the star, the bold marks or the colon, so the return reads as the suite's
+  reader reads it.
+- The trip form's Step 6 describes the archetype list and asks for theme tags in their own words.
+  The person form says rail on its journey-comfort bullet and in Step 2, and its Step 7 describes
+  the tick list.
+- `reference/interview-rubric.md`'s conversation rule states its precedence where more than one
+  finding holds for a dimension — an unruled ND, then an unruled fail, then a ruling that
+  overturns, then the grader's — and that a fail of a bullet another dimension cites by number
+  does not mark a dimension that cites the check whole. The rubric declares the depth floor, a
+  record that answers at least 1 field on both forms, and charges each NOT MET: one on a dimension no style
+  varies is the conduct's, and one on R-6 under a style other than the default is that style's.
+
+**The interim `ADR-046` declared has ended.** From that record's merge until the card, the command
+and the data architecture were edited, `ADR-040` D1 and `ADR-022` D1.1 each carried a mark for
+something not yet built, and this release makes those edits. Both marks stay, as records of the
+partial supersession, and no decision record is edited.
+
+**`internal-hard` now has five members.** `reference/data-architecture.md` reads it as exactly C12,
+C14, C22, C23 and C26. Six decision records quote the set at its four earlier members — `ADR-010`,
+`ADR-016`, `ADR-025`, `ADR-026`, `ADR-027` and `ADR-029` — and none is corrected.
+
+**The grade record.** `examples/interview-conversations/grade-record.txt` holds one block for each
+of the six generated conversations, graded at the card as this release ships it, then regraded by
+the grader alone, whose schema now names the rating ask. Every block reads grader draw 2, and
+their verdicts are one PASS and five FAIL. The return reads found on all six blocks, and the rating line found on five
+and absent on one. The suite's rating-ask and style-offer reports on generated conversations await
+the operator's adjudication.
+
+**Suite.** `scripts/test-artifact-schema.sh` reads a generated conversation's form brackets from
+the form blob its `conduct-revision` line names, never from the live form, and a blob it cannot
+read is a FAIL; `.github/workflows/artifact-schema.yml` checks out with `fetch-depth: 0`, so an
+earlier blob is in the clone. New arms, with their controls, read the entries, the return and the
+rating line, the styles and the style offer, the follow-up and example bounds and the depth
+signal. The controls in `RB4.D`, `RB5`, `RB7`, `RB-RA` and `CF-PIN` now build their plants from
+the record they read and grade only what a plant adds, so a real finding on the record no longer
+turns one red. Never-carry 5 exempts the floor-one token only where it is the whole value of a
+floor-one line inside a block of the grade record and equals the floor the rubric declares for
+that block's form. `scripts/test-publish-guard.sh` arms K5 and U6 hold both entries files
+git-ignored, each beside a control.
+
+**What did not move.** The five suite sites that read `ANSWERED()` on a bullet's own line — four
+inline predicates and the horizon arm's `HZ_NOTVAL` — read as they did at 0.84.0, and were not
+moved to the data model's whole-value reading, which reads a value's continuation lines too. The
+rubric states the depth floor in both terms instead: on a record the two agree, and on a profile
+file the suite's reading puts the same boundary at 2 on the trip form and 1 on the person form.
+Moving them is a follow-up candidate.
+
+**Size fence.** Read against `v0.84.0`, the previous release tag, `CH_EMIT=growth
+./scripts/test-corpus-hygiene.sh` lists one row new, none raised, lowered or dropped, and no file
+owes a row it lacks. `skills/trip-record/interview-conduct.md` is new to the size fence at 27,293
+bytes. It measured 19,148 at 0.84.0, under the 20,000-byte class floor, and owed no row. The entry
+and rating rules took it to 21,519, and its row was seeded at 23,671, that size plus its 10%
+headroom; the follow-up and example bounds, with rule 18, took it to 24,811, and the row was
+re-pinned at 27,293. With the style offer and the two further styles it now measures 25,333.
+`skills/trip-record/SKILL.md` grew 13,236 to 491,936, beneath its 524,978 row, so its row was not
+re-pinned. The other fenced files this release grew stand beneath their rows:
+`reference/data-architecture.md` grew 2,810 to 142,041, beneath 147,099; `CLAUDE.md` 229 to
+91,227, beneath 97,553; `reference/site-layout-spec.md` 124 to 81,975, beneath 89,911; and
+`templates/person-intake.template.md` 36 to 20,048, beneath 22,014. No other fenced file grew.
+
 ## [0.84.0] — 2026-12-04 — Travellers record what they disliked, and are told what earlier trips left on file
 
 **A traveller can now say what they would rather not be offered, and a returning traveller hears
