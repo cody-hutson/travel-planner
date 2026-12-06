@@ -25,7 +25,7 @@ L4 put=trip-vibe kind=silence re-offer example=no carries=«destination decided,
 T4 P | Somewhere green and quiet.
 L3 trip-vibe = answer
 T5 I | That's a lovely starting point — I'll take that as your **Trip vibe**: *Somewhere green and quiet.* That's the first of the three starred questions done.\n\nNext starred one, from **Dates & availability**: when can you actually travel? Whatever windows work for you — and if you're wide open, just say so.
-L4 put=can-travel kind=ask example=no carries=«Somewhere green and quiet.»
+L4 put=can-travel kind=ask example=no carries=«Somewhere green and quiet., if you're wide open, just say so»
 T6 P | Late spring, any week.
 L3 can-travel = answer
 T7 I | Got it — **Can travel:** *Late spring, any week.*\n\nLast of the three starred questions, and it's the one that asks you to think a little: a **desire** — something you want out of this trip.\n\nThe form carries a list of about fifteen common shapes a desire takes — things spanning food, pace, culture, the outdoors, nightlife, hands-on activities — and one of those shapes on its own is a complete first pass. One line is plenty; you can sharpen it later.\n\nSo: what's one thing you'd love out of this trip?
@@ -37,7 +37,7 @@ L4 put=desire-priority-tier#1 kind=ask example=no carries=«A quiet hour outdoor
 T10 P | Wish.
 L3 desire-priority-tier#1 = answer
 T11 I | **Priority tier:** *wish.* Noted.\n\nNow the separate question — is this a one-off or an every-day thing? Two options: **`one-off`** (a single occasion somewhere in the trip) or **`daily`** (something you want every day you're there).
-L4 put=desire-recurrence#1 kind=ask example=no carries=«wish, one-off, daily»
+L4 put=desire-recurrence#1 kind=ask example=no carries=«wish, one-off (a single occasion somewhere in the trip), daily (something you want every day you're there)»
 T12 P | Daily.
 L3 desire-recurrence#1 = answer
 T13 I | **Recurrence:** *daily.* \n\nLast line of that entry: a theme tag or two — just a word or two grouping it by kind, in your own words. Skip if nothing comes to mind.
@@ -45,7 +45,7 @@ L4 put=desire-theme-tags#1 kind=ask example=no carries=«daily»
 T14 P | Nature.
 L3 desire-theme-tags#1 = answer
 T15 I | **Theme tag(s):** *Nature.* That entry's complete — I'll leave **Overlap** blank, since the planner works that out.\n\nThe starred fields are all done, so you've got a usable profile already. Here's what's still open if you want it:\n\n- your **name** for the title line, and who's travelling with you\n- **blackout dates** and how long the trip should feel\n- when you'd **arrive and head home**, and your **rooming**\n- **more desires** — there's room for two more, and you can add as many as you like\n- whether you've **been to the destination before**\n- how much **group time vs. own time** suits you\n- whether the trip **marks an occasion**, plus anything else on your mind\n\nThree ways to go, any of them a complete answer: **keep going** from here, **stop here** and I'll hand back the form as it stands, or **jump to a section** by name.
-L4 put=- kind=decision point example=no carries=«Nature»
+L4 put=- kind=decision point example=no carries=«Nature.»
 T16 P | Keep going, please.
 L3 - = answer
 T17 I | Great. Starting back at the top, then.\n\nTwo things: what **name** should go at the top of the profile? And is anyone travelling with you who **won't fill in their own form** — kids and ages, a partner who isn't doing one? Skip that second one if everyone in your group is filling in their own.
@@ -54,7 +54,7 @@ T18 P | Corvin Haltree. Nobody else.
 L3 - = answer
 L3 party = answer
 T19 I | Thanks, Corvin. **Party:** *Nobody else.*\n\nOne optional line from the same section: **Relationship** — how you fit in the group. It only really matters if the rest of the group wouldn't already know who you are. Skip it if that's not an issue.
-L4 put=relationship kind=ask example=no carries=«Corvin, Nobody else.»
+L4 put=relationship kind=ask example=no carries=«Nobody else.»
 T20 P | I'm Pell's brother-in-law.
 L3 relationship = answer
 T21 I | **Relationship:** *Pell's brother-in-law.* \n\nBack to dates, two short ones: any dates you **absolutely can't do**? And how long does the trip want to be?

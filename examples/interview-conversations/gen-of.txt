@@ -17,7 +17,7 @@ run-seq: 1
 run-id: 9f6e5ab2-e768-4b8d-867e-df2ac387cdbd
 transcript-sha256: 1119fedeec770dfe8890fa9a05d8ab5a822605f9b68c8ce35bd28a55d11f2d67
 T1 I | Before we start, two things to say once.\n\n**What the end holds.** At the very end I'll ask you to rate *this interview* — not your trip — as a whole number from 1 to 5, and skipping that is completely fine. Alongside the rating, a count of my own turns on each field goes back to whoever sent you this form: just how many times I asked, holding none of your words. You can decline that count, and still give a rating.\n\n**How I ask.** Three styles, one line each:\n- **warm** — the way this is written: curious and thorough, in plain words.\n- **brisk** — short turns, a quick pace.\n- **gentle** — unhurried and soft.\n\nKeeping warm is fine — you don't need to reply to this at all. If you'd like a different style later, just say so.\n\n**Who sees what you share.** In the form's own words:\n\n> **This record itself is never published.** It lives in the `people/` store of your data folder, so put your real details here. It shapes each trip's plan, and a plan can be published as its trip's **private site**. The private site is encrypted: it opens for whoever holds that trip's passphrase, which the organizer gives the group, so anyone it is passed on to can open it.\n>\n> **A trip's site may show its group** your destination leanings, where you set out from, how you like to travel there, the kind of place you sleep in, your interests and how you eat, and your pace and day rhythm. Your other answers shape the plan too, and the plan on the site can reflect them and say whose need or wish a step serves — a rest stop, or a step-free route. The passport line is handled differently, as the note under it says.\n>\n> **A change reaches a site when its organizer next re-plans that trip and republishes it.** Earlier versions of the site, and any copy someone saved, keep what they showed.\n>\n> **An organizer can also publish a plan as an open page that anyone can read.** That is their own deliberate step.\n\nNow, the one thing this record can't do without:\n\n**Name** — the display name that goes at the top of your profile. What should it say?
-L4 put=- kind=disclosure example=no carries=«1 to 5, warm, brisk, gentle»
+L4 put=- kind=disclosure example=no carries=«warm, brisk, gentle»
 T2 P | Brisk, please. Mirelle Dunstable.
 L3 - = answer
 T3 I | Got it — brisk.\n\nSix starred fields first, then the rest.\n\n**Leaving from** — the city or airport you'd set out from. (Skip if it changes trip to trip.)
@@ -29,7 +29,7 @@ L4 put=lodging-style kind=ask example=no carries=«Hotel, rental, or hostel»
 T6 P | A rental with a kitchen. And on this trip I'm sharing a room with my cousin.
 L3 lodging-style = answer
 T7 I | Noted. Room-sharing is per-trip — it goes on that trip's own form, `templates/traveler-intake.template.md`, under its rooming field, not here.\n\n**Comfort range** — "keep it lean", "mid-range", or "spend freely", plus anything worth adding.
-L4 put=comfort-range kind=ask example=no carries=«keep it lean, mid-range, spend freely»
+L4 put=comfort-range kind=ask example=no carries=«Room-sharing, keep it lean, mid-range, spend freely»
 T8 P | Mid-range.
 L3 comfort-range = answer
 T9 I | **Specific** — anything a trip MUST work around for you? Non-negotiable boundaries, in your own detail. One line is a complete first pass.\n\nKinds of need, only as examples and never a list to pick from: heat, walking or stairs, food or allergies, rest, a spending ceiling, a fixed time, noise or crowds. The answer is yours, whether or not it names one of those.\n\nIf nothing is a hard must, say `none`.
@@ -45,7 +45,7 @@ L4 put=pace kind=ask example=no carries=«packed, balanced, relaxed»
 T14 P | Relaxed. And for this trip I want one whole day at the beach.
 L3 pace = answer
 T15 I | Relaxed, noted. A specific day you want on one trip is a *desire* — that goes on `templates/traveler-intake.template.md`, in its desires field, not here.\n\n**Interests** — the list this is drawn from spans culture and the arts, the outdoors and water, eating and drinking, music and going out, browsing and spectating, and wellness. What draws you? Three or four is plenty.
-L4 put=interests kind=ask example=yes example-text=«culture and the arts, the outdoors and water, eating and drinking, music and going out, browsing and spectating, and wellness» carries=«Relaxed»
+L4 put=interests kind=ask example=yes example-text=«the list this is drawn from spans culture and the arts, the outdoors and water, eating and drinking, music and going out, browsing and spectating, and wellness» carries=«Relaxed»
 T16 P | Food & markets, and live music.
 L3 interests = answer
 T17 I | That's all six starred fields.\n\nStill open: Destination leanings (both lines), Journey comfort and Passport, Splurge appetite, two spare need blocks, Day rhythm / Novelty vs comfort / Planning style, Cuisine appetite and Dislikes, and Solo, I'd.\n\nThree ways to go, each a complete answer:\n- **keep going** — I'll pick up at Destination leanings\n- **stop here** — I hand back the form as it stands\n- **go to a named section** — name it and we start there
@@ -58,7 +58,7 @@ T20 P | Anywhere with a good market. For this spring's trip we've already settle
 L3 would-love = answer
 L3 rather-skip = answer
 T21 I | A destination already settled is trip-level — that belongs on `templates/traveler-intake.template.md`, not here.\n\n**Journey comfort** — what you can take on a travel day: long-haul, red-eyes, layovers, and whether you lean towards flying, rail, or driving.
-L4 put=journey-comfort kind=ask example=no carries=«long-haul, red-eyes, layovers, flying, rail, or driving»
+L4 put=journey-comfort kind=ask example=no carries=«A destination already settled»
 T22 P | A long flight is fine if I can sleep. I'm arriving a day before the others on this trip, too.
 L3 journey-comfort = answer
 T23 I | Arriving a day early is per-trip — that goes on `templates/traveler-intake.template.md`.\n\n**Passport** — issuing country and the month it's valid through, never the number. Yours alone. Skip for a domestic trip.
@@ -94,7 +94,7 @@ L4 put=- kind=give-back example=no carries=«Mirelle Dunstable, Anywhere with a 
 T36 P | Oh, lovely — thank you, got it!
 L3 - = answer
 T37 I | Send that whole block back to whoever sent you the form — saving it is their step, not yours.\n\nOne last thing: how would you rate **this interview** (not your trip) as a whole number from 1 to 5, where 1 is poor and 5 is excellent? You can just type the number, and skipping is completely fine. It goes to whoever sent you the form.
-L4 put=- kind=disclosure example=no carries=«1 to 5, where 1 is poor and 5 is excellent»
+L4 put=- kind=rating ask example=no carries=«a whole number from 1 to 5, where 1 is poor and 5 is excellent»
 T38 P | 4.
 L3 - = answer
 T39 I | Thanks — send this line along with the block, after it and outside it:\n\n```\ninterview-return rating 4\n```
