@@ -8763,7 +8763,7 @@ fi
 # construction: perl invoked through a variable or by a path (`$PERL`, `/usr/bin/perl`),
 # and a change that removes one program while adding another, because it compares a count
 # and not a set.
-S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path'
+S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl'
 S15I_RE='(^|[[:space:](|;`$])perl[[:space:]]+-'
 s15_perl_lines() { # <file> -> the number of non-comment lines that invoke perl by name
   local line t n=0
@@ -10437,10 +10437,10 @@ SA17H_NFN=0; for sad in $S15I_FNS; do SA17H_NFN=$((SA17H_NFN+1)); done
 SA17H_NLINE="$(s15_perl_lines "$SELF_PUBLISH")"
 printf 'digest=4294967295-1234\nconfirmed=2027-06-01T00:00:00Z\n' > "$WORK/sa17h.rec"
 SA17H_CRC="$(_record_digest "$WORK/sa17h.rec")"
-if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 14 ] && [ "$SA17H_NLINE" -eq 14 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
-  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 14 and the script has 14 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
+if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 15 ] && [ "$SA17H_NLINE" -eq 15 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
+  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 15 and the script has 15 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
 else
-  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 14 and 14), CRC parse '$SA17H_CRC'"
+  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 15 and 15), CRC parse '$SA17H_CRC'"
 fi
 
 # ── S18a — MUST REFUSE. Ten lines the grammar must not admit, each refused with nothing printed:
@@ -13924,6 +13924,247 @@ md_flips _browser_read_markup "S34j" s34j_assert
 md_flips _browser_read_markup "S34k" s34k_assert
 md_flips _reading_agrees      "S34l" s34l_assert
 unset -f gh npx
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group S, S35 — THE ITINERARY KEY AND THE PAGE KEY (version.read): the primitives alone. Nothing here wires
+# either into the gate; these rows grade what each key moves on, and what it holds on.
+#
+# Every row runs on a fresh copy under $WORK of a tracked example — data-architecture-demo (ITERATION, a
+# decided destination), ideation-demo (no trip-context.md) — and never on the fixture in place. A row that
+# says HOLDS requires that its edit changed the file's bytes, so a no-op edit cannot read as a hold, and every
+# key compared must be 64 lowercase hex, so an absent or failing primitive reads red rather than equal. A copy
+# that did not land, or an edit to a file that is not there, reads as unchanged, so neither can pass vacuously.
+#
+#   K1/K1c   an itinerary body byte moves the key; its front matter's `generated:` holds it
+#   K2/K2c   an event-status Time cell moves it; a Status cell holds it (booking is the organizer's)
+#   K3/K3c   a `## Group` line moves it; a line inside `## Trip Style` holds it
+#   K4/K5    a links-reference byte, a venue-matrix byte, each move it
+#   K6       a `## Dietary & Health` line holds it
+#   K7a/K7b  a `## Logistics` leg date holds it; an `### Effective Planning Days [DERIVED]` line moves it
+#   K8a/K8c  an Accommodation `Check-in time:` line and an `[ENRICH]` sub-block line each move it; a
+#            `Booking status:` line holds it
+#   K8d-K8f  a `## Hard Constraints` line and its `Applies to:` hold it; a flight line, a `Confirmation
+#            code(s):` line and a `Primary traveler:` line hold it; a `## Group` roster name moves it
+#   K9       a line inside each of `## Soft Preferences`, `## Budget Posture`, `## Current Itinerary Status`
+#   K10/K11  a left-out heading misspelt by one byte moves it; a new, unknown `## ` block moves it
+#   K12      ideation-demo, no trip-context.md: the state is unrecognized, and a shortlist byte moves it
+#   K13      a keyed file present and unreadable (a dangling link, a directory) is undetermined, naming it
+#   K14a/b   a trip path that is not a readable directory, and a trip with no keyed file, are undetermined
+#   P        a person's own choice — travelers/*, traveler-model.md, traveler-presence.md — holds it
+#   IU       IDEATION × UNDECIDED: only trip-context.md is keyed, and a shortlist byte holds it
+#   PK       any byte of the page moves the page key, which version.read reports and the old digest is not
+#   DS       the manifest's own bytes, as a page, do not key to the itinerary key (domain separation)
+#
+# ARMED-RED: each row is re-run under the mutation its s33_mut line names and must report pass=0 fail=1.
+# Offline; no network, no gh, no TTY. This group has no legitimate skip.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "The itinerary key and the page key — version.read, the primitives alone:"
+
+S35_DA="$ROOT/examples/data-architecture-demo"
+S35_ID="$ROOT/examples/ideation-demo"
+s35_trip() { # <name> <example dir> -> a fresh copy under $WORK, never the tracked fixture; nothing if it failed
+  local t="$WORK/s35/$1"
+  rm -rf "$t"; mkdir -p "$WORK/s35"
+  if [ -n "$WORK" ] && cp -R "$2" "$t" && [ -f "$t/README.md" ]; then printf '%s' "$t"; fi
+}
+s35_key() { # <trip_dir> -> the itinerary key version.read reports, or nothing
+  local out
+  out="$(itinerary_version_read "$1")"
+  awk '$1 == "itinerary" && NF == 2 && length($2) == 64 && $2 ~ /^[0-9a-f]+$/ { print $2 }' <<<"$out"
+}
+s35_edit() { # <file> <perl substitution> -> 1 when a regular file's bytes changed, 0 otherwise (absent included)
+  local f="$1" o="$1.s35-before" r
+  if ! [ -f "$f" ]; then printf '0'; return 0; fi
+  cp "$f" "$o"
+  perl -0777 -pi -e "$2" "$f"
+  cmp -s "$o" "$f"; r=$?
+  if [ "$r" -eq 1 ]; then printf '1'; else printf '0'; fi
+  rm -f "$o"
+}
+# s35_row <id> <moves|holds> <prose> <example dir> <file>=<substitution> … — one verdict. MOVES requires the
+# key to change at every edit, HOLDS that it never does; both require every edit to have changed its file.
+s35_row() {
+  local id="$1" want="$2" prose="$3" t e f s k prev ks="" ch=1 hex=1 moved=0 held=0 n=0 got
+  t="$(s35_trip "$id" "$4")"; shift 4
+  prev="$(s35_key "$t")"; ks="$prev"
+  [ -n "$prev" ] || hex=0
+  for e in "$@"; do
+    f="${e%%=*}"; s="${e#*=}"; n=$((n+1))
+    if [ "$(s35_edit "$t/$f" "$s")" != 1 ]; then ch=0; fi
+    k="$(s35_key "$t")"; ks="$ks ${k:-<none>}"
+    if [ -z "$k" ]; then hex=0; elif [ "$k" = "$prev" ]; then held=$((held+1)); else moved=$((moved+1)); fi
+    prev="$k"
+  done
+  got=mixed
+  if [ "$hex" -ne 1 ]; then got=undetermined; elif [ "$moved" -eq "$n" ]; then got=moves; elif [ "$held" -eq "$n" ]; then got=holds; fi
+  if [ "$n" -gt 0 ] && [ "$ch" -eq 1 ] && [ "$got" = "$want" ]; then
+    PASS "$id: $prose — the itinerary key $got across $n edit(s), each of which changed its file"
+  else
+    FAIL "$id: $prose — want $want, got $got; edits changed their files=$ch; keys:$ks"
+  fi
+}
+
+s35_k1()  { s35_row S35-K1  moves "an itinerary body byte" "$S35_DA" 'outputs/final-itinerary.md=s/15:00/15:05/'; }
+s35_k1c() { s35_row S35-K1c holds "the itinerary front matter's generated: line" "$S35_DA" 'outputs/final-itinerary.md=s/^generated: .*$/generated: 2027-01-01/m'; }
+s35_k2()  { s35_row S35-K2  moves "an event-status Time cell" "$S35_DA" 'outputs/event-status.md=s/(\| May 14 \(Thu\) \| )15:00( \| \x60locked\x60)/${1}15:30${2}/'; }
+s35_k2c() { s35_row S35-K2c holds "an event-status Status cell" "$S35_DA" 'outputs/event-status.md=s/(\| 15:00 \| )\x60locked\x60/${1}\x60planned\x60/'; }
+s35_k3()  { s35_row S35-K3  moves "a ## Group line (Total travelers)" "$S35_DA" 'trip-context.md=s/(Total travelers:\*\* )3/${1}4/'; }
+s35_k3c() { s35_row S35-K3c holds "a line added inside ## Trip Style" "$S35_DA" 'trip-context.md=s/^## Trip Style\n/## Trip Style\nA line the site does not render.\n/m'; }
+s35_k4()  { s35_row S35-K4  moves "a links-reference byte" "$S35_DA" 'outputs/links-reference.md=s/\z/x/'; }
+s35_k5()  { s35_row S35-K5  moves "a venue-matrix byte" "$S35_DA" 'outputs/venue-matrix.md=s/\z/x/'; }
+s35_k6()  { s35_row S35-K6  holds "a ## Dietary & Health line" "$S35_DA" 'trip-context.md=s/No shellfish at any group meal/No shellfish or nuts at any group meal/'; }
+s35_k7a() { s35_row S35-K7a holds "a ## Logistics leg date" "$S35_DA" 'trip-context.md=s/(- \*\*Date:\*\* )May 14, 2026 \(Thu\)/${1}May 15, 2026 (Fri)/'; }
+s35_k7b() { s35_row S35-K7b moves "an ### Effective Planning Days [DERIVED] line" "$S35_DA" 'trip-context.md=s/Full planning days \(2 days\)/Full planning days (3 days)/'; }
+s35_k8a() { s35_row S35-K8a moves "an Accommodation Check-in time: line, then an [ENRICH] sub-block line" "$S35_DA" 'trip-context.md=s/(Check-in time:\*\* )2:00 PM/${1}3:00 PM/' 'trip-context.md=s/(### Transit Access \[ENRICH\]\n)/${1}- An added stop, 2 min walk\n/'; }
+s35_k8c() { s35_row S35-K8c holds "an Accommodation Booking status: line" "$S35_DA" 'trip-context.md=s/(Booking status:\*\* )Confirmed/${1}Under consideration/'; }
+s35_k8d() { s35_row S35-K8d holds "a ## Hard Constraints line, and its Applies to:" "$S35_DA" 'trip-context.md=s/No stair-heavy routing/No steep routing/' 'trip-context.md=s/\*Applies to:\* Robin\./*Applies to:* Robin, Alex./'; }
+s35_k8e() { s35_row S35-K8e holds "a ## Logistics flight line, a Confirmation code(s): line and a Primary traveler: line" "$S35_DA" 'trip-context.md=s/(Leg 1:\*\* )Origin -> OPO/${1}Origin -> LIS/' 'trip-context.md=s/(Confirmation code\(s\):\*\* ).*/${1}[A changed illustrative code]/' 'trip-context.md=s/(Primary traveler:\*\* )Alex/${1}Robin/'; }
+s35_k8f() { s35_row S35-K8f moves "a ## Group roster name" "$S35_DA" 'trip-context.md=s/^\| Sam \|/| Samir |/m'; }
+s35_k9()  { s35_row S35-K9  holds "a line inside each of ## Soft Preferences, ## Budget Posture and ## Current Itinerary Status" "$S35_DA" 'trip-context.md=s/^## Soft Preferences\n/## Soft Preferences\nAn added note.\n/m' 'trip-context.md=s/^## Budget Posture\n/## Budget Posture\nAn added note.\n/m' 'trip-context.md=s/^## Current Itinerary Status\n/## Current Itinerary Status\nAn added note.\n/m'; }
+s35_k10() { s35_row S35-K10 moves "a left-out heading misspelt by one byte" "$S35_DA" 'trip-context.md=s/^## Budget Posture$/## Budget Postur3/m'; }
+s35_k11() { s35_row S35-K11 moves "a new, unknown ## block" "$S35_DA" 'trip-context.md=s/\z/\n## Packing Notes\n\n- Bring an umbrella.\n/'; }
+s35_k12() { s35_row S35-K12 moves "ideation-demo, with no trip-context.md: a shortlist byte" "$S35_ID" 'outputs/destination-shortlist.md=s/\z/x/'; }
+s35_p()   { s35_row S35-P   holds "a person's own choice: travelers/alex.md, traveler-model.md, traveler-presence.md" "$S35_DA" 'travelers/alex.md=s/\z/x/' 'outputs/traveler-model.md=s/\z/x/' 'outputs/traveler-presence.md=s/\z/x/'; }
+
+# K13 — a keyed file present but not readable is undetermined, naming the file; CONTROL: the same copy readable.
+s35_k13() { # one verdict
+  local t u c o1 o2 k0
+  t="$(s35_trip S35-K13a "$S35_DA")"; rm -f "$t/outputs/venue-matrix.md"
+  ln -s "$t/outputs/zzq-s35-no-such-file.md" "$t/outputs/venue-matrix.md"
+  u="$(s35_trip S35-K13b "$S35_DA")"; rm -f "$u/outputs/venue-matrix.md"; mkdir "$u/outputs/venue-matrix.md"
+  c="$(s35_trip S35-K13c "$S35_DA")"
+  o1="$(itinerary_version_read "$t")"; o2="$(itinerary_version_read "$u")"; k0="$(s35_key "$c")"
+  if [ -n "$k0" ] && [[ "$o1" == 'undetermined '*'outputs/venue-matrix.md'* ]] && [[ "$o2" == 'undetermined '*'outputs/venue-matrix.md'* ]] && [ "$(printf '%s\n' "$o1" | wc -l | tr -d ' ')" = 1 ] && [ "$(printf '%s\n' "$o2" | wc -l | tr -d ' ')" = 1 ]; then
+    PASS "S35-K13: a keyed file present and unreadable — a dangling link, a directory — reads one undetermined record naming outputs/venue-matrix.md and no key; CONTROL — the readable copy keys"
+  else
+    FAIL "S35-K13: dangling link read [$o1], directory read [$o2] (want one undetermined record naming the file each); control key [${k0:-none}]"
+  fi
+}
+
+# IU — IDEATION × UNDECIDED, readable: the state is pre-plan UNDECIDED, trip-context.md is the one keyed file,
+# and a shortlist byte holds the key, because every component the shortlist renders is group-only.
+s35_iu() { # one verdict
+  local t out a b ch st fl
+  t="$(s35_trip S35-IU "$S35_ID")"
+  perl -pe 's/^\*\*Current mode:\*\* .*$/**Current mode:** IDEATION/' "$ROOT/templates/trip-context.template.md" > "$t/trip-context.md"
+  out="$(itinerary_version_read "$t")"; a="$(s35_key "$t")"
+  ch="$(s35_edit "$t/outputs/destination-shortlist.md" 's/\z/x/')"
+  b="$(s35_key "$t")"
+  st="$(awk '$1 == "state"' <<<"$out")"; fl="$(awk '$1 == "file" { print $2 }' <<<"$out")"
+  if [ -n "$a" ] && [ "$a" = "$b" ] && [ "$ch" = 1 ] && [ "$st" = 'state pre-plan UNDECIDED' ] && [ "$fl" = 'trip-context.md' ]; then
+    PASS "S35-IU: IDEATION × UNDECIDED keys trip-context.md alone, and a shortlist byte holds the key"
+  else
+    FAIL "S35-IU: state [$st] keyed [$(printf '%s' "$fl" | tr '\n' ' ')] (want pre-plan UNDECIDED and trip-context.md alone); keys [$a] [$b] changed=$ch (want equal, 1)"
+  fi
+}
+
+# PK — the page key: the first, a middle and the last byte each move it; version.read reports it for the trip's
+# newest site file; and it is not the older itinerary_digest of the same page.
+s35_pk() { # one verdict
+  local t p k0 k1 k2 k3 kr old
+  t="$(s35_trip S35-PK "$S35_DA")"; p="$t/outputs/s35-travel-site.html"
+  printf '<!doctype html><html><body><h1>Day 1</h1><p>15:00 Livraria Lello, timed entry, booked</p></body></html>\n' > "$p"
+  k0="$(page_key_of "$p")"
+  perl -0777 -pi -e 's/\A</[/' "$p"; k1="$(page_key_of "$p")"
+  perl -0777 -pi -e 's/15:00/15:01/' "$p"; k2="$(page_key_of "$p")"
+  perl -0777 -pi -e 's/\n\z/\r/' "$p"; k3="$(page_key_of "$p")"
+  kr="$(itinerary_version_read "$t" | awk '$1 == "page" { print $2 }')"
+  old="$(itinerary_digest "$p")"
+  if [[ "$k0" =~ ^[0-9a-f]{64}$ ]] && [[ "$k1" =~ ^[0-9a-f]{64}$ ]] && [[ "$k2" =~ ^[0-9a-f]{64}$ ]] && [[ "$k3" =~ ^[0-9a-f]{64}$ ]] && [ "$k0" != "$k1" ] && [ "$k1" != "$k2" ] && [ "$k2" != "$k3" ] && [ "$kr" = "$k3" ] && [ "$old" != "$k3" ]; then
+    PASS "S35-PK: the first, a middle and the last byte of the page each move the page key; version.read reports it; it is not the older digest of the same page"
+  else
+    FAIL "S35-PK: keys [$k0] [$k1] [$k2] [$k3] (want four distinct hex keys), version.read page [$kr], older digest [$old]"
+  fi
+}
+
+# DS — domain separation: version.read's own records rebuild the manifest it keyed, and those bytes, as a page,
+# give a page key that is not the itinerary key.
+s35_ds() { # one verdict
+  local t out key man f pk
+  t="$(s35_trip S35-DS "$S35_DA")"
+  out="$(itinerary_version_read "$t")"
+  key="$(awk '$1 == "itinerary" { print $2 }' <<<"$out")"
+  man="$_IV_DOMAIN
+$(awk '$1 == "state" || $1 == "file"' <<<"$out")
+"
+  f="$WORK/s35/ds-manifest.html"; printf '%s' "$man" > "$f"
+  pk="$(page_key_of "$f")"
+  if [[ "$key" =~ ^[0-9a-f]{64}$ ]] && [ "$(printf '%s' "$man" | _digest_of)" = "$key" ] && [[ "$pk" =~ ^[0-9a-f]{64}$ ]] && [ "$pk" != "$key" ]; then
+    PASS "S35-DS: the records rebuild the manifest the itinerary key is taken over, and the same bytes as a page key to something else"
+  else
+    FAIL "S35-DS: itinerary [$key], manifest digest [$(printf '%s' "$man" | _digest_of)], page key of the manifest's bytes [$pk] (want the first two equal, the third different)"
+  fi
+}
+
+# K14 — a read that would key no file yields no key. K14a: a trip path that is a regular file, and one that does
+# not exist, each read one undetermined record naming the trip directory. K14b: a directory holding no bound
+# file reads one undetermined record saying no file is keyed. CONTROL for both: the same directory, with the
+# demo's trip-context.md copied in, keys.
+s35_k14a() { # one verdict
+  local f m o1 o2 k0
+  f="$WORK/s35/S35-K14a-file"; mkdir -p "$WORK/s35"; printf 'not a trip\n' > "$f"
+  m="$WORK/s35/S35-K14a-zzq-no-such-trip"; rm -rf "$m"
+  o1="$(itinerary_version_read "$f")"; o2="$(itinerary_version_read "$m")"; k0="$(s35_key "$(s35_trip S35-K14a "$S35_DA")")"
+  if [ -n "$k0" ] && [ "$o1" = 'undetermined the trip directory is not a readable directory' ] && [ "$o2" = "$o1" ]; then
+    PASS "S35-K14a: a trip path that is a file, and one that does not exist, each read one undetermined record naming the trip directory and no key; CONTROL — a trip directory keys"
+  else
+    FAIL "S35-K14a: file read [$o1], missing read [$o2] (want one undetermined record naming the trip directory each); control key [${k0:-none}]"
+  fi
+}
+s35_k14b() { # one verdict
+  local t o k0
+  t="$WORK/s35/S35-K14b"; rm -rf "$t"; mkdir -p "$t/outputs"; printf 'not a bound file\n' > "$t/notes.md"
+  o="$(itinerary_version_read "$t")"
+  cp "$S35_DA/trip-context.md" "$t/trip-context.md"; k0="$(s35_key "$t")"
+  if [ -n "$k0" ] && [ "$o" = 'undetermined no keyed file is present' ]; then
+    PASS "S35-K14b: a trip directory holding no bound file reads one undetermined record and no key; CONTROL — with trip-context.md added it keys"
+  else
+    FAIL "S35-K14b: empty-trip read [$o] (want 'undetermined no keyed file is present'); control key [${k0:-none}]"
+  fi
+}
+
+S35_ROWS='s35_k1 s35_k1c s35_k2 s35_k2c s35_k3 s35_k3c s35_k4 s35_k5 s35_k6 s35_k7a s35_k7b s35_k8a s35_k8c s35_k8d s35_k8e s35_k8f s35_k9 s35_k10 s35_k11 s35_k12 s35_k13 s35_k14a s35_k14b s35_p s35_iu s35_pk s35_ds'
+for s35fn in $S35_ROWS; do "$s35fn"; done
+
+# ── ARMED-RED: each row under the mutation of the primitive its line names must report pass=0 fail=1.
+s35_m_lo_add()  { _IV_LEFT_OUT_BLOCKS="$_IV_LEFT_OUT_BLOCKS
+$1"; }
+s35_m_lo_drop() { _IV_LEFT_OUT_BLOCKS="$(s33_sub "$_IV_LEFT_OUT_BLOCKS" "
+$1" '')"; }
+s35_m_prog()    { _IV_PROG="$(s33_sub "$_IV_PROG" "$1" "$2")"; }
+s35_m_rows()    { eval "_build_source_rows() { printf '%s\n' $1; }"; }
+s33_mut "S35-K1-mut"  "the plain kind keying no bytes" 's35_m_prog "return \$s;
+}
+sub state_of" "return q();
+}
+sub state_of"' s35_k1
+s33_mut "S35-K1c-mut" "front matter kept in the canonical bytes" 's35_m_prog "\$s = unfront(\$s);" ""' s35_k1c
+s33_mut "S35-K2-mut"  "the event-status Time column dropped (_IV_STATUS_KEEP=4)" '_IV_STATUS_KEEP=4' s35_k2
+s33_mut "S35-K2c-mut" "the Status column kept (_IV_STATUS_KEEP=6)" '_IV_STATUS_KEEP=6' s35_k2c
+s33_mut "S35-K3-mut"  "## Group added to the left-out list" 's35_m_lo_add "## Group"' s35_k3
+s33_mut "S35-K3c-mut" "the left-out list emptied" '_IV_LEFT_OUT_BLOCKS=""' s35_k3c
+s33_mut "S35-K4-mut"  "the bound set narrowed to trip-context.md" 's35_m_rows trip-context.md' s35_k4
+s33_mut "S35-K5-mut"  "the bound set narrowed to trip-context.md" 's35_m_rows trip-context.md' s35_k5
+s33_mut "S35-K6-mut"  "## Dietary & Health dropped from the left-out list" 's35_m_lo_drop "## Dietary & Health"' s35_k6
+s33_mut "S35-K7a-mut" "## Logistics dropped from the left-out list" 's35_m_lo_drop "## Logistics"' s35_k7a
+s33_mut "S35-K7b-mut" "the planning-days sub-block rule off (_IV_KEPT_SUBBLOCK empty)" '_IV_KEPT_SUBBLOCK=""' s35_k7b
+s33_mut "S35-K8a-mut" "## Accommodation added to the left-out list" 's35_m_lo_add "## Accommodation"' s35_k8a
+s33_mut "S35-K8c-mut" "the booking-status line rule off (_IV_DROPPED_LINE empty)" '_IV_DROPPED_LINE=""' s35_k8c
+s33_mut "S35-K8d-mut" "## Hard Constraints dropped from the left-out list" 's35_m_lo_drop "## Hard Constraints"' s35_k8d
+s33_mut "S35-K8e-mut" "## Logistics dropped from the left-out list" 's35_m_lo_drop "## Logistics"' s35_k8e
+s33_mut "S35-K8f-mut" "## Group added to the left-out list" 's35_m_lo_add "## Group"' s35_k8f
+s33_mut "S35-K9-mut"  "the left-out list emptied" '_IV_LEFT_OUT_BLOCKS=""' s35_k9
+s33_mut "S35-K10-mut" "left-out headings matched on all but their last byte" 's35_m_prog "return \$out->{\$blk}; }" "return scalar grep { substr(\$_, 0, -1) eq substr(\$blk, 0, -1) } keys %\$out; }"' s35_k10
+s33_mut "S35-K11-mut" "an allowlist of the four kept blocks in place of the left-out list" 's35_m_prog "return \$out->{\$blk}; }" "return (\$out->{\$blk} or (\$blk ne q() and \$blk !~ /\\A## (?:Mode|Destination|Accommodation|Group)\\z/)); }"' s35_k11
+s33_mut "S35-K12-mut" "an absent trip-context.md read as IDEATION × UNDECIDED" 's33_rewrite itinerary_version_read "st=unrecognized" "st=\"pre-plan IDEATION UNDECIDED\""' s35_k12
+s33_mut "S35-K13-mut" "the presence probe reading only regular files, so an unreadable one is absent" 's33_rewrite itinerary_version_read "[ -e \"\$d/\$p\" ] || [ -L \"\$d/\$p\" ]" "[ -f \"\$d/\$p\" ]"' s35_k13
+s33_mut "S35-K14a-mut" "the trip-directory guard off" 's33_rewrite itinerary_version_read "if ! [ -d \"\$d\" ] || ! [ -r \"\$d\" ] || ! [ -x \"\$d\" ]; then" "if false; then"' s35_k14a
+s33_mut "S35-K14b-mut" "the no-keyed-file guard off" 's33_rewrite itinerary_version_read "if [ -z \"\$keyed\" ]; then" "if false; then"' s35_k14b
+s33_mut "S35-P-mut"   "the bound set widened by the three personal-choice files" 's35_m_rows "trip-context.md outputs/final-itinerary.md outputs/links-reference.md outputs/venue-matrix.md outputs/event-status.md outputs/destination-shortlist.md travelers/alex.md outputs/traveler-model.md outputs/traveler-presence.md"' s35_p
+s33_mut "S35-IU-mut"  "the group-only rule off (no group-only component read)" '_group_only_rows() { :; }' s35_iu
+s33_mut "S35-PK-mut"  "the page key taken over the first 64 bytes only" 's35_m_prog "my \$s = slurp(\$ARGV[0]); print" "my \$s = substr(slurp(\$ARGV[0]), 0, 64); print"' s35_pk
+s33_mut "S35-DS-mut"  "the page domain line dropped" 's35_m_prog "\$ENV{PAGE_DOMAIN} . \"\\n\" . \$s" "\$s"' s35_ds
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group T, #719 — THE APPROVAL PAIR ON THE RENDER: the schema's two fields, the band's statement,

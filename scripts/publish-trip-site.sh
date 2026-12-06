@@ -5321,6 +5321,304 @@ _build_source_wellformed() {
   return 0
 }
 
+# ── THE ITINERARY KEY AND THE PAGE KEY (version.read) ────────────────────────────────────────────────────
+# Two primitives, wired into nothing yet: no gate, record or subcommand reads them, so publishing behaves as it
+# did before they were added.
+#
+# itinerary_version_read <trip_dir> prints records on stdout and returns 0 on every path:
+#   itinerary <64 hex>                 the SHA-256 of the manifest below
+#   page <64 hex> | page none          page_key_of the trip's newest outputs/*-travel-site.html, or none on file
+#   state <pre-plan|plan> <DECIDED|UNDECIDED> | state unrecognized
+#   file <path> <64 hex>               one per keyed file, sorted by path: the SHA-256 of its canonical bytes
+# or, where any of that cannot be read, exactly one record and no key:
+#   undetermined <cause>               the cause names the file or the fence that could not be read
+#
+# THE MANIFEST is the domain line, then the state line, then the file lines, each ended by one line feed:
+#   travel-planner/itinerary-version/1
+#   state <pre-plan|plan> <DECIDED|UNDECIDED>        (or: state unrecognized)
+#   file <path> <sha256 of that file's canonical bytes>
+# so the itinerary key is a pure function of the state and the canonical bytes of the keyed files.
+#
+# THE KEYED FILES are the `bound` rows of § 9.1's fence (_build_source_rows) present in the trip. Present
+# means the path exists, or is a link; a present file that is not a readable regular file is undetermined,
+# never absent. A fence read in part, or yielding no `bound` row, is undetermined. For a recognized state the
+# render table (round-trip-contract-artifacts) leaves a file out where exactly one of its rows covers the
+# state and that row is `excluded`, or is `rendered` with a non-empty home every component of which is in
+# the group-only-components fence, read through its element fence where the home names one. No row, two
+# rows, a malformed table, or an element fence that does not read: the file is keyed. A trip state that is
+# absent or unrecognized keys every bound file present, and is not by itself undetermined. Two reads key
+# nothing and are undetermined instead, since a key over no file is one constant that never moves: a trip
+# path that is not a readable directory, and a trip in which no file is keyed.
+#
+# THE STATE is read from trip-context.md: exactly one `**Current mode:**` line whose trimmed value is IDEATION
+# (pre-plan) or one of the four plan modes (plan), and exactly one `- **Primary destination:**` line, a
+# bracketed placeholder being UNDECIDED and any other value DECIDED. Anything else is unrecognized.
+#
+# CANONICAL BYTES, by byte-exact rules only; no rule reads the plan's prose, and every failure of a rule
+# puts more in the key:
+#   1. CRLF becomes LF.
+#   2. A leading front-matter block is left out where line 1 is exactly `---` and a later line is exactly
+#      `---`; otherwise the whole file counts.
+#   3. trip-context.md counts whole less the `##` blocks _IV_LEFT_OUT_BLOCKS names, each matched on an exact
+#      heading line and running to the next line starting `## `; less, inside the block the first line of
+#      _IV_DROPPED_LINE names, every line starting with its second line; and keeping, inside the left-out
+#      block the first line of _IV_KEPT_SUBBLOCK names, the sub-block its second line heads, from that exact
+#      line to the next line starting `## ` or `### `. A misspelt or unknown heading counts.
+#   4. outputs/event-status.md, under exactly one header line equal to _IV_STATUS_HEADER, keeps the first
+#      _IV_STATUS_KEEP cells of each `|` row of the table that header opens; any other header, or the header
+#      more than once, and the whole file counts. The two forms carry distinct first lines, so neither can
+#      equal the other.
+#   5. Every other keyed file counts byte for byte.
+#
+# page_key_of <file> prints the SHA-256 of _PAGE_KEY_DOMAIN, a line feed, then the file's bytes as they sit on
+# disk, and returns 0; or prints nothing and returns 1 where the file does not read. Nothing is excised and
+# nothing is parsed. The page domain line keeps a page key from ever equalling an itinerary key, and the
+# preimage is raw bytes, so it never equals the older itinerary_digest's normalized text.
+#
+# The block list is the operator's ruling and lives in one constant; changing the ruling changes it alone.
+# The three constants are assigned, not declared readonly, so a test can measure a changed list.
+_IV_DOMAIN='travel-planner/itinerary-version/1'
+_PAGE_KEY_DOMAIN='travel-planner/page/1'
+_IV_LEFT_OUT_BLOCKS='## Soft Preferences
+## Trip Style
+## Budget Posture
+## Weather Context [ENRICH]
+## Destination Baseline [ENRICH]
+## Events & Calendar [ENRICH]
+## Possible Day Trips
+## Locked Elements
+## Current Itinerary Status
+## Validation Requirements
+## Notes for All Agents
+## Dietary & Health
+## Hard Constraints
+## Logistics'
+_IV_KEPT_SUBBLOCK='## Logistics
+### Effective Planning Days [DERIVED]'
+_IV_DROPPED_LINE='## Accommodation
+- **Booking status:**'
+_IV_STATUS_HEADER='| Event ID | Venue | Event | Day | Time | Status | Requires booking? | Needs booking (derived) | Notes |'
+_IV_STATUS_KEEP=5
+
+# The one perl program behind both keys. Operations: `digest <kind> <file>` and `canon <kind> <file>`, kind
+# being context, status or plain; `state <file>`; `keep <spec> <mode> <disposition> <group-only tokens>
+# <path>…`; `page <file>`. A file that does not open exits 3 with nothing printed.
+_IV_PROG='
+use strict; use warnings;
+use Digest::SHA qw(sha256_hex);
+binmode STDOUT;
+my $op = shift @ARGV;
+exit 2 unless defined $op;
+sub slurp { my ($p) = @_; exit 3 unless -f $p; open(my $h, "<:raw", $p) or exit 3; local $/; my $s = <$h>; close($h) or exit 3; return defined $s ? $s : q(); }
+sub unfront { my ($s) = @_; return ($s =~ /\A---\n(?:[^\n]*\n)*?---(?:\n|\z)/) ? substr($s, $+[0]) : $s; }
+sub left_out { my ($out, $blk) = @_; return $out->{$blk}; }
+sub context {
+  my ($s) = @_;
+  my %out = map { $_ => 1 } grep { length } split /\n/, (defined $ENV{IV_LEFT_OUT} ? $ENV{IV_LEFT_OUT} : q());
+  my ($subp, $subh) = split /\n/, (defined $ENV{IV_KEPT_SUB} ? $ENV{IV_KEPT_SUB} : q()), 2;
+  my ($dropb, $dropp) = split /\n/, (defined $ENV{IV_DROPPED_LINE} ? $ENV{IV_DROPPED_LINE} : q()), 2;
+  $subp = "\n" unless defined $subp and defined $subh and length $subh;
+  $dropb = "\n" unless defined $dropb and defined $dropp and length $dropp;
+  my ($blk, $insub, $o) = (q(), 0, q());
+  for my $l ($s =~ /[^\n]*\n|[^\n]+\z/g) {
+    my $t = $l; $t =~ s/\n\z//;
+    if (substr($t, 0, 3) eq "## ") { $blk = $t; $insub = 0; }
+    elsif ($blk eq $subp and substr($t, 0, 4) eq "### ") { $insub = ($t eq $subh) ? 1 : 0; }
+    if (left_out(\%out, $blk)) { $o .= $l if $insub and $blk eq $subp; next; }
+    next if $blk eq $dropb and index($t, $dropp) == 0;
+    $o .= $l;
+  }
+  return $o;
+}
+sub status {
+  my ($s) = @_;
+  my $h = defined $ENV{IV_STATUS_HEADER} ? $ENV{IV_STATUS_HEADER} : q();
+  my $k = defined $ENV{IV_STATUS_KEEP} ? $ENV{IV_STATUS_KEEP} : q();
+  my @l = split /\n/, $s, -1;
+  my $n = grep { $_ eq $h } @l;
+  return "whole\n" . $s unless $n == 1 and length $h and $k =~ /\A[1-9]\z/;
+  my ($in, $o) = (0, "columns\n");
+  for my $t (@l) {
+    if ($t eq $h) { $in = 1; $o .= "L$t\n"; next; }
+    if ($in and substr($t, 0, 1) eq "|") {
+      my @c = split /\|/, $t, -1;
+      if (@c == 11 and substr($t, -1) eq "|" and index($t, "\\|") < 0) { $o .= "R|" . join("|", @c[1 .. $k]) . "|\n"; next; }
+      $o .= "L$t\n"; next;
+    }
+    $in = 0; $o .= "L$t\n";
+  }
+  return $o;
+}
+sub canonical {
+  my ($kind, $p) = @_;
+  my $s = slurp($p); $s =~ s/\r\n/\n/g; $s = unfront($s);
+  return context($s) if $kind eq "context";
+  return status($s) if $kind eq "status";
+  return $s;
+}
+sub state_of {
+  my ($s) = @_; $s =~ s/\r\n/\n/g;
+  my @m = ($s =~ /^\*\*Current mode:\*\*(.*)$/mg);
+  my @d = ($s =~ /^- \*\*Primary destination:\*\*(.*)$/mg);
+  return "unrecognized" unless @m == 1 and @d == 1;
+  my ($m, $d) = ($m[0], $d[0]);
+  for ($m, $d) { s/\A[ \t]+//; s/[ \t\r]+\z//; }
+  my $c = $m eq "IDEATION" ? "pre-plan" : ($m =~ /\A(?:DISCOVERY|ENRICHMENT|ITERATION|RESEQUENCING)\z/ ? "plan" : q());
+  return "unrecognized" unless length $c;
+  return join(" ", $c, $m, ($d =~ /\A\[.*\]\z/s) ? "UNDECIDED" : "DECIDED");
+}
+sub fence {
+  my ($lines, $tag) = @_;
+  my ($n, $in, @r) = (0, 0);
+  for my $x (@$lines) {
+    if (not $in and $x eq "```$tag") { $n++; $in = 1; next; }
+    if ($in and $x eq "```") { $in = 0; next; }
+    next unless $in;
+    my $t = $x; $t =~ s/\A\s+//; $t =~ s/\s+\z//;
+    next if $t eq q() or substr($t, 0, 1) eq "#";
+    push @r, $t;
+  }
+  return ($n == 1 and not $in) ? \@r : undef;
+}
+sub cell { my ($c, $v) = @_; for my $x (split /,/, $c) { $x =~ s/\A\s+//; $x =~ s/\s+\z//; return 1 if $x eq $v; } return 0; }
+sub keep {
+  my ($spec, $mode, $disp, $go, @paths) = @_;
+  my %go = map { $_ => 1 } grep { length } split /\s+/, $go;
+  open(my $h, "<:raw", $spec) or return @paths;
+  my @L = map { my $x = $_; $x =~ s/\r?\n\z//; $x } <$h>;
+  close($h);
+  my $rt = fence(\@L, "round-trip-contract-artifacts");
+  return @paths unless $rt;
+  my @rows;
+  for my $r (@$rt) { my @f = split /\s\s+/, $r; return @paths unless @f == 5; push @rows, \@f; }
+  my @k;
+  PATH: for my $p (@paths) {
+    my @hit = grep { $_->[0] eq $p and cell($_->[1], $mode) and cell($_->[2], $disp) } @rows;
+    if (@hit != 1) { push @k, $p; next; }
+    next if $hit[0][3] eq "excluded";
+    if ($hit[0][3] ne "rendered") { push @k, $p; next; }
+    my @comp;
+    for my $part (split /\|/, $hit[0][4]) {
+      next if $part eq q();
+      if ($part =~ /\Aelements:(.+)\z/) {
+        my $ef = fence(\@L, $1);
+        unless ($ef) { push @k, $p; next PATH; }
+        for my $e (@$ef) {
+          my @x = split /\s\s+/, $e;
+          unless (@x >= 3) { push @k, $p; next PATH; }
+          push @comp, grep { length } split /\|/, $x[2] if $x[1] eq "rendered";
+        }
+      } else { push @comp, $part; }
+    }
+    next if @comp and not grep { not $go{$_} } @comp;
+    push @k, $p;
+  }
+  return @k;
+}
+if ($op eq "digest") { print sha256_hex(canonical($ARGV[0], $ARGV[1])); exit 0; }
+if ($op eq "canon") { print canonical($ARGV[0], $ARGV[1]); exit 0; }
+if ($op eq "state") { print state_of(slurp($ARGV[0])), "\n"; exit 0; }
+if ($op eq "keep") { print map { "$_\n" } keep(@ARGV); exit 0; }
+if ($op eq "page") { my $s = slurp($ARGV[0]); print sha256_hex($ENV{PAGE_DOMAIN} . "\n" . $s); exit 0; }
+exit 2;
+'
+
+_iv_perl() { # <op> [args…] -> the program's output; its status is the program's
+  IV_LEFT_OUT="$_IV_LEFT_OUT_BLOCKS" IV_KEPT_SUB="$_IV_KEPT_SUBBLOCK" IV_DROPPED_LINE="$_IV_DROPPED_LINE" \
+  IV_STATUS_HEADER="$_IV_STATUS_HEADER" IV_STATUS_KEEP="$_IV_STATUS_KEEP" PAGE_DOMAIN="$_PAGE_KEY_DOMAIN" \
+    perl -e "$_IV_PROG" "$@"
+}
+
+_iv_kind() { # <bound path> -> the canonical-bytes kind its digest is taken under
+  case "$1" in
+    trip-context.md)         printf 'context' ;;
+    outputs/event-status.md) printf 'status' ;;
+    *)                       printf 'plain' ;;
+  esac
+}
+
+page_key_of() { # <file> -> 64 lowercase hex, rc 0; or nothing, rc 1
+  local k
+  [ -f "$1" ] && [ -r "$1" ] || return 1
+  k="$(_iv_perl page "$1")" || return 1
+  [[ "$k" =~ ^[0-9a-f]{64}$ ]] || return 1
+  printf '%s\n' "$k"
+}
+
+itinerary_version_read() { # <trip_dir> -> records on stdout (above); returns 0
+  local d="$1" bound cand wf p present="" st cls disp keyed dg man key page pk files=""
+  # A path that is not a readable directory keys nothing, so it never yields a key: a key over no file
+  # would be the same constant for every mistyped path, and would read as unchanged.
+  if ! [ -d "$d" ] || ! [ -r "$d" ] || ! [ -x "$d" ]; then
+    printf 'undetermined the trip directory is not a readable directory\n'; return 0
+  fi
+  bound="$(_build_source_rows)"
+  cand="$(_build_source_candidates)"; wf="$(_build_source_wellformed)"
+  if [ -z "$bound" ]; then
+    printf 'undetermined the bound rows of the publish-contract-artifacts fence read none\n'; return 0
+  fi
+  if [ "$cand" != "$wf" ]; then
+    printf 'undetermined the publish-contract-artifacts fence reads in part: %s rows offered, %s well-formed\n' "$cand" "$wf"; return 0
+  fi
+  # Every bound file present is probed before any is read: present and not a readable regular file is held.
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    if [ -e "$d/$p" ] || [ -L "$d/$p" ]; then
+      if [ -f "$d/$p" ] && [ -r "$d/$p" ]; then
+        present="$present$p
+"
+      else
+        printf 'undetermined %s is present and is not a readable regular file\n' "$p"; return 0
+      fi
+    fi
+  done <<<"$bound"
+  st=unrecognized
+  case "$present" in
+    *'trip-context.md
+'*)
+      if ! st="$(_iv_perl state "$d/trip-context.md")"; then
+        printf 'undetermined trip-context.md did not read\n'; return 0
+      fi ;;
+  esac
+  if [ "$st" = unrecognized ]; then
+    keyed="$present"
+  else
+    cls="${st%% *}"; disp="${st##* }"; p="${st#* }"; p="${p% *}"
+    # shellcheck disable=SC2086
+    if ! keyed="$(_iv_perl keep "$_BUILD_SOURCES_SPEC" "$p" "$disp" "$(_group_only_rows | tr '\n' ' ')" $present)"; then
+      keyed="$present"
+    fi
+    st="$cls $disp"
+  fi
+  if [ -z "$keyed" ]; then
+    printf 'undetermined no keyed file is present\n'; return 0
+  fi
+  man="$_IV_DOMAIN
+state $st
+"
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    if ! dg="$(_iv_perl digest "$(_iv_kind "$p")" "$d/$p")" || ! [[ "$dg" =~ ^[0-9a-f]{64}$ ]]; then
+      printf 'undetermined %s did not read\n' "$p"; return 0
+    fi
+    files="${files}file $p $dg
+"
+  done <<<"$(printf '%s' "$keyed" | LC_ALL=C sort)"
+  man="$man$files"
+  key="$(printf '%s' "$man" | _digest_of)"
+  if ! [[ "$key" =~ ^[0-9a-f]{64}$ ]]; then
+    printf 'undetermined the manifest did not digest\n'; return 0
+  fi
+  page="$(newest_site_html "$d")"
+  if [ -z "$page" ]; then
+    pk=none
+  elif ! pk="$(page_key_of "$page")"; then
+    printf 'undetermined %s did not read\n' "${page#"$d"/}"; return 0
+  fi
+  printf 'itinerary %s\npage %s\nstate %s\n%s' "$key" "$pk" "$st" "$files"
+  return 0
+}
+
 # _field_class_values <trip_dir> -> records on stdout, tab-separated:
 #   V  <selector> <value>   a stated value of a declared field, from a value source on file
 #   NOTE <what>             a value source not on file, or a person reference that does not resolve
