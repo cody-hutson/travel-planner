@@ -117,13 +117,14 @@ they declined the count (rule 15), the block ends with these lines, each opening
 
 ```
 interview-return form <the form's form: path> <its form-version>
-interview-return styles <each interview style you used, in order: warm, brisk or gentle>
-interview-return field <section> | <label> | <unit> | <kind> <n> | …
+interview-return styles <the name of each interview style you used, in order, separated by a space and not a comma>
+interview-return field <section> | <bare label> | <unit> | <kind> <n> | …
 ```
 
 One `field` line for each field you put, in the order you first put it, and none for a field you
-never put. The section and the label are spelled as the form spells them. `<unit>` is the repeat
-unit's number, counting from 1, or `-` outside one; an unlabelled line is `(unlabelled <n>)`,
+never put. The section is the field's heading as the form prints it, without the `##`; the bare
+label is the label's own words, without the ⭐, the `**` and the colon the block keeps. `<unit>` is
+the repeat unit's number, counting from 1, or `-` outside one; an unlabelled line is `(unlabelled <n>)`,
 counted in its section; the title line is `-` for its section and `(title)` for its label. Each
 line carries every kind rule 17 names, in that rule's order, with its count, `0` included. Nothing
 else goes there: no time, no date, no length, no name, and no line shaped like a field line. The
