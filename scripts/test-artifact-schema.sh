@@ -33139,6 +33139,7 @@ cf8_assert() {
   # The pinned-bracket readings of a reworded field: each "<file>|<field>" of a pinned conversation, its
   # key one the copy rewords, whose OW-C reading passes on the unreworded copy and not with no former
   # label declared; pmf their conversations.
+  # shellcheck disable=SC2046  # a deliberate split: cf_files prints one path a line, and cf_crev takes those paths as words, its argument list
   pm="$(LC_ALL=C awk -F'\t' -v P=" $(cf_crev $(cf_files "$bs/examples/interview-conversations") | cut -f1 | tr '\n' ' ')" -v K=" $(cut -f1 <<<"$rwt" | tr '\n' ' ')" '
       function rk(f) { sub(/#[0-9]+$/, "", f); return index(K, " " f " ") > 0 }
       $1 == "VERDICT" && $4 == "OW-C" && index(P, " " $2 " ") && rk($5) { k = $2 "|" $5; if (FILENAME == ARGV[1]) B[k] = $6; else if (B[k] == "pass" && $6 != "pass") printf " %s", k }
