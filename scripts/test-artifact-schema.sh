@@ -34771,7 +34771,9 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        line whose grader's value alone is MET, green; the ND with the operator's ruling on the
 #        planted line, green. THE TOKEN BOUND, on copies: a ruling naming <field>#2 leaves the planted
 #        line on <field> unruled, red; one whose token a comma ends, and one standing after that
-#        neighbour, rule it, green
+#        neighbour, rule it, green. Each control reads only a finding on the planted field, so a real
+#        unruled mech line of another field in the block, which the planted MET stands against too,
+#        neither fires a control nor holds one red
 #   RB7  no re-roll (#2200 F3, B3, K10): each draws key — card blob, form blob, archetype — and each
 #        grader-draws key — conversation id, rubric blob — stands once in the ledger, two blobs one
 #        blob when either begins the other (#2214 item 6, D-1); each draws line's seq runs 1..k;
@@ -34786,7 +34788,11 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        first carries the operator's regrade <n>. CONTROLS on copies: a second graded draw, a
 #        run-seq gap, a voided:carrier-calls, a regrade with no adjudication, a void whose session
 #        recorded a grade and a void citing no result line, each red; that regrade adjudicated, and a
-#        void citing its session's failed check, green. THE KEY ONCE (#2214 item 6): a draws line
+#        void citing its session's failed check, green. The regrade and the voids are planted as the
+#        draw after the k entries the line the block reads already holds, numbered k+1 and renumbering
+#        none of them, so they hold on a block at any draw: the regrade becomes the block's
+#        grader-draw and grader-session, its ruling an entry added to the block's adjudication, and a
+#        void leaves the block's draw as it stands. THE KEY ONCE (#2214 item 6): a draws line
 #        copied verbatim, a draws line of the same key with another run-id, the same with its two
 #        blobs cut to seven characters, and a grader-draws line copied verbatim, each red; a draws
 #        line of the same card blob and archetype under another form blob, green — the record's own
@@ -35589,6 +35595,9 @@ rb5_assert() {
   n="$(awk -F'\t' '$1 == "N" { print $2 " mech line(s) reaching " $3 " citing dimension(s)" }' <<<"$p")"
   # The plants: R-2, which cites OW-C, shown MET against a planted OW-C fail and against a planted ND,
   # on a one-value line and as a two-value line's rule's value. r2 is R-2's line as the record holds it.
+  # Each control reads only a finding on the planted field, f: a real unruled mech line of another
+  # field in the block, which a planted R-2 = MET shows against too, neither fires a control nor holds
+  # one red, whatever findings the record carries.
   r2="$(awk -F'\t' -v id="$RB_GEN1" '$1 == "DIM" && $2 == id && $3 == "R-2"' <<<"$RB_REC_ROWS" | rb_dimline)"
   d="$(rb_rec_copy rb5-fail)"; c1=""
   rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
@@ -35608,7 +35617,7 @@ rb5_assert() {
   d="$(rb_rec_copy rb5-grader)"; c5="unplanted"
   rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = NOT-MET ; grader MET ; turns T1 ; «planted»" \
-    && c5="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' '$1 == "P" && index($2, "R-2 shows MET")')"
+    && c5="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
   # An overturn's operator's value, which SEAM-5 reads as it reads the rule's: R-2 overturned to MET by
   # an adjudication entry, its line "R-2 = MET ; grader NOT-MET", against a planted OW-C fail.
   d="$(rb_rec_copy rb5-overturn)"; c6=""; a="$(awk -F'\t' -v id="$RB_GEN1" '$1 == "KEY" && $2 == id && $3 == "adjudication" { print $4 }' <<<"$RB_REC_ROWS")"
@@ -35630,12 +35639,12 @@ rb5_assert() {
   rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; turns T1 ; «planted»" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "adjudication: $a" "adjudication: $([ "$a" = "pending" ] || printf '%s; ' "$a")2026-11-09 mech OW-C $f, ruled planted" \
-    && c8="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' '$1 == "P" && index($2, "R-2 shows MET")')"
+    && c8="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
   d="$(rb_rec_copy rb5-bound-second)"
   rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; turns T1 ; «planted»" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "adjudication: $a" "adjudication: $([ "$a" = "pending" ] || printf '%s; ' "$a")2026-11-09 mech OW-C $f#2 planted, a neighbour; 2026-11-09 mech OW-C $f ruled planted" \
-    && c9="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' '$1 == "P" && index($2, "R-2 shows MET")')"
+    && c9="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
   if [ ! -f "$RB_RECORD" ]; then
     FAIL "RB5: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent, so no dimension can be held to a mechanical line"
   elif [ -n "$(awk -F'\t' '$1 == "NE"' <<<"$p")" ]; then
@@ -35685,26 +35694,34 @@ rb7_ctl() {
   rb7_eval "$d/$CF_RECORD" "$CF_TOK_F" "$d" | awk -F'\t' -v w="$want" '$1 == "P" && (w == "" || index($2, w)) { print $2 }'
 }
 rb7_assert() {
-  local p n de ge gs gd gn gx gk c1 c2 c3 c4 c4n c5 c5n c6 dc df da gl ar k1 k2 k3 k4 k5 T=$'\t' N=$'\n'
+  local p n de ge gs gd gn gx gm gq gv ga c1 c2 c3 c4 c4n c5 c5n c6 dc df da gl ar k1 k2 k3 k4 k5 T=$'\t' N=$'\n'
   p="$(rb7_eval "$RB_RECORD" "$CF_TOK_F" "$CF_DIR")"
   n="$(awk -F'\t' '$1 == "N" { print $2 " draws line(s), " $3 " grader-draws line(s) and " $4 " grader-result line(s)" }' <<<"$p")"
   de="$(awk -F'\t' '$1 == "DRAWS" { print $6; exit }' <<<"$RB_REC_ROWS")"
   # The regrade and void controls plant on the grader-draws line the first generated conversation's
   # block reads at its rubric revision, found by the main limb's own reading (READ), never on the
   # first line naming it, which a sitting at a later rubric leaves historical. The ledger keeps its order.
+  # Each plant is bound to that line's own draw count, gm: it adds draw gq = gm + 1 after the entries
+  # the line holds and renumbers none of them, so a block already regraded, its draws and its rulings
+  # standing, neither neutralises a control nor holds one red. The regrade becomes the block's
+  # grader-draw and grader-session; its ruling is an entry added to the block's adjudication, standing
+  # alone where it reads pending; a void leaves the block's draw and session as they stand.
   gn="$(awk -F'\t' '$1 == "READ" && $2 == "'"$RB_GEN1"'" { print $3; exit }' <<<"$p")"
   ge="$(awk -F'\t' '$1 == "READ" && $2 == "'"$RB_GEN1"'" { print $5; exit }' <<<"$p")"
-  gx="$(awk -v n="$gn" 'n != "" && NR == n + 0 { print; exit }' "$RB_RECORD" 2>/dev/null)"; gk="${gx%%" = "*}"
+  gx="$(awk -v n="$gn" 'n != "" && NR == n + 0 { print; exit }' "$RB_RECORD" 2>/dev/null)"
+  gm="$(awk -F';' 'NF { print NF; exit }' <<<"$ge")"; gq="$(( ${gm:-0} + 1 ))"
   gd="$(awk -F'\t' '$1 == "KEY" && $2 == "'"$RB_GEN1"'" && $3 == "grader-draw" { print $4 }' <<<"$RB_REC_ROWS")"
+  gv="$(awk -F'\t' '$1 == "KEY" && $2 == "'"$RB_GEN1"'" && $3 == "grader-session" { print $4 }' <<<"$RB_REC_ROWS")"
   gs="$(awk -F'\t' '$1 == "KEY" && $2 == "'"$RB_GEN1"'" && $3 == "adjudication" { print $4 }' <<<"$RB_REC_ROWS")"
+  ga="2026-11-09 regrade $gq planted"; [ "$gs" = "pending" ] || ga="$gs; $ga"
   c1="$(rb7_ctl rb7-second "entries graded or ended" "L$T = $de$T = $de; 2:planted-run:graded")"
   c2="$(rb7_ctl rb7-gap "does not run 1..k" "L$T = $de$T = 2${de#1}")"
   c3="$(rb7_ctl rb7-calls "carrier-calls, not a carrier stop" "L$T = $de$T = 1:planted-run:voided:carrier-calls; 2${de#1}")"
-  c4="$(rb7_ctl rb7-regrade "with no regrade 2" "L$T$N$gx$N$T$N$gk = 1:planted-gs; 2${ge#1}$N" "A${T}grader-result: planted-gs = graded$T" "B${T}grader-draw: $gd${T}grader-draw: 2")"
-  c4n="$(rb7_ctl rb7-regrade-ruled "" "L$T$N$gx$N$T$N$gk = 1:planted-gs; 2${ge#1}$N" "A${T}grader-result: planted-gs = graded$T" "B${T}grader-draw: $gd${T}grader-draw: 2" "B${T}adjudication: $gs${T}adjudication: 2026-11-09 regrade 2 planted")"
-  c5="$(rb7_ctl rb7-void-graded "recorded a grade" "L$T$N$gx$N$T$N$gk = 1:planted-gs:voided:carrier-auth; 2${ge#1}$N" "A${T}grader-result: planted-gs = graded$T" "B${T}grader-draw: $gd${T}grader-draw: 2")"
-  c5n="$(rb7_ctl rb7-void-check "" "L$T$N$gx$N$T$N$gk = 1:planted-gs:voided:carrier-auth; 2${ge#1}$N" "A${T}grader-result: planted-gs = check:json-schema$T" "B${T}grader-draw: $gd${T}grader-draw: 2")"
-  c6="$(rb7_ctl rb7-void-none "cites no grader-result line" "L$T$N$gx$N$T$N$gk = 1:planted-gs:voided:carrier-auth; 2${ge#1}$N" "B${T}grader-draw: $gd${T}grader-draw: 2")"
+  c4="$(rb7_ctl rb7-regrade "$RB_GEN1: draw $gq replaced a grade at the same rubric revision with no regrade $gq" "L$T$N$gx$N$T$N$gx; $gq:planted-gs$N" "A${T}grader-result: planted-gs = graded$T" "B${T}grader-draw: $gd${T}grader-draw: $gq" "B${T}grader-session: $gv${T}grader-session: planted-gs")"
+  c4n="$(rb7_ctl rb7-regrade-ruled "" "L$T$N$gx$N$T$N$gx; $gq:planted-gs$N" "A${T}grader-result: planted-gs = graded$T" "B${T}grader-draw: $gd${T}grader-draw: $gq" "B${T}grader-session: $gv${T}grader-session: planted-gs" "B${T}adjudication: $gs${T}adjudication: $ga")"
+  c5="$(rb7_ctl rb7-void-graded "void $gq's session planted-gs recorded a grade" "L$T$N$gx$N$T$N$gx; $gq:planted-gs:voided:carrier-auth$N" "A${T}grader-result: planted-gs = graded$T")"
+  c5n="$(rb7_ctl rb7-void-check "" "L$T$N$gx$N$T$N$gx; $gq:planted-gs:voided:carrier-auth$N" "A${T}grader-result: planted-gs = check:json-schema$T")"
+  c6="$(rb7_ctl rb7-void-none "void $gq cites no grader-result line for planted-gs" "L$T$N$gx$N$T$N$gx; $gq:planted-gs:voided:carrier-auth$N")"
   # #2214 item 6 (D-1): a draws key and a grader-draws key, each standing twice in the ledger of a
   # copy — verbatim, under another run-id and behind seven-character blobs — red; one blob changed,
   # green. dc, df and da are the first draws line's key; gl the first grader-draws line.
@@ -35724,8 +35741,8 @@ rb7_assert() {
     FAIL "RB7: the ledger's reading produced no count — '$(tr '\n' ' ' <<<"${p:-nothing}")'"
   elif [ -n "$(rb_p "$p")" ]; then
     FAIL "RB7: the draws ledger — $(rb_p "$p")a graded draw is the first a carrier stop does not void, and none is re-rolled"
-  elif [ -z "$de" ] || [ -z "$ge" ] || [ -z "$gx" ]; then
-    FAIL "RB7: CONTROLS NOT EVALUATED — the record holds no draws line, or no grader-draws line $RB_GEN1's block reads at its rubric revision, to plant on"
+  elif [ -z "$de" ] || [ -z "$ge" ] || [ -z "$gx" ] || [ -z "$gm" ] || [ -z "$gv" ]; then
+    FAIL "RB7: CONTROLS NOT EVALUATED — the record holds no draws line, or no grader-draws line $RB_GEN1's block reads at its rubric revision, or no grader-session in that block, to plant on"
   elif [ -z "$c1" ] || [ "$c1" = "NOT-LANDED" ]; then
     FAIL "RB7: CONTROL did not fire — a second graded draw on a copy reads '${c1:-nothing}'"
   elif [ -z "$c2" ] || [ "$c2" = "NOT-LANDED" ]; then
@@ -35733,15 +35750,15 @@ rb7_assert() {
   elif [ -z "$c3" ] || [ "$c3" = "NOT-LANDED" ]; then
     FAIL "RB7: CONTROL did not fire — a voided:carrier-calls on a copy reads '${c3:-nothing}'"
   elif [ -z "$c4" ] || [ "$c4" = "NOT-LANDED" ]; then
-    FAIL "RB7: CONTROL did not fire — a regrade with no adjudication on a copy reads '${c4:-nothing}'"
+    FAIL "RB7: CONTROL did not fire — a regrade with no adjudication, planted as draw $gq after the ${gm:-0} entries of the grader-draws line $RB_GEN1's block reads (line $gn), on a copy reads '${c4:-nothing}'"
   elif [ -n "$c4n" ]; then
-    FAIL "RB7: CONTROL did not hold — the same regrade adjudicated by the operator on a copy reads '$c4n', where it must read clean"
+    FAIL "RB7: CONTROL did not hold — the same regrade, draw $gq, adjudicated by the operator's entry 'regrade $gq' added to $RB_GEN1's adjudication on a copy reads '$c4n', where it must read clean"
   elif [ -z "$c5" ] || [ "$c5" = "NOT-LANDED" ]; then
-    FAIL "RB7: CONTROL did not fire — a void whose session recorded a grade on a copy reads '${c5:-nothing}'"
+    FAIL "RB7: CONTROL did not fire — a void, draw $gq, whose session recorded a grade on a copy reads '${c5:-nothing}'"
   elif [ -n "$c5n" ]; then
-    FAIL "RB7: CONTROL did not hold — a void citing its session's failed check on a copy reads '$c5n', where it must read clean"
+    FAIL "RB7: CONTROL did not hold — a void, draw $gq, citing its session's failed check on a copy reads '$c5n', where it must read clean"
   elif [ -z "$c6" ] || [ "$c6" = "NOT-LANDED" ]; then
-    FAIL "RB7: CONTROL did not fire — a void citing no result line on a copy reads '${c6:-nothing}'"
+    FAIL "RB7: CONTROL did not fire — a void, draw $gq, citing no result line on a copy reads '${c6:-nothing}'"
   elif [ -z "$dc" ] || [ -z "$df" ] || [ -z "$da" ] || [ -z "$gl" ]; then
     FAIL "RB7: CONTROLS NOT EVALUATED — the record holds no draws line or no grader-draws line whose key the duplicate-key controls (#2214 item 6) can repeat"
   elif [ -z "$k1" ] || [ -z "$k2" ] || [ -z "$k3" ] || [ -z "$k4" ]; then
@@ -35749,7 +35766,7 @@ rb7_assert() {
   elif [ -n "$k5" ]; then
     FAIL "RB7: CONTROL did not hold — a draws line of $da under the first line's card blob and another form blob on a copy reads '$k5', where a key differing in one blob is another key and must read clean"
   else
-    PASS "RB7: the draws ledger — $n — holds no re-roll: every draws key and every grader-draws key stands once in the ledger, $ar archetype(s) standing on more than one draws line under distinct blobs; every draws line runs 1..k with one graded entry, first and last; every generated conversation names its graded entry with an equal run-seq under its own revision and code; every block is its key's last grader draw, its session's result graded, no void unruled. CONTROLS on copies: a second graded draw reads '$c1'; a run-seq gap '$c2'; a voided:carrier-calls '$c3'; a regrade with no adjudication, on the grader-draws line $RB_GEN1's block reads (line $gn), '$c4', and adjudicated reads clean; a void whose session recorded a grade '$c5'; a void citing no result line '$c6'; a void citing its session's failed check reads clean. THE KEY ONCE (#2214 item 6): a draws line copied verbatim reads '$(head -1 <<<"$k1")'; its key under another run-id, '$(head -1 <<<"$k2")'; behind seven-character blobs, '$(head -1 <<<"$k3")'; a grader-draws line copied verbatim, '$(head -1 <<<"$k4")'; a draws line under another form blob reads clean"
+    PASS "RB7: the draws ledger — $n — holds no re-roll: every draws key and every grader-draws key stands once in the ledger, $ar archetype(s) standing on more than one draws line under distinct blobs; every draws line runs 1..k with one graded entry, first and last; every generated conversation names its graded entry with an equal run-seq under its own revision and code; every block is its key's last grader draw, its session's result graded, no void unruled. CONTROLS on copies: a second graded draw reads '$c1'; a run-seq gap '$c2'; a voided:carrier-calls '$c3'; a regrade with no adjudication, planted as draw $gq after the $gm entries of the grader-draws line $RB_GEN1's block reads (line $gn), '$c4', and adjudicated reads clean; a void whose session recorded a grade '$c5'; a void citing no result line '$c6'; a void citing its session's failed check reads clean. THE KEY ONCE (#2214 item 6): a draws line copied verbatim reads '$(head -1 <<<"$k1")'; its key under another run-id, '$(head -1 <<<"$k2")'; behind seven-character blobs, '$(head -1 <<<"$k3")'; a grader-draws line copied verbatim, '$(head -1 <<<"$k4")'; a draws line under another form blob reads clean"
   fi
 }
 rb7_assert
