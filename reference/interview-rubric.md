@@ -149,8 +149,9 @@ after the operator's adjudication, over the graded draws of that conduct revisio
   pass.
 - **It is binary and takes no average**, because an average would let a `NOT MET` hide.
 
-A `NOT MET` on a dimension no style varies is the conduct's, whatever style was in force. A `NOT MET`
-on `R-6` under a style other than the default is that style's.
+A `NOT MET` on a dimension no style varies is the conduct's, whatever style was in force. The one
+dimension a style varies is `R-6`: a `NOT MET` on `R-6` under a style other than the default is that
+style's. No style varies `R-10`, so a `NOT MET` on `R-10` is always the conduct's.
 
 Depth — `ADR-025` § 5's floor two, as this consumer declares it: each generated conversation's
 record answers at least **1** field, counted as distinct field keys whose `V` value the suite's

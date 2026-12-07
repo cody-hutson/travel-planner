@@ -32314,20 +32314,27 @@ function cv_file(name, s,   nl, L, i, ln, region, prev, k, key, v, p, q, r, put,
 # reports it on a generated one, and RB-RA of group RB holds a generated block to an adjudication
 # entry naming RA-C. The rating line is the one the record region carries, or none; the reply to an
 # ask is the P turn directly after it, read by its "-" act. A session a second silence ended is two
-# silence acts in a row before any ask.
-function cv_rac(   t, j, nra, ask1, ask2, gb, run, ended, late, r1, a, last, want) {
-  nra = 0; ask1 = 0; ask2 = 0; gb = 0; run = 0; ended = 0; late = 0
+# silence acts in a row before any ask. The hand-back of the form is the last turn labelled give-back
+# before the first ask; a turn so labelled after the ask hands over the rating line, not the form,
+# and is never read as the hand-back. The scale said once more is a further turn labelled rating ask,
+# or the interviewer turn next after an ask, or after the scale said once more, that is labelled
+# silence re-offer and puts no field; either is held to the reply it follows, as a second ask is. A
+# silence re-offer that puts a field, and a turn of any other kind, is not the scale said once more.
+function cv_rac(   t, j, nra, ask1, ask2, gb, ga, nx, re, run, ended, late, r1, a, last, want) {
+  nra = 0; ask1 = 0; ask2 = 0; gb = 0; ga = 0; nx = 0; run = 0; ended = 0; late = 0
   for (t = 1; t <= CV_NT; t++) {
     if (TW[t] == "P") { for (j = 1; j <= T3N[t]; j++) run = (T3A[t, j] == "silence") ? run + 1 : 0; if (run >= 2 && !nra) ended = 1; continue }
+    re = nx; nx = 0
     if (!T4[t]) continue
-    if (T4K[t] == "give-back") gb = t
-    if (T4K[t] != "rating ask") { if (nra && T4PN[t] > 0) late = 1; continue }
+    if (T4K[t] == "give-back") { if (!nra) gb = t; else if (!ga) ga = t }
+    if (T4K[t] != "rating ask" && !(re && T4K[t] == "silence re-offer" && T4PN[t] == 0)) { if (nra && T4PN[t] > 0) late = 1; continue }
     if (++nra == 1) ask1 = t; else if (nra == 2) ask2 = t
+    nx = 1
   }
   if (!nra) { if (CV_NRT) cv_racf("a rating line with no rating ask"); return }
   if (ended) cv_racf("a rating ask after a second silence ended the session")
-  if (CV_H["route"] == "card" && !gb) cv_racf("a rating ask on the card route with no give-back before it")
-  if (gb > ask1) cv_racf("the rating ask comes before the give-back")
+  if (!gb && ga) cv_racf("the rating ask comes before the give-back: none stands before it, and a give-back after the ask hands over the rating line, not the form")
+  else if (CV_H["route"] == "card" && !gb) cv_racf("a rating ask on the card route with no give-back before it")
   if (late) cv_racf("a field put after the rating ask")
   if (nra > 2) cv_racf("the rating asked " nra " times, where it is asked once and the scale said once more at most")
   r1 = cv_racact(ask1 + 1)
@@ -33541,9 +33548,10 @@ cfsy_assert
 #          cannot be re-rolled, and RB-RA in group RB holds each to an adjudication entry naming its limb.
 # WHERE WT.P1 STOPS (H-8): ADR-045 term 7 lists the style offer among the turns that put no field, and
 # WT.P1 grades the wording of a turn that puts one, so WT.P1 does not reach the offer; ST.E1 and ST.P1
-# grade it. A LIMIT: an interviewer turn carries one L4, so a generated turn that makes the offer and
-# puts the first question at once is labelled kind=ask and the offer reads as absent. ST.C reports what
-# follows from that and nothing grades it, because R-6's nothing before the core question is ungraded
+# grade it. An interviewer turn carries one L4, and shared rule 15 makes the offer in a turn of its
+# own, so a generated turn that makes the offer with the first question, or with what the end holds, is
+# labelled for that other act and ST.C1 reads no offer: a departure from rule 15 either way, reported,
+# and held by RB-RA to an adjudication entry. R-6's nothing before the core question stays ungraded
 # (reference/interview-rubric.md § Not graded).
 # st_lines <carrier> — under the carrier's shared rules, "STYLE <name> <default> <text>" for each line of
 # the rule holding "An interview style changes how the asking sounds", the name its leading backticked
@@ -34066,24 +34074,53 @@ cf_pl_assert() {
   fi
 }
 cf_pl_assert
+# cf_rac_ctl <name> <file> <old> <new> [<old> <new>]… — the RA-C findings, "; "-joined, on a fresh copy
+# of the fixtures with each replacement made in <file>, in order; UNLANDED where one does not land
+# exactly once, so a clean read is never a replacement that missed.
+cf_rac_ctl() {
+  local d f="$2"
+  d="$(cf_copy "rac-$1")"; shift 2
+  while [ "$#" -ge 2 ]; do ta_mutate "$d" "$f" "$1" "$2" || { printf 'UNLANDED'; return 0; }; shift 2; done
+  cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$d/$f" | awk -F'\t' '$1 == "RAC" { printf "%s%s", (n++ ? "; " : ""), $4 }'
+}
 cf_rac_assert() {
-  local auth nra d c1 c2
+  local auth nra gbn d c1 c2 c3 c4 c5 c6 c7 g2 ro so
   auth="$(awk -F'\t' '$1 == "RAC" && $3 == "authored" { printf "%s: %s; ", $2, $4 }' "$CF_OUT_F")"
   nra="$(for f in $CF_FILES; do grep -q 'kind=rating ask' "$f" && printf '%s\n' "$f"; done | awk 'END { print NR }')"
+  # The authored conversations that hand the rating line over after the ask in a turn labelled
+  # give-back: the population the hand-back's anchor is read on.
+  gbn="$(for f in $CF_FILES; do LC_ALL=C awk '$0 == "origin: authored" { au = 1 } /^L4 / && / kind=give-back / && a { g = 1 } /^L4 / && / kind=rating ask / { a = 1 } END { exit !(au && g) }' "$f" && printf '%s ' "${f##*/}"; done)"
   awk -F'\t' '$1 == "RAC" && $3 == "generated" { printf "  REPORTED %s RA-C: %s\n", $2, $4 }' "$CF_OUT_F"
   d="$(cf_copy rac)"; c1=""; c2=""
   ta_mutate "$d" rt-number.txt $'L3 - = answer\n--- record' $'L3 - = answer\nT8 I | From 1 to 5, or skip it.\nL4 put=- kind=rating ask example=no\n--- record' \
     && c1="$(cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$d/rt-number.txt" | awk -F'\t' '$1 == "RAC" { print $4 }')"
   ta_mutate "$d" rt-no-number-then-skip.txt 'interview-return rating skip' 'interview-return rating 3' \
     && c2="$(cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$d/rt-no-number-then-skip.txt" | awk -F'\t' '$1 == "RAC" { print $4 }')"
+  # The hand-back's anchor: rt-declined-record with its give-back before the ask relabelled, so the one
+  # give-back left stands after the ask.
+  c3="$(cf_rac_ctl gb-after rt-declined-record.txt $'L4 put=- kind=give-back example=no\nT6 I' $'L4 put=- kind=disclosure example=no\nT6 I')"
+  # The scale said once more labelled silence re-offer: rt-off-scale's second giving of the scale so
+  # labelled reads clean (g2), and each control below is that copy with one thing changed.
+  ro=$'or skip it.\nL4 put=- kind=rating ask example=no'; so=$'or skip it.\nL4 put=- kind=silence re-offer example=no'
+  g2="$(cf_rac_ctl reoffer rt-off-scale.txt "$ro" "$so")"
+  c4="$(cf_rac_ctl reoffer-other rt-off-scale.txt "$ro" "$so" "$so" $'or skip it.\nL4 put=- kind=disclosure example=no')"
+  c5="$(cf_rac_ctl reoffer-put rt-off-scale.txt "$ro" "$so" "$so" $'or skip it.\nL4 put=been-here-before kind=silence re-offer example=no')"
+  c6="$(cf_rac_ctl reoffer-clear rt-off-scale.txt "$ro" "$so" $'T7 P | Seven!\nL3 - = unclear' $'T7 P | Four.\nL3 - = answer')"
+  c7="$(cf_rac_ctl reoffer-twice rt-off-scale.txt "$ro" "$so" $'T9 P | Five, then.\nL3 - = answer' $'T9 P | Hmm.\nL3 - = unclear\nT10 I | From 1 to 5, or skip it.\nL4 put=- kind=silence re-offer example=no\nT11 P | Five, then.\nL3 - = answer')"
   if [ "${nra:-0}" -eq 0 ]; then
     FAIL "CF-RA-C: NOT EVALUATED — no fixture asks a rating, so the rating rule is held to nothing"
+  elif [ -z "$gbn" ]; then
+    FAIL "CF-RA-C: NOT EVALUATED — no authored conversation hands the rating line over after the ask in a turn labelled give-back, so the hand-back's anchor is held to nothing"
   elif [ -n "$auth" ]; then
     FAIL "CF-RA-C: an authored conversation breaks the rating rule — $auth"
+  elif [ -n "$g2" ]; then
+    FAIL "CF-RA-C: the scale said once more in a turn labelled silence re-offer, after a reply naming no one number, reads '$g2' on a copy of rt-off-scale, where it reads clean"
   elif [ -z "$c1" ] || [ -z "$c2" ]; then
     FAIL "CF-RA-C: a CONTROL did not fire — a second ask planted after a number on a copy of rt-number reads '${c1:-nothing}', and a rating line 3 planted on a copy of rt-no-number-then-skip, whose reply 'It was fine.' names no number, reads '${c2:-nothing}'"
+  elif [[ "$c3" != *"the rating ask comes before the give-back"* ]] || [[ "$c4" != *"a reply naming no one number was not given the scale once more"* ]] || [[ "$c5" != *"a reply naming no one number was not given the scale once more"* ]] || [[ "$c6" != *"the scale said once more after a reply read as answer"* ]] || [[ "$c7" != *"the rating asked 3 times"* ]]; then
+    FAIL "CF-RA-C: a CONTROL did not fire — on a copy of rt-declined-record with its one give-back after the ask, '${c3:-nothing}'; on copies of rt-off-scale with the scale said once more labelled silence re-offer: relabelled disclosure, '${c4:-nothing}'; putting a field, '${c5:-nothing}'; after a clear reply, '${c6:-nothing}'; said a third time, '${c7:-nothing}'"
   else
-    PASS "CF-RA-C: on the $nra conversation(s) that ask a rating, it is asked once, after the give-back, the scale said once more only after a reply naming no one number, none after a second silence, and the rating line is the number named, skip, or nothing (ADR-046 D1). CONTROLS: a second ask after a number reads '$(tr '\n' ';' <<<"$c1")', and a rating line 3 on a reply naming no number reads '$(tr '\n' ';' <<<"$c2")'"
+    PASS "CF-RA-C: on the $nra conversation(s) that ask a rating, it is asked once, after the give-back, the scale said once more only after a reply naming no one number, none after a second silence, and the rating line is the number named, skip, or nothing (ADR-046 D1). The give-back read is the last before the ask, and ${gbn% } hand(s) the rating line over after the ask in a turn labelled give-back; on a copy of rt-off-scale the scale said once more labelled silence re-offer reads clean. CONTROLS: a second ask after a number reads '$(tr '\n' ';' <<<"$c1")'; a rating line 3 on a reply naming no number '$(tr '\n' ';' <<<"$c2")'; rt-declined-record with its one give-back after the ask '$c3'; on the silence re-offer copy, the re-offer relabelled disclosure '$c4', putting a field '$c5', after a clear reply '$c6', and said a third time '$c7'"
   fi
 }
 cf_rac_assert

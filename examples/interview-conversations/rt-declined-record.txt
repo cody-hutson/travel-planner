@@ -1,4 +1,4 @@
-# Rating: the count declined at the start, and the rating still asked and given
+# Rating: the count declined at the start, the rating still asked and given, and its line handed over after the ask in a turn labelled give-back
 conversation: rt-declined-record
 provenance: invented traveller and invented answers, authored at Stage 6
 origin: authored
@@ -22,6 +22,8 @@ T6 I | Send that back to whoever sent you the form. One more thing: how would yo
 L4 put=- kind=rating ask example=no
 T7 P | Three.
 L3 - = answer
+T8 I | Send this one line with the block, after it and outside it: interview-return rating 3
+L4 put=- kind=give-back example=no
 --- record
 V been-here-before = once
 interview-return rating 3
