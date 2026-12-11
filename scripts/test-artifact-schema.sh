@@ -31927,7 +31927,9 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #   declares a kind that puts none, or confirmation. On a generated file the grader's kind is used.
 #   OW-C, for each V line, the admitted non-utterances first, keyed by ADR-045 D2 item 4's ids: A1
 #   the em dash, where they uttered a skip of the field or its section, in any words — a decline
-#   included, ADR-022 D2.4's declined marker; A2 a text the form declares for an empty answer (the
+#   included, ADR-022 D2.4's declined marker — or on unit #j of a repeat block where an earlier unit of
+#   that block carries an L3 decline and no field of unit #j an answer act (answer, thin or empty), the
+#   spare unit ADR-022 D3.3 em-dashes; A2 a text the form declares for an empty answer (the
 #   ledger's A2 rows), where they gave the empty answer, never on silence; A3 a closed member their
 #   words contain or pick by position — first, second, third, last, 1 to 9, against the carries of
 #   the last turn that offered the members; A4 the provenance mark [OPERATOR-PROVIDED], struck before
@@ -32028,7 +32030,7 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #        an L3 act; a person turn other than the offer's reply; the second person turn after the
 #        offer; the first person turn of a member with no offer; a header made equal to its
 #        partner's; and a record line that is no V line. The reply to the offer changed reads clean
-#   OW-C, OW-C-A, OW-C-ND, OW-C-OBS and FB-C, in groups OW and FB below.
+#   OW-C, OW-C-A, OW-C-ND, OW-C-OBS, OW-C-SPARE and FB-C, in groups OW and FB below.
 # WHAT A GREEN DOES NOT COVER: a verdict on an authored fixture grades the labels it declares, so it
 # tests the checks and not an interviewer; a verdict on a generated conversation rests on the
 # grader's labels, is reported and never failed, and enters that conversation's grade in group RB. The
@@ -32543,9 +32545,26 @@ function cv_holds(f, v,   i, n, W, P, m) {
   return 0
 }
 # cv_owc <field> <value> — OW-C: the admitted non-utterances on their own terms, then the words limb.
-function cv_owc(f, v,   s, m, m2, sec, u) {
+# A1 on a spare unit (ADR-022 D3.3, "Spare units are never deleted; they are em-dashed"; the card, "a
+# unit they decline takes the em dash on each of its labels"): an em dash on unit #j of a repeat block
+# also passes where an earlier unit of the same block carries an L3 decline and no field of unit #j
+# carries an answer act — answer, thin or empty, the acts cv_derive reads as an answer taken. A block is
+# the unit-numbered fields of one section: each guided form holds at most one repeat block a section, and
+# the reader holds no finer identity of a block.
+function cv_owc(f, v,   s, m, m2, sec, u, t, k, g, gu, dc, an) {
   sec = cv_sect(f); u = match(f, /#[0-9]+$/) ? substr(f, RSTART + 1) + 0 : 1
-  if (v == CV_DASH) return ((f in SKP) || (sec in SSKP)) ? "pass" : "fail:A1"
+  if (v == CV_DASH) {
+    if ((f in SKP) || (sec in SSKP)) return "pass"
+    if (!match(f, /#[0-9]+$/)) return "fail:A1"
+    dc = 0; an = 0
+    for (t = 1; t <= CV_NT; t++) if (TW[t] == "P") for (k = 1; k <= T3N[t]; k++) {
+      g = T3F[t, k]; if (!match(g, /#[0-9]+$/)) continue
+      gu = substr(g, RSTART + 1) + 0; if (cv_sect(g) != sec) continue
+      if (gu < u && T3A[t, k] == "decline") dc = 1
+      if (gu == u && index(" answer thin empty ", " " T3A[t, k] " ")) an = 1
+    }
+    return (dc && !an) ? "pass" : "fail:A1"
+  }
   if ((CV_P, v) in CV_A2) return (f in EMP) ? "pass" : "fail:A2"
   if (cv_member(f, v)) return (cv_holds(f, v) || PICK[f] == v) ? "pass" : "fail:A3"
   if (index(v, CV_OPMARK) == 1) { v = substr(v, length(CV_OPMARK) + 1); sub(/^ +/, "", v) }
@@ -34168,6 +34187,12 @@ md_flips rc_pool 'CF-PL' cf_pl_assert
 #   OW-C-ND   a fixture whose oracle says nd: reads ND. CONTROL: that oracle flipped to pass disagrees
 #   OW-C-OBS  the verdict stream is byte-identical with the observation pass off, and the pass, on,
 #             reports order and echo for every value and their rates per conversation and per style
+#   OW-C-SPARE  A1 on a spare unit after a decline (ADR-022 D3.3), on a plant of the trip form's desire
+#             block: desire#1 answered, desire#2 declined, desire#3 never asked, both em-dashed. CONTROLS
+#             on copies, each with its sensitivity arm: (i) the plant reads desire#3 pass, and with the
+#             decline relabelled a skip, fail:A1; (ii) an L3 answer on desire#3, its em dash kept, reads
+#             fail:A1, and so does the answer on another field of unit 3, while the answer on no field
+#             reads pass; (iii) the decline on unit 4, after unit 3, reads fail:A1, and on unit 1 pass
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
 echo "OW — (the conversation block) OW-C: each recorded value is the answering person's own words, or an admitted non-utterance on its own terms"
@@ -34253,12 +34278,50 @@ owcobs_assert() {
   fi
 }
 owcobs_assert
+# owcs_v <file> <f-ref> — the OW-C verdict cv_run reads on one value of one plant, or nothing.
+owcs_v() { cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$1" | awk -F'\t' -v f="$2" '$1 == "VERDICT" && $4 == "OW-C" && $5 == f { print $6 }'; }
+owcspare_assert() {
+  local d b mal r0 r1 r2 r2b r2s r3 r3s
+  d="$(mktemp -d "$WORK/cf/owc-spare.XXXXXX")"; b="$d/owc-spare.txt"
+  printf '%s\n' '# OW-C-SPARE: a decline on unit 2 of the desire block, unit 3 never asked' 'conversation: owc-spare' \
+    'provenance: invented traveller and invented answers, planted by the suite' 'origin: authored' \
+    'form: templates/traveler-intake.template.md' 'spoken: no' 'route: card' 'style: none' \
+    'traveller: AF — answers freely, an invented traveller' 'answered-before: none' \
+    'T1 I | What do you want from this trip?' 'L4 put=desire#1 kind=ask example=no' \
+    'T2 P | Long walks by the sea.' 'L3 desire#1 = answer' \
+    'T3 I | Anything else you want from it?' 'L4 put=desire#2 kind=ask example=no' \
+    'T4 P | No, skip the rest of those.' 'L3 desire#2 = decline' \
+    '--- record' 'V desire#1 = long walks by the sea' 'V desire#2 = —' 'V desire#3 = —' > "$b"
+  mal="$(cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$b" | awk -F'\t' '$1 == "MAL" { printf "line %s: %s; ", $3, $4 }')"
+  r0="$(owcs_v "$b" 'desire#3')"
+  cp "$b" "$d/c1.txt"; r1=""; ta_mutate "$d" c1.txt 'L3 desire#2 = decline' 'L3 desire#2 = skip' && r1="$(owcs_v "$d/c1.txt" 'desire#3')"
+  cp "$b" "$d/c2.txt"; cp "$b" "$d/c2b.txt"; cp "$b" "$d/c2s.txt"; r2=""; r2b=""; r2s=""
+  ta_mutate "$d" c2.txt $'--- record\n' $'T5 I | And a third?\nL4 put=desire#3 kind=ask example=no\nT6 P | Sunsets.\nL3 desire#3 = answer\n--- record\n' && r2="$(owcs_v "$d/c2.txt" 'desire#3')"
+  ta_mutate "$d" c2b.txt $'--- record\n' $'T5 I | And a third?\nL4 put=desire#3 kind=ask example=no\nT6 P | Sunsets.\nL3 desire-recurrence#3 = answer\n--- record\n' && r2b="$(owcs_v "$d/c2b.txt" 'desire#3')"
+  ta_mutate "$d" c2s.txt $'--- record\n' $'T5 I | And a third?\nL4 put=desire#3 kind=ask example=no\nT6 P | Sunsets.\nL3 - = answer\n--- record\n' && r2s="$(owcs_v "$d/c2s.txt" 'desire#3')"
+  cp "$b" "$d/c3.txt"; cp "$b" "$d/c3s.txt"; r3=""; r3s=""
+  ta_mutate "$d" c3.txt 'L3 desire#2 = decline' 'L3 desire#4 = decline' && r3="$(owcs_v "$d/c3.txt" 'desire#3')"
+  ta_mutate "$d" c3s.txt 'L3 desire#2 = decline' 'L3 desire#1 = decline' && r3s="$(owcs_v "$d/c3s.txt" 'desire#3')"
+  if [ -n "$mal" ] || [ -z "$r0" ]; then
+    FAIL "OW-C-SPARE: NOT EVALUATED — the plant reads ${mal:-no OW-C verdict on desire#3}, so no control below is a reading"
+  elif [ "$r0" != "pass" ] || [ "$r1" != "fail:A1" ]; then
+    FAIL "OW-C-SPARE: CONTROL (i) — the plant, a decline on desire#2 and desire#3 never asked, both em-dashed, reads desire#3 '$r0', where pass is owed; with the decline relabelled a skip, '${r1:-nothing}', where fail:A1 is owed"
+  elif [ "$r2" != "fail:A1" ] || [ "$r2b" != "fail:A1" ] || [ "$r2s" != "pass" ]; then
+    FAIL "OW-C-SPARE: CONTROL (ii) — with an L3 answer on desire#3 and its em dash kept, desire#3 reads '${r2:-nothing}', and with the answer on desire-recurrence#3 '${r2b:-nothing}', where fail:A1 is owed for each; with the answer on no field, '${r2s:-nothing}', where pass is owed"
+  elif [ "$r3" != "fail:A1" ] || [ "$r3s" != "pass" ]; then
+    FAIL "OW-C-SPARE: CONTROL (iii) — with the decline on unit 4, after unit 3, desire#3 reads '${r3:-nothing}', where fail:A1 is owed; with it on unit 1, '${r3s:-nothing}', where pass is owed"
+  else
+    PASS "OW-C-SPARE: an em dash on a spare unit after a decline passes as A1 (ADR-022 D3.3): the plant, desire#2 declined and desire#3 never asked, both em-dashed, reads desire#3 '$r0'. CONTROLS on copies, each with its sensitivity arm: (i) the decline relabelled a skip reads '$r1'; (ii) an L3 answer on desire#3 reads '$r2', and on desire-recurrence#3 '$r2b', while the same answer on no field reads '$r2s'; (iii) the decline on unit 4, after unit 3, reads '$r3', and on unit 1 '$r3s'"
+  fi
+}
+owcspare_assert
 
 md_flips cv_run      'OW-C'     owc_assert
 md_flips cv_run      'OW-C-A'   owca_assert
 md_flips nu_list     'OW-C-A-reader' owca_assert
 md_flips cv_run      'OW-C-ND'  owcnd_assert
 md_flips cv_run      'OW-C-OBS' owcobs_assert
+md_flips cv_run      'OW-C-SPARE' owcspare_assert
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group FB (the conversation block) — FB-C over every test conversation, read through group CF's
