@@ -6411,7 +6411,7 @@ _planning_days_heading_ok() { # <trip_dir> -> rc 0 | 1
 #   16   by the tally   approvals-short | page-confirmed | page-unconfirmed   declared, no published record
 #   1    none-pending   unchanged                     the itinerary and the page as published
 #   2-3  none-pending   page-confirmed | page-unconfirmed   declared, the itinerary as published, the page moved
-#   4    unconfirmed    approvals-short               declared, the itinerary moved, k < t; stale where k = 0, s = 1
+#   4    unconfirmed    approvals-short               declared, the itinerary moved, k < t; stale where s = 1, whatever k
 #   5-7  confirmed      page-confirmed | page-unconfirmed   declared, the itinerary moved, k ≥ t: 5 the page as published
 #   8    none-pending   page-confirmed | page-unconfirmed   no approvers, the itinerary as published, the page moved
 #   9-10 confirmed | unconfirmed, as the pair is or is not confirmed   no approvers, the itinerary moved: 9 the page as published
@@ -6465,7 +6465,7 @@ publish_check() { # <trip_dir>
   fi
   # A declared trip whose itinerary moved, or that has no published record (row 16, the page read as moved).
   if [ "$met" != yes ]; then
-    if [ "$k" = 0 ] && [ "$s" = 1 ]; then printf 'stale %s approvals-short\n' "$row"; else printf 'unconfirmed %s approvals-short\n' "$row"; fi
+    if [ "$s" = 1 ]; then printf 'stale %s approvals-short\n' "$row"; else printf 'unconfirmed %s approvals-short\n' "$row"; fi
     return 0
   fi
   if [ "$row" = 4 ]; then

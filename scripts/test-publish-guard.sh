@@ -14866,7 +14866,8 @@ D16u|n16u|none-pending 16u first-publish|no approvers declared and no published 
 D1|r1u r1d|none-pending 1 unchanged|the itinerary and the page as published, on a trip with no approvers and on a declared one
 D2|r2|none-pending 2 page-confirmed|declared, the itinerary as published, the page moved and the pair confirmed
 D3|r3 r3o r3r|none-pending 3 page-unconfirmed|declared, the itinerary as published, the page moved, with no pair, a pair naming another page, and a released record
-D4|r4 r4z|unconfirmed 4 approvals-short|declared, the itinerary moved, with k=1 t=2 s=1, and with k=0 s=0
+D4|r4z|unconfirmed 4 approvals-short|declared, the itinerary moved, no approval on file, k=0 s=0
+D4k|r4|stale 4 approvals-short|declared, the itinerary moved, one approval for this version and one naming another, k=1 t=2 s=1: stale whatever k, as the released gate reads it (c9030ac line 4341)
 D4s|r4s|stale 4 approvals-short|declared, the itinerary moved, its only approval naming the published version, k=0 s=1
 D5|r5|confirmed 5 page-unconfirmed|declared, the itinerary moved and approved, the page as published, no pair
 D5c|r5c|confirmed 5 page-confirmed|declared, the itinerary moved and approved, the page as published, the pair confirmed
@@ -14882,7 +14883,7 @@ DP13|p13|none-pending 1 unchanged|pre-plan, IDEATION and UNDECIDED, as published
 DP14|p14|none-pending 3 page-unconfirmed|pre-plan, declared: a shortlist edit and a rebuilt page hold the key and move the page, so row 3
 DP15|p15|unconfirmed 4 approvals-short|pre-plan, declared: a total-travelers edit moves the key, so row 4'
 # The new-page column, row by row: yes where the new page may go out.
-S37_ADMIT='D12k:no D12n:no D12p:no D12s:no D12o:no D12r:no D12c:no D12g:no D12x:no D16a:no D16s:no D16b:no D16c:yes D16u:yes D1:no D2:yes D3:no D4:no D4s:no D5:no D5c:yes D6:no D7:yes D8c:yes D8u:no D9c:yes D9u:no D10c:yes D10u:no DP13:no DP14:no DP15:no'
+S37_ADMIT='D12k:no D12n:no D12p:no D12s:no D12o:no D12r:no D12c:no D12g:no D12x:no D16a:no D16s:no D16b:no D16c:yes D16u:yes D1:no D2:yes D3:no D4:no D4k:no D4s:no D5:no D5c:yes D6:no D7:yes D8c:yes D8u:no D9c:yes D9u:no D10c:yes D10u:no DP13:no DP14:no DP15:no'
 
 s37_dline() { # <id> -> its S37_DTAB line, or nothing
   local l
@@ -15456,7 +15457,7 @@ s37_sp() { # one verdict
   fi
 }
 
-S37_DROWS='D12k D12n D12p D12s D12o D12r D12c D12g D12x D16a D16s D16b D16c D16u D1 D2 D3 D4 D4s D5 D5c D6 D7 D8c D8u D9c D9u D10c D10u DP13 DP14 DP15'
+S37_DROWS='D12k D12n D12p D12s D12o D12r D12c D12g D12x D16a D16s D16b D16c D16u D1 D2 D3 D4 D4k D4s D5 D5c D6 D7 D8c D8u D9c D9u D10c D10u DP13 DP14 DP15'
 for s37id in $S37_DROWS; do s37_drow "$s37id"; done
 rm -rf "$S37W/seen-main"; cp -R "$S37W/seen" "$S37W/seen-main" 2>/dev/null
 S37_ROWS='s37_d12a s37_d11 s37_ad s37_rg s37_ro s37_rn s37_rc s37_rd s37_rs s37_rv s37_pw s37_px s37_pr s37_pc s37_pg s37_pgr s37_ar s37_arr s37_sd s37_sp'
@@ -15477,8 +15478,9 @@ s37_m_d12x()     { s33_rewrite publish_check 'if [ "$rule" != ok ]; then' 'if [ 
 s37_m_d12a()     { s33_rewrite publish_check 'if [ "$pol" = declared ] && ! _planning_days_heading_ok "$t"; then' 'if false; then'; }
 s37_m_d11()      { s33_rewrite publish_check 'if [ "$pr" = released ]; then' 'if false; then'; }
 s37_m_short()    { s33_rewrite publish_check 'if [ "$k" -ge "$th" ]; then' 'if [ "$k" -ge 1 ]; then'; }
-s37_m_nostale()  { s33_rewrite publish_check 'if [ "$k" = 0 ] && [ "$s" = 1 ]; then' 'if false; then'; }
-s37_m_anystale() { s33_rewrite publish_check 'if [ "$k" = 0 ] && [ "$s" = 1 ]; then' 'if [ "$s" = 1 ]; then'; }
+s37_m_nostale()  { s33_rewrite publish_check 'if [ "$s" = 1 ]; then' 'if false; then'; }
+s37_m_narrow()   { s33_rewrite publish_check 'if [ "$s" = 1 ]; then' 'if [ "$k" = 0 ] && [ "$s" = 1 ]; then'; }
+s37_m_anyshort() { s33_rewrite publish_check 'if [ "$s" = 1 ]; then' 'if true; then'; }
 s37_m_anypair()  { s33_rewrite publish_check '"pair $i $p "*)' '*)'; }
 s37_m_swap()     { s33_rewrite publish_check '"pair $i $p "*)' '"pair $p $i "*)'; }
 s37_m_pubpage()  { s33_rewrite publish_check '"pair $i $p "*)' '"pair $i $page "*)'; }
@@ -15537,7 +15539,8 @@ S37-D16u-mut|a first publish on a trip with no approvers read as a declared one|
 S37-D1-mut|the unchanged row removed|s37_m_d1|s37_drow D1
 S37-D2-mut|the pair matched against the published page key, not the working one|s37_m_pubpage|s37_drow D2
 S37-D3-mut|the pair matched on its itinerary key alone|s37_m_planonly|s37_drow D3
-S37-D4-mut|stale read wherever an approval names another version, whatever the count|s37_m_anystale|s37_drow D4
+S37-D4-mut|stale read wherever the count is short, with no approval naming another version|s37_m_anyshort|s37_drow D4
+S37-D4k-mut|the narrow reading, stale only where k = 0|s37_m_narrow|s37_drow D4k
 S37-D4s-mut|the stale reading removed|s37_m_nostale|s37_drow D4s
 S37-D5-mut|the page-as-published split of rows 5 and 6 removed|s37_m_d5|s37_drow D5
 S37-D5c-mut|the pair compared with its two keys swapped|s37_m_swap|s37_drow D5c
