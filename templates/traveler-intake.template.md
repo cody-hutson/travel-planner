@@ -341,7 +341,7 @@ Leave **Overlap** blank.
 ### Step 7 — Interests & tastes
 Ask whether they have been here before — offer the four options (never, once, a few times,
 know it well) — and if they have, anything they have already done that they would not need
-to repeat. Skip both if the destination is not decided yet. What they are drawn to in
+to repeat. Do not ask either if the destination is not decided yet; both keep their placeholders. What they are drawn to in
 general, and how they eat when they travel, are durable answers and live in the person
 profile.
 
