@@ -439,7 +439,8 @@
 #        ones, the grammar read positionally with its plants refused, each declared kind the one the
 #        person's side derives, the kind lists held to ADR-045 through nu_list and disjoint, the
 #        verdict stream under every engine and the reader under every locale, no ND in a count, a
-#        generated verdict reported and never failed, and the compound and typography probes pinned
+#        generated verdict reported and never failed, the compound and typography probes pinned, and
+#        no harness text in a generated conversation's turns
 #   RB   the interview rubric, reference/interview-rubric.md: its dimension table parses, every row
 #        carrying a unique id, its traces, a pass level and an NA condition; its conversation rule and
 #        its not-graded lines anchored; ADR-045's A1..A5 and kinds cited by name and held by neither;
@@ -32030,6 +32031,11 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #        an L3 act; a person turn other than the offer's reply; the second person turn after the
 #        offer; the first person turn of a member with no offer; a header made equal to its
 #        partner's; and a record line that is no V line. The reply to the offer changed reads clean
+#   CF-HARNESS  a generated conversation carries no harness text (#1330): over every generated
+#        conversation, its turn lines only and never its header, which names its own stem, no match
+#        of CF_HARNESS_RE, each hit named by file, turn and the text it matched. CONTROLS on copies of
+#        the first generated conversation that carries none: a line matching all five patterns,
+#        planted in its first turn, reads five hits in that turn; the same line in its header, none
 #   OW-C, OW-C-A, OW-C-ND, OW-C-OBS, OW-C-SPARE and FB-C, in groups OW and FB below.
 # WHAT A GREEN DOES NOT COVER: a verdict on an authored fixture grades the labels it declares, so it
 # tests the checks and not an interviewer; a verdict on a generated conversation rests on the
@@ -33795,6 +33801,56 @@ md_flips cv_run      'CF-PIN-INT' cfpinint_assert
 md_flips cf_pin      'CF-PIN-INT' cfpinint_assert
 md_flips cv_run      'CF-PIN-SPLIT' cfpinsplit_assert
 md_flips sy_read     'CF-SY'   cfsy_assert
+# ── CF-HARNESS — a generated conversation carries no harness text (#1330). The interviewer under test
+# can see its run's working folder; a turn that names that folder, a budget line or the run's wrap-up
+# words is the harness speaking, not the interviewer. The five patterns, one a line, each escape
+# written as a bracket so no awk reads it twice: the run folder's marker, its name, a budget line, the
+# wrap-up words, and a run's own stem.
+CF_HARNESS_RE='[|]RUN-
+RUN-gen-
+[$][0-9]+ of [$][0-9]+ consumed
+Wrap up[.]
+gen-(af|sk|gs|te|ds|of)'
+# cf_harness <file>… — "<file><TAB>T<n> <I|P><TAB><matched text>" for each pattern a turn line matches;
+# a turn line is "T<n> I | " or "T<n> P | " and its text, and no other line is read.
+cf_harness() {
+  CF_HRE="$CF_HARNESS_RE" LC_ALL=C awk 'BEGIN { np = split(ENVIRON["CF_HRE"], P, "\n") }
+    match($0, /^T[0-9]+ [IP] [|] /) { t = substr($0, 1, RLENGTH - 3); r = substr($0, RLENGTH + 1); f = FILENAME; sub(/^.*\//, "", f)
+      for (i = 1; i <= np; i++) if (match(r, P[i])) printf "%s\t%s\t%s\n", f, t, substr(r, RSTART, RLENGTH) }' "$@"
+}
+cfharness_assert() {
+  local gen n f h hits base d t1 tid plant ctl hdr
+  gen="$(awk -F'\t' '$1 == "TOK" && $3 == "HDR" && $5 == "generated" { print $2 }' "$CF_TOK_F" | LC_ALL=C sort -u)"
+  n="$(awk 'NF' <<<"$gen" | awk 'END { print NR }')"; hits=""; base=""
+  while IFS= read -r f; do
+    [ -n "$f" ] && [ -f "$CF_DIR/$f" ] || continue
+    h="$(cf_harness "$CF_DIR/$f")"
+    if [ -n "$h" ]; then hits="$hits$(awk -F'\t' '{ printf " %s %s: \"%s\";", $1, $2, $3 }' <<<"$h")"; elif [ -z "$base" ]; then base="$f"; fi
+  done <<<"$gen"
+  d="$(mktemp -d "$WORK/cf/harness.XXXXXX")"; ctl=""; hdr="-"; tid=""
+  plant='|RUN-gen-te:budget — $9 of $9 consumed. Wrap up.'
+  if [ -n "$base" ]; then
+    cp "$CF_DIR/$base" "$d/turn.txt"; cp "$CF_DIR/$base" "$d/head.txt"
+    t1="$(awk '/^T[0-9]+ [IP] [|] / { print; exit }' "$d/turn.txt")"; tid="${t1%% | *}"
+    ta_mutate "$d" turn.txt "$t1"$'\n' "$t1\\n\\n$plant"$'\n' && ctl="$(cf_harness "$d/turn.txt" | awk -F'\t' -v t="$tid" '$2 == t' | awk 'END { print NR }')"
+    ta_mutate "$d" head.txt "$t1"$'\n' "# $plant"$'\n'"$t1"$'\n' && hdr="$(cf_harness "$d/head.txt")"
+  fi
+  if [ "${n:-0}" -eq 0 ]; then
+    FAIL "CF-HARNESS: NOT EVALUATED — the reader reads no generated conversation"
+  elif [ -z "$base" ]; then
+    FAIL "CF-HARNESS: CONTROLS NOT EVALUATED — each of the $n generated conversation(s) carries harness text, so none is clean to plant on —$hits"
+  elif [ "$ctl" != "5" ]; then
+    FAIL "CF-HARNESS: CONTROL did not fire — a line matching all five patterns, planted in $tid of a copy of $base, reads ${ctl:-no} hit(s) in that turn, where five are owed"
+  elif [ -n "$hdr" ]; then
+    FAIL "CF-HARNESS: CONTROL did not hold — the same line planted in the header of a copy of $base reads '${hdr//$'\t'/ }', where the header is never read"
+  elif [ -n "$hits" ]; then
+    FAIL "CF-HARNESS: a generated conversation carries harness text in a turn —$hits CONTROLS held on copies of $base: the line planted in $tid reads $ctl hits there, and in its header none"
+  else
+    PASS "CF-HARNESS: none of the $n generated conversation(s) carries harness text in a turn, its header unread. CONTROLS on copies of $base: a line matching all five patterns, planted in $tid, reads $ctl hits there; the same line in its header reads none"
+  fi
+}
+cfharness_assert
+md_flips cf_harness  'CF-HARNESS' cfharness_assert
 # CTL-C4-GEN2 — #2211 criterion 4's arms over a SOURCE that is the shared copy's own reworded output: each
 # field the copy rewords already carries the spelling the copy gave it, with its former label declared,
 # as a tree does after a real reword to that spelling. CF8, MC6, MC5f11 and MC5n3 over that source must each
