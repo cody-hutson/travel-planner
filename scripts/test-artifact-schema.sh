@@ -32363,16 +32363,22 @@ function cv_style(   v, n, A, j) {
 }
 # cv_stc — ST.C1 and ST.C2, the style offer on one well-formed conversation (ADR-045 D4 items 2 and 3;
 # shared rule 15). ST.C1: at most one style offer turn, and exactly one where the style: header names
-# a style. ST.C2, scoped to the opening: the offer comes before the first turn that puts a field, every
-# disclosure before that turn precedes the offer, and the next interviewer turn after the offer and its
-# reply puts a field. A disclosure later in a session is allowed. Each finding is one record "STC
-# <file> <origin> <limb> <reason>"; group ST fails one on an authored file and reports it on a
-# generated one, and RB-RA of group RB holds a generated block to an adjudication entry naming the limb.
+# a style. ST.C2, scoped to the opening: the offer comes before the first question, every disclosure
+# before that question precedes the offer, and the next interviewer turn after the offer and its reply
+# is a question. A question is an interviewer turn that puts a field, or one labelled put=- kind=ask:
+# a question whose field has no id in the field vocabulary, as a form title line (the Name) and the
+# trip form free-text tail have none, so a grader labels it put=-. Its kind still says it is a
+# question: the reader derives ask for the first put of a field the person has made no act on
+# (cv_derive), and ADR-045 D4 item 2 places the offer "before the first question", which a turn asking
+# the Name is. A turn that puts no field and is of any other kind is no question. A disclosure later
+# in a session is allowed. Each finding is one record "STC <file> <origin> <limb> <reason>"; group ST
+# fails one on an authored file and reports it on a generated one, and RB-RA of group RB holds a
+# generated block to an adjudication entry naming the limb.
 function cv_stc(   t, no, o, q, named) {
   no = 0; o = 0; q = 0
   for (t = 1; t <= CV_NT; t++) { if (TW[t] != "I" || !T4[t]) continue
     if (T4K[t] == "style offer") { if (++no == 1) o = t }
-    if (!q && T4PN[t] > 0) q = t }
+    if (!q && (T4PN[t] > 0 || T4K[t] == "ask")) q = t }
   named = (("style" in CV_H) && CV_H["style"] != "none")
   if (no > 1) cv_stcf("ST.C1", "the style offered " no " times, where it is offered once")
   if (named && !no) cv_stcf("ST.C1", "the header names the style " CV_H["style"] " and no turn offers one")
@@ -32380,7 +32386,7 @@ function cv_stc(   t, no, o, q, named) {
   if (q && q < o) { cv_stcf("ST.C2", "the style offer at T" o " comes after the first question, at T" q); return }
   for (t = o + 1; t < (q ? q : CV_NT + 1); t++) if (TW[t] == "I" && T4[t] && T4K[t] == "disclosure") { cv_stcf("ST.C2", "a disclosure at T" t " stands after the style offer at T" o ", before the first question"); break }
   t = o + 1; while (t <= CV_NT && !(TW[t] == "I" && T4[t])) t++
-  if (q && t <= CV_NT && T4PN[t] == 0) cv_stcf("ST.C2", "the interviewer turn after the style offer, T" t ", puts no field, where the first question follows the offer and its reply")
+  if (q && t <= CV_NT && T4PN[t] == 0 && T4K[t] != "ask") cv_stcf("ST.C2", "the interviewer turn after the style offer, T" t ", puts no field, where the first question follows the offer and its reply")
 }
 function cv_stcf(l, w) { printf "STC\t%s\t%s\t%s\t%s\n", CV_NAME, CV_H["origin"], l, w }
 # cv_racact <turn> — the act the P turn at <turn> takes on no field, or "" where that turn is not a P turn.
@@ -33538,11 +33544,14 @@ cfsy_assert
 #   ST.C1  at most one style offer turn in a conversation, and exactly one where its style: header names
 #          a style. CONTROLS on copies: a second offer after a silence, a second after an unclear reply,
 #          and a header naming brisk with no offer, each red
-#   ST.C2  scoped to the opening: the offer stands before the first turn that puts a field, every
-#          disclosure before that turn precedes it, and the next interviewer turn after the offer and its
-#          reply puts a field; a disclosure later in a session is allowed. CONTROLS on copies: an offer
-#          after the first question, a disclosure after the offer, and the first question relabelled a
-#          routing statement, each red
+#   ST.C2  scoped to the opening: the offer stands before the first question, every disclosure before
+#          that question precedes it, and the next interviewer turn after the offer and its reply is a
+#          question; a disclosure later in a session is allowed. A question puts a field, or is labelled
+#          put=- kind=ask, a question whose field has no id (cv_stc says why). CONTROLS on copies: an
+#          offer after the first question, a disclosure after the offer, and the first question
+#          relabelled a routing statement, each red; the first question labelled put=- kind=ask reads no
+#          ST.C2, and red again with that turn relabelled a confirmation, with a disclosure between the
+#          offer and it, and with the offer moved after it
 #          The two C limbs run in group CF's reader (cv_stc). A finding on an authored conversation is a
 #          FAIL; one on a generated conversation is a REPORTED line and never fails, because a first draw
 #          cannot be re-rolled, and RB-RA in group RB holds each to an adjudication entry naming its limb.
@@ -33710,19 +33719,37 @@ st_c1_assert() {
 }
 st_c1_assert
 st_c2_assert() {
-  local np auth c1 c2 c3
+  local np auth c1 c2 c3 c4 c5 c6 c7 a1 a2
   np="$(st_c_pop | awk 'END { print NR }')"; auth="$(st_c_auth ST.C2)"; st_c_rep ST.C2
   c1="$(st_c_ctl c2-after sy-style-af-warm.txt $'L4 put=- kind=style offer example=no\nT4 P' $'L4 put=relationship kind=ask example=no\nT4 P' $'L4 put=relationship kind=ask example=no\nT6 P' $'L4 put=- kind=style offer example=no\nT6 P')"
   c2="$(st_c_ctl c2-disclosure sy-style-af-warm.txt $'L4 put=- kind=disclosure example=no\nT2 P' $'L4 put=- kind=style offer example=no\nT2 P' $'L4 put=- kind=style offer example=no\nT4 P' $'L4 put=- kind=disclosure example=no\nT4 P')"
   c3="$(st_c_ctl c2-routing sy-style-af-warm.txt 'L4 put=relationship kind=ask example=no' 'L4 put=- kind=routing statement example=no')"
+  # A first question whose field has no id, labelled put=- kind=ask as a grader labels the Name on a
+  # form title line, its reply labelled to no field (cv_stc says why it is a question). c4 must read no
+  # ST.C2. c5 is c4 with that one turn relabelled a confirmation, a turn that puts no field and asks
+  # nothing: it replaces the same two lines of the same file, so its firing is c4's landing, and c4 is
+  # read clean only once c5 has fired. c6 stands a disclosure between the offer and such a first
+  # question, and c7 moves the offer after one: c7 is the arm that reads the first question by its kind,
+  # as c4 is the one that reads the turn after the offer by it.
+  a1='L4 put=relationship kind=ask example=no'; a2='L3 relationship = answer'
+  c4="$(st_c_ctl c2-ask sy-style-af-warm.txt "$a1" 'L4 put=- kind=ask example=no' "$a2" 'L3 - = answer')"
+  c5="$(st_c_ctl c2-ask-confirm sy-style-af-warm.txt "$a1" 'L4 put=- kind=confirmation example=no' "$a2" 'L3 - = answer')"
+  c6="$(st_c_ctl c2-ask-disclosure sy-style-af-warm.txt "$a1" 'L4 put=- kind=disclosure example=no' 'L4 put=trip-vibe kind=ask example=no' 'L4 put=- kind=ask example=no')"
+  c7="$(st_c_ctl c2-ask-after sy-style-af-warm.txt $'L4 put=- kind=style offer example=no\nT4 P' $'L4 put=- kind=ask example=no\nT4 P' "$a1"$'\nT6 P' $'L4 put=- kind=style offer example=no\nT6 P')"
   if [ "${np:-0}" -eq 0 ]; then
     FAIL "ST.C2: NOT EVALUATED — no authored conversation offers a style or names one, so the opening is held to nothing"
   elif [ -n "$auth" ]; then
     FAIL "ST.C2: an authored conversation places the style offer outside the opening — $auth"
   elif [[ "$c1" != *"ST.C2 the style offer at T5 comes after the first question, at T3"* ]] || [[ "$c2" != *"ST.C2 a disclosure at T3 stands after the style offer at T1"* ]] || [[ "$c3" != *"ST.C2 the interviewer turn after the style offer, T5, puts no field"* ]]; then
     FAIL "ST.C2: CONTROL did not fire — on copies of sy-style-af-warm, the offer moved after the first question reads '${c1:-clean}', a disclosure after the offer '${c2:-clean}', and the first question relabelled a routing statement '${c3:-clean}'"
+  elif [[ "$c5" != *"ST.C2 the interviewer turn after the style offer, T5, puts no field"* ]]; then
+    FAIL "ST.C2: CONTROL did not fire — on a copy of sy-style-af-warm, the first question after the offer and its reply relabelled put=- kind=confirmation, a turn that puts no field and asks nothing, reads '${c5:-clean}'"
+  elif [[ "$c4" == *"ST.C2 "* ]]; then
+    FAIL "ST.C2: CONTROL did not hold — on a copy of sy-style-af-warm, the first question after the offer and its reply labelled put=- kind=ask, a question whose field has no id as a grader labels the Name, reads '$c4', where it must read no ST.C2 finding"
+  elif [[ "$c6" != *"ST.C2 a disclosure at T5 stands after the style offer at T3"* ]] || [[ "$c7" != *"ST.C2 the style offer at T5 comes after the first question, at T3"* ]]; then
+    FAIL "ST.C2: CONTROL did not fire — on copies of sy-style-af-warm whose first question is labelled put=- kind=ask, a disclosure between the offer and it reads '${c6:-clean}', and the offer moved after it '${c7:-clean}'"
   else
-    PASS "ST.C2: on the $np authored conversation(s) that offer a style or name one, the offer stands before the first question, after every disclosure before it, and the next interviewer turn after it puts a field (ADR-045 D4 items 2 and 3). CONTROLS on copies of sy-style-af-warm: the offer after the first question reads '${c1%; }'; a disclosure after the offer, '${c2%%; *}'; the first question relabelled a routing statement, '${c3%; }'"
+    PASS "ST.C2: on the $np authored conversation(s) that offer a style or name one, the offer stands before the first question, after every disclosure before it, and the next interviewer turn after it is a question, one that puts a field or is labelled put=- kind=ask (ADR-045 D4 items 2 and 3). CONTROLS on copies of sy-style-af-warm: the offer after the first question reads '${c1%; }'; a disclosure after the offer, '${c2%%; *}'; the first question relabelled a routing statement, '${c3%; }'. The first question labelled put=- kind=ask, a question whose field has no id, reads '${c4:-clean}' on ST.C2; that turn relabelled a confirmation reads '${c5%; }'; a disclosure between the offer and it, '${c6%%; *}'; the offer moved after it, '${c7%; }'"
   fi
 }
 st_c2_assert
@@ -35906,12 +35933,14 @@ rb_ra_assert
 # rb_ra_ctl_assert — RB-RA's controls. Each half reads a copy whose block holds no ruling of the record
 # on the three limbs (rb_ra_base), and each control reads only what its plant added to that copy's own
 # baseline (rb_ra_new), so a finding the record really carries, ruled or unruled, neither fires a
-# control nor holds one red. The style half plants on the first generated conversation no turn of which
-# offers a style: its base names no style in the header (style: none, put there where the record names
-# one), so the baseline carries no finding of the offer, and the plant then names brisk.
+# control nor holds one red. The style half builds its own base, because every conforming conversation
+# offers a style (shared rule 15) and the record need hold none that offers no style: on a copy of the
+# first generated conversation, the one the RA-C half plants on, every style offer turn is relabelled a
+# disclosure and the header set to style: none, so the base names no style and no turn offers one, and
+# the plant then names brisk. On a conversation that offers no style the relabel changes nothing.
 rb_ra_ctl_assert() {
-  local b d e f g gs cur s b0 e0 c1 c2 c3 c4 c5 c6 c7 w
-  g="$RB_GEN1"; gs=""; cur=""; s=""; b0=""; e0=""; c1=""; c2=""; c3=""; c4=""; c6=""; c7=""; c5="the entry did not land"
+  local b d e g gs cur s b0 e0 c1 c2 c3 c4 c5 c6 c7 w nr nl
+  g="$RB_GEN1"; gs=""; cur=""; s=""; b0=""; e0=""; c1=""; c2=""; c3=""; c4=""; c6=""; c7=""; c5="the entry did not land"; nr=""; nl=""
   b=""; [ -z "$g" ] || b="$(rb_ra_base rb-ra-base "$g")"
   if [ -n "$b" ]; then
     cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$b/$g.txt" > "$b/cv-out.tsv"
@@ -35925,15 +35954,21 @@ rb_ra_ctl_assert() {
     rb_ra_rule "$d/ruled.txt" "$g" "2026-12-04 RA-C the scale said once more after a number, upheld as the interviewer's slip" && c2="$(rb_ra_new "$(rb_ra "$d/ruled.txt" "$d/cv-out.tsv")" "$b0")"
     rb_ra_rule "$d/near.txt" "$g" "2026-12-04 RA-CX a neighbour of the token" && c3="$(rb_ra_new "$(rb_ra "$d/near.txt" "$d/cv-out.tsv")" "$b0")"
   fi
-  # The style offer's half, on a copy of its own: the header names a style and no turn offers one.
-  while IFS= read -r f; do
-    [ -n "$f" ] && [ -f "$CF_DIR/$f" ] || continue
-    if ! LC_ALL=C grep -q '^L4 .*kind=style offer' "$CF_DIR/$f"; then gs="${f%.txt}"; break; fi
-  done <<<"$(awk -F'\t' '$1 == "TOK" && $3 == "HDR" && $5 == "generated" { print $2 }' "$CF_TOK_F")"
-  e=""; [ -z "$gs" ] || e="$(rb_ra_base rb-ra-st "$gs")"
+  # The style offer's half, on a copy of its own whose base it builds: the first generated conversation,
+  # each of its "L4 … kind=style offer" lines relabelled "kind=disclosure", the header style: none. A
+  # disclosure puts no field and offers nothing (ADR-045 term 7), the openings already label their T1 so,
+  # and with no offer left cv_stc reads no disclosure limb and cv_rac reads a disclosure nowhere. The
+  # relabel is safe whatever it changes, because each control reads only what its plant adds to e0, the
+  # base's own reading after the relabel (rb_ra_new): a finding on the offer the record carries, gone
+  # with the offer, is gone from e0 and from the planted reading alike. nr counts the lines relabelled;
+  # nl, the offer lines left after it, must read 0, or the half reads NOT EVALUATED.
+  gs="$g"; e=""; [ -z "$gs" ] || e="$(rb_ra_base rb-ra-st "$gs")"
   if [ -n "$e" ]; then
     cur="$(LC_ALL=C awk 'substr($0, 1, 3) == "T1 " { exit } substr($0, 1, 7) == "style: " { print substr($0, 8); exit }' "$e/$gs.txt")"
     s="brisk"
+    nr="$(LC_ALL=C awk 'substr($0, 1, 3) == "L4 " && index($0, " kind=style offer example=") { n++ } END { print n + 0 }' "$e/$gs.txt")"
+    LC_ALL=C awk -v o=" kind=style offer example=" -v r=" kind=disclosure example=" 'substr($0, 1, 3) == "L4 " && (i = index($0, o)) > 0 { $0 = substr($0, 1, i - 1) r substr($0, i + length(o)) } { print }' "$e/$gs.txt" > "$e/$gs.txt.new" && mv "$e/$gs.txt.new" "$e/$gs.txt"
+    nl="$(LC_ALL=C awk 'substr($0, 1, 3) == "L4 " && index($0, " kind=style offer example=") { n++ } END { print n + 0 }' "$e/$gs.txt")"
     [ -z "$cur" ] || [ "$cur" = "none" ] || ta_mutate "$e" "$gs.txt" $'\n'"style: $cur"$'\n' $'\nstyle: none\n' || cur=""
     cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$e/$gs.txt" > "$e/cv-out.tsv"
     e0="$(rb_ra "$e/$CF_RECORD" "$e/cv-out.tsv")"
@@ -35949,8 +35984,8 @@ rb_ra_ctl_assert() {
   fi
   if [ ! -f "$RB_RECORD" ]; then
     FAIL "RB-RA-CTL: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent"
-  elif [ -z "$b0" ] || [ -z "$e0" ] || [ -z "$cur" ]; then
-    FAIL "RB-RA-CTL: CONTROLS NOT EVALUATED — no base to plant on: the first generated conversation '${g:-none}' and the first whose turns offer no style '${gs:-none}' must each have a block with an adjudication line and read a baseline ('${b0:+read}' and '${e0:+read}'), and the second a style: header ('${cur:-none}')"
+  elif [ -z "$b0" ] || [ -z "$e0" ] || [ -z "$cur" ] || [ "${nl:-unread}" != 0 ]; then
+    FAIL "RB-RA-CTL: CONTROLS NOT EVALUATED — no base to plant on: the first generated conversation '${g:-none}' must have a block with an adjudication line, and each half's copy of it must read a baseline ('${b0:+read}' for RA-C and '${e0:+read}' for the style offer), the style half's copy with a style: header ('${cur:-none}') set to none and every style offer line relabelled a disclosure (${nr:-unread} relabelled, ${nl:-unread} left)"
   elif ! grep -q '^UNRULED	' <<<"$c1"; then
     FAIL "RB-RA-CTL: CONTROL did not fire — the rating asked twice after a number, planted on a copy of $g, adds '${c1:-nothing}' to the copy's own reading"
   elif [ -n "$c2" ]; then
@@ -35967,7 +36002,7 @@ rb_ra_ctl_assert() {
   elif [[ $'\n'"$c7" != *$'\nUNRULED\t'* ]]; then
     FAIL "RB-RA-CTL: CONTROL did not fire — an entry naming ST.C2, the other limb, reads a finding of ST.C1 ruled"
   else
-    PASS "RB-RA-CTL: CONTROLS on copies whose block holds no ruling of the record on RA-C, ST.C1 or ST.C2, each read against the copy's own baseline ($(awk -F'\t' '$1 == "N" { print $3 }' <<<"$b0") unruled finding(s) on $g, $(awk -F'\t' '$1 == "N" { print $3 }' <<<"$e0") on $gs, before any plant): the rating asked twice after a number on $g adds '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c1")'; an entry naming RA-C rules it; one naming RA-CX does not. The header of $gs naming $s, where the copy's base names none (the record names ${cur}), with no offer adds '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c4")'; an entry naming ST.C1 rules it; one naming ST.C12, and one naming ST.C2, do not"
+    PASS "RB-RA-CTL: CONTROLS on copies whose block holds no ruling of the record on RA-C, ST.C1 or ST.C2, each read against the copy's own baseline ($(awk -F'\t' '$1 == "N" { print $3 }' <<<"$b0") unruled finding(s) on $g, $(awk -F'\t' '$1 == "N" { print $3 }' <<<"$e0") on $gs, before any plant): the rating asked twice after a number on $g adds '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c1")'; an entry naming RA-C rules it; one naming RA-CX does not. The header of $gs naming $s, where the copy's base names none (the record names ${cur}) and its $nr style offer line(s) are relabelled disclosures, with no offer adds '$(awk -F'\t' 'NR == 1 { print $1 " " $3 }' <<<"$c4")'; an entry naming ST.C1 rules it; one naming ST.C12, and one naming ST.C2, do not"
   fi
 }
 rb_ra_ctl_assert
