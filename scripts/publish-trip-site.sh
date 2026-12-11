@@ -5322,8 +5322,9 @@ _build_source_wellformed() {
 }
 
 # ── THE ITINERARY KEY AND THE PAGE KEY (version.read) ────────────────────────────────────────────────────
-# Two primitives, wired into nothing yet: no gate, record or subcommand reads them, so publishing behaves as it
-# did before they were added.
+# Two primitives. cmd_preview reads them, directly and through publish_check, proposal.open and stamp.data, and
+# main() does not reach cmd_preview yet; no gate, record or other subcommand reads them, so publishing behaves as
+# it did before they were added.
 #
 # itinerary_version_read <trip_dir> prints records on stdout and returns 0 on every path:
 #   itinerary <64 hex>                 the SHA-256 of the manifest below
@@ -5653,8 +5654,9 @@ state $st
 }
 
 # ── THE ENGINE STAMP (stamp.data), THE LOCAL PAGE COPY AND THE PREVIEW RECORD ───────────────────────────────
-# Primitives, wired into nothing yet: no subcommand stamps a page, keeps a page copy or writes a preview record,
-# so publishing behaves as it did before they were added.
+# cmd_preview, which main() does not reach yet, stamps its preview page and writes the preview record's hosted
+# lines; update, rotate, preview and a full unpublish write its removal lines. Nothing stamps the root page or
+# keeps a page copy yet, so what publishing puts at the root is what it was before these were added.
 #
 # THE STAMP is written into an outgoing copy of the model-written page, never into outputs/. The page carries
 # _STAMP_NOTICE_SLOT and _STAMP_VERSION_SLOT, each exactly once, and stamp_page replaces those bytes with a
@@ -5920,9 +5922,10 @@ preview_record_status() { # <trip_dir> <N> <itinerary key> <page key>
 
 # ── THE PROPOSAL REGISTER, THE DECISION FUNCTION AND THEIR RECORDS (proposal.open, publish.check, page.confirm,
 # approval.record, stamp.data) ─────────────────────────────────────────────────────────────────────────────────
-# Primitives, wired into nothing yet: no subcommand opens a proposal, reads publish_check, writes or reads a plan=/page=
-# record, confirms a page or records an approval through them, so publish, update, rotate and confirm behave as they
-# did before they were added. proposal.open, page.confirm and approval.record take the per-trip lock in their own
+# Primitives. cmd_preview alone calls any of them — publish_check, the pair record's reader, proposal.open and
+# stamp.data — and main() does not reach it yet. No subcommand writes or reads a plan=/page= record, confirms a page
+# or records an approval through them, so publish, update, rotate and confirm behave as they did before they were
+# added. proposal.open, page.confirm and approval.record take the per-trip lock in their own
 # process, and the last two read the version they act on again under it. The published-record stager and committer
 # take none: the push that calls them already holds it.
 #
@@ -7139,7 +7142,9 @@ ensure_pub_clone() { # <trip_dir> -> ensures <trip_dir>/.publish is the RIGHT pe
 # preview/<N>/index.html, N a positive integer with no leading zero, as "Add preview". Any other
 # verb or path stops the run before anything is encrypted, so no caller can place a page anywhere
 # else in the per-trip repository. The path is the optional sixth argument and defaults to
-# index.html, so update and rotate call this exactly as before. Nothing calls it with preview yet.
+# index.html, so update and rotate call this exactly as before; cmd_preview calls it with preview.
+# After staging its own path it applies the preview rule (_preview_rule_stage, below): a preview commit
+# keeps its own path and removes every other one under preview/, and update and rotate remove them all.
 encrypt_verify_commit() { # <pub_dir> <site_html> <passphrase> <verb> [<var-to-receive-this-run's-commit>] [<path in the clone>]
   local pub_dir="$1" site_html="$2" passphrase="$3" verb="$4" evc_path="${6:-index.html}" evc_msg evc_n enc boiler evc_blob evc_own
   [ "${#passphrase}" -ge 12 ] || die "$verb: no usable passphrase (need ≥12 characters). Nothing was pushed."
@@ -7173,6 +7178,8 @@ encrypt_verify_commit() { # <pub_dir> <site_html> <passphrase> <verb> [<var-to-r
   rm -rf "$enc"
   ok "Guard passed."
   git -C "$pub_dir" add -- "$evc_path" || die "$verb: could not stage the ciphertext in $pub_dir. Nothing was pushed."
+  # evc_n is set only for a preview path, so update and rotate keep nothing under preview/.
+  _preview_rule_stage "$pub_dir" "$verb" "${evc_n:+$evc_path}"
   commit_noreply "$pub_dir" "$evc_msg" \
     || die "$verb: could not commit the ciphertext in $pub_dir (the git error above names the cause). Nothing was pushed."
   # This run's own commit, read back at once and proved by its page. If another command moved the
@@ -7182,6 +7189,154 @@ encrypt_verify_commit() { # <pub_dir> <site_html> <passphrase> <verb> [<var-to-r
     && [ "$(git -C "$pub_dir" rev-parse --verify -q "${evc_own}:${evc_path}")" = "$evc_blob" ] \
     || die "$verb: another program, or a run from another machine sharing this data root, changed $pub_dir between this run's commit and its read-back. Nothing was pushed by this run; re-run."
   [ -z "${5:-}" ] || printf -v "$5" '%s' "$evc_own"
+}
+
+# THE PREVIEW RULE (design § 2.7 point 4), applied by every engine commit to the per-trip repository: the tree
+# keeps a preview path only for the open proposal, and only while its record's keys equal the working copy's.
+# The one caller that keeps a path is a preview commit, which keeps the path it is writing. update and rotate
+# keep none: every update this engine makes puts the working page at the root, so the proposal a preview showed
+# is the one being published, and rotate revokes the key every preview at the tip is under. The rule reads the
+# clone's own index — the tree the commit will hold — so a preview whose local record was lost is removed all the
+# same. On an index with no path under preview/ it runs no command that writes, and the commit is exactly the one
+# its caller makes without it.
+# Sets _PREVIEW_RULE_REMOVED to the number of paths it removed from the index and the work tree.
+_PREVIEW_RULE_REMOVED=0
+_preview_rule_stage() { # <pub_dir> <verb> [<path to keep>]
+  local pr_list pr_p pr_last="" pr_n=0
+  _PREVIEW_RULE_REMOVED=0
+  pr_list="$(mktemp)" || die "$2: could not make a temporary file to read the index of $1. Nothing was pushed."
+  git -C "$1" ls-files -z --cached > "$pr_list" \
+    || { rm -f "$pr_list"; die "$2: could not read the index of $1, so whether it holds a preview is not known. Nothing was pushed."; }
+  while IFS= read -r -d '' pr_p; do
+    case "$pr_p" in preview/*) ;; *) continue ;; esac
+    [ "$pr_p" != "${3:-}" ] && [ "$pr_p" != "$pr_last" ] || continue
+    pr_last="$pr_p"
+    git -C "$1" --literal-pathspecs rm -q -f -- "$pr_p" >/dev/null \
+      || { rm -f "$pr_list"; die "$2: could not remove $pr_p from $1. Nothing was pushed."; }
+    pr_n=$((pr_n+1))
+  done < "$pr_list"
+  rm -f "$pr_list"
+  _PREVIEW_RULE_REMOVED="$pr_n"
+  return 0
+}
+
+# Every path under preview/ in a commit's tree, one per line. rc 1 where the tree cannot be read.
+_preview_paths_at() { # <pub_dir> <commit>
+  local pa_f pa_p
+  pa_f="$(mktemp)" || return 1
+  git -C "$1" ls-tree -r -z --name-only "$2" > "$pa_f" 2>/dev/null || { rm -f "$pa_f"; return 1; }
+  while IFS= read -r -d '' pa_p; do
+    case "$pa_p" in preview/*) printf '%s\n' "$pa_p" ;; esac
+  done < "$pa_f"
+  rm -f "$pa_f"
+  return 0
+}
+
+# THE REMOVAL COMMIT, "Remove preview": the rule with nothing kept, committed and read back. It carries no
+# ciphertext, so it resolves no key. Returns 1, having committed nothing, where the clone's tip holds no path under
+# preview/: a path left only in the index — by a run whose commit was taken back — is unstaged and is not a removal.
+preview_remove_commit() { # <pub_dir> <verb> <var-to-receive-this-run's-commit>
+  local rc_own rc_left rc_d=0
+  _preview_rule_stage "$1" "$2"
+  [ "$_PREVIEW_RULE_REMOVED" -gt 0 ] || return 1
+  git -C "$1" diff --cached --quiet HEAD -- preview/ || rc_d=$?
+  case "$rc_d" in
+    0) return 1 ;;
+    1) ;;
+    *) die "$2: could not compare the index of $1 with its tip, so whether a preview is hosted there is not known. Nothing was pushed." ;;
+  esac
+  commit_noreply "$1" 'Remove preview' \
+    || die "$2: could not commit the removal of the preview in $1 (the git error above names the cause). Nothing was pushed."
+  rc_own="$(git -C "$1" rev-parse --verify -q HEAD)" \
+    || die "$2: could not read back this run's own commit in $1. Nothing was pushed by this run; re-run."
+  rc_left="$(_preview_paths_at "$1" "$rc_own")" \
+    || die "$2: could not read back the tree of this run's own commit in $1. Nothing was pushed by this run; re-run."
+  [ -z "$rc_left" ] \
+    || die "$2: another program, or a run from another machine sharing this data root, changed $1 between this run's commit and its read-back. Nothing was pushed by this run; re-run."
+  printf -v "$3" '%s' "$rc_own"
+}
+
+# THE TREE ASSERTION, read before a preview push or a removal push from git's own diffs, renames off: this run's
+# commit differs from its parent and from the site's fetched tip under preview/ only, and the root page's blob is
+# the same in both trees. A host commit holds its own path; a removal commit holds no path under preview/. Prints
+# what failed and returns 1; changes nothing.
+_preview_tree_holds() { # <pub_dir> <lease> <own> <host | remove> [<this run's preview path>]
+  local ta_f ta_p ta_base ta_a ta_b ta_left
+  ta_f="$(mktemp)" || { printf 'could not be read: no temporary file could be made'; return 1; }
+  for ta_base in "$3^" "$2"; do
+    if ! git -C "$1" diff-tree -r -z --no-renames --name-only "$ta_base" "$3" > "$ta_f" 2>/dev/null; then
+      rm -f "$ta_f"; printf 'could not be compared with %s' "$ta_base"; return 1
+    fi
+    while IFS= read -r -d '' ta_p; do
+      case "$ta_p" in
+        preview/*) ;;
+        *) rm -f "$ta_f"; printf 'changes %s, outside preview/, against %s' "$ta_p" "$ta_base"; return 1 ;;
+      esac
+    done < "$ta_f"
+  done
+  rm -f "$ta_f"
+  ta_a="$(git -C "$1" rev-parse --verify -q "$2:index.html" 2>/dev/null)" || ta_a=""
+  ta_b="$(git -C "$1" rev-parse --verify -q "$3:index.html" 2>/dev/null)" || ta_b=""
+  if [ -z "$ta_a" ] || [ "$ta_a" != "$ta_b" ]; then printf 'does not carry the root page the site serves now'; return 1; fi
+  if [ "$4" = host ]; then
+    git -C "$1" cat-file -e "$3:${5:-}" 2>/dev/null || { printf 'does not hold %s' "${5:-its preview}"; return 1; }
+    return 0
+  fi
+  ta_left="$(_preview_paths_at "$1" "$3")" || { printf 'could not be read'; return 1; }
+  [ -z "$ta_left" ] || { printf 'still holds a path under preview/'; return 1; }
+  return 0
+}
+
+# One preview-removed line for each preview/<N>/index.html in <before> and not in <after>, with <after> as the
+# removing commit. A path under preview/ of any other shape names no change and gets no line. A line that cannot
+# be written is warned about; the push it records has already happened, so this never stops the command.
+_preview_record_closed() { # <trip_dir> <pub_dir> <before> <after> <cause>
+  local rcl_list rcl_p rcl_n
+  rcl_list="$(_preview_paths_at "$2" "$3")" \
+    || { warn "the preview record could not be updated: the tree the site served before this push could not be read in $2."; return 0; }
+  while IFS= read -r rcl_p; do
+    [ -n "$rcl_p" ] || continue
+    rcl_n="${rcl_p#preview/}"; rcl_n="${rcl_n%/index.html}"
+    [ "preview/$rcl_n/index.html" = "$rcl_p" ] || continue
+    case "$rcl_n" in ''|0*|*[!0-9]*) continue ;; esac
+    ! git -C "$2" cat-file -e "$4:$rcl_p" 2>/dev/null || continue
+    preview_record_removed "$1" "$rcl_n" "$4" "$5" \
+      || warn "the preview of proposed change $rcl_n was removed from the site, but the local preview record could not be written, so it still reads that preview as hosted."
+  done <<< "$rcl_list"
+  return 0
+}
+
+# A full unpublish deletes the repository, previews and history included: one preview-removed line, commit `-`,
+# for each change the preview record still reads as hosted. An unreadable record is warned about and left as it is.
+_preview_record_unpublished() { # <trip_dir>
+  local ru_f ru_l ru_a ru_b ru_ns="" ru_n ru_re='^[1-9][0-9]*$'
+  ru_f="$(preview_record_path "$1")"
+  [ -e "$ru_f" ] || [ -L "$ru_f" ] || return 0
+  if ! [ -f "$ru_f" ] || ! [ -r "$ru_f" ]; then
+    warn "the preview record $ru_f is not a readable file, so it was not closed; it may still read a preview as hosted."
+    return 0
+  fi
+  while IFS= read -r ru_l || [ -n "$ru_l" ]; do
+    read -r ru_a ru_b _ <<< "$ru_l"
+    [ "$ru_a" = preview ] || continue
+    # Only a whole number joins the list, so the unquoted loop below never meets a glob character.
+    if ! [[ "$ru_b" =~ $ru_re ]]; then
+      warn "the preview record $ru_f has a line off its shape, so it was not closed; it may still read a preview as hosted."
+      return 0
+    fi
+    case " $ru_ns " in *" $ru_b "*) ;; *) ru_ns="$ru_ns $ru_b" ;; esac
+  done < "$ru_f"
+  for ru_n in $ru_ns; do
+    case "$(preview_record_status "$1" "$ru_n" - -)" in
+      hosted|hosted-out-of-date)
+        preview_record_removed "$1" "$ru_n" - unpublish \
+          || warn "the preview record could not be closed for proposed change $ru_n; it still reads that preview as hosted." ;;
+      undetermined*)
+        warn "the preview record $ru_f has a line off its shape, so it was not closed; it may still read a preview as hosted."
+        return 0 ;;
+    esac
+  done
+  return 0
 }
 
 # A rotation publishes everything beneath its own commit. A page an earlier update or rotate
@@ -7556,6 +7711,11 @@ cmd_update() { # <trip_dir>
   # here rather than earlier for that reason: a sidecar written before the push would
   # claim content a failed push never delivered, and the next republish would then
   # compare against a plan nobody can see.
+  # Every preview this push removed is closed in the local record: published, or rotation-finished where the
+  # pending-rotation exception admitted the key and the previews at the tip were under the key being revoked.
+  local pv_cause=published
+  [ "$kv" = opens ] || pv_cause=rotation-finished
+  _preview_record_closed "$trip_dir" "$pub_dir" "$lease" "$mine" "$pv_cause"
   # A rotation this push finished is published now, so its marker goes (#1820).
   _clear_pending_rotation "$trip_dir"
   record_published_itinerary "$trip_dir" "$site_html" "$staged"
@@ -7951,6 +8111,7 @@ cmd_rotate() { # <trip_dir> [--passphrase <new>]
   if ! push_trip_site "$pub_dir" "$mine" rotate "$lease"; then
     die "rotate: the push to the per-trip repository failed — the site changed after this run read it, or the network did — and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too. $pf already holds the new passphrase, recorded before the push. Run update to finish the rotation: it re-reads the site first, and converges on whatever reached it under that passphrase. Until it succeeds, the previous passphrase may still open the site."
   fi
+  _preview_record_closed "$trip_dir" "$pub_dir" "$lease" "$mine" rotate
   _clear_pending_rotation "$trip_dir"
   record_published_itinerary "$trip_dir" "$site_html" "$staged"
   ok "Updated: https://${owner}.github.io/${slug}/  (changes appear behind the passphrase prompt)"
@@ -7958,6 +8119,209 @@ cmd_rotate() { # <trip_dir> [--passphrase <new>]
   warn_if_environment_differs "$newp"
   announce_passphrase_file "New passphrase" "$pf"
   printf '\n'
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# preview — host the open proposed change, encrypted under the trip's own passphrase, at preview/<N>/ in the
+# per-trip repository (design § 2.7), or with --remove take every hosted preview down. Not reached from main()
+# yet: it is built and graded here, and becomes a command when the gate is wired into the push path.
+#
+# Its own conditions are read before the clone, in this order, and the first that holds decides:
+#   P7  the gate's answer is undetermined (rows 12, 12a and 11): held, cause named. First, because a state the gate
+#       cannot read cannot be placed in any later row — a malformed declaration is itself a row-12 cause.
+#   P4  no approvers declared: refused; the organizer is the only approver.
+#   —   a rotation pending: refused. Before P2, because P2 can push, and a push would move the tip the rotation
+#       record binds.
+#   P2  the working itinerary is the published one (rows 1–3): any preview at the clone's tip is removed, then
+#       refused, as nothing is proposed.
+#   P3  the (itinerary, page) pair not confirmed: held on page.confirm. Before proposal.open, so it writes nothing.
+# Then proposal.open (idempotent: the same content is the same proposal) names N, and the push path runs: the
+# repository must exist and hold a site (P5); its root page at the recorded tip must carry StatiCrypt's payload,
+# read before any key (P6); the key must open the page at the fetched tip, with no pending-rotation exception (P6).
+# The commit may differ from its parent and from the fetched tip under preview/ only, with the root page's blob
+# unchanged, read from the two trees before the push. Every refusal after the commit takes it back first.
+# It calls no gate that refuses a pending change, stages and writes no published record, and writes no approval
+# and no page confirmation. Its writes are the proposal register's entry, the preview record and the push.
+# ─────────────────────────────────────────────────────────────────────────────
+_PREVIEW_TMP=""
+_preview_refuse_pending_rotation() { # <trip_dir>
+  local f
+  f="$(pending_rotation_path "$1")"
+  if [ -e "$f" ] || [ -L "$f" ]; then
+    die "preview refused — a rotation of this trip's passphrase has not finished: $f records it, and binds the site's current tip, which a preview push would move. Nothing was written, committed or pushed. Run update to finish the rotation first; it publishes under the passphrase now recorded."
+  fi
+  return 0
+}
+
+# A refusal after this run's commit: the commit is taken back first, and the message says whether it was.
+_preview_refuse() { # <pub_dir> <this run's own commit> <message>
+  if discard_own_commit "$1" "$2"; then
+    die "$3 This run took its own commit back out of $1."
+  fi
+  die "$3 This run could not confirm its own commit in $1 and take it back — another command may have committed on top of it. Remove $1 (it is cloned again from the published site) before re-running preview."
+}
+
+# The push half every preview push shares: fetch, the rewind and descent checks, the tree assertion, and for a
+# host push the key check and the key of record; then the leased push. Sets _PREVIEW_LEASE to the tip it bound.
+_PREVIEW_LEASE=""
+_preview_push() { # <trip_dir> <pub_dir> <owner/slug> <prior> <own> <host | remove> <own preview path | -> <passphrase | ->
+  local lease why kv tip src
+  _PREVIEW_LEASE=""
+  if ! git -C "$2" fetch --quiet origin main; then
+    [ "$8" = - ] || require_key_of_record "$1" "$8" "$2" "$5"
+    refuse_emptied_repository "$2" "$3" preview "$1" "$5"
+    _preview_refuse "$2" "$5" "preview: could not fetch the site's current state into $2, so its push could not be bound to it. Nothing was pushed; re-run preview when the site can be reached."
+  fi
+  lease="$(git -C "$2" rev-parse --verify -q refs/remotes/origin/main)" \
+    || _preview_refuse "$2" "$5" "preview: could not read the record of the remote in $2 (refs/remotes/origin/main), so its push could not be bound to what its checks read. Nothing was pushed."
+  if ! git -C "$2" merge-base --is-ancestor "$4" "$lease"; then
+    git -C "$2" update-ref refs/remotes/origin/main "$4" "$lease"
+    _preview_refuse "$2" "$5" "preview refused — the site's history was rewound after $2 last recorded it (pages withdrawn from another machine, say), and pushing now would publish them again. Nothing was pushed. Remove $2 (it is cloned again from the published site) and re-run preview."
+  fi
+  git -C "$2" merge-base --is-ancestor "$lease" "$5" \
+    || _preview_refuse "$2" "$5" "preview: this run's commit does not descend from the site's current tip, so its push could not be a fast-forward — another command or machine moved the site. Nothing was pushed by this run. Remove $2 (it is cloned again from the published site, so nothing is lost) and re-run preview."
+  why="$(_preview_tree_holds "$2" "$lease" "$5" "$6" "$7")" \
+    || _preview_refuse "$2" "$5" "preview refused — this run's commit $why, and a preview push may change nothing but paths under preview/ and must leave the root page as the site serves it. Nothing was pushed."
+  if [ "$6" = host ]; then
+    if [ -n "${STATICRYPT_PASSWORD:-}" ]; then src="STATICRYPT_PASSWORD"; else src="$1/.passphrase"; fi
+    tip="$(git -C "$2" rev-parse --short "$lease" 2>/dev/null)" || tip="$lease"
+    kv="$(_key_opens_live_page "$2" "$lease" "$8")"
+    case "$kv" in
+      opens) ;;
+      does-not-open)
+        _preview_refuse "$2" "$5" "preview refused — the key this run would encrypt under, from $src, does not open the page the site serves now ($3 at ${tip}), so a preview under it could be read by no one who holds the site's passphrase. Nothing was pushed. If you hold the passphrase that opens the site, put it in $1/.passphrase (or set STATICRYPT_PASSWORD to it) and re-run preview; if it is lost, run rotate, which sets a new passphrase and announces it." ;;
+      not-encrypted)
+        _preview_refuse "$2" "$5" "preview refused — the page the site serves now ($3 at ${tip}) is not encrypted, and a trip published in the clear gets no hosted preview. Nothing was pushed." ;;
+      *)
+        _preview_refuse "$2" "$5" "preview refused — could not establish whether the key this run would encrypt under opens the page the site serves now (the page could not be read from $2, or StatiCrypt could not be run). Nothing was pushed. Re-run preview when it can." ;;
+    esac
+    require_key_of_record "$1" "$8" "$2" "$5"
+  fi
+  if ! push_trip_site "$2" "$5" preview "$lease"; then
+    [ "$8" = - ] || require_key_of_record "$1" "$8" "$2" "$5" "Its push reported failure, and it may still have reached the site. Remove $2 (it is cloned again from the published site) and re-run preview."
+    _preview_refuse "$2" "$5" "preview: the push to the per-trip repository failed — the site changed after this run checked it, or the network did — and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too."
+  fi
+  _PREVIEW_LEASE="$lease"
+  return 0
+}
+
+# Take every preview at the clone's tip down in one "Remove preview" commit, pushed with the lease; record each
+# change it removed with <cause>. A tip with no path under preview/ is left as it is: nothing committed or pushed.
+_preview_take_down() { # <trip_dir> <closed | remove>
+  local pub_dir owner slug prior mine=""
+  pub_dir="$(ensure_pub_clone "$1")"
+  owner="$(gh api user --jq '.login')"; slug="$(slug_for "$1")"
+  refuse_empty_repository "$pub_dir" "${owner}/${slug}" preview "$1"
+  require_publish_branch "$pub_dir" preview
+  prior="$(git -C "$pub_dir" rev-parse --verify -q refs/remotes/origin/main)" \
+    || die "preview: could not read the record of the remote in $pub_dir (refs/remotes/origin/main), so a rewind of the site could not be detected. Nothing was pushed. Remove $pub_dir (it is cloned again from the published site, so nothing is lost) and re-run preview."
+  if ! preview_remove_commit "$pub_dir" preview mine; then
+    info "No preview is hosted at the site's recorded tip in $pub_dir; nothing was removed, committed or pushed."
+    return 0
+  fi
+  _preview_push "$1" "$pub_dir" "${owner}/${slug}" "$prior" "$mine" remove - -
+  _preview_record_closed "$1" "$pub_dir" "$_PREVIEW_LEASE" "$mine" "$2"
+  ok "Preview removed from https://${owner}.github.io/${slug}/ — the root page is unchanged. Earlier previews stay in the repository's history, readable to anyone holding the passphrase they were encrypted under."
+  return 0
+}
+
+cmd_preview() { # <trip_dir> [--remove]
+  local trip_dir="${1:?usage: preview <trip-dir> [--remove]}"; shift || true
+  local remove=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --remove) remove=1 ;;
+      *) die "unknown option for preview (not echoed, in case it holds a passphrase); try --remove. Nothing was changed." ;;
+    esac
+    shift
+  done
+  trip_dir="$(resolve_trip_dir "$trip_dir")"
+  [ -d "$trip_dir" ] || die "no such trip dir$(trip_dir_where) — check the first argument after the command, which names the trip; it is not repeated here, in case a passphrase was typed in its place."
+  _take_trip_lock "$trip_dir" preview
+  require_passphrase_sources_agree "$trip_dir"
+  preflight; resolve_noreply_identity
+  if [ "$remove" = 1 ]; then
+    _preview_refuse_pending_rotation "$trip_dir"
+    _preview_take_down "$trip_dir" remove
+    return 0
+  fi
+
+  local site_html v i p pc tok row why pair line x n key sd st since ch pubd ref cnt src code
+  local pub_dir owner slug prior mine="" passphrase
+  site_html="$(resolve_site_html "$trip_dir")"
+  v="$(itinerary_version_read "$trip_dir")"
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  require_clean_build_sources "$trip_dir"
+
+  pc="$(publish_check "$trip_dir")"
+  read -r tok row why <<< "$pc"
+  case "$tok" in
+    confirmed|unconfirmed|stale|none-pending) ;;
+    *) die "preview held — the approval state of this trip reads as undetermined, cause: ${why:-no answer}. Whether a change is proposed is not known, so nothing was written, committed or pushed. Repair what that cause names, then run preview again." ;;
+  esac
+  [ "${#i}" -eq 64 ] && [ "${#p}" -eq 64 ] \
+    || die "preview held — the approval state of this trip reads as undetermined, cause: keys. Nothing was written, committed or pushed."
+  [ "$(_approval_policy "$trip_dir")" = declared ] \
+    || die "preview refused — this trip declares no approvers, so the organizer is its only approver and a confirmed change publishes with update; there is no one to preview it for. Nothing was written, committed or pushed."
+  _preview_refuse_pending_rotation "$trip_dir"
+  case "$row" in
+    1|2|3)
+      _preview_take_down "$trip_dir" closed
+      die "preview refused — nothing is proposed: the working itinerary is the version the site publishes, so there is no change to preview." ;;
+  esac
+  pair="$(pair_confirmation_read "$trip_dir")"
+  case "$pair" in
+    "pair $i $p "*) ;;
+    *) die "preview held on page.confirm — the organizer has not confirmed that the page as built renders this itinerary version, and a preview is hosted only for a confirmed (itinerary, page) pair. Nothing was written, committed or pushed." ;;
+  esac
+
+  _PREVIEW_TMP="$(mktemp -d)" || die "preview: could not make a private temporary directory. Nothing was written, committed or pushed."
+  trap 'rm -rf "$_PREVIEW_TMP"; _release_trip_lock' EXIT
+  # proposal.open takes the per-trip lock in its own process; called here, in this one, it is the lock this
+  # command already holds. Its answer goes through a file, because a command substitution is another process.
+  proposal_open "$trip_dir" > "$_PREVIEW_TMP/proposal" \
+    || die "preview held — the proposal register could not be opened for this change. Nothing was committed or pushed."
+  line=""; IFS= read -r line < "$_PREVIEW_TMP/proposal" || :
+  case "$line" in
+    "proposal "*) read -r x n key x <<< "$line" ;;
+    "undetermined "*) die "preview held — the proposal register reads as undetermined, cause: ${line#undetermined }. Nothing was committed or pushed." ;;
+    *) die "preview held — the proposal register and the approval state disagree about whether a change is proposed (the register answered: ${line:-nothing}). Nothing was committed or pushed." ;;
+  esac
+  [ "$key" = "$i" ] \
+    || die "preview held — the itinerary changed while this run was reading it. Nothing was committed or pushed; run preview again."
+
+  pub_dir="$(ensure_pub_clone "$trip_dir")"
+  owner="$(gh api user --jq '.login')"; slug="$(slug_for "$trip_dir")"
+  refuse_empty_repository "$pub_dir" "${owner}/${slug}" preview "$trip_dir"
+  require_publish_branch "$pub_dir" preview
+  prior="$(git -C "$pub_dir" rev-parse --verify -q refs/remotes/origin/main)" \
+    || die "preview: could not read the record of the remote in $pub_dir (refs/remotes/origin/main), so a rewind of the site could not be detected. Nothing was pushed. Remove $pub_dir (it is cloned again from the published site, so nothing is lost) and re-run preview."
+  git -C "$pub_dir" show "$prior:index.html" > "$_PREVIEW_TMP/live.html" 2>/dev/null \
+    || die "preview refused — the page the site serves could not be read from $pub_dir at its recorded tip, so whether it is encrypted is not known. Nothing was encrypted, committed or pushed, and no key was read. Remove $pub_dir (it is cloned again from the published site) and re-run preview."
+  grep -q '"staticryptEncryptedMsgUniqueVariableName"' "$_PREVIEW_TMP/live.html" \
+    || die "preview refused — the page the site serves is not encrypted (this site was published --plaintext), and a trip published in the clear gets no hosted preview: an unencrypted one would put a plan the group has not approved in public, and an encrypted one would need a passphrase the group was never given. Nothing was encrypted, committed or pushed, and no key was read. The group reviews the change from the change summary."
+  require_key_for_update "$trip_dir"
+  passphrase="$(get_passphrase "$trip_dir")"
+
+  sd="$(stamp_data "$trip_dir" preview)"
+  read -r x st since ch pubd ref cnt src code <<< "$sd"
+  [ "$x" = stamp ] && [ "$st" = preview ] && [ "$ch" = "$n" ] && [ "$code" = "$i" ] \
+    || die "preview held — the engine stamp for this preview could not be read (${sd:-no answer}). Nothing was encrypted, committed or pushed."
+  cp "$site_html" "$_PREVIEW_TMP/source.html" \
+    || die "preview: could not copy the page into a private temporary directory. Nothing was encrypted, committed or pushed."
+  [ "$(page_key_of "$_PREVIEW_TMP/source.html")" = "$p" ] \
+    || die "preview held — the page was rebuilt while this run was reading it, so the pair it confirmed is not the page it would encrypt. Nothing was encrypted, committed or pushed; run preview again."
+  stamp_page "$_PREVIEW_TMP/source.html" "$_PREVIEW_TMP/preview.html" "$st" "$since" "$ch" "$pubd" "$ref" "$cnt" "$src" "$code" \
+    || die "preview: the page could not be stamped as a preview. Nothing was encrypted, committed or pushed."
+
+  encrypt_verify_commit "$pub_dir" "$_PREVIEW_TMP/preview.html" "$passphrase" preview mine "preview/$n/index.html"
+  _preview_push "$trip_dir" "$pub_dir" "${owner}/${slug}" "$prior" "$mine" host "preview/$n/index.html" "$passphrase"
+  _preview_record_closed "$trip_dir" "$pub_dir" "$_PREVIEW_LEASE" "$mine" replaced
+  preview_record_hosted "$trip_dir" "$n" "$i" "$p" "$mine" \
+    || warn "the preview is hosted, but the local preview record could not be written, so it does not read this preview as hosted."
+  rm -rf "$_PREVIEW_TMP"; _PREVIEW_TMP=""
+  trap '_release_trip_lock' EXIT
+  ok "Preview of proposed change $n: https://${owner}.github.io/${slug}/preview/${n}/  (behind the site's passphrase; not approved, not published)"
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -8099,7 +8463,8 @@ cmd_list() { # (no args, beyond the shared --data-root seam main strips)
     if [ "$online" = "1" ]; then
       if gh repo view "$owner/$slug" >/dev/null 2>&1; then
         status="live"
-        pub_iso="$(gh api "repos/$owner/$slug/commits?per_page=1" --jq '.[0].commit.committer.date' 2>/dev/null || true)"
+        # The newest commit that touched the root page: a preview push moves the repository's tip, never the site.
+        pub_iso="$(gh api "repos/$owner/$slug/commits?path=index.html&per_page=1" --jq '.[0].commit.committer.date' 2>/dev/null || true)"
         pub_epoch="$(_epoch_of_iso "$pub_iso")"
       else
         status="not published"
@@ -8199,6 +8564,8 @@ cmd_unpublish() { # <trip_dir> [--disable-pages-only] [--yes]
   info "Deleting $owner/${slug}…"
   gh repo delete "$owner/$slug" --yes >/dev/null 2>&1 \
     || die "delete failed — check the delete_repo scope and that you own $owner/$slug."
+  # Every hosted preview went with the repository; the local preview record says so.
+  _preview_record_unpublished "$trip_dir"
   # The local mirror now points at a deleted repo; remove it so a later publish starts clean.
   rm -rf "$trip_dir/.publish" 2>/dev/null || true
   ok "Deleted $owner/$slug — the site and its public repo name are gone."
