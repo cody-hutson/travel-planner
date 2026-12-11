@@ -15594,6 +15594,737 @@ while IFS='|' read -r s37mid s37mwhat s37mfn s37marm; do
 done <<<"$S37_MUTS"
 
 # ═════════════════════════════════════════════════════════════════════════════════
+# Group S, S38 — THE PREVIEW'S PUSH AND ITS LIFETIME (design § 2.7): the preview subcommand end to end against a
+# local bare remote, and the preview rule in every engine commit to the per-trip repository.
+#
+#   P1    a declared trip with the pair confirmed hosts change N at preview/N/index.html: the remote moves by one
+#         commit that adds that path and nothing else, the root page's blob is unchanged, the record reads hosted,
+#         and the published record, the staged record, the pair record, the ledger and outputs/ are untouched
+#   P1k   the approval threshold unmet does not stop a preview: the pair alone admits it
+#   P2    the itinerary as published: any preview at the tip is removed in one "Remove preview" commit and recorded
+#         as closed, then the run refuses as nothing proposed; P2n, no preview at the tip: refused, nothing pushed
+#   P3    the pair not confirmed: held on page.confirm, before the register or the clone
+#   P4    no approvers declared: refused, nothing written; P47, a trip that also has a row-12 cause holds as P7
+#   P7    the gate's answer undetermined (a staged record, a released record, an unusable pair record): held, cause named
+#   RP    a rotation pending: preview and preview --remove both refuse and push nothing
+#   P5    the repository absent or empty: refused, nothing created, no key written
+#   P6p   a live page in the clear: refused before any key is read; P6k, a key that does not open the live page:
+#         refused, this run's commit taken back
+#   TA    an unpushed root page left in the clone: the tree assertion refuses, and nothing is pushed
+#   LL    the site moved between the fetch and the push: the leased push fails and this run's commit is taken back
+#   LK    another publish command holds the trip's lock: refused with the lock's held status
+#   NN    a new change replaces the old preview in one commit; PG, the same change re-hosted after a page rebuild
+#   RM    --remove takes every preview down with no key on file; RMn, nothing hosted: nothing committed or pushed
+#   UP    update removes every preview in its own commit, recorded or not, and records each as published
+#   RF    update that finishes a rotation records rotation-finished; RO, rotate removes every preview
+#   NO    update on a tree with no preview/ path: its commit is exactly the root page, and no record is written
+#   UN    a full unpublish closes each preview the record holds hosted; UD, --disable-pages-only changes nothing
+#   LS    list's PUBLISHED column reads the newest commit that touched the root page, not the repository's tip
+#
+# Encryption is a shim writing the suite's ENC_OK fixture with a fresh nonce and StatiCrypt's payload marker, and
+# the key check reads the nonce back from this group's key log, as group RV's stand-in does; the real helpers are
+# graded by groups E and RV. gh is a function answering for one owner; every remote is a local bare repository under
+# $WORK; no row reaches GitHub, and every commit a row makes is pinned unsigned. Keys are synthetic.
+# ARMED-RED: each row is re-run under the mutation its S38_MUTS line names and must report pass=0 fail=1.
+# A row whose subject is not defined reads one FAIL naming it, never an abort. No legitimate skip.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "The preview's push and its lifetime — preview end to end, and the preview rule in update, rotate and unpublish:"
+
+S38W="$WORK/s38"; mkdir -p "$S38W/origin"
+S38_PHRASE='s38-trip-phrase'
+S38_PHRASE2='s38-other-phrase'
+S38_GHLOG="$S38W/gh.log"; S38_KEYLOG="$S38W/keys.log"; S38_NPXLOG="$S38W/npx.log"
+: > "$S38_GHLOG"; : > "$S38_KEYLOG"; : > "$S38_NPXLOG"
+
+s38_encfile() { # <out> <key> -> ENC_OK with a fresh nonce and the payload marker; the nonce logged against the key
+  local n
+  n="s38$(od -An -N6 -tx1 /dev/urandom | tr -dc 'a-f0-9')"
+  sed -e "s/bb12ab/$n/" -e "s#var cryptoEngine={};#var cryptoEngine={};var staticryptPayload={\"staticryptEncryptedMsgUniqueVariableName\":\"$n\"};#" "$ENC_OK" > "$1"
+  printf '%s %s\n' "$n" "$2" >> "$S38_KEYLOG"
+}
+s38_env() { # in the caller's subshell: gh, npx, encryption and the key check stood in for; git pinned unsigned
+  gh() {
+    printf '%s\n' "$*" >> "$S38_GHLOG"
+    case "${1:-} ${2:-}" in
+      "api user")    case "$*" in *'.id'*) printf '4242' ;; *) printf 'testowner' ;; esac ;;
+      "auth status") if [ -n "${S38_DELSCOPE:-}" ]; then printf "Token scopes: 'repo', 'delete_repo'\n"; else printf "Token scopes: 'repo'\n"; fi ;;
+      "repo clone")  return 1 ;;
+      "repo view")   if [ -n "${S38_EMPTY:-}" ]; then printf 'true'; return 0; fi
+                     [ -n "${S38_LIVE:-}" ] || return 1 ;;
+      "api -i")      printf 'HTTP/2.0 %s\r\n' "${S38_HTTP:-404 Not Found}" ;;
+      "api repos/"*) case "$2" in *'path=index.html'*) printf '2027-06-01T12:00:00Z' ;; *) printf '2027-06-09T12:00:00Z' ;; esac ;;
+      *)             return 0 ;;
+    esac
+  }
+  npx() { printf 'npx\n' >> "$S38_NPXLOG"; return 0; }
+  encrypt_to_tmp() { local e; e="$(mktemp -d)"; s38_encfile "$e/index.html" "$2"; printf 'enc\n' >> "$S38_NPXLOG"; printf '%s' "$e"; }
+  make_boilerplate() { return 1; }
+  _key_opens_page() { # <page_file> <passphrase>: the nonce read back from this group's key log
+    local h n l re='staticryptEncrypted="(s38[0-9a-f]+)"'
+    [ -f "$1" ] && [ -r "$1" ] || { printf 'undetermined'; return 0; }
+    h="$(cat "$1")"
+    case "$h" in *'"staticryptEncryptedMsgUniqueVariableName"'*) ;; *) printf 'not-encrypted'; return 0 ;; esac
+    if [ -n "${S38_MOVE:-}" ]; then git -C "$S38_MOVE" update-ref refs/heads/main "$(git -C "$S38_MOVE" rev-parse main^)"; fi
+    [[ "$h" =~ $re ]] || { printf 'undetermined'; return 0; }
+    n="${BASH_REMATCH[1]}"
+    while IFS= read -r l || [ -n "$l" ]; do
+      [ "$l" != "$n $2" ] || { printf 'opens'; return 0; }
+    done < "$S38_KEYLOG"
+    printf 'does-not-open'
+  }
+  _iso_now() { printf '%s' "$S37_NOW"; }
+  export GIT_CONFIG_COUNT=3 GIT_CONFIG_KEY_0=commit.gpgsign GIT_CONFIG_VALUE_0=false \
+         GIT_CONFIG_KEY_1=tag.gpgsign GIT_CONFIG_VALUE_1=false GIT_CONFIG_KEY_2=init.defaultBranch GIT_CONFIG_VALUE_2=main
+  unset STATICRYPT_PASSWORD
+}
+s38_git() { # <dir> <git args>… -> git pinned unsigned, with a fixed identity, for this group's own seed commits
+  local d="$1"; shift
+  git -C "$d" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false -c init.defaultBranch=main "$@"
+}
+s38_bare() { printf '%s' "$S38W/origin/$(basename "$1")-trip.git"; }   # <trip> -> its local bare remote
+s38_tip()  { git -C "$1" rev-parse --verify -q "${2:-main}" 2>/dev/null; }   # <git dir> [ref] -> the commit, or nothing
+s38_repo() { # <trip> <key | plain> [<path under preview/>]… -> the bare remote and the clone at <trip>/.publish, pushed;
+             # main is two commits, each root page a fresh nonce under the key (or the plain source), the paths on the second
+  local t="$1" live="$2" bare c p q
+  shift 2
+  bare="$(s38_bare "$t")"; c="$t/.publish"
+  rm -rf "$bare" "$c"
+  git -c init.defaultBranch=main init -q --bare "$bare" || return 1
+  git -c init.defaultBranch=main init -q "$c" || return 1
+  git -C "$c" remote add origin "$bare" || return 1
+  for p in seed-0 seed; do
+    if [ "$live" = plain ]; then cp "$SRC" "$c/index.html"; printf '<!-- %s -->\n' "$p" >> "$c/index.html"
+    else s38_encfile "$c/index.html" "$live"; fi
+    s38_git "$c" add index.html || return 1
+    if [ "$p" = seed ]; then
+      for q in "$@"; do mkdir -p "$c/${q%/*}"; s38_encfile "$c/$q" "$live"; s38_git "$c" add -- "$q" || return 1; done
+    fi
+    s38_git "$c" commit -q -m "$p" || return 1
+  done
+  s38_git "$c" branch -M main && s38_git "$c" push -q origin main
+}
+s38_key() { printf '%s\n' "$2" > "$1/.passphrase"; chmod 600 "$1/.passphrase"; }   # <trip> <key>
+s38_trip() { # <name> <S37 fixture> -> a fresh copy of the data-architecture demo in that state of the decision table
+  local t
+  t="$(s37_trip "s38-$1")"
+  [ -n "$t" ] || return 0
+  s37_fx "$2" "$t" >/dev/null 2>&1
+  printf '%s' "$t"
+}
+s38_mini() { # <name> -> a trip holding only its site page, as group RV's trips do: no baseline, so update's gate is not active
+  local t="$S38W/$1"
+  rm -rf "$t"; mkdir -p "$t/outputs" || return 0
+  cp "$SRC" "$t/outputs/$1-travel-site.html" && printf '%s' "$t"
+}
+s38_diff() { # <git dir> <from> <to> -> the name-status of the change, renames off, as "S path;S path;…"
+  git -C "$1" diff-tree -r --no-renames --name-status "$2" "$3" 2>/dev/null | awk 'BEGIN { ORS = ";" } { print $1 " " $2 }'
+}
+s38_recs() { # <trip> -> the preview record's lines, without their times, as "line;line;…"; nothing where there is none
+  [ -f "$1/.previews" ] || return 0
+  awk 'BEGIN { ORS = ";" } $1 == "preview" { print $1, $2, $3, $4, $6, $7; next }
+       $1 == "preview-removed" { print $1, $2, $4, $5; next } { print "?" }' "$1/.previews"
+}
+s38_snap() { # <trip> -> every record preview must leave as it found it, and outputs/, as one fingerprint
+  local f
+  for f in .published-itinerary .published-itinerary.next .change-confirmed .approvals .approvers; do
+    printf '%s=' "$f"; s37_rec "$1" "$f" | cksum
+  done
+  ls -A "$1/outputs" 2>/dev/null | cksum
+  cat "$1"/outputs/* 2>/dev/null | cksum
+}
+s38_run() { # <trip> <verb> [args]… -> the command run in its own subshell with the stand-ins, under the script's own
+            # shell options; its output in S38_OUT, its exit status in S38_RC
+  local t="$1" v="$2"
+  shift 2
+  S38_OUT="$( ( s38_env; set -eo pipefail; "cmd_$v" "$t" "$@" ) 2>&1 </dev/null )"; S38_RC=$?
+}
+
+# ── P1 / P1k — the host path. One verdict each.
+s38_host() { # <id> <S37 fixture> <what> [pair]
+  local id="$1" fx="$2" what="$3" t b L L2 pre post ik i p want why=""
+  s37_def "S38-$id" cmd_preview || return 0
+  t="$(s38_trip "$id" "$fx")"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE"; then FAIL "S38-$id: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  read -r i p <<<"$(s37_ip "$t")"
+  [ "${4:-}" != pair ] || s37_pair "$t" "$i" "$p"
+  pre="$(s38_snap "$t")"
+  s38_run "$t" preview
+  L2="$(s38_tip "$b")"; post="$(s38_snap "$t")"
+  want="preview 1 $i $p hosted $L2;"
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "A preview/1/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")', want 'A preview/1/index.html;'"
+  elif [ "$(git -C "$b" rev-parse "$L:index.html")" != "$(git -C "$b" rev-parse "$L2:index.html")" ]; then why="the root page's blob changed"
+  elif [ "$(git -C "$b" log -1 --format=%s "$L2")" != "Add preview" ]; then why="the commit is not 'Add preview'"
+  elif [ "$(s38_recs "$t")" != "$want" ]; then why="the preview record reads '$(s38_recs "$t")', want '$want'"
+  elif [ "$pre" != "$post" ]; then why="a published, staged, pair or approval record, or outputs/, changed"
+  elif ! s36_has "$S38_OUT" "https://testowner.github.io/$(basename "$t")-trip/preview/1/"; then why="the preview's address was not printed"
+  fi
+  ik="$(s38_tip "$t/.publish" HEAD)"
+  [ -n "$why" ] || [ "$ik" = "$L2" ] || why="the clone's tip is not the pushed commit"
+  if [ -z "$why" ]; then
+    PASS "S38-$id: $what — hosted change 1 at preview/1/index.html in one 'Add preview' commit adding that path alone, the root blob unchanged, the record hosted, every other record and outputs/ untouched"
+  else
+    FAIL "S38-$id: $what — $why"
+  fi
+}
+s38_p1()  { s38_host P1 r7 "a declared trip, approved, the pair confirmed"; }
+s38_p1k() { s38_host P1k r4z "a declared trip with no approval on file and the pair confirmed: the threshold is not the preview's condition" pair; }
+
+# ── The refusals before the clone. One verdict each: the words, the exit, and nothing written, cloned or pushed.
+s38_refuse_why() { # <name> <S37 fixture> <words> [pair] -> S38_WHY empty where preview refused with those words,
+                    # writing no register entry and no record, and neither cloning nor asking for the repository
+  local fx="$2" words="$3" t i p gl
+  S38_WHY=""
+  t="$(s38_trip "$1" "$fx")"
+  [ -n "$t" ] || { S38_WHY="the fixture could not be made"; return 0; }
+  if [ "${4:-}" = pair ]; then read -r i p <<<"$(s37_ip "$t")"; s37_pair "$t" "$i" "$p"; fi
+  : > "$S38_GHLOG"
+  s38_run "$t" preview
+  gl="$(cat "$S38_GHLOG")"
+  if [ "$S38_RC" -eq 0 ]; then S38_WHY="rc=0"
+  elif ! s36_has "$S38_OUT" "$words"; then S38_WHY="the refusal does not say '$words': ${S38_OUT##*ERROR:}"
+  elif [ "$(s37_rec "$t" .proposals)" != '<absent>' ]; then S38_WHY="a proposal register was written"
+  elif [ "$(s37_rec "$t" .previews)" != '<absent>' ]; then S38_WHY="a preview record was written"
+  elif [ -e "$t/.publish" ]; then S38_WHY="a clone was made"
+  elif s36_has "$gl" 'repo clone'; then S38_WHY="the repository was asked for"
+  fi
+  return 0
+}
+s38_refuse() { # <id> <S37 fixture> <words> <what> [pair] -> one verdict
+  s37_def "S38-$1" cmd_preview || return 0
+  s38_refuse_why "$1" "$2" "$3" "${5:-}"
+  if [ -z "$S38_WHY" ]; then
+    PASS "S38-$1: $4 — refused, saying '$3', with no register entry, no record and no clone"
+  else
+    FAIL "S38-$1: $4 — $S38_WHY"
+  fi
+}
+s38_p3()  { s38_refuse P3 r4z 'held on page.confirm' "a declared trip whose (itinerary, page) pair is not confirmed"; }
+s38_p4()  { s38_refuse P4 r10c 'declares no approvers' "a trip that declares no approvers, its pair confirmed" pair; }
+s38_p47() { s38_refuse P47 staged 'cause: staged-record' "a trip with no approvers and a staged record holds on the gate's cause, not on P4"; }
+s38_p7() { # three causes, each held with its own cause named
+  local fx words ok=1 seen=""
+  s37_def S38-P7 cmd_preview || return 0
+  for fx in staged:staged-record reld:released-record pcbad:sidecar; do
+    words="cause: ${fx#*:}"; fx="${fx%%:*}"
+    s38_refuse_why "P7-$fx" "$fx" "$words"
+    if [ -z "$S38_WHY" ]; then seen="$seen [$fx: held]"; else ok=0; seen="$seen [$fx: $S38_WHY]"; fi
+  done
+  if [ "$ok" -eq 1 ]; then
+    PASS "S38-P7: the gate's answer undetermined holds as undetermined with its cause named, writing and cloning nothing:$seen"
+  else
+    FAIL "S38-P7: the gate's answer undetermined did not hold on its cause:$seen"
+  fi
+}
+
+# ── P2 / P2n — the itinerary as published.
+s38_p2() { # one verdict
+  local t b L L2 i p why=""
+  s37_def S38-P2 cmd_preview preview_record_hosted || return 0
+  t="$(s38_trip P2 r1d)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/3/index.html; then FAIL "S38-P2: the fixture could not be made"; return 0; fi
+  b="$(s38_bare "$t")"; L="$(s38_tip "$b")"; read -r i p <<<"$(s37_ip "$t")"
+  ( _iso_now() { printf '%s' "$S37_NOW"; }; preview_record_hosted "$t" 3 "$S37_K1" "$S37_K2" "$L" )
+  s38_run "$t" preview
+  L2="$(s38_tip "$b")"
+  if [ "$S38_RC" -eq 0 ]; then why="rc=0"
+  elif ! s36_has "$S38_OUT" 'nothing is proposed'; then why="the refusal does not say nothing is proposed: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "D preview/3/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")', want 'D preview/3/index.html;'"
+  elif [ "$(git -C "$b" log -1 --format=%s "$L2")" != "Remove preview" ]; then why="the removal commit is not 'Remove preview'"
+  elif [ "$(s38_recs "$t")" != "preview 3 $S37_K1 $S37_K2 hosted $L;preview-removed 3 $L2 closed;" ]; then why="the record reads '$(s38_recs "$t")'"
+  elif [ "$(s37_rec "$t" .proposals)" != '<absent>' ]; then why="a proposal register was written"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-P2: the itinerary as published — the preview at the tip removed in one 'Remove preview' commit, recorded closed, then refused as nothing proposed"
+  else
+    FAIL "S38-P2: the itinerary as published — $why"
+  fi
+}
+s38_p2n() { # one verdict
+  local t b L c why=""
+  s37_def S38-P2n cmd_preview || return 0
+  t="$(s38_trip P2n r1d)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE"; then FAIL "S38-P2n: the fixture could not be made"; return 0; fi
+  b="$(s38_bare "$t")"; L="$(s38_tip "$b")"; c="$(s38_tip "$t/.publish" HEAD)"
+  s38_run "$t" preview
+  if [ "$S38_RC" -eq 0 ]; then why="rc=0"
+  elif ! s36_has "$S38_OUT" 'nothing is proposed'; then why="the refusal does not say nothing is proposed: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_tip "$b")" != "$L" ]; then why="the remote moved"
+  elif [ "$(s38_tip "$t/.publish" HEAD)" != "$c" ]; then why="the clone committed"
+  elif [ "$(s37_rec "$t" .previews)" != '<absent>' ]; then why="a preview record was written"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-P2n: the itinerary as published with no preview at the tip — refused, nothing committed, pushed or recorded"
+  else
+    FAIL "S38-P2n: the itinerary as published with no preview at the tip — $why"
+  fi
+}
+
+# ── RP — a rotation pending stops every push preview can make.
+s38_rp() { # one verdict
+  local t b L why="" r1 r2 o1 o2
+  s37_def S38-RP cmd_preview || return 0
+  t="$(s38_trip RP r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/1/index.html; then FAIL "S38-RP: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  printf 'key-file=1\nbase-page=%s\nbase-commit=%s\nsince=%s\n' "$(git -C "$b" rev-parse "$L:index.html")" "$L" "$S37_NOW" > "$t/.rotation-pending"
+  s38_run "$t" preview; r1=$S38_RC; o1="$S38_OUT"
+  s38_run "$t" preview --remove; r2=$S38_RC; o2="$S38_OUT"
+  if [ "$r1" -eq 0 ] || [ "$r2" -eq 0 ]; then why="rc=$r1 and rc=$r2"
+  elif ! s36_has "$o1" 'has not finished' || ! s36_has "$o2" 'has not finished'; then why="a refusal does not name the rotation: ${o1##*ERROR:} / ${o2##*ERROR:}"
+  elif [ "$(s38_tip "$b")" != "$L" ]; then why="the remote moved"
+  elif [ "$(s37_rec "$t" .proposals)" != '<absent>' ]; then why="a proposal register was written"
+  elif [ "$(s37_rec "$t" .previews)" != '<absent>' ]; then why="a preview record was written"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-RP: a rotation pending — preview and preview --remove both refuse naming it, and nothing is pushed or written"
+  else
+    FAIL "S38-RP: a rotation pending — $why"
+  fi
+}
+
+# ── P5 — no repository to push to. One verdict over both forms.
+s38_p5() { # one verdict
+  local t u gl why=""
+  s37_def S38-P5 cmd_preview || return 0
+  t="$(s38_trip P5a r7)"; u="$(s38_trip P5e r7)"
+  if [ -z "$t" ] || [ -z "$u" ]; then FAIL "S38-P5: the fixture could not be made"; return 0; fi
+  rm -rf "$(s38_bare "$u")"; git -c init.defaultBranch=main init -q --bare "$(s38_bare "$u")"
+  git -c init.defaultBranch=main init -q "$u/.publish"; git -C "$u/.publish" remote add origin "$(s38_bare "$u")"
+  : > "$S38_GHLOG"
+  s38_run "$t" preview
+  gl="$(cat "$S38_GHLOG")"
+  if [ "$S38_RC" -eq 0 ]; then why="absent: rc=0"
+  elif ! s36_has "$S38_OUT" "run 'publish' first"; then why="absent: the refusal does not name publish: ${S38_OUT##*ERROR:}"
+  elif s36_has "$gl" 'repo create'; then why="absent: a repository was created"
+  elif [ -e "$t/.passphrase" ]; then why="absent: a key was written"
+  fi
+  if [ -z "$why" ]; then
+    ( export S38_EMPTY=1; s38_run "$u" preview; printf '%s\n%s' "$S38_RC" "$S38_OUT" ) > "$S38W/p5e.out" 2>&1
+    case "$(cat "$S38W/p5e.out")" in
+      0*) why="empty: rc=0" ;;
+      *'first push belongs to publish'*) ;;
+      *) why="empty: the refusal does not name publish: $(tail -n 1 "$S38W/p5e.out")" ;;
+    esac
+    [ -n "$why" ] || [ ! -e "$u/.passphrase" ] || why="empty: a key was written"
+    [ -n "$why" ] || [ -z "$(s38_tip "$(s38_bare "$u")")" ] || why="empty: the remote was pushed to"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-P5: no repository — absent, and empty: each refused naming publish, nothing created, pushed or keyed"
+  else
+    FAIL "S38-P5: no repository — $why"
+  fi
+}
+
+# ── P6 — the live page and the key.
+s38_p6p() { # one verdict
+  local t b L why=""
+  s37_def S38-P6p cmd_preview || return 0
+  t="$(s38_trip P6p r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" plain; then FAIL "S38-P6p: the fixture could not be made"; return 0; fi
+  b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  s38_run "$t" preview
+  if [ "$S38_RC" -eq 0 ]; then why="rc=0"
+  elif ! s36_has "$S38_OUT" 'is not encrypted'; then why="the refusal does not name the plaintext page: ${S38_OUT##*ERROR:}"
+  elif s36_has "$S38_OUT" 'has no key'; then why="the refusal is the missing key's, not the plaintext page's"
+  elif [ "$(s38_tip "$b")" != "$L" ]; then why="the remote moved"
+  elif [ "$(s38_tip "$t/.publish" HEAD)" != "$L" ]; then why="the clone committed"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-P6p: a site published in the clear, with no key on file — refused naming the plaintext page before any key is read; nothing committed or pushed"
+  else
+    FAIL "S38-P6p: a site published in the clear — $why"
+  fi
+}
+s38_p6k() { # one verdict
+  local t b L why=""
+  s37_def S38-P6k cmd_preview || return 0
+  t="$(s38_trip P6k r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE2"; then FAIL "S38-P6k: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  s38_run "$t" preview
+  if [ "$S38_RC" -eq 0 ]; then why="rc=0"
+  elif ! s36_has "$S38_OUT" 'does not open the page the site serves now'; then why="the refusal does not name the key: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_tip "$b")" != "$L" ]; then why="the remote moved"
+  elif [ "$(s38_tip "$t/.publish" HEAD)" != "$L" ]; then why="this run's commit was not taken back"
+  elif [ "$(s37_rec "$t" .previews)" != '<absent>' ]; then why="a preview record was written"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-P6k: a key that does not open the live page — refused naming the key, this run's commit taken back, nothing pushed or recorded"
+  else
+    FAIL "S38-P6k: a key that does not open the live page — $why"
+  fi
+}
+
+# ── TA — the tree assertion, on an unpushed root page left in the clone.
+s38_ta() { # one verdict
+  local t b L c why=""
+  s37_def S38-TA cmd_preview || return 0
+  t="$(s38_trip TA r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE"; then FAIL "S38-TA: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  s38_encfile "$t/.publish/index.html" "$S38_PHRASE"; s38_git "$t/.publish" commit -q -am residue
+  c="$(s38_tip "$t/.publish" HEAD)"
+  s38_run "$t" preview
+  if [ "$S38_RC" -eq 0 ]; then why="rc=0"
+  elif ! s36_has "$S38_OUT" 'changes index.html, outside preview/'; then why="the refusal is not the tree assertion's: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_tip "$b")" != "$L" ]; then why="the remote moved"
+  elif [ "$(s38_tip "$t/.publish" HEAD)" != "$c" ]; then why="this run's commit was not taken back"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-TA: an unpushed root page in the clone — the tree assertion refuses the push, naming index.html, and takes this run's commit back"
+  else
+    FAIL "S38-TA: an unpushed root page in the clone — $why"
+  fi
+}
+
+# ── LL — the site moved between the key check and the push.
+s38_ll() { # one verdict
+  local t b L why=""
+  s37_def S38-LL cmd_preview || return 0
+  t="$(s38_trip LL r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE"; then FAIL "S38-LL: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  ( export S38_MOVE="$b"; s38_run "$t" preview; printf '%s\n%s' "$S38_RC" "$S38_OUT" ) > "$S38W/ll.out" 2>&1
+  case "$(cat "$S38W/ll.out")" in
+    0*) why="rc=0" ;;
+    *'push to the per-trip repository failed'*) ;;
+    *) why="the refusal is not the push's: $(tail -n 1 "$S38W/ll.out")" ;;
+  esac
+  [ -n "$why" ] || [ "$(s38_tip "$b")" = "$(git -C "$b" rev-parse "$L^")" ] || why="the remote holds this run's commit"
+  [ -n "$why" ] || [ "$(s38_tip "$t/.publish" HEAD)" = "$L" ] || why="this run's commit was not taken back"
+  [ -n "$why" ] || [ "$(s37_rec "$t" .previews)" = '<absent>' ] || why="a preview record was written"
+  if [ -z "$why" ]; then
+    PASS "S38-LL: the site moved after the fetch — the leased push fails, the remote keeps the other writer's tip, and this run's commit is taken back"
+  else
+    FAIL "S38-LL: the site moved after the fetch — $why"
+  fi
+}
+
+# ── LK — the per-trip lock.
+s38_lk() { # one verdict
+  local t b L why=""
+  s37_def S38-LK cmd_preview || return 0
+  t="$(s38_trip LK r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE"; then FAIL "S38-LK: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  mkdir -p "$t/.publish-lock"; printf 'command=update\npid=%s\nstarted=%s\n' "$$" "$S37_NOW" > "$t/.publish-lock/holder"
+  s38_run "$t" preview
+  rm -f "$t/.publish-lock/holder"; rmdir "$t/.publish-lock" 2>/dev/null
+  if [ "$S38_RC" -ne "$TRIP_LOCK_HELD_RC" ]; then why="rc=$S38_RC, want $TRIP_LOCK_HELD_RC: ${S38_OUT##*ERROR:}"
+  elif ! s36_has "$S38_OUT" "preview refused — 'update' is running on this trip"; then why="the refusal does not name the holder: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_tip "$b")" != "$L" ]; then why="the remote moved"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-LK: another command holds the trip's lock — preview refuses with the held status, naming it, and pushes nothing"
+  else
+    FAIL "S38-LK: another command holds the trip's lock — $why"
+  fi
+}
+
+# ── NN / PG — a preview replaced, and one re-hosted.
+s38_nn() { # one verdict
+  local t b L L2 i p why="" want
+  s37_def S38-NN cmd_preview preview_record_hosted || return 0
+  t="$(s38_trip NN r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/1/index.html; then FAIL "S38-NN: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"; read -r i p <<<"$(s37_ip "$t")"
+  s37_rege "$t" 1 "$S37_K3" none
+  ( _iso_now() { printf '%s' "$S37_NOW"; }; preview_record_hosted "$t" 1 "$S37_K3" "$S37_K2" "$L" )
+  s38_run "$t" preview
+  L2="$(s38_tip "$b")"
+  want="preview 1 $S37_K3 $S37_K2 hosted $L;preview-removed 1 $L2 replaced;preview 2 $i $p hosted $L2;"
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "D preview/1/index.html;A preview/2/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")'"
+  elif [ "$(s38_recs "$t")" != "$want" ]; then why="the record reads '$(s38_recs "$t")', want '$want'"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-NN: a new proposed change — change 2 added and change 1's preview removed in one commit; the record closes 1 as replaced and hosts 2"
+  else
+    FAIL "S38-NN: a new proposed change — $why"
+  fi
+}
+s38_pg() { # one verdict
+  local t b L L2 i p why="" want
+  s37_def S38-PG cmd_preview preview_record_hosted || return 0
+  t="$(s38_trip PG r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/1/index.html; then FAIL "S38-PG: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"; read -r i p <<<"$(s37_ip "$t")"
+  s37_rege "$t" 1 "$i" none
+  ( _iso_now() { printf '%s' "$S37_NOW"; }; preview_record_hosted "$t" 1 "$i" "$S37_K2" "$L" )
+  s38_run "$t" preview
+  L2="$(s38_tip "$b")"
+  want="preview 1 $i $S37_K2 hosted $L;preview 1 $i $p hosted $L2;"
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "M preview/1/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")'"
+  elif [ "$(s38_recs "$t")" != "$want" ]; then why="the record reads '$(s38_recs "$t")', want '$want'"
+  elif [ "$(preview_record_status "$t" 1 "$i" "$p")" != hosted ]; then why="the record does not read hosted for the rebuilt page"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-PG: the same change after a page rebuild — preview/1/index.html rewritten in place, and the record hosts it under the new page key"
+  else
+    FAIL "S38-PG: the same change after a page rebuild — $why"
+  fi
+}
+
+# ── RM / RMn — preview --remove, keyless.
+s38_rm() { # one verdict
+  local t b L L2 why=""
+  s37_def S38-RM cmd_preview preview_record_hosted || return 0
+  t="$(s38_trip RM r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/1/index.html; then FAIL "S38-RM: the fixture could not be made"; return 0; fi
+  b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  ( _iso_now() { printf '%s' "$S37_NOW"; }; preview_record_hosted "$t" 1 "$S37_K1" "$S37_K2" "$L" )
+  : > "$S38_NPXLOG"
+  s38_run "$t" preview --remove
+  L2="$(s38_tip "$b")"
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "D preview/1/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")'"
+  elif [ "$(s38_recs "$t")" != "preview 1 $S37_K1 $S37_K2 hosted $L;preview-removed 1 $L2 remove;" ]; then why="the record reads '$(s38_recs "$t")'"
+  elif [ -e "$t/.passphrase" ]; then why="a key was written"
+  elif s36_has "$(cat "$S38_NPXLOG")" enc; then why="something was encrypted"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-RM: preview --remove with no key on file — the preview removed in one commit, recorded as remove, nothing encrypted and no key written"
+  else
+    FAIL "S38-RM: preview --remove — $why"
+  fi
+}
+s38_rmn() { # one verdict
+  local t b L c why=""
+  s37_def S38-RMn cmd_preview || return 0
+  t="$(s38_trip RMn r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE"; then FAIL "S38-RMn: the fixture could not be made"; return 0; fi
+  b="$(s38_bare "$t")"; L="$(s38_tip "$b")"; c="$(s38_tip "$t/.publish" HEAD)"
+  s38_run "$t" preview --remove
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif ! s36_has "$S38_OUT" 'nothing was removed'; then why="the run does not say nothing was removed"
+  elif [ "$(s38_tip "$b")" != "$L" ]; then why="the remote moved"
+  elif [ "$(s38_tip "$t/.publish" HEAD)" != "$c" ]; then why="the clone committed"
+  elif [ "$(s37_rec "$t" .previews)" != '<absent>' ]; then why="a preview record was written"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-RMn: preview --remove with nothing hosted — exits 0 saying so, nothing committed, pushed or recorded"
+  else
+    FAIL "S38-RMn: preview --remove with nothing hosted — $why"
+  fi
+}
+
+# ── UP / RF / RO / NO — the rule in update and rotate, on group RV's kind of trip.
+s38_up() { # one verdict
+  local t b L L2 why=""
+  s37_def S38-UP _preview_rule_stage _preview_record_closed || return 0
+  t="$(s38_mini s38-up)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/1/index.html preview/7/index.html; then FAIL "S38-UP: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  ( _iso_now() { printf '%s' "$S37_NOW"; }; preview_record_hosted "$t" 1 "$S37_K1" "$S37_K2" "$L" )
+  s38_run "$t" update
+  L2="$(s38_tip "$b")"
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "M index.html;D preview/1/index.html;D preview/7/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")'"
+  elif [ "$(s38_recs "$t")" != "preview 1 $S37_K1 $S37_K2 hosted $L;preview-removed 1 $L2 published;preview-removed 7 $L2 published;" ]; then why="the record reads '$(s38_recs "$t")'"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-UP: update on a tree holding a recorded and an unrecorded preview — both removed in update's own commit, each recorded as published"
+  else
+    FAIL "S38-UP: update on a tree holding previews — $why"
+  fi
+}
+s38_rf() { # one verdict
+  local t b L L2 why=""
+  s37_def S38-RF _preview_rule_stage _preview_record_closed || return 0
+  t="$(s38_mini s38-rf)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE2" preview/1/index.html; then FAIL "S38-RF: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  ( _iso_now() { printf '%s' "$S37_NOW"; }; _record_pending_rotation "$t" "$(git -C "$b" rev-parse "$L:index.html")" "$L" )
+  s38_run "$t" update
+  L2="$(s38_tip "$b")"
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "M index.html;D preview/1/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")'"
+  elif [ "$(s38_recs "$t")" != "preview-removed 1 $L2 rotation-finished;" ]; then why="the record reads '$(s38_recs "$t")'"
+  elif [ -e "$t/.rotation-pending" ]; then why="the pending-rotation marker was not cleared"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-RF: update finishing a rotation — the preview under the revoked key removed in its commit and recorded as rotation-finished; the marker cleared"
+  else
+    FAIL "S38-RF: update finishing a rotation — $why"
+  fi
+}
+s38_ro() { # one verdict
+  local t b L L2 why=""
+  s37_def S38-RO _preview_rule_stage _preview_record_closed || return 0
+  t="$(s38_mini s38-ro)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/1/index.html; then FAIL "S38-RO: the fixture could not be made"; return 0; fi
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  s38_run "$t" rotate
+  L2="$(s38_tip "$b")"
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "M index.html;D preview/1/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")'"
+  elif [ "$(s38_recs "$t")" != "preview-removed 1 $L2 rotate;" ]; then why="the record reads '$(s38_recs "$t")'"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-RO: rotate on a tree holding a preview — removed in the rotation's own commit and recorded as rotate"
+  else
+    FAIL "S38-RO: rotate on a tree holding a preview — $why"
+  fi
+}
+s38_no() { # one verdict
+  local t b L L2 c why=""
+  s37_def S38-NO _preview_rule_stage || return 0
+  t="$(s38_mini s38-no)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE"; then FAIL "S38-NO: the fixture could not be made"; return 0; fi
+  c="$t/.publish"
+  printf 'near\n' > "$c/preview.md"; mkdir -p "$c/previews" "$c/xpreview/1"
+  printf 'near\n' > "$c/previews/x.html"; printf 'near\n' > "$c/xpreview/1/index.html"
+  s38_git "$c" add preview.md previews/x.html xpreview/1/index.html && s38_git "$c" commit -q -m near && s38_git "$c" push -q origin main
+  s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  s38_run "$t" update
+  L2="$(s38_tip "$b")"
+  if [ "$S38_RC" -ne 0 ]; then why="rc=$S38_RC: ${S38_OUT##*ERROR:}"
+  elif [ "$(s38_diff "$b" "$L" "$L2")" != "M index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")', want 'M index.html;'"
+  elif [ -e "$t/.previews" ]; then why="a preview record was written"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-NO: update on a tree with no preview/ path, near-variant names beside it — its commit changes the root page alone, and no preview record is written"
+  else
+    FAIL "S38-NO: update on a tree with no preview/ path — $why"
+  fi
+}
+
+# ── UN / UD — unpublish.
+s38_un() { # one verdict
+  local t why="" want
+  s37_def S38-UN _preview_record_unpublished || return 0
+  t="$(s38_mini s38-un)"
+  [ -n "$t" ] || { FAIL "S38-UN: the fixture could not be made"; return 0; }
+  ( _iso_now() { printf '%s' "$S37_NOW"; }
+    preview_record_hosted "$t" 1 "$S37_K1" "$S37_K2" "$S36_C1"
+    preview_record_hosted "$t" 2 "$S37_K1" "$S37_K2" "$S36_C1"
+    preview_record_removed "$t" 2 "$S36_C1" replaced )
+  ( export S38_DELSCOPE=1 S38_HTTP='200 OK'; s38_run "$t" unpublish --yes; printf '%s\n%s' "$S38_RC" "$S38_OUT" ) > "$S38W/un.out" 2>&1
+  want="preview 1 $S37_K1 $S37_K2 hosted $S36_C1;preview 2 $S37_K1 $S37_K2 hosted $S36_C1;preview-removed 2 $S36_C1 replaced;preview-removed 1 - unpublish;"
+  case "$(cat "$S38W/un.out")" in 0*) ;; *) why="rc: $(tail -n 1 "$S38W/un.out")" ;; esac
+  [ -n "$why" ] || [ "$(s38_recs "$t")" = "$want" ] || why="the record reads '$(s38_recs "$t")', want '$want'"
+  if [ -z "$why" ]; then
+    PASS "S38-UN: a full unpublish — one preview-removed line, commit '-', cause unpublish, for the change still hosted, and none for the one already removed"
+  else
+    FAIL "S38-UN: a full unpublish — $why"
+  fi
+}
+s38_ud() { # one verdict
+  local t b L pre gl why=""
+  s37_def S38-UD _preview_record_unpublished || return 0
+  t="$(s38_mini s38-ud)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/1/index.html; then FAIL "S38-UD: the fixture could not be made"; return 0; fi
+  b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  ( _iso_now() { printf '%s' "$S37_NOW"; }; preview_record_hosted "$t" 1 "$S37_K1" "$S37_K2" "$L" )
+  pre="$(s37_rec "$t" .previews)"; : > "$S38_GHLOG"
+  ( export S38_HTTP='200 OK'; s38_run "$t" unpublish --disable-pages-only; printf '%s\n%s' "$S38_RC" "$S38_OUT" ) > "$S38W/ud.out" 2>&1
+  gl="$(cat "$S38_GHLOG")"
+  case "$(cat "$S38W/ud.out")" in 0*) ;; *) why="rc: $(tail -n 1 "$S38W/ud.out")" ;; esac
+  [ -n "$why" ] || s36_has "$gl" "api -X DELETE repos/testowner/s38-ud-trip/pages" || why="Pages was not asked to be disabled"
+  [ -n "$why" ] || [ "$(s37_rec "$t" .previews)" = "$pre" ] || why="the preview record changed"
+  [ -n "$why" ] || [ "$(s38_tip "$b")" = "$L" ] || why="the remote moved"
+  if [ -z "$why" ]; then
+    PASS "S38-UD: unpublish --disable-pages-only — Pages disabled, the preview record and the repository unchanged"
+  else
+    FAIL "S38-UD: unpublish --disable-pages-only — $why"
+  fi
+}
+
+# ── LS — list's PUBLISHED column.
+s38_ls() { # one verdict
+  local r why="" gl
+  s37_def S38-LS _preview_rule_stage || return 0
+  r="$S38W/lsroot"; rm -rf "$r"; mkdir -p "$r/trips/s38-ls/outputs"; cp "$SRC" "$r/trips/s38-ls/outputs/s38-ls-travel-site.html"
+  : > "$S38_GHLOG"
+  S38_OUT="$( ( s38_env; S38_LIVE=1; _GUARD_DATA_ROOT_EXPLICIT=1; _GUARD_DATA_ROOT="$r"; set -eo pipefail; cmd_list ) 2>&1 </dev/null )"
+  gl="$(cat "$S38_GHLOG")"
+  if ! s36_has "$gl" 'commits?path=index.html&per_page=1'; then why="list did not ask for the newest commit touching index.html"
+  elif ! s36_has "$S38_OUT" '2027-06-01'; then why="the PUBLISHED column does not read the root page's commit date"
+  elif s36_has "$S38_OUT" '2027-06-09'; then why="the PUBLISHED column reads the repository's tip"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S38-LS: list's PUBLISHED column — the newest commit that touched the root page, not the repository's tip, which a preview push moves"
+  else
+    FAIL "S38-LS: list's PUBLISHED column — $why"
+  fi
+}
+
+S38_ROWS='s38_p1 s38_p1k s38_p2 s38_p2n s38_p3 s38_p4 s38_p47 s38_p7 s38_rp s38_p5 s38_p6p s38_p6k s38_ta s38_ll s38_lk s38_nn s38_pg s38_rm s38_rmn s38_up s38_rf s38_ro s38_no s38_un s38_ud s38_ls'
+for s38r in $S38_ROWS; do "$s38r"; done
+
+# The mutations, each evaluated in the probe's subshell.
+s38_m_root()    { s33_rewrite encrypt_verify_commit 'git -C "$pub_dir" add -- "$evc_path"' 'printf x >> "$pub_dir/index.html"; git -C "$pub_dir" add -- "$evc_path" index.html'; }
+s38_m_tokens()  { s33_rewrite cmd_preview 'confirmed | unconfirmed | stale | none-pending)' 'confirmed | none-pending)'; }
+s38_m_p2()      { s33_rewrite cmd_preview '_preview_take_down "$trip_dir" closed;' ':;'; }
+s38_m_empty()   { s33_rewrite _preview_take_down 'if ! preview_remove_commit "$pub_dir" preview mine; then' 'if false; then'; }
+s38_m_pair()    { s33_rewrite cmd_preview '"pair $i $p "*)' '*)'; }
+s38_m_p4()      { s33_rewrite cmd_preview '[ "$(_approval_policy "$trip_dir")" = declared ] ||' 'true ||'; }
+s38_m_p4first() { s33_rewrite cmd_preview 'pc="$(publish_check "$trip_dir")";' '[ "$(_approval_policy "$trip_dir")" = declared ] || die "preview refused — this trip declares no approvers"; pc="$(publish_check "$trip_dir")";'; }
+s38_m_p7()      { s33_rewrite cmd_preview 'confirmed | unconfirmed | stale | none-pending)' '*)'; }
+s38_m_rot()     { s33_rewrite _preview_refuse_pending_rotation 'if [ -e "$f" ] || [ -L "$f" ]; then' 'if false; then'; }
+s38_m_p5()      { s33_rewrite cmd_preview 'refuse_empty_repository "$pub_dir" "${owner}/${slug}" preview "$trip_dir";' ':;'; }
+s38_m_plain()   { s33_rewrite cmd_preview '"$_PREVIEW_TMP/live.html" ||' '/dev/null || true ||'; }
+s38_m_key()     { s33_rewrite _preview_push 'kv="$(_key_opens_live_page "$2" "$lease" "$8")";' 'kv=opens;'; }
+s38_m_tree()    { s33_rewrite _preview_push 'why="$(_preview_tree_holds "$2" "$lease" "$5" "$6" "$7")" ||' 'why="" ||'; }
+s38_m_lease()   { s33_rewrite _preview_push 'push_trip_site "$2" "$5" preview "$lease"' 'push_trip_site "$2" "$5" preview'; }
+s38_m_lock()    { s33_rewrite cmd_preview '_take_trip_lock "$trip_dir" preview;' ':;'; }
+s38_m_rule()    { s33_rewrite _preview_rule_stage 'preview/*)' 'zz-none/*)'; }
+s38_m_keep()    { s33_rewrite _preview_rule_stage '[ "$pr_p" != "${3:-}" ] && [ "$pr_p" != "$pr_last" ] || continue;' '[ "$pr_p" != "$pr_last" ] || continue;'; }
+s38_m_evc()     { s33_rewrite encrypt_verify_commit '_preview_rule_stage "$pub_dir" "$verb" "${evc_n:+$evc_path}";' ':;'; }
+s38_m_rf()      { s33_rewrite cmd_update '[ "$kv" = opens ] || pv_cause=rotation-finished;' ':;'; }
+s38_m_prefix()  { s33_rewrite _preview_rule_stage 'preview/*)' 'preview*)'; }
+s38_m_un()      { s33_rewrite cmd_unpublish '_preview_record_unpublished "$trip_dir";' ':;'; }
+s38_m_ud()      { s33_rewrite cmd_unpublish 'if [ "$disable_only" = "1" ]; then' 'if [ "$disable_only" = "1" ]; then _preview_record_unpublished "$trip_dir";'; }
+s38_m_ls()      { s33_rewrite cmd_list 'commits?path=index.html&per_page=1' 'commits?per_page=1'; }
+# id | what the mutation is | the mutation | the arm it re-runs
+S38_MUTS='S38-P1-mut|the preview commit also staging a changed root page|s38_m_root|s38_p1
+S38-P1k-mut|only a confirmed or none-pending token admitted, so a short count holds|s38_m_tokens|s38_p1k
+S38-P2-mut|the take-down on a published itinerary removed|s38_m_p2|s38_p2
+S38-P2n-mut|the take-down with nothing to remove pushing all the same|s38_m_empty|s38_p2n
+S38-P3-mut|any pair record, or none, read as the confirmed pair|s38_m_pair|s38_p3
+S38-P4-mut|the no-approvers refusal removed|s38_m_p4|s38_p4
+S38-P47-mut|the no-approvers refusal read before the gate|s38_m_p4first|s38_p47
+S38-P7-mut|an undetermined gate answer read as any other token|s38_m_p7|s38_p7
+S38-RP-mut|the pending-rotation refusal removed|s38_m_rot|s38_rp
+S38-P5-mut|the empty-repository refusal removed|s38_m_p5|s38_p5
+S38-P6p-mut|the plaintext live page not read before the key|s38_m_plain|s38_p6p
+S38-P6k-mut|the key check against the live page removed|s38_m_key|s38_p6k
+S38-TA-mut|the tree assertion removed|s38_m_tree|s38_ta
+S38-LL-mut|the lease dropped from the push|s38_m_lease|s38_ll
+S38-LK-mut|the per-trip lock not taken|s38_m_lock|s38_lk
+S38-NN-mut|the rule removing nothing under preview/|s38_m_rule|s38_nn
+S38-PG-mut|the rule removing the path the preview is writing|s38_m_keep|s38_pg
+S38-RM-mut|the rule removing nothing under preview/|s38_m_rule|s38_rm
+S38-RMn-mut|the take-down with nothing to remove pushing all the same|s38_m_empty|s38_rmn
+S38-UP-mut|the rule not run in the commit update and rotate make|s38_m_evc|s38_up
+S38-RF-mut|a finished rotation recorded as published|s38_m_rf|s38_rf
+S38-RO-mut|the rule not run in the commit update and rotate make|s38_m_evc|s38_ro
+S38-NO-mut|the rule matching every name that begins preview|s38_m_prefix|s38_no
+S38-UN-mut|the full unpublish leaving the record hosted|s38_m_un|s38_un
+S38-UD-mut|the disable-only limb closing the record|s38_m_ud|s38_ud
+S38-LS-mut|list reading the tip of the repository|s38_m_ls|s38_ls'
+s38_undefined() { # -> the first subject this group mutates that is not defined, or nothing
+  local f
+  for f in cmd_preview _preview_take_down _preview_push _preview_rule_stage _preview_refuse_pending_rotation \
+           _preview_record_unpublished encrypt_verify_commit cmd_update cmd_unpublish cmd_list; do
+    declare -F "$f" >/dev/null || { printf '%s' "$f"; return 0; }
+  done
+}
+S38_MISS="$(s38_undefined)"
+while IFS='|' read -r s38mid s38mwhat s38mfn s38marm; do
+  [ -n "$s38mid" ] || continue
+  if [ -n "$S38_MISS" ]; then
+    FAIL "$s38mid: $S38_MISS is not defined, so no mutation of this group's subjects is run"
+    continue
+  fi
+  s33_mut "$s38mid" "$s38mwhat" "$s38mfn" "$s38marm"
+done <<<"$S38_MUTS"
+
+# ═════════════════════════════════════════════════════════════════════════════════
 # Group T, #719 — THE APPROVAL PAIR ON THE RENDER: the schema's two fields, the band's statement,
 # the site verb's name-free read, and the band's excision with the pair inside it.
 #
