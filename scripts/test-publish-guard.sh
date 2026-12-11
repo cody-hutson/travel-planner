@@ -14669,6 +14669,928 @@ else
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
+# Group S, S37 — THE PROPOSAL REGISTER, THE DECISION FUNCTION AND ITS RECORDS (proposal.open, publish.check,
+# page.confirm, approval.record, stamp.data): the primitives alone. Nothing here wires any of them into publish,
+# update, rotate or confirm; these rows grade what each answers on its own.
+#
+#   D12*     row 12 of the decision function: an undetermined version read, no page, a page off the placeholder
+#            rule, a staged record, and each malformed sidecar (the policy, the published record, the pair record,
+#            the register) hold as undetermined with their cause; D12x pins the causes' order on two at once
+#   D12a     a declared trip whose trip-context.md has no planning-days heading inside its block holds; CONTROL:
+#            the same file on a trip that declares no approvers reads row 1
+#   D11      a released published record never reaches rows 1-10 or a first publish, declared or not. Row 11 is
+#            migrated first and built at 4c; this row grades that property, not a verdict
+#   D16*     a declared trip with no published record: short, stale, approved without and with the confirmed pair;
+#            D16u is a first publish on a trip that declares no approvers, the organizer's own act
+#   D1-D10   rows 1 to 10, one row each, each confirmed and not-confirmed split its own row
+#   DP13-15  the pre-plan rows, through the key: unchanged; a shortlist edit and a rebuilt page; a roster edit
+#   AD       the new page goes out only where the token proceeds and the pair is confirmed or the publish is the
+#            first, over every row fixture: rows that proceed on their token still hold the page
+#   RG       the register's grammar: each off-grammar form reads undetermined; the well-formed register reads
+#   RO/RN    proposal.open appends one entry, and the same content opens the same entry; the published version
+#            proposes nothing and writes no register
+#   RC/RD    the changed lines against the replaced entry, changed-state and changed-unknown; the summary date
+#   RS/RV    proposal.status in each state; a return to the published version closes the open proposal, and the
+#            pending stamp clears with no further act
+#   PW/PX/PR the plan=/page= published record: its stager and committer, their refusals, and its reader
+#   PC       the pair record's reader: absent, released, unusable, a pair
+#   PG/PGR   page.confirm: recorded, and each refusal; a page changed between its two reads
+#   AR/ARR   approval.record: each result; a version changed between its two reads
+#   SD/SP    stamp.data on the site and on a preview; every stamp it prints is admitted by stamp_data_ok
+#
+# Every row runs on a fresh copy under $WORK of a tracked example — data-architecture-demo, or ideation-demo with
+# the template trip-context.md in IDEATION — with a site page added, and never on the fixture in place. Keys, codes
+# and times are synthetic, and no passphrase is made. A row whose primitive is not defined reads one FAIL naming
+# it, never an abort. Each primitive takes the per-trip lock in its own subshell, which releases it on exit.
+# ARMED-RED: each row is re-run under the mutation its s33_mut line names and must report pass=0 fail=1.
+# Offline; no network, no gh, no TTY. This group has no legitimate skip.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "The proposal register, the decision function and its records — the primitives alone:"
+
+S37W="$WORK/s37"; mkdir -p "$S37W"
+S37_K1='1111aaaa2222bbbb3333cccc4444dddd5555eeee6666ffff7777000088889999'
+S37_K2='9999888877776666555544443333222211110000ffffeeeeddddccccbbbbaaaa'
+S37_K3='0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0'
+S37_T1='2026-08-28T09:00:00Z'
+S37_T2='2026-08-29T10:00:00Z'
+S37_NOW='2027-06-10T09:00:00Z'
+
+s37_def() { # <row id> <primitive>… -> 0 where each is defined; otherwise one FAIL naming the first that is not, and 1
+  local id="$1" f
+  shift
+  for f in "$@"; do
+    declare -F "$f" >/dev/null && continue
+    FAIL "$id: $f is not defined, so this row has no primitive to grade"
+    return 1
+  done
+  return 0
+}
+s37_trip() { # <name> [da | id] -> a fresh copy under $S37W with a site page holding one of each placeholder; nothing if it failed
+  local t="$S37W/$1" kind="${2:-da}" src="$S35_DA"
+  if [ "$kind" = id ]; then src="$S35_ID"; fi
+  rm -rf "$t"
+  cp -R "$src" "$t" 2>/dev/null || return 0
+  [ -f "$t/README.md" ] || return 0
+  if [ "$kind" = id ]; then
+    sed 's/^\*\*Current mode:\*\* .*$/**Current mode:** IDEATION/' "$ROOT/templates/trip-context.template.md" > "$t/trip-context.md" || return 0
+  fi
+  s36_site "$t/outputs/zz-travel-site.html"
+  printf '%s' "$t"
+}
+s37_ip() { # <trip> -> "I P", the itinerary key and the page key version.read reports, or nothing
+  awk '$1 == "itinerary" && NF == 2 && length($2) == 64 && $2 ~ /^[0-9a-f]+$/ { i = $2 }
+       $1 == "page" && NF == 2 && length($2) == 64 && $2 ~ /^[0-9a-f]+$/ { p = $2 }
+       END { if (i != "" && p != "") print i, p }' <<<"$(itinerary_version_read "$1")"
+}
+s37_files() { # <trip> -> its version.read file lines
+  awk '$1 == "file"' <<<"$(itinerary_version_read "$1")"
+}
+s37_pub() { # <trip> <plan> <page> [published] [refreshed] [replaces] -> the plan=/page= published record
+  printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s\n' "$2" "$3" "${4:-$S37_T1}" "${5:-$S37_T2}" "${6:-none}" > "$1/.published-itinerary"
+}
+s37_rel() { # <trip> <digest> -> a released-scheme published record
+  printf 'digest=%s\npublished=%s\nreading=1\n' "$2" "$S37_T1" > "$1/.published-itinerary"
+}
+s37_pair() { # <trip> <plan> <page> -> the pair record
+  printf 'plan=%s\npage=%s\nconfirmed=%s\n' "$2" "$3" "$S37_T2" > "$1/.change-confirmed"
+}
+s37_decl() { # <trip> <threshold> <key>… -> the approver declaration
+  local t="$1" th="$2" k
+  shift 2
+  { printf 'threshold=%s\n' "$th"; for k in "$@"; do printf 'approver=%s\n' "$k"; done; } > "$t/.approvers"
+}
+s37_led() { # <trip> <key> <verb> <code> -> one ledger record appended
+  printf 'organizer-stated %s %s %s %s\n' "$2" "$3" "$4" "$S37_T1" >> "$1/.approvals"
+}
+s37_regw() { # <trip> <line>… -> the register holding exactly those lines
+  local t="$1" l
+  shift
+  : > "$t/.proposals"
+  for l in "$@"; do printf '%s\n' "$l" >> "$t/.proposals"; done
+}
+s37_rege() { # <trip> <N> <key> <replaces> [time] [date] -> one entry, with one file line, appended to the register
+  printf 'proposal %s %s %s %s %s\nfile outputs/a.md %s\n' "$2" "$3" "$4" "${5:-$S37_T1}" "${6:-none}" "$3" >> "$1/.proposals"
+}
+s37_line() { # <file> <exact line> <replacement> -> every line equal to the first rewritten as the second
+  awk -v a="$2" -v b="$3" '{ if ($0 == a) print b; else print }' "$1" > "$1.s37" && mv -f "$1.s37" "$1"
+}
+s37_rec() { # <trip> <name> -> the file's bytes, or <absent>
+  if [ -e "$1/$2" ] || [ -L "$1/$2" ]; then cat "$1/$2" 2>/dev/null; else printf '<absent>'; fi
+}
+s37_kept() { # <trip> <record name> -> how many copies of it were kept beside it, and the first one's bytes
+  local f n=0 first=""
+  for f in "$1/$2".replaced-*; do
+    [ -f "$f" ] || continue
+    n=$((n+1))
+    if [ "$n" -eq 1 ]; then first="$(cat "$f")"; fi
+  done
+  printf '%s %s' "$n" "$first"
+}
+s37_now() { # in the caller's subshell: the clock reads $S37_NOW and the terminal test passes
+  _iso_now() { printf '%s' "$S37_NOW"; }
+  _confirm_has_terminal() { return 0; }
+}
+
+# The fixtures. Each puts a fresh trip in one state of the decision table, its records written against the trip's
+# own keys as version.read reports them after any file edit the fixture makes.
+s37_fx() { # <fixture> <trip>
+  local fx="$1" t="$2" i="" p="" pg="$2/outputs/zz-travel-site.html" ctx="$2/trip-context.md"
+  case "$fx" in
+    pd|pdu) s37_line "$ctx" '### Effective Planning Days [DERIVED]' '### Effective Planning Day [DERIVED]' ;;
+    pdb)    s37_line "$ctx" '## Logistics' '## Logistic' ;;
+  esac
+  read -r i p <<<"$(s37_ip "$t")"
+  case "$fx" in
+    keys)     s37_pub "$t" "$i" "$p"; rm -f "$t/outputs/venue-matrix.md"; mkdir "$t/outputs/venue-matrix.md" ;;
+    nopage)   s37_pub "$t" "$i" "$p"; rm -f "$pg" ;;
+    ph)       s37_pub "$t" "$i" "$p"; printf '<html><body><!--tp:notice--><p>no version line</p></body></html>\n' > "$pg" ;;
+    staged)   s37_pub "$t" "$i" "$p"; printf 'plan=%s\n' "$i" > "$t/.published-itinerary.next" ;;
+    two)      s37_pub "$t" "$i" "$p"; printf 'plan=%s\n' "$i" > "$t/.published-itinerary.next"
+              printf '<html><body><!--tp:notice--><p>no version line</p></body></html>\n' > "$pg" ;;
+    pol)      s37_pub "$t" "$i" "$p"; s37_led "$t" a approve "$i" ;;
+    prbad)    printf 'plan=%s\npage=%s\n' "$i" "$p" > "$t/.published-itinerary" ;;
+    pcbad)    s37_pub "$t" "$i" "$p"; printf 'confirmed=%s\n' "$S37_T2" > "$t/.change-confirmed" ;;
+    regbad)   s37_pub "$t" "$i" "$p"; s37_rege "$t" 2 "$i" none ;;
+    pd|pdb)   s37_decl "$t" 1 a; s37_pub "$t" "$i" "$p" ;;
+    pdu)      s37_pub "$t" "$i" "$p" ;;
+    rel)      s37_pair "$t" "$i" "$p"; s37_rel "$t" "$i" ;;
+    reld)     s37_decl "$t" 1 a; s37_led "$t" a approve "$i"; s37_pair "$t" "$i" "$p"; s37_rel "$t" "$S37_K1" ;;
+    relu)     s37_rel "$t" "$S37_K1" ;;
+    n16short) s37_decl "$t" 2 a b; s37_led "$t" a approve "$i" ;;
+    n16stale) s37_decl "$t" 2 a b; s37_led "$t" a approve "$S37_K1" ;;
+    n16unc)   s37_decl "$t" 1 a; s37_led "$t" a approve "$i" ;;
+    n16conf)  s37_decl "$t" 1 a; s37_led "$t" a approve "$i"; s37_pair "$t" "$i" "$p" ;;
+    n16u)     : ;;
+    r1u)      s37_pub "$t" "$i" "$p" ;;
+    r1d)      s37_decl "$t" 1 a; s37_pub "$t" "$i" "$p" ;;
+    r2)       s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2"; s37_pair "$t" "$i" "$p" ;;
+    r3)       s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2" ;;
+    r3o)      s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2"; s37_pair "$t" "$i" "$S37_K3" ;;
+    r3r)      s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2"
+              printf 'digest=%s\nconfirmed=%s\nreading=1\n' "$i" "$S37_T2" > "$t/.change-confirmed" ;;
+    r4)       s37_decl "$t" 2 a b; s37_pub "$t" "$S37_K1" "$p"; s37_led "$t" a approve "$i"; s37_led "$t" b approve "$S37_K1" ;;
+    r4z)      s37_decl "$t" 2 a b; s37_pub "$t" "$S37_K1" "$p" ;;
+    r4s)      s37_decl "$t" 2 a b; s37_pub "$t" "$S37_K1" "$p"; s37_led "$t" a approve "$S37_K1" ;;
+    r5)       s37_decl "$t" 1 a; s37_pub "$t" "$S37_K1" "$p"; s37_led "$t" a approve "$i" ;;
+    r5c)      s37_decl "$t" 1 a; s37_pub "$t" "$S37_K1" "$p"; s37_led "$t" a approve "$i"; s37_pair "$t" "$i" "$p" ;;
+    r6)       s37_decl "$t" 1 a; s37_pub "$t" "$S37_K1" "$S37_K2"; s37_led "$t" a approve "$i" ;;
+    r7)       s37_decl "$t" 1 a; s37_pub "$t" "$S37_K1" "$S37_K2"; s37_led "$t" a approve "$i"; s37_pair "$t" "$i" "$p" ;;
+    r8c)      s37_pub "$t" "$i" "$S37_K2"; s37_pair "$t" "$i" "$p" ;;
+    r8u)      s37_pub "$t" "$i" "$S37_K2" ;;
+    r9c)      s37_pub "$t" "$S37_K1" "$p"; s37_pair "$t" "$i" "$p" ;;
+    r9u)      s37_pub "$t" "$S37_K1" "$p" ;;
+    r10c)     s37_pub "$t" "$S37_K1" "$S37_K2"; s37_pair "$t" "$i" "$p" ;;
+    r10u)     s37_pub "$t" "$S37_K1" "$S37_K2" ;;
+    p13)      s37_pub "$t" "$i" "$p" ;;
+    p14)      s37_decl "$t" 1 a; s37_pub "$t" "$i" "$p"; printf '\n- one more candidate\n' >> "$t/outputs/destination-shortlist.md"; printf '<!-- rebuilt -->\n' >> "$pg" ;;
+    p15)      s37_decl "$t" 1 a; s37_pub "$t" "$i" "$p"; s37_line "$ctx" '- **Total travelers:** [N]' '- **Total travelers:** 4' ;;
+  esac
+}
+
+# The decision table, one row per line: id | fixtures | the one line publish_check must print on each | what it is.
+S37_DTAB='D12k|keys|undetermined 12 keys|a keyed file present as a directory, so the version read is undetermined
+D12n|nopage|undetermined 12 no-page|no site page in outputs, so there is no page key to compare
+D12p|ph|undetermined 12 placeholder|a page with no version placeholder: under D5 every verb holds, and the live page stays
+D12s|staged|undetermined 12 staged-record|a staged published record outstanding beside the record
+D12o|pol|undetermined 12 sidecar|a ledger with no declaration, so the approval policy is malformed
+D12r|prbad|undetermined 12 sidecar|a published record off its five-line shape
+D12c|pcbad|undetermined 12 sidecar|a pair record that is neither a released record nor a pair
+D12g|regbad|undetermined 12 sidecar|a register whose first change number is 2
+D12x|two|undetermined 12 placeholder|two causes at once, a page off the rule and a staged record: the earlier cause in the order names it
+D16a|n16short|unconfirmed 16 approvals-short|declared, no published record, one approval of two
+D16s|n16stale|stale 16 approvals-short|declared, no published record, the only approval naming another version
+D16b|n16unc|confirmed 16 page-unconfirmed|declared, no published record, approved, the pair not confirmed
+D16c|n16conf|confirmed 16 page-confirmed|declared, no published record, approved, the pair confirmed
+D16u|n16u|none-pending 16u first-publish|no approvers declared and no published record: a first publish, the organizer acting alone, as today
+D1|r1u r1d|none-pending 1 unchanged|the itinerary and the page as published, on a trip with no approvers and on a declared one
+D2|r2|none-pending 2 page-confirmed|declared, the itinerary as published, the page moved and the pair confirmed
+D3|r3 r3o r3r|none-pending 3 page-unconfirmed|declared, the itinerary as published, the page moved, with no pair, a pair naming another page, and a released record
+D4|r4 r4z|unconfirmed 4 approvals-short|declared, the itinerary moved, with k=1 t=2 s=1, and with k=0 s=0
+D4s|r4s|stale 4 approvals-short|declared, the itinerary moved, its only approval naming the published version, k=0 s=1
+D5|r5|confirmed 5 page-unconfirmed|declared, the itinerary moved and approved, the page as published, no pair
+D5c|r5c|confirmed 5 page-confirmed|declared, the itinerary moved and approved, the page as published, the pair confirmed
+D6|r6|confirmed 6 page-unconfirmed|declared, both moved, approved, no pair
+D7|r7|confirmed 7 page-confirmed|declared, both moved, approved, the pair confirmed
+D8c|r8c|none-pending 8 page-confirmed|no approvers, the itinerary as published, the page moved, the pair confirmed
+D8u|r8u|none-pending 8 page-unconfirmed|no approvers, the itinerary as published, the page moved, no pair (H2 a)
+D9c|r9c|confirmed 9 page-confirmed|no approvers, the itinerary moved, the page as published, the pair confirmed
+D9u|r9u|unconfirmed 9 page-unconfirmed|no approvers, the itinerary moved, the page as published, no pair
+D10c|r10c|confirmed 10 page-confirmed|no approvers, both moved, one confirmation covering both
+D10u|r10u|unconfirmed 10 page-unconfirmed|no approvers, both moved, no pair
+DP13|p13|none-pending 1 unchanged|pre-plan, IDEATION and UNDECIDED, as published: row 1
+DP14|p14|none-pending 3 page-unconfirmed|pre-plan, declared: a shortlist edit and a rebuilt page hold the key and move the page, so row 3
+DP15|p15|unconfirmed 4 approvals-short|pre-plan, declared: a total-travelers edit moves the key, so row 4'
+# The new-page column, row by row: yes where the new page may go out.
+S37_ADMIT='D12k:no D12n:no D12p:no D12s:no D12o:no D12r:no D12c:no D12g:no D12x:no D16a:no D16s:no D16b:no D16c:yes D16u:yes D1:no D2:yes D3:no D4:no D4s:no D5:no D5c:yes D6:no D7:yes D8c:yes D8u:no D9c:yes D9u:no D10c:yes D10u:no DP13:no DP14:no DP15:no'
+
+s37_dline() { # <id> -> its S37_DTAB line, or nothing
+  local l
+  while IFS= read -r l; do
+    case "$l" in "$1|"*) printf '%s' "$l"; return 0 ;; esac
+  done <<<"$S37_DTAB"
+  return 0
+}
+# s37_drow <id> -> one verdict: every fixture of that row, each on a fresh trip, read by publish_check as the row's line.
+# Each fixture's line is kept under $S37W/seen for AD.
+s37_drow() {
+  local id="$1" l x="" fxs="" want="" prose="" fx t kind got seen="" ok=1
+  s37_def "S37-$id" publish_check || return 0
+  l="$(s37_dline "$id")"
+  IFS='|' read -r x fxs want prose <<<"$l"
+  mkdir -p "$S37W/seen"
+  if [ -z "$fxs" ]; then ok=0; seen=" [no S37_DTAB row]"; fi
+  for fx in $fxs; do
+    kind=da
+    case "$fx" in p1*) kind=id ;; esac
+    t="$(s37_trip "$id-$fx" "$kind")"; got=""
+    if [ -n "$t" ]; then s37_fx "$fx" "$t" >/dev/null 2>&1; got="$(publish_check "$t" 2>/dev/null)"; fi
+    printf '%s' "$got" > "$S37W/seen/$id.$fx"
+    seen="$seen [$fx: ${got:-<nothing>}]"
+    [ "$got" = "$want" ] || ok=0
+  done
+  if [ "$ok" -eq 1 ]; then
+    PASS "S37-$id: $prose — publish_check reads '$want' on each fixture ($fxs)"
+  else
+    FAIL "S37-$id: $prose — want '$want'; read$seen"
+  fi
+}
+
+s37_d12a() { # one verdict
+  local fx t got seen="" want ok=1
+  s37_def S37-D12a publish_check || return 0
+  for fx in pd pdb pdu; do
+    want='undetermined 12a planning-days'
+    if [ "$fx" = pdu ]; then want='none-pending 1 unchanged'; fi
+    t="$(s37_trip "D12a-$fx")"; got=""
+    if [ -n "$t" ]; then s37_fx "$fx" "$t" >/dev/null 2>&1; got="$(publish_check "$t" 2>/dev/null)"; fi
+    seen="$seen [$fx: ${got:-<nothing>}]"
+    [ "$got" = "$want" ] || ok=0
+  done
+  if [ "$ok" -eq 1 ]; then
+    PASS "S37-D12a: a declared trip whose trip-context.md misspells the planning-days heading, or names its block so the heading lies outside it, holds as undetermined 12a planning-days; CONTROL: the misspelt file on a trip with no approvers reads row 1"
+  else
+    FAIL "S37-D12a: want undetermined 12a planning-days, the same, and none-pending 1 unchanged; read$seen"
+  fi
+}
+
+s37_d11() { # one verdict: a released record holds on row 11 and admits no page, whatever else the trip holds
+  local fx t got tok row rsn seen="" ok=1
+  s37_def S37-D11 publish_check publish_check_admits_page || return 0
+  for fx in rel reld relu; do
+    t="$(s37_trip "D11-$fx")"; got=""
+    if [ -n "$t" ]; then s37_fx "$fx" "$t" >/dev/null 2>&1; got="$(publish_check "$t" 2>/dev/null)"; fi
+    tok=""; row=""; rsn=""
+    read -r tok row rsn <<<"$got"
+    seen="$seen [$fx: ${got:-<nothing>}]"
+    case "$tok" in undetermined|unconfirmed|stale) ;; *) ok=0 ;; esac
+    [ "$row" = 11 ] || ok=0
+    if publish_check_admits_page "$tok" "$rsn"; then ok=0; fi
+  done
+  if [ "$ok" -eq 1 ]; then
+    PASS "S37-D11: a released published record, as published with a confirmed pair, moved on a declared trip with its approvals and pair, and moved with nothing, never reaches rows 1-10 or a first publish: each reads row 11 with a token outside the proceed set, and admits no page"
+  else
+    FAIL "S37-D11: want row 11, a token outside {none-pending, confirmed}, and no page admitted on each; read$seen"
+  fi
+}
+
+s37_ad() { # one verdict: the new-page column over every row fixture's line, as the D rows read it
+  local e id col f got tok row rsn ad n=0 nf=0 bad="" l x fxs w
+  s37_def S37-AD publish_check_admits_page || return 0
+  while IFS='|' read -r x fxs w l; do
+    for f in $fxs; do nf=$((nf+1)); done
+  done <<<"$S37_DTAB"
+  for e in $S37_ADMIT; do
+    id="${e%%:*}"; col="${e#*:}"
+    for f in "$S37W/seen-main/$id".*; do
+      if ! [ -f "$f" ]; then bad="$bad $id:no-line"; continue; fi
+      got="$(cat "$f")"; n=$((n+1))
+      tok=""; row=""; rsn=""
+      read -r tok row rsn <<<"$got"
+      ad=no
+      if publish_check_admits_page "$tok" "$rsn"; then ad=yes; fi
+      [ "$ad" = "$col" ] || bad="$bad ${f##*/}:$ad"
+    done
+  done
+  if [ "$nf" -gt 0 ] && [ "$n" -eq "$nf" ] && [ -z "$bad" ]; then
+    PASS "S37-AD: over all $n row fixtures, the new page goes out only on a proceeding token with the pair confirmed or a first publish; rows 1, 3, 5, 6, 8 unconfirmed, 16 unconfirmed and the pre-plan rows proceed on their token and still hold the page"
+  else
+    FAIL "S37-AD: $n of $nf fixture lines read; disagreeing with the column:${bad:- none}"
+  fi
+}
+
+s37_rg_form() { # <form> -> the register's bytes in that off-grammar form, on stdout
+  local a="proposal 1 $S37_K1 none $S37_T1 2026-08-29" b="file outputs/a.md $S37_K2" up='1111AAAA2222BBBB3333CCCC4444DDDD5555EEEE6666FFFF7777000088889999'
+  case "$1" in
+    gap)    printf '%s\n%s\nproposal 3 %s %s %s none\n%s\n' "$a" "$b" "$S37_K2" "$S37_K1" "$S37_T2" "$b" ;;
+    first2) printf 'proposal 2 %s none %s none\n%s\n' "$S37_K1" "$S37_T1" "$b" ;;
+    zero)   printf 'proposal 01 %s none %s none\n%s\n' "$S37_K1" "$S37_T1" "$b" ;;
+    dupkey) printf '%s\n%s\nproposal 2 %s %s %s none\n%s\n' "$a" "$b" "$S37_K1" "$S37_K1" "$S37_T2" "$b" ;;
+    upper)  printf 'proposal 1 %s none %s none\n%s\n' "$up" "$S37_T1" "$b" ;;
+    reps)   printf 'proposal 1 %s nothing %s none\n%s\n' "$S37_K1" "$S37_T1" "$b" ;;
+    time)   printf 'proposal 1 %s none 2026-08-28T09:00Z none\n%s\n' "$S37_K1" "$b" ;;
+    date)   printf 'proposal 1 %s none %s 2026-13-01\n%s\n' "$S37_K1" "$S37_T1" "$b" ;;
+    dbl)    printf 'proposal 1  %s none %s none\n%s\n' "$S37_K1" "$S37_T1" "$b" ;;
+    trail)  printf 'proposal 1 %s none %s none \n%s\n' "$S37_K1" "$S37_T1" "$b" ;;
+    tab)    printf 'proposal\t1 %s none %s none\n%s\n' "$S37_K1" "$S37_T1" "$b" ;;
+    filefirst) printf '%s\n%s\n' "$b" "$a" ;;
+    nofile) printf '%s\n%s\nproposal 2 %s %s %s none\n' "$a" "$b" "$S37_K2" "$S37_K1" "$S37_T2" ;;
+    slash)  printf '%s\nfile /etc/hosts %s\n' "$a" "$S37_K2" ;;
+    char)   printf '%s\nfile outputs/a$b.md %s\n' "$a" "$S37_K2" ;;
+    four)   printf '%s\n%s extra\n' "$a" "$b" ;;
+    kind)   printf '%s\n%s\nnote this line\n' "$a" "$b" ;;
+    nonl)   printf '%s\n%s' "$a" "$b" ;;
+    hex63)  printf '%s\nfile outputs/a.md %s\n' "$a" "${S37_K2:1}" ;;
+  esac
+}
+s37_rg() { # one verdict
+  local t form got ctl emp bad="" n=0
+  s37_def S37-RG proposal_status || return 0
+  t="$(s37_trip RG)"
+  s37_regw "$t" "proposal 1 $S37_K1 none $S37_T1 2026-08-29" "file outputs/a.md $S37_K2" "proposal 2 $S37_K2 $S37_K1 $S37_T2 none" \
+    "file outputs/a.md $S37_K3" "file trip-context.md $S37_K1"
+  ctl="$(proposal_status "$t" 1 2>/dev/null)"
+  : > "$t/.proposals"; emp="$(proposal_status "$t" 1 2>/dev/null)"
+  for form in gap first2 zero dupkey upper reps time date dbl trail tab filefirst nofile slash char four kind nonl hex63 dir; do
+    rm -rf "$t/.proposals"
+    if [ "$form" = dir ]; then mkdir "$t/.proposals"; else s37_rg_form "$form" > "$t/.proposals"; fi
+    got="$(proposal_status "$t" 1 2>/dev/null)"; n=$((n+1))
+    [ "$got" = 'undetermined register' ] || bad="$bad $form=[$got]"
+  done
+  if [ -n "$t" ] && [ "$ctl" = 'closed replaced - -' ] && [ "$emp" = unknown ] && [ -z "$bad" ]; then
+    PASS "S37-RG: each of $n off-grammar registers (a gap or a first number not 1, a leading zero, a key twice, an uppercase key, a bad replaces, time or date, a doubled, trailing or tab separator, a file line first or missing, a path from / or off the charset, a fourth field, an unknown line, no final newline, a short hash, a directory) reads undetermined register; CONTROL: the well-formed register reads entry 1, and an empty one reads it unknown"
+  else
+    FAIL "S37-RG: well-formed read [$ctl] (want closed replaced - -); empty read [$emp] (want unknown); forms not refused:${bad:- none}"
+  fi
+}
+
+s37_ro() { # one verdict
+  local t i="" p="" fl o1 o2 r1 r2 want wreg
+  s37_def S37-RO proposal_open || return 0
+  t="$(s37_trip RO)"; read -r i p <<<"$(s37_ip "$t")"
+  fl="$(s37_files "$t")"
+  s37_pub "$t" "$S37_K1" "$p"
+  o1="$( ( s37_now; proposal_open "$t" ) 2>/dev/null )"; r1="$(s37_rec "$t" .proposals)"
+  o2="$( ( _iso_now() { printf '2027-06-11T09:00:00Z'; }; proposal_open "$t" ) 2>/dev/null )"; r2="$(s37_rec "$t" .proposals)"
+  want="proposal 1 $i $S37_K1 2026-08-29
+changed-unknown"
+  wreg="proposal 1 $i $S37_K1 $S37_NOW 2026-08-29
+$fl"
+  if [ -n "$i" ] && [ -n "$fl" ] && [ "$o1" = "$want" ] && [ "$r1" = "$wreg" ] && [ "$o2" = "$o1" ] && [ "$r2" = "$r1" ]; then
+    PASS "S37-RO: proposal.open appends entry 1 replacing the published version, with its time, the summary date and the version's own file lines, and reads changed-unknown where the replaced version has no entry; opened again a day later, the same content opens the same entry and appends nothing"
+  else
+    FAIL "S37-RO: first [$o1] (want [$want]); register [$r1] (want [$wreg]); second [$o2]; register unchanged=$([ "$r2" = "$r1" ] && echo yes || echo no)"
+  fi
+}
+
+s37_rn() { # one verdict
+  local t i="" p="" o r
+  s37_def S37-RN proposal_open || return 0
+  t="$(s37_trip RN)"; read -r i p <<<"$(s37_ip "$t")"
+  s37_pub "$t" "$i" "$p"
+  o="$( ( s37_now; proposal_open "$t" ) 2>/dev/null )"; r="$(s37_rec "$t" .proposals)"
+  if [ -n "$i" ] && [ "$o" = nothing-proposed ] && [ "$r" = '<absent>' ]; then
+    PASS "S37-RN: with the working version the published one, proposal.open reads nothing-proposed and writes no register"
+  else
+    FAIL "S37-RN: read [$o] (want nothing-proposed); register [$r] (want <absent>)"
+  fi
+}
+
+s37_rc() { # one verdict
+  local ta tb tc i="" p="" fl oa ob oc wa wb wc
+  s37_def S37-RC proposal_open || return 0
+  ta="$(s37_trip RC-a)"; read -r i p <<<"$(s37_ip "$ta")"; fl="$(s37_files "$ta")"
+  { printf 'proposal 1 %s none %s none\n' "$S37_K1" "$S37_T1"
+    awk -v k="$S37_K2" '$2 == "outputs/final-itinerary.md" { $3 = k } { print }' <<<"$fl"
+    printf 'file outputs/gone.md %s\n' "$S37_K3"; } > "$ta/.proposals"
+  s37_pub "$ta" "$S37_K1" "$p"
+  oa="$( ( s37_now; proposal_open "$ta" ) 2>/dev/null )"
+  wa="proposal 2 $i $S37_K1 2026-08-29
+changed outputs/final-itinerary.md
+changed outputs/gone.md"
+  tb="$(s37_trip RC-b)"
+  { printf 'proposal 1 %s none %s none\n' "$S37_K1" "$S37_T1"; printf '%s\n' "$fl"; } > "$tb/.proposals"
+  s37_pub "$tb" "$S37_K1" "$p"
+  ob="$( ( s37_now; proposal_open "$tb" ) 2>/dev/null )"
+  wb="proposal 2 $i $S37_K1 2026-08-29
+changed-state"
+  tc="$(s37_trip RC-c)"
+  oc="$( ( s37_now; proposal_open "$tc" ) 2>/dev/null )"
+  wc="proposal 1 $i none 2026-08-29
+$(awk '{ print "changed " $2 }' <<<"$fl")"
+  if [ -n "$i" ] && [ "$oa" = "$wa" ] && [ "$ob" = "$wb" ] && [ "$oc" = "$wc" ]; then
+    PASS "S37-RC: against the replaced entry the changed lines name the file whose hash moved and the file the version dropped, and nothing else; the same file lines under another key read changed-state; with nothing published every file is listed"
+  else
+    FAIL "S37-RC: moved and dropped [$oa] (want [$wa]); state only [$ob] (want [$wb]); first [$oc] (want [$wc])"
+  fi
+}
+
+s37_rd_date() { # <trip> -> the date field of the entry proposal.open prints
+  local o a b c d e
+  o="$( ( s37_now; proposal_open "$1" ) 2>/dev/null )"
+  read -r a b c d e <<<"${o%%$'\n'*}"
+  printf '%s' "${e:-<nothing>}"
+}
+s37_rd() { # one verdict
+  local t i="" p="" da db dc dd
+  s37_def S37-RD proposal_open || return 0
+  t="$(s37_trip RD-a)"; read -r i p <<<"$(s37_ip "$t")"
+  s37_pub "$t" "$S37_K1" "$p" "$S37_T1"
+  printf '\n## 2026-13-01 off the calendar\n\n### 2026-09-30 a deeper heading\n' >> "$t/outputs/change-summary.md"
+  da="$(s37_rd_date "$t")"
+  t="$(s37_trip RD-b)"; s37_pub "$t" "$S37_K1" "$p" "$S37_T2"; db="$(s37_rd_date "$t")"
+  t="$(s37_trip RD-c)"; dc="$(s37_rd_date "$t")"
+  t="$(s37_trip RD-d)"; s37_pub "$t" "$S37_K1" "$p" "$S37_T1"; rm -f "$t/outputs/change-summary.md"; dd="$(s37_rd_date "$t")"
+  if [ "$da" = 2026-08-29 ] && [ "$db" = none ] && [ "$dc" = 2026-08-29 ] && [ "$dd" = none ]; then
+    PASS "S37-RD: the summary date is the newest dated entry later than the publish date, and an off-calendar or deeper heading is no entry; published on the newest entry's own date it is none; with nothing published it is the newest entry; with no change summary it is none"
+  else
+    FAIL "S37-RD: published 2026-08-28 [$da] (want 2026-08-29); published 2026-08-29 [$db] (want none); unpublished [$dc] (want 2026-08-29); no summary [$dd] (want none)"
+  fi
+}
+
+s37_rs() { # one verdict
+  local ta tb tc i="" p="" got="" want n
+  s37_def S37-RS proposal_status || return 0
+  ta="$(s37_trip RS-a)"; read -r i p <<<"$(s37_ip "$ta")"
+  s37_rege "$ta" 1 "$S37_K1" none; s37_rege "$ta" 2 "$S37_K2" "$S37_K1"; s37_rege "$ta" 3 "$i" "$S37_K2"
+  s37_pub "$ta" "$S37_K2" "$p" "$S37_T1" "$S37_T2" "$S37_K1"
+  for n in 1 2 3 4 0 01; do got="$got|$(proposal_status "$ta" "$n" 2>/dev/null)"; done
+  s37_pair "$ta" "$i" "$p"; got="$got|$(proposal_status "$ta" 3 2>/dev/null)"
+  tb="$(s37_trip RS-b)"; cp "$ta/.proposals" "$tb/.proposals"; s37_decl "$tb" 1 a
+  s37_pub "$tb" "$S37_K2" "$p" "$S37_T1" "$S37_T2" "$S37_K1"
+  got="$got|$(proposal_status "$tb" 3 2>/dev/null)|$(proposal_status "$tb" 2 2>/dev/null)"
+  s37_led "$tb" a approve "$i"; got="$got|$(proposal_status "$tb" 3 2>/dev/null)"
+  tc="$(s37_trip RS-c)"
+  s37_rege "$tc" 1 "$S37_K1" none; s37_rege "$tc" 2 "$i" "$S37_K1"; s37_rege "$tc" 3 "$S37_K2" "$i"
+  s37_pub "$tc" "$i" "$p" "$S37_T1" "$S37_T2" "$S37_K1"
+  for n in 3 1 2; do got="$got|$(proposal_status "$tc" "$n" 2>/dev/null)"; done
+  want='|closed replaced - -|published - - -|open - - -|unknown|undetermined change-number|undetermined change-number|approved - - -|open - 0 1|published - 0 1|approved - 1 1|closed reverted - -|closed replaced - -|published - - -'
+  if [ -n "$i" ] && [ "$got" = "$want" ]; then
+    PASS "S37-RS: proposal.status reads a superseded entry closed replaced, the published one published, the working one open, then approved once the pair names it; on a declared trip open 0 of 1 and approved 1 of 1; a return to the published version reads the entry it replaced closed reverted; an unknown number unknown, and 0 or 01 undetermined"
+  else
+    FAIL "S37-RS: read [$got]; want [$want]"
+  fi
+}
+
+s37_rv() { # one verdict
+  local t i="" p="" fl it o s1 s2 st r0 r1 i2="" p2="" wo
+  s37_def S37-RV proposal_open stamp_data proposal_status || return 0
+  t="$(s37_trip RV)"; read -r i p <<<"$(s37_ip "$t")"; fl="$(s37_files "$t")"
+  { printf 'proposal 1 %s none %s none\n' "$i" "$S37_T1"; printf '%s\n' "$fl"; } > "$t/.proposals"
+  s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" none
+  it="$t/outputs/final-itinerary.md"; cp "$it" "$S37W/rv-itinerary.md"
+  printf '\nA proposed change.\n' >> "$it"; read -r i2 p2 <<<"$(s37_ip "$t")"
+  o="$( ( s37_now; proposal_open "$t" ) 2>/dev/null )"
+  s1="$( ( s37_now; stamp_data "$t" site ) 2>/dev/null )"
+  cp "$S37W/rv-itinerary.md" "$it"
+  r0="$(s37_rec "$t" .proposals)"
+  s2="$( ( s37_now; stamp_data "$t" site ) 2>/dev/null )"
+  st="$(proposal_status "$t" 2 2>/dev/null)"
+  r1="$(s37_rec "$t" .proposals)"
+  wo="proposal 2 $i2 $i 2026-08-29
+changed outputs/final-itinerary.md"
+  if [ -n "$i2" ] && [ "$i2" != "$i" ] && [ "$o" = "$wo" ] && [ "$s1" = "stamp pending 2026-08-29 1 2026-08-28 2026-08-29 - - $i" ] \
+     && [ "$s2" = "stamp none - 1 2026-08-28 2026-08-29 - - $i" ] && [ "$st" = 'closed reverted - -' ] && [ "$r1" = "$r0" ]; then
+    PASS "S37-RV: a change opens proposal 2 and the site stamps pending; the working copy returned to the published version, the same reads stamp none and proposal 2 reads closed reverted, with the register unchanged by any read: a return closes the open proposal with no further act"
+  else
+    FAIL "S37-RV: open [$o] (want [$wo]); stamp while open [$s1]; after the return [$s2]; status [$st] (want closed reverted - -); register unchanged=$([ "$r1" = "$r0" ] && echo yes || echo no)"
+  fi
+}
+
+s37_pw() { # one verdict
+  local t i="" p="" n1 x1 c1 x2 c2 k2 x3 c3 rd nx3 n2='2027-06-11T09:00:00Z' n3='2027-06-12T09:00:00Z'
+  s37_def S37-PW published_record_stage published_record_commit published_record_read || return 0
+  t="$(s37_trip PW)"; read -r i p <<<"$(s37_ip "$t")"
+  n1="$( ( s37_now; published_record_stage "$t" "$i" "$p" ) 2>/dev/null )"
+  x1="$(s37_rec "$t" .published-itinerary.next)"
+  ( published_record_commit "$t" ) >/dev/null 2>&1; c1=$?
+  ( _iso_now() { printf '%s' "$n2"; }; published_record_stage "$t" "$i" "$S37_K2" ) >/dev/null 2>&1
+  x2="$(s37_rec "$t" .published-itinerary.next)"
+  ( published_record_commit "$t" ) >/dev/null 2>&1; c2=$?
+  k2="$(s37_kept "$t" .published-itinerary)"
+  ( _iso_now() { printf '%s' "$n3"; }; published_record_stage "$t" "$S37_K1" "$S37_K2" ) >/dev/null 2>&1
+  x3="$(s37_rec "$t" .published-itinerary.next)"
+  ( published_record_commit "$t" ) >/dev/null 2>&1; c3=$?
+  nx3="$(s37_rec "$t" .published-itinerary.next)"
+  rd="$(published_record_read "$t" 2>/dev/null)"
+  if [ -n "$i" ] && [ "$n1" = "$t/.published-itinerary.next" ] \
+     && [ "$x1" = "$(printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none' "$i" "$p" "$S37_NOW" "$S37_NOW")" ] && [ "$c1" = 0 ] \
+     && [ "$x2" = "$(printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none' "$i" "$S37_K2" "$S37_NOW" "$n2")" ] && [ "$c2" = 0 ] \
+     && [ "$k2" = "1 $x1" ] \
+     && [ "$x3" = "$(printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s' "$S37_K1" "$S37_K2" "$n3" "$n3" "$i")" ] && [ "$c3" = 0 ] \
+     && [ "$nx3" = '<absent>' ] && [ "$rd" = "recorded $S37_K1 $S37_K2 $n3 $n3 $i" ]; then
+    PASS "S37-PW: the stager writes plan=, page=, published=, refreshed= and replaces= beside the record and names the path; a new page under the same plan carries published= and replaces= and refreshes; a new plan is published now and replaces the outgoing one; each commit moves the staged record into place, keeping the record it replaces byte for byte"
+  else
+    FAIL "S37-PW: staged at [$n1]; first [$x1] rc=$c1; second [$x2] rc=$c2; kept [$k2]; third [$x3] rc=$c3; staged left [$nx3]; read [$rd]"
+  fi
+}
+
+s37_px() { # one verdict
+  local t i="" p="" r rc bad="" rec0 nx
+  s37_def S37-PX published_record_stage published_record_commit || return 0
+  t="$(s37_trip PX)"; read -r i p <<<"$(s37_ip "$t")"
+  s37_pub "$t" "$i" "$p"; rec0="$(s37_rec "$t" .published-itinerary)"
+  printf 'x\n' > "$t/.published-itinerary.next"
+  ( s37_now; published_record_stage "$t" "$i" "$S37_K2" ) >/dev/null 2>&1; rc=$?
+  [ "$rc" != 0 ] && [ "$(s37_rec "$t" .published-itinerary.next)" = x ] && [ "$(s37_rec "$t" .published-itinerary)" = "$rec0" ] || bad="$bad staged-present:$rc"
+  rm -f "$t/.published-itinerary.next"; s37_rel "$t" "$i"
+  ( s37_now; published_record_stage "$t" "$i" "$p" ) >/dev/null 2>&1; rc=$?
+  [ "$rc" != 0 ] && [ "$(s37_rec "$t" .published-itinerary.next)" = '<absent>' ] || bad="$bad released:$rc"
+  printf 'plan=zz\n' > "$t/.published-itinerary"
+  ( s37_now; published_record_stage "$t" "$i" "$p" ) >/dev/null 2>&1; rc=$?
+  [ "$rc" != 0 ] && [ "$(s37_rec "$t" .published-itinerary.next)" = '<absent>' ] || bad="$bad unusable:$rc"
+  s37_pub "$t" "$i" "$p"
+  ( s37_now; published_record_stage "$t" zz "$p" ) >/dev/null 2>&1; rc=$?
+  [ "$rc" != 0 ] && [ "$(s37_rec "$t" .published-itinerary.next)" = '<absent>' ] || bad="$bad malformed-key:$rc"
+  ( published_record_commit "$t" ) >/dev/null 2>&1; rc=$?
+  [ "$rc" != 0 ] && [ "$(s37_rec "$t" .published-itinerary)" = "$rec0" ] || bad="$bad nothing-staged:$rc"
+  printf 'digest=%s\npublished=%s\nreading=1\n' "$i" "$S37_T1" > "$t/.published-itinerary.next"
+  ( published_record_commit "$t" ) >/dev/null 2>&1; rc=$?
+  [ "$rc" != 0 ] && [ "$(s37_rec "$t" .published-itinerary)" = "$rec0" ] || bad="$bad released-staged:$rc"
+  rm -f "$t/.published-itinerary" "$t/.published-itinerary.next"; mkdir "$t/.published-itinerary"
+  s37_pub "$S37W" "$i" "$p"; mv "$S37W/.published-itinerary" "$t/.published-itinerary.next"
+  nx="$(s37_rec "$t" .published-itinerary.next)"
+  ( published_record_commit "$t" ) >/dev/null 2>&1; rc=$?
+  [ "$rc" != 0 ] && [ -d "$t/.published-itinerary" ] && [ "$(s37_rec "$t" .published-itinerary.next)" = "$nx" ] || bad="$bad record-a-directory:$rc"
+  if [ -n "$i" ] && [ -z "$bad" ]; then
+    PASS "S37-PX: the stager refuses, writing nothing, with a staged record outstanding, a released or unusable record in place, or a key off its shape; the committer refuses, changing nothing, with nothing staged, a released-shape staged record, or a directory at the record"
+  else
+    FAIL "S37-PX: not refused, or refused with something changed:${bad:- the trip did not build}"
+  fi
+}
+
+s37_pr_form() { # <form> <trip> <I> <P> -> .published-itinerary written in that form
+  local f="$2/.published-itinerary"
+  rm -rf "$f"
+  case "$1" in
+    absent)   : ;;
+    released) s37_rel "$2" "$3" ;;
+    legacy)   printf 'digest=1234-5678\npublished=%s\nreading=1\n' "$S37_T1" > "$f" ;;
+    garbage)  printf 'digest=zz\npublished=%s\n' "$S37_T1" > "$f" ;;
+    both)     s37_pub "$2" "$3" "$4"; printf 'digest=%s\n' "$3" >> "$f" ;;
+    swapped)  printf 'page=%s\nplan=%s\npublished=%s\nrefreshed=%s\nreplaces=none\n' "$4" "$3" "$S37_T1" "$S37_T2" > "$f" ;;
+    missing)  printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\n' "$3" "$4" "$S37_T1" "$S37_T2" > "$f" ;;
+    extra)    s37_pub "$2" "$3" "$4"; printf 'note=x\n' >> "$f" ;;
+    upper)    s37_pub "$2" '1111AAAA2222BBBB3333CCCC4444DDDD5555EEEE6666FFFF7777000088889999' "$4" ;;
+    reps)     s37_pub "$2" "$3" "$4" "$S37_T1" "$S37_T2" nothing ;;
+    time)     s37_pub "$2" "$3" "$4" 2026-08-28 ;;
+    nonl)     printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none' "$3" "$4" "$S37_T1" "$S37_T2" > "$f" ;;
+    dir)      mkdir "$f" ;;
+    dangling) ln -s "$2/no-such-record" "$f" ;;
+    good)     s37_pub "$2" "$3" "$4" ;;
+  esac
+}
+s37_pr() { # one verdict
+  local t i="" p="" form got want bad="" n=0
+  s37_def S37-PR published_record_read || return 0
+  t="$(s37_trip PR)"; read -r i p <<<"$(s37_ip "$t")"
+  for form in absent released legacy garbage both swapped missing extra upper reps time nonl dir dangling good; do
+    s37_pr_form "$form" "$t" "$i" "$p"
+    got="$(published_record_read "$t" 2>/dev/null)"; n=$((n+1))
+    case "$form" in
+      absent) want=absent ;;
+      released|legacy) want=released ;;
+      good) want="recorded $i $p $S37_T1 $S37_T2 none" ;;
+      *) want=unusable ;;
+    esac
+    [ "$got" = "$want" ] || bad="$bad $form=[$got]"
+  done
+  if [ -n "$i" ] && [ -z "$bad" ]; then
+    PASS "S37-PR: over $n forms the reader reads absent, a released digest= record (64 hex or legacy) as released, the five lines in order as recorded with each value, and every other form unusable — a bad released digest, plan= beside digest=, lines out of order, missing or extra, an uppercase key, a bad replaces or time, no final newline, a directory and a dangling link"
+  else
+    FAIL "S37-PR: read wrongly:$bad"
+  fi
+}
+
+s37_pc_form() { # <form> <trip> <I> <P> -> .change-confirmed written in that form
+  local f="$2/.change-confirmed"
+  rm -rf "$f"
+  case "$1" in
+    absent)   : ;;
+    released) printf 'digest=%s\nconfirmed=%s\nreading=1\n' "$3" "$S37_T2" > "$f" ;;
+    relbad)   printf 'digest=zz\n' > "$f" ;;
+    pair)     s37_pair "$2" "$3" "$4" ;;
+    both)     s37_pair "$2" "$3" "$4"; printf 'digest=%s\n' "$3" >> "$f" ;;
+    nopage)   printf 'plan=%s\nconfirmed=%s\n' "$3" "$S37_T2" > "$f" ;;
+    time)     printf 'plan=%s\npage=%s\nconfirmed=2026-08-29\n' "$3" "$4" > "$f" ;;
+    extra)    s37_pair "$2" "$3" "$4"; printf 'note=x\n' >> "$f" ;;
+    upper)    s37_pair "$2" '1111AAAA2222BBBB3333CCCC4444DDDD5555EEEE6666FFFF7777000088889999' "$4" ;;
+    dir)      mkdir "$f" ;;
+  esac
+}
+s37_pc() { # one verdict
+  local t i="" p="" form got want bad="" n=0
+  s37_def S37-PC pair_confirmation_read || return 0
+  t="$(s37_trip PC)"; read -r i p <<<"$(s37_ip "$t")"
+  for form in absent released relbad pair both nopage time extra upper dir; do
+    s37_pc_form "$form" "$t" "$i" "$p"
+    got="$(pair_confirmation_read "$t" 2>/dev/null)"; n=$((n+1))
+    case "$form" in
+      absent) want=absent ;;
+      released|relbad) want=released ;;
+      pair) want="pair $i $p $S37_T2" ;;
+      *) want=unusable ;;
+    esac
+    [ "$got" = "$want" ] || bad="$bad $form=[$got]"
+  done
+  if [ -n "$i" ] && [ -z "$bad" ]; then
+    PASS "S37-PC: over $n forms the pair reader reads absent, any digest= record with no plan= as released (not confirmed), plan=, page= and confirmed= in order as the pair, and plan= beside digest=, a missing page, a bad time, an extra line, an uppercase key and a directory unusable"
+  else
+    FAIL "S37-PC: read wrongly:$bad"
+  fi
+}
+
+s37_pg() { # one verdict
+  local t i="" p="" x0 o1 r1 k1 o2 r2 o3 o4 r4 tn on tk ok_ tr or bad=""
+  s37_def S37-PG page_confirm || return 0
+  t="$(s37_trip PG)"; read -r i p <<<"$(s37_ip "$t")"
+  printf 'digest=%s\nconfirmed=%s\nreading=1\n' "$i" "$S37_T1" > "$t/.change-confirmed"; x0="$(s37_rec "$t" .change-confirmed)"
+  o1="$( ( s37_now; page_confirm "$t" "$i" "$p" ) 2>/dev/null )"; r1="$(s37_rec "$t" .change-confirmed)"; k1="$(s37_kept "$t" .change-confirmed)"
+  [ "$o1" = recorded ] && [ "$r1" = "$(printf 'plan=%s\npage=%s\nconfirmed=%s' "$i" "$p" "$S37_NOW")" ] && [ "$k1" = "1 $x0" ] || bad="$bad recorded=[$o1|$r1|$k1]"
+  o2="$( ( s37_now; _confirm_has_terminal() { return 1; }; page_confirm "$t" "$i" "$p" ) 2>/dev/null )"; r2="$(s37_rec "$t" .change-confirmed)"
+  [ "$o2" = 'refused terminal-required' ] && [ "$r2" = "$r1" ] || bad="$bad no-terminal=[$o2]"
+  o3="$( ( s37_now; page_confirm "$t" zz "$p" ) 2>/dev/null )"
+  [ "$o3" = 'refused malformed' ] || bad="$bad malformed=[$o3]"
+  o4="$( ( s37_now; page_confirm "$t" "$S37_K1" "$p" ) 2>/dev/null )"; r4="$(s37_rec "$t" .change-confirmed)"
+  [ "$o4" = changed-while-confirming ] && [ "$r4" = "$r1" ] || bad="$bad not-current=[$o4]"
+  tn="$(s37_trip PG-n)"; rm -f "$tn/outputs/zz-travel-site.html"
+  on="$( ( s37_now; page_confirm "$tn" "$i" "$p" ) 2>/dev/null )"
+  [ "$on" = 'refused no-page' ] && [ "$(s37_rec "$tn" .change-confirmed)" = '<absent>' ] || bad="$bad no-page=[$on]"
+  tk="$(s37_trip PG-k)"; rm -f "$tk/outputs/venue-matrix.md"; mkdir "$tk/outputs/venue-matrix.md"
+  ok_="$( ( s37_now; page_confirm "$tk" "$i" "$p" ) 2>/dev/null )"
+  [ "$ok_" = 'refused keys' ] || bad="$bad keys=[$ok_]"
+  tr="$(s37_trip PG-r)"; mkdir "$tr/.change-confirmed"
+  or="$( ( s37_now; page_confirm "$tr" "$i" "$p" ) 2>/dev/null )"
+  [ "$or" = 'refused record' ] && [ -d "$tr/.change-confirmed" ] || bad="$bad record=[$or]"
+  if [ -n "$i" ] && [ -z "$bad" ]; then
+    PASS "S37-PG: page.confirm on the current keys records plan=, page= and confirmed= and keeps the record it replaces byte for byte; with no terminal, a key off its shape, keys not current, no page, an undetermined read or a directory at the record it refuses or reports the change, and writes nothing"
+  else
+    FAIL "S37-PG:$bad"
+  fi
+}
+
+s37_pgr() { # one verdict
+  local t i="" p="" pg o r x="" p2=""
+  s37_def S37-PGR page_confirm || return 0
+  t="$(s37_trip PGR)"; read -r i p <<<"$(s37_ip "$t")"; pg="$t/outputs/zz-travel-site.html"
+  o="$( ( s37_now; _take_trip_lock() { printf '<!-- moved while confirming -->\n' >> "$pg"; }; page_confirm "$t" "$i" "$p" ) 2>/dev/null )"
+  r="$(s37_rec "$t" .change-confirmed)"; read -r x p2 <<<"$(s37_ip "$t")"
+  if [ -n "$i" ] && [ -n "$p2" ] && [ "$p2" != "$p" ] && [ "$o" = changed-while-confirming ] && [ "$r" = '<absent>' ]; then
+    PASS "S37-PGR: a page rebuilt between page.confirm's first read and its read under the lock reads changed-while-confirming, and no pair is written — CONTROL: the page key did move"
+  else
+    FAIL "S37-PGR: read [$o] (want changed-while-confirming); record [$r] (want <absent>); page key moved=$([ -n "$p2" ] && [ "$p2" != "$p" ] && echo yes || echo no)"
+  fi
+}
+
+s37_ar() { # one verdict
+  local t t2 t3 i="" p="" got="" want led wled
+  s37_def S37-AR approval_record || return 0
+  t="$(s37_trip AR)"; read -r i p <<<"$(s37_ip "$t")"; s37_decl "$t" 2 a b
+  got="$got|$( ( s37_now; approval_record "$t" a approve organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" a approve organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" a withdraw organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" a withdraw organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" b withdraw organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" z approve organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" a approve traveller-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; _confirm_has_terminal() { return 1; }; approval_record "$t" a approve organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" a approve organizer-stated "$S37_K1" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" a ok organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" A approve organizer-stated "$i" ) 2>/dev/null )"
+  got="$got|$( ( s37_now; approval_record "$t" a approve organizer-stated zz ) 2>/dev/null )"
+  led="$(s37_rec "$t" .approvals)"
+  t2="$(s37_trip AR-2)"
+  got="$got|$( ( s37_now; approval_record "$t2" a approve organizer-stated "$i" ) 2>/dev/null )"
+  t3="$(s37_trip AR-3)"; s37_decl "$t3" 1 a; printf 'organizer-stated a approve short %s\n' "$S37_T1" > "$t3/.approvals"
+  got="$got|$( ( s37_now; approval_record "$t3" a approve organizer-stated "$i" ) 2>/dev/null )"
+  want='|recorded|already-recorded|recorded|already-recorded|recorded|unknown-approver|source-not-permitted|refused terminal-required|stale-version|refused malformed|refused malformed|refused malformed|refused no-approvers|refused sidecar'
+  wled="$(printf 'organizer-stated a approve %s %s\norganizer-stated a withdraw %s %s\norganizer-stated b withdraw %s %s' "$i" "$S37_NOW" "$i" "$S37_NOW" "$i" "$S37_NOW")"
+  if [ -n "$i" ] && [ "$got" = "$want" ] && [ "$led" = "$wled" ]; then
+    PASS "S37-AR: approval.record records an approval and a withdrawal once each and reads the decision the latest record already carries already-recorded, while a first record of either decision is appended; it refuses an undeclared approver, a source not permitted, no terminal, a version not current, a verb, key or code off its shape, a trip with no approvers and a malformed ledger, and the ledger holds exactly the three records"
+  else
+    FAIL "S37-AR: read [$got]; want [$want]; ledger [$led] (want [$wled])"
+  fi
+}
+
+s37_arr() { # one verdict
+  local t i="" p="" o r i2=""
+  s37_def S37-ARR approval_record || return 0
+  t="$(s37_trip ARR)"; read -r i p <<<"$(s37_ip "$t")"; s37_decl "$t" 1 a
+  o="$( ( s37_now; _take_trip_lock() { printf '\nMoved while recording.\n' >> "$t/outputs/final-itinerary.md"; }; approval_record "$t" a approve organizer-stated "$i" ) 2>/dev/null )"
+  r="$(s37_rec "$t" .approvals)"; read -r i2 p <<<"$(s37_ip "$t")"
+  if [ -n "$i2" ] && [ "$i2" != "$i" ] && [ "$o" = stale-version ] && [ "$r" = '<absent>' ]; then
+    PASS "S37-ARR: an itinerary changed between approval.record's first read and its read under the lock reads stale-version, and no record is appended — CONTROL: the itinerary key did move"
+  else
+    FAIL "S37-ARR: read [$o] (want stale-version); ledger [$r] (want <absent>); key moved=$([ -n "$i2" ] && [ "$i2" != "$i" ] && echo yes || echo no)"
+  fi
+}
+
+s37_sd_ok() { # <stamp.data line> -> 0 where it is a stamp whose 8 fields stamp_data_ok admits, or an undetermined line
+  local a f1 f2 f3 f4 f5 f6 f7 f8 x
+  read -r a f1 f2 f3 f4 f5 f6 f7 f8 x <<<"$1"
+  case "$a" in
+    stamp) [ -z "$x" ] && stamp_data_ok "$f1" "$f2" "$f3" "$f4" "$f5" "$f6" "$f7" "$f8" ;;
+    undetermined) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+s37_sd() { # one verdict
+  local i="" p="" t fx got want bad="" n=0
+  s37_def S37-SD stamp_data stamp_data_ok || return 0
+  t="$(s37_trip SD-k)"; read -r i p <<<"$(s37_ip "$t")"
+  for fx in none upd pend pendq count staged earlier unreg norec rel; do
+    t="$(s37_trip "SD-$fx")"
+    case "$fx" in
+      none)    s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1"; s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" none
+               want="stamp none - 2 2026-08-28 2026-08-29 - - $i" ;;
+      upd)     s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1"; s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" "$S37_K1"
+               want="stamp updated 2026-08-28 2 2026-08-28 2026-08-29 - - $i" ;;
+      pend)    s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1" "$S37_T2" 2026-08-29; s37_pub "$t" "$S37_K1" "$p"
+               want="stamp pending 2026-08-29 1 2026-08-28 2026-08-29 - - $S37_K1" ;;
+      pendq)   s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1" 2026-09-02T08:00:00Z none; s37_pub "$t" "$S37_K1" "$p"
+               want="stamp pending 2026-09-02 1 2026-08-28 2026-08-29 - - $S37_K1" ;;
+      count)   s37_decl "$t" 2 a b; s37_led "$t" a approve "$i"; s37_led "$t" b approve "$i"
+               s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1"; s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" "$S37_K1"
+               want="stamp updated 2026-08-28 2 2026-08-28 2026-08-29 2 organizer-stated $i" ;;
+      staged)  s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1" "$S37_T2" 2026-08-29; s37_pub "$t" "$S37_K1" "$p"
+               printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s\n' "$i" "$p" "$S37_NOW" "$S37_NOW" "$S37_K1" > "$t/.published-itinerary.next"
+               want="stamp updated 2027-06-10 2 2027-06-10 2027-06-10 - - $i" ;;
+      earlier) s37_rege "$t" 1 "$i" none; s37_rege "$t" 2 "$S37_K1" "$i"; s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" "$S37_K1"
+               want="stamp updated 2026-08-28 1 2026-08-28 2026-08-29 - - $i" ;;
+      unreg)   s37_rege "$t" 1 "$S37_K1" none; s37_pub "$t" "$S37_K3" "$p"
+               want='undetermined unregistered' ;;
+      norec)   s37_rege "$t" 1 "$i" none
+               want='undetermined no-record' ;;
+      rel)     s37_rege "$t" 1 "$i" none; s37_rel "$t" "$i"
+               want='undetermined released-record' ;;
+    esac
+    got="$( ( s37_now; stamp_data "$t" site ) 2>/dev/null )"; n=$((n+1))
+    [ "$got" = "$want" ] && s37_sd_ok "$got" || bad="$bad $fx=[$got]"
+  done
+  if [ -n "$i" ] && [ -z "$bad" ]; then
+    PASS "S37-SD: over $n states the site stamp reads none, updated with the publish date, pending with the open proposal's summary date or else its own date, a declared count from the tally with its source, the staged record before the committed one, and an earlier version republished as updated under its own change number; a published key with no entry, no record and a released record read undetermined; each stamp is admitted by stamp_data_ok"
+  else
+    FAIL "S37-SD: read wrongly:$bad"
+  fi
+}
+
+s37_sp() { # one verdict
+  local i="" p="" t fx got want bad=""
+  s37_def S37-SP stamp_data stamp_data_ok || return 0
+  t="$(s37_trip SP-k)"; read -r i p <<<"$(s37_ip "$t")"
+  for fx in open first pub unreg; do
+    t="$(s37_trip "SP-$fx")"
+    case "$fx" in
+      open)  s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1"; s37_pub "$t" "$S37_K1" "$p"; want="stamp preview - 2 - 2027-06-10 - - $i" ;;
+      first) s37_rege "$t" 1 "$i" none; want="stamp preview - 1 - 2027-06-10 - - $i" ;;
+      pub)   s37_rege "$t" 1 "$i" none; s37_pub "$t" "$i" "$p"; want='undetermined no-proposal' ;;
+      unreg) s37_rege "$t" 1 "$S37_K1" none; s37_pub "$t" "$S37_K1" "$p"; want='undetermined no-proposal' ;;
+    esac
+    got="$( ( s37_now; stamp_data "$t" preview ) 2>/dev/null )"
+    [ "$got" = "$want" ] && s37_sd_ok "$got" || bad="$bad $fx=[$got]"
+  done
+  if [ -n "$i" ] && [ -z "$bad" ]; then
+    PASS "S37-SP: the preview stamp carries the open proposal's number, the build date and the working key, with no count, source or publish date, before and after a first publish; with the working version published or unregistered it reads undetermined no-proposal; each stamp is admitted by stamp_data_ok"
+  else
+    FAIL "S37-SP: read wrongly:$bad"
+  fi
+}
+
+S37_DROWS='D12k D12n D12p D12s D12o D12r D12c D12g D12x D16a D16s D16b D16c D16u D1 D2 D3 D4 D4s D5 D5c D6 D7 D8c D8u D9c D9u D10c D10u DP13 DP14 DP15'
+for s37id in $S37_DROWS; do s37_drow "$s37id"; done
+rm -rf "$S37W/seen-main"; cp -R "$S37W/seen" "$S37W/seen-main" 2>/dev/null
+S37_ROWS='s37_d12a s37_d11 s37_ad s37_rg s37_ro s37_rn s37_rc s37_rd s37_rs s37_rv s37_pw s37_px s37_pr s37_pc s37_pg s37_pgr s37_ar s37_arr s37_sd s37_sp'
+for s37fn in $S37_ROWS; do "$s37fn"; done
+
+# ── ARMED-RED: each row re-run under one mutation of the primitive it grades must report pass=0 fail=1. Each mutation
+# rewrites one condition, field or line of that primitive in the probe's own subshell; nothing outside it changes.
+S37_TAB=$'\t'
+s37_m_d12k()     { s33_rewrite publish_check 'undetermined*)' 'undetermined-never*)'; }
+s37_m_d12n()     { s33_rewrite publish_check 'if [ "$p" = none ]; then' 'if false; then'; }
+s37_m_d12p()     { s33_rewrite publish_check 'if [ "$rule" != ok ]; then' 'if false; then'; }
+s37_m_d12s()     { s33_rewrite publish_check 'if [ -e "$nx" ] || [ -L "$nx" ]; then' 'if false; then'; }
+s37_m_d12o()     { s33_rewrite publish_check 'if [ "$pol" = malformed ]; then' 'if false; then'; }
+s37_m_d12r()     { s33_rewrite publish_check 'if [ "$pr" = unusable ]; then' 'if false; then'; }
+s37_m_d12c()     { s33_rewrite publish_check 'if [ "$pc" = unusable ]; then' 'if false; then'; }
+s37_m_d12g()     { s33_rewrite publish_check 'if [ "$reg" = bad ]; then' 'if false; then'; }
+s37_m_d12x()     { s33_rewrite publish_check 'if [ "$rule" != ok ]; then' 'if [ "$rule" != ok ] && ! [ -e "$(staged_record_path "$t")" ]; then'; }
+s37_m_d12a()     { s33_rewrite publish_check 'if [ "$pol" = declared ] && ! _planning_days_heading_ok "$t"; then' 'if false; then'; }
+s37_m_d11()      { s33_rewrite publish_check 'if [ "$pr" = released ]; then' 'if false; then'; }
+s37_m_short()    { s33_rewrite publish_check 'if [ "$k" -ge "$th" ]; then' 'if [ "$k" -ge 1 ]; then'; }
+s37_m_nostale()  { s33_rewrite publish_check 'if [ "$k" = 0 ] && [ "$s" = 1 ]; then' 'if false; then'; }
+s37_m_anystale() { s33_rewrite publish_check 'if [ "$k" = 0 ] && [ "$s" = 1 ]; then' 'if [ "$s" = 1 ]; then'; }
+s37_m_anypair()  { s33_rewrite publish_check '"pair $i $p "*)' '*)'; }
+s37_m_swap()     { s33_rewrite publish_check '"pair $i $p "*)' '"pair $p $i "*)'; }
+s37_m_pubpage()  { s33_rewrite publish_check '"pair $i $p "*)' '"pair $i $page "*)'; }
+s37_m_planonly() { s33_rewrite publish_check '"pair $i $p "*)' '"pair $i "*)'; }
+s37_m_d16u()     { s33_rewrite publish_check 'if [ "$pol" = none ]; then' 'if false; then'; }
+s37_m_d1()       { s33_rewrite publish_check 'if [ "$i" = "$plan" ] && [ "$p" = "$page" ]; then' 'if false; then'; }
+s37_m_pageonly() { s33_rewrite publish_check 'if [ "$i" = "$plan" ] && [ "$p" = "$page" ]; then' 'if [ "$i" = "$plan" ]; then'; }
+s37_m_d5()       { s33_rewrite publish_check 'if [ "$p" = "$page" ]; then' 'if false; then'; }
+s37_m_d6()       { s33_rewrite publish_check 'if [ "$pair" = yes ] && [ "$row" = 6 ]; then' 'if [ "$row" = 6 ]; then'; }
+s37_m_d7()       { s33_rewrite publish_check 'if [ "$pair" = yes ] && [ "$row" = 6 ]; then' 'if false; then'; }
+s37_m_d8c()      { s33_rewrite publish_check "printf 'none-pending 8 page-confirmed" "printf 'none-pending 8 page-unconfirmed"; }
+s37_m_d8u()      { s33_rewrite publish_check "printf 'none-pending 8 page-unconfirmed" "printf 'unconfirmed 8 page-unconfirmed"; }
+s37_m_d9c()      { s33_rewrite publish_check 'if [ "$p" != "$page" ]; then' 'if [ "$p" = "$page" ]; then'; }
+s37_m_d9u()      { s33_rewrite publish_check "printf 'unconfirmed %s page-unconfirmed" "printf 'confirmed %s page-unconfirmed"; }
+s37_m_d10()      { s33_rewrite publish_check 'if [ "$p" != "$page" ]; then' 'if false; then'; }
+s37_m_preplan()  { s33_rewrite publish_check 'i="$(_iv_field "$v" itinerary)";' 'case "$v" in *"pre-plan"*) printf "undetermined 12 keys\n"; return 0 ;; esac; i="$(_iv_field "$v" itinerary)";'; }
+s37_m_ad()       { s33_rewrite publish_check_admits_page 'page-confirmed | first-publish)' 'page-confirmed | first-publish | page-unconfirmed | unchanged)'; }
+s37_m_rg()       { s33_rewrite _proposals_grammar 'if [ "$b" != "$want" ]; then' 'if false; then'; }
+s37_m_ro()       { s33_rewrite proposal_open 'e="$(_proposal_find "$t" key "$i")";' 'e="";'; }
+s37_m_rn()       { s33_rewrite proposal_open 'if [ "$i" = "$plan" ]; then' 'if false; then'; }
+s37_m_rc()       { s33_rewrite _proposal_changes '*"${nl}file $b "*)' '*)'; }
+s37_m_rd()       { s33_rewrite _proposal_summary_date 'if [ -n "$c" ] && [ "${d//-/}" -le "${c//-/}" ]; then' 'if false; then'; }
+s37_m_rs()       { s33_rewrite proposal_status 'if [ "$i" = "$plan" ] && [ "$rep" = "$plan" ]; then' 'if false; then'; }
+s37_m_rv()       { s33_rewrite stamp_data 'if [ -n "$e" ] && [ "$i" != "$plan" ]; then' 'if [ -n "$e" ]; then'; }
+s37_m_pw()       { s33_rewrite published_record_stage 'if [ "$x2" = "$2" ]; then' 'if false; then'; }
+s37_m_px()       { s33_rewrite published_record_stage 'if [ -e "$nx" ] || [ -L "$nx" ]; then' 'if false; then'; }
+s37_m_pr()       { s33_rewrite _published_record_parse 'if [ "$dg" -eq 1 ] && [ "$pl" -eq 0 ]; then' 'if [ "$dg" -eq 1 ]; then'; }
+s37_m_pc()       { s33_rewrite pair_confirmation_read 'if [ "$dg" -eq 1 ] && [ "$pl" -eq 0 ]; then' 'if [ "$dg" -eq 1 ]; then'; }
+s37_m_pg()       { s33_rewrite page_confirm 'if ! _confirm_has_terminal; then' 'if false; then'; }
+s37_m_pgr()      { s33_rewrite page_confirm 'v2="$(itinerary_version_read "$t")";' 'v2="$v";'; }
+s37_m_ar()       { s33_rewrite approval_record 'if [ "$latest" = "$verb" ]; then' 'if false; then'; }
+s37_m_arr()      { s33_rewrite approval_record 'v2="$(itinerary_version_read "$t")";' 'v2="$v";'; }
+s37_m_sd()       { s33_rewrite stamp_data 'if [ "$mode" = site ] && {' 'if false && {'; }
+s37_m_sp()       { s33_rewrite stamp_data 'out="preview - $n - ${today:0:10} - - $i";' 'out="preview - $n - ${today:0:10} - - $plan";'; }
+s37_m_cp()       { # the count phrase as released, on the label and the line
+  s33_rewrite _stamp_version_block 'l4="$sep$l4, $l5: $5"' 'l4="$sep$5 $l4, $l5"'
+  _STAMP_LABELS="$(s33_sub "$_STAMP_LABELS" "version.approvals${S37_TAB}Approvals" "version.approvals${S37_TAB}approvals")"
+}
+# id | what the mutation is | the mutation | the arm it re-runs
+S37_MUTS='S37-D12k-mut|an undetermined version read taken as keys|s37_m_d12k|s37_drow D12k
+S37-D12n-mut|the no-page cause removed|s37_m_d12n|s37_drow D12n
+S37-D12p-mut|the placeholder cause removed, so a page off the rule proceeds|s37_m_d12p|s37_drow D12p
+S37-D12s-mut|the staged-record cause removed|s37_m_d12s|s37_drow D12s
+S37-D12o-mut|a malformed approval policy read on|s37_m_d12o|s37_drow D12o
+S37-D12r-mut|an unusable published record read on|s37_m_d12r|s37_drow D12r
+S37-D12c-mut|an unusable pair record read on|s37_m_d12c|s37_drow D12c
+S37-D12g-mut|an off-grammar register read on|s37_m_d12g|s37_drow D12g
+S37-D12x-mut|the staged-record cause read before the placeholder cause|s37_m_d12x|s37_drow D12x
+S37-D12a-mut|the planning-days hold removed|s37_m_d12a|s37_d12a
+S37-D11-mut|the released-record guard removed, so a released record reads as a published plan|s37_m_d11|s37_d11
+S37-D16a-mut|one approval read as meeting any threshold|s37_m_short|s37_drow D16a
+S37-D16s-mut|the stale reading removed|s37_m_nostale|s37_drow D16s
+S37-D16b-mut|any pair record, or none, read as confirming the pair|s37_m_anypair|s37_drow D16b
+S37-D16c-mut|the pair compared with its two keys swapped|s37_m_swap|s37_drow D16c
+S37-D16u-mut|a first publish on a trip with no approvers read as a declared one|s37_m_d16u|s37_drow D16u
+S37-D1-mut|the unchanged row removed|s37_m_d1|s37_drow D1
+S37-D2-mut|the pair matched against the published page key, not the working one|s37_m_pubpage|s37_drow D2
+S37-D3-mut|the pair matched on its itinerary key alone|s37_m_planonly|s37_drow D3
+S37-D4-mut|stale read wherever an approval names another version, whatever the count|s37_m_anystale|s37_drow D4
+S37-D4s-mut|the stale reading removed|s37_m_nostale|s37_drow D4s
+S37-D5-mut|the page-as-published split of rows 5 and 6 removed|s37_m_d5|s37_drow D5
+S37-D5c-mut|the pair compared with its two keys swapped|s37_m_swap|s37_drow D5c
+S37-D6-mut|row 6 read as row 7 without the pair|s37_m_d6|s37_drow D6
+S37-D7-mut|row 7 never reached|s37_m_d7|s37_drow D7
+S37-D8c-mut|row 8 read as not confirmed though the pair is|s37_m_d8c|s37_drow D8c
+S37-D8u-mut|row 8 not confirmed emitting unconfirmed, the H2 reading not taken|s37_m_d8u|s37_drow D8u
+S37-D9c-mut|the page comparison of rows 9 and 10 inverted|s37_m_d9c|s37_drow D9c
+S37-D9u-mut|a moved itinerary on a trip with no approvers proceeding without the pair|s37_m_d9u|s37_drow D9u
+S37-D10c-mut|rows 9 and 10 not told apart|s37_m_d10|s37_drow D10c
+S37-D10u-mut|rows 9 and 10 not told apart|s37_m_d10|s37_drow D10u
+S37-DP13-mut|a pre-plan version held as undetermined|s37_m_preplan|s37_drow DP13
+S37-DP14-mut|a moved page read as unchanged|s37_m_pageonly|s37_drow DP14
+S37-DP15-mut|a pre-plan version held as undetermined|s37_m_preplan|s37_drow DP15
+S37-AD-mut|the new page admitted on a proceeding token with its pair unconfirmed|s37_m_ad|s37_ad
+S37-RG-mut|the change-number sequence rule removed from the register grammar|s37_m_rg|s37_rg
+S37-RO-mut|the same content opened as a new entry|s37_m_ro|s37_ro
+S37-RN-mut|the published version opened as a proposal|s37_m_rn|s37_rn
+S37-RC-mut|a file the version dropped left out of the changed lines|s37_m_rc|s37_rc
+S37-RD-mut|a summary entry no later than the publish date taken as the date|s37_m_rd|s37_rd
+S37-RS-mut|a return to the published version read as closed replaced|s37_m_rs|s37_rs
+S37-RV-mut|a registered working version read as open though it is the published one|s37_m_rv|s37_rv
+S37-PW-mut|published= and replaces= not carried while the plan stays|s37_m_pw|s37_pw
+S37-PX-mut|the stager writing over a staged record outstanding|s37_m_px|s37_px
+S37-PR-mut|a published record carrying digest= beside plan= read as released|s37_m_pr|s37_pr
+S37-PC-mut|a pair record carrying digest= beside plan= read as released|s37_m_pc|s37_pc
+S37-PG-mut|the terminal requirement removed from page.confirm|s37_m_pg|s37_pg
+S37-PGR-mut|the read under the lock replaced by the first read, in page.confirm|s37_m_pgr|s37_pgr
+S37-AR-mut|a repeat approval recorded again|s37_m_ar|s37_ar
+S37-ARR-mut|the read under the lock replaced by the first read, in approval.record|s37_m_arr|s37_arr
+S37-SD-mut|the site stamp read from the committed record with a staged one present|s37_m_sd|s37_sd
+S37-SP-mut|the preview stamped with the published key, not the working one|s37_m_sp|s37_sp
+S37-CP-mut|the stamp count phrase as released, 2 approvals, as stated by the organizer|s37_m_cp|s36_pb'
+s37_undefined() { # -> the first primitive this group mutates that is not defined, or nothing
+  local f
+  for f in publish_check publish_check_admits_page proposal_open proposal_status _proposals_grammar _proposal_changes \
+           _proposal_summary_date _published_record_parse published_record_stage pair_confirmation_read page_confirm \
+           approval_record stamp_data; do
+    declare -F "$f" >/dev/null || { printf '%s' "$f"; return 0; }
+  done
+}
+S37_MISS="$(s37_undefined)"
+while IFS='|' read -r s37mid s37mwhat s37mfn s37marm; do
+  [ -n "$s37mid" ] || continue
+  if [ -n "$S37_MISS" ]; then
+    FAIL "$s37mid: $S37_MISS is not defined, so no mutation of this group's primitives is run"
+    continue
+  fi
+  # shellcheck disable=SC2086  # the arm and its argument, split on purpose
+  s33_mut "$s37mid" "$s37mwhat" "$s37mfn" $s37marm
+done <<<"$S37_MUTS"
+
+# ═════════════════════════════════════════════════════════════════════════════════
 # Group T, #719 — THE APPROVAL PAIR ON THE RENDER: the schema's two fields, the band's statement,
 # the site verb's name-free read, and the band's excision with the pair inside it.
 #
