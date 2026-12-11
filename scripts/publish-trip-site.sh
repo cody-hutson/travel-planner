@@ -6203,31 +6203,53 @@ ensure_pub_clone() { # <trip_dir> -> ensures <trip_dir>/.publish is the RIGHT pe
 # signed commit made the push a no-op that reported success, so a rotation read as done with the
 # site still under the old key (GHSA-gmm2-v7rr-jq7r). git -C rather than cd, so a trip path the
 # caller passes — relative, as operators type it — stays valid throughout.
-encrypt_verify_commit() { # <pub_dir> <site_html> <passphrase> <verb> [<var-to-receive-this-run's-commit>]
-  local pub_dir="$1" site_html="$2" passphrase="$3" verb="$4" enc boiler evc_blob evc_own
+#
+# THE PATH INSIDE THE CLONE, and the commit message, come from one list keyed on the verb, and from nothing else:
+# update and rotate write the root page, index.html, as "Update trip site"; preview writes
+# preview/<N>/index.html, N a positive integer with no leading zero, as "Add preview". Any other
+# verb or path stops the run before anything is encrypted, so no caller can place a page anywhere
+# else in the per-trip repository. The path is the optional sixth argument and defaults to
+# index.html, so update and rotate call this exactly as before. Nothing calls it with preview yet.
+encrypt_verify_commit() { # <pub_dir> <site_html> <passphrase> <verb> [<var-to-receive-this-run's-commit>] [<path in the clone>]
+  local pub_dir="$1" site_html="$2" passphrase="$3" verb="$4" evc_path="${6:-index.html}" evc_msg evc_n enc boiler evc_blob evc_own
   [ "${#passphrase}" -ge 12 ] || die "$verb: no usable passphrase (need ≥12 characters). Nothing was pushed."
-  if [ "$verb" = rotate ]; then info "Re-encrypting under the new passphrase…"; else info "Re-encrypting edited site…"; fi
+  case "$verb:$evc_path" in
+    update:index.html|rotate:index.html) evc_msg='Update trip site' ;;
+    preview:preview/*/index.html)
+      evc_n="${evc_path#preview/}"; evc_n="${evc_n%/index.html}"
+      case "$evc_n" in
+        ''|0*|*[!0-9]*) die "$verb: refused to write '$evc_path' — a preview's path is preview/<N>/index.html, N a positive whole number. Nothing was encrypted or pushed." ;;
+      esac
+      evc_msg='Add preview' ;;
+    *) die "$verb: refused to write '$evc_path' — update and rotate write index.html, and preview writes preview/<N>/index.html. Nothing was encrypted or pushed." ;;
+  esac
+  if [ "$verb" = rotate ]; then info "Re-encrypting under the new passphrase…"
+  elif [ "$verb" = preview ]; then info "Encrypting the preview…"
+  else info "Re-encrypting edited site…"; fi
   enc="$(encrypt_to_tmp "$site_html" "$passphrase")" || die "$verb: the encryption step failed. Nothing was pushed."
   info "Running pre-push verify guard…"
   boiler="$(make_boilerplate || true)"
   verify_ciphertext "$enc/index.html" "$site_html" "${boiler:+$boiler/index.html}" \
     || { rm -rf "$enc" "$boiler"; die "GUARD ABORTED $verb — output is not verified ciphertext. Nothing was pushed."; }
   rm -rf "$boiler"
-  cp "$enc/index.html" "$pub_dir/index.html" || { rm -rf "$enc"; die "$verb: could not place the ciphertext in $pub_dir. Nothing was pushed."; }
+  if [ "$evc_path" != index.html ]; then
+    mkdir -p "$pub_dir/${evc_path%/index.html}" || { rm -rf "$enc"; die "$verb: could not make the directory for $evc_path in $pub_dir. Nothing was pushed."; }
+  fi
+  cp "$enc/index.html" "$pub_dir/$evc_path" || { rm -rf "$enc"; die "$verb: could not place the ciphertext in $pub_dir. Nothing was pushed."; }
   # The page's git blob id, from this run's own private copy — nonced ciphertext, so no other
   # command's commit carries the same page. It is how this run recognises its own commit below.
   evc_blob="$(git -C "$pub_dir" hash-object "$enc/index.html")" \
     || { rm -rf "$enc"; die "$verb: could not fingerprint the ciphertext. Nothing was pushed."; }
   rm -rf "$enc"
   ok "Guard passed."
-  git -C "$pub_dir" add index.html || die "$verb: could not stage the ciphertext in $pub_dir. Nothing was pushed."
-  commit_noreply "$pub_dir" "Update trip site" \
+  git -C "$pub_dir" add -- "$evc_path" || die "$verb: could not stage the ciphertext in $pub_dir. Nothing was pushed."
+  commit_noreply "$pub_dir" "$evc_msg" \
     || die "$verb: could not commit the ciphertext in $pub_dir (the git error above names the cause). Nothing was pushed."
   # This run's own commit, read back at once and proved by its page. If another command moved the
   # clone in between, stop: nothing after this point may push, record or discard a commit that is
   # not this run's own. (The caller's variable must not share a name with a local here.)
   evc_own="$(git -C "$pub_dir" rev-parse --verify -q HEAD)" \
-    && [ "$(git -C "$pub_dir" rev-parse --verify -q "${evc_own}:index.html")" = "$evc_blob" ] \
+    && [ "$(git -C "$pub_dir" rev-parse --verify -q "${evc_own}:${evc_path}")" = "$evc_blob" ] \
     || die "$verb: another program, or a run from another machine sharing this data root, changed $pub_dir between this run's commit and its read-back. Nothing was pushed by this run; re-run."
   [ -z "${5:-}" ] || printf -v "$5" '%s' "$evc_own"
 }
