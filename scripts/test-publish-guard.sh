@@ -14167,6 +14167,508 @@ s33_mut "S35-PK-mut"  "the page key taken over the first 64 bytes only" 's35_m_p
 s33_mut "S35-DS-mut"  "the page domain line dropped" 's35_m_prog "\$ENV{PAGE_DOMAIN} . \"\\n\" . \$s" "\$s"' s35_ds
 
 # ═════════════════════════════════════════════════════════════════════════════════
+# Group S, S36 — THE ENGINE STAMP, THE PREVIEW'S PATH AND THE PREVIEW RECORD: the primitives alone. Nothing here
+# wires any of them into publish, update or the gate; these rows grade what each primitive does on its own.
+#
+#   PH   the placeholder rule's counts: zero, one and two of each placeholder; near-variants are not counted,
+#        and a refused page is not stamped
+#   PM   a page carrying a marker string or the notice's class token is refused, in the rule's order
+#   SP   stamp purity: each of the four states stamps deterministically, and a strip written here, not the
+#        engine's, returns the page byte for byte — a CR, a NUL and a non-UTF-8 byte included
+#   SK   every state leaves the itinerary key and the page key unmoved: the stamp writes an outgoing copy
+#   ST   the state derivation: an open proposal outranks a recent update; an unknown input derives nothing
+#   UD   the `updated` notice carries its date and its 7-day decay; no other state carries a script
+#   PB   the preview's band and version line: its constant words, the proposed change, the build date, "awaiting
+#        approval" and the code — and no approval count, source or publish date, which the site's line carries
+#   PD   the data record's shapes: each refused field, a name, a time of day and markup among them
+#   NF   a label off the charset stops the stamp and writes nothing
+#   EP   encrypt_verify_commit with a preview path, in a clone of a local bare remote: the tip differs from
+#        its parent under preview/ only, the root page's blob is unchanged, the message is "Add preview", the
+#        remote is untouched, and the trip's outputs/ and newest_site_html are unchanged
+#   ED   with no path it stages index.html as before, as "Update trip site"
+#   EX   every other path, and a path the verb does not write, is refused before anything is encrypted
+#   PR   the preview record names its keys; hosted, out of date on a moved itinerary or page, removed, none
+#   PV   the record's writers refuse a malformed field and change nothing
+#   PU   a malformed or unreadable record, or a malformed change number, reads undetermined
+#   PC   the local page copy is kept byte for byte and served only for its own page key
+#   RC   with the real StatiCrypt: the preview's ciphertext at preview/1/index.html passes verify_ciphertext
+#        against the stamped page and opens under the trip's key and no other. It skips exactly where group E
+#        does, because it needs the same tool.
+#
+# Encryption in every row but RC is a shim returning the suite's ENC_OK fixture, so those rows grade the path,
+# the commit and the record, not StatiCrypt. Repositories are made by `git clone --bare` and `git clone`; no row
+# pushes. Keys, codes and passphrases are synthetic.
+# ARMED-RED: each row is re-run under the mutation its s33_mut line names and must report pass=0 fail=1.
+# No gh, no TTY; no network but RC's npx.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "The engine stamp, the preview's path and the preview record — the primitives alone:"
+
+S36W="$WORK/s36"; mkdir -p "$S36W"
+S36_K1='abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789'
+S36_K2='0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+S36_K3='fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210'
+S36_C1='1234567890abcdef1234567890abcdef12345678'
+S36_KEY='s36-synthetic-preview-key-77'
+# The four states' records, as stamp_page takes them after <page> <out>.
+S36_NONE="none - 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1"
+S36_PEND="pending 2027-06-03 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1"
+S36_UPD="updated 2027-06-01 3 2027-06-01 2027-06-02 - - $S36_K1"
+S36_PREV="preview - 4 - 2027-06-05 - - $S36_K1"
+
+s36_page() { # <file> [bytes before </body>] -> one of each placeholder, a CR, a NUL, a non-UTF-8 byte and near-variants
+  printf '<!DOCTYPE html><html><body>\r\n<h1>Shibuya Hero</h1>\n<!--tp:notice-->\n<p>Day 1: Hokkaido Ramen\000\377</p><!-- tp:notice --><!--TP:VERSION-->\n<footer><!--tp:version--></footer>%s</body></html>\n' "${2:-}" > "$1"
+}
+s36_site() { # <file> -> a plain page with one of each placeholder, for the rows that encrypt it
+  printf '<!DOCTYPE html><html><head><title>Trip</title></head><body><!--tp:notice--><h1>Hokkaido Ramen</h1><p>Day 1: Shibuya Crossing</p><!--tp:version--></body></html>\n' > "$1"
+}
+s36_strip() { # <stamped> <out> -> each marked block put back to its placeholder; non-zero unless each pair occurs once, in order
+  perl -e '
+    open(my $h, "<:raw", $ARGV[0]) or exit 3; local $/; my $s = <$h>;
+    for my $k ("notice", "version") {
+      my ($b, $e) = ("<!--tp:$k:begin-->", "<!--tp:$k:end-->");
+      my $nb = () = $s =~ /\Q$b\E/g; my $ne = () = $s =~ /\Q$e\E/g;
+      exit 4 unless $nb == 1 and $ne == 1;
+      my ($i, $j) = (index($s, $b), index($s, $e));
+      exit 4 unless $j > $i;
+      substr($s, $i, $j + length($e) - $i) = "<!--tp:$k-->";
+    }
+    binmode STDOUT; print $s;' "$1" > "$2"
+}
+s36_block() { # <stamped> <notice|version> -> the bytes between that block's markers
+  perl -e 'open(my $h, "<:raw", $ARGV[0]) or exit 3; local $/; my $s = <$h>; my ($b, $e) = ("<!--tp:$ARGV[1]:begin-->", "<!--tp:$ARGV[1]:end-->"); my ($i, $j) = (index($s, $b), index($s, $e)); exit 4 unless $i >= 0 and $j > $i; print substr($s, $i + length $b, $j - $i - length $b);' "$1" "$2"
+}
+s36_has() { case "$1" in *"$2"*) return 0 ;; esac; return 1; }   # substring, no pipeline
+s36_n()   { local n=0; [ -f "$1" ] && n="$(wc -l < "$1")"; printf '%s' "${n//[^0-9]/}"; }
+s36_shim() { # in the caller's subshell: encryption becomes the ENC_OK fixture, each run counted; the no-reply identity set
+  encrypt_to_tmp() { local e; e="$(mktemp -d)"; cp "$ENC_OK" "$e/index.html"; printf 'enc\n' >> "$S36W/enc.log"; printf '%s' "$e"; }
+  make_boilerplate() { return 1; }
+  NOREPLY_NAME=t; NOREPLY_EMAIL='0+t@users.noreply.github.com'
+}
+s36_repo() { # <name> -> a clone of a local bare remote, on stdout; main holds index.html, a variant of ENC_OK
+  local d="$S36W/$1"
+  rm -rf "$d"; mkdir -p "$d/seed"
+  git -C "$d/seed" init -q
+  sed 's/bb12ab/5eed00/' "$ENC_OK" > "$d/seed/index.html"
+  git -C "$d/seed" add index.html
+  git -C "$d/seed" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false commit -q -m seed
+  git -C "$d/seed" branch -M main
+  git clone -q --bare "$d/seed" "$d/remote.git" && git clone -q "$d/remote.git" "$d/clone" && printf '%s' "$d/clone"
+}
+
+s36_ph() { # one verdict
+  local d="$S36W/ph" got="" f want o2n o0v o1
+  mkdir -p "$d"; rm -f "$d"/*.out
+  printf '<p>no notice</p><!--tp:version-->' > "$d/0n.html"
+  printf '<!--tp:notice--><p>x</p><!--tp:notice--><!--tp:version-->' > "$d/2n.html"
+  printf '<!--tp:notice--><p>no version</p>' > "$d/0v.html"
+  printf '<!--tp:notice--><!--tp:version--><p>x</p><!--tp:version-->' > "$d/2v.html"
+  printf '<p>neither</p>' > "$d/00.html"
+  s36_page "$d/1.html"
+  for f in 0n 2n 0v 2v 00 1; do got="$got $f=$(stamp_placeholder_rule "$d/$f.html" 2>/dev/null)"; done
+  want=' 0n=notice-placeholder-missing 2n=notice-placeholder-repeated 0v=version-placeholder-missing 2v=version-placeholder-repeated 00=notice-placeholder-missing 1=ok'
+  stamp_page "$d/2n.html" "$d/2n.out" $S36_PEND >/dev/null 2>&1
+  stamp_page "$d/0v.html" "$d/0v.out" $S36_PEND >/dev/null 2>&1
+  stamp_page "$d/1.html" "$d/1.out" $S36_PEND >/dev/null 2>&1
+  o2n=no; [ -e "$d/2n.out" ] && o2n=yes
+  o0v=no; [ -e "$d/0v.out" ] && o0v=yes
+  o1=no;  [ -s "$d/1.out" ] && o1=yes
+  if [ "$got" = "$want" ] && [ "$o2n" = no ] && [ "$o0v" = no ] && [ "$o1" = yes ]; then
+    PASS "S36-PH: the placeholder rule reads zero and two of each placeholder as missing and repeated, the notice's first, and one of each as ok though near-variants of both sit beside them; a refused page is not stamped, and an ok one is"
+  else
+    FAIL "S36-PH: rule read [$got] (want [$want]); output written for a repeated notice=$o2n, a missing version=$o0v (want no, no); for the ok page=$o1 (want yes)"
+  fi
+}
+
+s36_pm() { # one verdict
+  local d="$S36W/pm" got="" f want
+  mkdir -p "$d"
+  s36_page "$d/mb.html" '<!--tp:notice:begin-->'
+  s36_page "$d/me.html" '<!--tp:version:end-->'
+  s36_page "$d/cd.html" '<div class="coord-notice">x</div>'
+  s36_page "$d/cs.html" '<style>.coord-notice{color:red}</style>'
+  printf '<!--tp:notice--><!--tp:version:begin-->' > "$d/p1.html"
+  printf '<!--tp:notice--><!--tp:notice--><!--tp:version--><i class="coord-notice"></i>' > "$d/p2.html"
+  s36_page "$d/ok.html"
+  for f in mb me cd cs p1 p2 ok; do got="$got $f=$(stamp_placeholder_rule "$d/$f.html" 2>/dev/null)"; done
+  want=' mb=engine-marker-present me=engine-marker-present cd=class-token-present cs=class-token-present p1=engine-marker-present p2=class-token-present ok=ok'
+  if [ "$got" = "$want" ]; then
+    PASS "S36-PM: a page carrying a notice or version marker string, or the notice's class token in markup or in a style rule, is refused; a marker outranks a missing placeholder and the class token a repeated one; CONTROL — the plain page reads ok"
+  else
+    FAIL "S36-PM: rule read [$got] (want [$want])"
+  fi
+}
+
+s36_sp() { # one verdict
+  local d="$S36W/sp" st rec p bad=""
+  mkdir -p "$d"; p="$d/page.html"; s36_page "$p"
+  for st in NONE PEND UPD PREV; do
+    eval "rec=\$S36_$st"
+    rm -f "$d/$st-1.html" "$d/$st-2.html" "$d/$st-r.html"
+    stamp_page "$p" "$d/$st-1.html" $rec >/dev/null 2>&1
+    stamp_page "$p" "$d/$st-2.html" $rec >/dev/null 2>&1
+    s36_strip "$d/$st-1.html" "$d/$st-r.html" 2>/dev/null
+    if ! [ -s "$d/$st-1.html" ]; then bad="$bad $st:not-stamped"
+    elif ! cmp -s "$d/$st-1.html" "$d/$st-2.html"; then bad="$bad $st:not-deterministic"
+    elif cmp -s "$d/$st-1.html" "$p"; then bad="$bad $st:unchanged"
+    elif ! cmp -s "$d/$st-r.html" "$p"; then bad="$bad $st:not-recovered"
+    fi
+  done
+  if [ -s "$p" ] && [ -z "$bad" ]; then
+    PASS "S36-SP: in each of none, pending, updated and preview the stamp is deterministic, changes the page, and a strip written here returns the page byte for byte — its CR, NUL and non-UTF-8 byte included"
+  else
+    FAIL "S36-SP: by state:$bad"
+  fi
+}
+
+s36_sk() { # one verdict
+  local t pg r0 r1 st rec ik pk l0 l1 bad=""
+  t="$(s35_trip S36-SK "$S35_DA")"
+  pg="$t/outputs/zz-travel-site.html"
+  [ -z "$t" ] || s36_page "$pg"
+  r0="$(itinerary_version_read "$t" 2>/dev/null)"; l0="$(ls -A "$t/outputs" 2>/dev/null)"
+  for st in NONE PEND UPD PREV; do
+    eval "rec=\$S36_$st"
+    stamp_page "$pg" "$S36W/sk-$st.html" $rec >/dev/null 2>&1 || bad="$bad $st:refused"
+    ! cmp -s "$pg" "$S36W/sk-$st.html" || bad="$bad $st:unchanged"
+  done
+  r1="$(itinerary_version_read "$t" 2>/dev/null)"; l1="$(ls -A "$t/outputs" 2>/dev/null)"
+  ik="$(awk '$1 == "itinerary" { print $2 }' <<<"$r0")"; pk="$(awk '$1 == "page" { print $2 }' <<<"$r0")"
+  if [[ "$ik" =~ ^[0-9a-f]{64}$ ]] && [[ "$pk" =~ ^[0-9a-f]{64}$ ]] && [ "$r1" = "$r0" ] && [ "$l1" = "$l0" ] && [ -z "$bad" ]; then
+    PASS "S36-SK: stamping the page in all four states leaves version.read's records — the itinerary key and the page key among them — and the outputs/ listing unchanged, while each stamped copy differs from the page"
+  else
+    FAIL "S36-SK: itinerary [${ik:-none}] page [${pk:-none}] (want 64 hex each); records unchanged=$([ "$r1" = "$r0" ] && echo yes || echo no); outputs/ unchanged=$([ "$l1" = "$l0" ] && echo yes || echo no); by state:${bad:- none}"
+  fi
+}
+
+s36_st() { # one verdict
+  local got want='pending|pending|updated|none|:1|:1'
+  got="$(stamp_state_of yes yes 2>/dev/null)|$(stamp_state_of yes no 2>/dev/null)|$(stamp_state_of no yes 2>/dev/null)|$(stamp_state_of no no 2>/dev/null)|$(stamp_state_of maybe no 2>/dev/null; printf ':%s' "$?")|$(stamp_state_of no '' 2>/dev/null; printf ':%s' "$?")"
+  if [ "$got" = "$want" ]; then
+    PASS "S36-ST: an open proposal reads pending whether or not the published version was a change, a change with none open reads updated, neither reads none, and an input that is not yes or no derives nothing and returns 1"
+  else
+    FAIL "S36-ST: open×changed read [$got] (want [$want])"
+  fi
+}
+
+s36_ud() { # one verdict
+  local d="$S36W/ud" p st rec u pe pv no bad=""
+  mkdir -p "$d"; p="$d/page.html"; s36_page "$p"
+  for st in NONE PEND UPD PREV; do eval "rec=\$S36_$st"; rm -f "$d/$st.html"; stamp_page "$p" "$d/$st.html" $rec >/dev/null 2>&1; done
+  u="$(s36_block "$d/UPD.html" notice 2>/dev/null)"; pe="$(s36_block "$d/PEND.html" notice 2>/dev/null)"
+  pv="$(s36_block "$d/PREV.html" notice 2>/dev/null)"; no="$(s36_block "$d/NONE.html" notice 2>/dev/null; printf ':%s' "$?")"
+  s36_has "$u" 'class="coord-notice is-updated"' || bad="$bad updated:class"
+  s36_has "$u" 'data-since="2027-06-01"' || bad="$bad updated:date"
+  s36_has "$u" '<script>' || bad="$bad updated:script"
+  s36_has "$u" 'Date.now()-t>=6048e5' || bad="$bad updated:window"
+  s36_has "$u" 'removeChild(b)' || bad="$bad updated:removal"
+  s36_has "$pe" 'class="coord-notice is-pending"' || bad="$bad pending:class"
+  ! s36_has "$pe" '<script' || bad="$bad pending:script"
+  s36_has "$pv" 'class="coord-notice is-preview"' || bad="$bad preview:class"
+  ! s36_has "$pv" '<script' || bad="$bad preview:script"
+  [ "$no" = ':0' ] || bad="$bad none:[$no]"
+  if [ "$((6048 * 100000))" -eq "$((7 * 24 * 3600 * 1000))" ] && [ -z "$bad" ]; then
+    PASS "S36-UD: the updated notice carries the date it states and a script that removes it at open once 6048e5 ms — 7 days — have passed; pending and preview carry no script, and none is an empty block between its markers"
+  else
+    FAIL "S36-UD:${bad:- the window constant is not 7 days}"
+  fi
+}
+
+s36_pb() { # one verdict
+  local d="$S36W/pb" p n v vs bad=""
+  mkdir -p "$d"; p="$d/page.html"; s36_page "$p"; rm -f "$d/prev.html" "$d/pend.html"
+  stamp_page "$p" "$d/prev.html" $S36_PREV >/dev/null 2>&1
+  stamp_page "$p" "$d/pend.html" $S36_PEND >/dev/null 2>&1
+  n="$(s36_block "$d/prev.html" notice 2>/dev/null)"; v="$(s36_block "$d/prev.html" version 2>/dev/null)"
+  vs="$(s36_block "$d/pend.html" version 2>/dev/null)"
+  s36_has "$n" '<div class="coord-notice is-preview" role="status"><strong>Preview of proposed change 4. Not approved. Not published.</strong></div>' || bad="$bad band"
+  s36_has "$v" 'Proposed change 4 ' || bad="$bad proposed-change"
+  s36_has "$v" ' built 2027-06-05 ' || bad="$bad build-date"
+  s36_has "$v" ' awaiting approval ' || bad="$bad awaiting"
+  s36_has "$v" 'Code <span>abcd ef01</span> <code>'"$S36_K1"'</code>' || bad="$bad code"
+  ! s36_has "$v" 'approvals' || bad="$bad count-shown"
+  ! s36_has "$v" 'organizer' || bad="$bad source-shown"
+  ! s36_has "$v" 'published' || bad="$bad publish-date-shown"
+  s36_has "$vs" ' published 2027-06-01 ' || bad="$bad control:site-publish-date"
+  s36_has "$vs" ' 2 approvals, as stated by the organizer ' || bad="$bad control:site-count"
+  if [ -n "$n" ] && [ -n "$v" ] && [ -z "$bad" ]; then
+    PASS "S36-PB: the preview's band reads 'Preview of proposed change 4. Not approved. Not published.'; its version line carries the proposed change, the build date, 'awaiting approval' and the code as prefix and full key, and no approval count, source or publish date — CONTROL: the site's line on the same page carries all three"
+  else
+    FAIL "S36-PB:${bad:- a block is empty}"
+  fi
+}
+
+s36_pd() { # one verdict
+  local r bad="" up
+  up='ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789'
+  for r in "$S36_NONE" "$S36_PEND" "$S36_UPD" "$S36_PREV" "none - 1 2027-02-28 2027-12-31 0 organizer-stated $S36_K2"; do
+    stamp_data_ok $r >/dev/null 2>&1 || bad="$bad refused[$r]"
+  done
+  for r in \
+    "preview - 4 - 2027-06-05 2 organizer-stated $S36_K1" "preview - 4 - 2027-06-05 - organizer-stated $S36_K1" \
+    "preview - 4 2027-06-01 2027-06-05 - - $S36_K1" "pending - 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" \
+    "none 2027-06-03 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" "none - 0 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" \
+    "none - 03 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" "none - 3 2027-06-01 2027-13-01 2 organizer-stated $S36_K1" \
+    "none - 3 2027-6-1 2027-06-02 2 organizer-stated $S36_K1" "none - 3 2027-06-01 2027-06-02 2 organizer-stated ${S36_K1%?}" \
+    "none - 3 2027-06-01 2027-06-02 2 organizer-stated $up" "none - 3 2027-06-01 2027-06-02 2 organizer-stated Dana" \
+    "none - 3 2027-06-01 2027-06-02 -1 organizer-stated $S36_K1" "none - 3 2027-06-01 2027-06-02 02 organizer-stated $S36_K1" \
+    "none - 3 2027-06-01 2027-06-02 two organizer-stated $S36_K1" "none - 3 2027-06-01 2027-06-02 2 operator $S36_K1" \
+    "none - 3 2027-06-01 2027-06-02 2 - $S36_K1" "none - 3 2027-06-01 2027-06-02 - organizer-stated $S36_K1" \
+    "Pending 2027-06-03 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" "published - 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" \
+    "pending Dana 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" "none - 3 14:00 2027-06-02 2 organizer-stated $S36_K1" \
+    "none - 3 2027-06-01 2027-06-02 <b>2</b> organizer-stated $S36_K1" "none - 3 2027-06-01 2027-06-02 2 organizer-stated" \
+    "none - 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1 x"; do
+    ! stamp_data_ok $r >/dev/null 2>&1 || bad="$bad admitted[$r]"
+  done
+  if [ -z "$bad" ]; then
+    PASS "S36-PD: the four states' records and a zero-count one are admitted; a preview with a count, a source or a publish date is refused, and so is every field off its shape — a name, a time of day and markup among them — and a record of seven or nine fields"
+  else
+    FAIL "S36-PD:$bad"
+  fi
+}
+
+s36_nf() { # one verdict
+  local d="$S36W/nf" p r0 r1 r2 k miss="" a=no b=no c=no
+  mkdir -p "$d"; p="$d/page.html"; s36_page "$p"; rm -f "$d"/*.out
+  r1="$( ( _STAMP_LABELS="notice.pending	Dana <b>plan</b>
+$_STAMP_LABELS"; stamp_page "$p" "$d/a.out" $S36_PEND >/dev/null 2>&1; printf '%s' "$?" ) )"
+  r2="$( ( _STAMP_LABELS="version.code	Code <i>x</i>
+$_STAMP_LABELS"; stamp_page "$p" "$d/b.out" $S36_NONE >/dev/null 2>&1; printf '%s' "$?" ) )"
+  stamp_page "$p" "$d/c.out" $S36_PEND >/dev/null 2>&1; r0=$?
+  for k in notice.pending notice.updated notice.preview.lead notice.preview.tail version.change version.proposed version.published \
+           version.refreshed version.built version.awaiting version.approvals version.code source.organizer-stated; do
+    _stamp_label "$k" >/dev/null 2>&1 || miss="$miss $k"
+  done
+  [ -e "$d/a.out" ] && a=yes; [ -e "$d/b.out" ] && b=yes; [ -s "$d/c.out" ] && c=yes
+  if [ "$r0" = 0 ] && [ "$c" = yes ] && [ -z "$miss" ] && [ "$r1" != 0 ] && [ "$r2" != 0 ] && [ "$a" = no ] && [ "$b" = no ]; then
+    PASS "S36-NF: a notice label or a version label carrying markup stops the stamp and writes nothing; CONTROL — every key the stamp reads is in the shipped table and passes the charset, and the shipped table stamps"
+  else
+    FAIL "S36-NF: markup in the notice label rc=$r1 wrote=$a, in the version label rc=$r2 wrote=$b (want non-zero, no); shipped table rc=$r0 wrote=$c, keys absent or refused:${miss:- none}"
+  fi
+}
+
+s36_ep() { # one verdict
+  local c r t pg out rem0 rem1 root0 root1 mine tip ns subj blob want ol0 ol1 nw0 nw1 enc
+  c="$(s36_repo ep)"; r="${c%/clone}/remote.git"
+  t="$S36W/ep-trip"; rm -rf "$t"; mkdir -p "$t/outputs"; pg="$t/outputs/zz-travel-site.html"; s36_site "$pg"
+  ol0="$(ls -A "$t/outputs")"; nw0="$(newest_site_html "$t" 2>/dev/null)"
+  out="$(mktemp -d)"
+  rem0="$(git -C "$r" rev-parse main 2>/dev/null)"; root0="$(git -C "$c" rev-parse HEAD:index.html 2>/dev/null)"
+  mine="$( ( s36_shim; stamp_page "$pg" "$out/page.html" $S36_PREV || exit 9
+             encrypt_verify_commit "$c" "$out/page.html" "$S36_KEY" preview mine preview/2/index.html >/dev/null || exit 8
+             printf '%s' "$mine" ) 2>/dev/null )"
+  tip="$(git -C "$c" rev-parse HEAD 2>/dev/null)"
+  ns="$(git -C "$c" diff --name-status HEAD^ HEAD 2>/dev/null)"; subj="$(git -C "$c" log -1 --format=%s 2>/dev/null)"
+  root1="$(git -C "$c" rev-parse HEAD:index.html 2>/dev/null)"; blob="$(git -C "$c" rev-parse HEAD:preview/2/index.html 2>/dev/null)"
+  enc="$(git hash-object "$ENC_OK")"; rem1="$(git -C "$r" rev-parse main 2>/dev/null)"
+  ol1="$(ls -A "$t/outputs")"; nw1="$(newest_site_html "$t" 2>/dev/null)"
+  want="$(printf 'A\tpreview/2/index.html')"
+  if [ -n "$tip" ] && [ "$mine" = "$tip" ] && [ "$ns" = "$want" ] && [ -n "$root0" ] && [ "$root1" = "$root0" ] && [ "$blob" = "$enc" ] \
+     && [ "$subj" = 'Add preview' ] && [ -n "$rem0" ] && [ "$rem1" = "$rem0" ] && [ "$ol1" = "$ol0" ] && [ -n "$nw0" ] && [ "$nw1" = "$nw0" ]; then
+    PASS "S36-EP: the stamped preview, passed through encrypt_verify_commit with preview/2/index.html, is this run's own commit 'Add preview', which differs from its parent by that one added path holding the ciphertext, leaves the root page's blob and the bare remote's main unchanged, and leaves the trip's outputs/ and newest_site_html as they were"
+  else
+    FAIL "S36-EP: commit [$mine] tip [$tip]; diff [$ns] (want [A preview/2/index.html]); root blob $root0 -> $root1; preview blob is the ciphertext=$([ "$blob" = "$enc" ] && echo yes || echo no); message [$subj]; remote $rem0 -> $rem1; outputs/ unchanged=$([ "$ol1" = "$ol0" ] && echo yes || echo no); newest_site_html [$nw0] -> [$nw1]"
+  fi
+}
+
+s36_ed() { # one verdict
+  local c r rem0 rem1 mine tip ns subj blob enc want
+  c="$(s36_repo ed)"; r="${c%/clone}/remote.git"; rem0="$(git -C "$r" rev-parse main 2>/dev/null)"
+  mine="$( ( s36_shim; encrypt_verify_commit "$c" "$SRC" "$S36_KEY" update mine >/dev/null || exit 8; printf '%s' "$mine" ) 2>/dev/null )"
+  tip="$(git -C "$c" rev-parse HEAD 2>/dev/null)"
+  ns="$(git -C "$c" diff --name-status HEAD^ HEAD 2>/dev/null)"; subj="$(git -C "$c" log -1 --format=%s 2>/dev/null)"
+  blob="$(git -C "$c" rev-parse HEAD:index.html 2>/dev/null)"; enc="$(git hash-object "$ENC_OK")"; rem1="$(git -C "$r" rev-parse main 2>/dev/null)"
+  want="$(printf 'M\tindex.html')"
+  if [ -n "$tip" ] && [ "$mine" = "$tip" ] && [ "$ns" = "$want" ] && [ "$blob" = "$enc" ] && [ "$subj" = 'Update trip site' ] && [ -n "$rem0" ] && [ "$rem1" = "$rem0" ]; then
+    PASS "S36-ED: called as update does today, with no path, encrypt_verify_commit changes index.html alone, as this run's own commit 'Update trip site', and pushes nothing"
+  else
+    FAIL "S36-ED: commit [$mine] tip [$tip]; diff [$ns] (want [M index.html]); root is the ciphertext=$([ "$blob" = "$enc" ] && echo yes || echo no); message [$subj]; remote $rem0 -> $rem1"
+  fi
+}
+
+s36_ex() { # one verdict
+  local c h0 h1 h2 v out rc bad="" st pdir=no n1 n2 ctl
+  c="$(s36_repo ex)"; : > "$S36W/enc.log"
+  h0="$(git -C "$c" rev-parse HEAD 2>/dev/null)"
+  for v in 'preview|preview/0/index.html' 'preview|preview/01/index.html' 'preview|preview/x/index.html' 'preview|preview//index.html' \
+           'preview|preview/1/../../index.html' 'preview|preview/1/x/../index.html' 'preview|preview/1/index.htm' 'preview|index.html' \
+           'preview|/preview/1/index.html' 'update|preview/1/index.html' 'rotate|preview/1/index.html' 'publish|index.html'; do
+    out="$( ( s36_shim; encrypt_verify_commit "$c" "$SRC" "$S36_KEY" "${v%%|*}" mine "${v#*|}" ) 2>&1 )"; rc=$?
+    s36_has "$out" 'refused to write' || bad="$bad [$v]:no-refusal"
+    [ "$rc" != 0 ] || bad="$bad [$v]:rc0"
+  done
+  h1="$(git -C "$c" rev-parse HEAD 2>/dev/null)"; n1="$(s36_n "$S36W/enc.log")"; st="$(git -C "$c" status --porcelain 2>/dev/null)"
+  [ -e "$c/preview" ] && pdir=yes
+  ctl="$( ( s36_shim; encrypt_verify_commit "$c" "$SRC" "$S36_KEY" preview mine preview/7/index.html >/dev/null 2>&1; printf '%s' "$?" ) )"
+  h2="$(git -C "$c" rev-parse HEAD 2>/dev/null)"; n2="$(s36_n "$S36W/enc.log")"
+  if [ -z "$bad" ] && [ -n "$h0" ] && [ "$h1" = "$h0" ] && [ "$n1" = 0 ] && [ -z "$st" ] && [ "$pdir" = no ] && [ "$ctl" = 0 ] && [ "$h2" != "$h0" ] && [ "$n2" = 1 ]; then
+    PASS "S36-EX: twelve paths and verb pairings outside the list — a zero, a leading zero, a letter, an empty N, two traversals, a wrong file, the root page for a preview, an absolute path, a preview path for update and rotate, an unknown verb — each stop with the refusal before anything is encrypted, and nothing is committed or written; CONTROL — preview/7/index.html encrypts once and commits"
+  else
+    FAIL "S36-EX:${bad:- refusals held}; HEAD $h0 -> $h1, encryptions before the control $n1 (want 0), status [$st], preview/ present=$pdir; control rc=$ctl, HEAD -> $h2, encryptions $n2 (want 1)"
+  fi
+}
+
+s36_pr() { # one verdict
+  local t f s0 s1 s2 s3 s4 s5 first sz a n k1 k2 tm g cm x lines pre
+  t="$S36W/pr"; rm -rf "$t"; mkdir -p "$t"; f="$(preview_record_path "$t" 2>/dev/null)"
+  s0="$(preview_record_status "$t" 2 "$S36_K1" "$S36_K2" 2>/dev/null)"
+  preview_record_hosted "$t" 2 "$S36_K1" "$S36_K2" "$S36_C1" >/dev/null 2>&1
+  first="$(cat "$f" 2>/dev/null)"
+  read -r a n k1 k2 tm g cm x <<<"$first"
+  s1="$(preview_record_status "$t" 2 "$S36_K1" "$S36_K2" 2>/dev/null)"
+  s2="$(preview_record_status "$t" 2 "$S36_K3" "$S36_K2" 2>/dev/null)"
+  s3="$(preview_record_status "$t" 2 "$S36_K1" "$S36_K3" 2>/dev/null)"
+  s4="$(preview_record_status "$t" 5 "$S36_K1" "$S36_K2" 2>/dev/null)"
+  preview_record_removed "$t" 2 "$S36_C1" replaced >/dev/null 2>&1
+  s5="$(preview_record_status "$t" 2 "$S36_K1" "$S36_K2" 2>/dev/null)"
+  lines="$(s36_n "$f")"; sz="${#first}"; pre="$(head -c "$sz" "$f" 2>/dev/null)"
+  if [ "$f" = "$t/.previews" ] && [ "$a $n $k1 $k2 $g $cm" = "preview 2 $S36_K1 $S36_K2 hosted $S36_C1" ] && [ -n "$tm" ] && [ -z "$x" ] \
+     && [ "$s0" = none ] && [ "$s1" = hosted ] && [ "$s2" = hosted-out-of-date ] && [ "$s3" = hosted-out-of-date ] && [ "$s4" = none ] \
+     && [ "$s5" = removed ] && [ "$lines" = 2 ] && [ -n "$first" ] && [ "$pre" = "$first" ]; then
+    PASS "S36-PR: the hosted line names change 2, both keys and the commit; it reads hosted under those keys, out of date when the itinerary moves and when the page moves, none for another change and before any line, and removed after its removal line, which is appended after the first line, unchanged"
+  else
+    FAIL "S36-PR: line [$first]; status before [$s0], hosted [$s1], itinerary moved [$s2], page moved [$s3], another change [$s4], after removal [$s5] (want none hosted hosted-out-of-date hosted-out-of-date none removed); $lines line(s), first kept=$([ "$pre" = "$first" ] && echo yes || echo no)"
+  fi
+}
+
+s36_pv() { # one verdict
+  local t f before after v bad="" up
+  up='ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789'
+  t="$S36W/pv"; rm -rf "$t"; mkdir -p "$t"; f="$(preview_record_path "$t" 2>/dev/null)"
+  preview_record_hosted "$t" 1 "$S36_K1" "$S36_K2" "$S36_C1" >/dev/null 2>&1 || bad="$bad control:hosted"
+  preview_record_removed "$t" 1 - unpublish >/dev/null 2>&1 || bad="$bad control:unpublish"
+  before="$(cat "$f" 2>/dev/null)"
+  for v in \
+    'preview_record_hosted "$t" 0 "$S36_K1" "$S36_K2" "$S36_C1"' 'preview_record_hosted "$t" 01 "$S36_K1" "$S36_K2" "$S36_C1"' \
+    'preview_record_hosted "$t" 1 Dana "$S36_K2" "$S36_C1"' 'preview_record_hosted "$t" 1 "$up" "$S36_K2" "$S36_C1"' \
+    'preview_record_hosted "$t" 1 "$S36_K1" "${S36_K2%?}" "$S36_C1"' 'preview_record_hosted "$t" 1 "$S36_K1" "$S36_K2" "${S36_C1%?}"' \
+    'preview_record_hosted "$t" 1 "$S36_K1" "$S36_K2" -' 'preview_record_removed "$t" 1 "$S36_C1" deleted' \
+    'preview_record_removed "$t" 1 - remove' 'preview_record_removed "$t" x "$S36_C1" replaced' \
+    'preview_record_removed "$t" 1 "$S36_C1" "replaced extra"'; do
+    ! eval "$v" >/dev/null 2>&1 || bad="$bad [$v]"
+  done
+  after="$(cat "$f" 2>/dev/null)"
+  if [ -z "$bad" ] && [ -n "$before" ] && [ "$after" = "$before" ] && [ "$(s36_n "$f")" = 2 ]; then
+    PASS "S36-PV: the writers refuse a zero or leading-zero change number, a key off 64 lowercase hex, a short commit, a missing commit, an unknown cause, a missing commit for any cause but unpublish, and a cause with a word after it, and the record is unchanged; CONTROL — a hosted line and an unpublish line are written"
+  else
+    FAIL "S36-PV: admitted:${bad:- none}; record unchanged=$([ "$after" = "$before" ] && echo yes || echo no), lines $(s36_n "$f") (want 2)"
+  fi
+}
+
+s36_pu() { # one verdict
+  local t f good v s ctl bad=""
+  good="preview 2 $S36_K1 $S36_K2 2027-06-05T10:00:00Z hosted $S36_C1"
+  t="$S36W/pu"; rm -rf "$t"; mkdir -p "$t"; f="$(preview_record_path "$t" 2>/dev/null)"
+  printf '%s\n' "$good" > "$f"; ctl="$(preview_record_status "$t" 2 "$S36_K1" "$S36_K2" 2>/dev/null)"
+  for v in "$good extra" "preview-hosted 2 $S36_K1 $S36_K2 2027-06-05T10:00:00Z hosted $S36_C1" "$good"$'\r' \
+           "preview  2 $S36_K1 $S36_K2 2027-06-05T10:00:00Z hosted $S36_C1" "preview-removed 2 2027-06-05T10:00:00Z $S36_C1 deleted" \
+           "preview-removed 2 2027-06-05 $S36_C1 replaced" ""; do
+    printf '%s\n%s\n' "$good" "$v" > "$f"
+    s="$(preview_record_status "$t" 2 "$S36_K1" "$S36_K2" 2>/dev/null)"
+    case "$s" in 'undetermined '*) ;; *) bad="$bad [$v]=>[$s]" ;; esac
+  done
+  rm -f "$f"; mkdir "$f"
+  s="$(preview_record_status "$t" 2 "$S36_K1" "$S36_K2" 2>/dev/null)"
+  case "$s" in 'undetermined '*) ;; *) bad="$bad [directory]=>[$s]" ;; esac
+  s="$(preview_record_status "$t" 0 "$S36_K1" "$S36_K2" 2>/dev/null)"
+  case "$s" in 'undetermined '*) ;; *) bad="$bad [change 0]=>[$s]" ;; esac
+  if [ "$ctl" = hosted ] && [ -z "$bad" ]; then
+    PASS "S36-PU: beside a good line, a line with an extra field, an unknown kind, a carriage return, a doubled space, an unknown cause, a time off its shape, or nothing at all reads undetermined; so does a record that is a directory, and a change number of 0; CONTROL — the good line alone reads hosted"
+  else
+    FAIL "S36-PU: control [$ctl] (want hosted); read as determined:${bad:- none}"
+  fi
+}
+
+s36_pc() { # one verdict
+  local t pg f pk pk2 a b c d e r1 r2 same=no kept=no
+  t="$S36W/pc"; rm -rf "$t"; mkdir -p "$t/outputs"; pg="$t/outputs/zz-travel-site.html"; s36_page "$pg"
+  cp "$pg" "$S36W/pc-orig.html"; pk="$(page_key_of "$pg" 2>/dev/null)"
+  keep_published_page "$t" "$pg" >/dev/null 2>&1; r1=$?
+  f="$(published_page_copy_path "$t" 2>/dev/null)"
+  cmp -s "$f" "$S36W/pc-orig.html" && same=yes
+  a="$(published_page_for_key "$t" "$pk" 2>/dev/null)"
+  b="$(published_page_for_key "$t" "$S36_K3" 2>/dev/null; printf ':%s' "$?")"
+  c="$(published_page_for_key "$t" Dana 2>/dev/null; printf ':%s' "$?")"
+  printf 'rebuilt' >> "$pg"; pk2="$(page_key_of "$pg" 2>/dev/null)"
+  d="$(published_page_for_key "$t" "$pk" 2>/dev/null)"
+  e="$(published_page_for_key "$t" "$pk2" 2>/dev/null; printf ':%s' "$?")"
+  keep_published_page "$t" "$t/no-such-page.html" >/dev/null 2>&1; r2=$?
+  cmp -s "$f" "$S36W/pc-orig.html" && kept=yes
+  if [ "$r1" = 0 ] && [ "$f" = "$t/.published-page" ] && [ "$same" = yes ] && [[ "$pk" =~ ^[0-9a-f]{64}$ ]] && [[ "$pk2" =~ ^[0-9a-f]{64}$ ]] \
+     && [ "$pk2" != "$pk" ] && [ "$a" = "$f" ] && [ "$b" = ':1' ] && [ "$c" = ':1' ] && [ "$d" = "$f" ] && [ "$e" = ':1' ] && [ "$r2" != 0 ] && [ "$kept" = yes ]; then
+    PASS "S36-PC: the page is kept byte for byte as .published-page in the trip folder and served for its own page key only — not for another key, a malformed one, or the key of the page rebuilt on disk since, while it is still served for its own; a page that is not there is refused and the copy stays"
+  else
+    FAIL "S36-PC: keep rc=$r1 at [$f], bytes equal=$same; served for its key [$a], another [$b], malformed [$c], after a rebuild for its key [$d], for the rebuilt key [$e] (want the path, :1, :1, the path, :1); missing page rc=$r2, copy kept=$kept"
+  fi
+}
+
+s36_rc() { # one verdict
+  local c r t pg out st rc rem0 rem1 root0 root1 ns blob v=no o1 o2 tok=no want
+  c="$(s36_repo rc)"; r="${c%/clone}/remote.git"
+  t="$S36W/rc-trip"; rm -rf "$t"; mkdir -p "$t/outputs"; pg="$t/outputs/zz-travel-site.html"; s36_site "$pg"
+  out="$(mktemp -d)"; st="$out/page.html"
+  stamp_page "$pg" "$st" $S36_PREV >/dev/null 2>&1
+  rem0="$(git -C "$r" rev-parse main 2>/dev/null)"; root0="$(git -C "$c" rev-parse HEAD:index.html 2>/dev/null)"
+  ( NOREPLY_NAME=t; NOREPLY_EMAIL='0+t@users.noreply.github.com'
+    encrypt_verify_commit "$c" "$st" "$S36_KEY" preview mine preview/1/index.html ) >/dev/null 2>&1; rc=$?
+  blob="$S36W/rc-blob.html"; git -C "$c" show HEAD:preview/1/index.html > "$blob" 2>/dev/null
+  verify_ciphertext "$blob" "$st" >/dev/null 2>&1 && v=yes
+  o1="$(_key_opens_page "$blob" "$S36_KEY" 2>/dev/null)"; o2="$(_key_opens_page "$blob" 'rv-e6-other-synthetic-key-69' 2>/dev/null)"
+  case "$(cat "$blob" 2>/dev/null)" in *Hokkaido*|*'Preview of proposed'*|*'awaiting approval'*) tok=yes ;; esac
+  ns="$(git -C "$c" diff --name-status HEAD^ HEAD 2>/dev/null)"; root1="$(git -C "$c" rev-parse HEAD:index.html 2>/dev/null)"
+  rem1="$(git -C "$r" rev-parse main 2>/dev/null)"; want="$(printf 'A\tpreview/1/index.html')"
+  if [ "$rc" = 0 ] && [ -s "$blob" ] && [ "$v" = yes ] && [ "$o1" = opens ] && [ "$o2" = does-not-open ] && [ "$tok" = no ] \
+     && [ "$ns" = "$want" ] && [ -n "$root0" ] && [ "$root1" = "$root0" ] && [ -n "$rem0" ] && [ "$rem1" = "$rem0" ]; then
+    PASS "S36-RC: with the real StatiCrypt, the stamped preview committed at preview/1/index.html is ciphertext that passes verify_ciphertext against the stamped page, carries none of its words, opens under the trip's key and not under another, and leaves the root page and the remote unchanged"
+  else
+    FAIL "S36-RC: rc=$rc; verify_ciphertext passed=$v; opens under the key [$o1], under another [$o2] (want opens, does-not-open); plaintext words present=$tok; diff [$ns]; root blob $root0 -> $root1; remote $rem0 -> $rem1"
+  fi
+}
+
+S36_ROWS='s36_ph s36_pm s36_sp s36_sk s36_st s36_ud s36_pb s36_pd s36_nf s36_ep s36_ed s36_ex s36_pr s36_pv s36_pu s36_pc'
+for s36fn in $S36_ROWS; do "$s36fn"; done
+S36_RC=no
+if command -v npx >/dev/null 2>&1; then case " $SKIPPED " in *" E "*) ;; *) S36_RC=yes ;; esac; fi
+if [ "$S36_RC" = yes ]; then s36_rc; fi
+
+# ── ARMED-RED: each row under the mutation of the primitive its line names must report pass=0 fail=1.
+s36_m_prog() { _IV_PROG="$(s33_sub "$_IV_PROG" "$1" "$2")"; }
+s36_m_sk() { s33_rewrite stamp_page 'mv -f "$tmp" "$out"' 'mv -f "$tmp" "$page"'; }
+s36_m_st() { s33_rewrite stamp_state_of 'if [ "$1" = yes ]; then' 'if [ "$1" = yes ] && [ "$2" = no ]; then'; }
+s36_m_pb() { s33_rewrite _stamp_version_block 'if [ "$1" = preview ]; then' 'if false; then'; }
+s36_m_pd() { s33_rewrite stamp_data_ok '[[ "$8" =~ $h ]]' '[ -n "$8" ]'; }
+s36_m_nf() { s33_rewrite _stamp_label '[[ "$t" =~ $re ]] || return 1;' ':;'; }
+s36_m_ep() { s33_rewrite encrypt_verify_commit 'cp "$enc/index.html" "$pub_dir/$evc_path"' 'cp "$enc/index.html" "$pub_dir/index.html"'; }
+s36_m_ed() { s33_rewrite encrypt_verify_commit "evc_msg='Update trip site'" "evc_msg='Add preview'"; }
+s36_m_ex() { s33_rewrite encrypt_verify_commit "'' | 0* | *[!0-9]*)" "'')"; }
+s36_m_pr() { s33_rewrite preview_record_status 'if [ "$last" = "hosted $3 $4" ]; then' 'if true; then'; }
+s36_m_pv() { s33_rewrite _preview_cause_ok '[ "$1" != "$c" ] || return 0;' 'return 0;'; }
+s36_m_pu() { s33_rewrite preview_record_status "printf 'undetermined the preview record line %s is off both shapes\n' \"\$i\"" 'continue'; }
+s36_m_pc() { s33_rewrite published_page_for_key '[ "$k" = "$2" ] || return 1;' ':;'; }
+s36_m_rc() { s33_rewrite encrypt_verify_commit 'cp "$enc/index.html" "$pub_dir/$evc_path"' 'cp "$site_html" "$pub_dir/$evc_path"'; }
+s33_mut "S36-PH-mut" "a placeholder counted at most once, so a repeat reads as one" 's36_m_prog "{ \$c++; \$i += length \$n; }" "{ \$c = 1; \$i += length \$n; }"' s36_ph
+s33_mut "S36-PM-mut" "the marker-string clause off" 's36_m_prog "occurrences(\$s, \$m)" "0"' s36_pm
+s33_mut "S36-SP-mut" "the notice block written without its opening marker" 's36_m_prog "\$m[0] . \$ARGV[1] . \$m[1]" "\$ARGV[1] . \$m[1]"' s36_sp
+s33_mut "S36-SK-mut" "the stamp written over the page instead of the outgoing copy" 's36_m_sk' s36_sk
+s33_mut "S36-ST-mut" "a recent update outranking an open proposal" 's36_m_st' s36_st
+s33_mut "S36-UD-mut" "the decay script dropped from the updated notice" '_STAMP_DECAY_SCRIPT=""' s36_ud
+s33_mut "S36-PB-mut" "the preview given the site's version line" 's36_m_pb' s36_pb
+s33_mut "S36-PD-mut" "the code admitted by presence alone" 's36_m_pd' s36_pd
+s33_mut "S36-NF-mut" "the label charset check off" 's36_m_nf' s36_nf
+s33_mut "S36-EP-mut" "the ciphertext placed at the root page instead of the path given" 's36_m_ep' s36_ep
+s33_mut "S36-ED-mut" "update's commit message taken from the preview's" 's36_m_ed' s36_ed
+s33_mut "S36-EX-mut" "the change number's shape check off" 's36_m_ex' s36_ex
+s33_mut "S36-PR-mut" "a hosted preview read as current whatever the keys" 's36_m_pr' s36_pr
+s33_mut "S36-PV-mut" "every removal cause admitted" 's36_m_pv' s36_pv
+s33_mut "S36-PU-mut" "a malformed line skipped instead of reported" 's36_m_pu' s36_pu
+s33_mut "S36-PC-mut" "the copy served for any page key" 's36_m_pc' s36_pc
+if [ "$S36_RC" = yes ]; then
+  s33_mut "S36-RC-mut" "the stamped plaintext placed at the path instead of its ciphertext" 's36_m_rc' s36_rc
+else
+  SKIP "S36-RC: the real StatiCrypt is not available here (no npx, or group E skipped), so neither RC nor its mutation runs"
+fi
+
+# ═════════════════════════════════════════════════════════════════════════════════
 # Group T, #719 — THE APPROVAL PAIR ON THE RENDER: the schema's two fields, the band's statement,
 # the site verb's name-free read, and the band's excision with the pair inside it.
 #
