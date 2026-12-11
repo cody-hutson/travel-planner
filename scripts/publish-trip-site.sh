@@ -6094,7 +6094,7 @@ _proposal_changes() { # <trip_dir> <the entry's file lines> <replaced key | none
 #   nothing-proposed          the working version is the published one; nothing is written
 #   undetermined <cause>      keys, released-record, published-record, register, write-failed
 proposal_open() { # <trip_dir> -> the lines above on stdout; rc 0
-  local t="$1" v i pr plan=none pubd="" x1 x2 x3 x4 e n fl now date rep
+  local t="$1" v i pr plan=none pubd="" x2 x4 e n fl now date rep
   _take_trip_lock "$t" proposal-open
   v="$(itinerary_version_read "$t")"
   case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
@@ -6102,7 +6102,7 @@ proposal_open() { # <trip_dir> -> the lines above on stdout; rc 0
   pr="$(published_record_read "$t")"
   case "$pr" in
     absent) ;;
-    recorded\ *) read -r x1 plan x2 pubd x3 x4 <<< "$pr" ;;
+    recorded\ *) read -r _ plan x2 pubd _ x4 <<< "$pr" ;;
     released) printf 'undetermined released-record\n'; return 0 ;;
     *) printf 'undetermined published-record\n'; return 0 ;;
   esac
@@ -6121,7 +6121,7 @@ $fl
     fi
     e="$n $i $plan $now $date"
   fi
-  read -r n x1 rep x2 date <<< "$e"
+  read -r n _ rep x2 date <<< "$e"
   printf 'proposal %s %s %s %s\n' "$n" "$i" "$rep" "$date"
   _proposal_changes "$t" "$(_proposal_files "$t" "$i")" "$rep"
   return 0
@@ -6135,13 +6135,13 @@ $fl
 # The count and threshold are the tally's for the entry's key on a declared trip, `- -` otherwise. `unknown` where no
 # entry has that number; `undetermined <cause>` where a record it reads cannot be read.
 proposal_status() { # <trip_dir> <N>
-  local t="$1" nn='^[1-9][0-9]*$' pr plan=none x1 x2 x3 x4 x5 v i pol pc e n key rep st clo=- k=- th=- s tl
+  local t="$1" nn='^[1-9][0-9]*$' pr plan=none x2 x4 v i pol pc e n key rep st clo=- k=- th=- s tl
   if ! [[ "$2" =~ $nn ]]; then printf 'undetermined change-number\n'; return 0; fi
   if [ "$(_proposal_register_state "$t")" = bad ]; then printf 'undetermined register\n'; return 0; fi
   pr="$(published_record_read "$t")"
   case "$pr" in
     absent) ;;
-    recorded\ *) read -r x1 plan x2 x3 x4 x5 <<< "$pr" ;;
+    recorded\ *) read -r _ plan x2 _ x4 _ <<< "$pr" ;;
     released) printf 'undetermined released-record\n'; return 0 ;;
     *) printf 'undetermined published-record\n'; return 0 ;;
   esac
@@ -6154,7 +6154,7 @@ proposal_status() { # <trip_dir> <N>
   if [ "$pc" = unusable ]; then printf 'undetermined sidecar\n'; return 0; fi
   e="$(_proposal_find "$t" n "$2")"
   if [ -z "$e" ]; then printf 'unknown\n'; return 0; fi
-  read -r n key rep x1 x2 <<< "$e"
+  read -r n key rep _ x2 <<< "$e"
   if [ "$pol" = declared ]; then
     tl="$(_approval_tally "$t" "$key")"; read -r k th s <<< "$tl"
   fi
@@ -6223,7 +6223,7 @@ published_record_read() { # <trip_dir> -> as _published_record_parse, of .publis
 # writing nothing, where a key is off its shape, a staged record is already outstanding, or the record in place is
 # neither absent nor in this shape (a released record is migration's, an unusable one is held).
 published_record_stage() { # <trip_dir> <plan> <page> -> the staged path on stdout, or rc 1 with nothing written
-  local nx cur now pub rep tmp x1 x2 x3 x4 x5 x6 h='^[0-9a-f]{64}$'
+  local nx cur now pub rep tmp x2 x4 x6 h='^[0-9a-f]{64}$'
   [[ "$2" =~ $h ]] && [[ "$3" =~ $h ]] || return 1
   nx="$(staged_record_path "$1")"
   if [ -e "$nx" ] || [ -L "$nx" ]; then return 1; fi
@@ -6232,7 +6232,7 @@ published_record_stage() { # <trip_dir> <plan> <page> -> the staged path on stdo
   case "$cur" in
     absent) pub="$now"; rep=none ;;
     recorded\ *)
-      read -r x1 x2 x3 x4 x5 x6 <<< "$cur"
+      read -r _ x2 _ x4 _ x6 <<< "$cur"
       if [ "$x2" = "$2" ]; then pub="$x4"; rep="$x6"; else pub="$now"; rep="$x2"; fi ;;
     *) return 1 ;;
   esac
@@ -6420,7 +6420,7 @@ _planning_days_heading_ok() { # <trip_dir> -> rc 0 | 1
 #   9-10 confirmed | unconfirmed, as the pair is or is not confirmed   no approvers, the itinerary moved: 9 the page as published
 # Rows 5 and 9 carry, through the row number, that the page has not changed since the itinerary did.
 publish_check() { # <trip_dir>
-  local t="$1" v i p pg rule nx pol pr pc reg plan="" page="" x1 x2 x3 x4 pair=no tl k=0 th=none s=0 met=no row
+  local t="$1" v i p pg rule nx pol pr pc reg plan="" page="" x2 x4 pair=no tl k=0 th=none s=0 met=no row
   v="$(itinerary_version_read "$t")"
   case "$v" in undetermined*) printf 'undetermined 12 keys\n'; return 0 ;; esac
   i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
@@ -6447,7 +6447,7 @@ publish_check() { # <trip_dir>
     if [ "$pol" = none ]; then printf 'none-pending 16u first-publish\n'; return 0; fi
     plan=""; page=""; row=16
   else
-    read -r x1 plan page x2 x3 x4 <<< "$pr"
+    read -r _ plan page x2 _ x4 <<< "$pr"
     if [ "$i" = "$plan" ] && [ "$p" = "$page" ]; then printf 'none-pending 1 unchanged\n'; return 0; fi
     if [ "$pol" = declared ]; then
       if [ "$i" = "$plan" ]; then
@@ -6499,7 +6499,7 @@ publish_check_admits_page() { # <token> <reason> -> rc 0 | 1
 #            organizer-stated on a declared trip, `-` `-` otherwise. code: the published plan.
 #   preview  the open proposal: its number, today as the build date, the working key as the code; nothing else.
 stamp_data() { # <trip_dir> <site | preview>
-  local t="$1" mode="$2" v i reg pol nx pr x1 plan=none page pub="" ref="" rep=none e pe n st since=- cnt=- src=- k th s
+  local t="$1" mode="$2" v i reg pol nx pr plan=none page pub="" ref="" rep=none e pe n st since=- cnt=- src=- k th s
   local open=no rp=no out today ed et
   case "$mode" in site|preview) ;; *) printf 'undetermined mode\n'; return 0 ;; esac
   v="$(itinerary_version_read "$t")"
@@ -6516,7 +6516,7 @@ stamp_data() { # <trip_dir> <site | preview>
     pr="$(published_record_read "$t")"
   fi
   case "$pr" in
-    recorded\ *) read -r x1 plan page pub ref rep <<< "$pr" ;;
+    recorded\ *) read -r _ plan page pub ref rep <<< "$pr" ;;
     absent) ;;
     released) printf 'undetermined released-record\n'; return 0 ;;
     *) printf 'undetermined published-record\n'; return 0 ;;
@@ -6536,7 +6536,7 @@ stamp_data() { # <trip_dir> <site | preview>
     st="$(stamp_state_of "$open" "$rp")" || { printf 'undetermined state\n'; return 0; }
     case "$st" in
       pending)
-        read -r x1 x1 x1 et ed <<< "$e"
+        read -r _ _ _ et ed <<< "$e"
         since="$ed"
         if [ "$since" = none ]; then since="${et:0:10}"; fi ;;
       updated) since="${pub:0:10}" ;;
