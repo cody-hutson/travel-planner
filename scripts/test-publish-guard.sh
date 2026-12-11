@@ -14386,11 +14386,11 @@ s36_pb() { # one verdict
   s36_has "$v" ' built 2027-06-05 ' || bad="$bad build-date"
   s36_has "$v" ' awaiting approval ' || bad="$bad awaiting"
   s36_has "$v" 'Code <span>abcd ef01</span> <code>'"$S36_K1"'</code>' || bad="$bad code"
-  ! s36_has "$v" 'approvals' || bad="$bad count-shown"
+  ! s36_has "$v" 'Approvals' || bad="$bad count-shown"
   ! s36_has "$v" 'organizer' || bad="$bad source-shown"
   ! s36_has "$v" 'published' || bad="$bad publish-date-shown"
   s36_has "$vs" ' published 2027-06-01 ' || bad="$bad control:site-publish-date"
-  s36_has "$vs" ' 2 approvals, as stated by the organizer ' || bad="$bad control:site-count"
+  s36_has "$vs" ' Approvals, as stated by the organizer: 2 ' || bad="$bad control:site-count"
   if [ -n "$n" ] && [ -n "$v" ] && [ -z "$bad" ]; then
     PASS "S36-PB: the preview's band reads 'Preview of proposed change 4. Not approved. Not published.'; its version line carries the proposed change, the build date, 'awaiting approval' and the code as prefix and full key, and no approval count, source or publish date — CONTROL: the site's line on the same page carries all three"
   else
@@ -14452,7 +14452,7 @@ s36_ep() { # one verdict
   c="$(s36_repo ep)"; r="${c%/clone}/remote.git"
   t="$S36W/ep-trip"; rm -rf "$t"; mkdir -p "$t/outputs"; pg="$t/outputs/zz-travel-site.html"; s36_site "$pg"
   ol0="$(ls -A "$t/outputs")"; nw0="$(newest_site_html "$t" 2>/dev/null)"
-  out="$(mktemp -d)"
+  out="$S36W/ep-out"; rm -rf "$out"; mkdir -p "$out"
   rem0="$(git -C "$r" rev-parse main 2>/dev/null)"; root0="$(git -C "$c" rev-parse HEAD:index.html 2>/dev/null)"
   mine="$( ( s36_shim; stamp_page "$pg" "$out/page.html" $S36_PREV || exit 9
              encrypt_verify_commit "$c" "$out/page.html" "$S36_KEY" preview mine preview/2/index.html >/dev/null || exit 8
@@ -14606,7 +14606,7 @@ s36_rc() { # one verdict
   local c r t pg out st rc rem0 rem1 root0 root1 ns blob v=no o1 o2 tok=no want
   c="$(s36_repo rc)"; r="${c%/clone}/remote.git"
   t="$S36W/rc-trip"; rm -rf "$t"; mkdir -p "$t/outputs"; pg="$t/outputs/zz-travel-site.html"; s36_site "$pg"
-  out="$(mktemp -d)"; st="$out/page.html"
+  out="$S36W/rc-out"; rm -rf "$out"; mkdir -p "$out"; st="$out/page.html"
   stamp_page "$pg" "$st" $S36_PREV >/dev/null 2>&1
   rem0="$(git -C "$r" rev-parse main 2>/dev/null)"; root0="$(git -C "$c" rev-parse HEAD:index.html 2>/dev/null)"
   ( NOREPLY_NAME=t; NOREPLY_EMAIL='0+t@users.noreply.github.com'

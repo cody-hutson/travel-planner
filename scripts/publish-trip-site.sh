@@ -5706,7 +5706,7 @@ version.published	published
 version.refreshed	page refreshed
 version.built	built
 version.awaiting	awaiting approval
-version.approvals	approvals
+version.approvals	Approvals
 version.code	Code
 source.organizer-stated	as stated by the organizer'
 _STAMP_NOTICE_STYLE='<style>.coord-notice{display:block;box-sizing:border-box;width:100%;margin:0;padding:.75rem 1rem;text-align:center;border-bottom:1px solid currentColor}.coord-notice.is-preview{font-weight:700;border-bottom-width:3px}</style>'
@@ -5796,7 +5796,7 @@ _stamp_version_block() { # <state> <change> <published> <refreshed> <count> <sou
   l1="$(_stamp_label version.change)" && l2="$(_stamp_label version.published)" && l3="$(_stamp_label version.refreshed)" || return 1
   if [ "$5" != - ]; then
     l4="$(_stamp_label version.approvals)" && l5="$(_stamp_label "source.$6")" || return 1
-    l4="$sep$5 $l4, $l5"
+    l4="$sep$l4, $l5: $5"
   fi
   printf '%s<p class="tp-version">%s %s%s%s %s%s%s %s%s%s%s <span>%s</span> <code>%s</code></p>' \
     "$_STAMP_VERSION_STYLE" "$l1" "$2" "$sep" "$l2" "$3" "$sep" "$l3" "$4" "$l4" "$sep" "$lc" "$grp" "$7"
@@ -5915,6 +5915,637 @@ preview_record_status() { # <trip_dir> <N> <itinerary key> <page key>
     removed) printf 'removed\n' ;;
     *)       if [ "$last" = "hosted $3 $4" ]; then printf 'hosted\n'; else printf 'hosted-out-of-date\n'; fi ;;
   esac
+  return 0
+}
+
+# ── THE PROPOSAL REGISTER, THE DECISION FUNCTION AND THEIR RECORDS (proposal.open, publish.check, page.confirm,
+# approval.record, stamp.data) ─────────────────────────────────────────────────────────────────────────────────
+# Primitives, wired into nothing yet: no subcommand opens a proposal, reads publish_check, writes or reads a plan=/page=
+# record, confirms a page or records an approval through them, so publish, update, rotate and confirm behave as they
+# did before they were added. proposal.open, page.confirm and approval.record take the per-trip lock in their own
+# process, and the last two read the version they act on again under it. The published-record stager and committer
+# take none: the push that calls them already holds it.
+#
+# THE REGISTER, `.proposals` in the trip folder, local and append-only. An entry is one proposal line and then one or
+# more file lines, the version's own lines as version.read reports them:
+#   proposal <N> <itinerary key> <replaced key | none> <YYYY-MM-DDTHH:MM:SSZ> <YYYY-MM-DD | none>
+#   file <path> <64 lowercase hex>
+# N runs 1, 2, 3 … with no gap and no leading zero; a key appears once, so the same content is the same proposal. The
+# replaced key is the published plan when the entry was opened; the last field is the change summary's entry date.
+# Every entry is appended whole, by copy, append and rename. One line off its shape holds every read of the register.
+proposal_register_path() { printf '%s' "$1/.proposals"; }
+
+# The register's grammar. Prints the FIRST rule the file breaks, naming a line number and never a value, or nothing.
+_proposals_grammar() { # <register_file> -> the first rule it breaks, or nothing
+  local f="$1" line n=0 last=0 want=1 open=0 keys=" " a b c d e g x
+  local h='^[0-9a-f]{64}$' t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' dd="$_STAMP_DATE_RE"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'it is present and is not a readable regular file'; return 0; fi
+  while :; do
+    if ! IFS= read -r line; then
+      if [ -z "$line" ]; then break; fi
+      last=1
+    fi
+    n=$((n+1))
+    if [ "$last" -eq 1 ]; then printf 'its line %d is not newline-terminated' "$n"; return 0; fi
+    a=""; b=""; c=""; d=""; e=""; g=""; x=""
+    read -r a b c d e g x <<< "$line"
+    case "$a" in
+      proposal)
+        if [ "$open" -eq 1 ]; then printf 'its line %d opens a proposal before the one above lists a file' "$n"; return 0; fi
+        if [ -n "$x" ] || [ "$line" != "$a $b $c $d $e $g" ]; then printf 'its line %d is not six fields separated by single spaces' "$n"; return 0; fi
+        if [ "$b" != "$want" ]; then printf 'its line %d does not carry the next change number' "$n"; return 0; fi
+        if ! [[ "$c" =~ $h ]]; then printf 'its line %d does not carry a 64-character lowercase key' "$n"; return 0; fi
+        case "$keys" in *" $c "*) printf 'its line %d proposes a key a second time' "$n"; return 0 ;; esac
+        if [ "$d" != none ] && ! [[ "$d" =~ $h ]]; then printf 'its line %d replaces neither a key nor none' "$n"; return 0; fi
+        if ! [[ "$e" =~ $t ]]; then printf 'its line %d does not carry a YYYY-MM-DDTHH:MM:SSZ time' "$n"; return 0; fi
+        if [ "$g" != none ] && ! [[ "$g" =~ $dd ]]; then printf 'its line %d carries neither a date nor none' "$n"; return 0; fi
+        keys="$keys$c "; want=$((want+1)); open=1 ;;
+      file)
+        if [ "$want" -eq 1 ]; then printf 'its line %d lists a file before any proposal' "$n"; return 0; fi
+        if [ -n "$d" ] || [ "$line" != "$a $b $c" ]; then printf 'its line %d is not three fields separated by single spaces' "$n"; return 0; fi
+        case "$b" in
+          ''|/*|*[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._/-]*)
+            printf 'its line %d names a path off the charset, or from the root' "$n"; return 0 ;;
+        esac
+        if ! [[ "$c" =~ $h ]]; then printf 'its line %d does not carry a 64-character lowercase hash' "$n"; return 0; fi
+        open=0 ;;
+      *) printf 'its line %d is neither a proposal line nor a file line' "$n"; return 0 ;;
+    esac
+  done < "$f"
+  if [ "$open" -eq 1 ]; then printf 'its last proposal lists no file'; return 0; fi
+  return 0
+}
+_proposal_register_state() { # <trip_dir> -> absent | ok | bad
+  local f
+  f="$(proposal_register_path "$1")"
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then printf 'absent'; return 0; fi
+  if [ -n "$(_proposals_grammar "$f")" ]; then printf 'bad'; else printf 'ok'; fi
+  return 0
+}
+# Lookups, on a register whose grammar has already been read.
+_proposal_find() { # <trip_dir> <n | key> <value> -> "N key replaced time date" of that entry, or nothing
+  local f l a b c d e g
+  f="$(proposal_register_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then return 0; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    case "$l" in "proposal "*) ;; *) continue ;; esac
+    read -r a b c d e g <<< "$l"
+    if [ "$2" = n ] && [ "$b" = "$3" ]; then printf '%s %s %s %s %s' "$b" "$c" "$d" "$e" "$g"; return 0; fi
+    if [ "$2" = key ] && [ "$c" = "$3" ]; then printf '%s %s %s %s %s' "$b" "$c" "$d" "$e" "$g"; return 0; fi
+  done < "$f"
+  return 0
+}
+_proposal_files() { # <trip_dir> <key> -> that entry's file lines, one per line
+  local f l a b c d in=0
+  f="$(proposal_register_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then return 0; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    case "$l" in
+      "proposal "*)
+        read -r a b c d <<< "$l"
+        if [ "$in" -eq 1 ]; then return 0; fi
+        if [ "$c" = "$2" ]; then in=1; fi ;;
+      "file "*)
+        if [ "$in" -eq 1 ]; then printf '%s\n' "$l"; fi ;;
+    esac
+  done < "$f"
+  return 0
+}
+_proposal_last_n() { # <trip_dir> -> the last entry's number, or 0
+  local f l a b c n=0
+  f="$(proposal_register_path "$1")"
+  if [ -f "$f" ] && [ -r "$f" ]; then
+    while IFS= read -r l || [ -n "$l" ]; do
+      case "$l" in "proposal "*) read -r a b c <<< "$l"; n="$b" ;; esac
+    done < "$f"
+  fi
+  printf '%s' "$n"
+}
+_proposal_append() { # <trip_dir> <lines, each newline-terminated> -> 0, or non-zero with nothing changed
+  local f tmp
+  f="$(proposal_register_path "$1")"
+  tmp="$(mktemp "$f.XXXXXX")" || return 1
+  if [ -e "$f" ]; then cat "$f" > "$tmp" || { rm -f "$tmp"; return 1; }; fi
+  printf '%s' "$2" >> "$tmp" || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$f" || { rm -f "$tmp"; return 1; }
+}
+# The change summary's entry date for a new proposal: the newest dated entry later than <published date>, or the
+# newest at all where nothing is published; `none` where there is no such entry or no readable summary. An entry is a
+# `## YYYY-MM-DD` heading, as _undecided_entry reads it, and a date off the calendar is no entry.
+_proposal_summary_date() { # <trip_dir> <published date | empty> -> YYYY-MM-DD | none
+  local f l d best="" c="${2:-}" D='[0123456789]' re="$_STAMP_DATE_RE"
+  f="$(pending_change_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'none'; return 0; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    # shellcheck disable=SC2254  # $D is the spelled digit set, as in _undecided_entry
+    case "$l" in
+      "## "$D$D$D$D-$D$D-$D$D*)
+        d="${l:3:10}"
+        [[ "$d" =~ $re ]] || continue
+        if [ -n "$c" ] && [ "${d//-/}" -le "${c//-/}" ]; then continue; fi
+        if [ -z "$best" ] || [ "${d//-/}" -gt "${best//-/}" ]; then best="$d"; fi ;;
+    esac
+  done < "$f"
+  printf '%s' "${best:-none}"
+}
+# One record of version.read's output: the value of its `itinerary` or `page` line.
+_iv_field() { # <version.read output> <itinerary | page> -> that line's value, or nothing
+  local l
+  while IFS= read -r l; do
+    case "$l" in "$2 "*) printf '%s' "${l#"$2 "}"; return 0 ;; esac
+  done <<< "$1"
+  return 0
+}
+# The changed lines of an entry against the entry it replaced: `changed <path>` for each file whose hash moved, that
+# was added or that was dropped; `changed-state` where the files are the same and only the state line moved;
+# `changed-unknown` where the replaced version has no entry; every file where nothing was replaced.
+_proposal_changes() { # <trip_dir> <the entry's file lines> <replaced key | none>
+  local t="$1" new="$2" rep="$3" old l a b c n=0 nl='
+'
+  if [ "$rep" = none ]; then
+    while IFS= read -r l; do
+      [ -n "$l" ] || continue
+      read -r a b c <<< "$l"; printf 'changed %s\n' "$b"
+    done <<< "$new"
+    return 0
+  fi
+  old="$(_proposal_files "$t" "$rep")"
+  if [ -z "$old" ]; then printf 'changed-unknown\n'; return 0; fi
+  while IFS= read -r l; do
+    [ -n "$l" ] || continue
+    case "$nl$old$nl" in *"$nl$l$nl"*) continue ;; esac
+    read -r a b c <<< "$l"; printf 'changed %s\n' "$b"; n=$((n+1))
+  done <<< "$new"
+  while IFS= read -r l; do
+    [ -n "$l" ] || continue
+    read -r a b c <<< "$l"
+    case "$nl$new" in *"${nl}file $b "*) continue ;; esac
+    printf 'changed %s\n' "$b"; n=$((n+1))
+  done <<< "$old"
+  if [ "$n" -eq 0 ]; then printf 'changed-state\n'; fi
+  return 0
+}
+
+# PROPOSAL.OPEN. Opens the working version as a proposal, or names the one it already is:
+#   proposal <N> <key> <replaced key | none> <date | none>, then its changed lines
+#   nothing-proposed          the working version is the published one; nothing is written
+#   undetermined <cause>      keys, released-record, published-record, register, write-failed
+proposal_open() { # <trip_dir> -> the lines above on stdout; rc 0
+  local t="$1" v i pr plan=none pubd="" x1 x2 x3 x4 e n fl now date rep
+  _take_trip_lock "$t" proposal-open
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  pr="$(published_record_read "$t")"
+  case "$pr" in
+    absent) ;;
+    recorded\ *) read -r x1 plan x2 pubd x3 x4 <<< "$pr" ;;
+    released) printf 'undetermined released-record\n'; return 0 ;;
+    *) printf 'undetermined published-record\n'; return 0 ;;
+  esac
+  if [ "$(_proposal_register_state "$t")" = bad ]; then printf 'undetermined register\n'; return 0; fi
+  if [ "$i" = "$plan" ]; then printf 'nothing-proposed\n'; return 0; fi
+  e="$(_proposal_find "$t" key "$i")"
+  if [ -z "$e" ]; then
+    n=$(( $(_proposal_last_n "$t") + 1 ))
+    now="$(_iso_now)"
+    date="$(_proposal_summary_date "$t" "${pubd:0:10}")"
+    fl="$(awk '$1 == "file"' <<< "$v")"
+    if ! _proposal_append "$t" "proposal $n $i $plan $now $date
+$fl
+"; then
+      printf 'undetermined write-failed\n'; return 0
+    fi
+    e="$n $i $plan $now $date"
+  fi
+  read -r n x1 rep x2 date <<< "$e"
+  printf 'proposal %s %s %s %s\n' "$n" "$i" "$rep" "$date"
+  _proposal_changes "$t" "$(_proposal_files "$t" "$i")" "$rep"
+  return 0
+}
+
+# PROPOSAL.STATUS of change N: `<state> <closure> <count> <threshold>`, one line, rc 0.
+#   published   its key is the published plan
+#   open        its key is the working version, not published, and not approved
+#   approved    the same, approved: k ≥ t on a declared trip; on one with no approvers, the pair names its key
+#   closed      reverted, where the working version is the published one this entry replaced; replaced otherwise
+# The count and threshold are the tally's for the entry's key on a declared trip, `- -` otherwise. `unknown` where no
+# entry has that number; `undetermined <cause>` where a record it reads cannot be read.
+proposal_status() { # <trip_dir> <N>
+  local t="$1" nn='^[1-9][0-9]*$' pr plan=none x1 x2 x3 x4 x5 v i pol pc e n key rep st clo=- k=- th=- s tl
+  if ! [[ "$2" =~ $nn ]]; then printf 'undetermined change-number\n'; return 0; fi
+  if [ "$(_proposal_register_state "$t")" = bad ]; then printf 'undetermined register\n'; return 0; fi
+  pr="$(published_record_read "$t")"
+  case "$pr" in
+    absent) ;;
+    recorded\ *) read -r x1 plan x2 x3 x4 x5 <<< "$pr" ;;
+    released) printf 'undetermined released-record\n'; return 0 ;;
+    *) printf 'undetermined published-record\n'; return 0 ;;
+  esac
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  pol="$(_approval_policy "$t")"
+  if [ "$pol" = malformed ]; then printf 'undetermined sidecar\n'; return 0; fi
+  pc="$(pair_confirmation_read "$t")"
+  if [ "$pc" = unusable ]; then printf 'undetermined sidecar\n'; return 0; fi
+  e="$(_proposal_find "$t" n "$2")"
+  if [ -z "$e" ]; then printf 'unknown\n'; return 0; fi
+  read -r n key rep x1 x2 <<< "$e"
+  if [ "$pol" = declared ]; then
+    tl="$(_approval_tally "$t" "$key")"; read -r k th s <<< "$tl"
+  fi
+  if [ "$key" = "$plan" ]; then
+    st=published
+  elif [ "$key" = "$i" ]; then
+    st=open
+    if [ "$pol" = declared ]; then
+      case "$th" in ''|*[!0123456789]*) ;; *) if [ "$k" -ge "$th" ]; then st=approved; fi ;; esac
+    else
+      case "$pc" in "pair $key "*) st=approved ;; esac
+    fi
+  else
+    st=closed; clo=replaced
+    if [ "$i" = "$plan" ] && [ "$rep" = "$plan" ]; then clo=reverted; fi
+  fi
+  printf '%s %s %s %s\n' "$st" "$clo" "$k" "$th"
+  return 0
+}
+
+# THE PUBLISHED RECORD, `.published-itinerary`, in its plan=/page= shape: five lines, exactly once each, in this order.
+#   plan=<itinerary key>  page=<page key>  published=<time>  refreshed=<time>  replaces=<key | none>
+# `published` is when this plan was first published, carried while the plan stays; `refreshed` is the last push;
+# `replaces` is the plan this one replaced, carried while the plan stays. A record carrying a `digest=` line and no
+# `plan=` is the released scheme's (ADR-029), read here as `released` and left to migration; one carrying both is
+# unusable. Its staged twin is staged_record_path's, written and committed by the two writers below.
+_published_record_parse() { # <file> -> absent | unusable | released | recorded <plan> <page> <published> <refreshed> <replaces>
+  local f="$1" l n=0 last=0 bad=0 dg=0 pl=0 p="" g="" u="" r="" rp="" h='^[0-9a-f]{64}$'
+  local t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then printf 'absent'; return 0; fi
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'unusable'; return 0; fi
+  while :; do
+    if ! IFS= read -r l; then
+      if [ -z "$l" ]; then break; fi
+      last=1
+    fi
+    n=$((n+1))
+    if [ "$last" -eq 1 ]; then bad=1; fi
+    case "$l" in digest=*) dg=1 ;; plan=*) pl=1 ;; esac
+    case "$n:$l" in
+      1:plan=*)      p="${l#plan=}" ;;
+      2:page=*)      g="${l#page=}" ;;
+      3:published=*) u="${l#published=}" ;;
+      4:refreshed=*) r="${l#refreshed=}" ;;
+      5:replaces=*)  rp="${l#replaces=}" ;;
+      *)             bad=1 ;;
+    esac
+    if [ "$last" -eq 1 ]; then break; fi
+  done < "$f"
+  if [ "$dg" -eq 1 ] && [ "$pl" -eq 0 ]; then
+    case "$(_baseline_record "$f")" in absent|unusable|'') printf 'unusable' ;; *) printf 'released' ;; esac
+    return 0
+  fi
+  if [ "$bad" -eq 0 ] && [ "$dg" -eq 0 ] && [ "$n" -eq 5 ] && [[ "$p" =~ $h ]] && [[ "$g" =~ $h ]] && [[ "$u" =~ $t ]] \
+     && [[ "$r" =~ $t ]] && { [ "$rp" = none ] || [[ "$rp" =~ $h ]]; }; then
+    printf 'recorded %s %s %s %s %s' "$p" "$g" "$u" "$r" "$rp"
+    return 0
+  fi
+  printf 'unusable'
+  return 0
+}
+published_record_read() { # <trip_dir> -> as _published_record_parse, of .published-itinerary
+  _published_record_parse "$(published_itinerary_path "$1")"
+}
+# The stager: the record this push will leave, written to the staged twin. Prints its path and returns 0; returns 1,
+# writing nothing, where a key is off its shape, a staged record is already outstanding, or the record in place is
+# neither absent nor in this shape (a released record is migration's, an unusable one is held).
+published_record_stage() { # <trip_dir> <plan> <page> -> the staged path on stdout, or rc 1 with nothing written
+  local nx cur now pub rep tmp x1 x2 x3 x4 x5 x6 h='^[0-9a-f]{64}$'
+  [[ "$2" =~ $h ]] && [[ "$3" =~ $h ]] || return 1
+  nx="$(staged_record_path "$1")"
+  if [ -e "$nx" ] || [ -L "$nx" ]; then return 1; fi
+  cur="$(published_record_read "$1")"
+  now="$(_iso_now)"
+  case "$cur" in
+    absent) pub="$now"; rep=none ;;
+    recorded\ *)
+      read -r x1 x2 x3 x4 x5 x6 <<< "$cur"
+      if [ "$x2" = "$2" ]; then pub="$x4"; rep="$x6"; else pub="$now"; rep="$x2"; fi ;;
+    *) return 1 ;;
+  esac
+  tmp="$(mktemp "$nx.XXXXXX")" || return 1
+  if printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s\n' "$2" "$3" "$pub" "$now" "$rep" > "$tmp" && mv -f "$tmp" "$nx"; then
+    printf '%s' "$nx"
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+# The committer: the staged record moved over the record, the outgoing record kept beside it as
+# .published-itinerary.replaced-XXXXXX. Returns 1, changing nothing, where nothing in this shape is staged or the
+# record in place is not a regular file.
+published_record_commit() { # <trip_dir> -> rc 0 with the staged record in place; rc 1 with nothing changed
+  local nx rec keep=""
+  nx="$(staged_record_path "$1")"; rec="$(published_itinerary_path "$1")"
+  case "$(_published_record_parse "$nx")" in recorded\ *) ;; *) return 1 ;; esac
+  if [ -e "$rec" ] || [ -L "$rec" ]; then
+    if [ ! -f "$rec" ] || [ ! -r "$rec" ]; then return 1; fi
+    keep="$(mktemp "$rec.replaced-XXXXXX")" || return 1
+    if ! cat "$rec" > "$keep"; then rm -f "$keep"; return 1; fi
+  fi
+  if mv -f "$nx" "$rec"; then return 0; fi
+  if [ -n "$keep" ]; then rm -f "$keep"; fi
+  return 1
+}
+
+# THE PAIR RECORD, `.change-confirmed`, in its plan=/page= shape: three lines, in this order, on a declared trip and
+# on one with no approvers alike.
+#   plan=<itinerary key>  page=<page key>  confirmed=<time>
+# The pair is confirmed only where its plan is the working itinerary key and its page the working page key. A record
+# with a `digest=` line and no `plan=` is the released scheme's and reads `released`: never a confirmation here.
+pair_confirmation_read() { # <trip_dir> -> absent | released | unusable | pair <plan> <page> <confirmed>
+  local f l n=0 last=0 bad=0 dg=0 pl=0 p="" g="" c="" h='^[0-9a-f]{64}$'
+  local t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  f="$(change_confirmation_path "$1")"
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then printf 'absent'; return 0; fi
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'unusable'; return 0; fi
+  while :; do
+    if ! IFS= read -r l; then
+      if [ -z "$l" ]; then break; fi
+      last=1
+    fi
+    n=$((n+1))
+    if [ "$last" -eq 1 ]; then bad=1; fi
+    case "$l" in digest=*) dg=1 ;; plan=*) pl=1 ;; esac
+    case "$n:$l" in
+      1:plan=*)      p="${l#plan=}" ;;
+      2:page=*)      g="${l#page=}" ;;
+      3:confirmed=*) c="${l#confirmed=}" ;;
+      *)             bad=1 ;;
+    esac
+    if [ "$last" -eq 1 ]; then break; fi
+  done < "$f"
+  if [ "$dg" -eq 1 ] && [ "$pl" -eq 0 ]; then printf 'released'; return 0; fi
+  if [ "$bad" -eq 0 ] && [ "$dg" -eq 0 ] && [ "$n" -eq 3 ] && [[ "$p" =~ $h ]] && [[ "$g" =~ $h ]] && [[ "$c" =~ $t ]]; then
+    printf 'pair %s %s %s' "$p" "$g" "$c"
+    return 0
+  fi
+  printf 'unusable'
+  return 0
+}
+
+# PAGE.CONFIRM: the organizer's confirmation of the pair <itinerary key> <page key>, the keys shown to them. At a
+# terminal only, with no flag to skip it (ADR-007 § 2). The keys are compared with the working ones before the lock and
+# again under it, so a page rebuilt while the organizer looked is never confirmed unseen. The record it replaces is
+# kept beside it, as confirm keeps it. One line, rc 0:
+#   recorded | changed-while-confirming | refused <terminal-required | malformed | keys | no-page | record | write-failed>
+page_confirm() { # <trip_dir> <itinerary key> <page key>
+  local t="$1" h='^[0-9a-f]{64}$' v v2 i p rec keep="" tmp
+  if ! _confirm_has_terminal; then printf 'refused terminal-required\n'; return 0; fi
+  if ! [[ "$2" =~ $h ]] || ! [[ "$3" =~ $h ]]; then printf 'refused malformed\n'; return 0; fi
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'refused keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  if [ "$p" = none ]; then printf 'refused no-page\n'; return 0; fi
+  if [ "$i" != "$2" ] || [ "$p" != "$3" ]; then printf 'changed-while-confirming\n'; return 0; fi
+  _take_trip_lock "$t" page-confirm
+  v2="$(itinerary_version_read "$t")"
+  i="$(_iv_field "$v2" itinerary)"; p="$(_iv_field "$v2" page)"
+  if [ "$i" != "$2" ] || [ "$p" != "$3" ]; then printf 'changed-while-confirming\n'; return 0; fi
+  rec="$(change_confirmation_path "$t")"
+  if [ -e "$rec" ] || [ -L "$rec" ]; then
+    if [ ! -f "$rec" ] || [ ! -r "$rec" ]; then printf 'refused record\n'; return 0; fi
+    keep="$(mktemp "$rec.replaced-XXXXXX")" || { printf 'refused write-failed\n'; return 0; }
+    if ! cat "$rec" > "$keep"; then rm -f "$keep"; printf 'refused write-failed\n'; return 0; fi
+  fi
+  tmp="$(mktemp "$rec.XXXXXX")" || { if [ -n "$keep" ]; then rm -f "$keep"; fi; printf 'refused write-failed\n'; return 0; }
+  if printf 'plan=%s\npage=%s\nconfirmed=%s\n' "$2" "$3" "$(_iso_now)" > "$tmp" && mv -f "$tmp" "$rec"; then
+    printf 'recorded\n'
+    return 0
+  fi
+  rm -f "$tmp"
+  if [ -n "$keep" ]; then rm -f "$keep"; fi
+  printf 'refused write-failed\n'
+  return 0
+}
+
+# APPROVAL.RECORD: one approver's approval or withdrawal of <itinerary key>, from <source>, appended to the ledger
+# through _ledger_append. The source must be one of _STAMP_SOURCES, and `organizer-stated` needs a terminal; the
+# approver must be declared; the key must be the working version before the lock and under it. A record carrying the
+# decision the approver's latest record on that key already carries is not appended (§ 2.5's idempotence); with no
+# record yet, either decision is appended. One line, rc 0:
+#   recorded | already-recorded | stale-version | unknown-approver | source-not-permitted
+#   | refused <malformed | terminal-required | no-approvers | sidecar | keys | write-failed>
+approval_record() { # <trip_dir> <approver> <approve | withdraw> <source> <itinerary key>
+  local t="$1" key="$2" verb="$3" src="$4" ik="$5" h='^[0-9a-f]{64}$' s ok=no pol dfile lfile l known=no v v2 i latest="" r f2 f3 f4
+  case "$verb" in approve|withdraw) ;; *) printf 'refused malformed\n'; return 0 ;; esac
+  case "$key" in ''|*[!abcdefghijklmnopqrstuvwxyz0123456789]*) printf 'refused malformed\n'; return 0 ;; esac
+  if ! [[ "$ik" =~ $h ]]; then printf 'refused malformed\n'; return 0; fi
+  for s in $_STAMP_SOURCES; do
+    if [ "$src" = "$s" ]; then ok=yes; fi
+  done
+  if [ "$ok" != yes ]; then printf 'source-not-permitted\n'; return 0; fi
+  if [ "$src" = organizer-stated ] && ! _confirm_has_terminal; then printf 'refused terminal-required\n'; return 0; fi
+  pol="$(_approval_policy "$t")"
+  case "$pol" in
+    declared) ;;
+    none) printf 'refused no-approvers\n'; return 0 ;;
+    *) printf 'refused sidecar\n'; return 0 ;;
+  esac
+  dfile="$(approver_declaration_path "$t")"
+  while IFS= read -r l || [ -n "$l" ]; do
+    if [ "$l" = "approver=$key" ]; then known=yes; fi
+  done < "$dfile"
+  if [ "$known" != yes ]; then printf 'unknown-approver\n'; return 0; fi
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'refused keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  if [ "$i" != "$ik" ]; then printf 'stale-version\n'; return 0; fi
+  _take_trip_lock "$t" approval-record
+  v2="$(itinerary_version_read "$t")"
+  i="$(_iv_field "$v2" itinerary)"
+  if [ "$i" != "$ik" ]; then printf 'stale-version\n'; return 0; fi
+  lfile="$(approval_ledger_path "$t")"
+  if [ -r "$lfile" ]; then
+    while IFS= read -r l || [ -n "$l" ]; do
+      r="${l#* }"; f2="${r%% *}"; r="${r#* }"; f3="${r%% *}"; r="${r#* }"; f4="${r%% *}"
+      if [ "$f2" = "$key" ] && [ "$f4" = "$ik" ]; then latest="$f3"; fi
+    done < "$lfile"
+  fi
+  if [ "$latest" = "$verb" ]; then printf 'already-recorded\n'; return 0; fi
+  if _ledger_append "$t" "$key" "$verb" "$ik"; then printf 'recorded\n'; else printf 'refused write-failed\n'; fi
+  return 0
+}
+
+# THE PLANNING-DAYS HEADING, read where a trip declares approvers: 0 where trip-context.md is absent, or carries the
+# kept sub-block's heading line inside its block — both lines taken from _IV_KEPT_SUBBLOCK, a trailing CR stripped —
+# and 1 otherwise. Where the heading is misspelt the derived planning days fall outside the itinerary key, and a
+# change to them would move nothing an approval binds, so the decision function holds such a trip (row 12a).
+_planning_days_heading_ok() { # <trip_dir> -> rc 0 | 1
+  local f l n=0 blk="" sub="" in=0
+  while IFS= read -r l; do
+    n=$((n+1))
+    if [ "$n" -eq 1 ]; then blk="$l"; elif [ "$n" -eq 2 ]; then sub="$l"; fi
+  done <<< "$_IV_KEPT_SUBBLOCK"
+  if [ -z "$blk" ] || [ -z "$sub" ]; then return 1; fi
+  f="$1/trip-context.md"
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then return 0; fi
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then return 1; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    l="${l%$'\r'}"
+    if [ "$l" = "$blk" ]; then in=1; continue; fi
+    case "$l" in "## "*) in=0; continue ;; esac
+    if [ "$in" -eq 1 ] && [ "$l" = "$sub" ]; then return 0; fi
+  done < "$f"
+  return 1
+}
+
+# PUBLISH.CHECK — the decision function, read in this order: row 12 (its causes in the order below), 12a, 11, the rows
+# with no published record, then rows 1-10. One line, `<token> <row> <reason>`, rc 0. The token is one of the five;
+# the proceed set is {none-pending, confirmed}, as released. Whether the NEW page may go out is the reason's to say,
+# not the token's: publish_check_admits_page reads both.
+#   12   undetermined   keys | no-page | placeholder | staged-record | sidecar
+#   12a  undetermined   planning-days                 declared, the planning-days heading not in its block
+#   11   undetermined   released-record               a released record: migrated first, at 4c
+#   16u  none-pending   first-publish                 no approvers, no published record: the organizer's own act
+#   16   by the tally   approvals-short | page-confirmed | page-unconfirmed   declared, no published record
+#   1    none-pending   unchanged                     the itinerary and the page as published
+#   2-3  none-pending   page-confirmed | page-unconfirmed   declared, the itinerary as published, the page moved
+#   4    unconfirmed    approvals-short               declared, the itinerary moved, k < t; stale where k = 0, s = 1
+#   5-7  confirmed      page-confirmed | page-unconfirmed   declared, the itinerary moved, k ≥ t: 5 the page as published
+#   8    none-pending   page-confirmed | page-unconfirmed   no approvers, the itinerary as published, the page moved
+#   9-10 confirmed | unconfirmed, as the pair is or is not confirmed   no approvers, the itinerary moved: 9 the page as published
+# Rows 5 and 9 carry, through the row number, that the page has not changed since the itinerary did.
+publish_check() { # <trip_dir>
+  local t="$1" v i p pg rule nx pol pr pc reg plan="" page="" x1 x2 x3 x4 pair=no tl k=0 th=none s=0 met=no row
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'undetermined 12 keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  if [ "$p" = none ]; then printf 'undetermined 12 no-page\n'; return 0; fi
+  pg="$(newest_site_html "$t")"
+  rule="$(stamp_placeholder_rule "$pg" 2>/dev/null)" || rule=""
+  if [ "$rule" != ok ]; then printf 'undetermined 12 placeholder\n'; return 0; fi
+  nx="$(staged_record_path "$t")"
+  if [ -e "$nx" ] || [ -L "$nx" ]; then printf 'undetermined 12 staged-record\n'; return 0; fi
+  pol="$(_approval_policy "$t")"; pr="$(published_record_read "$t")"; pc="$(pair_confirmation_read "$t")"
+  reg="$(_proposal_register_state "$t")"
+  if [ "$pol" = malformed ]; then printf 'undetermined 12 sidecar\n'; return 0; fi
+  if [ "$pr" = unusable ]; then printf 'undetermined 12 sidecar\n'; return 0; fi
+  if [ "$pc" = unusable ]; then printf 'undetermined 12 sidecar\n'; return 0; fi
+  if [ "$reg" = bad ]; then printf 'undetermined 12 sidecar\n'; return 0; fi
+  if [ "$pol" = declared ] && ! _planning_days_heading_ok "$t"; then printf 'undetermined 12a planning-days\n'; return 0; fi
+  if [ "$pr" = released ]; then printf 'undetermined 11 released-record\n'; return 0; fi
+  case "$pc" in "pair $i $p "*) pair=yes ;; esac
+  if [ "$pol" = declared ]; then
+    tl="$(_approval_tally "$t" "$i")"; read -r k th s <<< "$tl"
+    case "$th" in ''|*[!0123456789]*) ;; *) if [ "$k" -ge "$th" ]; then met=yes; fi ;; esac
+  fi
+  if [ "$pr" = absent ]; then
+    if [ "$pol" = none ]; then printf 'none-pending 16u first-publish\n'; return 0; fi
+    plan=""; page=""; row=16
+  else
+    read -r x1 plan page x2 x3 x4 <<< "$pr"
+    if [ "$i" = "$plan" ] && [ "$p" = "$page" ]; then printf 'none-pending 1 unchanged\n'; return 0; fi
+    if [ "$pol" = declared ]; then
+      if [ "$i" = "$plan" ]; then
+        if [ "$pair" = yes ]; then printf 'none-pending 2 page-confirmed\n'; else printf 'none-pending 3 page-unconfirmed\n'; fi
+        return 0
+      fi
+      row=4
+    else
+      if [ "$i" = "$plan" ]; then
+        if [ "$pair" = yes ]; then printf 'none-pending 8 page-confirmed\n'; else printf 'none-pending 8 page-unconfirmed\n'; fi
+        return 0
+      fi
+      row=9
+      if [ "$p" != "$page" ]; then row=10; fi
+      if [ "$pair" = yes ]; then printf 'confirmed %s page-confirmed\n' "$row"; else printf 'unconfirmed %s page-unconfirmed\n' "$row"; fi
+      return 0
+    fi
+  fi
+  # A declared trip whose itinerary moved, or that has no published record (row 16, the page read as moved).
+  if [ "$met" != yes ]; then
+    if [ "$k" = 0 ] && [ "$s" = 1 ]; then printf 'stale %s approvals-short\n' "$row"; else printf 'unconfirmed %s approvals-short\n' "$row"; fi
+    return 0
+  fi
+  if [ "$row" = 4 ]; then
+    row=6
+    if [ "$p" = "$page" ]; then row=5; fi
+    if [ "$pair" = yes ] && [ "$row" = 6 ]; then row=7; fi
+  fi
+  if [ "$pair" = yes ]; then printf 'confirmed %s page-confirmed\n' "$row"; else printf 'confirmed %s page-unconfirmed\n' "$row"; fi
+  return 0
+}
+# Whether the NEW page may go out on publish_check's verdict: rc 0 only where the token is in the proceed set AND the
+# reason is a confirmed pair or a first publish. Rows 1, 3, 5, 6 and 8 not confirmed, and 16 not confirmed, proceed on
+# their token and still hold the new page: what such a push may serve is the published page with a fresh stamp.
+publish_check_admits_page() { # <token> <reason> -> rc 0 | 1
+  case "$1" in none-pending|confirmed) ;; *) return 1 ;; esac
+  case "$2" in page-confirmed|first-publish) return 0 ;; esac
+  return 1
+}
+
+# STAMP.DATA: the eight fields stamp_page takes, read from the records, as `stamp <state> <since> <change> <published>
+# <refreshed> <count> <source> <code>`; or `undetermined <cause>`. One line, rc 0; every stamp is passed through
+# stamp_data_ok before it is printed.
+#   site     the record this push leaves: the staged twin where one is staged, else the published record. state from
+#            stamp_state_of — a proposal is open where the register holds the working version and it is not the
+#            published plan; the published version replaced one where `replaces` is not none. since: the open
+#            proposal's summary date, or its own date where it has none, when pending; the publish date when updated.
+#            change: the published plan's entry number. count and source: the tally's k for the published plan and
+#            organizer-stated on a declared trip, `-` `-` otherwise. code: the published plan.
+#   preview  the open proposal: its number, today as the build date, the working key as the code; nothing else.
+stamp_data() { # <trip_dir> <site | preview>
+  local t="$1" mode="$2" v i reg pol nx pr x1 plan=none page pub="" ref="" rep=none e pe n st since=- cnt=- src=- k th s
+  local open=no rp=no out today ed et
+  case "$mode" in site|preview) ;; *) printf 'undetermined mode\n'; return 0 ;; esac
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  reg="$(_proposal_register_state "$t")"
+  if [ "$reg" = bad ]; then printf 'undetermined register\n'; return 0; fi
+  pol="$(_approval_policy "$t")"
+  if [ "$pol" = malformed ]; then printf 'undetermined sidecar\n'; return 0; fi
+  nx="$(staged_record_path "$t")"
+  if [ "$mode" = site ] && { [ -e "$nx" ] || [ -L "$nx" ]; }; then
+    pr="$(_published_record_parse "$nx")"
+  else
+    pr="$(published_record_read "$t")"
+  fi
+  case "$pr" in
+    recorded\ *) read -r x1 plan page pub ref rep <<< "$pr" ;;
+    absent) ;;
+    released) printf 'undetermined released-record\n'; return 0 ;;
+    *) printf 'undetermined published-record\n'; return 0 ;;
+  esac
+  e="$(_proposal_find "$t" key "$i")"
+  if [ "$mode" = preview ]; then
+    if [ -z "$e" ] || [ "$i" = "$plan" ]; then printf 'undetermined no-proposal\n'; return 0; fi
+    n="${e%% *}"; today="$(_iso_now)"
+    out="preview - $n - ${today:0:10} - - $i"
+  else
+    if [ "$pr" = absent ]; then printf 'undetermined no-record\n'; return 0; fi
+    pe="$(_proposal_find "$t" key "$plan")"
+    if [ -z "$pe" ]; then printf 'undetermined unregistered\n'; return 0; fi
+    n="${pe%% *}"
+    if [ -n "$e" ] && [ "$i" != "$plan" ]; then open=yes; fi
+    if [ "$rep" != none ]; then rp=yes; fi
+    st="$(stamp_state_of "$open" "$rp")" || { printf 'undetermined state\n'; return 0; }
+    case "$st" in
+      pending)
+        read -r x1 x1 x1 et ed <<< "$e"
+        since="$ed"
+        if [ "$since" = none ]; then since="${et:0:10}"; fi ;;
+      updated) since="${pub:0:10}" ;;
+    esac
+    if [ "$pol" = declared ]; then
+      read -r k th s <<< "$(_approval_tally "$t" "$plan")"
+      cnt="$k"; src=organizer-stated
+    fi
+    out="$st $since $n ${pub:0:10} ${ref:0:10} $cnt $src $plan"
+  fi
+  # shellcheck disable=SC2086  # the eight fields, split on purpose
+  if stamp_data_ok $out; then printf 'stamp %s\n' "$out"; else printf 'undetermined shape\n'; fi
   return 0
 }
 
