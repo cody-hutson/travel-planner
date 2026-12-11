@@ -5400,9 +5400,12 @@ _IV_DROPPED_LINE='## Accommodation
 _IV_STATUS_HEADER='| Event ID | Venue | Event | Day | Time | Status | Requires booking? | Needs booking (derived) | Notes |'
 _IV_STATUS_KEEP=5
 
-# The one perl program behind both keys. Operations: `digest <kind> <file>` and `canon <kind> <file>`, kind
-# being context, status or plain; `state <file>`; `keep <spec> <mode> <disposition> <group-only tokens>
-# <path>…`; `page <file>`. A file that does not open exits 3 with nothing printed.
+# The one perl program behind both keys and the engine stamp. Operations: `digest <kind> <file>` and
+# `canon <kind> <file>`, kind being context, status or plain; `state <file>`; `keep <spec> <mode>
+# <disposition> <group-only tokens> <path>…`; `page <file>`; and, for the stamp below, `placeholders <page>`
+# and `stamp <page> <notice block> <version block>`, the second exiting 4 with nothing printed where the page
+# fails the placeholder rule or a block carries a placeholder or a marker string. A file that does not open
+# exits 3 with nothing printed.
 _IV_PROG='
 use strict; use warnings;
 use Digest::SHA qw(sha256_hex);
@@ -5520,12 +5523,42 @@ if ($op eq "canon") { print canonical($ARGV[0], $ARGV[1]); exit 0; }
 if ($op eq "state") { print state_of(slurp($ARGV[0])), "\n"; exit 0; }
 if ($op eq "keep") { print map { "$_\n" } keep(@ARGV); exit 0; }
 if ($op eq "page") { my $s = slurp($ARGV[0]); print sha256_hex($ENV{PAGE_DOMAIN} . "\n" . $s); exit 0; }
+sub env_of { my ($k) = @_; return defined $ENV{$k} ? $ENV{$k} : q(); }
+sub occurrences { my ($s, $n) = @_; return 0 unless length $n; my ($c, $i) = (0, 0); while (($i = index($s, $n, $i)) >= 0) { $c++; $i += length $n; } return $c; }
+sub placeholders {
+  my ($s) = @_;
+  my @m = split /\n/, env_of("STAMP_MARKS");
+  my ($ns, $vs, $cl) = (env_of("STAMP_NOTICE_SLOT"), env_of("STAMP_VERSION_SLOT"), env_of("STAMP_CLASS"));
+  return "rule-unset" unless @m == 4 and 4 == grep({ length } @m) and length $ns and length $vs and length $cl;
+  for my $m (@m) { return "engine-marker-present" if occurrences($s, $m); }
+  return "class-token-present" if occurrences($s, $cl);
+  for my $p (["notice", $ns], ["version", $vs]) {
+    my $c = occurrences($s, $p->[1]);
+    return "$p->[0]-placeholder-missing" if $c == 0;
+    return "$p->[0]-placeholder-repeated" if $c > 1;
+  }
+  return "ok";
+}
+if ($op eq "placeholders") { print placeholders(slurp($ARGV[0])), "\n"; exit 0; }
+if ($op eq "stamp") {
+  my $pg = slurp($ARGV[0]);
+  my @m = split /\n/, env_of("STAMP_MARKS");
+  my ($ns, $vs) = (env_of("STAMP_NOTICE_SLOT"), env_of("STAMP_VERSION_SLOT"));
+  exit 4 unless @ARGV == 3 and placeholders($pg) eq "ok";
+  for my $blk (@ARGV[1, 2]) { for my $x (@m, $ns, $vs) { exit 4 if occurrences($blk, $x); } }
+  my @r = sort { $b->[0] <=> $a->[0] } ([index($pg, $ns), length $ns, $m[0] . $ARGV[1] . $m[1]], [index($pg, $vs), length $vs, $m[2] . $ARGV[2] . $m[3]]);
+  substr($pg, $_->[0], $_->[1]) = $_->[2] for @r;
+  print $pg;
+  exit 0;
+}
 exit 2;
 '
 
 _iv_perl() { # <op> [args…] -> the program's output; its status is the program's
   IV_LEFT_OUT="$_IV_LEFT_OUT_BLOCKS" IV_KEPT_SUB="$_IV_KEPT_SUBBLOCK" IV_DROPPED_LINE="$_IV_DROPPED_LINE" \
   IV_STATUS_HEADER="$_IV_STATUS_HEADER" IV_STATUS_KEEP="$_IV_STATUS_KEEP" PAGE_DOMAIN="$_PAGE_KEY_DOMAIN" \
+  STAMP_NOTICE_SLOT="$_STAMP_NOTICE_SLOT" STAMP_VERSION_SLOT="$_STAMP_VERSION_SLOT" STAMP_MARKS="$_STAMP_MARKS" \
+  STAMP_CLASS="$_COORD_NOTICE_CLASS" \
     perl -e "$_IV_PROG" "$@"
 }
 
@@ -5616,6 +5649,272 @@ state $st
     printf 'undetermined %s did not read\n' "${page#"$d"/}"; return 0
   fi
   printf 'itinerary %s\npage %s\nstate %s\n%s' "$key" "$pk" "$st" "$files"
+  return 0
+}
+
+# ── THE ENGINE STAMP (stamp.data), THE LOCAL PAGE COPY AND THE PREVIEW RECORD ───────────────────────────────
+# Primitives, wired into nothing yet: no subcommand stamps a page, keeps a page copy or writes a preview record,
+# so publishing behaves as it did before they were added.
+#
+# THE STAMP is written into an outgoing copy of the model-written page, never into outputs/. The page carries
+# _STAMP_NOTICE_SLOT and _STAMP_VERSION_SLOT, each exactly once, and stamp_page replaces those bytes with a
+# block of the engine's own, bounded by the marker strings in _STAMP_MARKS (notice begin, notice end,
+# version begin, version end). The placeholder rule is counted over the raw bytes by the perl op
+# `placeholders`, and its clauses are tried in one order, the first that holds deciding: the rule's own
+# strings unset, then a page already carrying a marker string, then one carrying the notice's class token
+# (_COORD_NOTICE_CLASS), then a notice placeholder missing or repeated, then a version placeholder missing or
+# repeated. A page none of them holds for reads `ok`, and only an `ok` page is stamped.
+#
+# The stamped page is a pure function of the page's bytes and the stamp's data: no clock, no environment and
+# no file but the page is read. Replacing each marked block with its placeholder returns the page byte for
+# byte; in the `none` state the notice block is empty, so the bytes come back then too. The `updated` notice
+# carries its own 7-day decay, evaluated by the reader's browser at open against the date it states, so a page
+# stamped months ago does not still announce a recent update.
+#
+# THE DATA IS AN ENUM, DATES, TWO NUMBERS, A SOURCE AND A CODE, and stamp_data_ok admits a record only where
+# every field has its shape, so the stamp has no slot that could carry a venue, a person or a time of day. Its
+# words come from _STAMP_LABELS alone, each checked against _STAMP_LABEL_RE before it is written. A record,
+# in this order:
+#   state      none | pending | updated | preview
+#   since      YYYY-MM-DD for pending and updated, the date the notice states; `-` for none and preview
+#   change     the change number, a positive whole number with no leading zero
+#   published  YYYY-MM-DD, the publish date; `-` in preview
+#   refreshed  YYYY-MM-DD, the date the page was refreshed; in preview, the date the preview was built
+#   count      the approval count, a whole number, or `-` where the trip declares no approvers; `-` in preview
+#   source     the count's source, one of _STAMP_SOURCES, where count is a number; `-` where count is `-`
+#   code       the itinerary key, 64 lowercase hex, shown as a grouped eight-character prefix beside itself
+# A preview carries no count, no source and no publish date, so nothing on it can read as an approval.
+_STAMP_NOTICE_SLOT='<!--tp:notice-->'
+_STAMP_VERSION_SLOT='<!--tp:version-->'
+_STAMP_MARKS='<!--tp:notice:begin-->
+<!--tp:notice:end-->
+<!--tp:version:begin-->
+<!--tp:version:end-->'
+_STAMP_SOURCES='organizer-stated'
+_STAMP_DATE_RE='^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+_STAMP_LABEL_RE='^[A-Za-z0-9 .,:-]+$'
+# The stamp's words, one table, `key<TAB>text`. The app layer may reword a text; the keys, and the block each
+# is written into, are the mechanism's. Where a key appears twice the first row governs; a key absent from the
+# table, or a text outside _STAMP_LABEL_RE, stops the stamp.
+_STAMP_LABELS='notice.pending	A change to this plan is waiting for approval, proposed
+notice.updated	This plan was updated
+notice.preview.lead	Preview of proposed change
+notice.preview.tail	Not approved. Not published.
+version.change	Change
+version.proposed	Proposed change
+version.published	published
+version.refreshed	page refreshed
+version.built	built
+version.awaiting	awaiting approval
+version.approvals	approvals
+version.code	Code
+source.organizer-stated	as stated by the organizer'
+_STAMP_NOTICE_STYLE='<style>.coord-notice{display:block;box-sizing:border-box;width:100%;margin:0;padding:.75rem 1rem;text-align:center;border-bottom:1px solid currentColor}.coord-notice.is-preview{font-weight:700;border-bottom-width:3px}</style>'
+_STAMP_VERSION_STYLE='<style>.tp-version{margin:1rem;font-size:.85em;opacity:.85}.tp-version code{word-break:break-all}</style>'
+# Removes the `updated` band at open once 7 days (6048e5 ms) have passed since the date it carries, or where
+# that date does not parse.
+_STAMP_DECAY_SCRIPT='<script>(function(){var s=document.currentScript,b=s&&s.previousElementSibling,t;if(!b)return;t=Date.parse(b.getAttribute("data-since")+"T00:00:00Z");if(!(t>0)||Date.now()-t>=6048e5)b.parentNode.removeChild(b);})();</script>'
+
+_stamp_label() { # <key> -> its text, rc 0; nothing, rc 1, where the key is absent or its text is off _STAMP_LABEL_RE
+  local k t re="$_STAMP_LABEL_RE"
+  while IFS='	' read -r k t; do
+    [ "$k" = "$1" ] || continue
+    [[ "$t" =~ $re ]] || return 1
+    printf '%s' "$t"
+    return 0
+  done <<< "$_STAMP_LABELS"
+  return 1
+}
+
+stamp_data_ok() { # <state> <since> <change> <published> <refreshed> <count> <source> <code> -> rc 0 where every field has its shape
+  local d="$_STAMP_DATE_RE" n='^[1-9][0-9]*$' w='^(0|[1-9][0-9]*)$' h='^[0-9a-f]{64}$' s
+  [ "$#" -eq 8 ] || return 1
+  [[ "$3" =~ $n ]] && [[ "$5" =~ $d ]] && [[ "$8" =~ $h ]] || return 1
+  case "$1" in
+    pending|updated) [[ "$2" =~ $d ]] || return 1 ;;
+    none|preview)    [ "$2" = - ] || return 1 ;;
+    *)               return 1 ;;
+  esac
+  if [ "$1" = preview ]; then
+    [ "$4" = - ] && [ "$6" = - ] && [ "$7" = - ]
+    return
+  fi
+  [[ "$4" =~ $d ]] || return 1
+  if [ "$6" = - ]; then
+    [ "$7" = - ]
+    return
+  fi
+  [[ "$6" =~ $w ]] || return 1
+  for s in $_STAMP_SOURCES; do
+    [ "$7" != "$s" ] || return 0
+  done
+  return 1
+}
+
+# The notice state of the site, from two facts the gate's records hold: whether a proposal is open, and whether
+# the published version replaced an earlier one. An open proposal outranks a recent update; an input that is
+# neither yes nor no prints nothing and returns 1. The preview state is never derived: only a preview takes it.
+stamp_state_of() { # <proposal open: yes|no> <the published version replaced an earlier one: yes|no> -> pending | updated | none
+  case "$1" in yes|no) ;; *) return 1 ;; esac
+  case "$2" in yes|no) ;; *) return 1 ;; esac
+  if [ "$1" = yes ]; then printf 'pending'
+  elif [ "$2" = yes ]; then printf 'updated'
+  else printf 'none'
+  fi
+}
+
+_stamp_notice_block() { # <state> <since> <change> -> the notice block, empty for none; rc 1 where a label fails
+  local a b
+  case "$1" in
+    none) return 0 ;;
+    pending)
+      a="$(_stamp_label notice.pending)" || return 1
+      printf '%s<div class="%s is-pending" role="status"><span>%s</span> <time datetime="%s">%s</time></div>' \
+        "$_STAMP_NOTICE_STYLE" "$_COORD_NOTICE_CLASS" "$a" "$2" "$2" ;;
+    updated)
+      a="$(_stamp_label notice.updated)" || return 1
+      printf '%s<div class="%s is-updated" role="status" data-since="%s"><span>%s</span> <time datetime="%s">%s</time></div>%s' \
+        "$_STAMP_NOTICE_STYLE" "$_COORD_NOTICE_CLASS" "$2" "$a" "$2" "$2" "$_STAMP_DECAY_SCRIPT" ;;
+    preview)
+      a="$(_stamp_label notice.preview.lead)" && b="$(_stamp_label notice.preview.tail)" || return 1
+      printf '%s<div class="%s is-preview" role="status"><strong>%s %s. %s</strong></div>' \
+        "$_STAMP_NOTICE_STYLE" "$_COORD_NOTICE_CLASS" "$a" "$3" "$b" ;;
+    *) return 1 ;;
+  esac
+}
+
+_stamp_version_block() { # <state> <change> <published> <refreshed> <count> <source> <code> -> the version line; rc 1 where a label fails
+  local grp sep=' &middot; ' l1 l2 l3 l4="" l5 lc
+  grp="$(_code_prefix "$7")"
+  lc="$(_stamp_label version.code)" || return 1
+  if [ "$1" = preview ]; then
+    l1="$(_stamp_label version.proposed)" && l2="$(_stamp_label version.built)" && l3="$(_stamp_label version.awaiting)" || return 1
+    printf '%s<p class="tp-version">%s %s%s%s %s%s%s%s%s <span>%s</span> <code>%s</code></p>' \
+      "$_STAMP_VERSION_STYLE" "$l1" "$2" "$sep" "$l2" "$4" "$sep" "$l3" "$sep" "$lc" "$grp" "$7"
+    return 0
+  fi
+  l1="$(_stamp_label version.change)" && l2="$(_stamp_label version.published)" && l3="$(_stamp_label version.refreshed)" || return 1
+  if [ "$5" != - ]; then
+    l4="$(_stamp_label version.approvals)" && l5="$(_stamp_label "source.$6")" || return 1
+    l4="$sep$5 $l4, $l5"
+  fi
+  printf '%s<p class="tp-version">%s %s%s%s %s%s%s %s%s%s%s <span>%s</span> <code>%s</code></p>' \
+    "$_STAMP_VERSION_STYLE" "$l1" "$2" "$sep" "$l2" "$3" "$sep" "$l3" "$4" "$l4" "$sep" "$lc" "$grp" "$7"
+}
+
+stamp_placeholder_rule() { # <page> -> `ok`, or the first clause of the placeholder rule the page fails; rc non-zero where it cannot be read
+  _iv_perl placeholders "$1"
+}
+
+stamp_page() { # <page> <out> <stamp data record: 8 fields, above> -> rc 0 with <out> the stamped page; non-zero with <out> unchanged
+  local page="$1" out="$2" rule nb vb tmp
+  shift 2
+  stamp_data_ok "$@" || return 1
+  rule="$(stamp_placeholder_rule "$page")" || return 1
+  [ "$rule" = ok ] || return 1
+  nb="$(_stamp_notice_block "$1" "$2" "$3")" || return 1
+  vb="$(_stamp_version_block "$1" "$3" "$4" "$5" "$6" "$7" "$8")" || return 1
+  tmp="$(mktemp "$out.XXXXXX")" || return 1
+  if _iv_perl stamp "$page" "$nb" "$vb" > "$tmp"; then
+    mv -f "$tmp" "$out" && return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
+# THE LOCAL PAGE COPY. One copy of the unstamped page last published, kept in the trip folder — which no
+# subcommand copies into the per-trip repository — so a push that changes only the notice can stamp the page
+# the site already serves, though the file on disk was rebuilt since. It is served only where its own page key
+# equals the one asked for, so a copy that does not match the published record is never used.
+published_page_copy_path() { printf '%s' "$1/.published-page"; }
+keep_published_page() { # <trip_dir> <page> -> rc 0 with the copy in place; non-zero with any earlier copy unchanged
+  local f tmp
+  f="$(published_page_copy_path "$1")"
+  [ -f "$2" ] && [ -r "$2" ] || return 1
+  tmp="$(mktemp "$f.XXXXXX")" || return 1
+  if cp "$2" "$tmp" && cmp -s "$2" "$tmp"; then
+    mv -f "$tmp" "$f" && return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+published_page_for_key() { # <trip_dir> <page key> -> the copy's path, rc 0, where its page key equals <page key>; nothing, rc 1, otherwise
+  local f k h='^[0-9a-f]{64}$'
+  [[ "$2" =~ $h ]] || return 1
+  f="$(published_page_copy_path "$1")"
+  k="$(page_key_of "$f")" || return 1
+  [ "$k" = "$2" ] || return 1
+  printf '%s\n' "$f"
+}
+
+# THE PREVIEW RECORD, local and append-only, in the trip folder; it never leaves the machine. Two line shapes:
+#   preview <N> <itinerary key> <page key> <time> hosted <commit>
+#   preview-removed <N> <time> <commit | -> <cause>
+# N is the proposed change's number; the keys are 64 lowercase hex; <time> is _iso_now's; <commit> is 40 or 64
+# lowercase hex, and `-` only where the cause is `unpublish`, which deletes the repository and leaves no commit
+# to name. <cause> is one of _PREVIEW_REMOVAL_CAUSES. Each line is appended whole, by copy, append and rename.
+_PREVIEW_REMOVAL_CAUSES='replaced published closed rotate rotation-finished remove unpublish erase'
+preview_record_path() { printf '%s' "$1/.previews"; }
+_preview_append() { # <trip_dir> <line> -> 0, or non-zero with nothing changed
+  local f tmp
+  f="$(preview_record_path "$1")"
+  tmp="$(mktemp "$f.XXXXXX")" || return 1
+  if [ -e "$f" ]; then cat "$f" > "$tmp" || { rm -f "$tmp"; return 1; }; fi
+  printf '%s\n' "$2" >> "$tmp" || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$f" || { rm -f "$tmp"; return 1; }
+}
+_preview_cause_ok() { # <cause> -> rc 0 where it is one of _PREVIEW_REMOVAL_CAUSES
+  local c
+  for c in $_PREVIEW_REMOVAL_CAUSES; do
+    [ "$1" != "$c" ] || return 0
+  done
+  return 1
+}
+preview_record_hosted() { # <trip_dir> <N> <itinerary key> <page key> <commit> -> 0, or non-zero with nothing changed
+  local n='^[1-9][0-9]*$' h='^[0-9a-f]{64}$' c='^([0-9a-f]{40}|[0-9a-f]{64})$'
+  [[ "$2" =~ $n ]] && [[ "$3" =~ $h ]] && [[ "$4" =~ $h ]] && [[ "$5" =~ $c ]] || return 1
+  _preview_append "$1" "preview $2 $3 $4 $(_iso_now) hosted $5"
+}
+preview_record_removed() { # <trip_dir> <N> <commit | -> <cause> -> 0, or non-zero with nothing changed
+  local n='^[1-9][0-9]*$' c='^([0-9a-f]{40}|[0-9a-f]{64})$'
+  [[ "$2" =~ $n ]] && _preview_cause_ok "$4" || return 1
+  if [ "$3" = - ]; then
+    [ "$4" = unpublish ] || return 1
+  else
+    [[ "$3" =~ $c ]] || return 1
+  fi
+  _preview_append "$1" "preview-removed $2 $(_iso_now) $3 $4"
+}
+# The status of proposed change N's preview, from the record's last line about N: none (no line, or no record),
+# hosted (hosted, and both keys equal the ones given), hosted-out-of-date (hosted under other keys), removed.
+# Any line off both shapes, or a record present and unreadable, prints `undetermined <cause>` instead, whatever
+# the lines about N say. Prints one line and returns 0.
+preview_record_status() { # <trip_dir> <N> <itinerary key> <page key>
+  local f l a b c d e g k x last="" i=0 n='^[1-9][0-9]*$' h='^[0-9a-f]{64}$' cm='^([0-9a-f]{40}|[0-9a-f]{64})$'
+  local t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  if ! [[ "$2" =~ $n ]]; then printf 'undetermined the change number is not a positive whole number\n'; return 0; fi
+  f="$(preview_record_path "$1")"
+  if ! [ -e "$f" ] && ! [ -L "$f" ]; then printf 'none\n'; return 0; fi
+  if ! [ -f "$f" ] || ! [ -r "$f" ]; then printf 'undetermined the preview record is not a readable file\n'; return 0; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    i=$((i+1))
+    a=""; b=""; c=""; d=""; e=""; g=""; k=""; x=""
+    read -r a b c d e g k x <<< "$l"
+    if [ "$a" = preview ] && [ "$l" = "$a $b $c $d $e $g $k" ] && [[ "$b" =~ $n ]] && [[ "$c" =~ $h ]] && [[ "$d" =~ $h ]] \
+       && [[ "$e" =~ $t ]] && [ "$g" = hosted ] && [[ "$k" =~ $cm ]]; then
+      [ "$b" != "$2" ] || last="hosted $c $d"
+    elif [ "$a" = preview-removed ] && [ "$l" = "$a $b $c $d $e" ] && [[ "$b" =~ $n ]] && [[ "$c" =~ $t ]] \
+       && _preview_cause_ok "$e" && { [[ "$d" =~ $cm ]] || { [ "$d" = - ] && [ "$e" = unpublish ]; }; }; then
+      [ "$b" != "$2" ] || last=removed
+    else
+      printf 'undetermined the preview record line %s is off both shapes\n' "$i"; return 0
+    fi
+  done < "$f"
+  case "$last" in
+    '')      printf 'none\n' ;;
+    removed) printf 'removed\n' ;;
+    *)       if [ "$last" = "hosted $3 $4" ]; then printf 'hosted\n'; else printf 'hosted-out-of-date\n'; fi ;;
+  esac
   return 0
 }
 
