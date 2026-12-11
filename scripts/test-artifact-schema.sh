@@ -33858,14 +33858,18 @@ rc_dm() {
     k = ""; for (i = NF; i > 5 && k == ""; i--) { k = $i; gsub(/[` \t]/, "", k) }
     if (c ~ /^[A-Z]+$/ && k ~ /^[a-z0-9-]+$/) printf "%s\t%s\t%s\t%s\n", k, l, s, c }' "$ROOT/reference/data-model.md"
 }
-# ir_read <text> — the return in a returned text, by D3: found by its tag wherever it sits. Records:
+# ir_read <text> — the return in a returned text, by D3: found by its tag wherever it sits. A tagged
+# line opens "interview-return " after leading blanks, or is such a line wrapped whole in one pair of
+# backticks, read as the line inside (skills/trip-record/SKILL.md, the return). Any other backtick
+# shape around a tag is refused, never absent: on the rating's line it damages the rating, on any
+# other line the record. Records:
 #   OUT record <found|absent|damaged|conflict>   OUT rating <1-5|skip|absent|damaged|conflict>
 #   ROW <section> <label> <unit> <n>…   a kept field line, one count per counting kind, in order
 #   BAD <line> <why>     a line that fails its check, named by position and echoing nothing of it
 #   SHAPE <line>         a line in field-line shape below an end-of-profile heading (D3 item 7)
 ir_read() {
   local fp pf
-  fp="$(LC_ALL=C awk '{ sub(/^[ \t]+/, "") } substr($0, 1, 22) == "interview-return form " { s = substr($0, 23); sub(/ [^ ]*$/, "", s); print s; exit }' "$1")"
+  fp="$(LC_ALL=C awk '{ sub(/^[ \t]+/, "") } /^`interview-return [^`]*`$/ { $0 = substr($0, 2, length($0) - 2) } substr($0, 1, 22) == "interview-return form " { s = substr($0, 23); sub(/ [^ ]*$/, "", s); print s; exit }' "$1")"
   pf="$(mktemp "$WORK/cf/irp.XXXXXX")"
   if [ -n "$fp" ] && [ -f "$ROOT/$fp" ]; then ir_pairs "$ROOT/$fp" > "$pf"; else : > "$pf"; fi
   LC_ALL=C awk -v K="$(ir_kinds)" -v S=" $(ir_styles)" -v C=" $(ir_cardk)" -v root="$ROOT" '
@@ -33874,6 +33878,10 @@ ir_read() {
     ln == "~~~" { after = 0; next }
     ln ~ /^# END OF PROFILE/ { after = 1; next }
     after && ln ~ /^- (\342\255\220 )?\*\*[^*:]+:\*\*/ { printf "SHAPE\t%d\n", FNR }
+    ln ~ /^`+interview-return / {
+      if (ln ~ /^`interview-return [^`]*`$/) ln = substr(ln, 2, length(ln) - 2)
+      else { k = ln; sub(/^`+interview-return /, "", k); sub(/[ `].*$/, "", k)
+        B[++nb] = FNR "\ta tagged line in backticks other than one pair"; if (k == "rating") rbad = 1; else dmg = 1; next } }
     substr(ln, 1, 17) != "interview-return " { next }
     { r = substr(ln, 18); k = r; sub(/ .*$/, "", k); v = index(r, " ") ? substr(r, index(r, " ") + 1) : ""
       if (!index(C, " " k " ")) { B[++nb] = FNR "\ta line kind the card does not name"; dmg = 1; next }
@@ -33883,7 +33891,7 @@ ir_read() {
       part[np] = part[np] k " " v "\n"; nl[np]++; LK[np, nl[np]] = k; LV[np, nl[np]] = v; LN[np, nl[np]] = FNR }
     function bad(n, w) { B[++nb] = n "\t" w; dmg = 1 }
     END {
-      nk = split(K, KK, "|"); rt = "absent"
+      nk = split(K, KK, "|"); rt = rbad ? "damaged" : "absent"
       for (i = 1; i <= nr; i++) if (RV[i] !~ /^([1-5]|skip)$/) { rt = "damaged"; printf "BAD\t%d\ta rating off its grammar\n", RL[i] }
       if (rt != "damaged" && nr) { rt = RV[1]; for (i = 2; i <= nr; i++) if (RV[i] != RV[1]) rt = "conflict" }
       if (np == 0) rec = dmg ? "damaged" : "absent"
