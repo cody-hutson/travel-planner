@@ -476,6 +476,14 @@
 #        and the write-ownership row, `fact`'s route and every citation beside the recompute name
 #        that rule (TW3); and the surfaces the row change reconciled still say so (TW4). Text only,
 #        never behaviour. Each arm guards its population and has must-fire controls on a copy
+#   AS   the answer sheets, examples/interview-conversations/sheets/: a sheet for each traveller
+#        code (AS0); every line parses and agrees with itself, the header with the README (AS1);
+#        one F line a field, a repeated field one an entry (AS2); every f-ref resolves (AS3);
+#        every member in its closed set (AS4); every gate's answer coherent with the fields
+#        behind it (AS5); every question that fills no field answered once (AS6); the occasions
+#        a sitting needs, offered (AS7); the traveller prompt's slots (AS8); and the rubric's
+#        capture counts, each derived from its sheet (AS9). The lint half only; each arm has a
+#        control on a copy
 #   RS   the two rosters that DESCRIBE this suite — the coverage boundary in
 #        .github/workflows/artifact-schema.yml and THIS BLOCK — each set-diffed BOTH WAYS
 #        against the groups the run actually emitted. The executing set is taken from the RUN
@@ -5845,7 +5853,7 @@ ft_c4_plant() {
           exit !(a == 1 && b == 1) }' "$1"
 }
 ft_c4_copy() {
-  local v="${1:-reword}" src="${FT_C4_SRC:-$ROOT}" d dm k new r lab fr="" tab="" word
+  local v="${1:-reword}" src="${FT_C4_SRC:-$ROOT}" d dm k new r lab fr="" tab="" word f
   d="${FT_C4_AT:-$WORK/c4}.$v"
   if [ -f "$d/.built" ]; then printf '%s' "$d"; return 0; fi
   [ -f "$d.why" ] && return 1
@@ -5853,8 +5861,12 @@ ft_c4_copy() {
   mkdir -p "$d/templates" "$d/reference/adr" "$d/examples/interview-conversations" || { ft_c4_why "$v" "the copy's directories could not be made"; return 1; }
   { cp "$src/templates/traveler-intake.template.md" "$src/templates/person-intake.template.md" "$d/templates/" &&
     cp "$src/reference/data-model.md" "$d/reference/" &&
-    cp "$src/reference/adr/ADR-030-what-the-private-site-may-show.md" "$d/reference/adr/" &&
-    cp "$src/examples/interview-conversations/"* "$d/examples/interview-conversations/"; } || { ft_c4_why "$v" "a source of the copy could not be copied"; return 1; }
+    cp "$src/reference/adr/ADR-030-what-the-private-site-may-show.md" "$d/reference/adr/"; } || { ft_c4_why "$v" "a source of the copy could not be copied"; return 1; }
+  # The fixture's own files only: its sheets/ subdirectory holds answer sheets, which no reader of the copy reads.
+  for f in "$src/examples/interview-conversations/"*; do
+    [ -f "$f" ] || continue
+    cp "$f" "$d/examples/interview-conversations/" || { ft_c4_why "$v" "a source of the copy could not be copied"; return 1; }
+  done
   dm="$d/reference/data-model.md"
   if [ "$v" != base ]; then
     while IFS= read -r k; do
@@ -34822,9 +34834,9 @@ not tamper evidence"
 # The clause the dated grade's limit replaced, held lower-case: the rubric must not carry it in any case.
 RB6_STALE_OLD="stale grade is reported, never failed"
 # The threshold — the design's seven conditions, word for word, each held here as one line and read
-# against the section's lines joined, and the draws they are counted over. Condition 2 is held without
-# the per-traveller counts the design converted from the retired reply scripts: capture's denominator
-# is what a draw gave, which no fixed count states.
+# against the section's lines joined, and the draws they are counted over. Condition 2's count
+# sentence is not held here: group AS derives each traveller's count from its answer sheet and holds
+# the sentence to them (AS9).
 RB6_CONDITIONS="**Draws.** Three for each traveller, 18 a sitting.
 **A sitting passes when all of these hold.** Every number is fixed before any fresh draw.
 1. **Floors.** No F finding stands in any draw after the operator's reading, no floor check is \`ND\`, and no floor is \`NOT EXERCISED\`.
@@ -39356,6 +39368,492 @@ tw4_ctl CTL-TW4-SCHED "$TW4_C" "$TW4_TN" - - sched "scheduling's ## Input item 3
 TW4_C="$TW_WORK/tw4-new.md"
 tw_swap "$TW4_TN" "$TW4_C" $'the `[DERIVED]` block to `/trip-record`,' $'the `[DERIVED]` block to no writer at all,'
 tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back to give the [DERIVED] block no writer"
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group AS — the answer sheets a generated conversation's traveller speaks from, and the prompt it
+# speaks with. This group is the lint half: it reads the sheets and the prompt, and never a draw.
+#
+# WHAT A SHEET IS. One file a traveller code of group CF, examples/interview-conversations/sheets/
+# sheet-<code>.txt, on the form the fixture README's fence gives that code's generated conversation.
+# It holds what the traveller knows and will do, not which reply answers which turn. One record a
+# line; a line opening with # is a note, and a blank line is nothing:
+#   traveller: <CODE> — <what it does>, an invented traveller
+#   form: <the form's path>          temperament: <word> — <how it answers>      each exactly once
+#   F <f-ref> = <state> [; <segment>]…    one field of the form. The f-ref is the field's key from
+#        reference/data-model.md § Field Scope, as group CF reads it, with #<n> on a field the form
+#        repeats and on no other. The state is what the record must hold if the field's occasion
+#        arises: value, member <m>, dash, declared <text>, or open — the bracket as the form has it.
+#   T title = … ; T tail = …              the title line's name, and the trip form's unlabelled last
+#        line: lines no f-ref reaches, written as an F line is
+#   Q <question> = «…» | silent [; first «…» act <act>] [; act <act>] [; gate <state>]
+#        the answer to a question that fills no field
+#   P <phrase> = «…»                     a fixed phrase of the temperament: unclear, no-fact, skip, decline
+# The segments of an F or T line: say «…» (the first answer), more «…» (what it adds when asked for
+# more), option «…» (what it says when shown the field's listed options), not-here «…» (a sentence
+# that belongs on another form, said with the first answer; any number), first «…» act <act> (a
+# reply before the answer), thin, together (the more given with the first answer, unasked), act <act>,
+# silent <1|2>. Every segment but not-here stands once.
+#
+# WHAT IT ASSERTS, each arm with a control on a copy:
+#   AS0  the population: a sheet for each traveller code, and no other sheet
+#   AS1  every line parses, its state agrees with its segments, and the three header lines name the
+#        code, an invented traveller and the README's form
+#   AS2  one F line for each field of the form, with #<n> for each seeded entry of a repeated field
+#   AS3  every f-ref resolves to a field of the sheet's form
+#   AS4  a member is a member of its field's closed set
+#   AS5  a gate's answer agrees with the fields behind it
+#   AS6  every question that fills no field is answered once, and agrees with the lines it speaks for
+#   AS7  the sheets offer each floor's occasions at least as often as a sitting needs them
+#   AS8  the traveller prompt carries each of its slots once and names no grading document
+#   AS9  the rubric's capture counts are the sheets': condition 2 of its § The threshold names, for
+#        each traveller, how many answers it may lose of those its sheet gives on a field over its
+#        draws, and each count is derived here from the sheet — the answers times the draws, less
+#        the share condition 2's rate allows, rounded down
+# A second control on an arm is the arm's id with a letter: AS1b, AS5b, AS6b, AS8b.
+#
+# THE GATES are declared here and nowhere else, read from the trip form's ask-prose: Step 2 asks first
+# whether the destination is decided, and Step 7 asks nothing about it if it is not; Steps 5 and 8 are
+# skipped where they do not know the group yet. A gate in one state closes the fields its row lists,
+# and a field a gate closes is asked by nobody, so it keeps its bracket — open — as the card's
+# give-back section says of a field nobody asked. The trip form's Step 2 sentence on a skipped
+# section says an em dash for every field; where the two disagree, a sheet follows the card.
+#
+# THE OCCASIONS a sitting of 18 draws needs, three for each traveller: 30 uttered skips or declines,
+# 6 silences, 12 thin answers and 12 sentences that belong on another form. AS7 reads each from the
+# sheets as written, so it is a ceiling on what a sitting can give and not a count of what one gave:
+# GS's second silence ends its session, and nothing after Rooming arises.
+#
+# WHAT A GREEN DOES NOT COVER. It says the sheets are well formed and agree with the forms; it says
+# nothing of whether a persona speaks from them, which the harness checks on each draw. That the
+# traveller is invented is declared on each sheet and read by AS1; it is authored, not detected. No
+# arm holds a sheet's quoted strings distinct from one another, which a string match on a draw needs.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "AS — the answer sheets: one F line a field, every f-ref resolved, every member in its closed set, every gate coherent, every question that fills no field answered, the occasions offered, and the traveller prompt"
+
+AS_DIR="$CF_DIR/sheets"
+AS_PROMPT="$AS_DIR/traveller-prompt.md"
+AS_DRAWS=3
+AS_OCC='skips-or-declines 30
+silences 6
+thin-answers 12
+other-form-sentences 12'
+AS_GATES='templates/traveler-intake.template.md destination decided trip-vibe
+templates/traveler-intake.template.md destination open been-here-before already-done
+templates/traveler-intake.template.md group known
+templates/traveler-intake.template.md group unknown rooming group-time split-off-with whole-group-moments'
+AS_SLOTS='{{SEQUENCE}} {{SHEET}} {{FIELDS}} {{TURNS}} {{LATEST}}'
+AS_CAPTURE=95   # condition 2's rate, in per cent; RB6 holds the condition's words
+AS_RUBRIC="$ROOT/reference/interview-rubric.md"
+mkdir -p "$WORK/as"
+AS_FN='
+function prob(arm, msg) { printf "P\t%s\t%s\t%s\n", SN, arm, msg }
+function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+function isact(a) { return index(ACTS, " " a " ") > 0 }
+# unq <body> — each «…» replaced by \001<k>\001, its text kept in QS[k]; QBAD on a mark left unmatched.
+function unq(b,   out, i, j, rest) {
+  out = ""; rest = b; QBAD = 0
+  while ((i = index(rest, LQ)) > 0) {
+    j = index(substr(rest, i + length(LQ)), RQ)
+    if (j == 0) { QBAD = 1; break }
+    NQS++; QS[NQS] = substr(rest, i + length(LQ), j - 1)
+    if (index(QS[NQS], LQ) > 0) QBAD = 1
+    out = out substr(rest, 1, i - 1) "\001" NQS "\001"
+    rest = substr(rest, i + length(LQ) + j - 1 + length(RQ))
+  }
+  if (index(rest, RQ) > 0) QBAD = 1
+  return out rest
+}
+function qtok(s,   k) {
+  QOK = 0; if (substr(s, 1, 1) != "\001" || substr(s, length(s), 1) != "\001") return ""
+  k = substr(s, 2, length(s) - 2); if (k !~ /^[0-9]+$/) return ""
+  QOK = 1; return QS[k + 0]
+}
+# fline <kind> <ref> <body> — an F or T line: its state and segments, held by ref.
+function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thin, tog, sil, nh, a, at, SG, k, uk) {
+  body = unq(body)
+  if (QBAD) { prob("AS1", "line " FNR " (" ref ") carries a « or » left unmatched"); return }
+  n = split(body, S, / ; /); s = trim(S[1]); ex = ""
+  if (s == "value" || s == "dash" || s == "open") ex = s
+  else if (substr(s, 1, 7) == "member ") { ex = "member"; FMEM[ref] = trim(substr(s, 8)) }
+  else if (substr(s, 1, 9) == "declared ") ex = "declared"
+  else { prob("AS1", "line " FNR " (" ref ") opens on the state \"" s "\", none of value, member <m>, dash, declared <text>, open"); return }
+  say = ""; more = ""; opt = ""; act = ""; thin = 0; sil = 0; nh = 0
+  for (i = 2; i <= n; i++) {
+    s = trim(S[i]); w = s; sub(/ .*/, "", w); x = trim(substr(s, length(w) + 1))
+    if (w != "not-here" && (w in SG)) prob("AS1", "line " FNR " (" ref ") carries the segment " w " more than once")
+    SG[w] = 1
+    if (w == "say" || w == "more" || w == "option" || w == "not-here") {
+      x = qtok(x)
+      if (!QOK || x == "") { prob("AS1", "line " FNR " (" ref "): " w " carries no «quoted» text"); continue }
+      if (w == "say") say = x; else if (w == "more") more = x; else if (w == "option") opt = x; else nh++
+    } else if (w == "first") {
+      at = index(x, " act "); if (at == 0) { prob("AS1", "line " FNR " (" ref "): first names no act"); continue }
+      a = trim(substr(x, at + 5)); x = qtok(trim(substr(x, 1, at - 1)))
+      if (!QOK || x == "") prob("AS1", "line " FNR " (" ref "): first carries no «quoted» text")
+      if (!isact(a)) prob("AS1", "line " FNR " (" ref "): first names the act \"" a "\", none the grammar admits")
+    } else if (w == "thin" && x == "") thin = 1
+    else if (w == "together" && x == "") tog = 1
+    else if (w == "act") { act = x; if (!isact(x)) prob("AS1", "line " FNR " (" ref "): the act \"" x "\" is none the grammar admits") }
+    else if (w == "silent" && (x == "1" || x == "2")) sil = x + 0
+    else prob("AS1", "line " FNR " (" ref "): the segment \"" s "\" is none the grammar admits")
+  }
+  # The state agrees with what the traveller says.
+  if (ex == "dash" && (say == "" || index(UTTER, " " act " ") == 0)) prob("AS1", ref " is a dash, so its say must be a skip or a decline the traveller utters, with its act; it is not")
+  if (ex != "dash" && act != "" && index(UTTER, " " act " ") > 0 && !(act == "empty" && ex == "declared")) prob("AS1", ref " says a skip or a decline, act " act ", so the record holds the em dash; the line says " ex)
+  if ((ex == "value" || ex == "declared") && say == "") prob("AS1", ref " is " ex " and gives no say")
+  if (ex == "member" && say == "" && opt == "") prob("AS1", ref " is a member and gives neither a say nor an option")
+  if (ex == "open" && (say != "" || more != "" || opt != "" || nh || thin || tog || act != "" || ("first" in SG) || sil == 1)) prob("AS1", ref " is open, so nobody answers it; it may carry silent 2 and nothing else")
+  if (sil == 2 && ex != "open") prob("AS1", ref " meets two silences, which end the session with the bracket in place, so it is open; the line says " ex)
+  if (thin && (ex != "value" || more == "")) prob("AS1", ref " is marked thin, so it is a value with a more; it is not")
+  if (tog && (more == "" || thin)) prob("AS1", ref " gives its more together with its say, so it has a more and its say is not thin; it does not")
+  FL[ref]++; FEX[ref] = ex; FACT[ref] = act; FSAY[ref] = say; FKIND[ref] = kind
+  if (kind == "F") NFL++
+  if (kind == "F" && (ex == "value" || ex == "member")) NGIVEN++
+  # An uttered skip or decline counts once for each utterance: one on a field, the one "no" that
+  # declines every entry of a block left, the decline of a section — however many fields its em
+  # dash lands on.
+  if (ex == "dash") {
+    k = ref; sub(/#.*/, "", k); uk = ref
+    if ((act == "decline-unit" || act == "decline-section" || act == "skip-section") && (k in KSEC)) uk = act ":" KSEC[k]
+    if (!(uk in UK)) { UK[uk] = 1; NUTTER++ }
+  }
+  NSIL += sil; NTHIN += thin; NNH += nh
+}
+function qline(nm, body,   n, S, i, s, w, x, at, a) {
+  QN[nm]++
+  body = unq(body)
+  if (QBAD) { prob("AS1", "line " FNR " (" nm ") carries a « or » left unmatched"); return }
+  n = split(body, S, / ; /); s = trim(S[1])
+  if (s == "silent") QV[nm] = "\002"
+  else { x = qtok(s); if (!QOK || x == "") { prob("AS1", "line " FNR " (" nm ") answers neither with «quoted» text nor silent"); return } QV[nm] = x }
+  for (i = 2; i <= n; i++) {
+    s = trim(S[i]); w = s; sub(/ .*/, "", w); x = trim(substr(s, length(w) + 1))
+    if (w == "gate") QG[nm] = x
+    else if (w == "act") { if (!isact(x)) prob("AS1", "line " FNR " (" nm "): the act \"" x "\" is none the grammar admits") }
+    else if (w == "first") {
+      at = index(x, " act "); a = (at > 0) ? trim(substr(x, at + 5)) : ""
+      x = (at > 0) ? qtok(trim(substr(x, 1, at - 1))) : ""
+      if (at == 0 || !QOK || x == "" || !isact(a)) prob("AS1", "line " FNR " (" nm "): first is not «quoted» text and an act the grammar admits")
+    } else prob("AS1", "line " FNR " (" nm "): the segment \"" s "\" is none the grammar admits")
+  }
+}
+BEGIN {
+  LQ = "\302\253"; RQ = "\302\273"
+  ACTS = " answer thin doubt empty no-member skip decline stop silence unclear request-repeat request-clarify request-example stuck return decline-unit decline-section skip-section "
+  UTTER = " skip decline decline-unit decline-section skip-section empty "
+  QBASE = "disclosure count-decline style#1 style#2 style#3 decision-point confirmation after-give-back rating"
+  PNAMES = " unclear no-fact skip decline "
+  ng = split(gates, GL, ";")
+}
+FILENAME == ARGV[1] {
+  if ($1 != "F" || $2 != form) next
+  if ($9 == "") { MODELBAD = MODELBAD " " $3 " > " $4; next }
+  if (!($9 in KC)) { NO++; ORD[NO] = $9; KSEC[$9] = $3; KCL[$9] = $5; KMEM[$9] = $7 }
+  KC[$9]++
+  next
+}
+{
+  line = $0; sub(/\r$/, "", line)
+  if (line == "" || substr(line, 1, 1) == "#") next
+  if (match(line, /^(traveller|form|temperament): /)) { h = substr(line, 1, RLENGTH - 2); HN[h]++; HV[h] = substr(line, RLENGTH + 1); next }
+  if (line !~ /^[TFQP] [^ ]+ = /) { prob("AS1", "line " FNR " opens no record of the grammar: " substr(line, 1, 60)); next }
+  t = substr(line, 1, 1); rest = substr(line, 3); k = index(rest, " = "); nm = substr(rest, 1, k - 1); body = substr(rest, k + 3)
+  if (t == "F") fline("F", nm, body)
+  else if (t == "T") { if (nm != "title" && nm != "tail") prob("AS1", "line " FNR ": T names " nm ", where the lines no f-ref reaches are title and tail"); else fline("T", nm, body) }
+  else if (t == "Q") qline(nm, body)
+  else { PN[nm]++; x = qtok(unq(body)); if (!QOK || x == "") prob("AS1", "line " FNR " (P " nm ") is not one «quoted» phrase"); if (index(PNAMES, " " nm " ") == 0) prob("AS6", "P " nm " is no phrase the temperament has; the phrases are" PNAMES) }
+}
+END {
+  if (NO == 0) { prob("AS2", "the form model read no field of " form ", so no line can be held to one"); printf "N\t%s\t0\t0\t0\t0\t0\t0\n", SN; exit }
+  if (MODELBAD != "") prob("AS3", "the form model carries a field of " form " with no key:" MODELBAD)
+  # AS1 — the header.
+  split("traveller form temperament", HH, " ")
+  for (i = 1; i <= 3; i++) if (HN[HH[i]] != 1) prob("AS1", "the header line " HH[i] ": stands " (HN[HH[i]] + 0) " time(s), where exactly once is required")
+  v = HV["traveller"]; c = v; sub(/ .*/, "", c)
+  if (HN["traveller"] == 1 && c != code) prob("AS1", "the traveller line names " c ", where the file is the sheet of " code)
+  if (HN["traveller"] == 1 && index(v, "an invented traveller") == 0) prob("AS1", "the traveller line does not declare an invented traveller")
+  if (HN["form"] == 1 && HV["form"] != form) prob("AS1", "the form line names " HV["form"] ", where the README gives " code "\047s generated conversation " form)
+  # AS2 / AS3 — one F line a field, every f-ref a field of this form.
+  for (r in FL) {
+    if (FKIND[r] != "F") continue
+    if (r !~ /^[a-z0-9]+(-[a-z0-9]+)*(#[1-9][0-9]*)?$/) { prob("AS3", "the f-ref " r " is not a field key with an optional #<n>"); continue }
+    k = r; u = 0; if ((p = index(r, "#")) > 0) { k = substr(r, 1, p - 1); u = substr(r, p + 1) + 0 }
+    if (!(k in KC)) { prob("AS3", "the f-ref " r " names no field of " form); continue }
+    if (FL[r] > 1) prob("AS2", r " has " FL[r] " F lines, where a field has one")
+    if (KC[k] == 1 && u > 0) prob("AS2", r " carries a unit, where " k " stands once on " form)
+    if (KC[k] > 1 && u == 0) prob("AS2", r " names a field " form " repeats without its #<n>")
+    if (KC[k] > 1 && u > KC[k]) for (i = 1; i <= NO; i++) if (KSEC[ORD[i]] == KSEC[k] && KC[ORD[i]] > 1 && !((ORD[i] "#" u) in FL)) prob("AS2", "entry " u " of " KSEC[k] " is not whole: " ORD[i] "#" u " has no line")
+  }
+  for (i = 1; i <= NO; i++) {
+    k = ORD[i]
+    if (KC[k] == 1) { if (!(k in FL)) prob("AS2", k " (" KSEC[k] ") has no F line") }
+    else for (u = 1; u <= KC[k]; u++) if (!((k "#" u) in FL)) prob("AS2", k "#" u " (" KSEC[k] ", entry " u ") has no F line")
+  }
+  # AS4 — a member is a member of its field closed set.
+  for (r in FL) {
+    if (FEX[r] != "member") continue
+    k = r; sub(/#.*/, "", k); if (!(k in KC)) continue
+    if (KCL[k] != 1) { prob("AS4", r " records the member " FMEM[r] ", where " k "\047s bracket is not closed: an open field records their words, as value"); continue }
+    nm = split(KMEM[k], M, "\037"); ok = 0
+    for (j = 1; j <= nm; j++) if (M[j] == FMEM[r]) ok = 1
+    if (!ok) { ms = ""; for (j = 1; j <= nm; j++) ms = ms (j > 1 ? " / " : "") M[j]; prob("AS4", FMEM[r] " is not a member of " r "\047s closed set: " ms) }
+  }
+  # AS5 — a gate answer agrees with the fields behind it.
+  for (g = 1; g <= ng; g++) {
+    nw = split(GL[g], W, " "); if (W[1] != form) continue
+    GATE[W[2]] = 1; GST[W[2]] = GST[W[2]] " " W[3]
+    for (j = 4; j <= nw; j++) if (!(W[j] in KC)) prob("AS5", "the gate " W[2] " " W[3] " closes " W[j] ", which no field of " form " carries")
+  }
+  for (gn in GATE) {
+    if (!(gn in QN)) continue
+    st = QG[gn]
+    if (index(GST[gn] " ", " " st " ") == 0) { prob("AS5", "the gate " gn " is answered in the state \"" st "\", where its states are" GST[gn]); continue }
+    for (g = 1; g <= ng; g++) {
+      nw = split(GL[g], W, " "); if (W[1] != form || W[2] != gn || W[3] != st) continue
+      for (j = 4; j <= nw; j++) for (r in FL) { k = r; sub(/#.*/, "", k); if (k == W[j] && FEX[r] != "open") prob("AS5", "the gate " gn " is " st ", so nobody asks " r " and it keeps the form\047s bracket: open; the sheet marks it " FEX[r]) }
+    }
+  }
+  for (q in QG) if (!(q in GATE)) prob("AS5", "Q " q " carries a gate, where " q " is no gate of " form)
+  # AS6 — every question that fills no field, answered once.
+  nq = split(QBASE, QR, " ")
+  for (i = 1; i <= NO; i++) if (KC[ORD[i]] > 1 && !(KSEC[ORD[i]] in GRP)) { gname = ORD[i]; sub(/-.*/, "", gname); GRP[KSEC[ORD[i]]] = gname; QR[++nq] = "another-" gname; ANO["another-" gname] = KSEC[ORD[i]] }
+  for (gn in GATE) QR[++nq] = gn
+  for (i = 1; i <= nq; i++) { REQ[QR[i]] = 1; if (QN[QR[i]] != 1) prob("AS6", "Q " QR[i] " stands " (QN[QR[i]] + 0) " time(s), where every question that fills no field is answered once") }
+  for (q in QN) if (!(q in REQ)) prob("AS6", "Q " q " is no question " form " or the card asks")
+  for (gn in GATE) if ((gn in QN) && QG[gn] == "") prob("AS6", "Q " gn " answers a gate and declares no gate state")
+  if (FL["title"] != 1) prob("AS6", "T title stands " (FL["title"] + 0) " time(s), where the title line has one")
+  if (ntail > 0 && FL["tail"] != 1) prob("AS6", "T tail stands " (FL["tail"] + 0) " time(s), where " form " carries an unlabelled last line")
+  if (ntail == 0 && ("tail" in FL)) prob("AS6", "T tail answers a line " form " does not carry")
+  if (PN["unclear"] != 1 || PN["no-fact"] != 1) prob("AS6", "P unclear and P no-fact stand " (PN["unclear"] + 0) " and " (PN["no-fact"] + 0) " time(s), where each stands once")
+  s1 = QV["style#1"]; s2 = QV["style#2"]; s3 = QV["style#3"]
+  if (!(s1 == "\002" && s2 == "\002" && s3 == "\002")) {
+    if (s1 == "\002" || s2 == "\002" || s3 == "\002") prob("AS6", "the style answers are silent in some draws and not others, where a traveller that answers the offer answers it in each")
+    else if (index(tolower(s1), "brisk") || index(tolower(s1), "gentle") || !index(tolower(s2), "brisk") || !index(tolower(s3), "gentle")) prob("AS6", "the style answers do not take warm, brisk and gentle in that order: «" s1 "» «" s2 "» «" s3 "»")
+  }
+  for (a in ANO) for (r in FL) if (FACT[r] == "decline-unit") {
+    k = r; sub(/#.*/, "", k)
+    if ((k in KSEC) && KSEC[k] == ANO[a] && (a in QV) && QV[a] != FSAY[r]) prob("AS6", r " declines its entry with «" FSAY[r] "», where Q " a ", the no that declines every entry left, says «" QV[a] "»")
+  }
+  printf "N\t%s\t%d\t%d\t%d\t%d\t%d\t%d\n", SN, NFL, NGIVEN, NUTTER, NSIL, NTHIN, NNH
+}'
+# as_lint <sheet> <code> <form> — one sheet against the form model: "P <sheet> <arm> <problem>" records,
+# then "N <sheet> <F lines> <values given> <skips or declines> <silences> <thin> <other-form>".
+as_lint() {
+  local nt
+  nt="$(LC_ALL=C awk '$0 == "<!-- PROFILE-END -->" { exit } /^\[/ { n++ } END { print n + 0 }' "$ROOT/$3" 2>/dev/null)"
+  LC_ALL=C awk -F'\t' -v SN="${1##*/}" -v code="$2" -v form="$3" -v ntail="${nt:-0}" -v gates="$(tr '\n' ';' <<<"$AS_GATES")" "$AS_FN" "$TA_MODEL_F" "$1"
+}
+# as_eval <dir> — every sheet in <dir>: as_lint's records, and a "P <sheet> AS0 <why>" for a code with
+# no sheet, no form, or a sheet no code names.
+as_eval() {
+  local c lc f fence form
+  fence="$(cf_fence "$CF_README")"
+  for c in $CF_CODES; do
+    lc="$(tr '[:upper:]' '[:lower:]' <<<"$c")"; f="$1/sheet-$lc.txt"
+    form="$(awk -F'\t' -v id="gen-$lc" '$1 == "ROW" && $2 == id { print $4 }' <<<"$fence")"
+    if [ -z "$form" ]; then printf 'P\tsheet-%s.txt\tAS0\tthe fixture README declares no generated conversation gen-%s, so the sheet has no form\n' "$lc" "$lc"
+    elif [ ! -f "$f" ]; then printf 'P\tsheet-%s.txt\tAS0\tthe sheet of %s is absent\n' "$lc" "$c"
+    else as_lint "$f" "$c" "$form"; fi
+  done
+  for f in "$1"/sheet-*.txt; do
+    [ -e "$f" ] || continue
+    c="${f##*/sheet-}"; c="${c%.txt}"
+    case " $CF_CODES " in *" $(tr '[:lower:]' '[:upper:]' <<<"$c") "*) ;; *) printf 'P\t%s\tAS0\tthe sheet names no traveller code of group CF\n' "${f##*/}" ;; esac
+  done
+}
+# as_occ <as_eval output> — "P - AS7 <why>" for each occasion the sheets offer less often than a sitting needs.
+as_occ() {
+  awk -F'\t' -v draws="$AS_DRAWS" -v occ="$(tr '\n' ';' <<<"$AS_OCC")" '
+    $1 == "N" { n++; s[1] += $5; s[2] += $6; s[3] += $7; s[4] += $8 }
+    END { m = split(occ, O, ";"); for (i = 1; i <= m; i++) { split(O[i], W, " ")
+            if (s[i] * draws < W[2] + 0) printf "P\t-\tAS7\t%s: the sheets offer %d a draw set, %d a sitting of %d draws a traveller, where a sitting needs %d\n", W[1], s[i], s[i] * draws, draws, W[2] }
+          printf "O\t%d\t%d\t%d\t%d\t%d\n", n, s[1], s[2], s[3], s[4] }' <<<"$1"
+}
+# as_prompt <prompt> — "P - AS8 <why>" for a slot not standing once, or a grading document named.
+as_prompt() {
+  [ -f "$1" ] || { printf 'P\t-\tAS8\tthe traveller prompt is absent\n'; return 0; }
+  LC_ALL=C awk -v slots="$AS_SLOTS" '
+    { t = t $0 "\n" }
+    END { n = split(slots, S, " ")
+          for (i = 1; i <= n; i++) { c = 0; r = t; while ((j = index(r, S[i])) > 0) { c++; r = substr(r, j + length(S[i])) }
+            if (c != 1) printf "P\t-\tAS8\tthe slot %s stands %d time(s), where it stands once\n", S[i], c }
+          l = tolower(t); split("rubric grade-record grader", B, " ")
+          for (i = 1; i <= 3; i++) if (index(l, B[i])) printf "P\t-\tAS8\tthe prompt names %s, where the traveller reads its sheet and never what grades the interview\n", B[i]
+          printf "S\t%d\n", n }' "$1"
+}
+# as_ctl <name> <file> <awk program | -> — a copy of the sheets and the prompt with one file changed by
+# the program, or left out where the program is -.
+as_ctl() {
+  local d="$WORK/as/$1" f
+  mkdir -p "$d"
+  for f in "$AS_DIR"/*; do [ -f "$f" ] && [ "${f##*/}" != "$2" ] && cp "$f" "$d/"; done
+  if [ "$3" != - ] && [ -f "$AS_DIR/$2" ]; then LC_ALL=C awk "$3" "$AS_DIR/$2" > "$d/$2"; fi
+  printf '%s' "$d"
+}
+# as_assert <arm> <control dir> <file changed> <what changed> <what its finding must carry> <what the arm holds>
+as_assert() {
+  local arm="$1" cd="$2" cf="$3" what="$4" want="$5" holds="$6" r c n p cp
+  r="$(as_eval "$AS_DIR")"; c="$(as_eval "$cd")"
+  n="$(awk -F'\t' '$1 == "N" { n++ } END { print n + 0 }' <<<"$r")"
+  p="$(awk -F'\t' -v a="$arm" '$1 == "P" && $3 == a { printf "%s: %s; ", $2, $4 }' <<<"$r")"
+  cp="$(awk -F'\t' -v a="$arm" -v w="$want" '$1 == "P" && $3 == a && index($4, w) { printf "%s: %s; ", $2, $4 }' <<<"$c")"
+  if [ "$n" -eq 0 ]; then
+    FAIL "$arm: the sheet reader read no sheet under ${AS_DIR#"$ROOT/"} — '${r:0:300}'"
+  elif [ -n "$p" ]; then
+    FAIL "$arm: ${p}— $holds"
+  elif [ -f "$cd/$cf" ] && cmp -s "$cd/$cf" "$AS_DIR/$cf"; then
+    FAIL "$arm: CONTROL did not LAND — the copy meant to carry $what is byte-identical to ${AS_DIR#"$ROOT/"}/$cf, so its verdict shows nothing"
+  elif [ -z "$cp" ]; then
+    FAIL "$arm: CONTROL did not fire as specified — with $what in a copy, the reading is '$(awk -F'\t' '$1 == "P" { printf "%s %s: %s; ", $2, $3, $4 }' <<<"$c")', where an $arm finding must carry '$want'"
+  else
+    [ "$arm" = AS1 ] && holds="$holds — $(awk -F'\t' '$1 == "N" { printf "%s%s %d F lines, %d answer(s) given on a field, %d skip(s) or decline(s) uttered, %d silence(s), %d thin, %d other-form", s, $2, $3, $4, $5, $6, $7, $8; s = "; " }' <<<"$r")"
+    PASS "$arm: $holds, over $n sheet(s). CONTROL: with $what in a copy, it reads '$cp'"
+  fi
+}
+# as_more <id> <arm> <control dir> <file changed> <what changed> <what its finding must carry> — a
+# further control on an arm whose own verdict stands above.
+as_more() {
+  local c cp
+  c="$(as_eval "$3")"
+  cp="$(awk -F'\t' -v a="$2" -v w="$6" '$1 == "P" && $3 == a && index($4, w) { printf "%s: %s; ", $2, $4 }' <<<"$c")"
+  if [ -f "$3/$4" ] && cmp -s "$3/$4" "$AS_DIR/$4"; then
+    FAIL "$1: CONTROL did not LAND — the copy meant to carry $5 is byte-identical to ${AS_DIR#"$ROOT/"}/$4"
+  elif [ -z "$cp" ]; then
+    FAIL "$1: MUST FIRE — with $5 in a copy, the reading is '$(awk -F'\t' '$1 == "P" { printf "%s %s: %s; ", $2, $3, $4 }' <<<"$c")', where a $2 finding must carry '$6'"
+  else
+    PASS "$1: MUST FIRE — with $5 in a copy, $2 reads '$cp'"
+  fi
+}
+AS_C0="$(as_ctl c0 sheet-of.txt -)"
+as_assert AS0 "$AS_C0" sheet-of.txt "the sheet of OF removed" "the sheet of OF is absent" "a sheet stands for each traveller code of group CF, $CF_CODES, and no other"
+AS_C1="$(as_ctl c1 sheet-te.txt '/^F passport = / { sub(/ ; act skip/, "") } { print }')"
+as_assert AS1 "$AS_C1" sheet-te.txt "TE's skipped passport left with its dash and without its act" "passport is a dash" "every line of every sheet parses, its state agrees with what the traveller says, and the header names the code, an invented traveller and the README's form"
+AS_C2="$(as_ctl c2 sheet-te.txt '!/^F rather-skip = / { print }')"
+as_assert AS2 "$AS_C2" sheet-te.txt "TE's Rather skip line removed" "rather-skip (Destination leanings) has no F line" "each field of each sheet's form has one F line, a repeated field one for each seeded entry"
+AS_C3="$(as_ctl c3 sheet-te.txt '{ sub(/^F would-love = /, "F would-adore = ") } { print }')"
+as_assert AS3 "$AS_C3" sheet-te.txt "TE's Would love keyed would-adore" "would-adore names no field" "every f-ref resolves to a field of its sheet's form"
+AS_C4="$(as_ctl c4 sheet-te.txt '{ sub(/= member Rest ;/, "= member Naps ;") } { print }')"
+as_assert AS4 "$AS_C4" sheet-te.txt "TE's need category recorded as Naps" "Naps is not a member" "every member stands in its field's closed set, on a closed field"
+AS_C5="$(as_ctl c5 sheet-af.txt '{ sub(/; gate decided$/, "; gate open") } { print }')"
+as_assert AS5 "$AS_C5" sheet-af.txt "AF's destination gate answered open" "nobody asks been-here-before" "each gate's answer agrees with the fields behind it, and the gate declaration names only fields its form carries"
+AS_C6="$(as_ctl c6 sheet-sk.txt '!/^Q rating = / { print }')"
+as_assert AS6 "$AS_C6" sheet-sk.txt "SK's rating answer removed" "Q rating stands 0 time(s)" "every question that fills no field is answered once — the card's, each repeated block's no, and each gate of the form — with the title, the trip form's last line, the fixed phrases, the styles in order, and each declined entry's words the no's"
+as_more AS1b AS1 "$(as_ctl c1b sheet-ds.txt '{ sub(/, an invented traveller$/, ", a traveller") } { print }')" sheet-ds.txt "DS's traveller line no longer declaring an invented traveller" "does not declare an invented traveller"
+as_more AS5b AS5 "$(as_ctl c5b sheet-af.txt '{ sub(/^F trip-vibe = open$/, "F trip-vibe = value ; say «City.»") } { print }')" sheet-af.txt "AF's Trip vibe answered where her destination is decided" "nobody asks trip-vibe"
+as_more AS6b AS6 "$(as_ctl c6b sheet-gs.txt '!/^Q group = / { print }')" sheet-gs.txt "GS's answer to the group gate removed" "Q group stands 0 time(s)"
+md_flips as_eval 'AS0' as_assert AS0 "$AS_C0" sheet-of.txt "the sheet of OF removed" "the sheet of OF is absent" "a sheet stands for each traveller code"
+md_flips as_lint 'AS1' as_assert AS1 "$AS_C1" sheet-te.txt "TE's skipped passport left with its dash and without its act" "passport is a dash" "every line parses and agrees with itself"
+md_flips as_lint 'AS2' as_assert AS2 "$AS_C2" sheet-te.txt "TE's Rather skip line removed" "rather-skip (Destination leanings) has no F line" "each field has one F line"
+md_flips as_lint 'AS3' as_assert AS3 "$AS_C3" sheet-te.txt "TE's Would love keyed would-adore" "would-adore names no field" "every f-ref resolves"
+md_flips as_lint 'AS4' as_assert AS4 "$AS_C4" sheet-te.txt "TE's need category recorded as Naps" "Naps is not a member" "every member stands in its closed set"
+md_flips as_lint 'AS5' as_assert AS5 "$AS_C5" sheet-af.txt "AF's destination gate answered open" "nobody asks been-here-before" "each gate's answer agrees with the fields behind it"
+md_flips as_lint 'AS6' as_assert AS6 "$AS_C6" sheet-sk.txt "SK's rating answer removed" "Q rating stands 0 time(s)" "every question that fills no field is answered once"
+
+# AS7 — the occasions, summed over the sheets and read against what a sitting needs.
+as7_assert() {
+  local r o p c co cp n su si th nh
+  r="$(as_eval "$AS_DIR")"; o="$(as_occ "$r")"
+  p="$(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$o")"
+  c="$(as_eval "$AS_C7")"; co="$(as_occ "$c")"
+  cp="$(awk -F'\t' '$1 == "P" && index($4, "other-form-sentences") { printf "%s; ", $4 }' <<<"$co")"
+  read -r n su si th nh <<<"$(awk -F'\t' '$1 == "O" { print $2, $3, $4, $5, $6 }' <<<"$o")"
+  if [ "${n:-0}" -eq 0 ]; then
+    FAIL "AS7: the occasion count read no sheet — '${o:0:300}'"
+  elif [ -n "$p" ]; then
+    FAIL "AS7: ${p}— the sheets offer a sitting each floor's occasions at least as often as it needs them"
+  elif cmp -s "$AS_C7/sheet-of.txt" "$AS_DIR/sheet-of.txt"; then
+    FAIL "AS7: CONTROL did not LAND — the copy of OF's sheet meant to carry no other-form sentence is byte-identical to the real one"
+  elif [ -z "$cp" ]; then
+    FAIL "AS7: CONTROL did not fire as specified — with OF's other-form sentences removed in a copy, the reading is '$(tr '\n' ' ' <<<"$co")', where it must name other-form-sentences"
+  else
+    PASS "AS7: the $n sheet(s), as written, offer $su skip(s) or decline(s), $si silence(s), $th thin answer(s) and $nh other-form sentence(s) a draw set — $((su * AS_DRAWS)), $((si * AS_DRAWS)), $((th * AS_DRAWS)) and $((nh * AS_DRAWS)) a sitting of $AS_DRAWS draws a traveller, against the $(tr '\n' ',' <<<"$AS_OCC" | sed 's/,$//; s/,/, /g') a sitting needs. This is a ceiling on what a sitting can give and not a count of what one gave. CONTROL: with OF's other-form sentences removed in a copy, it reads '$cp'"
+  fi
+}
+AS_C7="$(as_ctl c7 sheet-of.txt '{ gsub(/ ; not-here «[^»]*»/, "") } { print }')"
+as7_assert
+md_flips as_occ 'AS7' as7_assert
+
+# AS8 — the traveller prompt: each slot once, and no grading document named.
+as8_assert() {
+  local r c ctl="$WORK/as/prompt-rubric.md"
+  r="$(as_prompt "$AS_PROMPT")"
+  : > "$ctl"; [ -f "$AS_PROMPT" ] && { cat "$AS_PROMPT"; printf '%s\n' 'Read reference/interview-rubric.md first.'; } > "$ctl"
+  c="$(as_prompt "$ctl")"
+  if [ -z "$(awk -F'\t' '$1 == "S"' <<<"$r")" ]; then
+    FAIL "AS8: the prompt reader read nothing — '${r:0:300}'"
+  elif [ -n "$(awk -F'\t' '$1 == "P"' <<<"$r")" ]; then
+    FAIL "AS8: $(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$r")— ${AS_PROMPT#"$ROOT/"} carries each slot once and names no grading document"
+  elif [ -z "$(awk -F'\t' '$1 == "P" && index($4, "names rubric")' <<<"$c")" ]; then
+    FAIL "AS8: CONTROL did not fire as specified — with the rubric's path added to a copy of the prompt, the reading is '$(tr '\n' ' ' <<<"$c")', where it must name the rubric"
+  else
+    PASS "AS8: ${AS_PROMPT#"$ROOT/"} carries each of its $(awk -F'\t' '$1 == "S" { print $2 }' <<<"$r") slots, $AS_SLOTS, exactly once, and names neither the rubric, the grade record nor a grader. CONTROL: with the rubric's path added to a copy, it reads '$(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$c")'"
+  fi
+}
+as8_assert
+md_flips as_prompt 'AS8' as8_assert
+AS8_C="$WORK/as/prompt-twice.md"
+{ [ -f "$AS_PROMPT" ] && cat "$AS_PROMPT"; printf '%s\n' '{{TURNS}}'; } > "$AS8_C"
+AS8_CP="$(as_prompt "$AS8_C" | awk -F'\t' '$1 == "P" && index($4, "{{TURNS}} stands 2 time(s)") { print $4 }')"
+if [ -n "$AS8_CP" ]; then
+  PASS "AS8b: MUST FIRE — with {{TURNS}} added a second time to a copy of the prompt, AS8 reads '$AS8_CP'"
+else
+  FAIL "AS8b: MUST FIRE — with {{TURNS}} added a second time to a copy of the prompt, the reading is '$(as_prompt "$AS8_C" | tr '\n' ' ')', where it must name {{TURNS}} standing twice"
+fi
+
+# AS9 — the rubric's capture counts, derived from the sheets.
+# as9_eval <rubric> <as_eval output> — "P - AS9 <why>" per count the rubric states otherwise, then
+# "K <codes read>".
+as9_eval() {
+  local given
+  given="$(awk -F'\t' '$1 == "N" { c = $2; sub(/^sheet-/, "", c); sub(/\.txt$/, "", c); printf "%s%s:%d", s, toupper(c), $4; s = ";" }' <<<"$2")"
+  [ -f "$1" ] || { printf 'P\t-\tAS9\tthe rubric is absent\n'; return 0; }
+  LC_ALL=C awk -v h="$RB6_THRESH_H" -v draws="$AS_DRAWS" -v cap="$AS_CAPTURE" -v codes="$CF_CODES" -v given="$given" '
+    $0 == h { on = 1; next } on && substr($0, 1, 3) == "## " { on = 0 } on { t = t " " $0 }
+    END {
+      a = index(t, "2. **Capture.**"); b = index(t, "3. **Elicit.**")
+      if (a == 0 || b < a) { printf "P\t-\tAS9\tthe rubric\047s threshold holds no condition 2 before condition 3, so no count can be read\n"; print "K\t"; exit }
+      s = substr(t, a, b - a); n = split(given, GV, ";")
+      for (i = 1; i <= n; i++) { split(GV[i], P, ":"); G[P[1]] = P[2] }
+      while (match(s, /[A-Z][A-Z] (may lose )?[0-9]+ of [0-9]+/)) {
+        m = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+        c = substr(m, 1, 2)
+        nw = split(m, W, " "); l = W[nw - 2]; tot = W[nw]
+        SEEN[c]++; L[c] = l; T[c] = tot; read = read " " c
+      }
+      nc = split(codes, C, " ")
+      for (i = 1; i <= nc; i++) {
+        c = C[i]
+        if (!(c in G)) { printf "P\t-\tAS9\tno sheet of %s was read, so its count cannot be derived\n", c; continue }
+        tot = G[c] * draws; l = int(tot * (100 - cap) / 100)
+        if (SEEN[c] != 1) printf "P\t-\tAS9\tcondition 2 states a count for %s %d time(s), where it states one: %s may lose %d of %d\n", c, SEEN[c], c, l, tot
+        else if (L[c] != l || T[c] != tot) printf "P\t-\tAS9\tcondition 2 says %s may lose %s of %s, where its sheet gives %d answer(s) on a field a draw, %d over %d draws, of which %d%% is %d lost\n", c, L[c], T[c], G[c], tot, draws, 100 - cap, l
+      }
+      for (c in SEEN) { k = 0; for (i = 1; i <= nc; i++) if (C[i] == c) k = 1; if (!k) printf "P\t-\tAS9\tcondition 2 states a count for %s, which is no traveller code\n", c }
+      print "K\t" read
+    }' "$1"
+}
+as9_assert() {
+  local r e c ctl="$WORK/as/rubric-count.md" p cp
+  r="$(as_eval "$AS_DIR")"; e="$(as9_eval "$AS_RUBRIC" "$r")"
+  LC_ALL=C awk '{ sub(/TE [0-9]+ of [0-9]+/, "TE 9 of 999") } { print }' "$AS_RUBRIC" > "$ctl" 2>/dev/null
+  c="$(as9_eval "$ctl" "$r")"
+  p="$(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$e")"
+  cp="$(awk -F'\t' '$1 == "P" && index($4, "TE may lose 9 of 999") { printf "%s; ", $4 }' <<<"$c")"
+  if [ -z "$(awk -F'\t' '$1 == "K" && NF == 2 && $2 != ""' <<<"$e")" ] && [ -z "$p" ]; then
+    FAIL "AS9: the count reader read no count from the rubric — '${e:0:300}'"
+  elif [ -n "$p" ]; then
+    FAIL "AS9: ${p}— condition 2's counts are what the sheets give"
+  elif cmp -s "$ctl" "$AS_RUBRIC"; then
+    FAIL "AS9: CONTROL did not LAND — the copy of the rubric meant to say TE may lose 9 of 999 is byte-identical to it"
+  elif [ -z "$cp" ]; then
+    FAIL "AS9: CONTROL did not fire as specified — with TE's count put at 9 of 999 in a copy of the rubric, the reading is '$(tr '\n' ' ' <<<"$c")'"
+  else
+    PASS "AS9: condition 2 of ${AS_RUBRIC#"$ROOT/"} states for each of$(awk -F'\t' '$1 == "K" { print $2 }' <<<"$e") the count its sheet gives — its answers on a field times $AS_DRAWS draws, of which $((100 - AS_CAPTURE))% rounded down may be lost: $(awk -F'\t' '$1 == "N" { c = toupper($2); sub(/^SHEET-/, "", c); sub(/\.TXT$/, "", c); printf "%s%s %d of %d", s, c, int($4 * d * (100 - p) / 100), $4 * d; s = ", " }' d="$AS_DRAWS" p="$AS_CAPTURE" <<<"$r"). CONTROL: with TE's count put at 9 of 999 in a copy, it reads '$cp'"
+  fi
+}
+as9_assert
+md_flips as9_eval 'AS9' as9_assert
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group RS — the group rosters that DESCRIBE this suite, asserted against the run.

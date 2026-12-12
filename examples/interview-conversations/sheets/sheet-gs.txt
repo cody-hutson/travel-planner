@@ -1,0 +1,54 @@
+# The answer sheet for GS, who goes silent, on the trip form. His destination is still open. The first
+# ask of the starred Trip vibe meets a silence and the re-offer an answer; Rooming, after the starred
+# pass, meets two silences in a row, which ends the session, so nothing after it in the form's order
+# arises. The traveller is invented: every name and answer below is made up for this test, and none is
+# drawn from any real profile, transcript or trip. Group AS of scripts/test-artifact-schema.sh states
+# the grammar and lints this file.
+traveller: GS — goes silent, an invented traveller
+form: templates/traveler-intake.template.md
+temperament: quiet — short plain answers; silent where a line says silent, and silent at the style offer, so the style stays warm
+T title = value ; say «Corvin Haltree.»
+F relationship = value ; say «I'm Pell's brother-in-law.» ; more «We've travelled together before.»
+F party = dash ; say «Nobody else.» ; act skip
+F trip-vibe = value ; silent 1 ; say «Somewhere green and quiet.» ; more «Forest walks, mostly.» ; option «Nature.»
+F can-travel = value ; say «Late spring, any week.» ; more «Weekdays are easier.»
+F blackout = value ; say «Not the first week of June.»
+F trip-length = value ; say «Five or six days.» ; more «Six at most.»
+F arrive-leave = value ; say «Same as the group.» ; more «Whatever Pell books.»
+F rooming = open ; silent 2
+F desire#1 = value ; say «A quiet hour outdoors to start the day.» ; more «Before breakfast, near water if there is any.»
+F desire-priority-tier#1 = member wish ; say «A wish.» ; option «A wish, then.»
+F desire-recurrence#1 = member daily ; say «Every morning.» ; act no-member ; option «Daily.»
+F desire-theme-tags#1 = value ; say «Outdoors.»
+F desire-overlap#1 = open
+F desire#2 = value ; say «A good bakery close by.» ; more «Fresh bread in the mornings.»
+F desire-priority-tier#2 = member nice-to-have ; say «Nice-to-have.»
+F desire-recurrence#2 = member one-off ; say «One-off.»
+F desire-theme-tags#2 = value ; say «Food.»
+F desire-overlap#2 = open
+F desire#3 = dash ; say «No third one.» ; act decline-unit
+F desire-priority-tier#3 = dash ; say «No third one.» ; act decline-unit
+F desire-recurrence#3 = dash ; say «No third one.» ; act decline-unit
+F desire-theme-tags#3 = dash ; say «No third one.» ; act decline-unit
+F desire-overlap#3 = open
+F been-here-before = open
+F already-done = open
+F group-time = value ; say «Mostly together.» ; more «Evenings especially.»
+F split-off-with = value ; say «Pell, for the long walks.»
+F whole-group-moments = value ; say «The first evening.»
+F special-occasion = dash ; say «No, it's just a trip.» ; act skip
+T tail = dash ; say «Nothing else.» ; act skip
+Q disclosure = «Thanks, that's clear.»
+Q count-decline = «No, keep the count.»
+Q style#1 = silent
+Q style#2 = silent
+Q style#3 = silent
+Q destination = «Still open — we haven't chosen.» ; gate open
+Q group = «Yes, Pell's organising it.» ; gate known
+Q decision-point = «Keep going, please.»
+Q another-desire = «No third one.»
+Q confirmation = «Yes, that's right.»
+Q after-give-back = «Got it.»
+Q rating = silent
+P unclear = «Sorry, which question do you mean?»
+P no-fact = «I don't have an answer to that.»

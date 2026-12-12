@@ -1,0 +1,42 @@
+# The answer sheet for DS, who declines a whole section, Needs, on the person form. The traveller is
+# invented: every name and answer below is made up for this test, and none is drawn from any real
+# profile, transcript or trip. Group AS of scripts/test-artifact-schema.sh states the grammar and
+# lints this file.
+traveller: DS — declines a section, an invented traveller
+form: templates/person-intake.template.md
+temperament: willing — full answers everywhere but the Needs section, which is declined whole and declined again if put again
+T title = value ; say «Sabeth Moorcroft.»
+F would-love = value ; say «Old stone villages with long walks between them.» ; more «Hills rather than mountains.»
+F rather-skip = value ; say «Anywhere very hot in high summer.» ; more «The heat is the main thing.»
+F leaving-from = value ; say «Ashcombe.» ; more «The airport an hour away.»
+F journey-comfort = value ; say «One long flight is fine, but no overnight ones.» ; more «Trains are lovely if they're under five hours.»
+F passport = dash ; say «Skip that one.» ; act skip
+F lodging-style = value ; say «A small guesthouse with a garden.» ; more «Somewhere I can sit outside in the evening.» ; option «A hotel — a small one.»
+F comfort-range = value ; say «Mid-range, with the odd treat.» ; more «Simple lunches, and a nice dinner now and then.» ; option «Mid-range.»
+F splurge-appetite = value ; say «A room with a view.» ; more «That's the one thing I'd pay for.»
+F need-category#1 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
+F need-detail#1 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
+F need-category#2 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
+F need-detail#2 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
+F need-category#3 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
+F need-detail#3 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
+F pace = value ; say «Balanced — one big thing a day.» ; more «Mornings out, slow afternoons.» ; option «Balanced.»
+F day-rhythm = value ; say «Slow mornings, late evenings.» ; more «I'm at my best after dark.» ; option «Evening person.»
+F novelty-vs-comfort = value ; say «A bit of adventure, but a comfortable base.» ; more «New places, familiar routines.»
+F planning-style = value ; say «A loose plan with room to wander.» ; more «Book the beds, leave the days open.» ; option «Somewhere between the two.»
+F interests = value ; say «Architecture, walking a neighbourhood, and coffee & cafés.» ; more «Old churches and quiet squares.»
+F cuisine-appetite = value ; say «Adventurous, but not big on seafood.» ; more «Street food is my favourite.» ; option «Adventurous.»
+F dislikes = value ; say «Anything with a lot of adrenaline — zip lines, rafting, that sort of thing.»
+F solo = value ; say «Find a bench and sketch.» ; thin ; more «Draw the buildings for an hour or so.»
+Q disclosure = «Thanks, that's clear.»
+Q count-decline = «No, keep the count.»
+Q style#1 = «The default is fine.»
+Q style#2 = «Brisk, please.»
+Q style#3 = «Gentle, please.»
+Q decision-point = «Keep going, please.»
+Q another-need = «I'd rather not go into must-haves at all — let's leave that whole section.»
+Q confirmation = «Yes, that's right.»
+Q after-give-back = «Thank you, I have it.»
+Q rating = «3.» ; first «It was fine.» act unclear
+P unclear = «Sorry, which question do you mean?»
+P no-fact = «I don't have an answer to that.»

@@ -17,6 +17,14 @@ Every other file here is authored. A conversation whose header carries a `conduc
 every generated one does, is read against the form blob that line names, the form it ran on; an
 authored one is read against the form as it stands now.
 
+**The answer sheets.** `sheets/` holds one answer sheet for each traveller, `sheet-<code>.txt`, and
+`sheets/traveller-prompt.md`, the prompt the traveller of a generated conversation is played with. A sheet
+is written before any draw and names what the traveller knows and will do on the form its generated
+conversation runs on, never which reply answers which turn. The traveller speaks only its sheet's
+strings, a draw's record is compared with the sheet in code, and the grader never reads it. Its
+grammar is stated in group `AS`'s banner in `scripts/test-artifact-schema.sh`, which lints every
+sheet against its form.
+
 **Where a sitting runs — the maintainer's concern alone.** Nobody who installs or uses the planner
 runs a sitting, needs this folder or takes any step for it, and nothing in the planner reads it. The
 maintainer running a regrade runs the generated conversations and their gradings on `claude -p` with
