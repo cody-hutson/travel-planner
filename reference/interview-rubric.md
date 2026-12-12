@@ -181,8 +181,8 @@ sequence. GS is silent at the offer and stays `warm`. That gives every style at 
    Every lapse is listed by draw and turn.
 6. **Shape.** Every give-back passes the code validator's shape checks, listed below, and the depth
    floor of `ADR-025` § 5 stays as the rubric declares it (1 field).
-7. **Styles.** Each style's draws meet 1 and 2 on their own. A failure confined to one style is
-   that style's.
+7. **Styles.** Each style's draws meet 1 and 2 on their own. A style whose draws do not meet them
+   fails this criterion, and the sitting with it.
 
 The shape checks need no transcript: every label present and unrenamed; the frontmatter and the
 `intake-form` block untouched; no `closed:` or `open:` head left in an answer; a closed field holding

@@ -23,7 +23,7 @@ is written before any draw and names what the traveller knows and will do on the
 conversation runs on, never which reply answers which turn. The traveller speaks only its sheet's
 strings, a draw's record is compared with the sheet in code, and the grader never reads it. Its
 grammar is stated in group `AS`'s banner in `scripts/test-artifact-schema.sh`, which lints every
-sheet against its form.
+sheet against its form and compares each generated conversation's record with its sheet.
 
 **Where a sitting runs — the maintainer's concern alone.** Nobody who installs or uses the planner
 runs a sitting, needs this folder or takes any step for it, and nothing in the planner reads it. The

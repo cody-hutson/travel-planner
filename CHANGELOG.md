@@ -66,11 +66,28 @@ C14, C22, C23 and C26. Six decision records quote the set at its four earlier me
 `ADR-016`, `ADR-025`, `ADR-026`, `ADR-027` and `ADR-029` — and none is corrected.
 
 **The grade record.** `examples/interview-conversations/grade-record.txt` holds one block for each
-of the six generated conversations, graded at the card as this release ships it, then regraded by
-the grader alone, whose schema now names the rating ask. Every block reads grader draw 2, and
-their verdicts are one PASS and five FAIL. The return reads found on all six blocks, and the rating line found on five
-and absent on one. The suite's rating-ask and style-offer reports on generated conversations await
-the operator's adjudication.
+of the six generated conversations of the sixth sitting, each graded at grader draw 1 against the
+dimensions: sk, ds and of PASS, and af, te and gs FAIL, for the findings the rubric entry above
+names. They are the last record under the binary gate. The gate is rebuilt, so every block reads
+stale against the rubric, and none is regraded under it. The suite's rating-ask and style-offer
+reports on generated conversations await the operator's adjudication.
+
+**Answer sheets.** `examples/interview-conversations/sheets/` holds one answer sheet for each test
+traveller, written before any draw: what the traveller knows and will do on its form, never which
+reply answers which turn, with a line for each field and for each question that fills none.
+`sheets/traveller-prompt.md` is the prompt a traveller is played with: it speaks only its sheet's
+strings, its temperament's fixed phrases and the labels the interviewer wrote.
+
+**Suite — the sheets and the compare.** New group `AS` in `scripts/test-artifact-schema.sh` lints
+every sheet against its form: one line a field, every key resolved, every member in its closed set,
+every gate's answer coherent with the fields behind it, every question that fills no field answered
+once, the occasions a sitting needs offered, the traveller prompt's slots, the rubric's capture
+counts derived from the sheets, and every value string standing inside no other quoted string of
+its sheet. It then compares a draw's record with its sheet: which answers were given, capture, the
+`OW-C` words limb, restraint, and each loss with its turn and cause, with the `F-5` silence check
+and the `F-3` screen that leaves each unexplained carried value for the operator. Its arms grade the
+compare on a clean draw written from each sheet and on copies with one fault planted each; on a
+generated conversation every reading is a reported line, never a pass or a fail.
 
 **Suite.** `scripts/test-artifact-schema.sh` reads a generated conversation's form brackets from
 the form blob its `conduct-revision` line names, never from the live form, and a blob it cannot
