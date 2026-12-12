@@ -455,7 +455,14 @@ jobs:
     name: Artifact schema suite (test-artifact-schema.sh)
     runs-on: ubuntu-latest
     steps:
+      # Full history, not the default depth of one: group CF reads each generated conversation
+      # against the form blob its conduct-revision line names (THE PINNED FORM, read by cf_pin and
+      # proved by arm CF-PIN). Once a form changes after a conversation is generated, that blob
+      # stands only in an earlier commit, which a shallow clone does not hold, and the conversation
+      # reads NOT EVALUATED, which fails the run.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       # No Node setup step: this suite is pure bash and POSIX text processing. It needs
       # no Node, no gh and no network, but it does need mawk and gawk from the runner image;

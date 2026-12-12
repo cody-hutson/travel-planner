@@ -1,4 +1,4 @@
-# ADR-045 OW-C cross row: the value is the form placeholder wording
+# ADR-045 OW-C cross row: a value that holds words neither the person nor the form said fails OW-C
 conversation: owc-cross
 provenance: invented traveller and invented answers, authored at Stage 6
 origin: authored

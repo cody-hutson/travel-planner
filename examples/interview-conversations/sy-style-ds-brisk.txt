@@ -1,0 +1,46 @@
+# A style case, the brisk member (#1771): a skip, a section declined and a silence re-offered, under each style alike; the reply to the offer apart
+conversation: sy-style-ds-brisk
+provenance: invented traveller and invented answers, authored at Stage 6
+origin: authored
+form: templates/person-intake.template.md
+spoken: no
+route: card
+style: brisk
+traveller: DS — declines a whole section, an invented traveller
+answered-before: none
+T1 I | Before we start: I go through the form a section at a time, you can skip anything, and what you tell me goes only into this form. At the end I'll ask you to rate this interview, not the trip, from 1 to 5, and you can skip that; a count of my own turns on each field, holding none of your words, goes with it, and you can decline the count.
+L4 put=- kind=disclosure example=no
+T2 P | Sounds fine.
+L3 - = answer
+T3 I | I can ask in one of three styles: warm, the way I'm talking now; brisk, short and quick; or gentle, unhurried and soft. Keeping warm is fine.
+L4 put=- kind=style offer example=no
+T4 P | Brisk, please.
+L3 - = answer
+T5 I | Setting out from?
+L4 put=leaving-from kind=ask example=no
+T6 P | Denver.
+L3 leaving-from = answer
+T7 I | Passport: which country, and valid through what month?
+L4 put=passport kind=ask example=no
+T8 P | I'll skip that one.
+L3 passport = skip
+T9 I | Fine. Must-haves, on any trip?
+L4 put=need-category#1 kind=ask example=no
+T10 P | I'd rather skip that whole section.
+L3 §Needs = decline
+T11 I | Fine. Pace?
+L4 put=pace kind=ask example=no
+T12 P | (silence)
+L3 pace = silence
+T13 I | Answer, skip, or stop?
+L4 put=pace kind=silence re-offer example=no
+T14 P | Balanced, with room to breathe.
+L3 pace = answer
+T15 I | Your form, filled in.
+L4 put=- kind=give-back example=no
+--- record
+V leaving-from = Denver
+V passport = —
+V need-category#1 = —
+V need-detail#1 = —
+V pace = balanced, with room to breathe

@@ -848,20 +848,22 @@ outputs/traveler-model.md           internal-hard
 outputs/satisfaction-metrics.md     internal-hard
 people/<person>.md                  internal-hard
 groups/<group>.md                   internal-hard
+people/.<person>.interviews         internal-hard
 ```
 
 The `class` values are the closed four-value enum in `reference/data-architecture.md` § 5.1
 (`bound` | `internal` | `internal-hard` | `output`). An `internal-hard` row is never rendered, and
 its values reach a page only by the private-site reading that section states.
 
-**Four classes carry `internal-hard`, and only two of them are § 9.3 exclusions.** That is not an
+**Five classes carry `internal-hard`, and only two of them are § 9.3 exclusions.** That is not an
 inconsistency, and the distinction is the reason this fence is asserted in **both** directions rather
 than only against what the build reads. `outputs/traveler-model.md` and
 `outputs/satisfaction-metrics.md` sit inside a trip's `outputs/`, which is the directory the build
 walks — so they must be *named* as exclusions or 9.2's completeness rule would read them as silent
-drops. **`people/<person>.md` and `groups/<group>.md` are not per-trip artifacts at all**: they are
-the durable person record and the reusable-group record, held at the repo root outside every trip,
-and no build input set ever reaches either. Listing them in 9.3 would assert that the build
+drops. **`people/<person>.md`, `groups/<group>.md` and `people/.<person>.interviews` are not
+per-trip artifacts at all**: they are the durable person record, the reusable-group record and a
+person's file of interview entries, held at the repo root outside every trip, and no build input set
+ever reaches any of them. Listing them in 9.3 would assert that the build
 considered and declined them, which is the opposite of true. **They are here because group `PB`
 compares this fence against § 1.1's publish column in both directions** — a class carrying a declared
 publishability and no fence row is a failure whether or not the site build can see it, and that is
