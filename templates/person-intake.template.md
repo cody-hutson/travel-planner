@@ -165,9 +165,11 @@ output: people/<person>.md
 >
 > **If you have no must-haves at all, write `none`** rather than leaving it blank — blank
 > reads as *not answered yet*, and the planner treats an unanswered need as unknown, never
-> as none. **This is the one place `none` is used instead of the em dash**: everywhere else
-> an em dash means "no answer", but for needs the difference between *"I have none"* and
-> *"not asked yet"* is load-bearing, so say it in words.
+> as none. **`none` means *"I have none"*, and only that.** It is the one answer this form
+> spells out where another field would take the em dash, because for needs the difference
+> between *"I have none"* and *"not asked yet"* is load-bearing. If you'd rather not say,
+> the em dash means "no answer" here as it does everywhere else, and is read as unknown,
+> never as none.
 
 - **Category:** [closed: One of: Heat / Mobility / Dietary-health / Rest / Budget cap / Timing / Sensory / Other — e.g., Heat]
 - ⭐ **Specific:** [Your personal detail — the *how much* and the *what exactly*. **One line is a complete first pass.** e.g., start with "no direct sun after early afternoon", sharpen later to "fades fast above ~82°F / 28°C in direct sun; needs shade or indoors by early afternoon on hot days." Skip the block entirely if this one doesn't apply to you.]
@@ -305,12 +307,14 @@ spending ceiling, a fixed time, noise or crowds — and say that they are only e
 never a list to choose from: the answer is theirs, whether or not it names one of
 them. One block per need, in their own words, as specific
 as they can make it — one line is a complete first pass, so take what they give you rather
-than pressing for more. If nothing is a hard must, write `none` rather than leaving it
-blank — blank reads as *not answered yet*, and the planner treats an unanswered need as
-unknown, never as none. **This is the one place `none` is used instead of the em dash**:
-everywhere else an em dash means "no answer", but for needs the difference between *"I have
-none"* and *"not asked yet"* is load-bearing, so say it in words. Do not link the need to
-any trip rule — that link is computed when a trip reads this record.
+than pressing for more. If they tell you nothing is a hard must, write `none` rather than
+leaving it blank — blank reads as *not answered yet*, and the planner treats an unanswered
+need as unknown, never as none. **`none` is written only when they tell you they have
+none.** It is the one answer this form spells out where another field would take the
+em dash, because for needs the difference between *"I have none"* and *"not asked yet"* is
+load-bearing. A skip or a decline here takes the em dash, as it does everywhere else, and
+never `none`. Do not link the need to any trip rule — that link is computed when a trip
+reads this record.
 
 ### Step 6 — Travel style & pace
 Offer packed, balanced, or relaxed. Then morning or evening person, how far they like to
