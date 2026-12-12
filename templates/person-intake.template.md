@@ -310,11 +310,11 @@ as they can make it — one line is a complete first pass, so take what they giv
 than pressing for more. If they tell you nothing is a hard must, write `none` rather than
 leaving it blank — blank reads as *not answered yet*, and the planner treats an unanswered
 need as unknown, never as none. **`none` is written only when they tell you they have
-none.** It is the one answer this form spells out where another field would take the
-em dash, because for needs the difference between *"I have none"* and *"not asked yet"* is
-load-bearing. A skip or a decline here takes the em dash, as it does everywhere else, and
-never `none`. Do not link the need to any trip rule — that link is computed when a trip
-reads this record.
+none.** It is the one answer this form spells out in words, because for needs the
+difference between *"I have none"* and *"not asked yet"* is load-bearing. A skip or a
+decline here is left with the em dash, as everywhere else. Never write `none` for one.
+Do not link the need to any trip rule — that link is computed when a trip reads this
+record.
 
 ### Step 6 — Travel style & pace
 Offer packed, balanced, or relaxed. Then morning or evening person, how far they like to
