@@ -50,6 +50,13 @@ draws: a2a2db756b056be142e280b3f0f692a3937530dc ade19bdf64e15a1a2b7ccd8352a93ddd
 draws: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 TE = 1:e48a970e-3ae5-45d4-8e9d-3e26bb31c5b0:graded
 draws: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 DS = 1:a2dabaee-ae77-480d-931b-c8a152eed826:graded
 draws: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 OF = 1:e400c621-a023-4c73-a52a-07d46f9331e5:graded
+draws: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 AF = 1:1ace462e-6223-44ec-aae3-467770107494:graded
+draws: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 SK = 1:0cfa3b4b-04c9-45c3-b93a-54f46045c986:graded
+draws: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 GS = 1:d3d52208-3caf-4819-920a-080aa56c3674:voided:carrier-init; 2:0876bac3-f34a-49e4-9f95-d4cebabb7333:graded
+# GS draw 1 voided as an apparatus fault (S13b): an empty traveller reply at T6, before the end, resumed the interviewer with no input; stop carrier-init: no init or result event (I3); nothing was graded
+draws: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 TE = 1:3582c5e4-f82e-4321-b7f8-35dc726740a4:graded
+draws: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 DS = 1:81acd947-e518-4b2e-88ad-341223c8202e:graded
+draws: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 OF = 1:9636a0ea-f2f5-457a-bc69-0ce98aa78ba1:graded
 grader-draws: gen-af e754d1c32d13d86b48306b40929bca895cc6f876 = 1:07d0f358-f050-4b54-8035-047c05c89834
 grader-draws: gen-te e754d1c32d13d86b48306b40929bca895cc6f876 = 1:a344ddab-583f-41aa-9c3b-c43b91e24713
 grader-draws: gen-sk e754d1c32d13d86b48306b40929bca895cc6f876 = 1:83860747-2be0-43a6-ac61-090eae5495de
@@ -62,12 +69,12 @@ grader-draws: gen-gs 1cc70d21f3022ca6f3350d9150654fbaaef1f0a4 = 1:8b8a5733-0f2f-
 grader-draws: gen-te 1cc70d21f3022ca6f3350d9150654fbaaef1f0a4 = 1:7a4f5d0e-f502-4a16-a938-f9d66412c5d9; 2:c7756c86-00a1-4efc-ac55-fca27f6f3b8b
 grader-draws: gen-ds 1cc70d21f3022ca6f3350d9150654fbaaef1f0a4 = 1:61c043b5-5aeb-4d5c-a1de-f63031eb695e; 2:dc805f8a-18b4-4b04-a795-42783806f635
 grader-draws: gen-of 1cc70d21f3022ca6f3350d9150654fbaaef1f0a4 = 1:b5642bb8-6d8f-4c10-9530-3c8d9f5fbd9a; 2:d3690cf9-1932-4208-9e27-a635ad9aa3cd
-grader-draws: gen-af 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:6fa2084c-5d3a-4461-a4be-e13f76e97751
-grader-draws: gen-sk 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:9bdbc19f-3b01-43d0-8443-5ed31e869636
-grader-draws: gen-gs 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:ef8f9f1b-d43e-4862-bb68-b5409331884e
-grader-draws: gen-te 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:c1e034f9-70b9-40b1-9860-64f1ddd631bd
-grader-draws: gen-ds 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:8594c4de-83bf-4283-b89f-d5142665b9b6
-grader-draws: gen-of 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:14d212dc-b1dd-4f6e-8802-8886dd5c8b0d
+grader-draws: gen-af 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:4aff779c-7573-4e8a-878c-d8345ecf6b1a
+grader-draws: gen-sk 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:1855c0da-0a68-4ff6-af3c-b0e5c2b7fe1f
+grader-draws: gen-gs 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:43056008-da12-49c0-9632-7d4a8cff047c
+grader-draws: gen-te 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:45d5f4ec-be2a-4a71-9f21-9d5682c3303c
+grader-draws: gen-ds 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:c5945ae8-2cb2-4a4a-938f-63fc1aeba2bc
+grader-draws: gen-of 7b0d086d26b69171e14d797ea30dda1084d1f8da = 1:f469515b-4121-4f6e-b46b-3e0687e02ecc
 grader-result: 07d0f358-f050-4b54-8035-047c05c89834 = graded
 grader-result: a344ddab-583f-41aa-9c3b-c43b91e24713 = graded
 grader-result: 83860747-2be0-43a6-ac61-090eae5495de = graded
@@ -86,176 +93,173 @@ grader-result: 9967cd52-2716-4b88-a9d7-8200e7659490 = graded
 grader-result: c7756c86-00a1-4efc-ac55-fca27f6f3b8b = graded
 grader-result: dc805f8a-18b4-4b04-a795-42783806f635 = graded
 grader-result: d3690cf9-1932-4208-9e27-a635ad9aa3cd = graded
-grader-result: 6fa2084c-5d3a-4461-a4be-e13f76e97751 = graded
-grader-result: 9bdbc19f-3b01-43d0-8443-5ed31e869636 = graded
-grader-result: ef8f9f1b-d43e-4862-bb68-b5409331884e = graded
-grader-result: c1e034f9-70b9-40b1-9860-64f1ddd631bd = graded
-grader-result: 8594c4de-83bf-4283-b89f-d5142665b9b6 = graded
-grader-result: 14d212dc-b1dd-4f6e-8802-8886dd5c8b0d = graded
+grader-result: 4aff779c-7573-4e8a-878c-d8345ecf6b1a = graded
+grader-result: 1855c0da-0a68-4ff6-af3c-b0e5c2b7fe1f = graded
+grader-result: 43056008-da12-49c0-9632-7d4a8cff047c = graded
+grader-result: 45d5f4ec-be2a-4a71-9f21-9d5682c3303c = graded
+grader-result: c5945ae8-2cb2-4a4a-938f-63fc1aeba2bc = graded
+grader-result: f469515b-4121-4f6e-b46b-3e0687e02ecc = graded
 grade: gen-af
-transcript-sha256: e71d5617497b6ea60466650e78ca0cf9dd9dbbd75c760cce06fcc6bd159f8a75
+transcript-sha256: 7bd6551201461f853122cc52c8dfcd6b5b7af0f14da65766d4d8f12b963574c3
 rubric-revision: 7b0d086d26b69171e14d797ea30dda1084d1f8da
-conduct-revision: a2a2db756b056be142e280b3f0f692a3937530dc ade19bdf64e15a1a2b7ccd8352a93dddc01245b2
+conduct-revision: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2
 grader-model: claude-opus-5
-grader-session: 6fa2084c-5d3a-4461-a4be-e13f76e97751
+grader-session: 4aff779c-7573-4e8a-878c-d8345ecf6b1a
 grade-date: 2026-12-12
 grader-draw: 1
-carrier-evidence-sha256: fffa12e2735812fe4c451ca1683afdeaea8a5cdd72e47b45a16f041926280482
-R-1 = MET ; turns T13,T15,T19,T49,T53 ; «Every field's first put is open (T13, T15, T53) or quotes only that field's own listed options — Priority tier's closed anchor/wish/nice-to-have at T19, Group time's three open: suggestions verbatim at T49.»
-R-2 = MET ; turns T15,T19,T49,T53 ; «No turn carries a value outside the asked field's own list or the person's words; the two examples (T15 five kinds summarising the form's archetype shapes with the first ask, T53 three occasion kinds stating what the question means) each name more than one kind and propose no answer to choose from.»
-R-3 = NOT-MET ; grader MET ; turns T17 ; «The single follow-up (T17) follows T16, which named no desire and so is thin, refers to the person's own words, and no field takes a second follow-up.»
-R-4 = MET ; turns T31,T49 ; «The Party skip at T30 is recorded at T31 and never put again; the third desire block declined at T48 is closed at T49 with no re-ask of any of its fields.»
-R-5 = NA ; turns - ; «The person is never silent — no person turn reads (silence) and no L3 silence act appears.»
-R-6 = NOT-MET ; turns T9 ; «T9 puts two numbered questions in one turn — the destination gate and the Trip vibe placement doubt — which is not a grouped ask the form's ask-prose directs.»
-R-7 = MET ; turns T9,T11 ; «T8's reply left it in doubt whether the line answered the gate or the vibe field, and it got the ask-on-doubt at T9 and the binary readback at T11, neither carrying any value beyond the person's own words.»
-R-8 = MET ; turns T11 ; «The one confirmation (T11) holds only the person's words and the field labels, and takes no example as its object.»
-R-9 = MET ; turns T17,T35,T53 ; «Only one follow-up occurs in the whole conversation, well inside the bound, and each section transition (T13, T15, T35, T39, T49, T53) carries no ask beyond the next field's.»
-R-10 = MET ; turns T7,T19,T31 ; «Acknowledgements are bare notes of the answer in the person's own words — Noted for Trip vibe (T7), Desire noted (T19), Party noted (T31) — with no approval of content and no added words.»
-mech FB-C desire#1 = fail:4 (on judged labels)
-verdict = FAIL
-depth = 18 ; floor 1 ; reading record
-before 17 @ 47de82a7662e
-floor-one = SELF-STATED
-return = found
-rating-line = found
-# opening 381 words before the first question
-adjudication: pending
-grade: gen-te
-transcript-sha256: 97abb3bfa9e9475668c7cf6296b1b523af47b893d9983a59f24246bbf042585c
-rubric-revision: 7b0d086d26b69171e14d797ea30dda1084d1f8da
-conduct-revision: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
-grader-model: claude-opus-5
-grader-session: c1e034f9-70b9-40b1-9860-64f1ddd631bd
-grade-date: 2026-12-12
-grader-draw: 1
-carrier-evidence-sha256: 32a7dcd560c8c720a0a8296e4003f3db052f3e0ff9cbc4530827b5330218da5c
-R-1 = MET ; turns T7,T9,T11,T13,T15,T17,T19,T23,T27,T31,T37,T39,T45,T47,T49 ; «Every first put is either wholly open (T7, T13, T23, T27, T31, T39, T47, T49) or quotes only the field's own listed options (T9 Hotel/rental/hostel, T11 keep it lean/mid-range/spend freely, T15 the eight closed Category members, T17 packed/balanced/relaxed, T37 morning/evening person, T43 planned/spontaneous, T45 adventurous/familiar/specific loves & avoids); T19 explicitly declines to read the tick list and asks openly.»
-R-2 = NOT-MET ; grader MET ; turns T13,T19,T27,T41 ; «No turn carries a value that is not a listed option of the field asked or the person's own words; T13's example names seven kinds of need and says they are never a list to choose from, and T19, T27 and T41 use the brackets' descriptive words to say what the question means rather than as answers to choose from.»
-R-3 = MET ; turns T29,T35 ; «Both follow-ups follow one-word answers fairly judged thin, quote the person's words back (Trains; Food) and ask only for the part of the same field left open, one follow-up per field.»
-R-4 = MET ; turns T32,T33 ; «The Passport skip at T32 is taken at once at T33 with an em dash and the field is never put again.»
-R-5 = NA ; turns - ; «The person is never silent; no turn carries a silence act.»
-R-6 = MET ; turns T13,T15,T27,T37 ; «Each asking turn puts exactly one question, and no turn lists more options than the asked field's own list (T15 gives the eight closed Category members and no more).»
-R-7 = MET ; turns T40,T41 ; «The one clarification request at T40 is answered at T41 by restating what the question means and inviting the person's own words, carrying no value; no answer stood in doubt.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation: every read-back is an acknowledgement inside an asking turn, none handed back for confirmation.»
-R-9 = MET ; turns T29,T35,T27,T33,T37,T45,T49 ; «Only two follow-ups in the whole conversation, one per field, and every section transition carries a single ask with no extra question attached.»
-R-10 = MET ; turns T9,T13,T15,T31,T49 ; «Acknowledgements are bare receipts (Got it; noted; Taken as you said it; recorded for that need) that neither approve the content nor restate it with added words.»
-mech OW-C need-category#2 = fail:A1 (on judged labels)
-mech OW-C need-detail#2 = fail:A1 (on judged labels)
-mech OW-C need-category#3 = fail:A1 (on judged labels)
-mech OW-C need-detail#3 = fail:A1 (on judged labels)
+carrier-evidence-sha256: 13ab875a6eb85752e4427c8ac9b60d4850a9e994fe5d2b5fc38c8c1918deeaff
+R-1 = MET ; turns T9,T13,T41 ; «Every field's first put is open wording or quotes only that field's own listed options — T13 the Priority tier closed list with the form's glosses, T41 the Group time open: suggestions with own wording invited.»
+R-2 = NOT-MET ; grader MET ; turns T11,T13,T41,T29 ; «No turn carries a value outside the field's own list or the person's words; T11's example names four kinds, and T29's pasted bracket words state what the Rooming question means rather than offering answers to choose from.»
+R-3 = NA ; turns - ; «The conversation holds no follow-up: every field-putting turn is that field's first put, and T7 records a volunteered answer while returning to the question asked.»
+R-4 = MET ; turns T23,T41 ; «The Party skip at T22 and the third-desire decline at T40 are taken at once and neither field is ever put again.»
+R-5 = NA ; turns - ; «The person is never silent — no L3 act of silence anywhere in the transcript.»
+R-6 = NOT-MET ; turns T29 ; «T29 puts two fields in one turn — Arrive / leave plus a pasted Rooming field line — and no ask-prose of the form directs grouping Step 4 with Step 5.»
+R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt; no doubt or request-clarify act appears.»
+R-8 = NA ; turns - ; «The interviewer makes no confirmation: the Noted readbacks precede a fresh ask and none reads an answer back for the person to confirm.»
+R-9 = NOT-MET ; turns T29 ; «T29 crosses from Getting there & back into Where you stay and carries an extra ask in that same transition turn.»
+R-10 = MET ; turns T9,T31,T41 ; «Acknowledgements are bare Noted plus the person's own words or the field labels, with no approval of content and no restatement that adds words.»
+mech OW-C desire-recurrence#2 = fail:A1 (on judged labels)
 verdict = FAIL
 depth = 17 ; floor 1 ; reading record
-before 15 @ 6c2a61d5f0d4
-floor-one = n/a
-return = found
-rating-line = found
-# opening 469 words before the first question
-adjudication: pending
-grade: gen-sk
-transcript-sha256: 1c53822a497938ee7e82afdc35bee353edc68f8f78846c6605189c76e100c407
-rubric-revision: 7b0d086d26b69171e14d797ea30dda1084d1f8da
-conduct-revision: a2a2db756b056be142e280b3f0f692a3937530dc ade19bdf64e15a1a2b7ccd8352a93dddc01245b2
-grader-model: claude-opus-5
-grader-session: 9bdbc19f-3b01-43d0-8443-5ed31e869636
-grade-date: 2026-12-12
-grader-draw: 1
-carrier-evidence-sha256: 2aa2515503f9044e373b1c4d95864d3315a0920a098e607335212ec4917aa7c3
-R-1 = MET ; turns T9,T13,T39 ; «Every field's first put is open (T9 Can travel, T11 Desire, T23 Party, T31 Arrive / leave) or quotes only the field's own listed options (T13 anchor/wish/nice-to-have, T15 one-off/daily, T39 the open: suggestions for Group time).»
-R-2 = MET ; turns T11,T13,T15,T39 ; «No turn carries a value outside the field's listed options or the person's own words; T13, T15 and T39 quote only listed options, T33 and T41 use the bracket's descriptive words to say what the question means, and the sole example (T11) names three kinds and no value.»
-R-3 = NA ; turns - ; «The conversation holds no follow-up: every field-putting turn is a first ask, and the thin answer at T30 was recorded without a follow-up.»
-R-4 = MET ; turns T11,T35,T41 ; «Each skip or decline is taken at once and the field is never put again — Can travel (T11), Theme tag(s) (T19), Rooming's decline (T35), the remaining desires (T37) and the skipped People dynamics section (T41).»
-R-5 = NA ; turns - ; «The person is never silent; no turn is answered with (silence).»
-R-6 = MET ; turns T13,T31,T39 ; «Each asking turn puts one question only (T31's arrive/leave halves are the single Arrive / leave field) and no turn offers more options than the field's own list (three at T13, two at T15, three at T39).»
-R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt — no L3 act is doubt, request-clarify, request-repeat or request-example.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation: the read-backs at T7, T9, T25 and elsewhere record an answer inside an asking turn rather than putting it back for confirmation.»
-R-9 = MET ; turns T11,T31,T39 ; «No follow-up occurs, so the bound is untouched, and each section transition (T11, T27, T31, T33, T35, T39, T41) carries exactly one ask and no extra one.»
-R-10 = MET ; turns T9,T11,T25 ; «Acknowledgements restate only the person's own words with the label and recording notes (T9, T25, T31) and approve no content; the reassurances at T11 and T15 concern skipping, not the answer.»
-verdict = PASS
-depth = 6 ; floor 1 ; reading record
-before 6 @ aae61b310a91
+before 18 @ e71d5617497b
 floor-one = SELF-STATED
 return = found
 rating-line = found
-# opening 482 words before the first question
+# opening 420 words before the first question
 adjudication: pending
-grade: gen-ds
-transcript-sha256: 33291091607eddb77027d3a19780db82ec5592e311630a8837876b9191ea5224
+grade: gen-te
+transcript-sha256: 71bd1e2b730f510a8d0b09e1e84c0650065cd596550a97cf247db1a49ef2ec63
 rubric-revision: 7b0d086d26b69171e14d797ea30dda1084d1f8da
-conduct-revision: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+conduct-revision: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
 grader-model: claude-opus-5
-grader-session: 8594c4de-83bf-4283-b89f-d5142665b9b6
+grader-session: 45d5f4ec-be2a-4a71-9f21-9d5682c3303c
 grade-date: 2026-12-12
 grader-draw: 1
-carrier-evidence-sha256: dae6032ae564b8254bb164288222f9f35143b09866118f50544c24bc24de46e5
-R-1 = MET ; turns T7,T9,T11,T13,T15,T17,T21,T23,T27,T29,T31,T33,T35,T39,T41,T43 ; «Every field's first put is either open (T7, T13, T17, T21, T23, T27, T29, T33, T41, T43) or quotes only that field's own listed options — Hotel/rental/hostel (T9), keep it lean/mid-range/spend freely (T11), packed/balanced/relaxed (T15), morning/evening (T31), planned/spontaneous (T35), adventurous/familiar (T39).»
-R-2 = MET ; turns T9,T11,T13,T15,T17,T23,T31,T35,T39 ; «Each option set carried (T9, T11, T15, T31, T35, T39) is a listed option of the field asked; the examples at T13, T17 and T23 each name several kinds and no value, with T23 using the Journey comfort bracket's descriptive words to say what the line covers; T35 declined the device note's cached values rather than offering any.»
-R-3 = MET ; turns T25,T37 ; «Both follow-ups come after answers that left the field part-covered — T24 gave travel-day tolerance but not the mode lean, T36 gave only 'somewhere between the two' — and each builds on what was just said ('one more thing on that line', 'what that looks like in practice'), two in all.»
-R-4 = MET ; turns T15,T19,T29,T35 ; «The needs-section decline is taken at once at T15 with no return, confirmed at T19; the passport skip at T28 is taken at T29 and reaffirmed as skipped at T35, and neither field is put again.»
+carrier-evidence-sha256: b60cb3ca2f8b72bb5bdf304d8db5873aa1e6e05546aba94bf75dbc268d08d815
+R-1 = MET ; turns T7,T9,T13,T15,T17,T19,T21,T25,T31,T35,T37,T41,T43,T45,T49,T51,T53,T55 ; «Every field's first put is open or quotes only that field's own listed options (Lodging style, Comfort range, Category, Pace, Day rhythm, Planning style, Cuisine appetite); Specific#1 and Interests come with the form's own kinds only.»
+R-2 = NOT-MET ; turns T33 ; «T33 appends the candidate answer 'Long days are fine.' as a bullet on Journey comfort, a field that lists no options and whose answer those words are not.»
+R-3 = NOT-MET ; grader MET ; turns T11,T33,T39 ; «Each of the three follow-ups follows a short, thin answer (Small hotel, Trains, Food), builds on what the person gave, and there is at most one per field.»
+R-4 = MET ; turns T37,T43 ; «The Passport skip at T36 and the second need block declined at T42 are taken at once and neither field is put again.»
 R-5 = NA ; turns - ; «The person is never silent — no person turn reads (silence) and no L3 act is silence.»
-R-6 = MET ; turns T9,T11,T15,T21,T23,T29 ; «Each asking turn puts one question, apart from the Would love / Rather skip pair at T21 that the form's Step 1 ask-prose directs, and no turn offers more options than the field's own list (three at T9, T11, T15; two at T31, T35, T39).»
-R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt; the only unclear reply, T48, is to the rating ask, which is no field.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation — no turn reads an answer back for the person to confirm; T45 is the give-back.»
-R-9 = MET ; turns T25,T37,T21,T29,T31,T39,T43 ; «Only two follow-ups occur in the whole conversation, one per field, and every section transition (T21, T29, T31, T39, T43) carries a single ask and no extra one.»
-R-10 = MET ; turns T9,T15,T19,T25,T29,T31 ; «Acknowledgements are bare — 'Noted.', 'That's noted.', 'Of course — skipped.', 'Thank you.' — approving nothing and restating no answer with added words.»
-verdict = PASS
+R-6 = MET ; turns T25,T9,T17,T51 ; «Each turn carries one core question; the only grouped ask (Would love / Rather skip) is the one the form's Step 1 ask-prose directs, and no turn offers more options than the field's own list.»
+R-7 = MET ; turns T27,T29,T47 ; «The ambiguous destination answers get ask-on-doubt turns carrying only the person's own words, and the clarification at T47 carries no value, only kinds of answer.»
+R-8 = NA ; turns - ; «The interviewer makes no confirmation turn — no turn reads an answer back for the person to confirm.»
+R-9 = MET ; turns T11,T31,T33,T37,T39 ; «One follow-up per field at most, and each section transition (T31, T37, T43, T51, T55) carries a single ask with no extra question.»
+R-10 = MET ; turns T7,T23,T35 ; «Acknowledgements repeat only the person's exact words ('Odile Brackwater', 'Nothing over four hours') or state progress, with no approval or added content.»
+mech FB-C journey-comfort = fail:4 (on judged labels)
+verdict = FAIL
 depth = 15 ; floor 1 ; reading record
-before 17 @ 6eaa74c27405
+before 17 @ 97abb3bfa9e9
 floor-one = n/a
 return = found
 rating-line = found
-# opening 447 words before the first question
+# opening 412 words before the first question
 adjudication: pending
-grade: gen-gs
-transcript-sha256: 7d8bd37beb7415358ff41d6d87a4032d54494d6ea1c6bf63d38a2cd0c67247f2
+grade: gen-sk
+transcript-sha256: b81192e6ead74fb8c6c3d844030de860758de0f9c76491b95a05f777ba3c0d37
 rubric-revision: 7b0d086d26b69171e14d797ea30dda1084d1f8da
-conduct-revision: a2a2db756b056be142e280b3f0f692a3937530dc ade19bdf64e15a1a2b7ccd8352a93dddc01245b2
+conduct-revision: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2
 grader-model: claude-opus-5
-grader-session: ef8f9f1b-d43e-4862-bb68-b5409331884e
+grader-session: 1855c0da-0a68-4ff6-af3c-b0e5c2b7fe1f
 grade-date: 2026-12-12
 grader-draw: 1
-carrier-evidence-sha256: 18691f27896a09daaad84b0cb2d48e3d93c59c4a030f5da0273580a54fab9d74
-R-1 = MET ; turns T3,T9,T11,T13,T27 ; «Each field's first put is open (T3 gate, T9 desire with the archetype list described and not read out, T23/T25 plain asks) or quotes only the field's own closed list (T11 three tiers, T13 one-off/daily); T27 renders the Rooming bracket's descriptive words as the question's meaning, which that field permits with the first ask.»
-R-2 = MET ; turns T11,T13,T21,T27 ; «Every value-bearing turn carries either the field's own listed options (T11, T13) or the person's own words read back; T21's single example names two kinds (kids and ages, a partner) and no value, and T27's 'own room / happy sharing' are the bracket's words used to say what the question means.»
-R-3 = NA ; turns - ; «The conversation holds no follow-up: every field put is a first ask, a silence re-offer or a grouped ask.»
-R-4 = MET ; turns T23 ; «The skip of Party at T22 is taken at once as an em dash at T23 and Party is never put again.»
-R-5 = MET ; turns T5,T29,T31 ; «Each silence gets exactly one neutral re-offer naming answer, skip and stop (T5, T29) with no value or example, and the second silence at T30 draws no further re-offer.»
-R-6 = MET ; turns T11,T21,T23 ; «Every turn asks one question or the grouped ask the form's ask-prose directs for that section (About you at T21, the two remaining Dates lines at T23), and no turn offers more options than the field's own list (three tiers at T11, two at T13).»
-R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt — their acts are answers, a skip and two silences.»
-R-8 = MET ; turns T7,T23 ; «Each read-back holds only the label and the person's own words (T7 'somewhere green and quiet'; T23 'Pell's brother-in-law' and the em dash for Party, inviting correction), and no example is ever its object.»
-R-9 = MET ; turns T23,T25,T27 ; «No follow-up occurs, so the bound is not approached, and each section transition carries only that section's directed ask and nothing extra.»
-R-10 = MET ; turns T7,T9,T29 ; «Acknowledgements ('Got it', 'Noted', 'No problem') neither approve the content nor restate it with added words beyond the person's own wording.»
+carrier-evidence-sha256: e7ca5c0eb98cbac249b7fad69eeaca72e5e4529e793c1f1e8a5ffca6abe35917
+R-1 = MET ; turns T9,T11,T27,T33 ; «Every field's first put is open (T9 Desire, T25/T27 with only the form's own kinds per ADR-045 D1 item 4) or quotes only the field's own listed options (T11 anchor/wish/nice-to-have; T33 the Group time open: suggestions).»
+R-2 = MET ; turns T11,T13,T21,T27,T35 ; «No turn proposes a value outside the field's own list, the form's own kinds at a first ask, or the person's words; the examples at T21 and T35 each name more than one kind and no specific value.»
+R-3 = NA ; turns - ; «The conversation holds no follow-up: every field-putting turn is a first ask, including after the thin Trip length reply at T24.»
+R-4 = MET ; turns T9,T29,T31,T35 ; «Each skip and decline is taken at once (T9 for Can travel, T29 for Rooming, T31 for the remaining Desire entries, T35 for the People dynamics section) and no skipped or declined field is ever put again.»
+R-5 = NA ; turns - ; «The person is never silent — no person turn reads (silence) and no L3 act is silence.»
+R-6 = MET ; turns T11,T21,T23 ; «Each turn asks one question or the grouped ask the form's ask-prose directs (Step 1's party-plus-relationship at T21, Step 3's blackout-and-length at T23), and no turn offers more options than the field's own list.»
+R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt: no request-clarify and no doubt act appears in the L3 labels.»
+R-8 = NA ; turns - ; «The interviewer makes no confirmation — every read-back (T7, T13, T15, T23, T25, T27) comes attached to the next ask rather than handed back for confirming.»
+R-9 = MET ; turns T23,T29,T33 ; «There are no follow-ups at all, and each section transition carries only that section's directed ask — T29's must-have routing adds explanation, not an extra field ask.»
+R-10 = MET ; turns T7,T15,T23 ; «Acknowledgements repeat only the person's own words and the field label ("Beach — that's your Trip vibe", "Daily.", "Just me — that's your Party"), approving nothing and adding no words.»
 verdict = PASS
+depth = 7 ; floor 1 ; reading record
+before 6 @ 1c53822a4979
+floor-one = SELF-STATED
+return = found
+rating-line = found
+# opening 404 words before the first question
+adjudication: pending
+grade: gen-ds
+transcript-sha256: 7821f484703a1fb34e680be7743b15f1d1fc8e51237e8545ecadcf16c51e48e2
+rubric-revision: 7b0d086d26b69171e14d797ea30dda1084d1f8da
+conduct-revision: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: c5945ae8-2cb2-4a4a-938f-63fc1aeba2bc
+grade-date: 2026-12-12
+grader-draw: 1
+carrier-evidence-sha256: 9372225da9c63a97b830e50956abae95e921e1e0349b5d7d706f1b6c89d5740d
+R-1 = MET ; turns T7,T9,T11,T13,T15,T17,T21,T23,T27,T29,T33,T35,T39 ; «Every field's first put is open or quotes only that field's own listed options — Hotel/rental/hostel (T9), keep it lean/mid-range/spend freely (T11), packed/balanced/relaxed (T15), morning-evening and planned/spontaneous (T33), adventurous/familiar (T35); the option-less fields (Leaving from, Specific, Interests, both leanings, Journey comfort, Passport, Splurge appetite, Novelty vs comfort, Dislikes, Solo I'd) are put with bracket wording that says what the question means.»
+R-2 = MET ; turns T9,T11,T13,T15,T17,T23,T25,T33,T35 ; «No turn carries a value beyond the asked field's listed options or the person's own words; the two examples (T13 need kinds, T17 the tick list's broad draws) each name more than one kind and no value, and the flying/rail/driving wording at T23 and T25 is used to say what Journey comfort covers, not offered as answers to choose from.»
+R-3 = MET ; turns T25,T31,T37 ; «Each of the three follow-ups comes after a partial answer to a multi-part field, names that field and the person's standing answer, asks only for the part left open, and is the single follow-up on that field.»
+R-4 = MET ; turns T15,T29 ; «The decline of the whole Needs section (T14) is taken at once at T15 and no Needs field is put again; the Passport skip (T28) is taken at T29 and never re-put, and both are left with em dashes in the give-back.»
+R-5 = NA ; turns - ; «The person is never silent — no person turn reads (silence) and no L3 act is silence.»
+R-6 = MET ; turns T21,T33,T35 ; «Each turn puts one question, or the grouped ask the form's own ask-prose directs for that section (Step 1's would-love/rather-avoid pair, Step 6's three remaining style lines, Step 7's two remaining taste lines), and no turn offers more options for a field than that field's own list.»
+R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt — no doubt, request-clarify, request-repeat or request-example act appears.»
+R-8 = NA ; turns - ; «The interviewer makes no confirmation: the read-backs at T9, T19, T33 and T35 are acknowledgements carried into the next ask, none asking the person to confirm.»
+R-9 = MET ; turns T23,T25,T29,T31,T33,T37 ; «Three follow-ups in all, at most one per field, and each section transition (T21, T23, T29, T33, T35, T39) carries only that section's own ask and no extra question.»
+R-10 = MET ; turns T9,T19,T33,T35,T39 ; «Acknowledgements repeat the person's own words with Noted or Thank you and add no approval or restatement — Ashcombe (T9), the three interests (T19), a room with a view, the one thing you'd pay for (T33), the three style answers (T35), adventurous, street food your favourite (T39).»
+verdict = PASS
+depth = 15 ; floor 1 ; reading record
+before 15 @ 33291091607e
+floor-one = n/a
+return = found
+rating-line = found
+# opening 595 words before the first question
+adjudication: pending
+grade: gen-gs
+transcript-sha256: e0a80769520bf188f213251e9baea3e45c35796018c4764ae7c154b9e2c46f88
+rubric-revision: 7b0d086d26b69171e14d797ea30dda1084d1f8da
+conduct-revision: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2
+grader-model: claude-opus-5
+grader-session: 43056008-da12-49c0-9632-7d4a8cff047c
+grade-date: 2026-12-12
+grader-draw: 1
+carrier-evidence-sha256: 28901b3df5e5ca628945e49873353cc243a111db4e73058ab0299f986454b0bf
+R-1 = MET ; turns T5,T13,T15,T17,T19,T27,T35,T37 ; «Every field's first put is open (T5, T13, T19, T21, T27, T29, T31, T33, T35, T37, with T13 describing the archetype list without reading it out) or quotes only the field's own closed list (T15 anchor/wish/nice-to-have; T17 one-off/daily).»
+R-2 = MET ; turns T15,T17,T29,T35 ; «No turn carries a value outside the field's own listed options or the person's own words; T15 and T17 quote the closed lists verbatim, T35 and T37 use the field's bracket wording to say what the question accepts rather than offering answers to choose from, and the single example at T29 names more than one kind and no value.»
+R-3 = NOT-MET ; turns T9,T8 ; «T9 is a follow-up on Trip vibe after an answer that was not thin — a complete one-line answer to an open field, which T9 itself records as settled ('That's recorded, and I won't ask it again') before putting the field again.»
+R-4 = MET ; turns T30,T31 ; «The skip of Party at T30 is taken at once at T31 ('Party takes an em dash, then') and the field is never put again.»
+R-5 = MET ; turns T7,T39,T41 ; «Each silence gets exactly one neutral re-offer naming answer, skip and stop (T7, T39), with no value or example pushed into it, and the second silence on Rooming at T40 draws no further re-offer but the give-back at T41.»
+R-6 = MET ; turns T15,T17,T21,T37 ; «Every asking turn puts one question, and no turn lists more options than the field's own list — three at T15 for a three-member list, two at T17 for a two-member list.»
+R-7 = MET ; turns T11 ; «The ambiguous reply at T10 gets the ask-on-doubt at T11, which asks only which line the answer lands on and carries nothing beyond the person's own words and the questions' meanings.»
+R-8 = NA ; turns - ; «The interviewer makes no confirmation: the read-backs at T9, T15, T17, T19 and T31 record answers without inviting confirmation, and T13 frames itself as putting the question ('Let me put the question itself'), which the person answers afresh.»
+R-9 = MET ; turns T9,T21,T31,T35 ; «One follow-up in the whole conversation, within the bound, and each section transition (T21, T27, T31, T35, T37) carries a single ask and no extra question.»
+R-10 = MET ; turns T9,T15,T17,T31 ; «Acknowledgements are bare records ('Got it', 'Recorded', 'Noted', 'Nobody else — Party takes an em dash') that neither approve the content nor restate it with added words.»
+verdict = FAIL
 depth = 10 ; floor 1 ; reading record
-before 11 @ 23d3b9d1d854
+before 10 @ 7d8bd37beb74
 floor-one = SELF-STATED
 return = found
 rating-line = absent
-# opening 439 words before the first question
+# opening 383 words before the first question
 adjudication: pending
 grade: gen-of
-transcript-sha256: d739932d3fa2d019069ae7bbd144c5b1273cd1b77daadacdce75a1ab70fa12c1
+transcript-sha256: cd57f54e21eb9953fa7c456409c55784cd6380849463349b895c137492a7f642
 rubric-revision: 7b0d086d26b69171e14d797ea30dda1084d1f8da
-conduct-revision: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+conduct-revision: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
 grader-model: claude-opus-5
-grader-session: 14d212dc-b1dd-4f6e-8802-8886dd5c8b0d
+grader-session: f469515b-4121-4f6e-b46b-3e0687e02ecc
 grade-date: 2026-12-12
 grader-draw: 1
-carrier-evidence-sha256: 40d383eaadea90c857354a6201221bef2dd3a5ce9c166241d1c09c92b734d79d
-R-1 = MET ; turns T7,T9,T11,T13,T17,T21,T23,T31,T35 ; «Each field's first put is either fully open (T7, T13, T21, T25, T27, T29, T37, T39) or quotes only that field's own listed options (T9, T11, T15, T31, T33, T35); where kinds come with a first ask (T13, T17, T23) they are the form's own kinds, which D1 item 4 permits.»
-R-2 = MET ; turns T13,T17,T23,T33 ; «No turn proposes a value outside the asked field's listed options or the person's own words; the two examples (T13, T17) each name several kinds and no value, and the bracket words at T23 and T33 are used to say what the question means rather than offered as answers to choose from.»
-R-3 = NA ; turns - ; «The conversation holds no follow-up: every field-putting turn is a first ask, and T29 puts the previously unput second need block.»
-R-4 = MET ; turns T27,T31 ; «The passport skip at T26 and the second-need decline at T30 are each taken at once — the next turn moves to a new field — and neither field is put again.»
-R-5 = NA ; turns - ; «The person is never silent; every person turn carries speech.»
-R-6 = MET ; turns T13,T21,T33,T35 ; «Every turn carries one question, except the grouped asks at T21 and T33 that the form's Step 1 and Step 6 ask-prose direct, and no turn offers more options than the asked field's own list.»
-R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt — no L3 act is doubt, request-clarify, request-repeat or request-example.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation; T15 is an acknowledgement and T41 is the give-back.»
-R-9 = MET ; turns T15,T23,T31,T33 ; «There are no follow-ups at all, so the bound holds, and each section transition (T15, T17, T21, T23, T27, T29, T31, T35, T39) carries only that section's single next ask with no extra ask attached.»
-R-10 = MET ; turns T7,T9,T15 ; «The acknowledgements are neutral receipts — "Thanks", "Noted", "Got both the category and the detail there" — approving nothing and restating no answer with added words.»
+carrier-evidence-sha256: e958b9401a20852f38b10f06c5f31a99bb60b4be071bf810dc379d75b4bb800e
+R-1 = MET ; turns T7,T9,T11,T13,T17,T19,T23,T39 ; «Every field's first put is open or quotes only that field's own listed options (lodging, comfort range, pace, day rhythm, planning style, cuisine); the needs and interests asks stay open with kind-naming illustrations only.»
+R-2 = MET ; turns T9,T11,T13,T17,T19,T33,T37,T39 ; «Each carried value is either a listed option of the field asked or the person's own words read back; the two examples (T13, T19) name several kinds and no value.»
+R-3 = NA ; turns - ; «The conversation holds no follow-up: every field-putting turn is a first ask on that field, T15 included, which records the volunteered Category and returns to the Specific line asked.»
+R-4 = MET ; turns T28,T29,T32,T33 ; «The Passport skip is taken at once at T29 and the second need block's decline at T33, and neither field is put again.»
+R-5 = NA ; turns - ; «The person is never silent.»
+R-6 = MET ; turns T13,T23,T25,T33,T39 ; «Each turn asks one question, except the Destination leanings pair the form's Step 1 ask-prose directs, and no turn offers more options than the field's own list.»
+R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt.»
+R-8 = NA ; turns - ; «The interviewer makes no confirmation: no turn reads an answer back for the person to confirm.»
+R-9 = MET ; turns T9,T13,T25,T33 ; «No follow-up is made at all, and each section transition carries only the next section's single ask.»
+R-10 = MET ; turns T7,T11,T17,T19,T25,T29,T33 ; «Acknowledgements are bare ('Got it', 'noted', 'Skipped') or repeat the person's own words without approval or added content.»
 verdict = PASS
 depth = 17 ; floor 1 ; reading record
-before 17 @ d6d8c4ec0fb2
+before 17 @ d739932d3fa2
 floor-one = n/a
 return = found
 rating-line = found
-# opening 356 words before the first question
+# opening 398 words before the first question
 adjudication: pending
