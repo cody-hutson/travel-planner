@@ -443,7 +443,7 @@ travel-planner/
 │   ├── command-reference.md       ← the whole command surface in one table (verb, arguments, required trip state)
 │   ├── data-architecture.md       ← engine-wide data architecture (artifact model, identity, serialization, publishability, lifecycle classes, schema version)
 │   ├── data-model.md              ← satisfaction-layer data architecture (storage homes, reconciliation, write ownership)
-│   ├── interview-rubric.md        ← the interview rubric (the dimensions a grader reads an interview conversation against, each with its traces and pass level; no interviewer reads it)
+│   ├── interview-rubric.md        ← the interview rubric (the floors, losses and lapses a draw of an interview conversation is graded by, and the threshold a sitting passes at; no interviewer reads it)
 │   ├── load-class-model.md        ← load-class model (what loads a file and when, the classification rule, the byte parameters a size assertion reads)
 │   ├── publishing-runbook.md      ← the publish script's operator reference (passphrase, repo name, updating, listing, takedown, what private protects)
 │   ├── region-reference.md        ← every block-owned form's regions in one table, each with its writer-table row and verdict (derived — what /trip-record interview reads)

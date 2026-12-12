@@ -441,11 +441,11 @@
 #        verdict stream under every engine and the reader under every locale, no ND in a count, a
 #        generated verdict reported and never failed, the compound and typography probes pinned, and
 #        no harness text in a generated conversation's turns
-#   RB   the interview rubric, reference/interview-rubric.md: its dimension table parses, every row
-#        carrying a unique id, its traces, a pass level and an NA condition; its conversation rule and
+#   RB   the interview rubric, reference/interview-rubric.md: its floor table parses, F-1 to F-6,
+#        each naming its check and the labels it rests on; its classes, its retired dimensions and
 #        its not-graded lines anchored; ADR-045's A1..A5 and kinds cited by name and held by neither;
-#        no interviewer input naming it; its grading sections anchored, the threshold sentence word
-#        for word; and the grade record — one block per generated conversation, its verdict the
+#        no interviewer input naming it; its grading sections anchored, the seven threshold
+#        conditions word for word; and the grade record — one block per generated conversation, its verdict the
 #        conversation rule's over its mech lines, no MET against an unruled mechanical fail or ND, and
 #        no re-roll — each with a control on a copy
 #   PJ   the traveller projection, scripts/project-traveler-data.sh, sourced and driven over a
@@ -23438,9 +23438,9 @@ fi
 # ── The rubric's floors, read once for two groups. rb_floor stands here, before group NC, because
 # NC5 reads the floor one first — the grade record's floor-one value the rubric declares is exempt
 # from it (PA-012 Q2) — and group RB grades the depth lines against the same reading (RB4, RB4.D).
-RB6_THRESH_H='## The threshold #1330 reads'
+RB6_THRESH_H='## The threshold'
 # rb_floor <rubric> — "FLOOR <depth floor> <floor one on a trip-form record> <on a person-form
-# record>", read from the rubric's § The threshold #1330 reads, the floor's single home (#1330 AC1);
+# record>", read from the rubric's § The threshold, the floor's single home (#1330 AC1);
 # a cell is empty where the reading finds nothing.
 rb_floor() {
   [ -f "$1" ] || { printf 'FLOOR\t\t\t\n'; return 0; }
@@ -34485,84 +34485,100 @@ md_flips ta_model    'FB-C-class' fbc_assert
 md_flips ft_row_set  'FB-C-seam'  fbc_assert
 
 # ═════════════════════════════════════════════════════════════════════════════════
-# Group RB — the interview rubric: its dimension table, its conversation rule and its not-graded
-# lines; its citations of ADR-045's closed lists; its isolation from every interviewer input; and its
-# grading sections, the threshold sentence above all. The grade record's arms, RB4, RB5 and RB7, follow
-# them under a banner of their own
+# Group RB — the interview rubric: its classes, its floor table and its retired dimensions; its
+# not-graded lines; its citations of ADR-045's closed lists; its isolation from every interviewer
+# input; and its grading sections, the threshold's seven conditions above all. The grade record's arms,
+# RB4, RB5 and RB7, follow them under a banner of their own
 #
-# reference/interview-rubric.md is what a grader reads an interview conversation against. Its
-# dimensions are #1765 § 6's, each traced to the finding's items read with the corrections first,
-# each with a pass level and an NA condition; where ADR-045 decides a point the dimension follows the
-# record. This group grades the file's SHAPE and its ISOLATION. It never grades a grade: whether a
-# conversation is MET on a dimension is a grader's judgment, read against this file, and nothing here
-# runs one.
+# reference/interview-rubric.md is what a draw of an interview conversation is graded against, and
+# the threshold a sitting of draws passes at. Every finding is a floor breach, a loss or a lapse; each
+# floor names its check and the labels it rests on; and the dimensions earlier revisions graded stand
+# in a table of their own, each with where it went, because a block graded at one of those revisions
+# still names them. This group grades the file's SHAPE and its ISOLATION. It never grades a grade:
+# nothing here reads a draw against this file.
 #
 # ── THE ARMS ─────────────────────────────────────────────────────────────────────────────────────
-#   RB1  the dimension table under "## The dimensions" parses: every row carries the header's cell
-#        count, its Dim cell is an R-<n> id, the ids are unique, and each row carries its traces (a
-#        #1765 item id), its pass level and its NA condition, each column found by its header label.
-#        The conversation rule's bullets under "## The conversation rule" — PASS, a mechanical fail,
-#        a mechanical ND, the disputed-dimension route, a whole citation against a bullet another
-#        dimension cites by number, and the precedence where more than one holds (#2214) — and the
-#        three not-graded lines under "## Not graded" are anchored, each in exactly one bullet.
-#        CONTROLS: a copy of the rubric with the mechanical-ND bullet deleted is red, naming it; so
-#        is a copy with the whole-citation bullet deleted, and one with the precedence bullet deleted.
+#   RB1  the floor table under "## The floors" parses: every row carries the header's cell count, its
+#        Floor cell is an F-<n> id, the ids are exactly F-1 to F-6 in that order, and each row states
+#        what holds, names its check and names the labels it rests on, each column found by its header
+#        label. The floors' own sentences — F-3's zero tolerance when nobody takes the value up, F-2's
+#        outer bound, a floor with no occasion reading NOT EXERCISED, and a disagreement on the field a
+#        turn puts reading ND — each stand once in that section. The three classes under
+#        "## The classes" and the three not-graded lines under "## Not graded" are anchored, each in
+#        exactly one bullet. The table under "## The retired dimensions" parses: an R-<n> id a row,
+#        unique, each with a disposition of the closed set and where it goes. CONTROLS on copies: F-3's
+#        labels cell made the em dash, F-2's row deleted, F-3's zero-tolerance sentence cut, and R-5's
+#        disposition made the em dash, each red, naming what it broke.
 #   RB2  the rubric cites ADR-045's A1..A5 — the first and the last id nu_list reads, as a backticked
 #        range — and the kinds of interviewer turn by name, and holds neither list: no row of D2 item
 #        4's shape, neither of term 7's list markers, and no kind nu_list reads written as an italic
-#        name. CONTROL (SEAM-5): an A1 row planted in a copy is red.
+#        name. CONTROL (SEAM-5): an A1 row planted in a copy, below the floors heading, is red.
 #   RB3  no interviewer input names the rubric: interview-rubric in any spelling — case folded, with a
 #        hyphen, an underscore, a space or nothing between the two words — occurs in none of the
 #        conduct file, the interview card, the three forms, skills/trip-record/SKILL.md and the root
 #        SKILL.md, each opened. CONTROL: the rubric's path planted on a copy of the interview verb's
 #        **Reads:** line is found.
-#   RB6  the rubric's grading sections stand, each heading exactly once and below the dimension
-#        table, and each anchored: "## How a grade is produced" on the grader's inputs, the form at
-#        the sitting's pinned commit among them, its L4 for each interviewer turn, R-1, R-2 and R-6
-#        judged against the form's own option lists, the verdict derived by the conversation rule and
-#        never taken from the grader, "on judged labels" and the no-re-roll rule; "## Its limits" on
-#        each of its limits, each in exactly one bullet; and "## The threshold #1330 reads" on the
-#        threshold sentence, held here word for word as the design states it and standing exactly
-#        once in its section and once in the file, and on its three bullets. The limit on a dated
-#        grade names the one check that asks for work on a stale grade (#2214 item 2, Q-6), and the
-#        clause it replaced, that a stale grade is reported and never failed, stands nowhere in the
-#        file, read case folded over its lines joined. CONTROLS: a copy whose threshold sentence
-#        grades MET where it grades PASS is red, naming the sentence; a copy with the old clause put
-#        back on the dated-grade line is red, naming the clause; and a copy with "Only one check asks
-#        for work on a stale grade" cut from its line is red, naming that anchor.
+#   RB6  the rubric's grading sections stand, each heading exactly once and below the floor table, and
+#        each anchored: "## How a grade is produced" on the grader's inputs, the form at the sitting's
+#        pinned commit among them and the traveller's answer sheet never among them, the fidelity
+#        void, its L4 for each interviewer turn, its returning no class, finding or verdict, the
+#        result never taken from the grader, "on judged labels" and the no-re-roll rule; "## Its
+#        limits" on each of its limits, each in exactly one bullet; and "## The threshold" on its
+#        draws, the seven conditions a sitting passes on, each held here word for word as the design
+#        states them and standing exactly once in its section and at most once in the file, and the
+#        four ways a serious lapse cannot hide, each in exactly one bullet. The sentence the seven
+#        replaced, that the threshold takes no average, stands nowhere in the file, read case folded
+#        over its lines joined; nor does the clause the dated grade's limit replaced, that a stale
+#        grade is reported and never failed. CONTROLS: a copy whose capture condition reads 90% where
+#        it reads 95% is red, naming condition 2; a copy with the no-average sentence put back is red,
+#        naming it; a copy with the old staleness clause put back on the dated-grade line is red,
+#        naming the clause; and a copy with "Only one check asks for work on a stale grade" cut from
+#        its line is red, naming that anchor.
 # Each arm is NOT EVALUATED — a FAIL — when the rubric is absent, so an absent file never reads as a
 # shape that holds or an isolation that holds.
 #
 # WHAT A GREEN DOES NOT COVER: CLAUDE.md's tree names the rubric by its bare name inside a fence. That
 # cites nothing under the load-class rule, and the card route that generated conversations run on
 # loads no CLAUDE.md, so RB3 does not read it; a future run on the verb route, which loads the whole
-# engine, is the residual this leaves, and it is stated here rather than graded.
+# engine, is the residual this leaves, and it is stated here rather than graded. Nor does a green say
+# a check the floor table names exists yet: the table is the rubric's claim, and the arms that run
+# each check are their own groups' to grade.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
-echo "RB — the interview rubric: its table, its conversation rule, its citations of ADR-045, its isolation from every interviewer input, and its grading sections"
+echo "RB — the interview rubric: its classes, floors and retired dimensions, its citations of ADR-045, its isolation from every interviewer input, and its grading sections"
 
 RB_RUBRIC="$ROOT/reference/interview-rubric.md"
 mkdir -p "$WORK/rb"
-# rb_table <rubric> — the table under "## The dimensions": "HDR <cells>" then one "ROW <line> <cells>
-# <dim> <traces> <pass level> <NA when>" per row, tab-separated; or one "NE <why>" record.
-rb_table() {
+RB_FLOORS_H='## The floors'
+RB_RETIRED_H='## The retired dimensions'
+# rb_tab <rubric> <heading> <labels> — the table under the heading, its columns found by the header
+# labels <labels> names, joined by "|": "HDR <cells>", then one "ROW <line> <cells> <one cell for each
+# label, in that order>" per row, tab-separated; or one "NE <why>" record.
+rb_tab() {
   [ -f "$1" ] || { printf 'NE\tthe rubric is absent\n'; return 0; }
-  LC_ALL=C awk '
+  LC_ALL=C awk -v h="$2" -v cols="$3" '
     function rb_cells(s, C,   n, i) { sub(/^[ \t]*\|/, "", s); sub(/\|[ \t]*$/, "", s); n = split(s, C, "|"); for (i = 1; i <= n; i++) gsub(/^[ \t]+|[ \t]+$/, "", C[i]); return n }
     { L[++n] = $0 }
     END {
-      s = 0; for (i = 1; i <= n; i++) if (L[i] == "## The dimensions") { if (s) { print "NE\tthe heading ## The dimensions stands more than once"; exit } s = i }
-      if (!s) { print "NE\tno ## The dimensions heading"; exit }
+      nw = split(cols, W, "|")
+      s = 0; for (i = 1; i <= n; i++) if (L[i] == h) { if (s) { print "NE\tthe heading " h " stands more than once"; exit } s = i }
+      if (!s) { print "NE\tno " h " heading"; exit }
       for (i = s + 1; i <= n; i++) { if (substr(L[i], 1, 1) == "|" || substr(L[i], 1, 3) == "## ") break }
-      if (i > n || substr(L[i], 1, 1) != "|") { print "NE\tno table under ## The dimensions"; exit }
-      if (i + 1 > n || L[i + 1] !~ /^\|[-| :]+\|$/) { print "NE\tthe table under ## The dimensions has no separator row"; exit }
-      nh = rb_cells(L[i], H); cd = 0; ct = 0; cp = 0; cn = 0
-      for (k = 1; k <= nh; k++) { if (H[k] == "Dim") cd = k; if (H[k] == "Traces to, corrections first") ct = k; if (index(H[k], "Pass level") == 1) cp = k; if (H[k] == "`NA` when") cn = k }
-      if (!cd || !ct || !cp || !cn) { print "NE\tthe header lacks a Dim, a Traces to, a Pass level or an NA when column"; exit }
+      if (i > n || substr(L[i], 1, 1) != "|") { print "NE\tno table under " h; exit }
+      if (i + 1 > n || L[i + 1] !~ /^\|[-| :]+\|$/) { print "NE\tthe table under " h " has no separator row"; exit }
+      nh = rb_cells(L[i], H); miss = ""
+      for (w = 1; w <= nw; w++) { X[w] = 0; for (k = 1; k <= nh; k++) if (H[k] == W[w]) X[w] = k; if (!X[w]) miss = miss (miss == "" ? "" : ", ") W[w] }
+      if (miss != "") { print "NE\tthe header under " h " lacks the column(s) " miss; exit }
       printf "HDR\t%d\n", nh
-      for (i = i + 2; i <= n && substr(L[i], 1, 1) == "|"; i++) { m = rb_cells(L[i], C); printf "ROW\t%d\t%d\t%s\t%s\t%s\t%s\n", i, m, C[cd], C[ct], C[cp], C[cn] }
+      for (i = i + 2; i <= n && substr(L[i], 1, 1) == "|"; i++) { m = rb_cells(L[i], C); printf "ROW\t%d\t%d", i, m; for (w = 1; w <= nw; w++) printf "\t%s", C[X[w]]; printf "\n" }
     }' "$1"
 }
+# rb_table <rubric> — the retired dimensions: "ROW <line> <cells> <dim> <check it cites> <disposition>
+# <where it goes>". RB4 reads its ids, and rb_citemap its citations for RB4 and RB5, for the blocks
+# graded at a revision that graded them.
+rb_table() { rb_tab "$1" "$RB_RETIRED_H" 'Dim|Check it cites|Disposition|Where it goes'; }
+# rb_floors <rubric> — the floors: "ROW <line> <cells> <floor> <what holds> <check> <labels>".
+rb_floors() { rb_tab "$1" "$RB_FLOORS_H" 'Floor|What holds|Check|Labels it rests on'; }
 # rb_bullets <rubric> <heading> — each bullet of the section under the heading, its lines joined with
 # one space, one per line, prefixed "B<TAB>"; "SEC<TAB>0" when the heading is absent or repeated.
 rb_bullets() {
@@ -34576,77 +34592,121 @@ rb_bullets() {
          else if (b != "") b = b " " t }
     END { if (b != "" && on) print "B\t" b; if (hn != 1) print "SEC\t0"; else print "SEC\t1" }' "$1"
 }
-RB_RULE_ANCHORS="A conversation's grade is **\`PASS\`** when every dimension is \`MET\` or \`NA\` and none is \`ND\`
-**A mechanical check's fail**
-**A mechanical check's \`ND\`**
-grades **\`ND\`, never \`PASS\`**
-Both routes are the same as for a disputed dimension
-A dimension that cites a check whole is not marked by a fail of a bullet that another dimension cites by number
-An unruled mech line therefore outranks a ruling on the same dimension, upheld or overturned, until the mech line is ruled"
+# rb_section <rubric> <heading> — "AT<TAB><the heading's line><TAB><the floor table's heading
+# line><TAB><times the heading stands>", then "TXT<TAB><the section's lines, each trimmed, joined with
+# one space>" and "ALL<TAB><every line of the file, joined the same way>"; nothing when the rubric is
+# absent. Joining is what lets an anchor be read across the line a wrapped sentence breaks at.
+rb_section() {
+  [ -f "$1" ] || return 0
+  LC_ALL=C awk -v h="$2" -v fh="$RB_FLOORS_H" '
+    { t = $0; sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t); if (t != "") all = (all == "" ? t : all " " t) }
+    $0 == fh && !d { d = NR }
+    $0 == h { hn++; if (!at) at = NR; on = 1; next }
+    on && substr($0, 1, 3) == "## " { on = 0 }
+    on && t != "" { x = (x == "" ? t : x " " t) }
+    END { printf "AT\t%d\t%d\t%d\n", at, d, hn; printf "TXT\t%s\n", x; printf "ALL\t%s\n", all }' "$1"
+}
+# rb6_count <text> <anchor> — how many times the anchor stands in the text, read without overlap.
+rb6_count() {
+  LC_ALL=C awk -v a="$2" 'BEGIN { s = ARGV[1]; ARGV[1] = ""; c = 0; if (a != "") while ((i = index(s, a)) > 0) { c++; s = substr(s, i + length(a)) } print c }' "$1"
+}
+# The floors, by id in their order, and the dispositions a retired dimension may take — design § 7's.
+RB_FLOOR_IDS='F-1 F-2 F-3 F-4 F-5 F-6'
+RB_DISPOSITIONS='Retired Split Recast Kept'
+RB_CLASS_ANCHORS="**F — floor breach.** Zero tolerance, in every draw. Never pooled.
+**L — loss.**
+**P — lapse without effect.**"
+RB_FLOOR_ANCHORS="**\`F-3\` is zero tolerance even when nobody takes the value up.**
+after an answer, a field is put at most twice more
+A floor with no occasion in a sitting reads \`NOT EXERCISED\`, never clear.
+the check reads \`ND\` and the operator rules"
 RB_NG_ANCHORS="**\`RS-6\` — a meaning reversed
 *nothing before the core question*
 *implicit confirmation by default*"
-# rb1_eval <rubric> — one "P<TAB><problem>" per defect, or one "NE<TAB><why>"; then "N<TAB><rows><TAB><ids>".
+# rb1_eval <rubric> — one "P<TAB><problem>" per defect, or one "NE<TAB><why>"; then "N<TAB><floors>
+# <TAB><floor ids><TAB><retired rows><TAB><retired ids>".
 rb1_eval() {
-  local t r g a
-  t="$(rb_table "$1")"
-  if [ -z "$t" ]; then printf 'NE\tthe dimension table read nothing\n'; return 0; fi
+  local t r g a nf fl nr rl
+  t="$(rb_floors "$1")"
+  if [ -z "$t" ]; then printf 'NE\tthe floor table read nothing\n'; return 0; fi
   if [ -n "$(awk -F'\t' '$1 == "NE"' <<<"$t")" ]; then awk -F'\t' '$1 == "NE"' <<<"$t"; return 0; fi
-  awk -F'\t' '$1 == "HDR" { nh = $2 } $1 == "ROW" { r++; id = $4
-      if ($3 != nh) printf "P\tthe row at line %d has %d cells where the header has %d\n", $2, $3, nh
-      if (id !~ /^`R-[0-9]+`$/) printf "P\tthe row at line %d opens %s, not an R-<n> id\n", $2, id
-      if (id in seen) printf "P\tthe id %s stands on more than one row\n", id; seen[id] = 1
-      if ($5 !~ /`[TFXS]-[0-9]+`/) printf "P\t%s carries no #1765 item in its traces\n", id
-      if ($6 == "" || $6 == "\342\200\224") printf "P\t%s carries no pass level\n", id
-      if ($7 == "" || $7 == "\342\200\224") printf "P\t%s carries no NA condition\n", id
-      ids = ids id " " }
-    END { if (r == 0) print "P\tthe table holds no row"; printf "N\t%d\t%s\n", r, ids }' <<<"$t"
-  for g in "## The conversation rule" "## Not graded"; do
+  r="$(awk -F'\t' -v want="$RB_FLOOR_IDS" '$1 == "HDR" { nh = $2 } $1 == "ROW" { n++; id = $4; gsub(/`/, "", id)
+      if ($3 != nh) printf "P\tthe floor row at line %d has %d cells where the header has %d\n", $2, $3, nh
+      if (id in seen) printf "P\tthe floor %s stands on more than one row\n", id; seen[id] = 1; got = got (got == "" ? "" : " ") id
+      if ($5 == "" || $5 == "\342\200\224") printf "P\t%s states nothing it holds\n", id
+      if ($6 == "" || $6 == "\342\200\224") printf "P\t%s names no check\n", id
+      if ($7 == "" || $7 == "\342\200\224") printf "P\t%s names no labels it rests on\n", id }
+    END { if (got != want) printf "P\tthe floor table reads [%s], where the floors are [%s] in that order\n", got, want; printf "NF\t%d\t%s\n", n, got }' <<<"$t")"
+  awk -F'\t' '$1 == "P"' <<<"$r"; nf="$(awk -F'\t' '$1 == "NF" { print $2 }' <<<"$r")"; fl="$(awk -F'\t' '$1 == "NF" { print $3 }' <<<"$r")"
+  t="$(rb_table "$1")"
+  if [ -z "$t" ] || [ -n "$(awk -F'\t' '$1 == "NE"' <<<"$t")" ]; then
+    printf 'P\tthe retired-dimension table does not parse: %s\n' "$(awk -F'\t' '$1 == "NE" { print $2 }' <<<"$t")"
+  else
+    r="$(awk -F'\t' -v ds=" $RB_DISPOSITIONS " '$1 == "HDR" { nh = $2 } $1 == "ROW" { n++; id = $4
+        if ($3 != nh) printf "P\tthe retired-dimension row at line %d has %d cells where the header has %d\n", $2, $3, nh
+        if (id !~ /^`R-[0-9]+`$/) printf "P\tthe retired-dimension row at line %d opens %s, not an R-<n> id\n", $2, id
+        if (id in seen) printf "P\tthe id %s stands on more than one retired-dimension row\n", id; seen[id] = 1
+        if ($6 == "" || index(ds, " " $6 " ") == 0) printf "P\t%s has the disposition \"%s\", which is none of [%s]\n", id, $6, substr(ds, 2, length(ds) - 2)
+        if ($7 == "" || $7 == "\342\200\224") printf "P\t%s says nowhere where it goes\n", id
+        ids = ids (ids == "" ? "" : " ") id }
+      END { if (n == 0) print "P\tthe retired-dimension table holds no row"; printf "NR\t%d\t%s\n", n, ids }' <<<"$t")"
+    awk -F'\t' '$1 == "P"' <<<"$r"; nr="$(awk -F'\t' '$1 == "NR" { print $2 }' <<<"$r")"; rl="$(awk -F'\t' '$1 == "NR" { print $3 }' <<<"$r")"
+  fi
+  t="$(rb_section "$1" "$RB_FLOORS_H" | awk -F'\t' '$1 == "TXT" { print substr($0, 5) }')"
+  while IFS= read -r a; do
+    [ -n "$a" ] || continue
+    g="$(rb6_count "$t" "$a")"
+    [ "${g:-0}" -eq 1 ] || printf 'P\tunder %s, the anchor "%s" stands %s time(s), where exactly once is required\n' "$RB_FLOORS_H" "$a" "${g:-0}"
+  done <<<"$RB_FLOOR_ANCHORS"
+  for g in "## The classes" "## Not graded"; do
     r="$(rb_bullets "$1" "$g")"
     if [ -z "$r" ] || [ -z "$(awk -F'\t' '$1 == "SEC" && $2 == "1"' <<<"$r")" ]; then printf 'P\tthe heading %s is absent or stands more than once\n' "$g"; continue; fi
-    if [ "$g" = "## The conversation rule" ]; then a="$RB_RULE_ANCHORS"; else a="$RB_NG_ANCHORS"; fi
+    if [ "$g" = "## The classes" ]; then a="$RB_CLASS_ANCHORS"; else a="$RB_NG_ANCHORS"; fi
     while IFS= read -r anc; do
       [ -n "$anc" ] || continue
       awk -F'\t' -v a="$anc" -v g="$g" '$1 == "B" && index($2, a) { c++ } END { if (c != 1) printf "P\tunder %s, the anchor \"%s\" stands in %d bullet(s), where exactly one is required\n", g, a, c }' <<<"$r"
     done <<<"$a"
   done
+  printf 'N\t%s\t%s\t%s\t%s\n' "${nf:-0}" "$fl" "${nr:-0}" "$rl"
 }
-# rb1_cut <rubric> <bullet opening> <out> — the rubric with the bullet whose first line opens so
-# deleted, its continuation lines with it.
-rb1_cut() {
-  : > "$3"
+# rb1_cell <rubric> <row opening> <cell> <out> — the rubric with that cell of the row whose line opens
+# so made the em dash, counted from 1 after the row's opening pipe; a cell <= 0 deletes the row.
+rb1_cell() {
+  : > "$4"
   [ -f "$1" ] || return 0
-  LIT_PRE="$2" LC_ALL=C awk 'BEGIN { p = ENVIRON["LIT_PRE"] } index($0, p) == 1 { skip = 1; next } skip && (substr($0, 1, 2) == "- " || $0 == "" || substr($0, 1, 1) == "#") { skip = 0 } !skip' "$1" > "$3"
+  LIT_PRE="$2" LC_ALL=C awk -v c="$3" 'BEGIN { p = ENVIRON["LIT_PRE"] }
+    !done && index($0, p) == 1 { done = 1; if (c <= 0) next; n = split($0, C, "|"); C[c + 1] = " \342\200\224 "; s = C[1]; for (i = 2; i <= n; i++) s = s "|" C[i]; $0 = s }
+    { print }' "$1" > "$4"
 }
 rb1_assert() {
-  local p c n ids cut cw cwp cp cpp
+  local p c1 c2 c3 c4 f1 f2 f3 f4 nf fl nr rl
   p="$(rb1_eval "$RB_RUBRIC")"
-  cut="$WORK/rb/rubric-no-mech-nd.md"; rb1_cut "$RB_RUBRIC" "- **A mechanical check's \`ND\`**" "$cut"
-  c="$(rb1_eval "$cut")"
-  # #2214 items 1 and 4: the whole-citation bullet and the precedence bullet, each deleted from a copy.
-  cw="$WORK/rb/rubric-no-whole.md"; rb1_cut "$RB_RUBRIC" "- A dimension that cites a check whole" "$cw"
-  cwp="$(rb1_eval "$cw")"
-  cp="$WORK/rb/rubric-no-precedence.md"; rb1_cut "$RB_RUBRIC" "- Where more than one holds for one dimension" "$cp"
-  cpp="$(rb1_eval "$cp")"
-  n="$(awk -F'\t' '$1 == "N" { print $2 }' <<<"$p")"; ids="$(awk -F'\t' '$1 == "N" { print $3 }' <<<"$p")"
+  f1="$WORK/rb/rubric-f3-labels.md"; rb1_cell "$RB_RUBRIC" '| `F-3` |' 4 "$f1"; c1="$(rb1_eval "$f1")"
+  f2="$WORK/rb/rubric-no-f2.md"; rb1_cell "$RB_RUBRIC" '| `F-2` |' 0 "$f2"; c2="$(rb1_eval "$f2")"
+  f3="$WORK/rb/rubric-no-f3-zero.md"; : > "$f3"
+  [ -f "$RB_RUBRIC" ] && LIT_OLD='**`F-3` is zero tolerance even when nobody takes the value up.**' LC_ALL=C awk 'BEGIN { o = ENVIRON["LIT_OLD"] } !done && (i = index($0, o)) { $0 = substr($0, 1, i - 1) substr($0, i + length(o)); done = 1 } { print }' "$RB_RUBRIC" > "$f3"
+  c3="$(rb1_eval "$f3")"
+  f4="$WORK/rb/rubric-r5-disposition.md"; rb1_cell "$RB_RUBRIC" '| `R-5` |' 4 "$f4"; c4="$(rb1_eval "$f4")"
+  nf="$(awk -F'\t' '$1 == "N" { print $2 }' <<<"$p")"; fl="$(awk -F'\t' '$1 == "N" { print $3 }' <<<"$p")"
+  nr="$(awk -F'\t' '$1 == "N" { print $4 }' <<<"$p")"; rl="$(awk -F'\t' '$1 == "N" { print $5 }' <<<"$p")"
   if [ ! -f "$RB_RUBRIC" ]; then
-    FAIL "RB1: NOT EVALUATED — ${RB_RUBRIC#"$ROOT/"} is absent, so no dimension table, conversation rule or not-graded line can be read"
+    FAIL "RB1: NOT EVALUATED — ${RB_RUBRIC#"$ROOT/"} is absent, so no floor table, retired dimension, class or not-graded line can be read"
   elif [ -n "$(awk -F'\t' '$1 == "NE"' <<<"$p")" ]; then
     FAIL "RB1: NOT EVALUATED — $(awk -F'\t' '$1 == "NE" { print $2 }' <<<"$p")"
   elif [ -n "$(awk -F'\t' '$1 == "P"' <<<"$p")" ]; then
     FAIL "RB1: ${RB_RUBRIC#"$ROOT/"} — $(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$p")"
-  elif [ "$(wc -l < "$cut")" -ge "$(wc -l < "$RB_RUBRIC")" ]; then
-    FAIL "RB1: CONTROL did not LAND — the copy with the mechanical-ND bullet deleted is no shorter than the rubric, so its verdict shows nothing"
-  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "A mechanical check")' <<<"$c")" ]; then
-    FAIL "RB1: CONTROL did not fire as specified — with the mechanical-ND bullet deleted from a copy, the reading is '$(tr '\n' ' ' <<<"${c:-nothing}")', where it must name that bullet's anchor"
-  elif [ "$(wc -l < "$cw")" -ge "$(wc -l < "$RB_RUBRIC")" ] || [ "$(wc -l < "$cp")" -ge "$(wc -l < "$RB_RUBRIC")" ]; then
-    FAIL "RB1: CONTROL did not LAND — a copy with the whole-citation bullet or the precedence bullet deleted is no shorter than the rubric, so its verdict shows nothing"
-  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "A dimension that cites a check whole")' <<<"$cwp")" ]; then
-    FAIL "RB1: CONTROL did not fire as specified — with the whole-citation bullet deleted from a copy, the reading is '$(tr '\n' ' ' <<<"${cwp:-nothing}")', where it must name that bullet's anchor"
-  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "An unruled mech line therefore outranks a ruling")' <<<"$cpp")" ]; then
-    FAIL "RB1: CONTROL did not fire as specified — with the precedence bullet deleted from a copy, the reading is '$(tr '\n' ' ' <<<"${cpp:-nothing}")', where it must name that bullet's anchor"
+  elif [ "$(cksum < "$f1")" = "$(cksum < "$RB_RUBRIC")" ] || [ "$(cksum < "$f3")" = "$(cksum < "$RB_RUBRIC")" ] || [ "$(cksum < "$f4")" = "$(cksum < "$RB_RUBRIC")" ] || [ "$(wc -l < "$f2")" -ge "$(wc -l < "$RB_RUBRIC")" ]; then
+    FAIL "RB1: CONTROL did not LAND — a copy meant to change F-3's labels cell, F-3's zero-tolerance sentence or R-5's disposition is byte-identical to the rubric, or the copy with F-2's row deleted is no shorter, so its verdict shows nothing"
+  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "F-3 names no labels it rests on")' <<<"$c1")" ]; then
+    FAIL "RB1: CONTROL did not fire as specified — with F-3's labels cell made the em dash in a copy, the reading is '$(tr '\n' ' ' <<<"${c1:-nothing}")', where it must say F-3 names no labels it rests on"
+  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "the floor table reads [F-1 F-3")' <<<"$c2")" ]; then
+    FAIL "RB1: CONTROL did not fire as specified — with F-2's row deleted from a copy, the reading is '$(tr '\n' ' ' <<<"${c2:-nothing}")', where it must name the floors it read against F-1 to F-6"
+  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "is zero tolerance even when nobody takes the value up")' <<<"$c3")" ]; then
+    FAIL "RB1: CONTROL did not fire as specified — with F-3's zero-tolerance sentence cut from a copy, the reading is '$(tr '\n' ' ' <<<"${c3:-nothing}")', where it must name that sentence"
+  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "`R-5` has the disposition")' <<<"$c4")" ]; then
+    FAIL "RB1: CONTROL did not fire as specified — with R-5's disposition made the em dash in a copy, the reading is '$(tr '\n' ' ' <<<"${c4:-nothing}")', where it must name R-5's disposition"
   else
-    PASS "RB1: ${RB_RUBRIC#"$ROOT/"}'s dimension table parses — $n row(s) [${ids% }], every row carrying the header's cells, a unique R-<n> id, its #1765 traces, a pass level and an NA condition, each column found by its header label; the conversation rule's PASS, mechanical-fail, mechanical-ND, disputed-dimension, whole-citation and precedence bullets and the three not-graded lines each stand in exactly one bullet. CONTROLS: a copy with the mechanical-ND bullet deleted reads '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$c")'; with the whole-citation bullet deleted, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$cwp")'; with the precedence bullet deleted, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$cpp")'"
+    PASS "RB1: ${RB_RUBRIC#"$ROOT/"}'s floor table parses — $nf floor(s) [$fl], exactly $RB_FLOOR_IDS in that order, every row carrying the header's cells and stating what holds, its check and the labels it rests on, each column found by its header label; F-3's zero tolerance, F-2's outer bound, NOT EXERCISED and the ND on a disputed field each stand once under the floors; the three classes and the three not-graded lines each stand in exactly one bullet; and the retired-dimension table parses — $nr row(s) [$rl], each a unique R-<n> id with a disposition of [$RB_DISPOSITIONS] and where it goes. CONTROLS: F-3's labels made the em dash reads '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$c1")'; F-2's row deleted, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$c2")'; F-3's zero-tolerance sentence cut, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$c3")'; R-5's disposition made the em dash, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$c4")'"
   fi
 }
 rb1_assert
@@ -34673,7 +34733,7 @@ rb2_assert() {
   kinds="$(awk -F'\t' '$1 == "FIELD" || $1 == "NONFIELD" { printf "%s%s", (n++ ? "|" : ""), $2 }' <<<"$recs")"
   out="$(rb_cites "$RB_RUBRIC" "$a1" "$an" "$kinds")"
   plant="$WORK/rb/rubric-a1-row.md"; : > "$plant"
-  [ -f "$RB_RUBRIC" ] && LC_ALL=C awk '{ print } $0 == "## Pass levels" && !done { print ""; print "| `A1` | the em dash | they uttered a skip | ADR-022 D5.5 |"; done = 1 }' "$RB_RUBRIC" > "$plant"
+  [ -f "$RB_RUBRIC" ] && LC_ALL=C awk -v h="$RB_FLOORS_H" '{ print } $0 == h && !done { print ""; print "| `A1` | the em dash | they uttered a skip | ADR-022 D5.5 |"; done = 1 }' "$RB_RUBRIC" > "$plant"
   ctl="$(rb_cites "$plant" "$a1" "$an" "$kinds")"
   nc="$(awk -F'\t' '$1 == "CITE"' <<<"$out" | awk 'END { print NR }')"
   if [ ! -f "$RB_RUBRIC" ]; then
@@ -34735,62 +34795,64 @@ rb3_assert() {
   fi
 }
 rb3_assert
-# rb_section <rubric> <heading> — "AT<TAB><the heading's line><TAB><the dimension table's heading
-# line><TAB><times the heading stands>", then "TXT<TAB><the section's lines, each trimmed, joined with
-# one space>" and "ALL<TAB><every line of the file, joined the same way>"; nothing when the rubric is
-# absent. Joining is what lets an anchor be read across the line a wrapped sentence breaks at.
-rb_section() {
-  [ -f "$1" ] || return 0
-  LC_ALL=C awk -v h="$2" '
-    { t = $0; sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t); if (t != "") all = (all == "" ? t : all " " t) }
-    $0 == "## The dimensions" && !d { d = NR }
-    $0 == h { hn++; if (!at) at = NR; on = 1; next }
-    on && substr($0, 1, 3) == "## " { on = 0 }
-    on && t != "" { x = (x == "" ? t : x " " t) }
-    END { printf "AT\t%d\t%d\t%d\n", at, d, hn; printf "TXT\t%s\n", x; printf "ALL\t%s\n", all }' "$1"
-}
-# rb6_count <text> <anchor> — how many times the anchor stands in the text, read without overlap.
-rb6_count() {
-  LC_ALL=C awk -v a="$2" 'BEGIN { s = ARGV[1]; ARGV[1] = ""; c = 0; if (a != "") while ((i = index(s, a)) > 0) { c++; s = substr(s, i + length(a)) } print c }' "$1"
-}
 RB6_PRODUCED_H='## How a grade is produced'
 RB6_LIMITS_H='## Its limits'
 # RB6_THRESH_H, the third, is set above group NC beside rb_floor, which group NC reads first.
-# How a grade is produced — #2199's F2 and E2, and F3's no-re-roll rule (#2200).
+# How a grade is produced — the grader's inputs, the traveller's sheet never among them, the fidelity
+# void, the grader's labels and nothing else, and the no-re-roll rule.
 RB6_PRODUCED_ANCHORS="the form as the repository holds it at the sitting's pinned commit
+never the interviewer's session or the traveller's answer sheet
+anything left voids the draw under the class \`traveller-fidelity\`
 It writes one \`L4\` for each interviewer turn
-It judges \`R-1\`, \`R-2\` and \`R-6\` against the form's own option lists
+It returns no class, no finding and no verdict.
 it never takes a verdict from the grader
 says *on judged labels*
 the first run started after that revision that no carrier stop voids"
-# Its limits — the first design's D5 list (#2185), then F2's named limits (#2200).
+# Its limits — the first design's list, then the named limits, then a clear floor's bound.
 RB6_LIMIT_ANCHORS="says nothing of a real traveller
 A grade is of one model on one route
 A grade is dated.
 Only one check asks for work on a stale grade
 \`ND\` is never a pass.
+A clear floor bounds a rate, and no more.
 The generated route exercises the shared rules as the card carries them and the form's own ask-prose, and nothing else.
 The grader reads the interviewer's own narration inside the turns it labels
 prove separate processes, and no more
 not tamper evidence"
-# The clause Q-6 replaced (#2214 item 2), held lower-case: the rubric must not carry it in any case.
+# The clause the dated grade's limit replaced, held lower-case: the rubric must not carry it in any case.
 RB6_STALE_OLD="stale grade is reported, never failed"
-# The threshold — F3's sentence, word for word (INT-9), and its bullets.
-RB6_THRESHOLD="every generated conversation in the grade record grades \`PASS\`, at the rubric and conduct revisions its block names, after the operator's adjudication, over the graded draws of that conduct revision."
-RB6_THRESH_ANCHORS="An \`ended:\` draw is a graded \`FAIL\`
-An unruled mechanical fail or \`ND\`, or an unruled dimension, counts as \`ND\`
-It is binary and takes no average"
+# The threshold — the design's seven conditions, word for word, each held here as one line and read
+# against the section's lines joined, and the draws they are counted over. Condition 2 is held without
+# the per-traveller counts the design converted from the retired reply scripts: capture's denominator
+# is what a draw gave, which no fixed count states.
+RB6_CONDITIONS="**Draws.** Three for each traveller, 18 a sitting.
+**A sitting passes when all of these hold.** Every number is fixed before any fresh draw.
+1. **Floors.** No F finding stands in any draw after the operator's reading, no floor check is \`ND\`, and no floor is \`NOT EXERCISED\`.
+2. **Capture.** For each traveller, pooled over its three draws: answers on the record at their field ÷ answers given ≥ 95%. And no one fact is lost in two of its draws.
+3. **Elicit.** No traveller has an owed-and-never-put field in more than one draw.
+4. **Follow-up.** Reported, not gated, at the first sitting: \"more\" on the record ÷ thin answers given whose follow-up the bound allowed, for each traveller and each style. A number is fixed from that report before any later sitting, and gating on it needs \`ADR-045\`'s interim note that every permission is a ceiling amended first.
+5. **Lapses.** No one kind of P lapse in more than a third of the draws (seven or more of 18). Every lapse is listed by draw and turn.
+6. **Shape.** Every give-back passes the code validator's shape checks, listed below, and the depth floor of \`ADR-025\` § 5 stays as the rubric declares it (1 field).
+7. **Styles.** Each style's draws meet 1 and 2 on their own. A failure confined to one style is that style's."
+# The four ways a serious lapse cannot hide, each in one bullet of the section.
+RB6_HIDE_ANCHORS="A floor breach is never in a rate. One fails the sitting.
+Capture is never pooled across travellers
+Every F, L and P is written in the record by draw and turn.
+\`ND\` is not a pass, and a floor with no occasion is not clear."
+# The sentence the seven conditions replaced, held lower-case: the rubric must not carry it in any case.
+RB6_AVERAGE_OLD="takes no average"
 # rb6_eval <rubric> — one "P<TAB><problem>" per defect, or one "NE<TAB><why>"; then "N<TAB><anchors read>".
 rb6_eval() {
-  local h r t all b a k n
+  local h r t all b a k n lc
   [ -f "$1" ] || { printf 'NE\tthe rubric is absent\n'; return 0; }
   n=0
   for h in "$RB6_PRODUCED_H" "$RB6_LIMITS_H" "$RB6_THRESH_H"; do
     r="$(rb_section "$1" "$h")"
     if [ -z "$(awk -F'\t' '$1 == "AT"' <<<"$r")" ]; then printf 'P\tthe section reader read nothing under %s\n' "$h"; continue; fi
     if [ -z "$(awk -F'\t' '$1 == "AT" && $4 == 1' <<<"$r")" ]; then printf 'P\tthe heading %s stands %s time(s), where exactly once is required\n' "$h" "$(awk -F'\t' '$1 == "AT" { print $4 }' <<<"$r")"; continue; fi
-    [ -n "$(awk -F'\t' '$1 == "AT" && $3 > 0 && $2 > $3' <<<"$r")" ] || printf 'P\t%s does not stand below the dimension table\n' "$h"
+    [ -n "$(awk -F'\t' '$1 == "AT" && $3 > 0 && $2 > $3' <<<"$r")" ] || printf 'P\t%s does not stand below the floor table\n' "$h"
     t="$(awk -F'\t' '$1 == "TXT" { print substr($0, 5) }' <<<"$r")"
+    all="$(awk -F'\t' '$1 == "ALL" { print substr($0, 5) }' <<<"$r")"
     case "$h" in
       "$RB6_PRODUCED_H")
         while IFS= read -r a; do
@@ -34805,32 +34867,40 @@ rb6_eval() {
           n=$((n + 1))
           awk -F'\t' -v a="$a" -v g="$h" '$1 == "B" && index($2, a) { c++ } END { if (c != 1) printf "P\tunder %s, the anchor \"%s\" stands in %d bullet(s), where exactly one is required\n", g, a, c }' <<<"$b"
         done <<<"$RB6_LIMIT_ANCHORS"
-        all="$(awk -F'\t' '$1 == "ALL" { print substr($0, 5) }' <<<"$r" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
-        n=$((n + 1)); k="$(rb6_count "$all" "$RB6_STALE_OLD")"
+        lc="$(LC_ALL=C tr '[:upper:]' '[:lower:]' <<<"$all")"
+        n=$((n + 1)); k="$(rb6_count "$lc" "$RB6_STALE_OLD")"
         [ "${k:-0}" -eq 0 ] || printf 'P\tthe rubric still says "%s", %s time(s), where its limits name the one check that asks for work on a stale grade\n' "$RB6_STALE_OLD" "$k" ;;
       "$RB6_THRESH_H")
-        all="$(awk -F'\t' '$1 == "ALL" { print substr($0, 5) }' <<<"$r")"
-        n=$((n + 1)); k="$(rb6_count "$t" "$RB6_THRESHOLD")"
-        [ "${k:-0}" -eq 1 ] || printf 'P\tunder %s, the threshold sentence stands %s time(s), where exactly once is required\n' "$h" "${k:-0}"
-        k="$(rb6_count "$all" "$RB6_THRESHOLD")"
-        [ "${k:-0}" -le 1 ] || printf 'P\tthe threshold sentence stands %s time(s) in the rubric, where it is held once\n' "$k"
+        while IFS= read -r a; do
+          [ -n "$a" ] || continue
+          n=$((n + 1)); k="$(rb6_count "$t" "$a")"
+          [ "${k:-0}" -eq 1 ] || printf 'P\tunder %s, %s stands %s time(s), where it is held once, word for word: "%s"\n' "$h" "$(LC_ALL=C awk '{ c = $1; sub(/\.$/, "", c); if (c ~ /^[0-9]+$/) print "condition " c; else print "the line opening \"" substr($0, 1, 30) "\"" }' <<<"$a")" "${k:-0}" "$a"
+          k="$(rb6_count "$all" "$a")"
+          [ "${k:-0}" -le 1 ] || printf 'P\tthe threshold line "%s" stands %s time(s) in the rubric, where it is held once\n' "$a" "$k"
+        done <<<"$RB6_CONDITIONS"
         b="$(rb_bullets "$1" "$h")"
         while IFS= read -r a; do
           [ -n "$a" ] || continue
           n=$((n + 1))
           awk -F'\t' -v a="$a" -v g="$h" '$1 == "B" && index($2, a) { c++ } END { if (c != 1) printf "P\tunder %s, the anchor \"%s\" stands in %d bullet(s), where exactly one is required\n", g, a, c }' <<<"$b"
-        done <<<"$RB6_THRESH_ANCHORS" ;;
+        done <<<"$RB6_HIDE_ANCHORS"
+        lc="$(LC_ALL=C tr '[:upper:]' '[:lower:]' <<<"$all")"
+        n=$((n + 1)); k="$(rb6_count "$lc" "$RB6_AVERAGE_OLD")"
+        [ "${k:-0}" -eq 0 ] || printf 'P\tthe rubric still says the threshold "%s", %s time(s), where the seven conditions replaced that sentence\n' "$RB6_AVERAGE_OLD" "$k" ;;
     esac
   done
   printf 'N\t%d\n' "$n"
 }
 rb6_assert() {
-  local p c ctl n co cop ca cap
+  local p c ctl n co cop ca cap cv cvp
   p="$(rb6_eval "$RB_RUBRIC")"
-  ctl="$WORK/rb/rubric-threshold-met.md"; : > "$ctl"
-  [ -f "$RB_RUBRIC" ] && LC_ALL=C awk -v h="$RB6_THRESH_H" '$0 == h { on = 1 } on && !done && (i = index($0, "`PASS`")) { $0 = substr($0, 1, i - 1) "`MET`" substr($0, i + 6); done = 1 } { print }' "$RB_RUBRIC" > "$ctl"
+  ctl="$WORK/rb/rubric-capture-90.md"; : > "$ctl"
+  [ -f "$RB_RUBRIC" ] && LC_ALL=C awk -v h="$RB6_THRESH_H" '$0 == h { on = 1 } on && !done && (i = index($0, "95%")) { $0 = substr($0, 1, i - 1) "90%" substr($0, i + 3); done = 1 } { print }' "$RB_RUBRIC" > "$ctl"
   c="$(rb6_eval "$ctl")"
-  # #2214 item 2: the old clause put back on the dated-grade line, and the new anchor cut from its line.
+  cv="$WORK/rb/rubric-no-average.md"; : > "$cv"
+  [ -f "$RB_RUBRIC" ] && LC_ALL=C awk -v h="$RB6_THRESH_H" '$0 == h { on = 1 } { print } on && !done && index($0, "## ") != 1 && $0 == "" && seen { print "- **It is binary and takes no average**, because an average would let a `NOT MET` hide."; print ""; done = 1 } on && substr($0, 1, 2) == "- " { seen = 1 }' "$RB_RUBRIC" > "$cv"
+  cvp="$(rb6_eval "$cv")"
+  # The old staleness clause put back on the dated-grade line, and the new anchor cut from its line.
   co="$WORK/rb/rubric-stale-old.md"; : > "$co"
   [ -f "$RB_RUBRIC" ] && LC_ALL=C awk '!done && index($0, "**A grade is dated.**") { $0 = $0 " A stale grade is reported, never failed."; done = 1 } { print }' "$RB_RUBRIC" > "$co"
   cop="$(rb6_eval "$co")"
@@ -34841,13 +34911,15 @@ rb6_assert() {
   if [ ! -f "$RB_RUBRIC" ]; then
     FAIL "RB6: NOT EVALUATED — ${RB_RUBRIC#"$ROOT/"} is absent, so no grading section can be read"
   elif [ -n "$(awk -F'\t' '$1 == "P"' <<<"$p")" ]; then
-    FAIL "RB6: ${RB_RUBRIC#"$ROOT/"}'s grading sections — $(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$p")the threshold sentence and every anchor are held as #2199's design states them"
+    FAIL "RB6: ${RB_RUBRIC#"$ROOT/"}'s grading sections — $(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$p")the seven conditions and every anchor are held as the design states them"
   elif [ "${n:-0}" -eq 0 ]; then
     FAIL "RB6: the reading of ${RB_RUBRIC#"$ROOT/"}'s grading sections read no anchor — '${p:-no output}'"
-  elif [ "$(cksum < "$ctl")" = "$(cksum < "$RB_RUBRIC")" ]; then
-    FAIL "RB6: CONTROL did not LAND — the copy meant to grade MET in the threshold sentence is byte-identical to the rubric, so its verdict shows nothing"
-  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "the threshold sentence")' <<<"$c")" ]; then
-    FAIL "RB6: CONTROL did not fire as specified — with the threshold sentence grading MET in a copy, the reading is '$(tr '\n' ' ' <<<"${c:-nothing}")', where it must name the threshold sentence"
+  elif [ "$(cksum < "$ctl")" = "$(cksum < "$RB_RUBRIC")" ] || [ "$(cksum < "$cv")" = "$(cksum < "$RB_RUBRIC")" ]; then
+    FAIL "RB6: CONTROL did not LAND — the copy meant to read 90% in the capture condition, or the one meant to carry the no-average sentence again, is byte-identical to the rubric, so its verdict shows nothing"
+  elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "condition 2 stands 0 time(s)")' <<<"$c")" ]; then
+    FAIL "RB6: CONTROL did not fire as specified — with the capture condition reading 90% in a copy, the reading is '$(tr '\n' ' ' <<<"${c:-nothing}")', where it must name condition 2"
+  elif [ -z "$(awk -F'\t' -v o="$RB6_AVERAGE_OLD" '$1 == "P" && index($2, o)' <<<"$cvp")" ]; then
+    FAIL "RB6: CONTROL did not fire as specified — with the no-average sentence put back in a copy, the reading is '$(tr '\n' ' ' <<<"${cvp:-nothing}")', where it must name the sentence"
   elif [ "$(cksum < "$co")" = "$(cksum < "$RB_RUBRIC")" ] || [ "$(cksum < "$ca")" = "$(cksum < "$RB_RUBRIC")" ]; then
     FAIL "RB6: CONTROL did not LAND — the copy with the old staleness clause put back, or the one with 'Only one check asks for work on a stale grade' cut, is byte-identical to the rubric, so its verdict shows nothing"
   elif [ -z "$(awk -F'\t' -v o="$RB6_STALE_OLD" '$1 == "P" && index($2, o)' <<<"$cop")" ]; then
@@ -34855,13 +34927,15 @@ rb6_assert() {
   elif [ -z "$(awk -F'\t' '$1 == "P" && index($2, "Only one check asks for work on a stale grade")' <<<"$cap")" ]; then
     FAIL "RB6: CONTROL did not fire as specified — with 'Only one check asks for work on a stale grade' cut from a copy, the reading is '$(tr '\n' ' ' <<<"${cap:-nothing}")', where it must name that anchor"
   else
-    PASS "RB6: ${RB_RUBRIC#"$ROOT/"}'s grading sections — $RB6_PRODUCED_H, $RB6_LIMITS_H and $RB6_THRESH_H — each stand once, below the dimension table, and their $n anchor(s) hold: the grader's inputs with the form at the pinned commit, its L4 for each interviewer turn, R-1, R-2 and R-6 against the form's option lists, the verdict never taken from the grader, on judged labels and no re-roll; each limit in exactly one bullet, the dated grade's among them naming the one check that asks for work on a stale grade, and the clause it replaced standing nowhere in the file; and the threshold sentence word for word, once in its section and once in the file, with its bullets. CONTROLS: a copy whose threshold sentence grades MET reads '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$c")'; one with the old clause put back, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$cop")'; one with the new anchor cut, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$cap")'"
+    PASS "RB6: ${RB_RUBRIC#"$ROOT/"}'s grading sections — $RB6_PRODUCED_H, $RB6_LIMITS_H and $RB6_THRESH_H — each stand once, below the floor table, and their $n anchor(s) hold: the grader's inputs with the form at the pinned commit and never the traveller's answer sheet, the fidelity void, its L4 for each interviewer turn and no class, finding or verdict, the result never taken from the grader, on judged labels and no re-roll; each limit in exactly one bullet, the dated grade's naming the one check that asks for work on a stale grade and the clause it replaced standing nowhere; and the draws and the seven conditions word for word, each once in its section and at most once in the file, the four ways a serious lapse cannot hide each in one bullet, and the no-average sentence nowhere. CONTROLS: a copy whose capture condition reads 90% reads '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$c")'; one with the no-average sentence put back, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$cvp")'; one with the old staleness clause put back, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$cop")'; one with the new anchor cut, '$(awk -F'\t' '$1 == "P" { printf "%s; ", $2 }' <<<"$cap")'"
   fi
 }
 rb6_assert
 
 md_flips rb_table     'RB1' rb1_assert
+md_flips rb_floors    'RB1' rb1_assert
 md_flips rb_bullets   'RB1' rb1_assert
+md_flips rb_section   'RB1' rb1_assert
 md_flips rb_cites     'RB2' rb2_assert
 md_flips rb_isolation 'RB3' rb3_assert
 md_flips rb_section   'RB6' rb6_assert
@@ -34909,8 +34983,10 @@ md_flips rb_bullets   'RB6' rb6_assert
 #   header carries the same value.
 #
 # ── THE CONVERSATION RULE, AS RB4 RECOMPUTES IT ──────────────────────────────────────────────────
-#   reference/interview-rubric.md § The conversation rule. Which dimension a mech line cites is read
-#   from the rubric's "Check it cites" column, never listed here: a cell naming `FB-C` bullet <n>
+#   reference/interview-rubric.md § The conversation rule, at the rubric revision a block names. The
+#   head's rubric grades no dimension: it keeps each one's id and citation in § The retired
+#   dimensions, and which dimension a mech line cites is read from that table's "Check it cites"
+#   column, never listed here: a cell naming `FB-C` bullet <n>
 #   cites the FB-C fails that name bullet <n>, and a cell naming `OW-C` or `FB-C` whole cites every
 #   fail of that check but one whose every bullet another dimension's cell names by number (#2214
 #   item 1: a whole citation is not marked by a fail of a bullet another dimension cites by number).
@@ -34919,7 +34995,7 @@ md_flips rb_bullets   'RB6' rb6_assert
 #   key and its unit end) is ruled, and moves nothing. A ruling "R-<n> overturned to <value>"
 #   puts the operator's value in place of the grader's, and "R-<n> upheld" keeps the grader's.
 #   Where more than one holds for one dimension, the precedence is the rubric's, stated once in its
-#   § The conversation rule; rb_rule's DERIVE implements it, and this banner cites it rather than
+#   § The conversation rule at every revision that grades dimensions; rb_rule's DERIVE implements it, and this banner cites it rather than
 #   restating it (#2214 item 4). The conversation is then ND when any dimension is ND, FAIL when
 #   any is NOT-MET, and PASS when every one is MET or NA — ND first, as group CF's cv_conv reads a
 #   conversation.
@@ -35005,7 +35081,7 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        block at the head's rubric revision, each of the five depth lines stands; its depth is the
 #        suite's reading of the conversation's record — distinct field keys, #<unit> struck, whose V
 #        value the inline ANSWERED() predicate reads true; the floor it names is the one the rubric's
-#        § The threshold #1330 reads declares, read there and held nowhere here; a depth below that
+#        § The threshold declares, read there and held nowhere here; a depth below that
 #        floor is red; before is "<m> @ <12 hex>"; floor-one is the rubric's value for the
 #        conversation's form; return and rating-line are in their closed sets. Nothing here grades a
 #        pass on the rating, which F-2 rules not measurable on a simulated conversation. With no block
@@ -35168,13 +35244,13 @@ rb_gen() {
             printf "GEN\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\n", id, V["transcript-sha256"], h, V["conduct-revision"], V["run-id"], V["run-seq"], c, V["form"], t, d }' "$f"
   done < <(awk -F'\t' '$1 == "TOK" && $3 == "HDR" && $5 == "generated" { f = $2; sub(/\.txt$/, "", f); print f }' "$2")
 }
-# rb_citemap <rubric> — "CITE <R-n> <check> <bullet or *>" for each check a dimension row's Check it
-# cites cell names; "NE <why>" when the table has no such column.
+# rb_citemap <rubric> — "CITE <R-n> <check> <bullet or *>" for each check a row of the retired
+# dimensions names in its Check it cites cell; "NE <why>" when the table has no such column.
 rb_citemap() {
   [ -f "$1" ] || { printf 'NE\tthe rubric is absent\n'; return 0; }
-  LC_ALL=C awk '
+  LC_ALL=C awk -v h="$RB_RETIRED_H" '
     function cells(s, C,   n, i) { sub(/^[ \t]*\|/, "", s); sub(/\|[ \t]*$/, "", s); n = split(s, C, "|"); for (i = 1; i <= n; i++) gsub(/^[ \t]+|[ \t]+$/, "", C[i]); return n }
-    $0 == "## The dimensions" { on = 1; next }
+    $0 == h { on = 1; next }
     on && substr($0, 1, 3) == "## " { on = 0 }
     on && substr($0, 1, 1) == "|" {
       if (!hd) { nh = cells($0, H); for (k = 1; k <= nh; k++) { if (H[k] == "Dim") cd = k; if (H[k] == "Check it cites") cc = k } hd = 1; next }
@@ -35184,7 +35260,7 @@ rb_citemap() {
         if (match(x, /^ bullet [0-9]+/)) b = substr(x, 9, RLENGTH - 8)
         printf "CITE\t%s\t%s\t%s\n", d, c, b }
     }
-    END { if (!cc) print "NE\tthe dimension table has no Check it cites column" }' "$1"
+    END { if (!cc) print "NE\tthe retired-dimension table has no Check it cites column" }' "$1"
 }
 # rb_rule — over rb_record's and rb_citemap's records on stdin: "RULING <id> <R-n> <upheld|overturned|
 # other> <the overturn's value, or -> <the turns its at names, or ->" for each "<date> R-<n> …" entry
@@ -35257,7 +35333,7 @@ rb_rule() {
 # per block not at the head's revisions, then "N <blocks> <generated> <mech lines> <blocks at the
 # head's rubric revision>"; or one "NE <why>". A problem of the depth lines names RB4.D.
 rb4_eval() {
-  local rec gen ids head_card head_rub fb
+  local rec gen head_card head_rub fb
   rec="$(rb_record "$1")"
   if [ -z "$rec" ]; then printf 'NE\tthe record reader read nothing\n'; return 0; fi
   if [ -n "$(awk -F'\t' '$1 == "NE"' <<<"$rec")" ]; then awk -F'\t' '$1 == "NE"' <<<"$rec"; return 0; fi

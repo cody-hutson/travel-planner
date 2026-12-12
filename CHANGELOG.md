@@ -43,12 +43,18 @@ for word and gives the count back below the form's end-of-profile heading:
 - The trip form's Step 6 describes the archetype list and asks for theme tags in their own words.
   The person form says rail on its journey-comfort bullet and in Step 2, and its Step 7 describes
   the tick list.
-- `reference/interview-rubric.md`'s conversation rule states its precedence where more than one
-  finding holds for a dimension — an unruled ND, then an unruled fail, then a ruling that
-  overturns, then the grader's — and that a fail of a bullet another dimension cites by number
-  does not mark a dimension that cites the check whole. The rubric declares the depth floor, a
-  record that answers at least 1 field on both forms, and charges each NOT MET: one on a dimension no style
-  varies is the conduct's, and one on R-6 under a style other than the default is that style's.
+- `reference/interview-rubric.md` grades a draw by floors, losses and lapses — a floor held at
+  zero, a loss counted for each fact and traveller, a lapse held to a rate — in place of dimensions
+  each met or not. Its floor table names `F-1` to `F-6`, each with its check and the labels it rests
+  on, and an offered single value is `F-3` on any draw. § The threshold fixes the draws, three a
+  traveller and 18 a sitting, and the conditions a sitting passes at, and states how a serious
+  lapse still cannot hide in a rate. The rubric declares the depth floor, a record that answers at
+  least 1 field on both forms, and maps each retired dimension to where its finding goes now.
+  The six blocks graded at `d3e8030` are the last record under the dimensions, and three of them
+  failed there: af on an em dash its form directs for a one-off recurrence, which the form is wrong
+  to direct, and on one turn that put two fields across a section break; te on a follow-up that
+  offered a candidate value, which is `F-3` and still fails a sitting; gs on a follow-up after an
+  answer that was not thin.
 
 **The interim `ADR-046` declared has ended.** From that record's merge until the card, the command
 and the data architecture were edited, `ADR-040` D1 and `ADR-022` D1.1 each carried a mark for
