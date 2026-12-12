@@ -16328,6 +16328,939 @@ while IFS='|' read -r s38mid s38mwhat s38mfn s38marm; do
 done <<<"$S38_MUTS"
 
 # ═════════════════════════════════════════════════════════════════════════════════
+# Group S, S39 — MIGRATION FROM THE RELEASED SCHEME, THE STAGED-RECORD RESOLUTION AND THE ERASURE CARRY-OVER, THE
+# PRIMITIVES ALONE. No command calls what this group grades.
+#
+#   RR    migration's released line, on ten fixtures whose records are written as c9030ac writes them, is the token
+#         c9030ac's own change_confirmation_state read on the same bytes (S39_RTAB)
+#   PIN   the released gate migration reads, and the 23 functions it reaches, are the bytes c9030ac shipped
+#   M1    nothing pending: change 1 is the sources' key, published; one alias line names the outgoing page's digest;
+#         the published record is the new shape with the released date; the released record kept beside it
+#   M2    a change approved and not pushed: the published plan is the carried-over key of the released digest, with
+#         the carried-over page key; change 1 is open and replaces it; the threshold record left as it stood
+#   M3    the same exact records for an unconfirmed and a stale change, and for a declared trip never published
+#   MG    after migration the gate's token on each released state (S39_GTAB)
+#   MU    an unpublished undeclared trip, an undetermined reading and a staged record: nothing written
+#   CU    on a trip with no approvers, the released confirmation is left as it stands and no pair is written
+#   CRC   a CRC-era record reads nothing pending through the legacy shim and migrates as change 1
+#   RT    a second run writes nothing; a run whose record did not land converges on the next
+#   C9    a keyed file newer than the page asks the organizer once, at a terminal, and nothing else does
+#   PD    a live declared trip without the planning-days block gains it, add-only, before it is keyed
+#   PDx   archived, undeclared, misspelt and underivable: no write, each named
+#   AR    a reply naming the released code of the open version is recorded as pasted and counted; elsewhere stale
+#   SC    the stamp shows the code the alias chain starts from and counts through it; a preview shows the key
+#   TS    the /trip site field, for every state
+#   GR    the register's alias line: its grammar, rule by rule, and the alias set and root on a cycle, a chain and a
+#         branch
+#   TL    the alias-aware tally: the released tally where nothing is carried; transitive where something is
+#   ER    an erasure that changed nothing but the name carries the approvals, through a migrated chain
+#   ERn   an erasure that changed anything else carries nothing, names why, and writes nothing
+#   SW    the erasure sweep removes a hosted preview through the preview's own take-down, cause erase
+#   SWn   on a trip never published the sweep does nothing
+#   SRs   the organizer states the live site carries the staged plan: the staged record moved into place, the
+#         published one kept beside it, nothing read over the network, no confirmation written; migration then maps it
+#   SRp   the organizer states it carries the published plan: the staged record set aside and kept; migration maps it
+#   SRt   with no terminal the resolution refuses and writes nothing, whatever stdin holds
+#   SRx   every other outcome: not released, unreadable, a record off shape, declined, nothing staged, changed while
+#         resolving, and a keep that cannot be written
+#
+# Every row runs on a fresh copy under $WORK of a tracked example, never on the fixture in place. Keys, codes, times
+# and names are synthetic. ARMED-RED: each row is re-run under the mutation its S39_MUTS line names (PIN's below it)
+# and must report pass=0 fail=1. Offline: no network; gh only as group S38's stand-in, for SW alone. No legitimate skip.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "Migration from the released scheme, the staged-record resolution and the erasure carry-over — the primitives alone:"
+
+S39W="$WORK/s39"; mkdir -p "$S39W"
+S39_T0='2026-09-01T09:00:00Z'
+S39_SO="$ROOT/examples/single-origin-demo"
+S39_AR="$ROOT/examples/archived-trip-demo"
+S39_SAM='| Sam | — no profile filed; needs are operator-provided |'
+S39_ROBIN="| Robin | \`travelers/robin.md\` | Alex's sister |"
+S39_TOMB='| per-1a2b | `travelers/per-1a2b.md` | — |'
+# The released reading of each fixture: c9030ac's own change_confirmation_state, run on paper over these bytes.
+S39_RTAB='np none-pending
+cf confirmed
+uc unconfirmed
+st stale
+ud undetermined
+sx unconfirmed
+crc none-pending
+cfu confirmed
+uu none-pending
+du confirmed'
+
+s39_page() { # <file> <word> [ph] -> a page; with ph, one of each placeholder
+  if [ "${3:-}" = ph ]; then
+    printf '<!DOCTYPE html><html><head><title>Trip</title></head><body><!--tp:notice--><h1>Porto</h1><p>Day 1: %s</p><!--tp:version--></body></html>\n' "$2" > "$1"
+  else
+    printf '<!DOCTYPE html><html><head><title>Trip</title></head><body><h1>Porto</h1><p>Day 1: %s</p></body></html>\n' "$2" > "$1"
+  fi
+}
+# The released records, each byte for byte as c9030ac's own writer writes it.
+s39_rel() { printf 'digest=%s\npublished=%s\nreading=2\n' "$2" "$S39_T0" > "$1/.published-itinerary"; }
+s39_led() { printf 'organizer-stated %s %s %s %s\n' "$2" "$3" "$4" "$S39_T0" >> "$1/.approvals"; }
+s39_thr() { printf 'digest=%s\nconfirmed=%s\napproval-count=%s\nreading=2\n' "$2" "$S39_T0" "$3" > "$1/.change-confirmed"; }
+s39_ucf() { printf 'digest=%s\nconfirmed=%s\nreading=2\n' "$2" "$S39_T0" > "$1/.change-confirmed"; }
+s39_crc() { printf 'digest=%s\npublished=%s\n' "$2" "$S39_T0" > "$1/.published-itinerary"; }   # before the reading line
+s39_decl() { printf 'threshold=%s\napprover=alex\napprover=robin\n' "$2" > "$1/.approvers"; }
+
+s39_fx() { # <fixture> [ph] [name] -> a fresh trip in that released state; nothing if it failed
+  local fx="$1" ph="${2:-}" t c pg d0 d1 src="$S35_DA" w=Livraria
+  t="$S39W/${3:-$fx${ph:+-$ph}}"
+  case "$fx" in pd|pdu|pdc) src="$S39_SO" ;; ar) src="$S39_AR" ;; er) w=Robin ;; esac
+  rm -rf "$t"
+  cp -R "$src" "$t" 2>/dev/null || return 0
+  c="$t/trip-context.md"
+  [ -f "$c" ] || return 0
+  mkdir -p "$t/outputs"
+  case "$fx" in
+    pd|pdu|pdc)
+      awk '$0 == "### Effective Planning Days [DERIVED]" { skip = 1 } /^### Per-Traveler Planning Days/ { skip = 0 } !skip' \
+        "$c" > "$c.s39" && mv -f "$c.s39" "$c" ;;
+  esac
+  if [ "$fx" = pdc ]; then
+    s37_line "$c" '- **Check-in time:** 3:00 PM — sets the arrival-day window above' '- **Check-in time:** Standard (likely 3:00 PM)'
+  fi
+  if [ "$fx" = mis ]; then
+    s37_line "$c" '### Effective Planning Days [DERIVED]' '### Effective Planning Day [DERIVED]'
+  fi
+  if [ "$fx" = er ]; then
+    s37_line "$c" '| Traveler | Profile |' '| Traveler | Profile | Role |'
+    s37_line "$c" '|----------|---------|' '|----------|---------|------|'
+    s37_line "$c" '| Alex | `travelers/alex.md` |' '| Alex | `travelers/alex.md` | organizer |'
+    s37_line "$c" '| Robin | `travelers/robin.md` |' "$S39_ROBIN"
+    s37_line "$c" "$S39_SAM" "$S39_SAM Robin's friend |"
+    awk -v a="$S39_SAM Robin's friend |" '{ print } $0 == a { print "| Robin Lee | `travelers/robin-lee.md` | cousin |" }' \
+      "$c" > "$c.s39" && mv -f "$c.s39" "$c"
+    [ "$(awk -v a="$S39_ROBIN" '$0 == a { n++ } END { print n + 0 }' "$c")" = 1 ] || return 0
+    printf 'Robin walks with Robiné and Robin Lee.\nA copy of Robinson Crusoe is on the train.\n' >> "$t/outputs/final-itinerary.md"
+    printf 'Robin keeps the first draft.\n' >> "$t/outputs/final-itinerary-v1.md"
+  fi
+  pg="$t/outputs/porto-travel-site.html"
+  s39_page "$pg" "$w" "$ph"; d0="$(itinerary_digest "$pg")"
+  case "$fx" in np|cf|uc|ud|sx|du|pd|pdc|mis|ar) s39_decl "$t" 1 ;; st|er) s39_decl "$t" 2 ;; esac
+  case "$fx" in
+    np|cf|uc|st|ud|sx|cfu|pd|pdu|pdc|mis|er) s39_rel "$t" "$d0" ;;
+    crc) s39_crc "$t" "$(_legacy_itinerary_digest "$pg")" ;;
+  esac
+  case "$fx" in
+    np|pd|pdc|mis|er|du) s39_led "$t" alex approve "$d0" ;;
+    cf)  s39_led "$t" robin approve "$d0"; s39_page "$pg" Ribeira "$ph"; d1="$(itinerary_digest "$pg")"
+         s39_led "$t" alex approve "$d1"; s39_thr "$t" "$d1" 1 ;;
+    uc)  s39_page "$pg" Ribeira "$ph" ;;
+    st)  s39_led "$t" alex approve "$d0"; s39_page "$pg" Ribeira "$ph"; d1="$(itinerary_digest "$pg")"
+         s39_led "$t" robin approve "$d1" ;;
+    ud)  printf 'digest=zz\npublished=%s\nreading=2\n' "$S39_T0" > "$t/.published-itinerary" ;;
+    sx)  s39_page "$pg" Ribeira "$ph"; d1="$(itinerary_digest "$pg")"
+         printf 'digest=%s\npublished=%s\nreading=2\n' "$d1" "$S39_T0" > "$t/.published-itinerary.next" ;;
+    cfu) s39_page "$pg" Ribeira "$ph"; d1="$(itinerary_digest "$pg")"; s39_ucf "$t" "$d1" ;;
+  esac
+  # Every file older than the page, so no keyed file reads newer unless a row says so (decision C9).
+  find "$t" -type f -exec touch -t 202608010900 {} + 2>/dev/null
+  touch -t 202608020900 "$pg"
+  printf '%s' "$t"
+}
+s39_out() { newest_site_html "$1"; }                                # <trip> -> its page
+s39_dg() { itinerary_digest "$(newest_site_html "$1")"; }           # <trip> -> the outgoing page's released digest
+s39_ck() { printf 'travel-planner/carried/1\n%s\n' "$1" | _digest_of; }        # <released digest> -> its carried-over key
+s39_cp() { printf 'travel-planner/carried-page/1\n%s\n' "$1" | _digest_of; }   # <released digest> -> its carried-over page key
+s39_tree() { # <trip> -> one fingerprint of every file in it, dotfiles included
+  ( cd "$1" 2>/dev/null && find . -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "$f"; cksum < "$f"; done ) | cksum
+}
+s39_mig() { # <trip> [stdin text] -> migration_apply's line, the clock at $S37_NOW and the terminal test passing; stderr dropped
+  ( s37_now; migration_apply "$1" ) 2>/dev/null <<<"${2:-}"
+}
+s39_rec5() { printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none' "$1" "$2" "$S39_T0" "$S39_T0"; }   # <plan> <page>
+s39_rep() { S39_OLD="$2" S39_NEW="$3" perl -pi -e 's/\Q$ENV{S39_OLD}\E/$ENV{S39_NEW}/g' "$1"; }   # <file> <old> <new>, every occurrence
+s39_net() { # in the caller's subshell: gh, git and curl each log their call and fail, so any reach for the network shows
+  gh()   { printf 'gh %s\n' "$*" >> "$S39W/net.log"; return 1; }
+  git()  { printf 'git %s\n' "$*" >> "$S39W/net.log"; return 1; }
+  curl() { printf 'curl %s\n' "$*" >> "$S39W/net.log"; return 1; }
+}
+
+s39_rr() { # one verdict
+  local fx want t got bad=""
+  s37_def S39-RR migration_read || return 0
+  while read -r fx want; do
+    t="$(s39_fx "$fx")"
+    if [ -z "$t" ]; then bad="$bad $fx:no-fixture"; continue; fi
+    got="$(_iv_field "$(migration_read "$t")" released)"
+    [ "$got" = "$want" ] || bad="$bad $fx:$got(want $want)"
+  done <<<"$S39_RTAB"
+  if [ -z "$bad" ]; then
+    PASS "S39-RR: on ten released fixtures migration reads, once, the token c9030ac's own change_confirmation_state read on the same bytes"
+  else
+    FAIL "S39-RR: the released reading differs from c9030ac's —$bad"
+  fi
+}
+
+# The released gate and every function it reaches, by name, in C order. Each text is its definition as the script
+# carries it — the last definition of the name, from its header line to the first line that is `}`, or the header line
+# alone where the body closes on it — and the texts concatenated in this order are hashed with the script's own digest.
+S39_PIN_NAMES='_approval_policy _approval_tally _approvals_grammar _approvers_grammar _baseline_matches _baseline_record
+_browser_read_markup _digest_of _itinerary_program _legacy_digest_of _legacy_itinerary_digest _record_digest
+approval_ledger_path approver_declaration_path change_confirmation_path change_confirmation_state die itinerary_digest
+newest_site_html published_itinerary_path resolve_site_html staged_record_path strip_to_itinerary_text warn'
+S39_PIN='a3279df50e05db19c0ed353c009b2141ba3bd9d0a367116ebd6652bf83a9ca87'
+s39_pin_hash() { # <script> -> the digest of the named definitions, concatenated in C order
+  local names
+  # One line: a -v value holding a newline is refused by the BSD awk, which would leave nothing to hash.
+  names="$(printf '%s' "$S39_PIN_NAMES" | tr '\n' ' ')"
+  awk -v names="$names" '
+    BEGIN { n = split(names, nm, " "); for (j = 1; j <= n; j++) want[nm[j]] = 1 }
+    cur != "" { buf = buf $0 "\n"; if ($0 == "}") { txt[cur] = buf; cur = "" }; next }
+    /^[A-Za-z_][A-Za-z0-9_]*\(\) *\{/ {
+      h = $0; sub(/\(\).*$/, "", h)
+      if (!(h in want)) next
+      r = $0; sub(/[ \t]+$/, "", r)
+      if (r !~ /\}$/ || r ~ /\{$/) { cur = h; buf = $0 "\n" } else txt[h] = $0 "\n"
+    }
+    END { for (j = 1; j <= n; j++) printf "%s", txt[nm[j]] }' "$1" 2>/dev/null | _digest_of
+}
+s39_pin() { # one verdict
+  local src="${S39_PIN_SRC:-$SELF_PUBLISH}" got
+  got="$(s39_pin_hash "$src")"
+  if [ "$got" = "$(printf '' | _digest_of)" ]; then
+    FAIL "S39-PIN: the extraction from $src read nothing, so there is no text to compare — a probe failure, never a clean reading"
+  elif [ "$got" = "$S39_PIN" ]; then
+    PASS "S39-PIN: change_confirmation_state and the 23 functions it reaches hash to the value c9030ac's own bytes give, so the released reading migration takes is the released gate's"
+  else
+    FAIL "S39-PIN: the released gate's functions hash to '$got', not c9030ac's '$S39_PIN'"
+  fi
+}
+
+s39_mcheck() { # <fixture> -> nothing where migration maps it exactly as the table below says; otherwise why not
+  local fx="$1" t i p o d0="" fl rel led dec cc r kind n first rec kept
+  t="$(s39_fx "$fx" ph)"; [ -n "$t" ] || { printf '%s: the fixture could not be made' "$fx"; return 0; }
+  read -r i p <<<"$(s37_ip "$t")"; o="$(s39_dg "$t")"; fl="$(s37_files "$t")"
+  rel="$(s37_rec "$t" .published-itinerary)"; led="$(s37_rec "$t" .approvals)"
+  dec="$(s37_rec "$t" .approvers)"; cc="$(s37_rec "$t" .change-confirmed)"
+  [ ! -f "$t/.published-itinerary" ] || d0="$(_baseline_record "$t/.published-itinerary")"
+  case "$fx" in
+    np)       kind=published; n=2; first="proposal 1 $i none $S37_NOW none"; rec="$(s39_rec5 "$i" "$p")"; kept="1 $rel" ;;
+    cf|uc|st) kind=open; n=2; first="proposal 1 $i $(s39_ck "$d0") $S37_NOW none"
+              rec="$(s39_rec5 "$(s39_ck "$d0")" "$(s39_cp "$d0")")"; kept="1 $rel" ;;
+    du)       kind=open; n=1; first="proposal 1 $i none $S37_NOW 2026-08-29"; rec='<absent>'; kept='0 ' ;;
+    *)        printf '%s: no expectation' "$fx"; return 0 ;;
+  esac
+  r="$(s39_mig "$t")"
+  if [ "$r" != "migrated $kind $i $n" ]; then printf "%s: it answered '%s'" "$fx" "$r"
+  elif [ "$(s37_rec "$t" .proposals)" != "$(printf '%s\n%s\ncarried %s %s %s' "$first" "$fl" "$o" "$i" "$S37_NOW")" ]; then
+    printf '%s: the register reads [%s]' "$fx" "$(s37_rec "$t" .proposals)"
+  elif [ "$(s37_rec "$t" .published-itinerary)" != "$rec" ]; then printf '%s: the published record reads [%s]' "$fx" "$(s37_rec "$t" .published-itinerary)"
+  elif [ "$(s37_kept "$t" .published-itinerary)" != "$kept" ]; then printf '%s: the released record was not kept as it stood' "$fx"
+  elif [ "$(s37_rec "$t" .approvals)" != "$led" ] || [ "$(s37_rec "$t" .approvers)" != "$dec" ]; then printf '%s: the ledger or the declaration changed' "$fx"
+  elif [ "$(s37_rec "$t" .change-confirmed)" != "$cc" ]; then printf '%s: the confirmation record changed' "$fx"
+  fi
+}
+s39_m1() { # one verdict
+  local why
+  s37_def S39-M1 migration_apply || return 0
+  why="$(s39_mcheck np)"
+  if [ -z "$why" ]; then
+    PASS "S39-M1: nothing pending — change 1 is the sources' key, published; one alias line names the outgoing page's digest; the record is the new shape with the released date, the released record kept beside it; the ledger, the declaration and the confirmation untouched"
+  else
+    FAIL "S39-M1: nothing pending — $why"
+  fi
+}
+s39_m2() { # one verdict
+  local why
+  s37_def S39-M2 migration_apply || return 0
+  why="$(s39_mcheck cf)"
+  if [ -z "$why" ]; then
+    PASS "S39-M2: a change approved and not pushed — the published plan is the carried-over key of the released digest with the carried-over page key, change 1 open and replacing it, one alias line from the outgoing page's digest; the released threshold record left as it stood"
+  else
+    FAIL "S39-M2: approved and not pushed — $why"
+  fi
+}
+s39_m3() { # one verdict
+  local fx why bad=""
+  s37_def S39-M3 migration_apply || return 0
+  for fx in uc st du; do
+    why="$(s39_mcheck "$fx")"
+    [ -z "$why" ] || bad="$bad [$why]"
+  done
+  if [ -z "$bad" ]; then
+    PASS "S39-M3: an unconfirmed and a stale change map to the same exact records as a confirmed one; a declared trip never published opens change 1 with the change summary's newest date and writes no published record"
+  else
+    FAIL "S39-M3:$bad"
+  fi
+}
+
+S39_GTAB='np none-pending 1 unchanged
+cf confirmed 6 page-unconfirmed
+uc unconfirmed 4 approvals-short
+st stale 4 approvals-short
+cfu unconfirmed 10 page-unconfirmed
+du confirmed 16 page-unconfirmed
+crc none-pending 1 unchanged
+uu none-pending 16u first-publish
+ud undetermined 12 sidecar
+sx undetermined 12 staged-record'
+s39_mg() { # one verdict
+  local fx want t got bad=""
+  s37_def S39-MG migration_apply publish_check || return 0
+  while read -r fx want; do
+    t="$(s39_fx "$fx" ph)"
+    if [ -z "$t" ]; then bad="$bad $fx:no-fixture"; continue; fi
+    s39_mig "$t" >/dev/null
+    got="$(publish_check "$t")"
+    [ "$got" = "$want" ] || bad="$bad $fx:[$got](want [$want])"
+  done <<<"$S39_GTAB"
+  if [ -z "$bad" ]; then
+    PASS "S39-MG: after migration the gate reads on every released state the token the released gate read, through the alias where approvals name the released code — except where no approvers are declared and the organizer confirmed the outgoing plan, which reads unconfirmed because no pair is written; the trips migration holds read as before"
+  else
+    FAIL "S39-MG: after migration the gate reads otherwise —$bad"
+  fi
+}
+
+s39_mu() { # one verdict
+  local fx want t before r bad=""
+  s37_def S39-MU migration_apply || return 0
+  for fx in uu ud sx; do
+    case "$fx" in uu) want='nothing-to-migrate unpublished' ;; ud) want='held released-undetermined' ;; *) want='held staged-record' ;; esac
+    t="$(s39_fx "$fx" ph)"
+    if [ -z "$t" ]; then bad="$bad $fx:no-fixture"; continue; fi
+    before="$(s39_tree "$t")"; r="$(s39_mig "$t")"
+    [ "$r" = "$want" ] || bad="$bad $fx:'$r'(want '$want')"
+    [ "$(s39_tree "$t")" = "$before" ] || bad="$bad $fx:wrote"
+  done
+  if [ -z "$bad" ]; then
+    PASS "S39-MU: an unpublished trip with no approvers, an undetermined released reading and a staged record outstanding — each answered by name, and nothing written"
+  else
+    FAIL "S39-MU:$bad"
+  fi
+}
+
+s39_cu() { # one verdict
+  local t i d0 cc rel r why=""
+  s37_def S39-CU migration_apply publish_check || return 0
+  t="$(s39_fx cfu ph)"; [ -n "$t" ] || { FAIL "S39-CU: the fixture could not be made"; return 0; }
+  read -r i _ <<<"$(s37_ip "$t")"; d0="$(_baseline_record "$t/.published-itinerary")"
+  cc="$(s37_rec "$t" .change-confirmed)"; rel="$(s37_rec "$t" .published-itinerary)"
+  r="$(s39_mig "$t")"
+  if [ "$r" != "migrated open $i 2" ]; then why="it answered '$r'"
+  elif [ "$(s37_rec "$t" .change-confirmed)" != "$cc" ]; then why="the released confirmation was rewritten: [$(s37_rec "$t" .change-confirmed)]"
+  elif [ "$(s37_kept "$t" .change-confirmed)" != '0 ' ]; then why="a copy of the released confirmation was set aside"
+  elif [ "$(s37_rec "$t" .published-itinerary)" != "$(s39_rec5 "$(s39_ck "$d0")" "$(s39_cp "$d0")")" ]; then why="the published record reads [$(s37_rec "$t" .published-itinerary)]"
+  elif [ "$(s37_kept "$t" .published-itinerary)" != "1 $rel" ]; then why="the released record was not kept as it stood"
+  elif [ "$(publish_check "$t")" != 'unconfirmed 10 page-unconfirmed' ]; then why="the gate reads '$(publish_check "$t")'"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-CU: no approvers declared and the organizer's released confirmation on file — migration writes no pair and leaves that record byte for byte, so the gate reads the change unconfirmed until the organizer confirms the pair"
+  else
+    FAIL "S39-CU: $why"
+  fi
+}
+
+s39_crcr() { # one verdict
+  local t i p o fl rel r why=""
+  s37_def S39-CRC migration_apply || return 0
+  t="$(s39_fx crc ph)"; [ -n "$t" ] || { FAIL "S39-CRC: the fixture could not be made"; return 0; }
+  read -r i p <<<"$(s37_ip "$t")"; o="$(s39_dg "$t")"; fl="$(s37_files "$t")"; rel="$(s37_rec "$t" .published-itinerary)"
+  r="$(s39_mig "$t")"
+  if [ "$r" != "migrated published $i 2" ]; then why="it answered '$r'"
+  elif [ "$(s37_rec "$t" .proposals)" != "$(printf 'proposal 1 %s none %s none\n%s\ncarried %s %s %s' "$i" "$S37_NOW" "$fl" "$o" "$i" "$S37_NOW")" ]; then why="the register reads [$(s37_rec "$t" .proposals)]"
+  elif [ "$(s37_rec "$t" .published-itinerary)" != "$(s39_rec5 "$i" "$p")" ]; then why="the record reads [$(s37_rec "$t" .published-itinerary)]"
+  elif [ "$(s37_kept "$t" .published-itinerary)" != "1 $rel" ]; then why="the CRC record was not kept as it stood"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-CRC: a CRC-32 baseline reads nothing pending through the legacy shim and migrates as change 1, the alias naming the outgoing page's SHA-256 digest, the CRC record kept"
+  else
+    FAIL "S39-CRC: $why"
+  fi
+}
+
+s39_rt() { # one verdict
+  local t u i j r1 r2 reg1 r3 r4 reg2 why=""
+  s37_def S39-RT migration_apply || return 0
+  t="$(s39_fx cf ph)"; u="$(s39_fx st ph)"
+  if [ -z "$t" ] || [ -z "$u" ]; then FAIL "S39-RT: the fixture could not be made"; return 0; fi
+  read -r i _ <<<"$(s37_ip "$t")"; read -r j _ <<<"$(s37_ip "$u")"
+  r1="$(s39_mig "$t")"; reg1="$(s37_rec "$t" .proposals)"; r2="$(s39_mig "$t")"
+  r3="$( ( s37_now; published_record_commit() { return 1; }; migration_apply "$u" ) 2>/dev/null </dev/null )"
+  reg2="$(s37_rec "$u" .proposals)"
+  r4="$(s39_mig "$u")"
+  if [ "$r1" != "migrated open $i 2" ]; then why="the first run answered '$r1'"
+  elif [ "$r2" != 'nothing-to-migrate migrated' ] || [ "$(s37_rec "$t" .proposals)" != "$reg1" ]; then why="a second run answered '$r2' or moved the register"
+  elif [ "$r3" != 'held write-failed' ] || [ "$reg2" = '<absent>' ]; then why="a run whose record did not land answered '$r3', or wrote no register"
+  elif [ "$r4" != "migrated open $j 1" ]; then why="the run after it answered '$r4'"
+  elif [ "$(s37_rec "$u" .proposals)" != "$reg2" ]; then why="the run after it appended to a register that already held its lines"
+  elif [ -e "$u/.published-itinerary.next" ] || [ "$(_proposal_register_state "$u")" != ok ]; then why="a staged record was left, or the register no longer reads"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-RT: a second run writes nothing; a run whose record did not land leaves no staged record, and the next run writes only the record, appending nothing the register already holds"
+  else
+    FAIL "S39-RT: $why"
+  fi
+}
+
+s39_c9() { # one verdict
+  local t u v x before e1 ra rb rc rd eb ed why=""
+  s37_def S39-C9 migration_apply || return 0
+  t="$(s39_fx np ph c9-tty)"; x="$(s39_fx np ph c9-old)"
+  if [ -z "$t" ] || [ -z "$x" ]; then FAIL "S39-C9: the fixture could not be made"; return 0; fi
+  touch -t 202608030900 "$t/trip-context.md"
+  u="$S39W/c9-yes"; v="$S39W/c9-no"; rm -rf "$u" "$v"
+  cp -Rp "$t" "$u"; cp -Rp "$t" "$v"
+  before="$(s39_tree "$t")"
+  ra="$( ( s37_now; _confirm_has_terminal() { return 1; }; migration_apply "$t" ) 2>/dev/null <<<'CONFIRM' )"
+  e1="$S39W/c9-err"
+  rb="$( ( s37_now; migration_apply "$u" ) 2>"$e1" <<<'CONFIRM' )"; eb="$(cat "$e1")"
+  rc="$( ( s37_now; migration_apply "$v" ) 2>/dev/null <<<'yes' )"
+  rd="$( ( s37_now; migration_apply "$x" ) 2>"$e1" </dev/null )"; ed="$(cat "$e1")"
+  if [ "$ra" != 'held sources-newer terminal-required' ] || [ "$(s39_tree "$t")" != "$before" ]; then why="with no terminal it answered '$ra', or wrote"
+  elif [ "${rb%% *}" != migrated ]; then why="confirmed at a terminal it answered '$rb'"
+  elif [ "$(awk '$0 == "  trip-context.md" { n++ } END { print n + 0 }' <<<"$eb")" != 1 ] || ! s36_has "$eb" CONFIRM; then why="the question did not name trip-context.md once, or did not ask for CONFIRM: [$eb]"
+  elif [ "$rc" != 'held sources-newer declined' ] || [ -e "$v/.proposals" ]; then why="declined it answered '$rc', or wrote"
+  elif [ "${rd%% *}" != migrated ] || [ -n "$ed" ]; then why="with every keyed file older than the page it answered '$rd', or asked [$ed]"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-C9: a keyed file newer than the page asks the organizer once, naming it, and only at a terminal — no terminal holds, any answer but CONFIRM holds, and a trip whose files are older than its page is asked nothing"
+  else
+    FAIL "S39-C9: $why"
+  fi
+}
+
+# The block the template's rule derives from the single-origin demo's legs and accommodation.
+S39_PD_BLOCK='### Effective Planning Days [DERIVED]
+> Derived block. Not manually edited — see `CLAUDE.md` § *Write ownership*.
+
+- **Jun 11 (Thu):** Arrival day — arrives ~1:50 PM local; check-in 3:00 PM
+- **Jun 12 (Fri) – Jun 14 (Sun):** Full planning days (3 days)
+- **Jun 15 (Mon):** Departure day — 10:05 AM flight; check-out 11:00 AM
+- **Total:** 3 full days + 2 partial days = 5 effective planning days'
+s39_pd() { # one verdict
+  local t c n rd r i2 why=""
+  s37_def S39-PD migration_apply migration_read planning_days_state || return 0
+  t="$(s39_fx pd ph)"; [ -n "$t" ] || { FAIL "S39-PD: the fixture could not be made"; return 0; }
+  c="$t/trip-context.md"
+  n="$(awk '$0 == "> renders the table anyway, on purpose, to show the basis values the collapse hides." { print NR; exit }' "$c")"
+  [ -n "$n" ] || { FAIL "S39-PD: the fixture has no last line of ## Logistics to place the block after"; return 0; }
+  { head -n "$n" "$c"; printf '\n%s\n' "$S39_PD_BLOCK"; tail -n "+$((n+1))" "$c"; } > "$S39W/pd-want"
+  rd="$(migration_read "$t")"
+  r="$( ( s37_now; _confirm_has_terminal() { return 1; }; migration_apply "$t" ) 2>/dev/null </dev/null )"
+  read -r i2 _ <<<"$(s37_ip "$t")"
+  if [ "$(_iv_field "$rd" planning-days)" != derive ] || [ "$(_iv_field "$rd" planning-days-timezone)" != 'not-recomputable Departs:' ]; then
+    why="the read reported [$rd]"
+  elif [ "$r" != "migrated published $i2 3" ]; then why="it answered '$r' (the key after the write is $i2)"
+  elif ! cmp -s "$S39W/pd-want" "$c"; then why="trip-context.md is not the original with the block added after the last line of ## Logistics"
+  elif ! _planning_days_heading_ok "$t" || [ "$(planning_days_state "$t")" != present ]; then why="the gate does not read the block"
+  elif [ "$(awk 'NR == 1 { print $3 }' "$t/.proposals")" != "$i2" ]; then why="change 1 is not the key that includes the block"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-PD: a live declared trip without ### Effective Planning Days [DERIVED] gains it, add-only, after the last line of ## Logistics, derived by the template's rule, before the key is taken, with no question asked; the timezone line it cannot derive is named"
+  else
+    FAIL "S39-PD: $why"
+  fi
+}
+
+s39_pdx() { # one verdict
+  local t got before bad=""
+  s37_def S39-PDx planning_days_state migration_apply || return 0
+  t="$(s39_fx ar ph)"; got="$(planning_days_state "$t")"
+  before="$(cat "$t/trip-context.md")"; s39_mig "$t" >/dev/null
+  { [ "$got" = 'n/a archived' ] && [ "$(cat "$t/trip-context.md")" = "$before" ]; } || bad="$bad archived:'$got'"
+  t="$(s39_fx pdu ph)"; got="$(planning_days_state "$t")"
+  before="$(cat "$t/trip-context.md")"; s39_mig "$t" >/dev/null
+  { [ "$got" = 'n/a undeclared' ] && [ "$(cat "$t/trip-context.md")" = "$before" ]; } || bad="$bad undeclared:'$got'"
+  t="$(s39_fx mis ph)"; got="$(planning_days_state "$t")"; before="$(s39_tree "$t")"
+  { [ "$got" = misspelt ] && [ "$(s39_mig "$t")" = 'held planning-days' ] && [ "$(s39_tree "$t")" = "$before" ]; } || bad="$bad misspelt:'$got'"
+  t="$(s39_fx pdc ph)"; got="$(planning_days_state "$t")"; before="$(s39_tree "$t")"
+  { [ "$got" = 'underivable Check-in time:' ] && [ "$(s39_mig "$t")" = 'held planning-days' ] && [ "$(s39_tree "$t")" = "$before" ]; } || bad="$bad underivable:'$got'"
+  if [ -z "$bad" ]; then
+    PASS "S39-PDx: an archived trip and an undeclared one receive no derivation; a misspelt heading and an input the rule cannot read hold the migration, naming the label, and write nothing"
+  else
+    FAIL "S39-PDx:$bad"
+  fi
+}
+
+s39_ar() { # one verdict
+  local t i d0 d1 ra rb rc rd re tl last why=""
+  s37_def S39-AR migration_apply approval_record publish_check || return 0
+  t="$(s39_fx st ph)"; [ -n "$t" ] || { FAIL "S39-AR: the fixture could not be made"; return 0; }
+  d0="$(_baseline_record "$t/.published-itinerary")"; d1="$(s39_dg "$t")"
+  s39_mig "$t" >/dev/null
+  read -r i _ <<<"$(s37_ip "$t")"
+  ra="$( ( s37_now; approval_record "$t" alex approve organizer-stated "$d1" ) 2>/dev/null </dev/null )"
+  last="$(tail -n 1 "$t/.approvals")"; tl="$(publish_check "$t")"
+  rb="$( ( s37_now; approval_record "$t" alex approve organizer-stated "$d1" ) 2>/dev/null </dev/null )"
+  rc="$( ( s37_now; approval_record "$t" alex approve organizer-stated "$i" ) 2>/dev/null </dev/null )"
+  rd="$( ( s37_now; approval_record "$t" robin approve organizer-stated "$d0" ) 2>/dev/null </dev/null )"
+  printf 'Edited after the reply.\n' >> "$t/outputs/final-itinerary.md"
+  re="$( ( s37_now; approval_record "$t" robin approve organizer-stated "$d1" ) 2>/dev/null </dev/null )"
+  if [ "$ra" != recorded ]; then why="a reply naming the released code of the open version answered '$ra'"
+  elif [ "$last" != "organizer-stated alex approve $d1 $S37_NOW" ]; then why="the ledger's last line reads '$last', not the reply as pasted"
+  elif [ "$tl" != 'confirmed 6 page-unconfirmed' ]; then why="the gate then read '$tl', so the reply was not counted through the alias"
+  elif [ "$rb" != already-recorded ] || [ "$rc" != already-recorded ]; then why="the same reply again answered '$rb', and the same approval under the key '$rc'"
+  elif [ "$rd" != stale-version ]; then why="a code carried over to no key of this version answered '$rd'"
+  elif [ "$re" != stale-version ]; then why="once the version moved, the same line answered '$re'"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-AR: a reply naming the released code of the open version is recorded as pasted and counted through the alias, once; a code carried to no key of this version, and the same line once the version moves, read stale"
+  else
+    FAIL "S39-AR: $why"
+  fi
+}
+
+s39_sc() { # one verdict
+  local t u i o sa sb sc why=""
+  s37_def S39-SC migration_apply stamp_data || return 0
+  t="$(s39_fx np ph)"; u="$(s39_fx cf ph)"
+  if [ -z "$t" ] || [ -z "$u" ]; then FAIL "S39-SC: the fixture could not be made"; return 0; fi
+  o="$(s39_dg "$t")"
+  s39_mig "$t" >/dev/null; s39_mig "$u" >/dev/null
+  read -r i _ <<<"$(s37_ip "$u")"
+  sa="$( ( s37_now; stamp_data "$t" site ) 2>/dev/null )"
+  sb="$( ( s37_now; stamp_data "$u" site ) 2>/dev/null )"
+  sc="$( ( s37_now; stamp_data "$u" preview ) 2>/dev/null )"
+  if [ "$sa" != "stamp none - 1 2026-09-01 2026-09-01 1 organizer-stated $o" ]; then why="change 1 stamps '$sa'"
+  elif [ "$sb" != 'undetermined unregistered' ]; then why="a carried-over plan, which is no entry, stamps '$sb'"
+  elif [ "$sc" != "stamp preview - 1 - ${S37_NOW:0:10} - - $i" ]; then why="the preview stamps '$sc'"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-SC: change 1's stamp shows the released code its alias chain starts from and counts the approvals through it; a carried-over plan, which is no entry, stamps nothing; a preview shows the proposed key"
+  else
+    FAIL "S39-SC: $why"
+  fi
+}
+
+s39_ts() { # one verdict
+  local t u w x bad=""
+  s37_def S39-TS migration_read migration_apply || return 0
+  t="$(s39_fx np)"; u="$(s39_fx np ph)"; w="$(s39_fx ud)"; x="$(s39_fx uc)"
+  rm -f "$x/outputs/porto-travel-site.html"
+  [ "$(_iv_field "$(migration_read "$t")" site)" = needed ] || bad="$bad released-page:'$(_iv_field "$(migration_read "$t")" site)'"
+  [ "$(_iv_field "$(migration_read "$u")" site)" = ready ] || bad="$bad placeholders:'$(_iv_field "$(migration_read "$u")" site)'"
+  [ "$(_iv_field "$(migration_read "$w")" site)" = needed ] || bad="$bad held:'$(_iv_field "$(migration_read "$w")" site)'"
+  [ "$(_iv_field "$(migration_read "$x")" site)" = no-page ] || bad="$bad no-page:'$(_iv_field "$(migration_read "$x")" site)'"
+  s39_mig "$u" >/dev/null
+  [ "$(_iv_field "$(migration_read "$u")" site)" = ready ] || bad="$bad migrated:'$(_iv_field "$(migration_read "$u")" site)'"
+  if [ -z "$bad" ]; then
+    PASS "S39-TS: the read says, for every trip — held, migrated or neither — whether it still needs /trip site: a released page with no placeholders needs it, a page with them does not, and a trip with no page says so"
+  else
+    FAIL "S39-TS:$bad"
+  fi
+}
+
+s39_gr() { # one verdict
+  local t a="$S37_K1" b="$S37_K2" c="$S37_K3" T="$S37_T1" n want got bad=""
+  s37_def S39-GR _proposals_grammar _carried_set _carried_root || return 0
+  t="$(s39_fx np)"; [ -n "$t" ] || { FAIL "S39-GR: the fixture could not be made"; return 0; }
+  for n in ok1 ok2 ok3 bad1 bad2 bad3 bad4 bad5 bad6 bad7 bad8; do
+    want=""
+    case "$n" in
+      ok1)  s37_regw "$t" "proposal 1 $a none $T none" "file outputs/a.md $a" "carried $c $a $T" ;;
+      ok2)  s37_regw "$t" "carried $a $b $T" ;;
+      ok3)  s37_regw "$t" "proposal 1 $a none $T none" "file outputs/a.md $a" "carried $c $a $T" \
+                         "proposal 2 $b $a $T none" "file outputs/a.md $b" "carried $a $b $T" ;;
+      bad1) s37_regw "$t" "proposal 1 $a none $T none" "carried $c $a $T" "file outputs/a.md $a"
+            want='its line 2 carries a key over before the proposal above lists a file' ;;
+      bad2) s37_regw "$t" "carried $a $b"; want='its line 1 is not four fields separated by single spaces' ;;
+      bad3) s37_regw "$t" "carried $a $a $T"; want='its line 1 carries a key over to itself' ;;
+      bad4) s37_regw "$t" "carried 1234567-89 $a $T"; want='its line 1 does not carry two 64-character lowercase keys' ;;
+      bad5) s37_regw "$t" "carried $a  $b $T"; want='its line 1 is not four fields separated by single spaces' ;;
+      bad6) s37_regw "$t" "carried $a $b $T" "carried $a $c $T"; want='its line 2 carries a key over a second time' ;;
+      bad7) s37_regw "$t" "proposal 1 $a none $T none" "file outputs/a.md $a" "carried $c $a $T" "file outputs/b.md $a"
+            want='its line 4 lists a file after a line that carries a key over' ;;
+      bad8) s37_regw "$t" "carried $a $b 2026-08-28"; want='its line 1 does not carry a YYYY-MM-DDTHH:MM:SSZ time' ;;
+    esac
+    got="$(_proposals_grammar "$t/.proposals")"
+    [ "$got" = "$want" ] || bad="$bad $n:[$got]"
+  done
+  s37_regw "$t" "carried $a $b $T" "carried $b $a $T"
+  [ "$(_carried_set "$t" "$a" | tr '\n' ' ')" = "$a $b " ] || bad="$bad cycle-set:[$(_carried_set "$t" "$a" | tr '\n' ' ')]"
+  [ "$(_carried_root "$t" "$a")" = "$a" ] || bad="$bad cycle-root"
+  s37_regw "$t" "carried $c $a $T" "carried $a $b $T"
+  [ "$(_carried_set "$t" "$b" | tr '\n' ' ')" = "$b $a $c " ] || bad="$bad chain-set:[$(_carried_set "$t" "$b" | tr '\n' ' ')]"
+  [ "$(_carried_root "$t" "$b")" = "$c" ] || bad="$bad chain-root"
+  s37_regw "$t" "carried $c $b $T" "carried $a $b $T"
+  [ "$(_carried_root "$t" "$b")" = "$b" ] || bad="$bad branch-root"
+  if [ -z "$bad" ]; then
+    PASS "S39-GR: the register reads an alias line after an entry's file and before any entry; it refuses one inside an open entry, a short, doubled-space or untimed line, a key carried to itself, a key off shape, a key carried twice and a file line after an alias, each by its own rule; the alias set ends on a cycle, and the root follows a single chain and stops at a branch"
+  else
+    FAIL "S39-GR:$bad"
+  fi
+}
+
+s39_tl() { # one verdict
+  local t f a b bad=""
+  s37_def S39-TL _approval_tally_carried || return 0
+  t="$(s39_fx np)"; [ -n "$t" ] || { FAIL "S39-TL: the fixture could not be made"; return 0; }
+  rm -f "$t/.proposals"
+  for f in none k1 k1k2 wd stale; do
+    : > "$t/.approvals"
+    case "$f" in
+      k1)    s37_led "$t" alex approve "$S37_K1" ;;
+      k1k2)  s37_led "$t" alex approve "$S37_K1"; s37_led "$t" robin approve "$S37_K2" ;;
+      wd)    s37_led "$t" alex approve "$S37_K1"; s37_led "$t" alex withdraw "$S37_K1" ;;
+      stale) s37_led "$t" robin approve "$S37_K3" ;;
+    esac
+    a="$(_approval_tally "$t" "$S37_K1")"; b="$(_approval_tally_carried "$t" "$S37_K1")"
+    [ "$a" = "$b" ] || bad="$bad $f:[$b](released tally [$a])"
+  done
+  : > "$t/.approvals"; s37_led "$t" alex approve "$S37_K3"; s37_led "$t" robin approve 0000000000000000000000000000000000000000000000000000000000000000
+  s37_regw "$t" "carried $S37_K3 $S37_K1 $S37_T1" "carried $S37_K1 $S37_K2 $S37_T1"
+  b="$(_approval_tally_carried "$t" "$S37_K2")"
+  [ "$b" = '1 1 1' ] || bad="$bad chain:[$b](want [1 1 1])"
+  if [ -z "$bad" ]; then
+    PASS "S39-TL: where nothing is carried the alias-aware tally equals the released one, line for line; through a chain of two aliases an approval of the first digest counts for the last key, and one naming another version still reads stale"
+  else
+    FAIL "S39-TL:$bad"
+  fi
+}
+
+# The erasure fixture (s39_fx er): the data-architecture demo with a third roster column, a second traveller whose
+# whole name holds Robin's ("Robin Lee"), and itinerary lines holding Robin before a space, inside a longer word
+# ("Robinson") and before a non-ASCII letter ("Robiné"). s39_erfx migrates it, records Robin's approval of change 1,
+# keeps the published page and takes the snapshot. s39_erase then writes, by exact replacement and independently of
+# the code under test, what /trip-record erase writes for Robin with the token per-1a2b, and rebuilds the page.
+s39_erfx() { # <name> -> "trip snap"; nothing if any step failed
+  local t s i
+  t="$(s39_fx er ph "$1")"; [ -n "$t" ] || return 0
+  case "$(s39_mig "$t")" in 'migrated published '*) ;; *) return 0 ;; esac
+  read -r i _ <<<"$(s37_ip "$t")"; [ -n "$i" ] || return 0
+  s37_led "$t" robin approve "$i"
+  keep_published_page "$t" "$(s39_out "$t")" || return 0
+  s="$S39W/$1-snap"; rm -rf "$s"
+  ( erasure_snapshot "$t" "$s" ) >/dev/null 2>&1 || return 0
+  printf '%s %s' "$t" "$s"
+}
+s39_erase() { # <trip> -> Robin erased as the erase verb writes it; the page rebuilt
+  local c="$1/trip-context.md" o="$1/outputs/final-itinerary.md"
+  s39_rep "$c" "$S39_ROBIN" "$S39_TOMB"
+  s39_rep "$c" "Robin's friend" "per-1a2b's friend"
+  s39_rep "$c" '*Applies to:* Robin.' '*Applies to:* per-1a2b.'
+  s39_rep "$o" "Robin's" "per-1a2b's"
+  s39_rep "$o" 'Robin walks with Robiné and Robin Lee.' 'per-1a2b walks with Robiné and Robin Lee.'
+  s39_rep "$1/outputs/final-itinerary-v1.md" 'Robin keeps the first draft.' 'per-1a2b keeps the first draft.'
+  s39_rep "$1/.published-page" '<p>Day 1: Robin</p>' '<p>Day 1: per-1a2b</p>'
+  s39_rep "$1/.approvers" 'approver=robin' 'approver=per1a2b'
+  s39_rep "$1/.approvals" ' robin ' ' per1a2b '
+  rm -f "$1"/outputs/*-travel-site.html
+  s39_page "$1/outputs/porto-travel-site.html" per-1a2b ph
+}
+
+s39_er() { # one verdict
+  local x t s i0 p0 i1 p1 o reg pr r why=""
+  s37_def S39-ER erasure_snapshot erasure_carry_check erasure_carry_over || return 0
+  x="$(s39_erfx er)"
+  if [ -z "$x" ]; then FAIL "S39-ER: the fixture could not be made"; return 0; fi
+  t="${x%% *}"; s="${x#* }"
+  read -r i0 p0 <<<"$(s37_ip "$t")"; o="$(s39_dg "$t")"
+  s39_erase "$t"
+  read -r i1 p1 <<<"$(s37_ip "$t")"
+  reg="$(s37_rec "$t" .proposals)"; pr="$(s37_rec "$t" .published-itinerary)"
+  r="$( ( s37_now; erasure_carry_over "$t" "$s" ) 2>/dev/null )"
+  if [ "$i0" = "$i1" ] || [ "$p0" = "$p1" ]; then why="the erasure did not move both keys, so the row measures nothing"
+  elif [ "$r" != "$(printf 'carried %s %s\npage-copy %s %s' "$i0" "$i1" "$p0" "$p1")" ]; then why="it answered [$r]"
+  elif [ "$(s37_rec "$t" .proposals)" != "$(printf '%s\ncarried %s %s %s' "$reg" "$i0" "$i1" "$S37_NOW")" ]; then why="the register is not the old one plus one alias line"
+  elif [ "$(s37_rec "$t" .published-itinerary)" != "$pr" ]; then why="the published record was written"
+  elif [ "$(_approval_tally_carried "$t" "$i1")" != '2 2 0' ]; then why="the tally of the new key reads '$(_approval_tally_carried "$t" "$i1")': the approvals of change 1 and of the released code before it did not carry"
+  elif [ "$(publish_check "$t")" != 'confirmed 6 page-unconfirmed' ]; then why="the gate reads '$(publish_check "$t")'"
+  elif [ "$(_carried_root "$t" "$i1")" != "$o" ]; then why="the chain does not lead back to the released code"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-ER: an erasure that changed nothing but the name — the roster row tombstoned, its path repointed, its other cell blanked, the name replaced in ## Group, in every other keyed file and in every retained copy, and left whole inside another traveller's name, a longer word and before a non-ASCII letter — carries the approvals of the migrated chain to the new key and names the page copy's new key; the record is not written"
+  else
+    FAIL "S39-ER: $why"
+  fi
+}
+
+S39_ERN='edit|keyed-bytes outputs/final-itinerary.md|a further line added to the itinerary
+v1|retained-copy outputs/final-itinerary-v1.md|the preserved itinerary version left holding the name
+pp|retained-copy .published-page|the kept page copy left holding the name
+ro|roster|the roster row left as it was
+fs|file-set|a keyed file removed
+wb|keyed-bytes outputs/final-itinerary.md|the name rewritten inside a longer word
+ub|keyed-bytes outputs/final-itinerary.md|the name rewritten before a non-ASCII letter
+mr|keyed-bytes outputs/final-itinerary.md|the name rewritten inside the whole name of another traveller
+none|unchanged|nothing erased'
+s39_ern() { # one verdict
+  local id want what x t s before r bad=""
+  s37_def S39-ERn erasure_snapshot erasure_carry_over || return 0
+  while IFS='|' read -r id want what; do
+    x="$(s39_erfx "ern-$id")"
+    if [ -z "$x" ]; then bad="$bad $id:no-fixture"; continue; fi
+    t="${x%% *}"; s="${x#* }"
+    [ "$id" = none ] || s39_erase "$t"
+    case "$id" in
+      edit) printf 'One more line.\n' >> "$t/outputs/final-itinerary.md" ;;
+      v1)   cp "$s/kept/outputs/final-itinerary-v1.md" "$t/outputs/final-itinerary-v1.md" ;;
+      pp)   cp "$s/kept/.published-page" "$t/.published-page" ;;
+      ro)   s39_rep "$t/trip-context.md" "$S39_TOMB" "$S39_ROBIN" ;;
+      fs)   if ! awk '$1 == "file" && $2 == "outputs/links-reference.md" { f = 1 } END { exit !f }' "$s/version"; then
+              bad="$bad fs:not-keyed"; continue
+            fi
+            rm -f "$t/outputs/links-reference.md" ;;
+      wb)   s39_rep "$t/outputs/final-itinerary.md" Robinson per-1a2bson ;;
+      ub)   s39_rep "$t/outputs/final-itinerary.md" 'Robiné' 'per-1a2bé' ;;
+      mr)   s39_rep "$t/outputs/final-itinerary.md" 'Robin Lee.' 'per-1a2b Lee.' ;;
+    esac
+    before="$(s39_tree "$t")"
+    r="$( ( s37_now; erasure_carry_over "$t" "$s" ) 2>/dev/null )"
+    [ "$r" = "no-carry $want" ] || bad="$bad $id ($what):'$r'"
+    [ "$(s39_tree "$t")" = "$before" ] || bad="$bad $id:wrote"
+  done <<<"$S39_ERN"
+  if [ -z "$bad" ]; then
+    PASS "S39-ERn: an erasure that also changed a keyed byte, left a retained copy holding the name, left the roster as it was, removed a keyed file, or matched inside a longer word, before a non-ASCII letter or inside another traveller's whole name carries nothing, names why, and writes nothing"
+  else
+    FAIL "S39-ERn:$bad"
+  fi
+}
+
+s39_sw() { # one verdict
+  local t b L L2 r why=""
+  s37_def S39-SW erasure_preview_sweep preview_record_hosted || return 0
+  t="$(s38_trip SW39 r7)"
+  if [ -z "$t" ] || ! s38_repo "$t" "$S38_PHRASE" preview/1/index.html; then FAIL "S39-SW: the fixture could not be made"; return 0; fi
+  b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
+  ( _iso_now() { printf '%s' "$S37_NOW"; }; preview_record_hosted "$t" 1 "$S37_K1" "$S37_K2" "$L" )
+  : > "$S38_NPXLOG"
+  r="$( ( s38_env; set -eo pipefail; erasure_preview_sweep "$t" ) 2>&1 </dev/null )"
+  L2="$(s38_tip "$b")"
+  if [ "$(s38_diff "$b" "$L" "$L2")" != "D preview/1/index.html;" ]; then why="the remote moved by '$(s38_diff "$b" "$L" "$L2")' (${r##*ERROR:})"
+  elif [ "$(s38_recs "$t")" != "preview 1 $S37_K1 $S37_K2 hosted $L;preview-removed 1 $L2 erase;" ]; then why="the record reads '$(s38_recs "$t")'"
+  elif s36_has "$(cat "$S38_NPXLOG")" enc; then why="something was encrypted"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-SW: the erasure sweep removes the hosted preview in one commit through the preview's own take-down, recorded with the cause erase, encrypting nothing"
+  else
+    FAIL "S39-SW: $why"
+  fi
+}
+s39_swn() { # one verdict
+  local t r
+  s37_def S39-SWn erasure_preview_sweep || return 0
+  t="$(s39_fx uu)"; [ -n "$t" ] || { FAIL "S39-SWn: the fixture could not be made"; return 0; }
+  : > "$S38_GHLOG"
+  r="$( ( s38_env; set -eo pipefail; erasure_preview_sweep "$t" ) 2>&1 </dev/null )"
+  if [ "$r" = nothing-published ] && [ ! -s "$S38_GHLOG" ] && [ ! -e "$t/.publish" ]; then
+    PASS "S39-SWn: on a trip never published the sweep answers nothing-published and reaches for no repository"
+  else
+    FAIL "S39-SWn: it answered '$r', called gh [$(tr '\n' ' ' < "$S38_GHLOG")], or made a clone"
+  fi
+}
+
+# The staged-record resolution, on the sx fixture: a released record of the outgoing plan's predecessor and a released
+# staged record of the outgoing plan, as a push that stopped between its push and its rename leaves them.
+s39_srs() { # one verdict
+  local t i old tw r k rec nx cc m why=""
+  s37_def S39-SRs staged_record_resolve migration_apply || return 0
+  t="$(s39_fx sx '' sr-staged)"; [ -n "$t" ] || { FAIL "S39-SRs: the fixture could not be made"; return 0; }
+  old="$(s37_rec "$t" .published-itinerary)"; tw="$(s37_rec "$t" .published-itinerary.next)"
+  : > "$S39W/net.log"
+  r="$( ( s37_now; s39_net; staged_record_resolve "$t" ) 2>/dev/null <<<'STAGED' )"
+  k="$(s37_kept "$t" .published-itinerary)"; rec="$(s37_rec "$t" .published-itinerary)"
+  nx="$(s37_rec "$t" .published-itinerary.next)"; cc="$(s37_rec "$t" .change-confirmed)"
+  read -r i _ <<<"$(s37_ip "$t")"
+  m="$(s39_mig "$t")"
+  if [ "$r" != 'resolved staged' ]; then why="it answered '$r'"
+  elif [ "$k" != "1 $old" ]; then why="the published record was not kept beside the new one as it stood"
+  elif [ "$rec" != "$tw" ] || [ "$nx" != '<absent>' ]; then why="the staged record is not the published record now, or still stands"
+  elif [ "$cc" != '<absent>' ] || [ -s "$S39W/net.log" ]; then why="a confirmation was written, or the network was reached for: [$(cat "$S39W/net.log")]"
+  elif [ "$m" != "migrated published $i 2" ]; then why="migration then answered '$m'"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-SRs: at a terminal the organizer states the live site carries the staged plan — the staged record moved into place, the published one kept beside it, no confirmation written and nothing read over the network; migration then maps the trip as nothing pending"
+  else
+    FAIL "S39-SRs: $why"
+  fi
+}
+s39_srp() { # one verdict
+  local t i old tw r k rec nx cc m why=""
+  s37_def S39-SRp staged_record_resolve migration_apply || return 0
+  t="$(s39_fx sx '' sr-published)"; [ -n "$t" ] || { FAIL "S39-SRp: the fixture could not be made"; return 0; }
+  old="$(s37_rec "$t" .published-itinerary)"; tw="$(s37_rec "$t" .published-itinerary.next)"
+  : > "$S39W/net.log"
+  r="$( ( s37_now; s39_net; staged_record_resolve "$t" ) 2>/dev/null <<<'PUBLISHED' )"
+  k="$(s37_kept "$t" .published-itinerary.next)"; rec="$(s37_rec "$t" .published-itinerary)"
+  nx="$(s37_rec "$t" .published-itinerary.next)"; cc="$(s37_rec "$t" .change-confirmed)"
+  read -r i _ <<<"$(s37_ip "$t")"
+  m="$(s39_mig "$t")"
+  if [ "$r" != 'resolved published' ]; then why="it answered '$r'"
+  elif [ "$k" != "1 $tw" ]; then why="the staged record was not kept as it stood"
+  elif [ "$rec" != "$old" ] || [ "$nx" != '<absent>' ]; then why="the published record changed, or the staged record still stands"
+  elif [ "$cc" != '<absent>' ] || [ -s "$S39W/net.log" ]; then why="a confirmation was written, or the network was reached for: [$(cat "$S39W/net.log")]"
+  elif [ "$m" != "migrated open $i 2" ]; then why="migration then answered '$m'"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S39-SRp: at a terminal the organizer states the live site carries the published plan — the staged record set aside and kept, the published record untouched, no confirmation written and nothing read over the network; migration then maps the trip as a change outstanding"
+  else
+    FAIL "S39-SRp: $why"
+  fi
+}
+s39_srt() { # one verdict
+  local t before r
+  s37_def S39-SRt staged_record_resolve || return 0
+  t="$(s39_fx sx '' sr-tty)"; [ -n "$t" ] || { FAIL "S39-SRt: the fixture could not be made"; return 0; }
+  before="$(s39_tree "$t")"
+  r="$( ( s37_now; _confirm_has_terminal() { return 1; }; staged_record_resolve "$t" ) 2>/dev/null <<<'STAGED' )"
+  if [ "$r" = 'refused terminal-required' ] && [ "$(s39_tree "$t")" = "$before" ]; then
+    PASS "S39-SRt: with no terminal the resolution refuses, with STAGED on stdin all the same, and writes nothing — it has no flag that answers for the organizer"
+  else
+    FAIL "S39-SRt: with no terminal it answered '$r', or wrote"
+  fi
+}
+S39_SRX='nr|refused not-released|STAGED|a staged record in the new shape
+su|refused staged-unreadable|STAGED|a staged record that does not read
+ru|refused record|STAGED|a published record that does not read
+no|declined|no|any answer but PUBLISHED or STAGED
+ns|nothing-staged|STAGED|no staged record
+cw|changed-while-resolving|STAGED|the staged record changed between the question and the lock
+wf|refused write-failed|STAGED|the kept copy cannot be made'
+s39_srx() { # one verdict
+  local id want ans what t before rec r bad=""
+  s37_def S39-SRx staged_record_resolve || return 0
+  while IFS='|' read -r id want ans what; do
+    t="$(s39_fx sx '' "srx-$id")"
+    if [ -z "$t" ]; then bad="$bad $id:no-fixture"; continue; fi
+    case "$id" in
+      nr) printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none\n' "$S37_K1" "$S37_K2" "$S37_T1" "$S37_T2" > "$t/.published-itinerary.next" ;;
+      su) printf 'digest=zz\npublished=%s\nreading=2\n' "$S39_T0" > "$t/.published-itinerary.next" ;;
+      ru) printf 'digest=zz\npublished=%s\nreading=2\n' "$S39_T0" > "$t/.published-itinerary" ;;
+      ns) rm -f "$t/.published-itinerary.next" ;;
+    esac
+    before="$(s39_tree "$t")"; rec="$(s37_rec "$t" .published-itinerary)"
+    case "$id" in
+      cw) r="$( ( s37_now; _take_trip_lock() { printf 'x\n' >> "$1/.published-itinerary.next"; }; staged_record_resolve "$t" ) 2>/dev/null <<<"$ans" )" ;;
+      wf) r="$( ( s37_now; mktemp() { return 1; }; staged_record_resolve "$t" ) 2>/dev/null <<<"$ans" )" ;;
+      *)  r="$( ( s37_now; staged_record_resolve "$t" ) 2>/dev/null <<<"$ans" )" ;;
+    esac
+    [ "$r" = "$want" ] || bad="$bad $id ($what):'$r'"
+    if [ "$id" = cw ]; then
+      { [ "$(s37_rec "$t" .published-itinerary)" = "$rec" ] && [ -e "$t/.published-itinerary.next" ] \
+          && [ "$(s37_kept "$t" .published-itinerary)" = '0 ' ] && [ "$(s37_kept "$t" .published-itinerary.next)" = '0 ' ]; } \
+        || bad="$bad $id:moved"
+    else
+      [ "$(s39_tree "$t")" = "$before" ] || bad="$bad $id:wrote"
+    fi
+  done <<<"$S39_SRX"
+  if [ -z "$bad" ]; then
+    PASS "S39-SRx: a staged record in the new shape, one that does not read, a published record that does not read, any other answer, nothing staged, a change between the question and the lock, and a keep that cannot be made — each answered by name, and nothing moved"
+  else
+    FAIL "S39-SRx:$bad"
+  fi
+}
+
+S39_ROWS='s39_rr s39_pin s39_m1 s39_m2 s39_m3 s39_mg s39_mu s39_cu s39_crcr s39_rt s39_c9 s39_pd s39_pdx s39_ar s39_sc s39_ts
+s39_gr s39_tl s39_er s39_ern s39_sw s39_swn s39_srs s39_srp s39_srt s39_srx'
+for s39r in $S39_ROWS; do "$s39r" </dev/null; done
+
+# A MUTATION ANCHORED ON THE SCRIPT'S OWN BYTES. s33_rewrite finds its anchor in what `declare -f` prints, and that
+# text is the running bash's rendering, not the script's: outside a command substitution bash 3.2 and 5.x print a
+# command alike, but inside `$(…)` bash 3.2 keeps the text as written while bash 5.x re-prints the command it parsed,
+# so `2>/dev/null` there can come back as `2> /dev/null` and an anchor spanning it is found on one bash and missed on
+# the other. Every anchor below that sits in or spans a command substitution is therefore read from the script file:
+# the definition is taken as the file carries it, from its one header line to the first line that is `}`, the anchor
+# replaced there, and the text evaluated, which any bash parses as it parsed the file when the suite sourced it. No
+# step reads a printed definition, so no bash's printing can move the anchor. An anchor found other than exactly
+# once, or a header found other than once, leaves the definition as it was: the arm then reads "did not fire" and
+# FAILs, rather than passing on a mutation that was never made.
+s39_srcfn() { # <function> -> its multi-line definition as the script carries it; nothing unless its header is unique
+  awk -v f="$1" '
+    index($0, f "() {") == 1 { n++; cur = 1; buf = $0 "\n"; next }
+    cur { buf = buf $0 "\n"; if ($0 == "}") { cur = 0; txt = buf } }
+    END { if (n == 1 && txt != "") printf "%s", txt }' "$SELF_PUBLISH"
+}
+s39_srcrw() { # <function> <old> <new> — the function redefined from the script's bytes with its one <old> replaced
+  local b; b="$(s39_srcfn "$1")"
+  [ -n "$b" ] && [ "$(s33_count "$b" "$2")" = 1 ] || return 0
+  eval "$(s33_sub "$b" "$2" "$3")"
+}
+
+# The mutations, each evaluated in the probe's subshell.
+s39_m_rr()    { s33_rewrite migration_read '"${rel:-undetermined}"' 'none-pending'; }
+s39_m_m1()    { s33_rewrite migration_apply 'lines="proposal 1 $i none $now none"' 'lines="proposal 1 $i none $now 2027-06-10"'; }
+s39_m_ckey()  { _carried_key_of() { printf '%s' "$1"; }; }
+s39_m_cpage() { _carried_page_of() { _carried_key_of "$1"; }; }
+s39_m_tally() { _approval_tally_carried() { _approval_tally "$@"; }; }
+s39_m_mu()    { s33_rewrite migration_apply 'if [ -e "$nx" ] || [ -L "$nx" ]; then' 'if false; then'; }
+s39_m_cu()    { published_record_commit() {
+                  printf 'plan=%s\npage=%s\nconfirmed=%s\n' "$S37_K1" "$S37_K2" "$S37_NOW" > "$1/.change-confirmed"
+                  mv -f "$1/.published-itinerary.next" "$1/.published-itinerary"; }; }
+s39_m_crc()   { s39_srcrw migration_apply 'od="$(itinerary_digest "$pg" 2>/dev/null)"' 'od="$bd"'; }
+s39_m_rt()    { s33_rewrite migration_apply 'rm -f "$nx";' ':;'; }
+s39_m_c9()    { s33_rewrite migration_apply 'if ! _confirm_has_terminal; then' 'if false; then'; }
+s39_m_pd()    { _planning_days_write() { return 0; }; }
+s39_m_pdx()   { s33_rewrite planning_days_state 'ARCHIVED)' 'ARCHIVED-NO)'; }
+s39_m_set()   { _carried_set() { printf '%s\n' "$2"; }; }
+s39_m_root()  { _carried_root() { printf '%s' "$2"; }; }
+s39_m_ts()    { s33_rewrite migration_read 'site ready' 'site needed'; }
+s39_m_gr()    { s33_rewrite _proposals_grammar 'if [ "$b" = "$c" ]; then' 'if false; then'; }
+s39_m_other() { _ER_PROG="$(s33_sub "$_ER_PROG" 'my $alt = @o ?' 'my $alt = 0 ?')"; }
+s39_m_bytes() { _ER_PROG="$(s33_sub "$(s33_sub "$_ER_PROG" 'decode("UTF-8", ' 'sub { $_[0] }->(')" 'encode("UTF-8", ' 'sub { $_[0] }->(')"; }
+s39_m_sw()    { s33_rewrite erasure_preview_sweep '_preview_take_down "$t" erase' '_preview_take_down "$t" remove'; }
+s39_m_swn()   { s33_rewrite erasure_preview_sweep 'if [ -e "$f" ] || [ -L "$f" ]; then' 'if true; then'; }
+s39_m_srs()   { s39_srcrw staged_record_resolve '"$rec.replaced-XXXXXX"' '"$rec.gone-XXXXXX"'; }
+s39_m_srp()   { s39_srcrw staged_record_resolve '"$nx.replaced-XXXXXX"' '"$nx.gone-XXXXXX"'; }
+s39_m_srt()   { s33_rewrite staged_record_resolve 'if ! _confirm_has_terminal; then' 'if false; then'; }
+s39_m_srx()   { s39_srcrw staged_record_resolve '[ "$(cksum < "$nx" 2>/dev/null)" != "$a" ]' 'false'; }
+s39_m_pin()   { S39_PIN_SRC="$S39W/pin-src.sh"; }
+# id | what the mutation is | the mutation | the arm it re-runs
+S39_MUTS='S39-RR-mut|the released line reading none-pending whatever the released gate read|s39_m_rr|s39_rr
+S39-M1-mut|change 1 of a trip with nothing pending given a summary date|s39_m_m1|s39_m1
+S39-M2-mut|the carried-over key taken as the released digest itself|s39_m_ckey|s39_m2
+S39-M3-mut|the carried-over page key taken as the carried-over itinerary key|s39_m_cpage|s39_m3
+S39-MG-mut|the gate'"'"'s tally reading no alias|s39_m_tally|s39_mg
+S39-MU-mut|the staged-record hold removed|s39_m_mu|s39_mu
+S39-CU-mut|the committer also writing the pair over the released confirmation|s39_m_cu|s39_cu
+S39-CRC-mut|the alias line naming the released record'"'"'s digest, not the outgoing page'"'"'s|s39_m_crc|s39_crcr
+S39-RT-mut|a run whose record did not land leaving its staged record|s39_m_rt|s39_rt
+S39-C9-mut|the terminal test before the question removed|s39_m_c9|s39_c9
+S39-PD-mut|the planning-days write doing nothing|s39_m_pd|s39_pd
+S39-PDx-mut|an archived trip read as an unknown lifecycle|s39_m_pdx|s39_pdx
+S39-AR-mut|the alias set reading the key alone|s39_m_set|s39_ar
+S39-SC-mut|the stamp'"'"'s code read as the key itself|s39_m_root|s39_sc
+S39-TS-mut|a page with the placeholders read as needing /trip site|s39_m_ts|s39_ts
+S39-GR-mut|the grammar admitting a key carried over to itself|s39_m_gr|s39_gr
+S39-TL-mut|the alias-aware tally reading no alias|s39_m_tally|s39_tl
+S39-ER-mut|another traveller'"'"'s whole name not protected from the substitution|s39_m_other|s39_er
+S39-ERn-mut|the substitution reading bytes, so a name before a non-ASCII letter is matched|s39_m_bytes|s39_ern
+S39-SW-mut|the sweep recording its take-down as remove|s39_m_sw|s39_sw
+S39-SWn-mut|the sweep reaching for the repository on a trip never published|s39_m_swn|s39_swn
+S39-SRs-mut|the published record replaced by STAGED kept under a name no reader finds|s39_m_srs|s39_srs
+S39-SRp-mut|the staged record set aside by PUBLISHED kept under a name no reader finds|s39_m_srp|s39_srp
+S39-SRt-mut|the terminal test removed|s39_m_srt|s39_srt
+S39-SRx-mut|the staged record not read again under the lock|s39_m_srx|s39_srx'
+s39_undefined() { # -> the first subject this group mutates that is not defined, or nothing
+  local f
+  for f in migration_read migration_apply staged_record_resolve erasure_snapshot erasure_carry_check erasure_carry_over \
+           erasure_preview_sweep _proposals_grammar _carried_set _carried_root _carried_key_of _carried_page_of \
+           _approval_tally_carried planning_days_state _planning_days_write stamp_data approval_record; do
+    declare -F "$f" >/dev/null || { printf '%s' "$f"; return 0; }
+  done
+}
+S39_MISS="$(s39_undefined)"
+while IFS='|' read -r s39mid s39mwhat s39mfn s39marm; do
+  [ -n "$s39mid" ] || continue
+  if [ -n "$S39_MISS" ]; then
+    FAIL "$s39mid: $S39_MISS is not defined, so no mutation of this group's subjects is run"
+    continue
+  fi
+  s33_mut "$s39mid" "$s39mwhat" "$s39mfn" "$s39marm" </dev/null
+done <<<"$S39_MUTS"
+# The pin reads no subject of this group, so its mutation runs on any tree: one space added to the gate's header line
+# in a copy of the script. Its red must be the hash's and never an empty read, which also fails the arm: so beside the
+# arm's pass=0 fail=1 the copy's own extraction is read, and must be neither the empty input's digest nor the pin,
+# the unmutated script's must be the pin, and the copy must be the script's length plus one byte, the space.
+LC_ALL=C sed 's/^change_confirmation_state() {/change_confirmation_state()  {/' "$SELF_PUBLISH" > "$S39W/pin-src.sh"
+s39_pin_red() { # one verdict
+  local out mh sh e ls lm
+  out="$( ( s39_m_pin; pass=0; fail=0; PASS() { pass=$((pass+1)); }; FAIL() { fail=$((fail+1)); }; s39_pin >/dev/null 2>&1; printf '%d %d' "$pass" "$fail" ) )"
+  mh="$(s39_pin_hash "$S39W/pin-src.sh")"; sh="$(s39_pin_hash "$SELF_PUBLISH")"; e="$(printf '' | _digest_of)"
+  ls="$(wc -c < "$SELF_PUBLISH" | tr -d ' ')"; lm="$(wc -c < "$S39W/pin-src.sh" | tr -d ' ')"
+  if [ "$out" = "0 1" ] && [ "$sh" = "$S39_PIN" ] && [ -n "$mh" ] && [ "$mh" != "$e" ] && [ "$mh" != "$S39_PIN" ] \
+     && [ "$lm" -eq $((ls + 1)) ]; then
+    PASS "S39-PIN-mut: ARMED-RED — with one space added to change_confirmation_state's header line in a copy of the script, the arm reports pass=0 fail=1, and the copy's extraction reads $mh: not empty and not the pin, so the red is the hash's and never an empty read"
+  else
+    FAIL "S39-PIN-mut: ARMED-RED is not shown to be the hash's — the arm reports '$out' (want '0 1'); the script reads '$sh' (want the pin), the copy '$mh' (want neither '$e' nor the pin), the copy $lm bytes against $ls (want one more)"
+  fi
+}
+s39_pin_red </dev/null
+
+# ═════════════════════════════════════════════════════════════════════════════════
 # Group T, #719 — THE APPROVAL PAIR ON THE RENDER: the schema's two fields, the band's statement,
 # the site verb's name-free read, and the band's excision with the pair inside it.
 #
