@@ -10936,6 +10936,48 @@ pc_kc_assert() {
 }
 # pc_kc_assert reads ADR-045 through nu_list, which group WD defines later; it runs in group CF, beside CF4.
 
+# ── PC-RU — the reach of a section of repeat units (gen-te's sixth sitting: a unit nobody reached, then
+# em-dashed), found by its lead rather than by its number, in the conduct file. Rule 1 settles such a
+# section only once the further-unit question has been asked after each entry, and reads a no as
+# declining every unit left. PC1 holds the card to the same words, and the card's control below shows it.
+PC_RU_LEAD="One section at a time, in the form's order."
+# The limbs of the sentence, each a phrase rule 1 must carry, with the limb it stands for.
+PC_RU_LIMBS=$'not settled before it\tA section of repeat units is not settled until
+asked after each entry\tyou have asked, once after each entry they give,
+the further unit\twhether they have another
+a no declines the rest\ta no declines every unit left'
+# pc_ru_missing <file> — the limbs rule 1 of <file> does not carry; "NO-RULE" when no one rule opens with the lead.
+pc_ru_missing() {
+  local r t
+  r="$(pc_rule "$1" "$PC_RU_LEAD")"
+  [ "$(awk 'NF' <<<"$r" | awk 'END { print NR }')" -eq 1 ] || { printf 'NO-RULE\n'; return 0; }
+  t="${r#*$'\t'}"
+  while IFS=$'\t' read -r k w; do [ -n "$k" ] || continue; case "$t" in *"$w"*) ;; *) printf '%s\n' "$k" ;; esac; done <<<"$PC_RU_LIMBS"
+}
+pc_ru_assert() {
+  local miss c1 c2 rn cl
+  miss="$(pc_ru_missing "$PC_VERB")"
+  rn="$(pc_rule "$PC_VERB" "$PC_RU_LEAD" | cut -f1)"
+  cl='; a no declines every unit left'
+  cp "$PC_VERB" "$WORK/pc-ru-v.md"; cp "$PC_CARD" "$WORK/pc-ru-c.md"
+  c1=""; c2=""
+  if ta_mutate "$WORK" pc-ru-v.md "$cl" ''; then c1="$(pc_ru_missing "$WORK/pc-ru-v.md")"; fi
+  if ta_mutate "$WORK" pc-ru-c.md "$cl" ''; then c2="$(pc_findings "$PC_VERB" "$WORK/pc-ru-c.md" | awk -F'\t' -v n="$rn" '$1 == "DIFF" && $2 == n')"; fi
+  if [ "$miss" = "NO-RULE" ]; then
+    FAIL "PC-RU: NOT EVALUATED — no one shared rule of ${PC_VERB#"$ROOT/"} opens '$PC_RU_LEAD', so the reach of a section of repeat units is not graded"
+  elif [ -n "$miss" ]; then
+    FAIL "PC-RU: rule $rn lacks the limb(s) $(tr '\n' ';' <<<"$miss") — a section of repeat units is settled only once the further unit was asked after each entry, and a no declines every unit left"
+  elif [ "$c1" != "a no declines the rest" ]; then
+    FAIL "PC-RU: CONTROL did not fire — the decline clause deleted on a copy of the conduct file reads '${c1:-no missing limb}', where it must read the one limb 'a no declines the rest'"
+  elif [ -z "$c2" ]; then
+    FAIL "PC-RU: CONTROL did not fire — the same deletion on a copy of the card alone reads no DIFF on rule $rn through PC1's comparison, so the card is not held to the rule"
+  else
+    PASS "PC-RU: rule $rn carries all $(awk 'NF' <<<"$PC_RU_LIMBS" | awk 'END { print NR }') limbs of the reach of a section of repeat units — not settled before the further unit is asked, once after each entry, whether they have another, and a no declining every unit left. CONTROLS: the decline clause deleted on a copy of the conduct file reads the one limb '$c1'; on a copy of the card, a DIFF on rule $rn through PC1"
+  fi
+}
+# pc_ru_assert plants its controls through ta_mutate, which group LG defines later; it runs in group CF,
+# beside PC-RT and PC-KC.
+
 # ── PC-COV — every code pc_compare can emit has a must-fire control above, and every control names
 # a code it can emit. The shared comparison, not a copy of it: cov_assert reads the codes from the
 # comparison's own parsed body with st_codes, and brings its two standing controls.
@@ -32879,9 +32921,10 @@ $r46"
   fi
 }
 cf4_assert
-# PC-RT and PC-KC, defined in group PC, run here: ta_mutate and nu_list are defined by now.
+# PC-RT, PC-KC and PC-RU, defined in group PC, run here: ta_mutate and nu_list are defined by now.
 pc_rt_assert
 pc_kc_assert
+pc_ru_assert
 cf4b_assert() {
   local lists both cl cb
   lists="$(CV_EMIT=lists cv_run /dev/null /dev/null "$ROOT")"
