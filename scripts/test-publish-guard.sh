@@ -8763,7 +8763,7 @@ fi
 # construction: perl invoked through a variable or by a path (`$PERL`, `/usr/bin/perl`),
 # and a change that removes one program while adding another, because it compares a count
 # and not a set.
-S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl'
+S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl _pd_perl _er_perl'
 S15I_RE='(^|[[:space:](|;`$])perl[[:space:]]+-'
 s15_perl_lines() { # <file> -> the number of non-comment lines that invoke perl by name
   local line t n=0
@@ -10034,9 +10034,12 @@ echo "The approval collection — ADR-029, built by #719:"
 # whatever body S2 holds, and all of them must still hold under the new one. Two edits to those
 # arms are sanctioned, each forced by a change the scope-lock made: S15i lists _digest_of, now a
 # perl program (its comment count moves to "an eighth"); and S9b/S10 read cmd_update's gate
-# through its one wrapper line (C5). S6a–S6c are among the arms counted, untouched.
+# through its one wrapper line (C5). A third is sanctioned by RCA § 32, forced by the migration
+# and erasure primitives: S15i lists _pd_perl and _er_perl, the one-line helpers holding the
+# planning-days and erasure perl programs, and S17h's count moves from 15 to 17. S6a–S6c are among
+# the arms counted, untouched.
 if [ -n "${S_FAIL_BASE:-}" ] && [ "$fail" -eq "$S_FAIL_BASE" ]; then
-  PASS "S16n: the regression floor holds — no verdict from S0 through T8d failed under the new S2 body (failure count $S_FAIL_BASE as group S opened, $fail now). The two sanctioned edits are S15I_FNS gaining _digest_of and S9b/S10 reading the gate through require_publish_guards; S6a–S6c are unchanged"
+  PASS "S16n: the regression floor holds — no verdict from S0 through T8d failed under the new S2 body (failure count $S_FAIL_BASE as group S opened, $fail now). The sanctioned edits are S15I_FNS gaining _digest_of, S9b/S10 reading the gate through require_publish_guards, and (RCA § 32) S15I_FNS gaining _pd_perl and _er_perl with S17h's count at 17; S6a–S6c are unchanged"
 else
   FAIL "S16n: $((fail - ${S_FAIL_BASE:-0})) verdict(s) from S0 through T8d failed under the new S2 body (base '${S_FAIL_BASE:-unset}') — the replacement moved a property an existing arm grades, or the base count was never taken"
 fi
@@ -10437,10 +10440,10 @@ SA17H_NFN=0; for sad in $S15I_FNS; do SA17H_NFN=$((SA17H_NFN+1)); done
 SA17H_NLINE="$(s15_perl_lines "$SELF_PUBLISH")"
 printf 'digest=4294967295-1234\nconfirmed=2027-06-01T00:00:00Z\n' > "$WORK/sa17h.rec"
 SA17H_CRC="$(_record_digest "$WORK/sa17h.rec")"
-if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 15 ] && [ "$SA17H_NLINE" -eq 15 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
-  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 15 and the script has 15 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
+if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 17 ] && [ "$SA17H_NLINE" -eq 17 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
+  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 17 and the script has 17 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
 else
-  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 15 and 15), CRC parse '$SA17H_CRC'"
+  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 17 and 17), CRC parse '$SA17H_CRC'"
 fi
 
 # ── S18a — MUST REFUSE. Ten lines the grammar must not admit, each refused with nothing printed:

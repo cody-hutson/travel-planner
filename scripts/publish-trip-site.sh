@@ -5936,11 +5936,16 @@ preview_record_status() { # <trip_dir> <N> <itinerary key> <page key>
 # N runs 1, 2, 3 … with no gap and no leading zero; a key appears once, so the same content is the same proposal. The
 # replaced key is the published plan when the entry was opened; the last field is the change summary's entry date.
 # Every entry is appended whole, by copy, append and rename. One line off its shape holds every read of the register.
+# Between entries, and before the first, the register also holds alias lines, written by migration and by the erasure
+# carry-over and by nothing else:
+#   carried <from key> <to key> <YYYY-MM-DDTHH:MM:SSZ>
+# An approval of <from> counts for <to>, as if it named it; a key carried over is not an entry. Both keys are 64
+# lowercase hex and differ, and a key is carried over once. <to> need not be an entry's key.
 proposal_register_path() { printf '%s' "$1/.proposals"; }
 
 # The register's grammar. Prints the FIRST rule the file breaks, naming a line number and never a value, or nothing.
 _proposals_grammar() { # <register_file> -> the first rule it breaks, or nothing
-  local f="$1" line n=0 last=0 want=1 open=0 keys=" " a b c d e g x
+  local f="$1" line n=0 last=0 want=1 open=0 keys=" " froms=" " prev="" a b c d e g x
   local h='^[0-9a-f]{64}$' t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' dd="$_STAMP_DATE_RE"
   if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'it is present and is not a readable regular file'; return 0; fi
   while :; do
@@ -5965,6 +5970,7 @@ _proposals_grammar() { # <register_file> -> the first rule it breaks, or nothing
         keys="$keys$c "; want=$((want+1)); open=1 ;;
       file)
         if [ "$want" -eq 1 ]; then printf 'its line %d lists a file before any proposal' "$n"; return 0; fi
+        if [ "$prev" = carried ]; then printf 'its line %d lists a file after a line that carries a key over' "$n"; return 0; fi
         if [ -n "$d" ] || [ "$line" != "$a $b $c" ]; then printf 'its line %d is not three fields separated by single spaces' "$n"; return 0; fi
         case "$b" in
           ''|/*|*[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._/-]*)
@@ -5972,8 +5978,17 @@ _proposals_grammar() { # <register_file> -> the first rule it breaks, or nothing
         esac
         if ! [[ "$c" =~ $h ]]; then printf 'its line %d does not carry a 64-character lowercase hash' "$n"; return 0; fi
         open=0 ;;
-      *) printf 'its line %d is neither a proposal line nor a file line' "$n"; return 0 ;;
+      carried)
+        if [ "$open" -eq 1 ]; then printf 'its line %d carries a key over before the proposal above lists a file' "$n"; return 0; fi
+        if [ -n "$e" ] || [ "$line" != "$a $b $c $d" ]; then printf 'its line %d is not four fields separated by single spaces' "$n"; return 0; fi
+        if ! [[ "$b" =~ $h ]] || ! [[ "$c" =~ $h ]]; then printf 'its line %d does not carry two 64-character lowercase keys' "$n"; return 0; fi
+        if [ "$b" = "$c" ]; then printf 'its line %d carries a key over to itself' "$n"; return 0; fi
+        case "$froms" in *" $b "*) printf 'its line %d carries a key over a second time' "$n"; return 0 ;; esac
+        if ! [[ "$d" =~ $t ]]; then printf 'its line %d does not carry a YYYY-MM-DDTHH:MM:SSZ time' "$n"; return 0; fi
+        froms="$froms$b " ;;
+      *) printf 'its line %d is neither a proposal line, a file line nor a carried line' "$n"; return 0 ;;
     esac
+    prev="$a"
   done < "$f"
   if [ "$open" -eq 1 ]; then printf 'its last proposal lists no file'; return 0; fi
   return 0
@@ -6031,6 +6046,76 @@ _proposal_append() { # <trip_dir> <lines, each newline-terminated> -> 0, or non-
   if [ -e "$f" ]; then cat "$f" > "$tmp" || { rm -f "$tmp"; return 1; }; fi
   printf '%s' "$2" >> "$tmp" || { rm -f "$tmp"; return 1; }
   mv -f "$tmp" "$f" || { rm -f "$tmp"; return 1; }
+}
+# THE ALIASES. A key and every key carried over into it, directly or through a chain, one per line, the key first. A
+# cycle ends, because a key already in the set is never added again. With no register, or no alias line, the key alone.
+_carried_set() { # <trip_dir> <key> -> keys, one per line
+  local f
+  f="$(proposal_register_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf '%s\n' "$2"; return 0; fi
+  awk -v k="$2" '$1 == "carried" && NF == 4 { n++; fr[n] = $2; to[n] = $3 }
+    END {
+      s[k] = 1; print k
+      do {
+        ch = 0
+        for (j = 1; j <= n; j++) if ((to[j] in s) && !(fr[j] in s)) { s[fr[j]] = 1; print fr[j]; ch = 1 }
+      } while (ch)
+    }' "$f"
+}
+# The code a carried-over key was first published under: the key's single chain of aliases followed back to its start.
+# Where a key on the chain has more than one alias into it, or the chain returns to a key it passed, the key itself.
+_carried_root() { # <trip_dir> <key> -> one key
+  local f
+  f="$(proposal_register_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf '%s' "$2"; return 0; fi
+  awk -v k="$2" '$1 == "carried" && NF == 4 { c[$3]++; fr[$3] = $2 }
+    END {
+      cur = k; seen[cur] = 1
+      while (cur in c) {
+        if (c[cur] != 1) { printf "%s", k; exit }
+        nx = fr[cur]
+        if (nx in seen) { printf "%s", k; exit }
+        seen[nx] = 1; cur = nx
+      }
+      printf "%s", cur
+    }' "$f"
+}
+# The tally of _approval_tally, "k t s", with every key carried over into <key> read as <key>: k counts the declared
+# approvers whose latest record bearing any key of the set is `approve`; s is 1 where one holds an `approve` record for
+# a key outside it. Where nothing is carried over into <key> it is _approval_tally's own answer, by delegation.
+_approval_tally_carried() { # <trip_dir> <key> -> "k t s"
+  local trip_dir="$1" ks dfile lfile line thr="" keys="" nk=0 k=0 s=0 key latest r f2 f3 f4 nl='
+'
+  ks="$(_carried_set "$trip_dir" "$2")"
+  if [ "$ks" = "$2" ]; then _approval_tally "$trip_dir" "$2"; return 0; fi
+  dfile="$(approver_declaration_path "$trip_dir")"
+  lfile="$(approval_ledger_path "$trip_dir")"
+  if [ -r "$dfile" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in
+        threshold=*) thr="${line#threshold=}" ;;
+        approver=*)  keys="$keys ${line#approver=}"; nk=$((nk+1)) ;;
+      esac
+    done < "$dfile"
+  fi
+  if [ "$thr" = all ]; then thr="$nk"; fi
+  case "$thr" in ''|0|*[!0123456789]*) thr=none ;; esac
+  for key in $keys; do
+    latest=""
+    if [ -r "$lfile" ]; then
+      while IFS= read -r line || [ -n "$line" ]; do
+        r="${line#* }"; f2="${r%% *}"; r="${r#* }"; f3="${r%% *}"; r="${r#* }"; f4="${r%% *}"
+        if [ "$f2" != "$key" ]; then continue; fi
+        case "$nl$ks$nl" in
+          *"$nl$f4$nl"*) latest="$f3" ;;
+          *) if [ "$f3" = approve ]; then s=1; fi ;;
+        esac
+      done < "$lfile"
+    fi
+    if [ "$latest" = approve ]; then k=$((k+1)); fi
+  done
+  printf '%s %s %s' "$k" "$thr" "$s"
+  return 0
 }
 # The change summary's entry date for a new proposal: the newest dated entry later than <published date>, or the
 # newest at all where nothing is published; `none` where there is no such entry or no readable summary. An entry is a
@@ -6156,7 +6241,7 @@ proposal_status() { # <trip_dir> <N>
   if [ -z "$e" ]; then printf 'unknown\n'; return 0; fi
   read -r n key rep _ x2 <<< "$e"
   if [ "$pol" = declared ]; then
-    tl="$(_approval_tally "$t" "$key")"; read -r k th s <<< "$tl"
+    tl="$(_approval_tally_carried "$t" "$key")"; read -r k th s <<< "$tl"
   fi
   if [ "$key" = "$plan" ]; then
     st=published
@@ -6334,13 +6419,16 @@ page_confirm() { # <trip_dir> <itinerary key> <page key>
 
 # APPROVAL.RECORD: one approver's approval or withdrawal of <itinerary key>, from <source>, appended to the ledger
 # through _ledger_append. The source must be one of _STAMP_SOURCES, and `organizer-stated` needs a terminal; the
-# approver must be declared; the key must be the working version before the lock and under it. A record carrying the
-# decision the approver's latest record on that key already carries is not appended (§ 2.5's idempotence); with no
-# record yet, either decision is appended. One line, rc 0:
+# approver must be declared; the key must be the working version, or a key carried over into it (_carried_set), before
+# the lock and under it, and it is appended as given. A record carrying the decision the approver's latest record on any
+# key of that set already carries is not appended (§ 2.5's idempotence); with no record yet, either decision is
+# appended. One line, rc 0:
 #   recorded | already-recorded | stale-version | unknown-approver | source-not-permitted
 #   | refused <malformed | terminal-required | no-approvers | sidecar | keys | write-failed>
 approval_record() { # <trip_dir> <approver> <approve | withdraw> <source> <itinerary key>
   local t="$1" key="$2" verb="$3" src="$4" ik="$5" h='^[0-9a-f]{64}$' s ok=no pol dfile lfile l known=no v v2 i latest="" r f2 f3 f4
+  local ks nl='
+'
   case "$verb" in approve|withdraw) ;; *) printf 'refused malformed\n'; return 0 ;; esac
   case "$key" in ''|*[!abcdefghijklmnopqrstuvwxyz0123456789]*) printf 'refused malformed\n'; return 0 ;; esac
   if ! [[ "$ik" =~ $h ]]; then printf 'refused malformed\n'; return 0; fi
@@ -6363,16 +6451,19 @@ approval_record() { # <trip_dir> <approver> <approve | withdraw> <source> <itine
   v="$(itinerary_version_read "$t")"
   case "$v" in undetermined*) printf 'refused keys\n'; return 0 ;; esac
   i="$(_iv_field "$v" itinerary)"
-  if [ "$i" != "$ik" ]; then printf 'stale-version\n'; return 0; fi
+  ks="$(_carried_set "$t" "$i")"
+  case "$nl$ks$nl" in *"$nl$ik$nl"*) ;; *) printf 'stale-version\n'; return 0 ;; esac
   _take_trip_lock "$t" approval-record
   v2="$(itinerary_version_read "$t")"
   i="$(_iv_field "$v2" itinerary)"
-  if [ "$i" != "$ik" ]; then printf 'stale-version\n'; return 0; fi
+  ks="$(_carried_set "$t" "$i")"
+  case "$nl$ks$nl" in *"$nl$ik$nl"*) ;; *) printf 'stale-version\n'; return 0 ;; esac
   lfile="$(approval_ledger_path "$t")"
   if [ -r "$lfile" ]; then
     while IFS= read -r l || [ -n "$l" ]; do
       r="${l#* }"; f2="${r%% *}"; r="${r#* }"; f3="${r%% *}"; r="${r#* }"; f4="${r%% *}"
-      if [ "$f2" = "$key" ] && [ "$f4" = "$ik" ]; then latest="$f3"; fi
+      if [ "$f2" != "$key" ]; then continue; fi
+      case "$nl$ks$nl" in *"$nl$f4$nl"*) latest="$f3" ;; esac
     done < "$lfile"
   fi
   if [ "$latest" = "$verb" ]; then printf 'already-recorded\n'; return 0; fi
@@ -6418,7 +6509,8 @@ _planning_days_heading_ok() { # <trip_dir> -> rc 0 | 1
 #   5-7  confirmed      page-confirmed | page-unconfirmed   declared, the itinerary moved, k ≥ t: 5 the page as published
 #   8    none-pending   page-confirmed | page-unconfirmed   no approvers, the itinerary as published, the page moved
 #   9-10 confirmed | unconfirmed, as the pair is or is not confirmed   no approvers, the itinerary moved: 9 the page as published
-# Rows 5 and 9 carry, through the row number, that the page has not changed since the itinerary did.
+# Rows 5 and 9 carry, through the row number, that the page has not changed since the itinerary did. k, t and s are
+# _approval_tally_carried's for the working key: an approval of a key carried over into it counts for it.
 publish_check() { # <trip_dir>
   local t="$1" v i p pg rule nx pol pr pc reg plan="" page="" x2 x4 pair=no tl k=0 th=none s=0 met=no row
   v="$(itinerary_version_read "$t")"
@@ -6440,7 +6532,7 @@ publish_check() { # <trip_dir>
   if [ "$pr" = released ]; then printf 'undetermined 11 released-record\n'; return 0; fi
   case "$pc" in "pair $i $p "*) pair=yes ;; esac
   if [ "$pol" = declared ]; then
-    tl="$(_approval_tally "$t" "$i")"; read -r k th s <<< "$tl"
+    tl="$(_approval_tally_carried "$t" "$i")"; read -r k th s <<< "$tl"
     case "$th" in ''|*[!0123456789]*) ;; *) if [ "$k" -ge "$th" ]; then met=yes; fi ;; esac
   fi
   if [ "$pr" = absent ]; then
@@ -6495,12 +6587,13 @@ publish_check_admits_page() { # <token> <reason> -> rc 0 | 1
 #            stamp_state_of — a proposal is open where the register holds the working version and it is not the
 #            published plan; the published version replaced one where `replaces` is not none. since: the open
 #            proposal's summary date, or its own date where it has none, when pending; the publish date when updated.
-#            change: the published plan's entry number. count and source: the tally's k for the published plan and
-#            organizer-stated on a declared trip, `-` `-` otherwise. code: the published plan.
+#            change: the published plan's entry number. count and source: the tally's k for the published plan, every
+#            key carried over into it counted as it, and organizer-stated on a declared trip, `-` `-` otherwise. code:
+#            the published plan, or, where it was carried over, the code it was first published under (_carried_root).
 #   preview  the open proposal: its number, today as the build date, the working key as the code; nothing else.
 stamp_data() { # <trip_dir> <site | preview>
   local t="$1" mode="$2" v i reg pol nx pr plan=none page pub="" ref="" rep=none e pe n st since=- cnt=- src=- k th s
-  local open=no rp=no out today ed et
+  local open=no rp=no out today ed et code
   case "$mode" in site|preview) ;; *) printf 'undetermined mode\n'; return 0 ;; esac
   v="$(itinerary_version_read "$t")"
   case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
@@ -6542,13 +6635,534 @@ stamp_data() { # <trip_dir> <site | preview>
       updated) since="${pub:0:10}" ;;
     esac
     if [ "$pol" = declared ]; then
-      read -r k th s <<< "$(_approval_tally "$t" "$plan")"
+      read -r k th s <<< "$(_approval_tally_carried "$t" "$plan")"
       cnt="$k"; src=organizer-stated
     fi
-    out="$st $since $n ${pub:0:10} ${ref:0:10} $cnt $src $plan"
+    code="$(_carried_root "$t" "$plan")"
+    out="$st $since $n ${pub:0:10} ${ref:0:10} $cnt $src $code"
   fi
   # shellcheck disable=SC2086  # the eight fields, split on purpose
   if stamp_data_ok $out; then printf 'stamp %s\n' "$out"; else printf 'undetermined shape\n'; fi
+  return 0
+}
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# MIGRATION FROM THE RELEASED SCHEME, THE STAGED-RECORD RESOLUTION AND THE ERASURE CARRY-OVER. Primitives: no
+# subcommand calls any of them yet, so publish, update, rotate, confirm and preview behave as they did before they were
+# added. Each that writes takes the per-trip lock in its own process first.
+#
+# MIGRATION.READ prints, one record per line, what migration would find; it writes nothing:
+#   released <token>                 change_confirmation_state's reading — the released gate itself — or `undetermined`
+#                                    where it gives none (no page, or a record it cannot read)
+#   site <ready | needed | no-page>  whether the newest page carries the stamp's placeholders, so /trip site is not needed
+#   planning-days <state>            planning_days_state's
+#   planning-days-timezone not-recomputable <label>   where the block can be derived and its timezone line cannot
+#
+# MIGRATION.APPLY maps one trip from the released records onto the register and the plan=/page= published record. It
+# never writes the pair record, and leaves a released `.change-confirmed` as it stands; it keeps the released published
+# record beside the new one, as the committer keeps any record it replaces. One line, rc 0:
+#   migrated <published | open> <itinerary key> <files written>
+#   nothing-to-migrate <migrated | unpublished>
+#   held <staged-record | released-undetermined | published-record | released-date | register | planning-days | keys
+#        | sources-newer terminal-required | sources-newer declined | write-failed>
+# The register's first entry is the working version, change 1. Where the released reading is none-pending it is the
+# published plan; otherwise it is open, and replaces the published plan where one is published — the carried-over key
+# of the released digest, with the carried-over page key, because the sources that plan was built from are gone. One
+# alias line carries the outgoing page's released digest over to the working key, so an approval recorded under the
+# released code counts for it. A staged released record holds the trip until staged_record_resolve settles it. A run
+# whose record did not land is finished by the next: a register holding exactly the lines this run writes, at its own
+# time, is not written again.
+_MIG_CARRIED_DOMAIN='travel-planner/carried/1'
+_MIG_CARRIED_PAGE_DOMAIN='travel-planner/carried-page/1'
+_carried_key_of() { printf '%s\n%s\n' "$_MIG_CARRIED_DOMAIN" "$1" | _digest_of; }        # <released digest> -> a key
+_carried_page_of() { printf '%s\n%s\n' "$_MIG_CARRIED_PAGE_DOMAIN" "$1" | _digest_of; }  # <released digest> -> a page key
+
+# THE PLANNING-DAYS BLOCK, derived by templates/trip-context.template.md's rule for `### Effective Planning Days`.
+# Operations, each on trip-context.md: `state` (derive, or underivable <label>), `timezone` (not-recomputable <label>,
+# or nothing), `lines` (the block's lines) and `insert` (the file with the block added after the last line of
+# ## Logistics, every other byte as it was). The dates carry no year, so they are placed by their weekdays: the first
+# leap/non-leap reading under which the departure falls on its own weekday is taken, and none is underivable.
+_PD_PROG='
+use strict; use warnings;
+my ($op, $f) = @ARGV;
+open my $fh, "<", $f or do { print "underivable trip-context.md\n"; exit 0 };
+binmode $fh; my $raw = do { local $/; <$fh> }; close $fh;
+$raw = q() unless defined $raw;
+my @R = split /(?<=\n)/, $raw;
+my @L = map { my $x = $_; $x =~ s/\r?\n\z//; $x } @R;
+my $ls; for my $i (0 .. $#L) { if ($L[$i] eq "## Logistics") { $ls = $i; last } }
+unless (defined $ls) { print "underivable ## Logistics\n"; exit 0 }
+my $le = scalar @L; for my $i ($ls + 1 .. $#L) { if ($L[$i] =~ /\A## /) { $le = $i; last } }
+sub block { my ($h) = @_; my $s; for my $i ($ls + 1 .. $le - 1) { if ($L[$i] eq $h) { $s = $i; last } }
+  return () unless defined $s; my $e = $le; for my $i ($s + 1 .. $le - 1) { if ($L[$i] =~ /\A##/) { $e = $i; last } }
+  return @L[$s + 1 .. $e - 1]; }
+sub val { my ($l, $lab) = @_; return undef unless defined $l; return undef unless $l =~ /\Q$lab\E[ \t]*(.*?)[ \t]*(?:\||\z)/; return $1; }
+my %MON; my @MN = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec); @MON{@MN} = (1 .. 12);
+my %WD; my @WN = qw(Mon Tue Wed Thu Fri Sat Sun); @WD{@WN} = (0 .. 6);
+sub leg { my ($v) = @_;
+  return () unless defined $v and $v =~ /\A(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([0-9]{1,2}), ([0-9]{1,2}:[0-9]{2} [AP]M) (.+)\z/;
+  return ($WD{$1}, $MON{$2}, $3 + 0, $4, $5); }
+my @out = block("### Outbound"); my @ret = block("### Return");
+my @oa = grep { /Arrives:/ } @out; my @od = grep { /Departs:/ } @out; my @rd = grep { /Departs:/ } @ret;
+my @A = leg(@oa ? val($oa[-1], "Arrives:") : undef);
+my @D = leg(@rd ? val($rd[0], "Departs:") : undef);
+my @O = leg(@od ? val($od[0], "Departs:") : undef);
+sub off { my ($z) = @_; return undef unless defined $z and $z =~ /UTC([+-])([0-9]{1,2})(?::([0-9]{2}))?/;
+  my $m = $2 * 60 + (defined $3 ? $3 : 0); return $1 eq "-" ? -$m : $m; }
+if ($op eq "timezone") {
+  exit 0 unless @A;
+  my $t1 = @O ? off($O[4]) : undef; my $t2 = off($A[4]);
+  print "not-recomputable ", (defined $t1 ? "Arrives:" : "Departs:"), "\n" unless defined $t1 and defined $t2;
+  exit 0;
+}
+my ($cin, $cout, $acc);
+for my $i (0 .. $#L) { if ($L[$i] eq "## Accommodation") { $acc = $i; last } }
+if (defined $acc) {
+  for my $i ($acc + 1 .. $#L) {
+    last if $L[$i] =~ /\A## /;
+    if (!defined $cin and $L[$i] =~ /\A- \*\*Check-in time:\*\*[ \t]*([0-9]{1,2}:[0-9]{2} [AP]M)/) { $cin = $1 }
+    if (!defined $cout and $L[$i] =~ /\A- \*\*Check-out time:\*\*[ \t]*([0-9]{1,2}:[0-9]{2} [AP]M)/) { $cout = $1 }
+  }
+}
+unless (@A) { print "underivable Arrives:\n"; exit 0 }
+unless (@D) { print "underivable Departs:\n"; exit 0 }
+unless (defined $cin) { print "underivable Check-in time:\n"; exit 0 }
+unless (defined $cout) { print "underivable Check-out time:\n"; exit 0 }
+my @DIM = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
+sub dim { my ($m, $lp) = @_; return $DIM[$m - 1] + (($m == 2 and $lp) ? 1 : 0); }
+sub doy { my ($m, $d, $lp) = @_; my $n = $d; $n += dim($_, $lp) for 1 .. $m - 1; return $n; }
+my ($diff, $la, $ld);
+for my $c ([0, 0, 0], [1, 1, 0], [0, 0, 1], [0, 1, 1], [1, 0, 1]) {
+  my ($ya, $yd, $wrap) = @$c;
+  next if $A[2] < 1 or $A[2] > dim($A[1], $ya) or $D[2] < 1 or $D[2] > dim($D[1], $yd);
+  my $x = doy($D[1], $D[2], $yd) - doy($A[1], $A[2], $ya);
+  if ($wrap) { $x += 365 + $ya; } elsif ($ya != $yd) { next; }
+  next unless $x >= 1 and $x < 366 and ($A[0] + $x) % 7 == $D[0];
+  ($diff, $la, $ld) = ($x, $ya, $yd); last;
+}
+unless (defined $diff) { print "underivable Departs:\n"; exit 0 }
+if ($op eq "state") { print "derive\n"; exit 0 }
+my @ds; my ($cm, $cd, $cl) = ($A[1], $A[2], $la);
+for my $k (0 .. $diff) {
+  push @ds, sprintf("%s %d (%s)", $MN[$cm - 1], $cd, $WN[($A[0] + $k) % 7]);
+  $cd++; if ($cd > dim($cm, $cl)) { $cd = 1; $cm++; if ($cm > 12) { $cm = 1; $cl = $ld; } }
+}
+my $N = $diff - 1;
+my @lines = ("- **$ds[0]:** Arrival day — arrives ~$A[3] local; check-in $cin");
+if ($N >= 2) { push @lines, "- **$ds[1] – $ds[$diff - 1]:** Full planning days ($N days)" }
+elsif ($N == 1) { push @lines, "- **$ds[1]:** Full planning days (1 day)" }
+else { push @lines, "- **Full planning days:** none" }
+push @lines, "- **$ds[$diff]:** Departure day — $D[3] flight; check-out $cout";
+push @lines, "- **Total:** $N full days + 2 partial days = " . ($N + 2) . " effective planning days";
+my $o1 = @O ? off($O[4]) : undef; my $o2 = off($A[4]);
+if (defined $o1 and defined $o2) {
+  my $dm = $o2 - $o1; my $ab = abs $dm; my $hh = int($ab / 60); my $mm = $ab % 60;
+  my $hs = $mm ? sprintf("%d:%02d", $hh, $mm) : $hh;
+  my $dir = $dm > 0 ? "eastbound" : $dm < 0 ? "westbound" : "no shift";
+  push @lines, "- **Timezone delta:** $O[4] to $A[4] = " . ($dm < 0 ? "-" : "+") . "$hs hours, $dir";
+}
+if ($op eq "lines") { print map { "$_\n" } @lines; exit 0 }
+if ($op eq "insert") {
+  my $k; for my $i ($ls + 1 .. $le - 1) { $k = $i if $L[$i] !~ /\A[ \t]*\z/ and $L[$i] ne "---" }
+  $k = $ls unless defined $k;
+  my $ins = "\n### Effective Planning Days [DERIVED]\n> Derived block. Not manually edited — see `CLAUDE.md` § *Write ownership*.\n\n" . join(q(), map { "$_\n" } @lines);
+  for my $i (0 .. $#R) { print $R[$i]; if ($i == $k) { print "\n" unless $R[$i] =~ /\n\z/; print $ins; } }
+  exit 0;
+}
+exit 2;
+'
+_pd_perl() { perl -e "$_PD_PROG" "$@"; }   # <state | timezone | lines | insert> <trip-context file>
+
+# PLANNING_DAYS_STATE, one line: `present` where the block stands and the gate reads it; `derive` where it is absent
+# and can be derived; `misspelt` where a heading like it stands and the gate does not read it; `n/a archived` on an
+# ARCHIVED trip, which receives no derivation; `n/a undeclared` where the trip declares no approvers, whose gate does
+# not read the block; `underivable <label>` naming the first input the rule cannot read.
+planning_days_state() { # <trip_dir>
+  local t="$1" c lc
+  c="$t/trip-context.md"
+  if [ ! -f "$c" ] || [ ! -r "$c" ]; then printf 'underivable trip-context.md\n'; return 0; fi
+  lc="$(awk '/^\*\*Lifecycle:\*\*/ { sub(/^\*\*Lifecycle:\*\*[ \t]*/, ""); sub(/[ \t\r]+$/, ""); print; exit }' "$c")"
+  case "$lc" in
+    ''|ACTIVE) ;;
+    ARCHIVED) printf 'n/a archived\n'; return 0 ;;
+    *) printf 'underivable Lifecycle:\n'; return 0 ;;
+  esac
+  if [ "$(_approval_policy "$t" 2>/dev/null)" != declared ]; then printf 'n/a undeclared\n'; return 0; fi
+  if _planning_days_heading_ok "$t"; then printf 'present\n'; return 0; fi
+  if awk 'tolower($0) ~ /^#+[ \t]*effective[ \t]*planning[ \t]*day/ { f = 1 } END { exit !f }' "$c"; then
+    printf 'misspelt\n'; return 0
+  fi
+  _pd_perl state "$c"
+}
+_planning_days_write() { # <trip_dir> -> rc 0 with the block added; non-zero with the file unchanged
+  local c="$1/trip-context.md" tmp
+  tmp="$(mktemp "$c.XXXXXX")" || return 1
+  if _pd_perl insert "$c" > "$tmp" && mv -f "$tmp" "$c"; then return 0; fi
+  rm -f "$tmp"
+  return 1
+}
+
+migration_read() { # <trip_dir> -> the records above; rc 0
+  local t="$1" rel pg pd tz
+  rel="$(change_confirmation_state "$t" 2>/dev/null)"
+  printf 'released %s\n' "${rel:-undetermined}"
+  pg="$(newest_site_html "$t")"
+  if [ -z "$pg" ]; then printf 'site no-page\n'
+  elif [ "$(stamp_placeholder_rule "$pg" 2>/dev/null)" = ok ]; then printf 'site ready\n'
+  else printf 'site needed\n'
+  fi
+  pd="$(planning_days_state "$t")"
+  printf 'planning-days %s\n' "$pd"
+  if [ "$pd" = derive ]; then
+    tz="$(_pd_perl timezone "$t/trip-context.md")"
+    if [ -n "$tz" ]; then printf 'planning-days-timezone %s\n' "$tz"; fi
+  fi
+  return 0
+}
+
+migration_apply() { # <trip_dir> -> one line (above); rc 0
+  local t="$1" nx rf pr reg pol rel bd="" pubd="" tre='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  local pd pg v0 v i p fl l a b c newer="" ans od now plan="" page="" kind lines first x5 tmp n=0 nl='
+'
+  nx="$(staged_record_path "$t")"
+  if [ -e "$nx" ] || [ -L "$nx" ]; then printf 'held staged-record\n'; return 0; fi
+  rf="$(published_itinerary_path "$t")"
+  pr="$(published_record_read "$t")"
+  reg="$(_proposal_register_state "$t")"
+  pol="$(_approval_policy "$t" 2>/dev/null)"
+  case "$pr" in
+    recorded\ *) printf 'nothing-to-migrate migrated\n'; return 0 ;;
+    absent)
+      if [ "$reg" != absent ]; then printf 'nothing-to-migrate migrated\n'; return 0; fi
+      if [ "$pol" = none ]; then printf 'nothing-to-migrate unpublished\n'; return 0; fi ;;
+  esac
+  rel="$(change_confirmation_state "$t" 2>/dev/null)"
+  if [ -z "$rel" ] || [ "$rel" = undetermined ]; then printf 'held released-undetermined\n'; return 0; fi
+  if [ "$pr" != absent ] && [ "$pr" != released ]; then printf 'held published-record\n'; return 0; fi
+  if [ "$reg" = bad ]; then printf 'held register\n'; return 0; fi
+  if [ "$pr" = released ]; then
+    bd="$(_baseline_record "$rf")"
+    pubd="$(awk 'index($0, "published=") == 1 { print substr($0, 11); exit }' "$rf")"
+    if ! [[ "$pubd" =~ $tre ]]; then printf 'held released-date\n'; return 0; fi
+  fi
+  pd="$(planning_days_state "$t")"
+  case "$pd" in misspelt|underivable*) printf 'held planning-days\n'; return 0 ;; esac
+  pg="$(newest_site_html "$t")"
+  v0="$(itinerary_version_read "$t")"
+  case "$v0" in undetermined*) printf 'held keys\n'; return 0 ;; esac
+  # A keyed file changed after the page was built may not be on the page the released code names (decision C9).
+  while IFS= read -r l; do
+    case "$l" in "file "*) ;; *) continue ;; esac
+    read -r a b c <<< "$l"
+    if [ "$t/$b" -nt "$pg" ]; then newer="$newer$b$nl"; fi
+  done <<< "$v0"
+  if [ -n "$newer" ]; then
+    if ! _confirm_has_terminal; then printf 'held sources-newer terminal-required\n'; return 0; fi
+    printf 'migration: these files changed after the site page was built, so the page may not show them:\n' >&2
+    printf '%s' "$newer" | awk '{ print "  " $0 }' >&2
+    printf 'Type CONFIRM to key the plan as these files now stand, or anything else to stop: ' >&2
+    ans=""; IFS= read -r ans || true
+    if [ "$ans" != CONFIRM ]; then printf 'held sources-newer declined\n'; return 0; fi
+  fi
+  _take_trip_lock "$t" migrate
+  if [ "$pd" = derive ]; then
+    if ! _planning_days_write "$t"; then printf 'held write-failed\n'; return 0; fi
+    n=$((n+1))
+  fi
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'held keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  fl="$(awk '$1 == "file"' <<< "$v")"
+  od="$(itinerary_digest "$pg" 2>/dev/null)"
+  if [ -z "$od" ]; then printf 'held keys\n'; return 0; fi
+  now="$(_iso_now)"
+  if [ "$reg" = ok ]; then
+    first="$(awk 'NR == 1' "$(proposal_register_path "$t")")"
+    read -r _ _ _ _ x5 _ <<< "$first"
+    now="$x5"
+  fi
+  if [ "$pr" = absent ]; then
+    kind=open
+    lines="proposal 1 $i none $now $(_proposal_summary_date "$t" "")"
+  elif [ "$rel" = none-pending ]; then
+    kind=published; plan="$i"; page="$p"
+    lines="proposal 1 $i none $now none"
+  else
+    kind=open; plan="$(_carried_key_of "$bd")"; page="$(_carried_page_of "$bd")"
+    lines="proposal 1 $i $plan $now $(_proposal_summary_date "$t" "${pubd:0:10}")"
+  fi
+  lines="$lines$nl$fl${nl}carried $od $i $now$nl"
+  if [ "$reg" = ok ]; then
+    if [ "$(cat "$(proposal_register_path "$t")")$nl" != "$lines" ]; then printf 'held register\n'; return 0; fi
+  else
+    if ! _proposal_append "$t" "$lines"; then printf 'held write-failed\n'; return 0; fi
+    n=$((n+1))
+  fi
+  if [ -n "$plan" ]; then
+    tmp="$(mktemp "$nx.XXXXXX")" || { printf 'held write-failed\n'; return 0; }
+    if ! { printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none\n' "$plan" "$page" "$pubd" "$pubd" > "$tmp" \
+           && mv -f "$tmp" "$nx"; }; then
+      rm -f "$tmp"; printf 'held write-failed\n'; return 0
+    fi
+    if ! published_record_commit "$t"; then rm -f "$nx"; printf 'held write-failed\n'; return 0; fi
+    n=$((n+1))
+  fi
+  printf 'migrated %s %s %s\n' "$kind" "$i" "$n"
+  return 0
+}
+
+# STAGED_RECORD_RESOLVE: a released staged record beside the released published record — a push that stopped between
+# its push and its rename — settled by the organizer, who looks at the live site and states which plan it carries. At a
+# terminal only, with no flag to skip it (ADR-007 § 2); it reads nothing over the network and writes no confirmation.
+# STAGED moves the staged record over the published one, which is kept beside it as .published-itinerary.replaced-XXXXXX;
+# PUBLISHED sets the staged record aside as .published-itinerary.next.replaced-XXXXXX. Either way both records are kept,
+# and migration then maps the trip as it maps any. Both files are read again under the lock, and a change between the
+# question and the answer writes nothing. One line, rc 0:
+#   resolved <published | staged> | nothing-staged | declined | changed-while-resolving
+#   | refused <terminal-required | not-released | staged-unreadable | record | write-failed>
+_record_published_field() { # <record file> -> `published <time>`, or `none`
+  if [ ! -f "$1" ] || [ ! -r "$1" ]; then printf 'none'; return 0; fi
+  awk 'index($0, "published=") == 1 { printf "published %s", substr($0, 11); f = 1; exit } END { if (!f) printf "none" }' "$1"
+}
+staged_record_resolve() { # <trip_dir>
+  local t="$1" nx rec sp rp a b=absent ans keep=""
+  if ! _confirm_has_terminal; then printf 'refused terminal-required\n'; return 0; fi
+  nx="$(staged_record_path "$t")"; rec="$(published_itinerary_path "$t")"
+  sp="$(_published_record_parse "$nx")"
+  case "$sp" in
+    absent) printf 'nothing-staged\n'; return 0 ;;
+    released) ;;
+    recorded\ *) printf 'refused not-released\n'; return 0 ;;
+    *) printf 'refused staged-unreadable\n'; return 0 ;;
+  esac
+  rp="$(_published_record_parse "$rec")"
+  case "$rp" in absent|released) ;; *) printf 'refused record\n'; return 0 ;; esac
+  a="$(cksum < "$nx")"
+  if [ "$rp" = released ]; then b="$(cksum < "$rec")"; fi
+  printf 'A staged record stands beside the published one, so which plan the live site carries is not recorded.\n' >&2
+  printf '  published record: %s\n' "$(_record_published_field "$rec")" >&2
+  printf '  staged record:    %s\n' "$(_record_published_field "$nx")" >&2
+  printf 'Look at the live site. Type PUBLISHED if it carries the published plan, STAGED if it carries the staged one, or anything else to stop: ' >&2
+  ans=""; IFS= read -r ans || true
+  case "$ans" in PUBLISHED|STAGED) ;; *) printf 'declined\n'; return 0 ;; esac
+  _take_trip_lock "$t" staged-resolve
+  if [ "$(cksum < "$nx" 2>/dev/null)" != "$a" ]; then printf 'changed-while-resolving\n'; return 0; fi
+  if [ "$b" = absent ]; then
+    if [ -e "$rec" ] || [ -L "$rec" ]; then printf 'changed-while-resolving\n'; return 0; fi
+  elif [ "$(cksum < "$rec" 2>/dev/null)" != "$b" ]; then
+    printf 'changed-while-resolving\n'; return 0
+  fi
+  if [ "$ans" = STAGED ]; then
+    if [ "$b" != absent ]; then
+      keep="$(mktemp "$rec.replaced-XXXXXX")" || { printf 'refused write-failed\n'; return 0; }
+      if ! cat "$rec" > "$keep"; then rm -f "$keep"; printf 'refused write-failed\n'; return 0; fi
+    fi
+    if mv -f "$nx" "$rec"; then printf 'resolved staged\n'; return 0; fi
+    if [ -n "$keep" ]; then rm -f "$keep"; fi
+    printf 'refused write-failed\n'; return 0
+  fi
+  keep="$(mktemp "$nx.replaced-XXXXXX")" || { printf 'refused write-failed\n'; return 0; }
+  if mv -f "$nx" "$keep"; then printf 'resolved published\n'; return 0; fi
+  rm -f "$keep"
+  printf 'refused write-failed\n'
+  return 0
+}
+
+# THE ERASURE CARRY-OVER. An erasure (/trip-record erase) moves the itinerary key by rewriting one person's name; the
+# group approved the plan before the rewrite. Approvals carry when the new version equals the old one with exactly the
+# erase verb's defined rewrites applied: the roster row as the verb writes it — its name cell a `per-` token, its profile
+# path repointed to that token's file, every other cell `—` — and the name replaced elsewhere: inside ## Group in
+# trip-context.md, in every other keyed file, and in every retained copy. A name is matched whole, case-sensitively, on
+# Unicode word boundaries, and never inside another person's whole name (another roster name, or a [THIRD-PARTY] entry
+# of the traveler model). Any other change reads no-carry, and the group is asked again.
+#   erasure_snapshot <trip> <dir>      keeps, before the erasure, the version, the keyed files, the retained copies
+#                                      (outputs/final-itinerary-v*.md and .published-page) and the traveler model
+#   erasure_carry_check <trip> <dir>   `carry <old key> <new key>` or `no-carry <cause>`; it writes nothing
+#   erasure_carry_over <trip> <dir>    the alias line appended under the lock; `carried <old> <new>`, then
+#                                      `page-copy <old page key> <new page key>` or `page-copy none`
+# The carry-over does not write the published record. The kept page copy is served only against the record's `page=`
+# (published_page_for_key), and the erasure moves the copy's page key, so the push that follows an erasure records the
+# copy's new key there.
+_ER_PROG='
+use strict; use warnings; use Encode qw(decode encode FB_CROAK);
+my $op = shift @ARGV;
+sub slurp { my ($p) = @_; open my $h, "<", $p or return undef; binmode $h; local $/; my $s = <$h>; close $h; return defined $s ? $s : q(); }
+sub cells { my ($l) = @_; my @c = split /\|/, $l, -1; shift @c; pop @c if @c and $c[-1] =~ /\A[ \t]*\z/;
+  s/\A[ \t]+|[ \t]+\z//g for @c; return @c; }
+sub group_rows { my ($s) = @_; my ($in, @rows) = (0);
+  for my $l (split /\n/, $s, -1) { my $x = $l; $x =~ s/\r\z//;
+    if ($x eq "## Group") { $in = 1; next }
+    last if $in and $x =~ /\A## /;
+    if ($in and $x =~ /\A\|/) { push @rows, $x } elsif ($in and @rows) { last } }
+  return @rows; }
+if ($op eq "roster") {
+  my ($o, $n) = (slurp($ARGV[0]), slurp($ARGV[1]));
+  exit 3 unless defined $o and defined $n;
+  my @O = group_rows($o); my @N = group_rows($n);
+  exit 4 unless @O >= 3 and @O == @N and $O[0] eq $N[0] and $O[1] eq $N[1];
+  my ($r, $hits) = (undef, 0);
+  for my $i (2 .. $#O) { my @x = cells($O[$i]); my @y = cells($N[$i]);
+    if (@y and $y[0] =~ /\Aper-[0-9a-f]{4}\z/ and !(@x and $x[0] =~ /\Aper-[0-9a-f]{4}\z/)) { $r = $i; $hits++ } }
+  exit 4 unless $hits == 1;
+  my @x = cells($O[$r]); my @y = cells($N[$r]); my $tok = $y[0];
+  exit 4 unless @x == @y;
+  for my $j (1 .. $#x) {
+    if ($x[$j] =~ /\A(`?)travelers\/[^`|]*\.md(`?)\z/) { exit 4 unless $y[$j] eq "$1travelers/$tok.md$2" }
+    else { exit 4 unless $y[$j] eq "—" }
+  }
+  print "row $r\nsubject $x[0]\ntoken $tok\n";
+  for my $i (2 .. $#O) { next if $i == $r; my @c = cells($O[$i]); print "other $c[0]\n" if @c and length $c[0]; }
+  exit 0;
+}
+if ($op eq "thirdparty") {
+  my $s = slurp($ARGV[0]); exit 0 unless defined $s;
+  for my $l (split /\n/, $s) { next unless $l =~ /\A## (.+)\z/; my $h = $1; next unless index($h, "`[THIRD-PARTY]`") >= 0;
+    $h =~ s/[ \t]*`.*\z//; print "other $h\n" if length $h; }
+  exit 0;
+}
+if ($op eq "sub") {
+  my ($subj, $tok, $others, $in, $scope, $row, $ridx) = @ARGV;
+  my $s = slurp($in); exit 3 unless defined $s;
+  my $u = eval { decode("UTF-8", $s, FB_CROAK) }; exit 5 unless defined $u;
+  my @o = sort { length($b) <=> length($a) } grep { length } map { decode("UTF-8", $_) } split /\n/, $others;
+  my $sj = decode("UTF-8", $subj); my $tk = decode("UTF-8", $tok);
+  my $alt = @o ? join("|", map { quotemeta } @o) : "(?!)";
+  my $re = qr/(?<!\w)(?:($alt)|\Q$sj\E)(?!\w)/;
+  my $sb = sub { my ($t) = @_; $t =~ s/$re/defined $1 ? $1 : $tk/ge; return $t; };
+  if ($scope eq "group") {
+    my ($g, $ri, $acc) = (0, -1, q()); my $rt = decode("UTF-8", $row);
+    for my $l (split /(?<=\n)/, $u) { my $x = $l; $x =~ s/\r?\n\z//;
+      if ($x eq "## Group") { $g = 1; $acc .= $l; next }
+      $g = 0 if $g and $x =~ /\A## /;
+      unless ($g) { $acc .= $l; next }
+      $ri++ if $x =~ /\A\|/;
+      if ($x =~ /\A\|/ and $ri == $ridx) { my ($e) = $l =~ /(\r?\n)\z/; $acc .= $rt . (defined $e ? $e : q()); next }
+      $acc .= $sb->($l); }
+    $u = $acc;
+  } else { $u = $sb->($u); }
+  print encode("UTF-8", $u); exit 0;
+}
+exit 2;
+'
+_er_perl() { perl -e "$_ER_PROG" "$@"; }   # <roster | thirdparty | sub> <args…>
+
+erasure_snapshot() { # <trip_dir> <snapshot dir> -> rc 0 with the snapshot written; non-zero otherwise
+  local t="$1" s="$2" v l a b c f
+  v="$(itinerary_version_read "$t")"
+  mkdir -p "$s/kept/outputs" "$s/model" || return 1
+  printf '%s\n' "$v" > "$s/version" || return 1
+  : > "$s/retained" || return 1
+  while IFS= read -r l; do
+    case "$l" in "file "*) ;; *) continue ;; esac
+    read -r a b c <<< "$l"
+    mkdir -p "$s/kept/$(dirname "$b")" || return 1
+    cp -p "$t/$b" "$s/kept/$b" || return 1
+  done <<< "$v"
+  for f in "$t"/outputs/final-itinerary-v*.md "$t/.published-page"; do
+    [ -f "$f" ] || continue
+    b="${f#"$t"/}"
+    cp -p "$f" "$s/kept/$b" || return 1
+    printf '%s\n' "$b" >> "$s/retained" || return 1
+  done
+  if [ -f "$t/outputs/traveler-model.md" ]; then
+    cp -p "$t/outputs/traveler-model.md" "$s/model/traveler-model.md" || return 1
+  fi
+  return 0
+}
+
+erasure_carry_check() { # <trip_dir> <snapshot dir> -> one line (above); rc 0
+  local t="$1" s="$2" v0 v1 i0 i1 r row subj tok others l a b c e k rc f cur="" nl='
+'
+  if [ ! -f "$s/version" ] || [ ! -r "$s/version" ] || [ ! -f "$s/retained" ]; then printf 'no-carry snapshot\n'; return 0; fi
+  v0="$(cat "$s/version")"; v1="$(itinerary_version_read "$t")"
+  case "$v0" in undetermined*|'') printf 'no-carry keys\n'; return 0 ;; esac
+  case "$v1" in undetermined*|'') printf 'no-carry keys\n'; return 0 ;; esac
+  i0="$(_iv_field "$v0" itinerary)"; i1="$(_iv_field "$v1" itinerary)"
+  if [ "$i0" = "$i1" ]; then printf 'no-carry unchanged\n'; return 0; fi
+  if [ "$(awk '$1 == "state"' <<< "$v0")" != "$(awk '$1 == "state"' <<< "$v1")" ]; then printf 'no-carry state\n'; return 0; fi
+  if [ "$(awk '$1 == "file" { print $2 }' <<< "$v0")" != "$(awk '$1 == "file" { print $2 }' <<< "$v1")" ]; then
+    printf 'no-carry file-set\n'; return 0
+  fi
+  r="$(_er_perl roster "$s/kept/trip-context.md" "$t/trip-context.md")" || { printf 'no-carry roster\n'; return 0; }
+  row="$(awk '$1 == "row" { print $2 }' <<< "$r")"
+  subj="$(awk 'index($0, "subject ") == 1 { print substr($0, 9) }' <<< "$r")"
+  tok="$(awk 'index($0, "token ") == 1 { print substr($0, 7) }' <<< "$r")"
+  others="$( { awk 'index($0, "other ") == 1 { print substr($0, 7) }' <<< "$r"
+               _er_perl thirdparty "$s/model/traveler-model.md" | awk '{ print substr($0, 7) }'; } )"
+  e="$(mktemp -d "$s/expect.XXXXXX")" || { printf 'no-carry write-failed\n'; return 0; }
+  while IFS= read -r l; do
+    case "$l" in "file "*) ;; *) continue ;; esac
+    read -r a b c <<< "$l"
+    mkdir -p "$e/$(dirname "$b")"
+    if [ "$b" = trip-context.md ]; then
+      _er_perl sub "$subj" "$tok" "$others" "$s/kept/$b" group \
+        "$(awk -v n="$row" '/^## Group$/ { g = 1; next } g && /^## / { exit } g && /^\|/ { if (k++ == n) { print; exit } }' "$t/$b")" \
+        "$row" > "$e/$b"
+    else
+      _er_perl sub "$subj" "$tok" "$others" "$s/kept/$b" whole > "$e/$b"
+    fi
+    rc=$?
+    if [ "$rc" -eq 5 ]; then rm -rf "$e"; printf 'no-carry encoding\n'; return 0; fi
+    if [ "$rc" -ne 0 ]; then rm -rf "$e"; printf 'no-carry keys\n'; return 0; fi
+    k="$(_iv_perl digest "$(_iv_kind "$b")" "$e/$b")" || k=""
+    if [ -z "$k" ] || [ "$k" != "$c" ]; then rm -rf "$e"; printf 'no-carry keyed-bytes %s\n' "$b"; return 0; fi
+  done <<< "$v1"
+  for f in "$t"/outputs/final-itinerary-v*.md "$t/.published-page"; do
+    [ -f "$f" ] || continue
+    cur="$cur${f#"$t"/}$nl"
+  done
+  while IFS= read -r b; do
+    [ -n "$b" ] || continue
+    case "$nl$cur" in *"$nl$b$nl"*) ;; *) rm -rf "$e"; printf 'no-carry retained-copy %s\n' "$b"; return 0 ;; esac
+    mkdir -p "$e/$(dirname "$b")"
+    _er_perl sub "$subj" "$tok" "$others" "$s/kept/$b" whole > "$e/$b"
+    rc=$?
+    if [ "$rc" -eq 5 ]; then rm -rf "$e"; printf 'no-carry encoding\n'; return 0; fi
+    if [ "$rc" -ne 0 ] || ! cmp -s "$e/$b" "$t/$b"; then rm -rf "$e"; printf 'no-carry retained-copy %s\n' "$b"; return 0; fi
+  done < "$s/retained"
+  while IFS= read -r b; do
+    [ -n "$b" ] || continue
+    if ! grep -qxF -- "$b" "$s/retained"; then rm -rf "$e"; printf 'no-carry retained-copy %s\n' "$b"; return 0; fi
+  done <<< "$cur"
+  rm -rf "$e"
+  printf 'carry %s %s\n' "$i0" "$i1"
+  return 0
+}
+
+erasure_carry_over() { # <trip_dir> <snapshot dir> -> lines (above); rc 0
+  local t="$1" s="$2" r i0 i1 f tmp k0 k1
+  _take_trip_lock "$t" erasure-carry-over
+  r="$(erasure_carry_check "$t" "$s")"
+  case "$r" in carry\ *) ;; *) printf '%s\n' "$r"; return 0 ;; esac
+  read -r _ i0 i1 <<< "$r"
+  f="$(proposal_register_path "$t")"
+  tmp="$(mktemp "$f.XXXXXX")" || { printf 'no-carry write-failed\n'; return 0; }
+  if [ -e "$f" ] && ! cat "$f" > "$tmp"; then rm -f "$tmp"; printf 'no-carry write-failed\n'; return 0; fi
+  if ! printf 'carried %s %s %s\n' "$i0" "$i1" "$(_iso_now)" >> "$tmp"; then rm -f "$tmp"; printf 'no-carry write-failed\n'; return 0; fi
+  if [ -n "$(_proposals_grammar "$tmp")" ]; then rm -f "$tmp"; printf 'no-carry register\n'; return 0; fi
+  if ! mv -f "$tmp" "$f"; then rm -f "$tmp"; printf 'no-carry write-failed\n'; return 0; fi
+  printf 'carried %s %s\n' "$i0" "$i1"
+  k0="$(page_key_of "$s/kept/.published-page" 2>/dev/null)" || k0=""
+  k1="$(page_key_of "$(published_page_copy_path "$t")" 2>/dev/null)" || k1=""
+  if [ -n "$k0" ] && [ -n "$k1" ]; then printf 'page-copy %s %s\n' "$k0" "$k1"; else printf 'page-copy none\n'; fi
+  return 0
+}
+
+# ERASURE_PREVIEW_SWEEP: an erased person's name may stand in a hosted preview, so an erasure takes every preview down
+# through the preview's own take-down, recorded with the cause `erase`. A trip with no published record, no staged one,
+# no preview record and no clone answers `nothing-published` and reaches for no repository.
+erasure_preview_sweep() { # <trip_dir>
+  local t="$1" f
+  for f in "$(published_itinerary_path "$t")" "$(staged_record_path "$t")" "$(preview_record_path "$t")" "$t/.publish"; do
+    if [ -e "$f" ] || [ -L "$f" ]; then
+      ( _take_trip_lock "$t" erase
+        preflight; resolve_noreply_identity
+        _preview_refuse_pending_rotation "$t"
+        _preview_take_down "$t" erase )
+      return $?
+    fi
+  done
+  printf 'nothing-published\n'
   return 0
 }
 
