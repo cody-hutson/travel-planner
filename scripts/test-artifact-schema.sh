@@ -34901,7 +34901,12 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        mech lines are the suite's own OW-C and FB-C readings of that conversation, both ways; and
 #        the verdict follows the rule. A block whose rubric or conduct revision is not the head's is
 #        STALE, reported through a plain line and never failed. CONTROLS on copies: a transcript
-#        byte changed, a mech line dropped and a verdict flipped, each red; a rubric revision
+#        byte changed, a mech line dropped and a verdict flipped, each red — and on a record that
+#        holds no mech line to drop, each direction of the mech comparison planted instead, each
+#        red: a recorded value of the first generated conversation made the em dash on a copy of it
+#        and read again by group CF's reader, a reading the block carries no mech line for; and a
+#        mech line the suite does not read planted in its block on a copy of the record (#1330); a
+#        rubric revision
 #        changed, reported STALE and green; a grader value on a line no unruled mech line cites, a
 #        two-value line's grader value dropped, a grader value spelled as the grader's own output
 #        spells it ("NOT MET") and a rule's value the rule does not derive, each red; a block's
@@ -34932,12 +34937,20 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        a base: the record, where a line of it holds a grader value because an unruled mech line
 #        cites it; otherwise a copy on which the first block whose mech lines are all ruled and which
 #        overturns nothing is put back to pending, each line they cite in the two-value form and its
-#        verdict the rule's — a base that must itself read clean (#2200, Stage 12's B-1). THE
-#        RECORDS NO BASE CAN BE BUILT ON (#2214 item 5): RB4_NOBASE_CLASS below names them. On such a
-#        record RB4 reads CONTROLS NOT EVALUATED and fails closed — a limit of the suite, not a
-#        defect of the record. CONTROL: a copy on which every unruled mech line is ruled, and each
-#        block with mech lines that overturns nothing is given a well-formed overturn, read by RB4
-#        itself, reads CONTROLS NOT EVALUATED, its message naming the class
+#        verdict the rule's — a base that must itself read clean (#2200, Stage 12's B-1). On a
+#        record that holds no mech line, the state the record exists to reach (#1330), the base is a
+#        synthetic copy (#2214): the first generated conversation's first field the suite reads OW-C
+#        pass with a recorded value made the em dash and the conversation read again by group CF's
+#        reader, its block given a mech line for each not-pass reading that reads, each line they
+#        cite in the two-value form, its depth line the copy's reading and its verdict the rule's.
+#        That base too must read clean, against its own readings, and every control planted on it
+#        reads them in place of the run's. THE RECORDS NO BASE CAN BE BUILT ON (#2214 item 5):
+#        RB4_NOBASE_CLASS below names them, each holding a mech line. On such a record RB4 reads
+#        CONTROLS NOT EVALUATED and fails closed — a limit of the suite, not a defect of the record.
+#        CONTROL: a copy on which every unruled mech line is ruled, and each block with mech lines
+#        that overturns nothing is given a well-formed overturn — on a record holding no mech line,
+#        a copy of the synthetic base, so that it holds one — read by RB4 itself against that copy's
+#        readings, reads CONTROLS NOT EVALUATED, its message naming the class
 #   RB4.D the depth signal (#1330 AC1, F-2, H-2), read inside RB4 so a defect turns RB4 red too: on a
 #        block at the head's rubric revision, each of the five depth lines stands; its depth is the
 #        suite's reading of the conversation's record — distinct field keys, #<unit> struck, whose V
@@ -35013,7 +35026,7 @@ RB_KEYS='transcript-sha256 rubric-revision conduct-revision grader-model grader-
 RB_DKEYS='depth before floor-one return rating-line'
 # The records RB4's plant base cannot be built on (#2214 item 5), named once: RB4's description cites
 # it, and both of its CONTROLS NOT EVALUATED messages print it.
-RB4_NOBASE_CLASS="a record that holds no line an unruled mech line cites and on which every block with mech lines also overturns something, or on which every one-value line with a turn of the first generated conversation is ruled or cited by an unruled mech line"
+RB4_NOBASE_CLASS="a record that holds a mech line but no line an unruled mech line cites, and on which every block with mech lines also overturns something, or on which every one-value line with a turn of the first generated conversation is ruled or cited by an unruled mech line"
 # rb_record <record> — the record, one tab-separated record a line: "MAL <line> <why>"; "DRAWS <line>
 # <card> <form> <archetype> <entries>"; "GDRAWS <line> <conversation> <rubric> <entries>"; "GRES <line>
 # <session> <state>"; "BLK <line> <conversation>"; "KEY <conversation> <key> <value>"; "DIM <conversation>
@@ -35432,9 +35445,10 @@ rb_dimset() { LC_ALL=C awk -F'\t' -v OFS='\t' -v k="$2" -v w="$3" '{ $k = w; pri
 # rb_cited2 <rb_rule output> <rb_record output> — the first dimension line holding a grader value
 # because an unruled mech line cites it: a base the two-value controls can plant on.
 rb_cited2() { { printf '%s\n' "$1"; printf '%s\n' "$2"; } | LC_ALL=C awk -F'\t' '$1 == "HIT" { H[$2, $3] = 1; next } !w && $1 == "DIM" && $7 != "-" && (($2, $3) in H) { print; w = 1 }'; }
-# rb4_ovr <name> <base> <block> <adjudication> <new adjudication> <line> <new line> — on a copy of
-# <base>, the block's adjudication and one of its lines replaced and its verdict set to the rule's;
-# prints rb4_eval over the copy, or one "P NOT-LANDED" record when an edit did not land.
+# rb4_ovr <name> <base> <block> <adjudication> <new adjudication> <line> <new line> [<readings>] —
+# on a copy of <base>, the block's adjudication and one of its lines replaced and its verdict set to
+# the rule's; prints rb4_eval over the copy, read against <readings> (group CF's, by default), or one
+# "P NOT-LANDED" record when an edit did not land.
 rb4_ovr() {
   local d v rv
   d="$(rb_rec_copy "$1" "$2")"
@@ -35442,14 +35456,15 @@ rb4_ovr() {
   v="$(rb_record "$d/$CF_RECORD" | awk -F'\t' -v id="$3" '$1 == "KEY" && $2 == id && $3 == "verdict" { print $4 }')"
   rv="$({ rb_record "$d/$CF_RECORD"; rb_citemap "$RB_RUBRIC"; } | rb_rule | awk -F'\t' -v id="$3" '$1 == "RULE" && $2 == id { print $3 }')"
   if [ -z "$rv" ] || ! rb_blockset "$d/$CF_RECORD" "$3" "verdict = $v" "verdict = $rv"; then printf 'P\tNOT-LANDED: no verdict of the rule to set on its copy\n'; return 0; fi
-  rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d"
+  rb4_eval "$d/$CF_RECORD" "${8:-$CF_OUT_F}" "$CF_TOK_F" "$RB_RUBRIC" "$d"
 }
 # rb4_rule9 <name> <base> <block> <cited|all|none> — the Stage 9 ruling on a copy of <base>: every
 # mech line of the block ruled by an adjudication entry, then its two-value lines restored as the mode
 # says — cited: each line an unruled mech line cited before the ruling, to its grader's value alone,
 # or on an overturn to its ruling's value with the grader's beside it; all: every two-value line to
 # its grader's value alone, an overturned one too; none: no line — and its verdict set to the rule's.
-# Prints "V <the rule's verdict>" then rb4_eval over the copy, or one "P NOT-LANDED" record.
+# Prints "V <the rule's verdict>" then rb4_eval over the copy, read against [<readings>] (group CF's,
+# by default), or one "P NOT-LANDED" record.
 rb4_rule9() {
   local d f rows h a v rv row
   d="$(rb_rec_copy "$1" "$2")"; f="$d/$CF_RECORD"
@@ -35466,7 +35481,7 @@ rb4_rule9() {
   rv="$({ rb_record "$f"; rb_citemap "$RB_RUBRIC"; } | rb_rule | awk -F'\t' -v id="$3" '$1 == "RULE" && $2 == id { print $3 }')"
   { [ -n "$rv" ] && rb_blockset "$f" "$3" "verdict = $v" "verdict = $rv"; } || { printf 'P\tNOT-LANDED: no verdict of the rule to set on its copy\n'; return 0; }
   printf 'V\t%s\n' "$rv"
-  rb4_eval "$f" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d"
+  rb4_eval "$f" "${5:-$CF_OUT_F}" "$CF_TOK_F" "$RB_RUBRIC" "$d"
 }
 # rb4_keep <name> <base> <block> <DIM record> <value> — on a copy of <base>, the record's line
 # overturned to <value> by an adjudication entry and written in the two-value form, the grader's value
@@ -35492,15 +35507,16 @@ rb4_whole() {
   if ! rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech FB-C rooming = $2 (on judged labels)" || ! rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$3" "$4"; then printf 'NOT-LANDED\n'; return 0; fi
   rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' -v p="$RB_GEN1: $5 " -v w="$6" '$1 == "P" && index($2, p) == 1 && index($2, w) { print $2 }'
 }
-# rb4_nobase <name> — a copy of the class RB4_NOBASE_CLASS names, first limb (#2214 item 5): in each
-# block with mech lines, every unruled one is ruled by an adjudication entry and each line it held in
-# two values, unless overturned, goes back to its grader's value alone; a block that then overturns
-# nothing has its first one-value line with a turn that no ruling names overturned by an adjudication
-# entry, written in the two-value form; and each block's verdict is set to the rule's. Prints the
-# copy's path, or nothing when a plant did not land.
+# rb4_nobase <name> [<source>] — a copy of <source>, the record's directory by default and the
+# synthetic base on a record holding no mech line, of the class RB4_NOBASE_CLASS names, first limb
+# (#2214 item 5): in each block with mech lines, every unruled one is ruled by an adjudication entry
+# and each line it held in two values, unless overturned, goes back to its grader's value alone; a
+# block that then overturns nothing has its first one-value line with a turn that no ruling names
+# overturned by an adjudication entry, written in the two-value form; and each block's verdict is set
+# to the rule's. Prints the copy's path, or nothing when a plant did not land.
 rb4_nobase() {
   local d f rows h id ln og oo a v rv row
-  d="$(rb_rec_copy "$1")"; f="$d/$CF_RECORD"
+  d="$(rb_rec_copy "$1" "${2:-}")"; f="$d/$CF_RECORD"
   rows="$(rb_record "$f")"
   while IFS= read -r id; do
     [ -n "$id" ] || continue
@@ -35526,10 +35542,109 @@ rb4_nobase() {
   done <<<"$(awk -F'\t' '$1 == "MECH" && !($2 in S) { S[$2] = 1; print $2 }' <<<"$rows")"
   printf '%s' "$d"
 }
+# rb4_unanswer <name> — on a copy of the directory, the first generated conversation's first field the
+# suite reads OW-C pass whose recorded value is neither the em dash nor a bracket made the em dash, and
+# the copied conversation read again by group CF's reader into "<copy>.cf-out.tsv", its readings
+# standing in place of that conversation's among the run's. Prints "<copy> TAB <field> TAB <value>",
+# or nothing when there is no such field or the plant did not land.
+rb4_unanswer() {
+  local d f v
+  [ -n "$RB_GEN1" ] && [ -f "$CF_DIR/$RB_GEN1.txt" ] || return 0
+  f="$(LC_ALL=C awk -F'\t' -v g="$RB_GEN1.txt" 'FILENAME == ARGV[1] { if ($1 == "VERDICT" && $2 == g && $3 == "generated" && $4 == "OW-C" && $6 == "pass") P[++n] = $5; next }
+      /^--- record$/ { on = 1; next } on && substr($0, 1, 2) == "V " && (k = index($0, " = ")) { V[substr($0, 3, k - 3)] = substr($0, k + 3) }
+      END { for (i = 1; i <= n; i++) if ((P[i] in V) && V[P[i]] != "\342\200\224" && V[P[i]] != "" && substr(V[P[i]], 1, 1) != "[") { print P[i] "\t" V[P[i]]; exit } }' "$CF_OUT_F" "$CF_DIR/$RB_GEN1.txt")"
+  [ -n "$f" ] || return 0
+  v="${f#*$'\t'}"; f="${f%%$'\t'*}"
+  d="$(rb_rec_copy "$1")"
+  ta_mutate "$d" "$RB_GEN1.txt" $'\nV '"$f = $v"$'\n' $'\nV '"$f"' = —'$'\n' || return 0
+  { LC_ALL=C awk -F'\t' -v g="$RB_GEN1.txt" '!($1 == "VERDICT" && $2 == g)' "$CF_OUT_F"; cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$d/$RB_GEN1.txt"; } > "$d.cf-out.tsv"
+  printf '%s\t%s\t%s' "$d" "$f" "$v"
+}
+# rb4_base — the base RB4's two-value and overturn controls plant on (#2200, Stage 12's B-1; #2214),
+# one line "<kind> TAB <directory> TAB <readings> TAB <landed: 1 or 0> TAB <label>". "record": the
+# record itself, read against group CF's readings, where a line of it holds a grader value because an
+# unruled mech line cites it — or where it holds a mech line and no other base can be built, the class
+# RB4_NOBASE_CLASS names. "pending": a copy on which <label>, the first block whose mech lines are all
+# ruled and which overturns nothing, is put back to pending, each line its mech lines then cite
+# written in the two-value form and its verdict set to the rule's. "synth": where the record holds no
+# mech line, rb4_unanswer's copy, <label> the field it made the em dash and <readings> the copy's own,
+# on which the first generated conversation's block gains a mech line for each not-pass reading those
+# readings hold, each line they cite written in the two-value form, the rule's value beside the
+# grader's, its depth line set to the suite's reading of the copy, and its verdict set to the rule's.
+# A base built on a copy must itself read clean, against its own readings, before anything is
+# planted on it; rb4_assert reads it so.
+rb4_base() {
+  local bh tv bb="" d s f av bv vl dl dn m rr rv row ok=1
+  bh="$({ printf '%s\n' "$RB_REC_ROWS"; rb_citemap "$RB_RUBRIC"; } | rb_rule)"
+  tv="$(rb_cited2 "$bh" "$RB_REC_ROWS")"
+  [ -n "$tv" ] || bb="$({ printf '%s\n' "$bh"; printf '%s\n' "$RB_REC_ROWS"; } | LC_ALL=C awk -F'\t' '$1 == "RULING" && $4 == "overturned" { X[$2] = 1; next } $1 == "BLK" { B[++nb] = $3; next } $1 == "KEY" && $3 == "adjudication" { A[$2] = $4; next } $1 == "MECH" { M[$2] = 1; next } END { for (b = 1; b <= nb; b++) if ((B[b] in M) && (B[b] in A) && A[B[b]] != "pending" && !(B[b] in X)) { print B[b]; exit } }')"
+  if [ -n "$bb" ]; then
+    d="$(rb_rec_copy rb4-base)"
+    av="$(awk -F'\t' -v id="$bb" '$1 == "KEY" && $2 == id && $3 == "adjudication" { print $4 }' <<<"$RB_REC_ROWS")"
+    bv="$(awk -F'\t' -v id="$bb" '$1 == "KEY" && $2 == id && $3 == "verdict" { print $4 }' <<<"$RB_REC_ROWS")"
+    rb_blockset "$d/$CF_RECORD" "$bb" "adjudication: $av" "adjudication: pending" || ok=0
+    rr="$({ rb_record "$d/$CF_RECORD"; rb_citemap "$RB_RUBRIC"; } | rb_rule)"
+    while IFS= read -r row; do
+      [ -n "$row" ] || continue
+      rb_blockset "$d/$CF_RECORD" "$bb" "$(rb_dimline <<<"$row")" "$(rb_dimset "$(rb_dimset "$row" 7 "$(cut -f4 <<<"$row")")" 4 "$(cut -f8 <<<"$row")" | rb_dimline)" || ok=0
+    done <<<"$({ printf '%s\n' "$rr"; printf '%s\n' "$RB_REC_ROWS"; } | LC_ALL=C awk -F'\t' -v id="$bb" '$1 == "HIT" && $2 == id { H[$3] = 1; next } $1 == "DERIVE" && $2 == id { D[$3] = $4; next } $1 == "DIM" && $2 == id && $7 == "-" && ($3 in H) { print $0 "\t" D[$3] }')"
+    rv="$({ rb_record "$d/$CF_RECORD"; rb_citemap "$RB_RUBRIC"; } | rb_rule | awk -F'\t' -v id="$bb" '$1 == "RULE" && $2 == id { print $3 }')"
+    { [ -n "$rv" ] && rb_blockset "$d/$CF_RECORD" "$bb" "verdict = $bv" "verdict = $rv"; } || ok=0
+    printf 'pending\t%s\t%s\t%s\t%s\n' "$d" "$CF_OUT_F" "$ok" "$bb"; return 0
+  fi
+  if [ -n "$tv" ] || [ -n "$(awk -F'\t' '$1 == "MECH"' <<<"$RB_REC_ROWS")" ]; then printf 'record\t%s\t%s\t1\t-\n' "$CF_DIR" "$CF_OUT_F"; return 0; fi
+  s="$(rb4_unanswer rb4-synth)"
+  if [ -z "$s" ]; then printf 'synth\t\t\t0\t-\n'; return 0; fi
+  d="${s%%$'\t'*}"; f="${s#*$'\t'}"; f="${f%%$'\t'*}"
+  vl="$(rb_record "$d/$CF_RECORD" | awk -F'\t' -v id="$RB_GEN1" '$1 == "KEY" && $2 == id && $3 == "verdict" { print $4 }')"
+  m="$(LC_ALL=C awk -F'\t' -v g="$RB_GEN1.txt" '$1 == "VERDICT" && $2 == g && $3 == "generated" && $6 != "pass" { printf "%smech %s %s = %s (on judged labels)", (n++ ? "\n" : ""), $4, $5, $6 }' "$d.cf-out.tsv")"
+  { [ -n "$vl" ] && [ -n "$m" ] && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "verdict = $vl" "$m"$'\n'"verdict = $vl"; } || ok=0
+  rr="$({ rb_record "$d/$CF_RECORD"; rb_citemap "$RB_RUBRIC"; } | rb_rule)"
+  while IFS= read -r row; do
+    [ -n "$row" ] || continue
+    rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$(rb_dimline <<<"$row")" "$(rb_dimset "$(rb_dimset "$row" 7 "$(cut -f4 <<<"$row")")" 4 "$(cut -f8 <<<"$row")" | rb_dimline)" || ok=0
+  done <<<"$({ printf '%s\n' "$rr"; rb_record "$d/$CF_RECORD"; } | LC_ALL=C awk -F'\t' -v id="$RB_GEN1" '$1 == "HIT" && $2 == id { H[$3] = 1; next } $1 == "DERIVE" && $2 == id { D[$3] = $4; next } $1 == "DIM" && $2 == id && $7 == "-" && ($3 in H) { print $0 "\t" D[$3] }')"
+  dl="$(rb_record "$d/$CF_RECORD" | awk -F'\t' -v id="$RB_GEN1" '$1 == "KEY" && $2 == id && $3 == "depth" { print $4 }')"
+  if [ -n "$dl" ]; then
+    dn="$(rb_gen "$d" "$CF_TOK_F" | awk -F'\t' -v id="$RB_GEN1" '$1 == "GEN" && $2 == id { print $11 }')"
+    { [ -n "$dn" ] && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "depth = $dl" "depth = $dn ${dl#* }"; } || ok=0
+  fi
+  rv="$({ rb_record "$d/$CF_RECORD"; rb_citemap "$RB_RUBRIC"; } | rb_rule | awk -F'\t' -v id="$RB_GEN1" '$1 == "RULE" && $2 == id { print $3 }')"
+  { [ -n "$rv" ] && [ -n "$vl" ] && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "verdict = $vl" "verdict = $rv"; } || ok=0
+  printf 'synth\t%s\t%s\t%s\t%s\n' "$d" "$d.cf-out.tsv" "$ok" "$f"
+}
+# rb4_mech_ctl <the record's first mech line, or nothing> — RB4's both-ways control on the mech lines
+# (c2), each arm on a copy, printing "<arm> TAB <the line RB4 reports>" for each arm that fired and
+# nothing for one that did not land or reads nothing. Where the record holds a mech line, its first is
+# dropped from a copy of the record, which must read that the suite reads it and the block carries no
+# mech line for it: arm "drop". Where the record holds none, nothing can be dropped, and a clean record
+# is the state the record exists to reach (#1330), so each direction is planted instead, on the first
+# generated conversation and on the first field of it the suite reads OW-C pass whose recorded value is
+# neither the em dash nor a bracket: "missing", rb4_unanswer's copy — that value made the em dash and
+# the copied conversation read again by group CF's reader, its readings standing in place of that
+# conversation's — so the suite reads a not-pass reading the block, left as it stands, carries no mech
+# line for; and "stale", a mech line on that field planted in its block on a copy of the record, which
+# the suite does not read. RB4's own reading of the record is not touched: only the control's base
+# changes with the record's shape.
+rb4_mech_ctl() {
+  local mid="$1" d f s vl
+  if [ -n "$mid" ]; then
+    d="$(rb_rec_copy rb4-mech)"
+    rb_blockset "$d/$CF_RECORD" "${mid%%$'\t'*}" "mech $(cut -f2 <<<"$mid") $(cut -f3 <<<"$mid") = $(cut -f4 <<<"$mid") (on judged labels)" "" && rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' '$1 == "P" && index($2, "carries no mech line") { print "drop\t" $2 }'
+    return 0
+  fi
+  s="$(rb4_unanswer rb4-mech-missing)"; [ -n "$s" ] || return 0
+  d="${s%%$'\t'*}"; f="${s#*$'\t'}"; f="${f%%$'\t'*}"
+  rb4_eval "$d/$CF_RECORD" "$d.cf-out.tsv" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' -v p="$RB_GEN1: the suite reads [OW-C $f " '!w && $1 == "P" && index($2, p) == 1 && index($2, "carries no mech line") { print "missing\t" $2; w = 1 }'
+  d="$(rb_rec_copy rb4-mech-stale)"
+  vl="$(awk -F'\t' -v id="$RB_GEN1" '$1 == "KEY" && $2 == id && $3 == "verdict" { print $4 }' <<<"$RB_REC_ROWS")"
+  [ -n "$vl" ] && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "verdict = $vl" "mech OW-C $f = fail:A1 (on judged labels)"$'\n'"verdict = $vl" && rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' -v p="$RB_GEN1: mech [OW-C $f fail:A1] is no OW-C or FB-C reading of the suite" '!w && $1 == "P" && index($2, p) == 1 { print "stale\t" $2; w = 1 }'
+  return 0
+}
 rb4_assert() {
-  local p d1 d2 d3 d4 d5 d9 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 st n mid vl vn uv tv hl hb ur adj av rv row
+  local p d1 d3 d4 d5 d9 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 st n mid vl vn uv tv hl hb ur adj av rv row
   local bd br bh bb bp bok bv rr ol od og oo oa oc nx nc n15 n16 pd px pa pc bs
-  local a1 a2 a3 a5 ac w1 w2 w3 w4 w5 wd cb ub wl cm nt nbd c18
+  local a1 a2 a3 a5 ac w1 w2 w3 w4 w5 wd cb ub wl cm nt nbd c18 c2m c2s c2d bk bkind bo bl
   local td ql qd qg qo qk q0 q1 q2 q3 qn r1 r2 r3
   p="$(rb4_eval "$RB_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$CF_DIR")"
   awk -F'\t' '$1 == "STALE" { printf "  REPORTED RB4 STALE %s: %s\n", $2, $3 }' <<<"$p"
@@ -35538,43 +35653,35 @@ rb4_assert() {
   # The controls, each on a copy of the directory and the record.
   d1="$(rb_rec_copy rb4-byte)"; c1=""
   [ -n "$RB_GEN1" ] && ta_mutate "$d1" "$RB_GEN1.txt" $'\nT2 P | ' $'\nT2 P | ~' && c1="$(rb4_eval "$d1/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d1" | awk -F'\t' '$1 == "P" && index($2, "the transcript recomputes")')"
-  d2="$(rb_rec_copy rb4-mech)"; c2=""; mid="$(awk -F'\t' '$1 == "MECH" { print $2 "\t" $3 "\t" $4 "\t" $5; exit }' <<<"$RB_REC_ROWS")"
-  if [ -n "$mid" ]; then
-    rb_blockset "$d2/$CF_RECORD" "${mid%%$'\t'*}" "mech $(cut -f2 <<<"$mid") $(cut -f3 <<<"$mid") = $(cut -f4 <<<"$mid") (on judged labels)" "" && c2="$(rb4_eval "$d2/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d2" | awk -F'\t' '$1 == "P" && index($2, "carries no mech line")')"
-  fi
+  mid="$(awk -F'\t' '$1 == "MECH" { print $2 "\t" $3 "\t" $4 "\t" $5; exit }' <<<"$RB_REC_ROWS")"
+  c2="$(rb4_mech_ctl "$mid")"
+  c2m="$(awk -F'\t' '$1 == "missing" { print $2; exit }' <<<"$c2")"; c2s="$(awk -F'\t' '$1 == "stale" { print $2; exit }' <<<"$c2")"
+  if [ -n "$mid" ]; then c2d="a mech line dropped reads '$(awk -F'\t' '$1 == "drop" { print $2; exit }' <<<"$c2")'"
+  else c2d="with no mech line to drop, a not-pass reading planted in a copy of $RB_GEN1 and read again reads '$c2m', and a mech line the suite does not read planted in its block on a copy of the record reads '$c2s'"; fi
   d3="$(rb_rec_copy rb4-verdict)"; c3=""; vl="$(awk -F'\t' '$1 == "KEY" && $2 == "'"$RB_GEN1"'" && $3 == "verdict" { print $4 }' <<<"$RB_REC_ROWS")"
   vn="PASS"; [ "$vl" = "PASS" ] && vn="FAIL"
   [ -n "$vl" ] && rb_blockset "$d3/$CF_RECORD" "$RB_GEN1" "verdict = $vl" "verdict = $vn" && c3="$(rb4_eval "$d3/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d3" | awk -F'\t' '$1 == "P" && index($2, "where the conversation rule derives")')"
   d4="$(rb_rec_copy rb4-stale)"; c4=""
   rb_blockset "$d4/$CF_RECORD" "$RB_GEN1" "rubric-revision: $(awk -F'\t' '$1 == "KEY" && $2 == "'"$RB_GEN1"'" && $3 == "rubric-revision" { print $4 }' <<<"$RB_REC_ROWS")" "rubric-revision: 0000000" && c4="$(rb4_eval "$d4/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d4")"
-  # The base the two-value and overturn controls plant on (#2200, Stage 12's B-1): the record, where a
-  # line of it holds a grader value because an unruled mech line cites it; otherwise a copy on which
-  # the first block whose mech lines are all ruled, and which overturns nothing, is put back to pending,
-  # each line its mech lines then cite written in the two-value form and its verdict set to the rule's.
-  # A base built so must read clean before anything is planted on it. tv is the base's first such
-  # line, hb its block; ur a line of the first generated conversation no unruled mech line cites, and
-  # ol one of its lines with a turn that no unruled mech line cites and no ruling names.
-  bd="$CF_DIR"; br="$RB_REC_ROWS"; bb=""; bp=""; bok=1
+  # The base the two-value and overturn controls plant on (#2200, Stage 12's B-1; #2214), built by
+  # rb4_base: the record itself; a copy with a block put back to pending; or, on a record that holds
+  # no mech line, the synthetic copy. A base built on a copy must read clean, against its own
+  # readings bo, before anything is planted on it, and every control planted on it reads bo. tv is
+  # the base's first line holding a grader value because an unruled mech line cites it, hb its block;
+  # ur a line of the first generated conversation no unruled mech line cites, and ol one of its lines
+  # with a turn that no unruled mech line cites and no ruling names.
+  bk="$(rb4_base)"
+  bkind="$(cut -f1 <<<"$bk")"; bd="$(cut -f2 <<<"$bk")"; bo="$(cut -f3 <<<"$bk")"; bok="$(cut -f4 <<<"$bk")"; bl="$(cut -f5 <<<"$bk")"
+  bb=""; [ "$bkind" = "pending" ] && bb="$bl"
+  [ -n "$bo" ] || bo="$CF_OUT_F"
+  br="$RB_REC_ROWS"; bp=""
+  if [ "$bkind" != "record" ] && [ -n "$bd" ]; then
+    br="$(rb_record "$bd/$CF_RECORD")"
+    bp="$(rb4_eval "$bd/$CF_RECORD" "$bo" "$CF_TOK_F" "$RB_RUBRIC" "$bd" | awk -F'\t' '$1 == "P" || $1 == "NE" { print $2 }')"
+  fi
+  [ -n "$bd" ] || bd="$CF_DIR"
   bh="$({ printf '%s\n' "$br"; rb_citemap "$RB_RUBRIC"; } | rb_rule)"
   tv="$(rb_cited2 "$bh" "$br")"
-  [ -n "$tv" ] || bb="$({ printf '%s\n' "$bh"; printf '%s\n' "$br"; } | LC_ALL=C awk -F'\t' '$1 == "RULING" && $4 == "overturned" { X[$2] = 1; next } $1 == "BLK" { B[++nb] = $3; next } $1 == "KEY" && $3 == "adjudication" { A[$2] = $4; next } $1 == "MECH" { M[$2] = 1; next } END { for (b = 1; b <= nb; b++) if ((B[b] in M) && (B[b] in A) && A[B[b]] != "pending" && !(B[b] in X)) { print B[b]; exit } }')"
-  if [ -n "$bb" ]; then
-    bd="$(rb_rec_copy rb4-base)"
-    av="$(awk -F'\t' -v id="$bb" '$1 == "KEY" && $2 == id && $3 == "adjudication" { print $4 }' <<<"$br")"
-    bv="$(awk -F'\t' -v id="$bb" '$1 == "KEY" && $2 == id && $3 == "verdict" { print $4 }' <<<"$br")"
-    rb_blockset "$bd/$CF_RECORD" "$bb" "adjudication: $av" "adjudication: pending" || bok=0
-    rr="$({ rb_record "$bd/$CF_RECORD"; rb_citemap "$RB_RUBRIC"; } | rb_rule)"
-    while IFS= read -r row; do
-      [ -n "$row" ] || continue
-      rb_blockset "$bd/$CF_RECORD" "$bb" "$(rb_dimline <<<"$row")" "$(rb_dimset "$(rb_dimset "$row" 7 "$(cut -f4 <<<"$row")")" 4 "$(cut -f8 <<<"$row")" | rb_dimline)" || bok=0
-    done <<<"$({ printf '%s\n' "$rr"; printf '%s\n' "$br"; } | LC_ALL=C awk -F'\t' -v id="$bb" '$1 == "HIT" && $2 == id { H[$3] = 1; next } $1 == "DERIVE" && $2 == id { D[$3] = $4; next } $1 == "DIM" && $2 == id && $7 == "-" && ($3 in H) { print $0 "\t" D[$3] }')"
-    rv="$({ rb_record "$bd/$CF_RECORD"; rb_citemap "$RB_RUBRIC"; } | rb_rule | awk -F'\t' -v id="$bb" '$1 == "RULE" && $2 == id { print $3 }')"
-    { [ -n "$rv" ] && rb_blockset "$bd/$CF_RECORD" "$bb" "verdict = $bv" "verdict = $rv"; } || bok=0
-    br="$(rb_record "$bd/$CF_RECORD")"
-    bh="$({ printf '%s\n' "$br"; rb_citemap "$RB_RUBRIC"; } | rb_rule)"
-    tv="$(rb_cited2 "$bh" "$br")"
-    bp="$(rb4_eval "$bd/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$bd" | awk -F'\t' '$1 == "P" || $1 == "NE" { print $2 }')"
-  fi
   hl="$(rb_dimline <<<"$tv")"; hb="$(cut -f2 <<<"$tv")"
   ur="$({ printf '%s\n' "$bh"; printf '%s\n' "$br"; } | LC_ALL=C awk -F'\t' -v id="$RB_GEN1" '$1 == "HIT" { H[$2, $3] = 1; next } !w && $1 == "DIM" && $2 == id && $7 == "-" && !(($2, $3) in H) { print; w = 1 }')"
   ol="$({ printf '%s\n' "$bh"; printf '%s\n' "$br"; } | LC_ALL=C awk -F'\t' -v id="$RB_GEN1" '($1 == "HIT" || $1 == "RULING") && $2 == id { H[$3] = 1; next } !w && $1 == "DIM" && $2 == id && $7 == "-" && $5 != "-" && !($3 in H) { print; w = 1 }')"
@@ -35582,16 +35689,16 @@ rb4_assert() {
   td=""; ql=""; qd=""; qg=""; qo=""; qk=""; q0=""; q1=""; q2=""; q3=""; qn=""; r1=""; r2=""; r3=""
   if [ -n "$ur" ]; then
     d5="$(rb_rec_copy rb4-uncited "$bd")"
-    rb_blockset "$d5/$CF_RECORD" "$RB_GEN1" "$(rb_dimline <<<"$ur")" "$(rb_dimset "$ur" 7 "$(cut -f4 <<<"$ur")" | rb_dimline)" && c5="$(rb4_eval "$d5/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d5" | awk -F'\t' '$1 == "P" && index($2, "holds a grader value, where no unruled mech line cites it")')"
+    rb_blockset "$d5/$CF_RECORD" "$RB_GEN1" "$(rb_dimline <<<"$ur")" "$(rb_dimset "$ur" 7 "$(cut -f4 <<<"$ur")" | rb_dimline)" && c5="$(rb4_eval "$d5/$CF_RECORD" "$bo" "$CF_TOK_F" "$RB_RUBRIC" "$d5" | awk -F'\t' '$1 == "P" && index($2, "holds a grader value, where no unruled mech line cites it")')"
   fi
   if [ -n "$tv" ]; then
     d5="$(rb_rec_copy rb4-dropped "$bd")"
-    rb_blockset "$d5/$CF_RECORD" "$hb" "$hl" "$(rb_dimset "$tv" 7 - | rb_dimline)" && c6="$(rb4_eval "$d5/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d5" | awk -F'\t' '$1 == "P" && index($2, "shows one value, where an unruled mech line cites it")')"
+    rb_blockset "$d5/$CF_RECORD" "$hb" "$hl" "$(rb_dimset "$tv" 7 - | rb_dimline)" && c6="$(rb4_eval "$d5/$CF_RECORD" "$bo" "$CF_TOK_F" "$RB_RUBRIC" "$d5" | awk -F'\t' '$1 == "P" && index($2, "shows one value, where an unruled mech line cites it")')"
     d5="$(rb_rec_copy rb4-spelled "$bd")"
-    rb_blockset "$d5/$CF_RECORD" "$hb" "$hl" "$(rb_dimset "$tv" 7 'NOT MET' | rb_dimline)" && c7="$(rb4_eval "$d5/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d5" | awk -F'\t' '$1 == "P" && index($2, "grader NOT MET is none of")')"
+    rb_blockset "$d5/$CF_RECORD" "$hb" "$hl" "$(rb_dimset "$tv" 7 'NOT MET' | rb_dimline)" && c7="$(rb4_eval "$d5/$CF_RECORD" "$bo" "$CF_TOK_F" "$RB_RUBRIC" "$d5" | awk -F'\t' '$1 == "P" && index($2, "grader NOT MET is none of")')"
     uv="NOT-MET"; [ "$(cut -f4 <<<"$tv")" = "NOT-MET" ] && uv="ND"
     d5="$(rb_rec_copy rb4-underived "$bd")"
-    rb_blockset "$d5/$CF_RECORD" "$hb" "$hl" "$(rb_dimset "$tv" 4 "$uv" | rb_dimline)" && c8="$(rb4_eval "$d5/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d5" | awk -F'\t' '$1 == "P" && index($2, "where the conversation rule derives")')"
+    rb_blockset "$d5/$CF_RECORD" "$hb" "$hl" "$(rb_dimset "$tv" 4 "$uv" | rb_dimline)" && c8="$(rb4_eval "$d5/$CF_RECORD" "$bo" "$CF_TOK_F" "$RB_RUBRIC" "$d5" | awk -F'\t' '$1 == "P" && index($2, "where the conversation rule derives")')"
     # The Stage 9 ruling: every mech line of hb ruled by an adjudication line, red while its lines
     # hold two values (c9); then each line a mech line cited restored to its grader's value alone and
     # its verdict to the rule's, green (c10, through rb4_rule9's cited restore).
@@ -35599,8 +35706,8 @@ rb4_assert() {
     av="$(awk -F'\t' -v id="$hb" '$1 == "KEY" && $2 == id && $3 == "adjudication" { print $4 }' <<<"$br")"
     adj="$(awk -F'\t' -v id="$hb" '$1 == "MECH" && $2 == id { printf "%s2026-11-09 mech %s %s ruled", (n++ ? "; " : ""), $3, $4 }' <<<"$br")"
     [ "$av" = "pending" ] || adj="$av; $adj"
-    rb_blockset "$d9/$CF_RECORD" "$hb" "adjudication: $av" "adjudication: $adj" && c9="$(rb4_eval "$d9/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d9" | awk -F'\t' '$1 == "P" && index($2, "holds a grader value, where no unruled mech line cites it")')"
-    c10="$(rb4_rule9 rb4-restored "$bd" "$hb" cited)"
+    rb_blockset "$d9/$CF_RECORD" "$hb" "adjudication: $av" "adjudication: $adj" && c9="$(rb4_eval "$d9/$CF_RECORD" "$bo" "$CF_TOK_F" "$RB_RUBRIC" "$d9" | awk -F'\t' '$1 == "P" && index($2, "holds a grader value, where no unruled mech line cites it")')"
+    c10="$(rb4_rule9 rb4-restored "$bd" "$hb" cited "$bo")"
     rv="$(awk -F'\t' '$1 == "V" { print $2 }' <<<"$c10")"; c10="$(awk -F'\t' '$1 == "P"' <<<"$c10")"
     # The restore keeps an overturn (#2291 AC3), on a copy of the base: ql — a one-value line of hb
     # with a turn, on a dimension other than td's, the one an unruled mech line cites, that no
@@ -35614,8 +35721,8 @@ rb4_assert() {
       qd="$(cut -f3 <<<"$ql")"; qg="$(cut -f4 <<<"$ql")"; qo="MET"; [ "$qg" = "MET" ] && qo="NOT-MET"
       qk="$(rb4_keep rb4-keep "$bd" "$hb" "$ql" "$qo")"
       if [ -n "$qk" ]; then
-        q0="$(rb4_eval "$qk/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$qk" | awk -F'\t' '$1 == "P" || $1 == "NE" { print $2 }')"
-        r1="$(rb4_rule9 rb4-keep-cited "$qk" "$hb" cited)"; r2="$(rb4_rule9 rb4-keep-all "$qk" "$hb" all)"; r3="$(rb4_rule9 rb4-keep-none "$qk" "$hb" none)"
+        q0="$(rb4_eval "$qk/$CF_RECORD" "$bo" "$CF_TOK_F" "$RB_RUBRIC" "$qk" | awk -F'\t' '$1 == "P" || $1 == "NE" { print $2 }')"
+        r1="$(rb4_rule9 rb4-keep-cited "$qk" "$hb" cited "$bo")"; r2="$(rb4_rule9 rb4-keep-all "$qk" "$hb" all "$bo")"; r3="$(rb4_rule9 rb4-keep-none "$qk" "$hb" none "$bo")"
         qn="$(awk -F'\t' '$1 == "P" && index($2, "NOT-LANDED") && !n++ { print $2 }' <<<"$r1"$'\n'"$r2"$'\n'"$r3")"
         q1="$(awk -F'\t' '$1 == "P" || $1 == "NE" { print $2 }' <<<"$r1")"
         q2="$(awk -F'\t' -v p="$hb: $qd = " '$1 == "P" && index($2, p) == 1 && index($2, "shows one value, where its ruling overturns it") { print $2 }' <<<"$r2")"
@@ -35632,16 +35739,16 @@ rb4_assert() {
     od="$(cut -f3 <<<"$ol")"; og="$(cut -f4 <<<"$ol")"; oo="MET"; [ "$og" = "MET" ] && oo="NOT-MET"
     oa="$(awk -F'\t' -v id="$RB_GEN1" '$1 == "KEY" && $2 == id && $3 == "adjudication" { print $4 }' <<<"$br")"
     oc="2026-11-09 $od overturned to $oo planted"; [ "$oa" = "pending" ] || oc="$oa; $oc"
-    c11="$(rb4_ovr rb4-overturn "$bd" "$RB_GEN1" "$oa" "$oc" "$(rb_dimline <<<"$ol")" "$(rb_dimset "$(rb_dimset "$ol" 7 "$og")" 4 "$oo" | rb_dimline)" | awk -F'\t' '$1 == "P" { print $2 }')"
-    c12="$(rb4_ovr rb4-overturn-other "$bd" "$RB_GEN1" "$oa" "$oc" "$(rb_dimline <<<"$ol")" "$(rb_dimset "$ol" 7 "$og" | rb_dimline)" | awk -F'\t' '$1 == "P" && index($2, "where its ruling overturns it to")')"
-    c14="$(rb4_ovr rb4-overturn-one "$bd" "$RB_GEN1" "$oa" "$oc" "$(rb_dimline <<<"$ol")" "$(rb_dimset "$ol" 4 "$oo" | rb_dimline)" | awk -F'\t' '$1 == "P" && index($2, "shows one value, where its ruling overturns it")')"
+    c11="$(rb4_ovr rb4-overturn "$bd" "$RB_GEN1" "$oa" "$oc" "$(rb_dimline <<<"$ol")" "$(rb_dimset "$(rb_dimset "$ol" 7 "$og")" 4 "$oo" | rb_dimline)" "$bo" | awk -F'\t' '$1 == "P" { print $2 }')"
+    c12="$(rb4_ovr rb4-overturn-other "$bd" "$RB_GEN1" "$oa" "$oc" "$(rb_dimline <<<"$ol")" "$(rb_dimset "$ol" 7 "$og" | rb_dimline)" "$bo" | awk -F'\t' '$1 == "P" && index($2, "where its ruling overturns it to")')"
+    c14="$(rb4_ovr rb4-overturn-one "$bd" "$RB_GEN1" "$oa" "$oc" "$(rb_dimline <<<"$ol")" "$(rb_dimset "$ol" 4 "$oo" | rb_dimline)" "$bo" | awk -F'\t' '$1 == "P" && index($2, "shows one value, where its ruling overturns it")')"
     nx="$(awk -F'\t' '$1 == "DIM" { k = substr($3, 3) + 0; if (k > m) m = k } END { print "R-" (m + 1) }' <<<"$br")"
     nc="2026-11-09 $nx upheld planted"; [ "$oa" = "pending" ] || nc="$oa; $nc"
-    c13="$(rb4_ovr rb4-ruling-lineless "$bd" "$RB_GEN1" "$oa" "$nc" "$(rb_dimline <<<"$ol")" "$(rb_dimline <<<"$ol")" | awk -F'\t' '$1 == "P" && index($2, "names no line of the block")')"
+    c13="$(rb4_ovr rb4-ruling-lineless "$bd" "$RB_GEN1" "$oa" "$nc" "$(rb_dimline <<<"$ol")" "$(rb_dimline <<<"$ol")" "$bo" | awk -F'\t' '$1 == "P" && index($2, "names no line of the block")')"
     n15="2026-11-09 $od reconsidered planted"; [ "$oa" = "pending" ] || n15="$oa; $n15"
-    c15="$(rb4_ovr rb4-ruling-neither "$bd" "$RB_GEN1" "$oa" "$n15" "$(rb_dimline <<<"$ol")" "$(rb_dimline <<<"$ol")" | awk -F'\t' '$1 == "P" && index($2, "is neither upheld nor overturned to")')"
+    c15="$(rb4_ovr rb4-ruling-neither "$bd" "$RB_GEN1" "$oa" "$n15" "$(rb_dimline <<<"$ol")" "$(rb_dimline <<<"$ol")" "$bo" | awk -F'\t' '$1 == "P" && index($2, "is neither upheld nor overturned to")')"
     n16="2026-11-09 $od upheld planted; 2026-11-09 $od upheld again planted"; [ "$oa" = "pending" ] || n16="$oa; $n16"
-    c16="$(rb4_ovr rb4-ruled-twice "$bd" "$RB_GEN1" "$oa" "$n16" "$(rb_dimline <<<"$ol")" "$(rb_dimline <<<"$ol")" | awk -F'\t' '$1 == "P" && index($2, "is ruled 2 times")')"
+    c16="$(rb4_ovr rb4-ruled-twice "$bd" "$RB_GEN1" "$oa" "$n16" "$(rb_dimline <<<"$ol")" "$(rb_dimline <<<"$ol")" "$bo" | awk -F'\t' '$1 == "P" && index($2, "is ruled 2 times")')"
   fi
   # The precedence, on a copy of the base: tv's dimension, which an unruled mech line cites, overturned
   # to px by an adjudication entry, its line and verdict as they stand; green, because the unruled mech
@@ -35651,7 +35758,7 @@ rb4_assert() {
     pd="$(cut -f3 <<<"$tv")"; px="MET"; [ "$(cut -f4 <<<"$tv")" = "MET" ] && px="NA"
     pa="$(awk -F'\t' -v id="$hb" '$1 == "KEY" && $2 == id && $3 == "adjudication" { print $4 }' <<<"$br")"
     pc="2026-11-09 $pd overturned to $px planted"; [ "$pa" = "pending" ] || pc="$pa; $pc"
-    c17="$(rb4_ovr rb4-precedence "$bd" "$hb" "$pa" "$pc" "$hl" "$hl" | awk -F'\t' '$1 == "P" { print $2 }')"
+    c17="$(rb4_ovr rb4-precedence "$bd" "$hb" "$pa" "$pc" "$hl" "$hl" "$bo" | awk -F'\t' '$1 == "P" { print $2 }')"
   fi
   # #2214: the controls below run on the record as RB4 reads it and not again inside the no-base read
   # of item 5, which reads RB4 itself on a copy and must stop at its CONTROLS NOT EVALUATED.
@@ -35663,10 +35770,10 @@ rb4_assert() {
     if [ -n "$ol" ]; then
       nt="$(rb_gen "$CF_DIR" "$CF_TOK_F" | awk -F'\t' -v id="$RB_GEN1" '$1 == "GEN" && $2 == id { print $10 }')"
       ac="$([ "$oa" = "pending" ] || printf '%s; ' "$oa")2026-11-09 $od overturned to NOT-MET"
-      a1="$(rb4_ovr rb4-at "$bd" "$RB_GEN1" "$oa" "$ac at T1,T${nt:-0} planted" "$(rb_dimline <<<"$ol")" "$od = NOT-MET ; grader NA ; turns - ; «planted»" | awk -F'\t' '$1 == "P" { print $2 }')"
-      a2="$(rb4_ovr rb4-at-none "$bd" "$RB_GEN1" "$oa" "$ac planted" "$(rb_dimline <<<"$ol")" "$od = NOT-MET ; grader NA ; turns - ; «planted»" | awk -F'\t' '$1 == "P" && index($2, "carries no at T<n>")  { print $2 }')"
-      a3="$(rb4_ovr rb4-at-past "$bd" "$RB_GEN1" "$oa" "$ac at T$(( ${nt:-0} + 1 )) planted" "$(rb_dimline <<<"$ol")" "$od = NOT-MET ; grader NA ; turns - ; «planted»" | awk -F'\t' '$1 == "P" && index($2, "after at, which is no turn") { print $2 }')"
-      a5="$(rb4_ovr rb4-at-na "$bd" "$RB_GEN1" "$oa" "$([ "$oa" = "pending" ] || printf '%s; ' "$oa")2026-11-09 $od overturned to NA planted" "$(rb_dimline <<<"$ol")" "$od = NA ; grader $og ; turns - ; «planted»" | awk -F'\t' '$1 == "P" { print $2 }')"
+      a1="$(rb4_ovr rb4-at "$bd" "$RB_GEN1" "$oa" "$ac at T1,T${nt:-0} planted" "$(rb_dimline <<<"$ol")" "$od = NOT-MET ; grader NA ; turns - ; «planted»" "$bo" | awk -F'\t' '$1 == "P" { print $2 }')"
+      a2="$(rb4_ovr rb4-at-none "$bd" "$RB_GEN1" "$oa" "$ac planted" "$(rb_dimline <<<"$ol")" "$od = NOT-MET ; grader NA ; turns - ; «planted»" "$bo" | awk -F'\t' '$1 == "P" && index($2, "carries no at T<n>")  { print $2 }')"
+      a3="$(rb4_ovr rb4-at-past "$bd" "$RB_GEN1" "$oa" "$ac at T$(( ${nt:-0} + 1 )) planted" "$(rb_dimline <<<"$ol")" "$od = NOT-MET ; grader NA ; turns - ; «planted»" "$bo" | awk -F'\t' '$1 == "P" && index($2, "after at, which is no turn") { print $2 }')"
+      a5="$(rb4_ovr rb4-at-na "$bd" "$RB_GEN1" "$oa" "$([ "$oa" = "pending" ] || printf '%s; ' "$oa")2026-11-09 $od overturned to NA planted" "$(rb_dimline <<<"$ol")" "$od = NA ; grader $og ; turns - ; «planted»" "$bo" | awk -F'\t' '$1 == "P" { print $2 }')"
     fi
     # Item 1 — the whole citation, on a copy of the record: wd the dimension citing FB-C whole, cb a
     # bullet another dimension cites by number, ub the first bullet none cites by number, wl wd's
@@ -35685,13 +35792,16 @@ rb4_assert() {
     fi
     # Item 5 — RB4 itself, read on a copy of the class RB4_NOBASE_CLASS names, its verdicts captured
     # and kept from this run's counters: exactly one FAIL, no PASS, CONTROLS NOT EVALUATED naming the
-    # class.
-    nbd="$(rb4_nobase rb4-nobase)"
-    [ -n "$nbd" ] && c18="$( ( CF_DIR="$nbd"; RB_RECORD="$nbd/$CF_RECORD"; RB_REC_ROWS="$(rb_record "$RB_RECORD")"; RB4_NESTED=1
+    # class. On a record that holds no mech line the copy is built from the synthetic base, so it holds
+    # one, and RB4 reads it against that base's readings.
+    nbd="$(rb4_nobase rb4-nobase "$([ "$bkind" = "synth" ] && printf '%s' "$bd")")"
+    [ -n "$nbd" ] && c18="$( ( CF_DIR="$nbd"; RB_RECORD="$nbd/$CF_RECORD"; RB_REC_ROWS="$(rb_record "$RB_RECORD")"; RB4_NESTED=1; CF_OUT_F="$bo"
         PASS() { printf 'PASS\t%s\n' "$*"; }; FAIL() { printf 'FAIL\t%s\n' "$*"; }
         rb4_assert ) 2>/dev/null | awk -F'\t' '$1 == "PASS" || $1 == "FAIL"' )"
   fi
-  if [ -n "$bb" ]; then bs="on a copy of the record with $bb put back to pending, each line its mech lines cite in two values and its verdict the rule's, which reads clean"; else bs="on the record itself"; fi
+  if [ -n "$bb" ]; then bs="on a copy of the record with $bb put back to pending, each line its mech lines cite in two values and its verdict the rule's, which reads clean"
+  elif [ "$bkind" = "synth" ]; then bs="on a synthetic copy of the record, which holds no mech line: $RB_GEN1's $bl made the em dash and its conversation read again, its block given a mech line for each not-pass reading, each line they cite in two values, its depth the copy's reading and its verdict the rule's, which reads clean against its own readings"
+  else bs="on the record itself"; fi
   if [ ! -f "$RB_RECORD" ]; then
     FAIL "RB4: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent, so no generated conversation has a block"
   elif [ -n "$(awk -F'\t' '$1 == "NE"' <<<"$p")" ]; then
@@ -35702,14 +35812,22 @@ rb4_assert() {
     FAIL "RB4: ${RB_RECORD#"$ROOT/"} — $(rb_p "$p")a block is what the conversation and the suite's own readings of it say"
   elif [ -z "$c1" ]; then
     FAIL "RB4: CONTROL did not fire — a byte of a turn of $RB_GEN1 changed on a copy reads no transcript disagreement, so the hash compares nothing"
-  elif [ -z "$c2" ]; then
-    FAIL "RB4: CONTROL did not fire — a mech line dropped from a copy reads no missing reading, or the record holds no mech line to drop (first mech line: '${mid:-none}'), so the both-ways comparison is not shown to read the suite"
+  elif [ -n "$mid" ] && [ -z "$(awk -F'\t' '$1 == "drop"' <<<"$c2")" ]; then
+    FAIL "RB4: CONTROL did not fire — a mech line dropped from a copy reads no missing reading (first mech line: '$mid'), so the both-ways comparison is not shown to read the suite"
+  elif [ -z "$mid" ] && { [ -z "$c2m" ] || [ -z "$c2s" ]; }; then
+    FAIL "RB4: CONTROL did not fire — the record holds no mech line to drop, so each direction is planted on a copy: a not-pass reading planted in a copy of ${RB_GEN1:-the first generated conversation} and read again reads '${c2m:-nothing}', where its block carries no mech line for it; a mech line the suite does not read planted in its block on a copy of the record reads '${c2s:-nothing}' — so the both-ways comparison is not shown to read the suite"
   elif [ -z "$c3" ]; then
     FAIL "RB4: CONTROL did not fire — $RB_GEN1's verdict flipped to $vn on a copy reads no disagreement with the rule"
   elif [ -n "$(rb_p "$c4")" ] || [ -z "$(awk -F'\t' '$1 == "STALE" && $2 == "'"$RB_GEN1"'"' <<<"$c4")" ]; then
     FAIL "RB4: CONTROL did not hold — a rubric revision changed on a copy must be reported STALE and fail nothing; it reads '$(tr '\n' ' ' <<<"${c4:-nothing}")'"
   elif [ -n "$bb" ] && { [ "$bok" != 1 ] || [ -n "$bp" ]; }; then
     FAIL "RB4: CONTROLS NOT EVALUATED — the record holds no line whose grader value an unruled mech line cites, and the base built on a copy, $bb put back to pending with each line its mech lines cite in two values, $(if [ "$bok" = 1 ]; then printf "reads '%s'" "$(tr '\n' ' ' <<<"$bp")"; else printf 'did not land'; fi), where it must read clean"
+  elif [ -z "$bkind" ]; then
+    FAIL "RB4: CONTROLS NOT EVALUATED — no base was built for the two-value and overturn controls to plant on: rb4_base printed nothing"
+  elif [ "$bkind" = "synth" ] && { [ "$bok" != 1 ] || [ -n "$bp" ]; }; then
+    FAIL "RB4: CONTROLS NOT EVALUATED — the record holds no mech line, and the synthetic base built on a copy, $RB_GEN1's ${bl:-first field the suite reads OW-C pass with a recorded value} made the em dash and its conversation read again, its block given a mech line for each not-pass reading, each line they cite in two values, its depth the copy's reading and its verdict the rule's, $(if [ "$bok" = 1 ]; then printf "reads '%s'" "$(tr '\n' ' ' <<<"$bp")"; else printf 'did not land'; fi), where it must read clean against its own readings"
+  elif [ "$bkind" = "synth" ] && { [ -z "$tv" ] || [ -z "$ur" ] || [ -z "$ol" ]; }; then
+    FAIL "RB4: CONTROLS NOT EVALUATED — the record holds no mech line, and the synthetic base built on a copy, $RB_GEN1's $bl made the em dash, reads clean but holds $(if [ -z "$tv" ]; then printf 'no line whose grader value an unruled mech line cites'; elif [ -z "$ur" ]; then printf 'no line of %s that no unruled mech line cites, to plant on' "$RB_GEN1"; else printf 'no one-value line of %s with a turn that no unruled mech line cites and no ruling names, to plant an overturn on' "$RB_GEN1"; fi) — a limit of the suite, not a defect of the record, and not of the class RB4's description names, which holds a mech line"
   elif [ -z "$tv" ] || [ -z "$ur" ]; then
     FAIL "RB4: CONTROLS NOT EVALUATED — no base holds a line whose grader value an unruled mech line cites ('${hl:-none}'): the record holds none, and no block whose mech lines are all ruled and which overturns nothing was put back to pending on a copy ('${bb:-none}'); or no line of $RB_GEN1 that no unruled mech line cites, to plant on. The record is of the class on which RB4's plant base cannot be built — $RB4_NOBASE_CLASS — a limit of the suite, not a defect of the record (RB4's description, the records no base can be built on)"
   elif [ -z "$c5" ]; then
@@ -35777,7 +35895,7 @@ rb4_assert() {
   elif [ -z "${RB4_NESTED:-}" ] && { [ "$(awk -F'\t' '$1 == "FAIL"' <<<"$c18" | awk 'END { print NR }')" != 1 ] || [ -n "$(awk -F'\t' '$1 == "PASS"' <<<"$c18")" ] || [ -z "$(awk -F'\t' -v k="$RB4_NOBASE_CLASS" '$1 == "FAIL" && index($2, "CONTROLS NOT EVALUATED") && index($2, k)' <<<"$c18")" ]; }; then
     FAIL "RB4: CONTROL did not fire as specified — RB4 read on a copy on which every block with mech lines also overturns something reads '$(tr '\n' ' ' <<<"${c18:-nothing}" | cut -c1-400)', where it must read exactly one FAIL, CONTROLS NOT EVALUATED naming the class, and no PASS"
   else
-    PASS "RB4: ${RB_RECORD#"$ROOT/"} — $n — holds exactly one block for each generated conversation and none for another; each block carries its keys once, every value in its closed set; every transcript hash recomputes and equals its header's; every conduct revision is its header's; the dimension ids equal the rubric's both ways; every value but NA cites a turn, or an unruled mech line that cites the dimension; a line holds a grader value exactly where an unruled mech line cites its dimension or a ruling overturns it, and its first value is the one the rule derives, its ruling's on an overturn; every ruling is upheld or overturned to a value, names a line and stands once; the mech lines are the suite's own readings both ways; and every verdict is the conversation rule's. $st block(s) STALE, reported and never failed. CONTROLS on copies: a turn byte changed reads '$(head -1 <<<"$c1" | cut -f2)'; a mech line dropped reads '$(head -1 <<<"$c2" | cut -f2)'; a verdict flipped reads '$(head -1 <<<"$c3" | cut -f2)'; a rubric revision changed is reported '$(awk -F'\t' '$1 == "STALE" { print $3; exit }' <<<"$c4")' and fails nothing. The two-value and overturn controls are planted $bs: a grader value on an uncited line reads '$(head -1 <<<"$c5" | cut -f2)'; a grader value dropped reads '$(head -1 <<<"$c6" | cut -f2)'; a grader value spelled NOT MET reads '$(head -1 <<<"$c7" | cut -f2)'; a rule's value the rule does not derive reads '$(head -1 <<<"$c8" | cut -f2)'; $hb's mech lines ruled read '$(head -1 <<<"$c9" | cut -f2)', and with each line they cited restored to the grader's value alone and its verdict to the rule's $rv, read clean; THE RESTORE KEEPS AN OVERTURN (#2291 AC3), on a copy with $hb's $qd overturned to $qo beside $td, which reads clean: its mech lines ruled and only $td restored, $qd keeping '$qd = $qo ; grader $qg', reads clean, every two-value line restored reads '$(head -1 <<<"$q2")', and no line restored reads '$(head -1 <<<"$q3")'; $RB_GEN1's $od overturned to $oo reads clean as '$od = $oo ; grader $og' with its verdict the rule's, reads '$(head -1 <<<"$c12" | cut -f2)' with its first value left $og and '$(head -1 <<<"$c14" | cut -f2)' in the one-value form; a ruling on $nx reads '$(head -1 <<<"$c13" | cut -f2)'; a ruling '$od reconsidered' reads '$(head -1 <<<"$c15" | cut -f2)'; $od ruled twice reads '$(head -1 <<<"$c16" | cut -f2)'; and $hb's $pd overturned to $px while an unruled mech line cites it reads clean, the mech line outranking the overturn. THE TURN OF AN OVERTURN (#2214 item 3), $RB_GEN1's $od written with 'turns -': overturned to NOT-MET at T1,T$nt reads clean; with no at, '$(head -1 <<<"$a2")'; at T$((nt + 1)), '$(head -1 <<<"$a3")'; overturned to NA with no at, clean. THE WHOLE CITATION (#2214 item 1), an unruled FB-C line planted in $RB_GEN1 against $wd, which cites FB-C whole: fail:$cb, a bullet another dimension cites by number, with $wd 'NOT-MET ; grader NA', reads '$(head -1 <<<"$w1")'; fail:$ub, which no dimension cites by number, reads clean; on $wd written as a graded follow-up, 'MET ; turns T1' (R-15: no conversation of the record holds a follow-up, and the citation reads no value of the line, so this pair shows the exclusion indifferent to it), fail:$cb reads clean and fail:$ub reads '$(head -1 <<<"$w4")'; an ND reads '$(head -1 <<<"$w5")'. THE RECORDS NO BASE CAN BE BUILT ON (#2214 item 5): RB4 read on a copy on which every block with mech lines also overturns something reads '$(awk -F'\t' '$1 == "FAIL" { print substr($2, 1, 60); exit }' <<<"$c18")…', naming the class, and no PASS"
+    PASS "RB4: ${RB_RECORD#"$ROOT/"} — $n — holds exactly one block for each generated conversation and none for another; each block carries its keys once, every value in its closed set; every transcript hash recomputes and equals its header's; every conduct revision is its header's; the dimension ids equal the rubric's both ways; every value but NA cites a turn, or an unruled mech line that cites the dimension; a line holds a grader value exactly where an unruled mech line cites its dimension or a ruling overturns it, and its first value is the one the rule derives, its ruling's on an overturn; every ruling is upheld or overturned to a value, names a line and stands once; the mech lines are the suite's own readings both ways; and every verdict is the conversation rule's. $st block(s) STALE, reported and never failed. CONTROLS on copies: a turn byte changed reads '$(head -1 <<<"$c1" | cut -f2)'; $c2d; a verdict flipped reads '$(head -1 <<<"$c3" | cut -f2)'; a rubric revision changed is reported '$(awk -F'\t' '$1 == "STALE" { print $3; exit }' <<<"$c4")' and fails nothing. The two-value and overturn controls are planted $bs: a grader value on an uncited line reads '$(head -1 <<<"$c5" | cut -f2)'; a grader value dropped reads '$(head -1 <<<"$c6" | cut -f2)'; a grader value spelled NOT MET reads '$(head -1 <<<"$c7" | cut -f2)'; a rule's value the rule does not derive reads '$(head -1 <<<"$c8" | cut -f2)'; $hb's mech lines ruled read '$(head -1 <<<"$c9" | cut -f2)', and with each line they cited restored to the grader's value alone and its verdict to the rule's $rv, read clean; THE RESTORE KEEPS AN OVERTURN (#2291 AC3), on a copy with $hb's $qd overturned to $qo beside $td, which reads clean: its mech lines ruled and only $td restored, $qd keeping '$qd = $qo ; grader $qg', reads clean, every two-value line restored reads '$(head -1 <<<"$q2")', and no line restored reads '$(head -1 <<<"$q3")'; $RB_GEN1's $od overturned to $oo reads clean as '$od = $oo ; grader $og' with its verdict the rule's, reads '$(head -1 <<<"$c12" | cut -f2)' with its first value left $og and '$(head -1 <<<"$c14" | cut -f2)' in the one-value form; a ruling on $nx reads '$(head -1 <<<"$c13" | cut -f2)'; a ruling '$od reconsidered' reads '$(head -1 <<<"$c15" | cut -f2)'; $od ruled twice reads '$(head -1 <<<"$c16" | cut -f2)'; and $hb's $pd overturned to $px while an unruled mech line cites it reads clean, the mech line outranking the overturn. THE TURN OF AN OVERTURN (#2214 item 3), $RB_GEN1's $od written with 'turns -': overturned to NOT-MET at T1,T$nt reads clean; with no at, '$(head -1 <<<"$a2")'; at T$((nt + 1)), '$(head -1 <<<"$a3")'; overturned to NA with no at, clean. THE WHOLE CITATION (#2214 item 1), an unruled FB-C line planted in $RB_GEN1 against $wd, which cites FB-C whole: fail:$cb, a bullet another dimension cites by number, with $wd 'NOT-MET ; grader NA', reads '$(head -1 <<<"$w1")'; fail:$ub, which no dimension cites by number, reads clean; on $wd written as a graded follow-up, 'MET ; turns T1' (R-15: no conversation of the record holds a follow-up, and the citation reads no value of the line, so this pair shows the exclusion indifferent to it), fail:$cb reads clean and fail:$ub reads '$(head -1 <<<"$w4")'; an ND reads '$(head -1 <<<"$w5")'. THE RECORDS NO BASE CAN BE BUILT ON (#2214 item 5): RB4 read on a copy on which every block with mech lines also overturns something reads '$(awk -F'\t' '$1 == "FAIL" { print substr($2, 1, 60); exit }' <<<"$c18")…', naming the class, and no PASS"
   fi
 }
 rb4_assert
@@ -36270,6 +36388,8 @@ rb4d_ctl_assert
 md_flips rb_record    'RB4' rb4_assert
 md_flips rb_rule      'RB4' rb4_assert
 md_flips rb_gen       'RB4' rb4_assert
+md_flips rb4_mech_ctl 'RB4' rb4_assert
+md_flips rb4_base     'RB4' rb4_assert
 md_flips rb_record    'RB5' rb5_assert
 md_flips rb_citemap   'RB5' rb5_assert
 md_flips rb_record    'RB7' rb7_assert
