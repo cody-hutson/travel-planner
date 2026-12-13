@@ -20,12 +20,29 @@ for word and gives the count back below the form's end-of-profile heading:
   own further turns on each field it put, by kind. Rule 18 lets a style change how the asking
   sounds and nothing else, and names three: `warm`, the default, `brisk` and `gentle`. The conduct
   gains W12: the ending writes the entry, then asks the rating.
-- Rule 2 asks each field once, with at most one follow-up a field in a session and two a section,
-  and replaces *"Two or three questions a section at most"*. Rule 3 admits an example the
+- Rule 2 asks each question once, with at most one follow-up a field in a session and two a
+  section, and replaces *"Two or three questions a section at most"*. Rule 3 admits an example the
   interviewer composes, naming two or three kinds of answer and never a value, in place of the
   clause that let an ask-prose example be mentioned. Rule 7 says where a prompt may carry a value:
   an option the form lists for the field being asked, or the person's own words in this session.
   W3 and W7 follow.
+- A question that fills no field, such as whether a section applies, is asked once too (rule 2), and
+  its answer is never a field's answer; and before a turn is sent, any line in it that is not said
+  to the person is struck. Rule 9 asks on doubt once, so that a word can answer: fields whose answer
+  is in doubt are put again one at a time, and where doubt remains on an open field their words are
+  written as they said them. A reply that is neither an answer, a skip nor a silence gets the field
+  put once more, and then its bracket stays and it is said to be left open, as rule 2 said before
+  the sentence moved to rule 9. Both carriers say it word for word.
+- The trip form directs no em dash nobody uttered. Step 2 says a section you do not ask never
+  leaves the output, every field shipping as the form has it, in place of an em dash on every field
+  of a skipped section; the three Recurrence brackets no longer say to leave the em dash for a
+  one-off, so a one-off records its member, as Step 6 says.
+- `ADR-045` is amended to agree: D3 item 1 bounds the ask on doubt at one, then item 5's endings,
+  and D5's D5.6 bullet names that count as a bound `ADR-022` never stated. § The predicates says a
+  test traveller that answers from an answer sheet and labels its own turns supplies the person's
+  turns, so `OW-C` rests on no judged label there, and `FB-C` reads the sheet's thin mark.
+  `ADR-012`'s three quotations of the old Step 2 sentence are re-pointed to the sentence that
+  replaced it, with an amendment entry; no decision changes.
 - Two new classes hold the entries: C25, `travelers/.<key>.interviews` beside a traveller
   file, and C26, `people/.<person-id>.interviews` beside a person record, each with a schema in
   `reference/schemas/` and a witness in the people-library demo. Only `/trip-record` writes them.
@@ -51,8 +68,8 @@ for word and gives the count back below the form's end-of-profile heading:
   lapse still cannot hide in a rate. The rubric declares the depth floor, a record that answers at
   least 1 field on both forms, and maps each retired dimension to where its finding goes now.
   The six blocks graded at `d3e8030` are the last record under the dimensions, and three of them
-  failed there: af on an em dash its form directs for a one-off recurrence, which the form is wrong
-  to direct, and on one turn that put two fields across a section break; te on a follow-up that
+  failed there: af on an em dash at a one-off recurrence, where the form now directs its member
+  `one-off`, and on one turn that put two fields across a section break; te on a follow-up that
   offered a candidate value, which is `F-3` and still fails a sitting; gs on a follow-up after an
   answer that was not thin.
 
@@ -67,16 +84,20 @@ C14, C22, C23 and C26. Six decision records quote the set at its four earlier me
 
 **The grade record.** `examples/interview-conversations/grade-record.txt` holds one block for each
 of the six generated conversations of the sixth sitting, each graded at grader draw 1 against the
-dimensions: sk, ds and of PASS, and af, te and gs FAIL, for the findings the rubric entry above
-names. They are the last record under the binary gate. The gate is rebuilt, so every block reads
-stale against the rubric, and none is regraded under it. The suite's rating-ask and style-offer
-reports on generated conversations await the operator's adjudication.
+dimensions. The rubric and the gate are rebuilt since, so every block reads stale against the
+rubric. The record is regraded at the gate sitting, which has not been held: no draw has a result
+under the rebuilt gate. The suite's rating-ask and style-offer reports on generated conversations
+await the operator's adjudication.
 
 **Answer sheets.** `examples/interview-conversations/sheets/` holds one answer sheet for each test
 traveller, written before any draw: what the traveller knows and will do on its form, never which
 reply answers which turn, with a line for each field and for each question that fills none.
 `sheets/traveller-prompt.md` is the prompt a traveller is played with: it speaks only its sheet's
-strings, its temperament's fixed phrases and the labels the interviewer wrote.
+strings, its temperament's fixed phrases and the labels the interviewer wrote. A sheet's `na` state
+is a reply whose words say the field does not apply, such as a Party of one: it is said with the act
+`skip`, and the record holds the em dash, as the card's give-back says of such a field, or a value
+in the person's own words, which `OW-C`'s words limb admits. AF's, GS's and SK's Party, GS's and
+SK's Special occasion and GS's closing line are `na`.
 
 **Suite — the sheets and the compare.** New group `AS` in `scripts/test-artifact-schema.sh` lints
 every sheet against its form: one line a field, every key resolved, every member in its closed set,
@@ -97,8 +118,11 @@ paragraph fixes the graded draws a key takes by the sitting's kind, 3 at a `gate
 `shakedown`, and names the void classes: a carrier stop, or `traveller-fidelity`, which needs a
 fidelity line naming the words the check left; two such voids of one traveller stop the sitting. A
 generated conversation's header names its method revision, and its file is
-`gen-<code>-<run-seq>.txt`. A block at the head's rubric revision grades floors, not dimensions: its
-method revision, a line for each of `F-1` to `F-6` (`clear`, `breach` with its turns, `ND` or
+`gen-<code>-<run-seq>.txt`. On such a conversation the traveller labelled the person's
+turns, so an `OW-C` verdict over it does not say it rests on judged labels, unless a pick
+by position read the grader's label of the interviewer's turn; an `FB-C` verdict always
+says so. A block at the head's rubric revision grades floors, not dimensions: its method
+revision, a line for each of `F-1` to `F-6` (`clear`, `breach` with its turns, `ND` or
 `not-exercised`), `record = given g captured c lost l`, one line for each loss with its turn and
 cause, and each lapse by turn. `RB4.G` holds that grammar and the verdict it implies, `RB7` the
 draws a key takes, `CF9` the file's name, and `AS12` a floors block's counts and losses to the
