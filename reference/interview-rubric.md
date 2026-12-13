@@ -108,7 +108,10 @@ labels and its verdicts. Each role runs in a session of its own:
   its own turns with the field it answered and its act. Before grading, a mechanical fidelity check
   strikes those three from each of its replies; anything left voids the draw under the class
   `traveller-fidelity`, written to the ledger with the offending words, and two such voids of one
-  traveller stop the sitting with no verdict.
+  traveller stop the sitting with no verdict. An empty reply is warranted only where the sheet is
+  silent: on a field whose line says `silent` and has not used its count, or on no field where a
+  `Q` line is silent. Any other empty reply voids the draw under the same class, its words
+  `(an empty reply the sheet does not warrant)`.
 - **The grader** is an independent session. It reads this rubric at a committed revision, the
   conversation's turn records, the person's `L3` labels, and the form as the repository holds it at
   the sitting's pinned commit, and nothing else — never the interviewer's session or the traveller's
