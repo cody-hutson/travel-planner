@@ -35282,17 +35282,26 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        c no more than g and l its loss lines; each loss line loss <f-ref> = T<n> ; <cause>, the cause
 #        one of RB_CAUSES, or - with the cause never put for a field owed and never put; and lapse
 #        T<n> = <what>. Its verdict is ND where a floor reads ND, FAIL where one is breached, and
-#        otherwise PASS, or FAIL for a draw that met an ending, which RB7 holds. A block whose method
+#        otherwise PASS, or FAIL for a draw that met an ending, which RB7 holds. A floor the
+#        rubric's floor table checks by a numbered bullet of a check reads no clear where an unruled
+#        mech line of the block fails that bullet (#1330). rb_floorcite reads the table, through
+#        rb_citemap's grammar, and nothing here holds it; a ruled mech line moves no floor, as it
+#        moves no dimension; a whole citation, which names no limb a mech line carries, ties no
+#        floor; and a floors block read with no such citation is red. A block whose method
 #        revision's prompt or sheet blob is not the head's is STALE, and so is one at a stale rubric
 #        revision that names none. CONTROLS, reported apart as RB4.G-CTL, on a copy where the first
-#        generated conversation's block is that floors block: the base, a breach graded FAIL with its
-#        loss line and a field owed with no turn, green; a floor line removed, a breach citing no turn
-#        of the conversation, a breach graded PASS, an ND graded PASS, captured over given, a loss
-#        count its lines do not make, a cause outside the list, a turnless loss not never put, a
-#        dimension line and a method revision not the header's, each red; a sheet blob not the head's,
-#        STALE; and of a mech line's "(on judged labels)", an OW-C line saying it and an FB-C line not
-#        saying it, each red, an OW-C fail:A3 saying it, green, and on a copy whose conversation names
-#        no method revision an OW-C line not saying it, red
+#        generated conversation's block is that floors block: the base, a breach graded FAIL with
+#        its loss line and a field owed with no turn, green; a floor line removed, a breach citing
+#        no turn of the conversation, a breach graded PASS, an ND graded PASS, captured over given,
+#        a loss count its lines do not make, a cause outside the list, a turnless loss not never
+#        put, a dimension line and a method revision not the header's, each red; a sheet blob not
+#        the head's, STALE; and of a mech line's "(on judged labels)", an OW-C line saying it and an
+#        FB-C line not saying it, each red, an OW-C fail:A3 saying it, green, and on a copy whose
+#        conversation names no method revision an OW-C line not saying it, red; and THE TIE, on the
+#        table's first floor checked by a numbered bullet: a fail of that bullet with the floor
+#        clear, red; with the floor breached at a turn, with the mech line ruled, and a fail of a
+#        bullet no floor names, each read and green; and on a copy of the rubric with that floor's
+#        citation struck, the block put at the copy's revision, read there as a floors block, green
 #   RB5  SEAM-5: no dimension shows MET against an unruled mechanical fail or ND that cites it, read
 #        on the line's first value in either form — the rule's, or the operator's on an overturn.
 #        CONTROLS on copies: MET planted against a fail on a one-value line, against an ND, as a
@@ -35356,7 +35365,9 @@ md_flips rb_bullets   'RB6' rb6_assert
 # dimension's value. Nor does any arm read the grader's own output, which the sitting's hand-off holds
 # outside the repository: a grader value replaced by another in its closed set, which the rule derives
 # to the same rule's value, reads green. Nor is a ruling judged: an overturn to any value of the closed
-# set reads green, and a ruling's ground is text no arm reads.
+# set reads green, and a ruling's ground is text no arm reads. Nor is every floor tied to a mechanical
+# finding: a floor the rubric's floor table checks by a whole check, with no bullet named, is held to
+# no mech line, and no floor to an nd reading, so such a floor reading clear beside one reads green.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
 echo "RB — (the grade record) one block per generated conversation, its verdict by the conversation rule, no MET against a mechanical fail, and no re-roll"
@@ -35489,24 +35500,33 @@ rb_gen() {
             printf "GEN\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\n", id, V["transcript-sha256"], h, V["conduct-revision"], V["run-id"], V["run-seq"], c, V["form"], t, d, V["method-revision"] }' "$f"
   done < <(awk -F'\t' '$1 == "TOK" && $3 == "HDR" && $5 == "generated" { f = $2; sub(/\.txt$/, "", f); print f }' "$2")
 }
-# rb_citemap <rubric> — "CITE <R-n> <check> <bullet or *>" for each check a row of the retired
-# dimensions names in its Check it cites cell; "NE <why>" when the table has no such column.
+# rb_citemap <rubric> [<heading> <id column> <check column> <tag>] — "<tag> <id> <check> <bullet or
+# *>" for each check a row of the table under <heading> names in its <check column> cell, <id> that
+# row's <id column> cell with its backticks struck; "NE <why>" when the table has no such column.
+# With the rubric alone it reads the retired dimensions: "CITE <R-n> …" from their Dim and Check it
+# cites cells. A cell names a check as `OW-C` or `FB-C`, followed by " bullet <n>" for that bullet
+# alone and by anything else for the whole check (*). rb_floorcite reads the floor table through it,
+# so the two tables are read by one grammar.
 rb_citemap() {
   [ -f "$1" ] || { printf 'NE\tthe rubric is absent\n'; return 0; }
-  LC_ALL=C awk -v h="$RB_RETIRED_H" '
+  LC_ALL=C awk -v h="${2:-$RB_RETIRED_H}" -v ic="${3:-Dim}" -v kc="${4:-Check it cites}" -v tag="${5:-CITE}" '
     function cells(s, C,   n, i) { sub(/^[ \t]*\|/, "", s); sub(/\|[ \t]*$/, "", s); n = split(s, C, "|"); for (i = 1; i <= n; i++) gsub(/^[ \t]+|[ \t]+$/, "", C[i]); return n }
     $0 == h { on = 1; next }
     on && substr($0, 1, 3) == "## " { on = 0 }
     on && substr($0, 1, 1) == "|" {
-      if (!hd) { nh = cells($0, H); for (k = 1; k <= nh; k++) { if (H[k] == "Dim") cd = k; if (H[k] == "Check it cites") cc = k } hd = 1; next }
+      if (!hd) { nh = cells($0, H); for (k = 1; k <= nh; k++) { if (H[k] == ic) cd = k; if (H[k] == kc) cc = k } hd = 1; next }
       if ($0 ~ /^\|[-| :]+\|$/ || !cd || !cc) next
       cells($0, C); d = C[cd]; gsub(/`/, "", d); x = C[cc]
       while (match(x, /`(OW-C|FB-C)`/)) { c = substr(x, RSTART + 1, 4); x = substr(x, RSTART + RLENGTH); b = "*"
         if (match(x, /^ bullet [0-9]+/)) b = substr(x, 9, RLENGTH - 8)
-        printf "CITE\t%s\t%s\t%s\n", d, c, b }
+        printf "%s\t%s\t%s\t%s\n", tag, d, c, b }
     }
-    END { if (!cc) print "NE\tthe retired-dimension table has no Check it cites column" }' "$1"
+    END { if (!cc) print "NE\tthe table under " h " has no " kc " column" }' "$1"
 }
+# rb_floorcite <rubric> — "FCITE <F-n> <check> <bullet or *>" for each check a row of the floor table
+# names in its Check cell, by rb_citemap's grammar. RB4.G holds a floor to a mech line only where the
+# cell names a numbered bullet: a whole citation names no limb a mech line carries, so it ties no floor.
+rb_floorcite() { rb_citemap "$1" "$RB_FLOORS_H" Floor Check FCITE; }
 # rb_rule — over rb_record's and rb_citemap's records on stdin: "RULING <id> <R-n> <upheld|overturned|
 # other> <the overturn's value, or -> <the turns its at names, or ->" for each "<date> R-<n> …" entry
 # of a block's adjudication, the dimension read as the entry's token after the date; "HIT <id> <R-n>
@@ -35514,6 +35534,9 @@ rb_citemap() {
 # citing it, the line's first value on a two-value line, a whole citer passed over for a fail whose
 # every bullet another dimension cites by number; "DERIVE <id> <R-n> <value>" by the rubric's
 # precedence, from the grader's value the line holds or the overturn's; and "RULE <id> <verdict>".
+# Where rb_floorcite's records come too (#1330): "FMAP <n>", the count of its citations that name a
+# numbered bullet, and "FHIT <id> <F-n> <check> <field> <verdict> <bullet>" for each unruled mech fail
+# naming a bullet such a citation names.
 rb_rule() {
   LC_ALL=C awk -F'\t' '
     # rb_ruled <adjudication> <token> — 1 when the token stands in the adjudication followed by no
@@ -35523,11 +35546,13 @@ rb_rule() {
       return 0
     }
     $1 == "CITE" { nc++; CD[nc] = $2; CC[nc] = $3; CB[nc] = $4; next }
+    $1 == "FCITE" { nfa++; if ($4 != "*") { nfc++; FLF[nfc] = $2; FLC[nfc] = $3; FLB[nfc] = $4 } next }
     $1 == "BLK" { B[++nb] = $3; next }
     $1 == "DIM" { S[$2, $3] = $4; V[$2, $3] = ($7 == "" || $7 == "-") ? $4 : $7; DL[$2] = DL[$2] " " $3; next }
     $1 == "KEY" && $3 == "adjudication" { ADJ[$2] = $4; next }
     $1 == "MECH" { nm++; MI[nm] = $2; MC[nm] = $3; MF[nm] = $4; MV[nm] = $5; next }
     END {
+      if (nfa) printf "FMAP\t%d\n", nfc
       for (b = 1; b <= nb; b++) {
         id = B[b]; if (ADJ[id] == "pending") continue; n = split(ADJ[id], AE, ";")
         for (k = 1; k <= n; k++) {
@@ -35550,6 +35575,7 @@ rb_rule() {
         id = MI[m]; if (rb_ruled(ADJ[id], "mech " MC[m] " " MF[m])) continue
         kind = (substr(MV[m], 1, 3) == "nd:") ? "nd" : "fail"; split("", BU); nbu = 0
         if (MC[m] == "FB-C" && kind == "fail") { nbu = split(substr(MV[m], 6), X, "|"); for (j = 1; j <= nbu; j++) BU[X[j]] = 1 }
+        if (kind == "fail") for (c = 1; c <= nfc; c++) if (FLC[c] == MC[m] && (FLB[c] in BU)) printf "FHIT\t%s\t%s\t%s\t%s\t%s\t%s\n", id, FLF[c], MC[m], MF[m], MV[m], FLB[c]
         for (c = 1; c <= nc; c++) {
           if (CC[c] != MC[m] || (CB[c] != "*" && kind == "fail" && !(CB[c] in BU))) continue
           # #2214 item 1: a whole citer is not marked by a fail whose every bullet another dimension
@@ -35592,7 +35618,7 @@ rb4_eval() {
     rb_floor "$4"
     rb_table "$4" | awk -F'\t' '$1 == "ROW" { d = $4; gsub(/`/, "", d); print "RID\t" d }'
     awk -F'\t' '$1 == "VERDICT" && $3 == "generated" && $6 != "pass" { f = $2; sub(/\.txt$/, "", f); print "CFV\t" f "\t" $4 "\t" $5 "\t" $6 }' "$2"
-    { printf '%s\n' "$rec"; rb_citemap "$4"; } | rb_rule
+    { printf '%s\n' "$rec"; rb_citemap "$4"; rb_floorcite "$4"; } | rb_rule
   } | LC_ALL=C awk -F'\t' -v keys="$RB_KEYS" -v dkeys="$RB_DKEYS" -v gkeys="$RB_OKEYS $RB_GKEYS" -v causes="$RB_CAUSES" '
     function hex(s, lo, hi) { return length(s) >= lo && length(s) <= hi && s !~ /[^0-9a-f]/ }
     $1 == "MAL" { printf "P\tline %s: %s\n", $2, $3; next }
@@ -35614,6 +35640,8 @@ rb4_eval() {
     $1 == "RULE" { RU[$2] = $3; next }
     $1 == "DERIVE" { DR[$2, $3] = $4; next }
     $1 == "HIT" { HD[$2, $3] = 1; next }
+    $1 == "FMAP" { FMS = 1; FMN = $2 + 0; next }
+    $1 == "FHIT" { nfh++; FHI[nfh] = $2; FHF[nfh] = $3; FHC[nfh] = $4; FHD[nfh] = $5; FHV[nfh] = $6; FHB[nfh] = $7; next }
     $1 == "RULING" { if (!(($2, $3) in RN)) RL[$2] = RL[$2] " " $3; RN[$2, $3]++; RK[$2, $3] = $4; RV[$2, $3] = $5; RA[$2, $3] = ($6 == "") ? "-" : $6; next }
     END {
       nk = split(keys, KS, " "); ndk = split(dkeys, DKS, " "); ngk = split(gkeys, GKS, " ")
@@ -35714,6 +35742,12 @@ rb4_eval() {
             else if (x ~ /^breach T[1-9][0-9]*(,T[1-9][0-9]*)*$/) { if (fv != "ND") fv = "FAIL"; m = split(substr(x, 8), TL, ",")
               for (j = 1; j <= m; j++) if (substr(TL[j], 2) + 0 > GT[id]) printf "P\t%s: RB4.G — %s cites %s, which is no turn of the conversation\n", id, GKS[k], TL[j] }
             else if (x != "clear" && x != "not-exercised") printf "P\t%s: RB4.G — %s = %s is none of clear, breach T<n>[,T<m>], ND and not-exercised\n", id, GKS[k], x }
+          # The tie (#1330): a floor the rubric\047s floor table checks by a numbered bullet reads no
+          # clear where an unruled mech line fails that bullet. rb_floorcite reads the table and rb_rule
+          # the rulings; a floors block read with no such citation fed is a problem, never clean.
+          if (!FMS) printf "P\t%s: RB4.G — no citation of the rubric\047s floor table was fed, so no mech line can be held to a floor\n", id
+          else if (FMN == 0) printf "P\t%s: RB4.G — the rubric\047s floor table names no floor checked by a numbered bullet, so no mech line can be held to a floor\n", id
+          for (k = 1; k <= nfh; k++) if (FHI[k] == id && ((id, FHF[k]) in K) && K[id, FHF[k]] == "clear") printf "P\t%s: RB4.G — mech [%s %s %s] fails %s bullet %s, which the rubric\047s floor table names as the check of %s, and %s reads clear\n", id, FHC[k], FHD[k], FHV[k], FHC[k], FHB[k], FHF[k], FHF[k]
           if (v != fv && !(v == "FAIL" && fv == "PASS")) printf "P\t%s: RB4.G — the verdict reads %s, where its floors read %s\n", id, v, fv
           if ((id, "record") in K) { x = K[id, "record"]
             if (x !~ /^given [0-9]+ captured [0-9]+ lost [0-9]+$/) printf "P\t%s: RB4.G — record = %s is not given <g> captured <c> lost <l>\n", id, x
@@ -36956,6 +36990,7 @@ rb4g_plant() {
 # base rb4d_base builds there, a floors block that reads clean.
 rb4g_ctl_assert() {
   local gl gd gf fl fn fo hr b0 d mr c0 cs g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 x
+  local tm tf tc tb tn tl tw av rw r3 x18 x19 x20 x21 x22 g18 l19 l20 l21 l22
   gl="$(rb_gen "$CF_DIR" "$CF_TOK_F")"
   gd="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $11 }' <<<"$gl")"
   gf="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $9 }' <<<"$gl")"
@@ -36997,6 +37032,33 @@ rb4g_ctl_assert() {
     if [ -n "$mr" ] && ta_mutate "$d" "$RB_GEN1.txt" $'\nmethod-revision: '"$mr" '' && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "verdict = PASS" "mech OW-C rooming = fail:planted"$'\n'"verdict = PASS"; then
       g17="$(rb4d_new "$d" "$RB4G_BL" | grep -F "mech [OW-C rooming fail:planted] does not say (on judged labels)")"
     else g17=""; fi
+    # THE TIE (#1330), read from the rubric's floor table and held nowhere here: its first floor checked
+    # by a numbered bullet (tf, by tc bullet tb) and a bullet of tc no floor names (tn). That bullet's
+    # fail with the floor clear, red; with the floor breached at T2, with its mech line ruled, and a fail
+    # of tn, each read and clean of the tie; and on a rubric copy with tf's citation struck, the block
+    # at the copy's revision, read there as a floors block by its verdict ND, clean of it.
+    tm="$(rb_floorcite "$RB_RUBRIC" | awk -F'\t' '$1 == "FCITE" && $4 != "*" && !n++ { print $2 "\t" $3 "\t" $4 }')"
+    tf="$(cut -f1 <<<"$tm")"; tc="$(cut -f2 <<<"$tm")"; tb="$(cut -f3 <<<"$tm")"
+    tn="$(rb_floorcite "$RB_RUBRIC" | awk -F'\t' -v c="$tc" '$1 == "FCITE" && $3 == c { U[$4] = 1 } END { for (n = 1; n <= 9; n++) if (!(n in U)) { print n; exit } }')"
+    if [ -n "$tf" ] && [ -n "$tc" ] && [ -n "$tb" ] && [ -n "$tn" ]; then
+      tl="$(rb_mech "$b0" "$RB_GEN1" "$tc" rooming "fail:$tb")"; tw="which the rubric's floor table names as the check of"
+      av="$(LC_ALL=C awk -v g="$RB_GEN1" 'substr($0, 1, 7) == "grade: " { on = (substr($0, 8) == g); next } on && substr($0, 1, 14) == "adjudication: " { print; exit }' "$b0/$CF_RECORD")"
+      x18="$(rb4g_plant rb4g-tie "$b0" "verdict = PASS" "$tl"$'\n'"verdict = PASS")"
+      g18="$(grep -F "mech [$tc rooming fail:$tb] fails $tc bullet $tb, $tw $tf, and $tf reads clear" <<<"$x18")"
+      x19="$(rb4g_plant rb4g-tieturn "$b0" "$tf = clear" "$tf = breach T2" "verdict = PASS" "$tl"$'\n'"verdict = FAIL")"
+      x20="$(rb4g_plant rb4g-tienone "$b0" "verdict = PASS" "$(rb_mech "$b0" "$RB_GEN1" "$tc" rooming "fail:$tn")"$'\n'"verdict = PASS")"
+      if [ "$av" = "adjudication: pending" ]; then x="adjudication: 2026-12-13 mech $tc rooming ruled for this control"; else x="$av; 2026-12-13 mech $tc rooming ruled for this control"; fi
+      x21="$(rb4g_plant rb4g-tieruled "$b0" "$av" "$x" "verdict = PASS" "$tl"$'\n'"verdict = PASS")"
+      rw="$(rb_floors "$RB_RUBRIC" | awk -F'\t' -v f="\`$tf\`" '$1 == "ROW" && $4 == f && !n++ { print "| " $5 " | " $6 " |" }')"
+      r3="$WORK/rb/rubric-untie"; mkdir -p "$r3"; cp "$RB_RUBRIC" "$r3/rubric.md"; d="$(rb_rec_copy rb4g-untie "$b0")"
+      if [ -n "$rw" ] && ta_mutate "$r3" rubric.md "$rw" "${rw%% | *} | a check struck for this control |" && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "rubric-revision: ${hr:0:12}" "rubric-revision: $(git hash-object "$r3/rubric.md" | cut -c1-12)" && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "verdict = PASS" "$tl"$'\n'"verdict = ND"; then
+        x22="$(rb4d_p "$d" "$r3/rubric.md")"
+      else x22="NOT-LANDED"; fi
+      l19="$(grep -F "mech [$tc rooming fail:$tb] is no OW-C or FB-C reading" <<<"$x19")"
+      l20="$(grep -F "mech [$tc rooming fail:$tn] is no OW-C or FB-C reading" <<<"$x20")"
+      l21="$(grep -F "mech [$tc rooming fail:$tb] is no OW-C or FB-C reading" <<<"$x21")"
+      l22="$(grep -F "the verdict reads ND, where its floors read PASS" <<<"$x22")"; [ -n "$(grep -F "mech [$tc rooming fail:$tb] is no OW-C or FB-C reading" <<<"$x22")" ] || l22=""
+    fi
   fi
   if [ ! -f "$RB_RECORD" ]; then
     FAIL "RB4.G-CTL: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent"
@@ -37014,8 +37076,16 @@ rb4g_ctl_assert() {
     FAIL "RB4.G-CTL: CONTROL did not fire — an OW-C mech line saying (on judged labels) on the floors base, whose conversation names a method revision, reads '${g14:-nothing}'; an FB-C one not saying it '${g15:-nothing}'; an OW-C one not saying it on a copy whose conversation names none '${g17:-nothing}'"
   elif [ -z "$g1" ] || [ -z "$g2" ] || [ -z "$g3" ] || [ -z "$g4" ] || [ -z "$g5" ] || [ -z "$g6" ] || [ -z "$g7" ] || [ -z "$g8" ] || [ -z "$g10" ] || [ -z "$g12" ] || [ -z "$g13" ]; then
     FAIL "RB4.G-CTL: CONTROL did not fire — on copies of the floors base: F-3 removed '${g1:-nothing}'; a breach citing T99999 '${g2:-nothing}'; a breach graded PASS '${g3:-nothing}'; captured over given '${g4:-nothing}'; lost 1 with no loss line '${g5:-nothing}'; a cause outside the list '${g6:-nothing}'; a dimension line '${g7:-nothing}'; a method revision not its header's '${g8:-nothing}'; an ND graded PASS '${g10:-nothing}'; a loss with no turn not never put '${g12:-nothing}'; a sheet blob not the head's, STALE '${g13:-nothing}'"
+  elif [ -z "$tf" ] || [ -z "$tc" ] || [ -z "$tb" ] || [ -z "$tn" ]; then
+    FAIL "RB4.G-CTL: CONTROLS NOT EVALUATED — the tie: the rubric's floor table, read by rb_floorcite, names no floor checked by a numbered bullet ('${tm:-none}'), or no bullet of its check is left unnamed ('${tn:-none}')"
+  elif [ -z "$g18" ]; then
+    FAIL "RB4.G-CTL: CONTROL did not fire — the tie: an unruled mech fail of $tc bullet $tb on the floors base, with $tf clear, reads '$(tr '\n' ';' <<<"${x18:-nothing}")', where the rubric's floor table names that bullet as the check of $tf"
+  elif [ -z "$l19" ] || [ -z "$l20" ] || [ -z "$l21" ] || [ -z "$l22" ]; then
+    FAIL "RB4.G-CTL: CONTROL did not LAND — the tie: with $tf breached at T2 '$(tr '\n' ';' <<<"${x19:-nothing}")'; a fail of bullet $tn '$(tr '\n' ';' <<<"${x20:-nothing}")'; the mech line ruled '$(tr '\n' ';' <<<"${x21:-nothing}")'; on a rubric copy with $tf's citation struck, the block read there as a floors block '$(tr '\n' ';' <<<"${x22:0:600}")'"
+  elif [ -n "$(printf '%s\n' "$x19" "$x20" "$x21" "$x22" | grep -F "$tw")" ]; then
+    FAIL "RB4.G-CTL: CONTROL did not hold — the tie fired where nothing ties the floor: $(printf '%s\n' "$x19" "$x20" "$x21" "$x22" | grep -F "$tw" | tr '\n' ';')"
   else
-    PASS "RB4.G-CTL: CONTROLS on a copy of $RB_GEN1's block put at the head's rubric revision (${hr:0:7}) as a floors block — its dimension lines gone, its method revision the head's prompt and sheet in block and header, each floor clear, the record nought, PASS: the base reads clean and fresh on its method; a breach of F-3 graded FAIL with its loss line, and a field owed and never put with a loss line citing no turn, clean; F-3 removed reads '$g1'; a breach citing T99999 '$g2'; a breach graded PASS '$g3'; captured over given '$g4'; lost 1 with no loss line '$g5'; a cause outside the list '$g6'; a dimension line '$g7'; a method revision not its header's '$g8'; an ND graded PASS '$g10'; a loss with no turn not never put '$g12'; a sheet blob not the head's reads STALE '$g13'; an OW-C mech line saying (on judged labels) '$g14'; an FB-C one not saying it '$g15'; an OW-C one not saying it where the conversation names no method revision '$g17'; and an OW-C fail:A3 saying it reads clean of that finding"
+    PASS "RB4.G-CTL: CONTROLS on a copy of $RB_GEN1's block put at the head's rubric revision (${hr:0:7}) as a floors block — its dimension lines gone, its method revision the head's prompt and sheet in block and header, each floor clear, the record nought, PASS: the base reads clean and fresh on its method; a breach of F-3 graded FAIL with its loss line, and a field owed and never put with a loss line citing no turn, clean; F-3 removed reads '$g1'; a breach citing T99999 '$g2'; a breach graded PASS '$g3'; captured over given '$g4'; lost 1 with no loss line '$g5'; a cause outside the list '$g6'; a dimension line '$g7'; a method revision not its header's '$g8'; an ND graded PASS '$g10'; a loss with no turn not never put '$g12'; a sheet blob not the head's reads STALE '$g13'; an OW-C mech line saying (on judged labels) '$g14'; an FB-C one not saying it '$g15'; an OW-C one not saying it where the conversation names no method revision '$g17'; an OW-C fail:A3 saying it reads clean of that finding; and the tie, on the floor table's first floor checked by a numbered bullet, $tf by $tc bullet $tb: that fail with $tf clear reads '$g18'; with $tf breached at T2, with the mech line ruled, a fail of bullet $tn, which no floor names, and on a rubric copy with $tf's citation struck, the block read there as a floors block, each reads clean of the tie"
   fi
 }
 rb4g_ctl_assert
@@ -37065,6 +37135,7 @@ md_flips rb_floor     'RB4.D' rb4d_assert
 md_flips rb_gen       'RB4.D-CTL' rb4d_ctl_assert
 md_flips rb_floor     'RB4.D-CTL' rb4d_ctl_assert
 md_flips rb4d_base    'RB4.G-CTL' rb4g_ctl_assert
+md_flips rb_floorcite 'RB4.G-CTL' rb4g_ctl_assert
 md_flips rb_kinds     'RB7' rb7_assert
 md_flips rb_rec_copy  'RB-COPY' rbcopy_assert
 
