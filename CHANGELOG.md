@@ -153,18 +153,21 @@ rubric states the depth floor in both terms instead: on a record the two agree, 
 file the suite's reading puts the same boundary at 2 on the trip form and 1 on the person form.
 Moving them is a follow-up candidate.
 
-**Size fence.** Read against `v0.84.0`, the previous release tag, `CH_EMIT=growth
-./scripts/test-corpus-hygiene.sh` lists one row new, none raised, lowered or dropped, and no file
-owes a row it lacks. `skills/trip-record/interview-conduct.md` is new to the size fence at 27,293
-bytes. It measured 19,148 at 0.84.0, under the 20,000-byte class floor, and owed no row. The entry
-and rating rules took it to 21,519, and its row was seeded at 23,671, that size plus its 10%
-headroom; the follow-up and example bounds, with rule 18, took it to 24,811, and the row was
-re-pinned at 27,293. With the style offer and the two further styles it now measures 25,333.
-`skills/trip-record/SKILL.md` grew 13,236 to 491,936, beneath its 524,978 row, so its row was not
-re-pinned. The other fenced files this release grew stand beneath their rows:
-`reference/data-architecture.md` grew 2,810 to 142,041, beneath 147,099; `CLAUDE.md` 229 to
-91,227, beneath 97,553; `reference/site-layout-spec.md` 124 to 81,975, beneath 89,911; and
-`templates/person-intake.template.md` 36 to 20,048, beneath 22,014. No other fenced file grew.
+**Size fence.** Read against `v0.84.0`, the previous release tag,
+`CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists one row new, none raised, lowered or
+dropped, and no file owes a row it lacks. `skills/trip-record/interview-conduct.md` is new to the
+size fence at 27,293 bytes. It measured 19,148 at 0.84.0, under the 20,000-byte class floor, and
+owed no row. The entry and rating rules took it to 21,519, and its row was seeded at 23,671, that
+size plus its 10% headroom; the follow-up and example bounds, with rule 18, took it to 24,811, and
+the row was re-pinned at 27,293. It now measures 26,790. `skills/trip-record/SKILL.md` grew 13,307
+to 492,007, beneath its 524,978 row, so its row was not re-pinned. The other fenced files this
+release grew stand beneath their rows: `reference/data-architecture.md` grew 2,810 to 142,041,
+beneath 147,099; `reference/adr/ADR-045-interview-conversation-conduct.md` 2,159 to 73,675, beneath
+78,668; `reference/adr/ADR-012-people-library.md` 1,076 to 140,034, beneath 150,274;
+`templates/person-intake.template.md` 275 to 20,287, beneath 22,014; `CLAUDE.md` 246 to 91,244,
+beneath 97,553; `reference/data-model.md` 158 to 237,347, beneath 246,314; and
+`reference/site-layout-spec.md` 124 to 81,975, beneath 89,911. No other fenced file grew, and
+`templates/traveler-intake.template.md` fell 107 to 21,067.
 
 ## [0.84.0] — 2026-12-04 — Travellers record what they disliked, and are told what earlier trips left on file
 
