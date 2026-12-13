@@ -35243,8 +35243,10 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        copies: a line of the kind's draws and that sitting stopped with a line short, green; a draw
 #        over the count, a void after the last, a void naming no class, a line short in a sitting
 #        not stopped, a draw after the second fidelity void, a fidelity void with no fidelity line,
-#        one on a line under no method revision, a kind the rubric does not name, the line twice,
-#        and a header naming a method revision its line does not, each red
+#        one on a line under no method revision, a kind the rubric does not name, a line of the
+#        kind the rubric gives no graded draw — the smoke, whose draws no key holds — the line twice,
+#        a gate line and a shakedown line at one key, the kind being no part of a key, and a header
+#        naming a method revision its line does not, each red
 #   RB-COPY every copy a control of the group planted on was whole: rb_rec_copy names in a log each
 #        entry of the directory it could not copy, and the log is empty. CONTROLS on fixture
 #        directories: two files and a subdirectory copy whole, the subdirectory skipped; a dangling
@@ -35673,7 +35675,8 @@ rb7_eval() {
         if (!hex(DC[i], 7, 40) || !hex(DF[i], 7, 40)) printf "P\t%s: its card or form blob is not 7 to 40 lower-case hex\n", key
         if (mk && (!hex(DPR[i], 7, 40) || !hex(DSH[i], 7, 40))) printf "P\t%s: its prompt or sheet blob is not 7 to 40 lower-case hex\n", key
         want = 1; if (mk) want = (DKN[i] in KN) ? KN[DKN[i]] + 0 : 0
-        if (mk && !want) printf "P\t%s: its sitting kind %s is none the rubric names, [%s]\n", key, DKN[i], kinds
+        if (mk && !(DKN[i] in KN)) printf "P\t%s: its sitting kind %s is none the rubric names, [%s]\n", key, DKN[i], kinds
+        else if (mk && !want) printf "P\t%s: its sitting kind %s takes no graded draw, so no key holds its draws and no line of the ledger names that kind\n", key, DKN[i]
         if (DA[i] !~ /^[A-Z][A-Z]$/ || !index(codes, " " DA[i] " ")) printf "P\t%s: the archetype is none of%s\n", key, codes
         n = ents(DE[i], E); g = 0; gi = 0; fv = 0; bad = 0; nfv = 0; sv = 0
         for (j = 1; j <= n; j++) {
@@ -36388,7 +36391,7 @@ rb7_ctl() {
 }
 rb7_assert() {
   local p n de ge gs gd gn gx gm gq gv ga c1 c2 c3 c4 c4n c5 c5n c6 dc df da gl ar k1 k2 k3 k4 k5 T=$'\t' N=$'\n'
-  local kd kn ob ml mo en es et i x m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13
+  local kd kn k0 ob ml mo en es et i x m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
   p="$(rb7_eval "$RB_RECORD" "$CF_TOK_F" "$CF_DIR")"
   n="$(awk -F'\t' '$1 == "N" { print $2 " draws line(s), " $3 " grader-draws line(s) and " $4 " grader-result line(s)" }' <<<"$p")"
   de="$(awk -F'\t' '$1 == "DRAWS" { print $6; exit }' <<<"$RB_REC_ROWS")"
@@ -36431,8 +36434,11 @@ rb7_assert() {
   # line holds, beside the record's own line of the same card, form and traveller, so each is a new
   # key and a new experiment. A gate sitting's draws, kn, are read from the rubric, never held here.
   kd="$(rb_kinds "$RB_RUBRIC")"; kn="$(awk '{ for (i = 1; i < NF; i += 2) if ($i == "gate") print $(i + 1) }' <<<"$kd")"
+  # The kind that takes no graded draw, the smoke the instrument is proved on, is read from the
+  # rubric too: a line of it in the ledger is a key it has none of.
+  k0="$(awk '{ for (i = 1; i < NF; i += 2) if ($(i + 1) == "0") { print $i; exit } }' <<<"$kd")"
   ob=""; for x in $CF_CODES; do [ "$x" = "$da" ] || { ob="$x"; break; }; done
-  m1=""; m2=""; m3=""; m4=""; m5=""; m6=""; m7=""; m8=""; m9=""; m10=""; m11=""; m12=""; m13=""
+  m1=""; m2=""; m3=""; m4=""; m5=""; m6=""; m7=""; m8=""; m9=""; m10=""; m11=""; m12=""; m13=""; m14=""; m15=""
   if [ -n "$kn" ] && [ -n "$ob" ] && [ -n "$dc" ]; then
     ml="draws: $dc $df 1111111 2222222 $da"; mo="draws: $dc $df 1111111 3333333 $ob gate"
     en=""; es=""; et=""; for ((i = 1; i <= kn; i++)); do en="$en${en:+; }$i:ms-$i:graded"; es="$es; $((i + 1)):ms-$i:graded"; et="$et${et:+; }$i:mt-$i:graded"; done
@@ -36449,6 +36455,9 @@ rb7_assert() {
     m11="$(rb7_ctl rb7-m-twice "stands once in the ledger" "A${T}$ml gate = $en$T" "A${T}$ml gate = $en$T")"
     m12="$(rb7_ctl rb7-m-header "at the method revision" "C$T"$'\n'"run-id: $T"$'\n'"method-revision: 1111111 2222222"$'\n'"run-id: ")"
     m13="$(rb7_ctl rb7-m-newkey "" "A${T}$ml gate = $en$T" "A${T}draws: $dc $df 1111111 4444444 $da gate = $et$T")"
+    [ -n "$k0" ] && m14="$(rb7_ctl rb7-m-smoke "takes no graded draw" "A${T}$ml $k0 = 1:ms-1:graded$T")"
+    # The kind is no part of the key: a shakedown's line and a gate's at one key is a re-roll.
+    m15="$(rb7_ctl rb7-m-kinds "stands once in the ledger" "A${T}$ml gate = $en$T" "A${T}$ml shakedown = 1:mk-1:graded$T")"
   fi
   if [ ! -f "$RB_RECORD" ]; then
     FAIL "RB7: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent, so no draw is recorded"
@@ -36484,12 +36493,14 @@ rb7_assert() {
     FAIL "RB7: CONTROL did not hold — a draws line of $da under the first line's card blob and another form blob on a copy reads '$k5', where a key differing in one blob is another key and must read clean"
   elif [ -z "$kn" ] || [ -z "$ob" ]; then
     FAIL "RB7: CONTROLS NOT EVALUATED — the rubric's No re-roll paragraph names no draws for a gate sitting, reading '${kd:-nothing}', or group CF names no second traveller code"
+  elif [ -z "$k0" ]; then
+    FAIL "RB7: the rubric's No re-roll paragraph names no sitting kind that takes no graded draw, reading '${kd:-nothing}', so a smoke draw has no kind of its own and its key is a shakedown's or a gate's"
   elif [ -n "$m1" ] || [ -n "$m5" ] || [ -n "$m13" ]; then
     FAIL "RB7: CONTROL did not hold — on copies, a draws line of $da under a new method revision at the record's own card and form with its gate sitting's $kn graded draws reads '${m1:-clean}'; beside it a second line of $da at that card and form under another method revision, its $kn graded draws, reads '${m13:-clean}'; that sitting stopped by two traveller-fidelity voids of $da, their fidelity lines standing, with one graded draw of $ob, reads '${m5:-clean}'; each must read clean"
-  elif [ -z "$m2" ] || [ -z "$m3" ] || [ -z "$m4" ] || [ -z "$m6" ] || [ -z "$m7" ] || [ -z "$m8" ] || [ -z "$m9" ] || [ -z "$m10" ] || [ -z "$m11" ] || [ -z "$m12" ] || [[ "$m2$m3$m4$m6$m7$m8$m9$m10$m11$m12" == *NOT-LANDED* ]]; then
-    FAIL "RB7: CONTROL did not fire — on copies under a new method revision: graded draw $((kn + 1)) '${m2:-nothing}'; a void after the last graded draw '${m3:-nothing}'; a void naming no class '${m4:-nothing}'; $kn graded draws short with the sitting not stopped '${m6:-nothing}'; a draw after the second traveller-fidelity void '${m7:-nothing}'; a traveller-fidelity void with no fidelity line '${m8:-nothing}'; a traveller-fidelity void on the record's own line, under no method revision '${m9:-nothing}'; a sitting kind the rubric does not name '${m10:-nothing}'; the line twice '${m11:-nothing}'; $RB_GEN1's header naming a method revision its draws line does not '${m12:-nothing}'"
+  elif [ -z "$m2" ] || [ -z "$m3" ] || [ -z "$m4" ] || [ -z "$m6" ] || [ -z "$m7" ] || [ -z "$m8" ] || [ -z "$m9" ] || [ -z "$m10" ] || [ -z "$m11" ] || [ -z "$m12" ] || [ -z "$m14" ] || [ -z "$m15" ] || [[ "$m2$m3$m4$m6$m7$m8$m9$m10$m11$m12$m14$m15" == *NOT-LANDED* ]]; then
+    FAIL "RB7: CONTROL did not fire — on copies under a new method revision: graded draw $((kn + 1)) '${m2:-nothing}'; a void after the last graded draw '${m3:-nothing}'; a void naming no class '${m4:-nothing}'; $kn graded draws short with the sitting not stopped '${m6:-nothing}'; a draw after the second traveller-fidelity void '${m7:-nothing}'; a traveller-fidelity void with no fidelity line '${m8:-nothing}'; a traveller-fidelity void on the record's own line, under no method revision '${m9:-nothing}'; a sitting kind the rubric does not name '${m10:-nothing}'; the line twice '${m11:-nothing}'; $RB_GEN1's header naming a method revision its draws line does not '${m12:-nothing}'; a line of the $k0 kind, which takes no graded draw '${m14:-nothing}'; a gate line and a shakedown line at one key '${m15:-nothing}'"
   else
-    PASS "RB7: the draws ledger — $n — holds no re-roll: every draws key and every grader-draws key stands once in the ledger, $ar archetype(s) standing on more than one draws line under distinct blobs; every draws line runs 1..k with one graded entry, first and last; every generated conversation names its graded entry with an equal run-seq under its own revision and code; every block is its key's last grader draw, its session's result graded, no void unruled. CONTROLS on copies: a second graded draw reads '$c1'; a run-seq gap '$c2'; a voided:carrier-calls '$c3'; a regrade with no adjudication, planted as draw $gq after the $gm entries of the grader-draws line $RB_GEN1's block reads (line $gn), '$c4', and adjudicated reads clean; a void whose session recorded a grade '$c5'; a void citing no result line '$c6'; a void citing its session's failed check reads clean. THE KEY ONCE (#2214 item 6): a draws line copied verbatim reads '$(head -1 <<<"$k1")'; its key under another run-id, '$(head -1 <<<"$k2")'; behind seven-character blobs, '$(head -1 <<<"$k3")'; a grader-draws line copied verbatim, '$(head -1 <<<"$k4")'; a draws line under another form blob reads clean. THE DRAWS A KEY TAKES: the rubric reads [$kd]; a draws line of $da under a new method revision at the record's own card and form, its $kn graded draws, reads clean — a new key beside the old — and so does a second line under another method revision at the same card and form; that line twice reads '$(head -1 <<<"$m11")'; graded draw $((kn + 1)) '$(head -1 <<<"$m2")'; a void after the last '$(head -1 <<<"$m3")'; a void naming no class '$(head -1 <<<"$m4")'; one graded draw, the sitting not stopped, '$(head -1 <<<"$m6")'; two traveller-fidelity voids, which stop the sitting, with one graded draw of $ob in it, clean; a draw after the second '$(head -1 <<<"$m7")'; a traveller-fidelity void with no fidelity line '$(head -1 <<<"$m8")'; one on a line under no method revision '$(head -1 <<<"$m9")'; a kind the rubric does not name '$(head -1 <<<"$m10")'; a header naming a method revision its line does not '$(head -1 <<<"$m12")'"
+    PASS "RB7: the draws ledger — $n — holds no re-roll: every draws key and every grader-draws key stands once in the ledger, $ar archetype(s) standing on more than one draws line under distinct blobs; every draws line runs 1..k with one graded entry, first and last; every generated conversation names its graded entry with an equal run-seq under its own revision and code; every block is its key's last grader draw, its session's result graded, no void unruled. CONTROLS on copies: a second graded draw reads '$c1'; a run-seq gap '$c2'; a voided:carrier-calls '$c3'; a regrade with no adjudication, planted as draw $gq after the $gm entries of the grader-draws line $RB_GEN1's block reads (line $gn), '$c4', and adjudicated reads clean; a void whose session recorded a grade '$c5'; a void citing no result line '$c6'; a void citing its session's failed check reads clean. THE KEY ONCE (#2214 item 6): a draws line copied verbatim reads '$(head -1 <<<"$k1")'; its key under another run-id, '$(head -1 <<<"$k2")'; behind seven-character blobs, '$(head -1 <<<"$k3")'; a grader-draws line copied verbatim, '$(head -1 <<<"$k4")'; a draws line under another form blob reads clean. THE DRAWS A KEY TAKES: the rubric reads [$kd]; a draws line of $da under a new method revision at the record's own card and form, its $kn graded draws, reads clean — a new key beside the old — and so does a second line under another method revision at the same card and form; that line twice reads '$(head -1 <<<"$m11")'; graded draw $((kn + 1)) '$(head -1 <<<"$m2")'; a void after the last '$(head -1 <<<"$m3")'; a void naming no class '$(head -1 <<<"$m4")'; one graded draw, the sitting not stopped, '$(head -1 <<<"$m6")'; two traveller-fidelity voids, which stop the sitting, with one graded draw of $ob in it, clean; a draw after the second '$(head -1 <<<"$m7")'; a traveller-fidelity void with no fidelity line '$(head -1 <<<"$m8")'; one on a line under no method revision '$(head -1 <<<"$m9")'; a kind the rubric does not name '$(head -1 <<<"$m10")'; a line of the $k0 kind, which takes no graded draw and so has no key, '$(head -1 <<<"$m14")'; a gate line and a shakedown line at one key, the kind no part of it, '$(head -1 <<<"$m15")'; a header naming a method revision its line does not '$(head -1 <<<"$m12")'"
   fi
 }
 rb7_assert

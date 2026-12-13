@@ -129,8 +129,9 @@ disputed finding.
 
 **No re-roll.** A draw's key is its conduct revision, the card and the form the interviewer read;
 its method revision, the traveller prompt and the answer sheet the traveller played from; and its
-traveller. Each key takes exactly the number of graded draws its sitting's kind fixes, **3** at a
-`gate` sitting and **1** at a `shakedown`, numbered in the order they were started. They are the
+traveller. Each key takes exactly the number of graded draws its sitting's kind fixes — **3** at a
+`gate` sitting, **1** at a `shakedown` and **0** at a `smoke`, whose draws no key holds — numbered
+in the order they were started. They are the
 first draws no void voids, each recorded whatever it finds, and none is drawn after the last. A
 void names its class, a carrier stop or `traveller-fidelity`, and a void that names none is a
 re-roll. A run that meets a conduct ending before the give-back is one of the graded draws, and
