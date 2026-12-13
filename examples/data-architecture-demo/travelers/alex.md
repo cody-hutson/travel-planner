@@ -27,8 +27,8 @@ labels** — `Category:` / `Specific:` / `Applies to:` for a need, `Desire:` /
 the nine lifecycle-facet label groups beside them — so the labels are the parse
 surface and not decoration. `templates/traveler-intake.template.md` says it in
 terms: *keep every field label exactly as written; do not rename, reorder, merge,
-add, or drop sections or fields*, and *skipping a section never removes it from
-the output* — a skipped field keeps its line and takes an em dash. A profile that
+add, or drop sections or fields*, and *a section you do not ask never leaves the
+output* — a skipped field keeps its line, and one that does not apply takes an em dash. A profile that
 rendered its needs and desires as a markdown table would carry no label for the
 reconciler to read, and everything downstream of that parse — tier, recurrence,
 theme tags, overlap, the attention lens, the nightlife desire gate — would be

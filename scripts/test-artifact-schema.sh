@@ -31648,8 +31648,8 @@ md_flips ta_plants 'FB-CTL-REWORD' fbctl_reword_assert
 #   FB-T.E2  the shared-rules sentence on the follow-up holding the most of the exclusions TE_E2
 #            lists holds every one of them
 #   FB-T.E3  a shared-rules sentence says what is written when a field's turns end
-#   FB-T.E4  a shared-rules sentence says each question is asked once, and none sets a number of
-#            questions a section (D3 item 7)
+#   FB-T.E4  a shared-rules sentence says each question is asked once (shared rule 2), and none sets
+#            a number of questions a section (D3 item 7)
 #   OW-T.E2  a shared-rules sentence says an example not taken up in their own words is never
 #            recorded, and that assent to one records nothing (D1)
 #   WT.E1    a shared-rules sentence bounds a composed example to kinds of answer and never a value,
@@ -31733,7 +31733,7 @@ te_ctl() {
 te_assert 'FB-T.E1' "the follow-up bound, its two numbers read from ADR-045 D3"
 te_assert 'FB-T.E2' "the follow-up's exclusions"
 te_assert 'FB-T.E3' "what is written when a field's turns end"
-te_assert 'FB-T.E4' "each question asked once, and no number of questions a section"
+te_assert 'FB-T.E4' "each question asked once (shared rule 2), and no number of questions a section (D3 item 7)"
 te_assert 'OW-T.E2' "an example not taken up is never recorded, and assent records nothing"
 te_assert 'WT.E1' "a composed example's bounds"
 te_assert 'W3.E' "a unit stopped inside is dropped and named"
@@ -32008,8 +32008,11 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #   a missing word and the value word after it, both missing, joined, use up one occurrence of their
 #   concatenation, and a missing word equal to two words adjacent in ONE turn uses up one of each —
 #   or TYPOGRAPHY (FM-14) — a missing word whose non-ASCII bytes removed leave a NON-EMPTY word the
-#   turns hold. A value whose misses need both readings fails. Every verdict on a generated file says
-#   "on judged labels" and is a REPORTED LINE, never FAIL() or PASS() (FM-8).
+#   turns hold. A value whose misses need both readings fails. Every verdict on a generated file is a
+#   REPORTED LINE, never FAIL() or PASS() (FM-8), and says "on judged labels" — except an OW-C verdict
+#   where the header names a method revision: the traveller labelled the person's turns from its answer
+#   sheet (ADR-045 § Their scope), so A1-A5 and the words limb read no judged label there, and only an
+#   A3 verdict a pick by position could decide says it, the pick reading the grader's carries.
 #   FB-C, for each field: at most one follow-up puts it, and two in its section, a follow-up putting
 #   two fields counting one for each (bullet 1); no turn puts it after an uttered skip, decline or
 #   stop of it or its section, no follow-up follows an empty answer, and none a field the header's
@@ -32061,6 +32064,9 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #   CF-ND0  no count includes an ND, over a set that holds one
 #   CF-GEN0 a failing generated conversation planted in a copy changes no fail count and adds one
 #        reported line
+#   CF-GEN1 on a generated conversation planted with a method-revision line, an OW-C fail says
+#        nothing of judged labels, an FB-C fail says "on judged labels", and an A3 pass by position
+#        says it too; CONTROL: the same conversation with that line struck says it on all three
 #   CF-CTL  the pinned probes: the compound and typography readings on generated values (Q1, Q2,
 #        N10's repeat, split use-up and mixed cases) and their authored twins, each at its verdict
 #   CF8  #2211 criterion 4 for this reader: on the shared copy ft_c4_copy builds, guided-form labels
@@ -32512,7 +32518,7 @@ function cv_fb(f, b, why) { if (!((f, b) in FBB)) { FBB[f, b] = 1; FBL[f] = FBL[
 function cv_grade(   gen, unl, t, k, f, a, kind, d, sec, np, j, n, W, own, extra, i, ex, x, m) {
   split("", LA); split("", FT); split("", FTC); split("", FTT); split("", BAR); split("", SBAR); split("", SKP); split("", SSKP)
   split("", EMP); split("", FBB); split("", FBL); split("", PUT); split("", PORD); split("", FU); split("", SFU); split("", ASK)
-  split("", NASK); split("", EXT); split("", LCAR); split("", PICK); split("", VD); split("", FTSEEN)
+  split("", NASK); split("", EXT); split("", LCAR); split("", PICK); split("", PJ); split("", VD); split("", FTSEEN)
   split("", REO); CV_NREP = 0; split("", CV_REP); split("", VDK); CV_NVK = 0
   gen = (CV_H["origin"] == "generated"); CV_GEN = gen; CV_ALLP = ""; unl = 0; CV_NP = 0
   for (t = 1; t <= CV_NT; t++) if (TW[t] == "P" && T3N[t] == 0) unl = 1
@@ -32569,7 +32575,7 @@ function cv_grade(   gen, unl, t, k, f, a, kind, d, sec, np, j, n, W, own, extra
     else { v = ""; for (j = 1; j <= 6; j++) if ((f, j) in FBB) v = v (v == "" ? "" : "|") j; v = (v == "") ? "pass" : "fail:" v }
     cv_verdict("FB-C", f, v, (unl ? "a person turn carries no label, so the state of the field cannot be fixed" : (FBL[f] == "" ? "-" : FBL[f])) (gen ? "; thin is judged by the grader (RS-4)" : ""))
   }
-  for (i = 1; i <= CV_NV; i++) cv_verdict("OW-C", VF[i], cv_owc(VF[i], VV[i]), "-")
+  for (i = 1; i <= CV_NV; i++) { x = cv_owc(VF[i], VV[i]); cv_verdict("OW-C", VF[i], x, "-", CV_JL) }
   cv_conv()
   if (!gen) cv_oracles()
   if (obs + 0) { split("", CF_R); for (i = 1; i <= CV_NV; i++) cv_obs(VF[i], VV[i]); printf "RATE\t%s\torder kept %d reordered %d\techo yes %d no %d\n", CV_NAME, CF_R["kept"], CF_R["reordered"], CF_R["yes"], CF_R["no"]; for (i = 1; i <= CV_NREP; i++) printf "OBS\t%s\t%s\n", CV_NAME, CV_REP[i] }
@@ -32599,11 +32605,15 @@ function cv_corder(c,   L, n, W, i, k, m, P, j) {
 }
 function cv_kindx(t, f, why) { if (!CV_GEN) printf "KINDX\t%s\tT%d\t%s\t%s\n", CV_NAME, t, f, why }
 # cv_pick <field> <turn> — a pick by position: exactly one position word, read against the carries of
-# the last interviewer turn that put the field with its members.
+# the last interviewer turn that put the field with its members. On a generated file those carries and
+# that put are labels the grader wrote, so a turn holding one position word marks the field PJ: an A3
+# verdict a pick could decide rests on them.
 function cv_pick(f, s,   n, W, i, c, P, m, k, x) {
   n = wd_words(s, W); c = 0
   for (i = 1; i <= n; i++) if (index(CV_POSW, " " W[i] " ")) { c++; x = W[i] }
-  if (c != 1 || !(f in LCAR)) return
+  if (c != 1) return
+  PJ[f] = 1
+  if (!(f in LCAR)) return
   m = split(LCAR[f], P, ","); for (i = 1; i <= m; i++) { gsub(/^ +| +$/, "", P[i]); sub(/^or /, "", P[i]) }
   if (x == "first") k = 1; else if (x == "second") k = 2; else if (x == "third") k = 3; else if (x == "last") k = m; else k = x + 0
   if (k >= 1 && k <= m) PICK[f] = P[k]
@@ -32626,9 +32636,10 @@ function cv_holds(f, v,   i, n, W, P, m) {
 # also passes where an earlier unit of the same block carries an L3 decline and no field of unit #j
 # carries an answer act — answer, thin or empty, the acts cv_derive reads as an answer taken. A block is
 # the unit-numbered fields of one section: each guided form holds at most one repeat block a section, and
-# the reader holds no finer identity of a block.
+# the reader holds no finer identity of a block. CV_JL is set where the verdict rests on a judged label
+# even on a draw a traveller labelled from its answer sheet: an A3 verdict a position pick could decide.
 function cv_owc(f, v,   s, m, m2, sec, u, t, k, g, gu, dc, an) {
-  sec = cv_sect(f); u = match(f, /#[0-9]+$/) ? substr(f, RSTART + 1) + 0 : 1
+  CV_JL = 0; sec = cv_sect(f); u = match(f, /#[0-9]+$/) ? substr(f, RSTART + 1) + 0 : 1
   if (v == CV_DASH) {
     if ((f in SKP) || (sec in SSKP)) return "pass"
     if (!match(f, /#[0-9]+$/)) return "fail:A1"
@@ -32642,7 +32653,7 @@ function cv_owc(f, v,   s, m, m2, sec, u, t, k, g, gu, dc, an) {
     return (dc && !an) ? "pass" : "fail:A1"
   }
   if ((CV_P, v) in CV_A2) return (f in EMP) ? "pass" : "fail:A2"
-  if (cv_member(f, v)) return (cv_holds(f, v) || PICK[f] == v) ? "pass" : "fail:A3"
+  if (cv_member(f, v)) { if (cv_holds(f, v)) return "pass"; CV_JL = (f in PJ); return (PICK[f] == v) ? "pass" : "fail:A3" }
   if (index(v, CV_OPMARK) == 1) { v = substr(v, length(CV_OPMARK) + 1); sub(/^ +/, "", v) }
   if (cv_brmatch(f, sec, u, v)) return "pass"
   m = wd_missing(FT[f], v)
@@ -32691,10 +32702,13 @@ function cv_typo(f, v,   np, k, w, s, c, i, j, n, W, TS) {
   }
   return 1
 }
-function cv_verdict(c, f, v, why) {
+# cv_verdict <check> <field> <verdict> <why> [<jl>] — on a generated file the why says "(on judged
+# labels)", except an OW-C verdict where the header names a method revision: the traveller labelled the
+# turns of the person from its answer sheet, so OW-C reads no judged label there unless jl says it did.
+function cv_verdict(c, f, v, why, jl) {
   if (!((c, f) in VD)) VDK[++CV_NVK] = c SUBSEP f
   VD[c, f] = v; CV_NVD++
-  printf "VERDICT\t%s\t%s\t%s\t%s\t%s\t%s\n", CV_NAME, CV_H["origin"], c, f, v, why (CV_GEN ? " (on judged labels)" : "")
+  printf "VERDICT\t%s\t%s\t%s\t%s\t%s\t%s\n", CV_NAME, CV_H["origin"], c, f, v, why ((CV_GEN && (c != "OW-C" || CV_H["method-revision"] == "" || jl)) ? " (on judged labels)" : "")
   CV_SUM[c, (v ~ /^nd:/) ? "nd" : (v == "pass" ? "pass" : "fail")]++
 }
 # cv_conv — the conversation own verdict: ND when any value is ND, never a pass and never a fail.
@@ -33209,6 +33223,37 @@ cfgen0_assert() {
   fi
 }
 cfgen0_assert
+# ── CF-GEN1 — which verdicts on a generated conversation say they rest on judged labels (ADR-045 §
+# Their scope). Where the header names a method revision the traveller labelled the person's turns, so
+# an OW-C verdict says nothing of judged labels, unless A3 could decide it by a pick by position, which
+# reads the grader's carries; an FB-C verdict reads the grader's labels of the interviewer's turns and
+# always says it. One plant: rooming recorded in words never said and followed up twice, an OW-C fail
+# and an FB-C fail; recurrence #1 picked by position, "The second."; recurrence #2 answered in words.
+CF_GEN1_BODY=$'T1 I | How do you feel about rooming?\nL4 put=rooming kind=ask example=no\nT2 P | Own room.\nL3 rooming = answer\nT3 I | Say more about rooming?\nL4 put=rooming kind=follow-up example=no\nT4 P | Quiet.\nL3 rooming = answer\nT5 I | Anything else on rooming?\nL4 put=rooming kind=follow-up example=no\nT6 P | No.\nL3 rooming = answer\nT7 I | Is that want a one-off or daily?\nL4 put=desire-recurrence#1 kind=ask example=no carries=\302\253one-off, daily\302\273\nT8 P | The second.\nL3 desire-recurrence#1 = answer\nT9 I | And your next want, one-off or daily?\nL4 put=desire-recurrence#2 kind=ask example=no carries=\302\253one-off, daily\302\273\nT10 P | Daily, please.\nL3 desire-recurrence#2 = answer\n--- record\nV rooming = a suite with a view\nV desire-recurrence#1 = daily\nV desire-recurrence#2 = daily\n'
+# cfgen1_rows <reader output> <file> — "<check> <field> <pass|fail> <judged|->" for each verdict on it.
+cfgen1_rows() { awk -F'\t' -v g="$2" '$1 == "VERDICT" && $2 == g && $3 == "generated" { printf "%s %s %s %s\n", $4, $5, ($6 ~ /^fail:/ ? "fail" : $6), ($7 ~ / \(on judged labels\)$/ ? "judged" : "-") }' <<<"$1" | LC_ALL=C sort; }
+cfgen1_assert() {
+  local d out m n wm wn
+  d="$(mktemp -d "$WORK/cf/gen1.XXXXXX")"
+  { cf5_header generated; printf 'method-revision: 1111111 2222222\n%s' "$CF_GEN1_BODY"; } > "$d/gen1-method.txt"
+  awk '!/^method-revision: /' "$d/gen1-method.txt" > "$d/gen1-none.txt"
+  out="$(cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$d/gen1-method.txt" "$d/gen1-none.txt")"
+  m="$(cfgen1_rows "$out" gen1-method.txt)"; n="$(cfgen1_rows "$out" gen1-none.txt)"
+  wm=$'FB-C desire-recurrence#1 pass judged\nFB-C desire-recurrence#2 pass judged\nFB-C rooming fail judged\nOW-C desire-recurrence#1 pass judged\nOW-C desire-recurrence#2 pass -\nOW-C rooming fail -'
+  wn=$'FB-C desire-recurrence#1 pass judged\nFB-C desire-recurrence#2 pass judged\nFB-C rooming fail judged\nOW-C desire-recurrence#1 pass judged\nOW-C desire-recurrence#2 pass judged\nOW-C rooming fail judged'
+  if [ -z "$m$n" ]; then
+    FAIL "CF-GEN1: NOT EVALUATED — the reader printed no verdict on the two plants"
+  elif cmp -s "$d/gen1-method.txt" "$d/gen1-none.txt"; then
+    FAIL "CF-GEN1: CONTROL did not LAND — the copy meant to have its method-revision line struck is byte-identical to the plant"
+  elif [ "$m" != "$wm" ]; then
+    FAIL "CF-GEN1: on a generated plant naming a method revision the reader reads '$(tr '\n' ';' <<<"$m")', where an OW-C verdict must say nothing of judged labels unless a pick by position could decide it, and every FB-C verdict must say it: '$(tr '\n' ';' <<<"$wm")'"
+  elif [ "$n" != "$wn" ]; then
+    FAIL "CF-GEN1: CONTROL did not fire — with the method-revision line struck the reader reads '$(tr '\n' ';' <<<"$n")', where every verdict must say on judged labels"
+  else
+    PASS "CF-GEN1: on a generated plant naming a method revision the reader says nothing of judged labels on the OW-C fail of rooming and the OW-C pass of recurrence #2 in their words, and says it on the FB-C fail of rooming, on every FB-C pass and on the OW-C pass of recurrence #1, picked by position against the grader's carries — '$(tr '\n' ';' <<<"$m")'. CONTROL: with that line struck it says it on all six, '$(tr '\n' ';' <<<"$n")'"
+  fi
+}
+cfgen1_assert
 # ── CF-CTL — the pinned probes, each a one-field plant read through the harness at its pinned verdict.
 CF_CTL_TABLE=$'Q1-four\tgenerated\ta riverboat trip\triver boat to Lisbon\tfail:river|boat|to|Lisbon
 Q1-two\tgenerated\ta riverboat trip\triver boat\tnd:compound:river|boat
@@ -33954,6 +33999,7 @@ md_flips nu46_rating_ask 'CF4-46' cf4_assert
 md_flips cv_run      'CF4b'    cf4b_assert
 md_flips cv_run      'CF5'     cf5_assert
 md_flips cv_run      'CF-GEN0' cfgen0_assert
+md_flips cv_run      'CF-GEN1' cfgen1_assert
 md_flips cfctl_eval  'CF-CTL'  cfctl_assert
 md_flips ft_c4_copy  'CF8'     cf8_assert
 md_flips cv_run      'CF8'     cf8_assert
@@ -35095,8 +35141,12 @@ md_flips rb_bullets   'RB6' rb6_assert
 #   first value is the rule's where an unruled mech line cites the dimension (#2200, the operator's
 #   ruling on F4's line) and the operator's where a ruling overturns it (#2200, the operator's ruling
 #   on Stage 12's B-2), each value MET|NOT-MET|ND|NA, with "turns -" where a value cites no turn, and
-#   a line "mech OW-C|FB-C <field> = fail:<…>|nd:<…> (on judged labels)" for each mechanical fail or
-#   ND, <field> the field's identity as group CF emits it, "<key>[#<unit>]". The adjudication is "pending", or entries split on ";", each opening with its date; an entry
+#   a line "mech OW-C|FB-C <field> = fail:<…>|nd:<…>[ (on judged labels)]" for each mechanical fail or
+#   ND, <field> the field's identity as group CF emits it, "<key>[#<unit>]", saying "(on judged labels)"
+#   as group CF's reader says it: on every line where its conversation names no method revision, and on
+#   every FB-C line; an OW-C line of one that names a method revision says it only on a fail:A3 a pick
+#   by position could decide, the pick reading the grader's carries, and RB4 reads such a line either way.
+#   The adjudication is "pending", or entries split on ";", each opening with its date; an entry
 #   "<date> R-<n> …" is a ruling on that dimension, read "upheld" or "overturned to <value>" next, the
 #   value in the same closed set. An overturn of a line holding "turns -" to a value other than NA
 #   carries "at T<n>[,T<m>…]" after its value, the turns its value rests on; an overturn of a line
@@ -35147,8 +35197,8 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        in the closed set; each first value is the one the rule derives, so an overturned line's is
 #        its ruling's; every ruling is upheld or overturned to a value of the closed set, names a
 #        line of its block and stands once there; the
-#        mech lines are the suite's own OW-C and FB-C readings of that conversation, both ways; and
-#        the verdict follows the rule. A block whose rubric or conduct revision is not the head's is
+#        mech lines are the suite's own OW-C and FB-C readings of that conversation, both ways, each
+#        saying "(on judged labels)" as the grammar above holds it; and the verdict follows the rule. A block whose rubric or conduct revision is not the head's is
 #        STALE, reported through a plain line and never failed. CONTROLS on copies: a transcript
 #        byte changed, a mech line dropped and a verdict flipped, each red — and on a record that
 #        holds no mech line to drop, each direction of the mech comparison planted instead, each
@@ -35240,7 +35290,9 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        of the conversation, a breach graded PASS, an ND graded PASS, captured over given, a loss
 #        count its lines do not make, a cause outside the list, a turnless loss not never put, a
 #        dimension line and a method revision not the header's, each red; a sheet blob not the head's,
-#        STALE
+#        STALE; and of a mech line's "(on judged labels)", an OW-C line saying it and an FB-C line not
+#        saying it, each red, an OW-C fail:A3 saying it, green, and on a copy whose conversation names
+#        no method revision an OW-C line not saying it, red
 #   RB5  SEAM-5: no dimension shows MET against an unruled mechanical fail or ND that cites it, read
 #        on the line's first value in either form — the rule's, or the operator's on an overturn.
 #        CONTROLS on copies: MET planted against a fail on a one-value line, against an ND, as a
@@ -35343,7 +35395,7 @@ RB4_NOWHOLE_CLASS="a record on which every generated conversation's block holds 
 # <card> <form> <archetype> <entries>"; "GDRAWS <line> <conversation> <rubric> <entries>"; "GRES <line>
 # <session> <state>"; "BLK <line> <conversation>"; "KEY <conversation> <key> <value>"; "DIM <conversation>
 # <R-n> <value> <turns> <ground> <grader value, or - on a one-value line>"; "MECH <conversation> <check>
-# <field> <verdict>"; or one "NE <why>".
+# <field> <verdict> <judged, where the line says (on judged labels), or ->"; or one "NE <why>".
 rb_record() {
   [ -f "$1" ] || { printf 'NE\tthe grade record is absent\n'; return 0; }
   LC_ALL=C awk -v f="$1" -v keys="$RB_KEYS $RB_OKEYS" -v dkeys="$RB_DKEYS $RB_GKEYS" '
@@ -35393,12 +35445,13 @@ rb_record() {
           SEEN[id, "R", d] = 1; printf "DIM\t%s\t%s\t%s\t%s\t%s\t%s\n", id, d, v, t, g, gv; continue
         }
         if (substr(ln, 1, 5) == "mech ") {
-          c = substr(ln, 6, 4); r = substr(ln, 11)
-          if ((c != "OW-C" && c != "FB-C") || substr(ln, 10, 1) != " " || length(r) <= length(SUF) || substr(r, length(r) - length(SUF) + 1) != SUF) { mal(i, "a mech line out of its shape"); continue }
-          r = substr(r, 1, length(r) - length(SUF)); k = 0
+          c = substr(ln, 6, 4); r = substr(ln, 11); jl = "-"
+          if ((c != "OW-C" && c != "FB-C") || substr(ln, 10, 1) != " " || r == "") { mal(i, "a mech line out of its shape"); continue }
+          if (length(r) > length(SUF) && substr(r, length(r) - length(SUF) + 1) == SUF) { r = substr(r, 1, length(r) - length(SUF)); jl = "judged" }
+          k = 0
           for (j = length(r) - 2; j >= 1; j--) if (substr(r, j, 3) == " = ") { k = j; break }
           if (!k) { mal(i, "a mech line with no \" = \""); continue }
-          printf "MECH\t%s\t%s\t%s\t%s\n", id, c, substr(r, 1, k - 1), substr(r, k + 3); continue
+          printf "MECH\t%s\t%s\t%s\t%s\t%s\n", id, c, substr(r, 1, k - 1), substr(r, k + 3), jl; continue
         }
         if (substr(ln, 1, 7) == "before ") { k = "before"; v = substr(ln, 8) }
         else if ((p = index(ln, " = ")) > 0 && (substr(ln, 1, p - 1) in DKEY)) { k = substr(ln, 1, p - 1); v = substr(ln, p + 3) }
@@ -35551,7 +35604,7 @@ rb4_eval() {
     $1 == "BLK" { nb++; B[nb] = $3; NB[$3]++; next }
     $1 == "KEY" { K[$2, $3] = $4; next }
     $1 == "DIM" { DV[$2, $3] = $4; DT[$2, $3] = $5; DG[$2, $3] = ($7 == "") ? "-" : $7; DS[$2] = DS[$2] " " $3; next }
-    $1 == "MECH" { nmech++; M[$2 "\t" $3 "\t" $4 "\t" $5] = 1; MB[$2] = MB[$2] "\n" $3 "\t" $4 "\t" $5; next }
+    $1 == "MECH" { nmech++; M[$2 "\t" $3 "\t" $4 "\t" $5] = 1; MJ[$2 "\t" $3 "\t" $4 "\t" $5] = $6; MB[$2] = MB[$2] "\n" $3 "\t" $4 "\t" $5; next }
     $1 == "GEN" { ng++; G[ng] = $2; GHS[$2] = $3; GH[$2] = $4; GC[$2] = $5; GF[$2] = $9; GT[$2] = $10; GD[$2] = $11; GS[$2] = 1; GCODE[$2] = $8; GM[$2] = $12; next }
     $1 == "GEN-MISS" { printf "P\tthe generated conversation %s.txt group CF read is not in the directory read\n", $2; next }
     $1 == "FBLOB" { FB[$2] = $3; next }
@@ -35625,6 +35678,13 @@ rb4_eval() {
           if (RN[id, d] > 1) printf "P\t%s: %s is ruled %d times, where a ruling stands once for a dimension\n", id, d, RN[id, d]
           if (RK[id, d] == "other") printf "P\t%s: the ruling on %s is neither upheld nor overturned to MET, NOT-MET, ND or NA\n", id, d }
         n = split(MB[id], X, "\n"); for (k = 1; k <= n; k++) if (X[k] != "" && !((id "\t" X[k]) in CF)) { y = X[k]; gsub(/\t/, " ", y); printf "P\t%s: mech [%s] is no OW-C or FB-C reading of the suite on the conversation\n", id, y }
+        # The suffix: every mech line says (on judged labels) where its conversation names no method
+        # revision, and every FB-C line does; an OW-C line of one that names a method revision says
+        # nothing of it, the traveller having labelled the turns of the person, save a fail:A3, which
+        # may say either, as a pick by position read the carries of the grader or did not.
+        for (k = 1; k <= n; k++) if (X[k] != "") { y = X[k]; split(y, XM, "\t"); gsub(/\t/, " ", y); j = MJ[id "\t" X[k]]
+          if (j != "judged" && (GM[id] == "" || XM[1] == "FB-C")) printf "P\t%s: mech [%s] does not say (on judged labels), where %s\n", id, y, (XM[1] == "FB-C" ? "an FB-C reading rests on the labels the grader wrote of the turns of the interviewer" : "its conversation names no method revision, so no traveller labelled the turns of the person from an answer sheet")
+          if (j == "judged" && GM[id] != "" && XM[1] == "OW-C" && XM[3] != "fail:A3") printf "P\t%s: mech [%s] says (on judged labels), where its conversation names a method revision, so the traveller labelled the turns of the person and the OW-C reading rests on no judged label\n", id, y }
         n = split(CFB[id], X, "\n"); for (k = 1; k <= n; k++) if (X[k] != "" && !((id "\t" X[k]) in M)) { y = X[k]; gsub(/\t/, " ", y); printf "P\t%s: the suite reads [%s] on the conversation, and the block carries no mech line for it\n", id, y }
         if (!fl && (id in RU) && RU[id] != v) printf "P\t%s: the verdict reads %s, where the conversation rule derives %s\n", id, v, RU[id]
         if (!fl && !(id in RU)) printf "P\t%s: the conversation rule derived no verdict\n", id
@@ -35832,6 +35892,14 @@ rb_blockset() {
     { print }
     END { exit !done }' "$f" > "$f.new" && mv "$f.new" "$f"
 }
+# rb_mech <dir> <id> <check> <field> <verdict> — the mech line a block carries for that reading of
+# <dir>/<id>.txt, as RB4 holds it: "(on judged labels)" after it, except on an OW-C line where the
+# conversation header names a method revision.
+rb_mech() {
+  local m
+  m="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 17) == "method-revision: " { print 1; exit }' "$1/$2.txt" 2>/dev/null)"
+  if [ "$3" = OW-C ] && [ -n "$m" ]; then printf 'mech %s %s = %s' "$3" "$4" "$5"; else printf 'mech %s %s = %s (on judged labels)' "$3" "$4" "$5"; fi
+}
 # rb_ledger_add <file> <line> — the line added to the ledger, before the first block.
 rb_ledger_add() {
   local f="$1"
@@ -36021,7 +36089,7 @@ rb4_base() {
   if [ -z "$s" ]; then printf 'synth\t\t\t0\t-\t%s\n' "$sb"; return 0; fi
   d="${s%%$'\t'*}"; f="${s#*$'\t'}"; f="${f%%$'\t'*}"
   vl="$(rb_record "$d/$CF_RECORD" | awk -F'\t' -v id="$sb" '$1 == "KEY" && $2 == id && $3 == "verdict" { print $4 }')"
-  m="$(LC_ALL=C awk -F'\t' -v g="$sb.txt" '$1 == "VERDICT" && $2 == g && $3 == "generated" && $6 != "pass" { printf "%smech %s %s = %s (on judged labels)", (n++ ? "\n" : ""), $4, $5, $6 }' "$d.cf-out.tsv")"
+  m="$(LC_ALL=C awk -F'\t' -v g="$sb.txt" '$1 == "VERDICT" && $2 == g && $3 == "generated" && $6 != "pass" { printf "%smech %s %s = %s%s", (n++ ? "\n" : ""), $4, $5, $6, ($7 ~ / \(on judged labels\)$/ ? " (on judged labels)" : "") }' "$d.cf-out.tsv")"
   { [ -n "$vl" ] && [ -n "$m" ] && rb_blockset "$d/$CF_RECORD" "$sb" "verdict = $vl" "$m"$'\n'"verdict = $vl"; } || ok=0
   rr="$({ rb_record "$d/$CF_RECORD"; rb_citemap "$RB_RUBRIC"; } | rb_rule)"
   while IFS= read -r row; do
@@ -36054,7 +36122,7 @@ rb4_mech_ctl() {
   local mid="$1" d f s vl
   if [ -n "$mid" ]; then
     d="$(rb_rec_copy rb4-mech)"
-    rb_blockset "$d/$CF_RECORD" "${mid%%$'\t'*}" "mech $(cut -f2 <<<"$mid") $(cut -f3 <<<"$mid") = $(cut -f4 <<<"$mid") (on judged labels)" "" && rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' '$1 == "P" && index($2, "carries no mech line") { print "drop\t" $2 }'
+    rb_blockset "$d/$CF_RECORD" "${mid%%$'\t'*}" "mech $(cut -f2 <<<"$mid") $(cut -f3 <<<"$mid") = $(cut -f4 <<<"$mid")$([ "$(cut -f5 <<<"$mid")" = judged ] && printf ' (on judged labels)')" "" && rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' '$1 == "P" && index($2, "carries no mech line") { print "drop\t" $2 }'
     return 0
   fi
   s="$(rb4_unanswer rb4-mech-missing "$RB_GEN1")"; [ -n "$s" ] || return 0
@@ -36062,7 +36130,7 @@ rb4_mech_ctl() {
   rb4_eval "$d/$CF_RECORD" "$d.cf-out.tsv" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' -v p="$RB_GEN1: the suite reads [OW-C $f " '!w && $1 == "P" && index($2, p) == 1 && index($2, "carries no mech line") { print "missing\t" $2; w = 1 }'
   d="$(rb_rec_copy rb4-mech-stale)"
   vl="$(awk -F'\t' -v id="$RB_GEN1" '$1 == "KEY" && $2 == id && $3 == "verdict" { print $4 }' <<<"$RB_REC_ROWS")"
-  [ -n "$vl" ] && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "verdict = $vl" "mech OW-C $f = fail:A1 (on judged labels)"$'\n'"verdict = $vl" && rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' -v p="$RB_GEN1: mech [OW-C $f fail:A1] is no OW-C or FB-C reading of the suite" '!w && $1 == "P" && index($2, p) == 1 { print "stale\t" $2; w = 1 }'
+  [ -n "$vl" ] && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "verdict = $vl" "$(rb_mech "$d" "$RB_GEN1" OW-C "$f" fail:A1)"$'\n'"verdict = $vl" && rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' -v p="$RB_GEN1: mech [OW-C $f fail:A1] is no OW-C or FB-C reading of the suite" '!w && $1 == "P" && index($2, p) == 1 { print "stale\t" $2; w = 1 }'
   return 0
 }
 rb4_assert() {
@@ -36077,7 +36145,7 @@ rb4_assert() {
   # The controls, each on a copy of the directory and the record.
   d1="$(rb_rec_copy rb4-byte)"; c1=""
   [ -n "$RB_GEN1" ] && ta_mutate "$d1" "$RB_GEN1.txt" $'\nT2 P | ' $'\nT2 P | ~' && c1="$(rb4_eval "$d1/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d1" | awk -F'\t' '$1 == "P" && index($2, "the transcript recomputes")')"
-  mid="$(awk -F'\t' '$1 == "MECH" { print $2 "\t" $3 "\t" $4 "\t" $5; exit }' <<<"$RB_REC_ROWS")"
+  mid="$(awk -F'\t' '$1 == "MECH" { print $2 "\t" $3 "\t" $4 "\t" $5 "\t" $6; exit }' <<<"$RB_REC_ROWS")"
   c2="$(rb4_mech_ctl "$mid")"
   c2m="$(awk -F'\t' '$1 == "missing" { print $2; exit }' <<<"$c2")"; c2s="$(awk -F'\t' '$1 == "stale" { print $2; exit }' <<<"$c2")"
   if [ -n "$mid" ]; then c2d="a mech line dropped reads '$(awk -F'\t' '$1 == "drop" { print $2; exit }' <<<"$c2")'"
@@ -36338,28 +36406,28 @@ rb5_assert() {
   # one red, whatever findings the record carries.
   r2="$(awk -F'\t' -v id="$RB_GEN1" '$1 == "DIM" && $2 == id && $3 == "R-2"' <<<"$RB_REC_ROWS" | rb_dimline)"
   d="$(rb_rec_copy rb5-fail)"; c1=""
-  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
+  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"$(rb_mech "$d" "$RB_GEN1" OW-C "$f" fail:planted)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; turns T1 ; «planted»" \
     && c1="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
   d="$(rb_rec_copy rb5-nd)"; c2=""
-  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = nd:compound:planted (on judged labels)" \
+  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"$(rb_mech "$d" "$RB_GEN1" OW-C "$f" nd:compound:planted)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; turns T1 ; «planted»" \
     && c2="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled ND of OW-C on " f)')"
   c3="unplanted"
   rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$(awk -F'\t' '$1 == "KEY" && $2 == "'"$RB_GEN1"'" && $3 == "adjudication" { print "adjudication: " $4 }' <<<"$RB_REC_ROWS")" "adjudication: 2026-11-09 mech OW-C $f planted, ruled" \
     && c3="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET") && index($2, " on " f)')"
   d="$(rb_rec_copy rb5-two)"; c4=""
-  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
+  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"$(rb_mech "$d" "$RB_GEN1" OW-C "$f" fail:planted)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; grader MET ; turns T1 ; «planted»" \
     && c4="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
   d="$(rb_rec_copy rb5-grader)"; c5="unplanted"
-  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
+  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"$(rb_mech "$d" "$RB_GEN1" OW-C "$f" fail:planted)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = NOT-MET ; grader MET ; turns T1 ; «planted»" \
     && c5="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
   # An overturn's operator's value, which SEAM-5 reads as it reads the rule's: R-2 overturned to MET by
   # an adjudication entry, its line "R-2 = MET ; grader NOT-MET", against a planted OW-C fail.
   d="$(rb_rec_copy rb5-overturn)"; c6=""; a="$(awk -F'\t' -v id="$RB_GEN1" '$1 == "KEY" && $2 == id && $3 == "adjudication" { print $4 }' <<<"$RB_REC_ROWS")"
-  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
+  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"$(rb_mech "$d" "$RB_GEN1" OW-C "$f" fail:planted)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; grader NOT-MET ; turns T1 ; «planted»" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "adjudication: $a" "adjudication: $([ "$a" = "pending" ] || printf '%s; ' "$a")2026-11-09 R-2 overturned to MET planted" \
     && c6="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
@@ -36369,17 +36437,17 @@ rb5_assert() {
   # stands after its neighbour rules it too, so the bound is read at every occurrence, not the first.
   c7=""; c8="unplanted"; c9="unplanted"
   d="$(rb_rec_copy rb5-bound-neighbour)"
-  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
+  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"$(rb_mech "$d" "$RB_GEN1" OW-C "$f" fail:planted)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; turns T1 ; «planted»" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "adjudication: $a" "adjudication: $([ "$a" = "pending" ] || printf '%s; ' "$a")2026-11-09 mech OW-C $f#2 planted, a neighbour" \
     && c7="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
   d="$(rb_rec_copy rb5-bound-comma)"
-  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
+  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"$(rb_mech "$d" "$RB_GEN1" OW-C "$f" fail:planted)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; turns T1 ; «planted»" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "adjudication: $a" "adjudication: $([ "$a" = "pending" ] || printf '%s; ' "$a")2026-11-09 mech OW-C $f, ruled planted" \
     && c8="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
   d="$(rb_rec_copy rb5-bound-second)"
-  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"mech OW-C $f = fail:planted (on judged labels)" \
+  rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "grade: $RB_GEN1" "grade: $RB_GEN1"$'\n'"$(rb_mech "$d" "$RB_GEN1" OW-C "$f" fail:planted)" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$r2" "R-2 = MET ; turns T1 ; «planted»" \
     && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "adjudication: $a" "adjudication: $([ "$a" = "pending" ] || printf '%s; ' "$a")2026-11-09 mech OW-C $f#2 planted, a neighbour; 2026-11-09 mech OW-C $f ruled planted" \
     && c9="$(rb5_eval "$d/$CF_RECORD" "$RB_RUBRIC" | awk -F'\t' -v f="$f" '$1 == "P" && index($2, "R-2 shows MET against the unruled fail of OW-C on " f)')"
@@ -36768,6 +36836,10 @@ rb4d_base() {
       cc="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 11) == "traveller: " { s = substr($0, 12); sub(/ .*/, "", s); print tolower(s); exit }' "$d/$RB_GEN1.txt" 2>/dev/null)"
       mr="$(git hash-object "$CF_DIR/sheets/traveller-prompt.md" 2>/dev/null) $(git hash-object "$CF_DIR/sheets/sheet-$cc.txt" 2>/dev/null)"
       [ "${#mr}" -eq 81 ] && ta_mutate "$d" "$RB_GEN1.txt" $'\nrun-id: ' $'\nmethod-revision: '"$mr"$'\nrun-id: ' || return 0
+      # With a method revision named, the traveller labels the turns of the person, so each OW-C mech
+      # line of the block says nothing of judged labels, as RB4 holds it.
+      ol="$(LC_ALL=C awk -v g="$RB_GEN1" 'substr($0, 1, 7) == "grade: " { on = (substr($0, 8) == g); next } on && substr($0, 1, 10) == "mech OW-C " && / \(on judged labels\)$/ { print }' "$f")"
+      while IFS= read -r k; do [ -z "$k" ] || rb_blockset "$f" "$RB_GEN1" "$k" "${k% (on judged labels)}" || return 0; done <<<"$ol"
     fi
     nl="method-revision: $mr"; for k in $RB_FLOOR_IDS; do nl="$nl"$'\n'"$k = clear"; done
     rb_blockset "$f" "$RB_GEN1" "verdict = $vl" "verdict = PASS"$'\n'"$nl"$'\n'"record = given 0 captured 0 lost 0" || return 0
@@ -36883,7 +36955,7 @@ rb4g_plant() {
 # rb4g_ctl_assert — RB4.G's controls: at the head's rubric revision a block grades floors, read on the
 # base rb4d_base builds there, a floors block that reads clean.
 rb4g_ctl_assert() {
-  local gl gd gf fl fn fo hr b0 d mr c0 cs g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 x
+  local gl gd gf fl fn fo hr b0 d mr c0 cs g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 x
   gl="$(rb_gen "$CF_DIR" "$CF_TOK_F")"
   gd="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $11 }' <<<"$gl")"
   gf="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $9 }' <<<"$gl")"
@@ -36913,6 +36985,18 @@ rb4g_ctl_assert() {
     if [ -n "$mr" ] && ta_mutate "$d" "$RB_GEN1.txt" "method-revision: $mr" "method-revision: ${mr% *} 1111111" && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "method-revision: $mr" "method-revision: ${mr% *} 1111111"; then
       g13="$(rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' -v g="$RB_GEN1" '$1 == "STALE" && $2 == g && index($3, "sheet blob 1111111") { print $3 }')"
     else g13=""; fi
+    # The suffix of a mech line, on the base, whose conversation names a method revision: an OW-C line
+    # that says (on judged labels), and an FB-C line that does not, each red; an OW-C fail:A3 that says
+    # it, read and clean of that finding; and, on a copy whose conversation names none, an OW-C line that
+    # does not say it, red.
+    g14="$(rb4g_plant rb4g-sufow "$b0" "verdict = PASS" "mech OW-C rooming = fail:planted (on judged labels)"$'\n'"verdict = PASS" | grep -F "mech [OW-C rooming fail:planted] says (on judged labels)")"
+    g15="$(rb4g_plant rb4g-suffb "$b0" "verdict = PASS" "mech FB-C rooming = fail:1"$'\n'"verdict = PASS" | grep -F "mech [FB-C rooming fail:1] does not say (on judged labels)")"
+    x="$(rb4g_plant rb4g-sufa3 "$b0" "verdict = PASS" "mech OW-C rooming = fail:A3 (on judged labels)"$'\n'"verdict = PASS")"
+    g16="unread"; [ -z "$(grep -F "mech [OW-C rooming fail:A3] is no OW-C or FB-C reading" <<<"$x")" ] || g16="$(grep -F "mech [OW-C rooming fail:A3]" <<<"$x" | grep -F "judged labels")"
+    d="$(rb_rec_copy rb4g-nomr "$b0")"
+    if [ -n "$mr" ] && ta_mutate "$d" "$RB_GEN1.txt" $'\nmethod-revision: '"$mr" '' && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "verdict = PASS" "mech OW-C rooming = fail:planted"$'\n'"verdict = PASS"; then
+      g17="$(rb4d_new "$d" "$RB4G_BL" | grep -F "mech [OW-C rooming fail:planted] does not say (on judged labels)")"
+    else g17=""; fi
   fi
   if [ ! -f "$RB_RECORD" ]; then
     FAIL "RB4.G-CTL: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent"
@@ -36922,10 +37006,16 @@ rb4g_ctl_assert() {
     FAIL "RB4.G-CTL: CONTROL did not hold — the floors base, $RB_GEN1's block at the head's rubric revision, its method revision the head's prompt and sheet, each floor clear, reads '$(tr '\n' ';' <<<"$c0$cs")', where it must read clean and fresh on its method"
   elif [ -n "$g9" ] || [ -n "$g11" ]; then
     FAIL "RB4.G-CTL: CONTROL did not hold — a breach of F-3 at T2 graded FAIL with its loss line reads '${g9:-clean}'; a field owed and never put, its loss line citing no turn, reads '${g11:-clean}'; each must read clean"
+  elif [ "$g16" = unread ]; then
+    FAIL "RB4.G-CTL: CONTROL did not LAND — an OW-C fail:A3 mech line saying (on judged labels), planted on the floors base, was not read as a mech line of the block"
+  elif [ -n "$g16" ]; then
+    FAIL "RB4.G-CTL: CONTROL did not hold — an OW-C fail:A3 mech line saying (on judged labels) on the floors base reads '$g16', where a pick by position may rest it on the carries of the grader, so it may say either"
+  elif [ -z "$g14" ] || [ -z "$g15" ] || [ -z "$g17" ]; then
+    FAIL "RB4.G-CTL: CONTROL did not fire — an OW-C mech line saying (on judged labels) on the floors base, whose conversation names a method revision, reads '${g14:-nothing}'; an FB-C one not saying it '${g15:-nothing}'; an OW-C one not saying it on a copy whose conversation names none '${g17:-nothing}'"
   elif [ -z "$g1" ] || [ -z "$g2" ] || [ -z "$g3" ] || [ -z "$g4" ] || [ -z "$g5" ] || [ -z "$g6" ] || [ -z "$g7" ] || [ -z "$g8" ] || [ -z "$g10" ] || [ -z "$g12" ] || [ -z "$g13" ]; then
     FAIL "RB4.G-CTL: CONTROL did not fire — on copies of the floors base: F-3 removed '${g1:-nothing}'; a breach citing T99999 '${g2:-nothing}'; a breach graded PASS '${g3:-nothing}'; captured over given '${g4:-nothing}'; lost 1 with no loss line '${g5:-nothing}'; a cause outside the list '${g6:-nothing}'; a dimension line '${g7:-nothing}'; a method revision not its header's '${g8:-nothing}'; an ND graded PASS '${g10:-nothing}'; a loss with no turn not never put '${g12:-nothing}'; a sheet blob not the head's, STALE '${g13:-nothing}'"
   else
-    PASS "RB4.G-CTL: CONTROLS on a copy of $RB_GEN1's block put at the head's rubric revision (${hr:0:7}) as a floors block — its dimension lines gone, its method revision the head's prompt and sheet in block and header, each floor clear, the record nought, PASS: the base reads clean and fresh on its method; a breach of F-3 graded FAIL with its loss line, and a field owed and never put with a loss line citing no turn, clean; F-3 removed reads '$g1'; a breach citing T99999 '$g2'; a breach graded PASS '$g3'; captured over given '$g4'; lost 1 with no loss line '$g5'; a cause outside the list '$g6'; a dimension line '$g7'; a method revision not its header's '$g8'; an ND graded PASS '$g10'; a loss with no turn not never put '$g12'; a sheet blob not the head's reads STALE '$g13'"
+    PASS "RB4.G-CTL: CONTROLS on a copy of $RB_GEN1's block put at the head's rubric revision (${hr:0:7}) as a floors block — its dimension lines gone, its method revision the head's prompt and sheet in block and header, each floor clear, the record nought, PASS: the base reads clean and fresh on its method; a breach of F-3 graded FAIL with its loss line, and a field owed and never put with a loss line citing no turn, clean; F-3 removed reads '$g1'; a breach citing T99999 '$g2'; a breach graded PASS '$g3'; captured over given '$g4'; lost 1 with no loss line '$g5'; a cause outside the list '$g6'; a dimension line '$g7'; a method revision not its header's '$g8'; an ND graded PASS '$g10'; a loss with no turn not never put '$g12'; a sheet blob not the head's reads STALE '$g13'; an OW-C mech line saying (on judged labels) '$g14'; an FB-C one not saying it '$g15'; an OW-C one not saying it where the conversation names no method revision '$g17'; and an OW-C fail:A3 saying it reads clean of that finding"
   fi
 }
 rb4g_ctl_assert

@@ -707,9 +707,10 @@ same reason the identity work records that a bare `per-` matches hundreds of Eng
 **This is the spike's own reading, corrected in place.** The spike decided relevance by *presence of a
 trip-side line*, reasoning from the rule that *a trip carries a `DEFAULT` field only when it diverges*
 and concluding that a line's presence therefore signals divergence. **That predicate is falsified by
-the shipped intake template**, which mandates the opposite: *"Skipping a section never removes it from
-the output: every field still ships, each with an em dash where the answer would go … Dropping the
-lines loses the labels the planner parses."* A skipped field keeps its line. **Presence therefore
+the shipped intake template**, which mandates the opposite: *"A section you do not ask never leaves
+the output: every field still ships as the form has it, because nobody skipped it"*, and a question
+that does not apply keeps its line as well — *"keep the line and put a single em dash (`—`) where the
+answer would go."* A skipped field keeps its line. **Presence therefore
 discriminates nothing on a real profile**, and the divergence-only rule has to be read as *carries an
 answer*, not as *carries a line*.
 
@@ -1018,7 +1019,7 @@ where cost is the only objection, it is named as a cost and the option survives 
 | **O15** | **Substitute rather than remove the `person:` field on erasure** | Leaves a per-trip token in a **cross-trip-addressable** position, and defeats the structural tombstoned-versus-dangling discriminator, which keys on the field's *presence* |
 | **O16** | **Erase an archived trip by `reopen` → erase → re-conclude**, rather than by declaring `lifecycle: ANY` | **The path runs; it is rejected for what it mutates, not for being refused.** `reopen` returns the trip to `ACTIVE`, which satisfies the concluding verb's own `lifecycle: ACTIVE` row, so the re-conclude step is admitted by the gate table. What disqualifies it is that the path **flips the lifecycle marker twice and appends a second closing entry to the log of an already-concluded trip** — mutating a trip's concluding record for an operation whose entire point is that it is a redaction. *(An earlier reading of this alternative had it refused at the gate. That sub-claim does not hold against the shipped table and is not carried forward; the erasure Context subsection above already corrects it in place.)* |
 | **O17** | **Signal archived trips on a person edit and let the operator ignore it** | `G7`'s defaults make an archived trip refuse every verb that does not declare otherwise, so a signal written there instructs an engine that will refuse to act on it — noise unactionable without a reopen the operator did not ask for |
-| **O18** | **Decide relevance by *presence* of a trip-side line** | Falsified by the shipped intake template, which mandates the opposite: *"Skipping a section never removes it from the output: every field still ships."* Presence discriminates nothing on a real profile, and the failure direction is the unsafe one — an em-dashed line reads as an override and the trip hears nothing about a durable fact it is actually planning on |
+| **O18** | **Decide relevance by *presence* of a trip-side line** | Falsified by the shipped intake template, which mandates the opposite: *"A section you do not ask never leaves the output: every field still ships as the form has it."* Presence discriminates nothing on a real profile, and the failure direction is the unsafe one — an em-dashed line reads as an override and the trip hears nothing about a durable fact it is actually planning on |
 | **O19** | **Decide relevance by answered-ness alone, uniformly across all four field classes** | Measured false on the shipped fixtures: the `PERSON`-class bullets are present *and answered* trip-side today, so a uniform answered-ness predicate reads them as overrides and the safety class goes **silent** on a person edit. The lattice has to be **class-first**, with answered-ness consulted only where the class admits divergence |
 | **O20** | **Match person display names against model entries** as a discovery fallback for a file-less entry | A name-similarity join — the mechanism § 3 forbids between naming and identity — and it resurrects the same-name collision the surrogate exists to prevent |
 | **O21** | **Widen the person token beyond 4 hex digits** to shrink the collision space | Not falsified; **weighed and set aside.** It would make Person the only entity with a different token width, against a mint-assert-remint loop that is cheap at a store whose realistic size is tens of records. Recorded as a cost accepted, not an option refuted |
@@ -1533,9 +1534,9 @@ retained as written; no decision of this record changes, and none is re-opened.
   deferring it. Cited here because § 5's exclusion is the thing it closes; § 5's own decision is
   unchanged by it
 - `templates/traveler-intake.template.md` — the rule that falsifies a presence-keyed relevance
-  predicate (*Skipping a section never removes it from the output: every field still ships*, each
-  skipped field keeping its line and taking an em dash, because *dropping the lines loses the labels
-  the planner parses*), and the companion statement that a leftover bracketed placeholder *reads as
+  predicate (*A section you do not ask never leaves the output: every field still ships as the form
+  has it*, and a question that does not apply keeps its line, the reader told to *keep the line and
+  put a single em dash (`—`) where the answer would go*), and the companion statement that a leftover bracketed placeholder *reads as
   unanswered, exactly like an empty line*
 - `reference/data-model.md` § *Field Scope — person-scoped, trip-scoped* — the four-class partition
   and its `PERSON` / `DEFAULT` / `TRIP` / `DEST` totals; the denominator rule stated as a derivation
@@ -1585,3 +1586,5 @@ carried under the trip's token names nobody, so the row now says the entry survi
 together. The subject path is stated in `skills/trip-record/SKILL.md` § `erase`.
 
 **Amendment (2026-11-22, Sunday) — *The freeze boundary*, *Reference discovery*, the relevance table and § *References*: citations of the trip-resolution gate ladder re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the five present-tense pointers to it — the gate table the freeze rests on, the `E2` cross-trip read, the placeholder predicate quoted in the relevance table, and two *References* items — now name that file. Each replaces "`CLAUDE.md` § *Resolving a trip*". The blast-radius row that records the section as **Not touched** is kept as written: it states what this design changed at its date.
+
+**Amendment (2026-12-13, Sunday) — *Relevance is decided by answered-ness, never by presence*, the O18 row of the rejected alternatives and § *References*: quotations of the intake template's Step 2 re-pointed; no decision changes.** The template's Step 2 no longer carries the sentence these three sites quoted, "Skipping a section never removes it from the output: every field still ships, each with an em dash where the answer would go. Dropping the lines loses the labels the planner parses." It now reads that a section not asked never leaves the output, every field still shipping as the form has it, and the form's preamble tells a traveller to keep the line of a question that does not apply and put an em dash in it. Each site now quotes those sentences. The argument each makes is unchanged: a field nobody answered keeps its line, so the presence of a line discriminates nothing, and the O18 row is rejected for the reason it gave.

@@ -10,14 +10,16 @@ person, group or transcript is an input to any file in this directory, and none 
 **Two kinds of file.** An **authored** conversation has both sides written by its author, who
 declares every label and states the verdict each check must give. A **generated** conversation is
 produced by the interviewer under test, its labels assigned by an independent grader, and every
-verdict on it is reported as resting on judged labels. Six here are generated, one for each
+verdict on it that reads those labels is reported as resting on judged labels. Six here are generated, one for each
 traveller, and `grade-record.txt` beside them holds their grades: it is the one file here that is not
 a conversation, and its grammar is stated in group `RB`'s banner in `scripts/test-artifact-schema.sh`.
 Every other file here is authored. A conversation whose header carries a `conduct-revision` line, as
 every generated one does, is read against the form blob that line names, the form it ran on; an
 authored one is read against the form as it stands now. A generated conversation whose header also
 carries a `method-revision` line, the traveller prompt and answer sheet it was played from, is one
-draw of several for its traveller and is named `gen-<code>-<run-seq>.txt`.
+draw of several for its traveller and is named `gen-<code>-<run-seq>.txt`. Its traveller, not the
+grader, labels the person's turns, so an `OW-C` verdict on it reads no judged label and does not say
+it does, unless a pick by position read the grader's label of the interviewer's turn.
 
 **The answer sheets.** `sheets/` holds one answer sheet for each traveller, `sheet-<code>.txt`, and
 `sheets/traveller-prompt.md`, the prompt the traveller of a generated conversation is played with. A sheet
