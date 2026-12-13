@@ -31648,7 +31648,7 @@ md_flips ta_plants 'FB-CTL-REWORD' fbctl_reword_assert
 #   FB-T.E2  the shared-rules sentence on the follow-up holding the most of the exclusions TE_E2
 #            lists holds every one of them
 #   FB-T.E3  a shared-rules sentence says what is written when a field's turns end
-#   FB-T.E4  a shared-rules sentence says each field is asked once, and none sets a number of
+#   FB-T.E4  a shared-rules sentence says each question is asked once, and none sets a number of
 #            questions a section (D3 item 7)
 #   OW-T.E2  a shared-rules sentence says an example not taken up in their own words is never
 #            recorded, and that assent to one records nothing (D1)
@@ -31683,7 +31683,7 @@ te_eval() {
         if (BN[2] != "" && has("at most " BN[1] " follow up a field") && has("at most " BN[2] " a section")) e1 = 1
         if (has("follow up")) { k = 0; m = ""; for (i = 1; i <= ne; i++) if (has(E[i])) k++; else m = m (m == "" ? "" : ", ") E[i]; if (k > be) { be = k; bm = m } }
         if (has("turns end") && has("is written")) e3 = 1
-        if (has("each field is asked once")) e4 = 1
+        if (has("each question is asked once")) e4 = 1
         if (has("questions a section at most")) e4x = e4x " [" $2 "]"
         if (has("example") && has("their own words") && has("never recorded") && has("assent") && has("records nothing")) o2 = 1
         if (has("kinds of answer") && has("never a value")) t1 = 1
@@ -31695,7 +31695,7 @@ te_eval() {
         if (!be) printf "D\tFB-T.E2\t%s\tno sentence on the follow-up states any exclusion\n", c
         else if (bm != "") printf "D\tFB-T.E2\t%s\tthe follow-up sentence lacks: %s\n", c, bm
         if (!e3) printf "D\tFB-T.E3\t%s\tno sentence says what is written when a field\047s turns end\n", c
-        if (!e4) printf "D\tFB-T.E4\t%s\tno sentence says each field is asked once\n", c
+        if (!e4) printf "D\tFB-T.E4\t%s\tno sentence says each question is asked once\n", c
         if (e4x != "") printf "D\tFB-T.E4\t%s\ta sentence sets questions a section:%s\n", c, e4x
         if (!o2) printf "D\tOW-T.E2\t%s\tno sentence says an example not taken up in their own words is never recorded and assent to one records nothing\n", c
         if (!t1) printf "D\tWT.E1\t%s\tno sentence bounds a composed example to kinds of answer and never a value\n", c
@@ -31733,14 +31733,14 @@ te_ctl() {
 te_assert 'FB-T.E1' "the follow-up bound, its two numbers read from ADR-045 D3"
 te_assert 'FB-T.E2' "the follow-up's exclusions"
 te_assert 'FB-T.E3' "what is written when a field's turns end"
-te_assert 'FB-T.E4' "each field asked once, and no number of questions a section"
+te_assert 'FB-T.E4' "each question asked once, and no number of questions a section"
 te_assert 'OW-T.E2' "an example not taken up is never recorded, and assent records nothing"
 te_assert 'WT.E1' "a composed example's bounds"
 te_assert 'W3.E' "a unit stopped inside is dropped and named"
 te_ctl 'FB-T.E1-CTL' 'FB-T.E1' conduct 'and at most two a section' 'and at most three a section'
 te_ctl 'FB-T.E2-CTL' 'FB-T.E2' conduct 'on a closed field, as a repeat' 'as a repeat'
 te_ctl 'FB-T.E3-CTL' 'FB-T.E3' conduct "When a field's turns end, what is written" "When the field is done, what is kept"
-te_ctl 'FB-T.E4-CTL' 'FB-T.E4' conduct '**Each field is asked once, in plain words.**' '**Two or three questions a section at most, in plain words.**'
+te_ctl 'FB-T.E4-CTL' 'FB-T.E4' conduct '**Each question is asked once, in plain words.**' '**Two or three questions a section at most, in plain words.**'
 te_ctl 'OW-T.E2-CTL' 'OW-T.E2' card ', and assent to one records nothing' ''
 te_ctl 'WT.E1-CTL' 'WT.E1' card 'is never the object of a confirmation and never chosen' 'is never chosen'
 te_ctl 'W3.E-CTL' 'W3.E' card 'are dropped' 'are kept'

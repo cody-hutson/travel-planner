@@ -442,7 +442,7 @@ stands.
 
    | Turn | The state it answers | Its count |
    |---|---|---|
-   | **ask-on-doubt** | they answered, and the interviewer cannot tell what they meant, so nothing can be recorded yet | none stated — `ADR-022` D5.6 |
+   | **ask-on-doubt** | they answered, and the interviewer cannot tell what they meant, so nothing can be recorded yet | one ask, then item 5's endings; `ADR-022` D5.6 states none |
    | **member re-offer** | a closed field, and their reply names no member | `ADR-022` D5.4 states none; item 5 gives it an exit |
    | **silence re-offer** | silence, or a reply that is not clearly an answer, a skip or a stop | exactly one, and a second silence ends the session — `ADR-022` D5.5 |
    | **single re-ask** | one question named several fields, and the reply left this one untouched | it is still the field's ask; unanswered, `ADR-022` D5.5 governs |
@@ -540,7 +540,8 @@ decision.**
 - **D5.5** — silence is not a skip; one re-offer naming answer, skip and stop; a second silence
   ends the session. Its re-offer is the nudge after a silence, a style may soften its wording, and
   no follow-up spends it.
-- **D5.6** — on doubt, ask. The ask-on-doubt is no follow-up and carries no count.
+- **D5.6** — on doubt, ask. The ask-on-doubt is no follow-up. Its count of one, in D3 item 1, is a
+  bound `ADR-022` never stated, and is not a supersession of it.
 - **D6.3** — the spoken care for `PERSON`-class questions. Its reach is unchanged, and whether it
   should cover health-shaped fields typed otherwise stays an open question (§ *Residuals*).
 
@@ -624,9 +625,12 @@ marks the output class admits. (vi) Whether the session is spoken.
 conversation**, where the fixture's author writes both sides and declares (iii), (iv) and (vi). On a
 **generated** one, where the interviewer under test produces its own side, which field a turn puts
 and whether it gave an example are judged labels: a verdict that rests on a judged label says so,
-and a turn the check cannot see returns *not determinable*, naming what is missing. A label the
-interviewer writes about its own turns is the interviewer under test grading itself, and is not an
-input. On a real conversation nothing independent supplies (iii) and (iv), so both forms return
+and a turn the check cannot see returns *not determinable*, naming what is missing. A test
+traveller that answers from an answer sheet and labels its own turns, as
+`reference/interview-rubric.md` § *How a grade is produced* states it, supplies (iii) itself, so
+`OW-C`'s verdict, which reads (iii), rests on no judged label there. A label the interviewer writes
+about its own turns is the interviewer under test grading itself, and is not an input. On a real
+conversation nothing independent supplies (iii) and (iv), so both forms return
 *not determinable* there — except that a recorded word found in none of the person's turns of a
 complete transcript fails.
 
@@ -657,7 +661,8 @@ limb names the words. *Order* and *example echo* are reported beside the verdict
 - where the session is spoken and the field is typed `PERSON`, no follow-up puts it;
 - a follow-up follows an answer taken as thin: **in an authored test conversation, a follow-up
   after an answer the fixture declares not thin fails**; in a generated one, whether the answer was
-  thin is a grader's judgment, and the verdict says it rests on one.
+  thin is the answer sheet's `thin` mark where the test traveller answers from one, and a grader's
+  judgment where it does not, and a verdict that rests on a judgment says so.
 
 | | The exchange, on a field asking about rooming | Verdict |
 |---|---|---|
@@ -872,3 +877,21 @@ trailing newline.
 
 **The cards.** #1767, this record's; #1205, the epic. #1353, #1769, #1330, #1771 and #1327, which
 read this record. #1768 and #1770, for what comes back beside the profile.
+
+## Amendment history
+
+**Amendment (2026-12-13, Sunday) — D3 item 1, D5's `D5.6` bullet, and § *The predicates* →
+*On a conversation*: the ask-on-doubt's count stated, and what a verdict on a generated conversation
+rests on narrowed; no decision changes.** D3 item 1 gave the ask-on-doubt's count as "none stated —
+`ADR-022` D5.6", and D5 said the ask-on-doubt "carries no count". Item 5's table already ends a
+doubt after one ask: doubt that remains after asking, on an open field, writes their words as they
+said them, and replies still neither an answer, a skip nor a silence are offered again once and
+left open. The cell now reads one ask and then item 5's endings, and the bullet says that count is
+a bound `ADR-022` never stated, as item 5 says of its last row; the shared rules carry it in their
+rule on doubt. § *Their scope* now says that a test traveller that answers from an answer sheet
+and labels its own turns, as `reference/interview-rubric.md` § *How a grade is produced* states
+it, supplies input (iii) itself, so `OW-C`'s verdict, which reads (iii),
+rests on no judged label there, and the `FB-C` bullet on a thin answer reads the sheet's `thin`
+mark there in place of a grader's judgment. Which field an interviewer turn puts, whether it gave an
+example, and a turn's kind stay judged labels. The bullet's replaced clause read "in a generated
+one, whether the answer was thin is a grader's judgment, and the verdict says it rests on one".
