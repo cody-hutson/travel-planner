@@ -39761,15 +39761,20 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 # reply before the answer), thin, together (the more given with the first answer, unasked), act <act>,
 # silent <1|2>, unlabelled «…» (the first time one turn pairs the field with another of its section
 # that says so too, the say comes with no label, in the order asked, as a doubt; the «…» is what it
-# says, with no label, when a later turn asks about the pair again together). Every segment but
-# not-here stands once.
+# says, with no label, when a later turn asks about the pair again together), doubt «…» (what it says,
+# in place of the say, when an ask on doubt asks what the say meant: which part of the field it
+# answers). Every segment but not-here stands once.
 #
 # WHAT IT ASSERTS, each arm with a control on a copy:
 #   AS0  the population: a sheet for each traveller code, and no other sheet
 #   AS1  every line parses, its state agrees with its segments, and the three header lines name the
 #        code, an invented traveller and the README's form; a field given unlabelled is a value or a
 #        member whose say is its first reply, with the text it gives when the pair is asked again,
-#        and another field of its section is given so
+#        and another field of its section is given so; a field with a doubt text is a value or a
+#        member with a say; and a field its form splits in two — AS_SPLIT, each field whose ask on
+#        the form holds "versus", read against both forms both ways — gives a doubt text wherever it
+#        gives a value, since a bare say need not tell which half it answers. A doubt text on a field
+#        the form does not split is admitted and not required.
 #   AS2  one F line for each field of the form, with #<n> for each seeded entry of a repeated field
 #   AS3  every f-ref resolves to a field of the sheet's form
 #   AS4  a member is a member of its field's closed set
@@ -39781,7 +39786,7 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        each traveller, how many answers it may lose of those its sheet gives on a field over its
 #        draws, and each count is derived here from the sheet — the answers times the draws, less
 #        the share condition 2's rate allows, rounded down
-#   AS10 every value string — a say, more, option or unlabelled text of a field the sheet answers,
+#   AS10 every value string — a say, more, option, unlabelled or doubt text of a field the sheet answers,
 #        and every not-here sentence — stands inside no other quoted string of its sheet, so a string
 #        found in a reply names one item
 #   AS11 the compare reads a clean draw written from each sheet with every answer given on the record
@@ -39819,7 +39824,7 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        in each style.
 #        CONTROLS on copies: with TE's pair labelled, it names warm, brisk and gentle; with the pair
 #        moved to GS, silent at the style offer and so warm in every draw, it names brisk and gentle
-# A second control on an arm is the arm's id with a letter: AS1b, AS1c, AS1d, AS5b, AS6b, AS8b,
+# A second control on an arm is the arm's id with a letter: AS1b to AS1h, AS5b, AS6b, AS8b, AS10b,
 # AS11b to AS11x.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
@@ -39900,6 +39905,10 @@ AS_GATES='templates/traveler-intake.template.md destination decided trip-vibe
 templates/traveler-intake.template.md destination open been-here-before already-done
 templates/traveler-intake.template.md group known
 templates/traveler-intake.template.md group unknown rooming group-time split-off-with whole-group-moments'
+# The fields a form splits in two, each "<form> <key>": its ask on the form holds " versus ", so a
+# bare say need not tell which half it answers and the sheet gives a doubt text. as_split holds this
+# list against the forms both ways.
+AS_SPLIT='templates/person-intake.template.md splurge-appetite'
 AS_SLOTS='{{SEQUENCE}} {{SHEET}} {{FIELDS}} {{TURNS}} {{LATEST}}'
 AS_STYLES='warm brisk gentle'   # the style set of ADR-045 D4 item 7, in the order a sheet's slots take it
 AS_CAPTURE=95   # condition 2's rate, in per cent; RB6 holds the condition's words
@@ -39929,7 +39938,7 @@ function qtok(s,   k) {
   QOK = 1; QK = k + 0; return QS[k + 0]
 }
 # fline <kind> <ref> <body> — an F or T line: its state and segments, held by ref.
-function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thin, tog, sil, nh, unl, a, at, SG, k, uk) {
+function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thin, tog, sil, nh, unl, dbt, a, at, SG, k, uk) {
   body = unq(body)
   if (QBAD) { prob("AS1", "line " FNR " (" ref ") carries a « or » left unmatched"); return }
   n = split(body, S, / ; /); s = trim(S[1]); ex = ""
@@ -39937,16 +39946,16 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
   else if (substr(s, 1, 7) == "member ") { ex = "member"; FMEM[ref] = trim(substr(s, 8)) }
   else if (substr(s, 1, 9) == "declared ") ex = "declared"
   else { prob("AS1", "line " FNR " (" ref ") opens on the state \"" s "\", none of value, member <m>, dash, declared <text>, open"); return }
-  say = ""; more = ""; opt = ""; act = ""; thin = 0; sil = 0; nh = 0; unl = 0
+  say = ""; more = ""; opt = ""; act = ""; thin = 0; sil = 0; nh = 0; unl = 0; dbt = 0
   for (i = 2; i <= n; i++) {
     s = trim(S[i]); w = s; sub(/ .*/, "", w); x = trim(substr(s, length(w) + 1))
     if (w != "not-here" && (w in SG)) prob("AS1", "line " FNR " (" ref ") carries the segment " w " more than once")
     SG[w] = 1
-    if (w == "say" || w == "more" || w == "option" || w == "not-here" || w == "unlabelled") {
+    if (w == "say" || w == "more" || w == "option" || w == "not-here" || w == "unlabelled" || w == "doubt") {
       x = qtok(x)
       if (!QOK || x == "") { prob("AS1", "line " FNR " (" ref "): " w " carries no «quoted» text"); continue }
       if (w == "not-here" || ex == "value" || ex == "member" || ex == "declared") VBQ[QK] = ref " " w
-      if (w == "say") say = x; else if (w == "more") more = x; else if (w == "option") opt = x; else if (w == "unlabelled") unl = 1; else nh++
+      if (w == "say") say = x; else if (w == "more") more = x; else if (w == "option") opt = x; else if (w == "unlabelled") unl = 1; else if (w == "doubt") dbt = 1; else nh++
     } else if (w == "first") {
       at = index(x, " act "); if (at == 0) { prob("AS1", "line " FNR " (" ref "): first names no act"); continue }
       a = trim(substr(x, at + 5)); x = qtok(trim(substr(x, 1, at - 1)))
@@ -39970,6 +39979,10 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
   # A field given unlabelled, paired, answers with its say, so the say is the first thing it gives.
   if (unl && (kind != "F" || (ex != "value" && ex != "member") || say == "")) prob("AS1", ref " is given unlabelled, so it is a field with a value or a member and a say; it is not")
   if (unl && (("first" in SG) || sil || tog)) prob("AS1", ref " is given unlabelled, so its say is its first reply: it carries no first, silent or together")
+  # A doubt text answers an ask on what the say meant, so the line has a say and gives a value.
+  if (dbt && (kind != "F" || (ex != "value" && ex != "member") || say == "")) prob("AS1", ref " gives a doubt text, so it is a field with a value or a member and a say; it is not")
+  k = ref; sub(/#.*/, "", k)
+  if (kind == "F" && (k in SPL) && (ex == "value" || ex == "member") && !dbt) prob("AS1", ref " answers a field " form " splits in two, and gives no doubt text: an ask on what its say meant has no answer on the sheet")
   FL[ref]++; FEX[ref] = ex; FACT[ref] = act; FSAY[ref] = say; FKIND[ref] = kind; if (unl) FUNL[ref] = 1
   if (kind == "F") NFL++
   if (kind == "F" && (ex == "value" || ex == "member")) NGIVEN++
@@ -40008,6 +40021,7 @@ BEGIN {
   QBASE = "disclosure count-decline style#1 style#2 style#3 decision-point confirmation after-give-back rating"
   PNAMES = " unclear no-fact skip decline "
   ng = split(gates, GL, ";")
+  ns = split(splits, SPW, " "); for (i = 1; i <= ns; i++) SPL[SPW[i]] = 1
 }
 FILENAME == ARGV[1] {
   if ($1 != "F" || $2 != form) next
@@ -40113,7 +40127,29 @@ END {
 as_lint() {
   local nt
   nt="$(LC_ALL=C awk '$0 == "<!-- PROFILE-END -->" { exit } /^\[/ { n++ } END { print n + 0 }' "$ROOT/$3" 2>/dev/null)"
-  LC_ALL=C awk -F'\t' -v SN="${1##*/}" -v code="$2" -v form="$3" -v ntail="${nt:-0}" -v gates="$(tr '\n' ';' <<<"$AS_GATES")" "$AS_FN" "$TA_MODEL_F" "$1"
+  LC_ALL=C awk -F'\t' -v SN="${1##*/}" -v code="$2" -v form="$3" -v ntail="${nt:-0}" -v gates="$(tr '\n' ';' <<<"$AS_GATES")" \
+    -v splits="$(awk -v f="$3" '$1 == f { printf "%s ", $2 }' <<<"$AS_SPLIT")" "$AS_FN" "$TA_MODEL_F" "$1"
+}
+# as_split [<form> <file>] — "P - AS1 <why>" where AS_SPLIT and the forms disagree: a declared field whose
+# line on its form, above PROFILE-END, no longer holds " versus ", and a field line of a form the README
+# gives a generated conversation whose ask holds it and is not declared. With <form> <file>, <file> is
+# read as <form>: a control's copy. Then "S <field lines read> <split fields found>".
+as_split() {
+  local f p n=0 m=0 out
+  for p in $(awk -F'\t' '$1 == "ROW" && $3 == "generated" { print $4 }' <<<"$(cf_fence "$CF_README")" | sort -u); do
+    f="$ROOT/$p"; [ "${1:-}" = "$p" ] && f="$2"
+    out="$(LC_ALL=C awk -F'\t' -v form="$p" -v decl="$(awk -v f="$p" '$1 == f { printf " %s ", $2 }' <<<"$AS_SPLIT")" '
+      FILENAME == ARGV[1] { if ($1 == "F" && $2 == form && $9 != "") LK[$4] = $9; next }
+      $0 == "<!-- PROFILE-END -->" { done = 1 }
+      done { next }
+      match($0, /\*\*[^*]+:\*\*/) { lab = substr($0, RSTART + 2, RLENGTH - 5); if (!(lab in LK)) next; n++; k = LK[lab]
+        if (index($0, " versus ")) { m++; SEEN[k] = 1; if (!index(decl, " " k " ")) printf "P\t-\tAS1\t%s on %s asks what you would have versus something else, so it splits in two, and AS_SPLIT does not declare it\n", k, form } }
+      END { nd = split(decl, D, " "); for (i = 1; i <= nd; i++) if (!(D[i] in SEEN)) printf "P\t-\tAS1\tAS_SPLIT declares %s split on %s, whose line there no longer holds \" versus \"\n", D[i], form
+            printf "S\t%d\t%d\n", n, m }' "$TA_MODEL_F" "$f")"
+    awk -F'\t' '$1 == "P"' <<<"$out"
+    n=$((n + $(awk -F'\t' '$1 == "S" { print $2 }' <<<"$out"))); m=$((m + $(awk -F'\t' '$1 == "S" { print $3 }' <<<"$out")))
+  done
+  printf 'S\t%d\t%d\n' "$n" "$m"
 }
 # as_eval <dir> — every sheet in <dir>: as_lint's records, and a "P <sheet> AS0 <why>" for a code with
 # no sheet, no form, or a sheet no code names.
@@ -40414,10 +40450,56 @@ as14_assert
 md_flips as_style_doubt 'AS14' as14_assert
 as_more AS1c AS1 "$(as_ctl c1c sheet-te.txt '/^F rather-skip = / { gsub(/ ; unlabelled[^;]*/, "") } { print }')" sheet-te.txt "TE's Rather skip labelled and its Would love still given unlabelled" "no other field of Destination leanings is"
 as_more AS1d AS1 "$(as_ctl c1d sheet-te.txt '/^F would-love = / { sub(/ ; unlabelled[^;]*/, " ; unlabelled") } { print }')" sheet-te.txt "TE's Would love given unlabelled with no text for the pair asked again" "unlabelled carries no «quoted» text"
+# AS1e to AS1h — the doubt text: required on a field its form splits in two, admitted on any other, and
+# the list of split fields held against the forms both ways.
+as_more AS1e AS1 "$(as_ctl c1e sheet-te.txt '/^F splurge-appetite = / { sub(/ ; doubt «[^»]*»/, "") } { print }')" sheet-te.txt "TE's doubt text on Splurge appetite removed" "splurge-appetite answers a field"
+AS_C1F="$(as_ctl c1f sheet-te.txt '/^F journey-comfort = / { $0 = $0 " ; doubt «Rail, not flying.»" } { print }')"
+AS_R1F="$(as_eval "$AS_C1F")"
+AS_R1FN="$(awk -F'\t' '$1 == "P" && $2 == "sheet-te.txt" { n++ } END { print n + 0 }' <<<"$AS_R1F")"
+if cmp -s "$AS_C1F/sheet-te.txt" "$AS_DIR/sheet-te.txt"; then
+  FAIL "AS1f: CONTROL did not LAND — the copy meant to carry a doubt text on TE's Journey comfort is byte-identical to the real sheet"
+elif [ "$(awk -F'\t' '$1 == "N" && $2 == "sheet-te.txt" { n++ } END { print n + 0 }' <<<"$AS_R1F")" -ne 1 ]; then
+  FAIL "AS1f: the sheet reader read no sheet-te.txt in the copy — '${AS_R1F:0:300}'"
+elif [ "${AS_R1FN:-x}" != 0 ]; then
+  FAIL "AS1f: MUST NOT FIRE — a doubt text on TE's Journey comfort, a field the form does not split, reads '$(awk -F'\t' '$1 == "P" && $2 == "sheet-te.txt" { printf "%s: %s; ", $3, $4 }' <<<"$AS_R1F")', where a doubt text is admitted on any field with a value and a say"
+else
+  PASS "AS1f: MUST NOT FIRE — a doubt text on TE's Journey comfort, a field its form does not split, reads no finding of any arm on sheet-te.txt: the doubt text is required on a split field and admitted on any other"
+fi
+# as_split over the live forms, then over a copy of the person form with its split removed (AS1g) and
+# one with another field's ask given a split (AS1h).
+AS_SP="$(as_split)"
+read -r AS_SPN AS_SPM <<<"$(awk -F'\t' '$1 == "S" { print $2, $3 }' <<<"$AS_SP")"
+AS_SPD="$(awk 'NF { n++ } END { print n + 0 }' <<<"$AS_SPLIT")"
+AS_SPP="$(awk -F'\t' '$1 == "P" { n++ } END { print n + 0 }' <<<"$AS_SP")"
+LC_ALL=C sed 's/\(Splurge appetite:\*\* \[What you.d happily pay up for\) versus /\1 or /' "$ROOT/templates/person-intake.template.md" > "$WORK/as/person-g.md"
+LC_ALL=C sed 's/\(Planning style:\*\* \[open: planned\) \/ /\1 versus /' "$ROOT/templates/person-intake.template.md" > "$WORK/as/person-h.md"
+if [ "${AS_SPP:-x}" != 0 ]; then
+  FAIL "AS1: $(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$AS_SP")— AS_SPLIT names each field a form splits in two, and only those"
+elif [ "${AS_SPN:-0}" -eq 0 ] || [ "${AS_SPM:-0}" -ne "$AS_SPD" ]; then
+  FAIL "AS1: the split check read ${AS_SPN:-0} field line(s) and found ${AS_SPM:-0} split, where AS_SPLIT declares $AS_SPD: it read no form, or its count of split fields is not the declaration's"
+else
+  PASS "AS1: AS_SPLIT agrees with the forms both ways — $AS_SPN field lines read on the forms the README gives a generated conversation, $AS_SPM of them split, as declared"
+fi
+# as_split_ctl <id> <copy> <what changed> <what its finding must carry>
+as_split_ctl() {
+  local c="$1" f="$2" what="$3" want="$4" r n
+  r="$(as_split templates/person-intake.template.md "$f")"
+  n="$(awk -F'\t' -v w="$want" '$1 == "P" && index($4, w) { n++ } END { print n + 0 }' <<<"$r")"
+  if cmp -s "$f" "$ROOT/templates/person-intake.template.md"; then
+    FAIL "$c: CONTROL did not LAND — the copy of the person form meant to carry $what is byte-identical to the form"
+  elif [ "${n:-0}" -eq 0 ]; then
+    FAIL "$c: MUST FIRE — with $what in a copy of the person form, the split check reads '$(tr '\n' ' ' <<<"$r")', where its finding must carry '$want'"
+  else
+    PASS "$c: MUST FIRE — with $what in a copy of the person form, the split check reads '$(awk -F'\t' '$1 == "P" { printf "%s", $4 }' <<<"$r")'"
+  fi
+}
+as_split_ctl AS1g "$WORK/as/person-g.md" "Splurge appetite's versus removed" "AS_SPLIT declares splurge-appetite split"
+as_split_ctl AS1h "$WORK/as/person-h.md" "Planning style asked as planned versus spontaneous" "planning-style on templates/person-intake.template.md asks"
 
 # AS10 — a value string stands inside no other quoted string of its sheet.
 AS_C10="$(as_ctl c10 sheet-of.txt '{ sub(/«Long coach journeys\.»/, "«Anywhere with a good market.»") } { print }')"
-as_assert AS10 "$AS_C10" sheet-of.txt "OF's Rather skip answered in Would love's words" "stands inside «Anywhere with a good market.»" "every value string — a say, more, option or unlabelled text of a field the sheet answers, and every not-here sentence — stands inside no other quoted string of its sheet, so a string found in a reply names one item"
+as_assert AS10 "$AS_C10" sheet-of.txt "OF's Rather skip answered in Would love's words" "stands inside «Anywhere with a good market.»" "every value string — a say, more, option, unlabelled or doubt text of a field the sheet answers, and every not-here sentence — stands inside no other quoted string of its sheet, so a string found in a reply names one item"
+as_more AS10b AS10 "$(as_ctl c10b sheet-te.txt '/^F splurge-appetite = / { sub(/more «One good dinner\.»/, "more «One good dinner. What I\047d pay up for.»") } { print }')" sheet-te.txt "TE's more on Splurge appetite carrying its doubt text" "the splurge-appetite doubt"
 md_flips as_lint 'AS10' as_assert AS10 "$AS_C10" sheet-of.txt "OF's Rather skip answered in Would love's words" "stands inside «Anywhere with a good market.»" "every value string stands inside no other"
 
 # AS11 — the compare. AS_MOCK_FN writes a clean draw from a sheet: each field put once, in the

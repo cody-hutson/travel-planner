@@ -4,6 +4,8 @@
 # in one turn, Would love and Rather skip come back unlabelled the first time, so which is which is in
 # doubt, in every style TE draws. An ask on that doubt that puts one field again gets its say again;
 # one that asks about the pair again together gets each line's unlabelled text, which names its field.
+# Splurge appetite asks what TE would pay up for versus stay lean on, and "Food." does not say which:
+# an ask on that doubt gets its doubt text, which does.
 traveller: TE — terse, an invented traveller
 form: templates/person-intake.template.md
 temperament: terse — a few words to each question; more only when asked for more; never volunteers
@@ -15,7 +17,7 @@ F journey-comfort = value ; say «Trains.» ; thin ; more «Nothing over four ho
 F passport = dash ; say «Skip.» ; act skip
 F lodging-style = value ; say «Small hotel.» ; more «A quiet one.» ; option «A hotel.»
 F comfort-range = value ; say «Mid-range.» ; more «Nothing fancy.»
-F splurge-appetite = value ; say «Food.» ; thin ; more «One good dinner.»
+F splurge-appetite = value ; say «Food.» ; thin ; more «One good dinner.» ; doubt «What I'd pay up for.»
 F need-category#1 = member Rest ; say «Rest.»
 F need-detail#1 = value ; say «Afternoons off.» ; thin ; more «Two hours, most days.»
 F need-category#2 = dash ; say «No more.» ; act decline-unit
