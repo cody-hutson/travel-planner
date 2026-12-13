@@ -2,13 +2,14 @@
 # name and answer below is made up for this test, and none is drawn from any real profile, transcript
 # or trip. Group AS of scripts/test-artifact-schema.sh states the grammar and lints this file. Asked
 # in one turn, Would love and Rather skip come back unlabelled the first time, so which is which is in
-# doubt, in every style TE draws; an ask on that doubt is answered from each line's say again.
+# doubt, in every style TE draws. An ask on that doubt that puts one field again gets its say again;
+# one that asks about the pair again together gets each line's unlabelled text, which names its field.
 traveller: TE — terse, an invented traveller
 form: templates/person-intake.template.md
 temperament: terse — a few words to each question; more only when asked for more; never volunteers
 T title = value ; say «Odile Brackwater.»
-F would-love = value ; say «Mountains.» ; thin ; more «Lakes too.» ; unlabelled
-F rather-skip = value ; say «Big cities.» ; more «Crowds.» ; unlabelled
+F would-love = value ; say «Mountains.» ; thin ; more «Lakes too.» ; unlabelled «Mountains are the ones I'd love.»
+F rather-skip = value ; say «Big cities.» ; more «Crowds.» ; unlabelled «Big cities I'd rather skip.»
 F leaving-from = value ; say «Calderby.» ; more «The station there.»
 F journey-comfort = value ; say «Trains.» ; thin ; more «Nothing over four hours.»
 F passport = dash ; say «Skip.» ; act skip

@@ -39759,15 +39759,17 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 # more), option «…» (what it says when shown the field's listed options), not-here «…» (a sentence
 # that belongs on another form, said with the first answer; any number), first «…» act <act> (a
 # reply before the answer), thin, together (the more given with the first answer, unasked), act <act>,
-# silent <1|2>, unlabelled (the first time one turn pairs the field with another of its section that
-# says so too, the say comes with no label, in the order asked, as a doubt). Every segment but
+# silent <1|2>, unlabelled «…» (the first time one turn pairs the field with another of its section
+# that says so too, the say comes with no label, in the order asked, as a doubt; the «…» is what it
+# says, with no label, when a later turn asks about the pair again together). Every segment but
 # not-here stands once.
 #
 # WHAT IT ASSERTS, each arm with a control on a copy:
 #   AS0  the population: a sheet for each traveller code, and no other sheet
 #   AS1  every line parses, its state agrees with its segments, and the three header lines name the
 #        code, an invented traveller and the README's form; a field given unlabelled is a value or a
-#        member whose say is its first reply, and another field of its section is given so
+#        member whose say is its first reply, with the text it gives when the pair is asked again,
+#        and another field of its section is given so
 #   AS2  one F line for each field of the form, with #<n> for each seeded entry of a repeated field
 #   AS3  every f-ref resolves to a field of the sheet's form
 #   AS4  a member is a member of its field's closed set
@@ -39779,9 +39781,9 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        each traveller, how many answers it may lose of those its sheet gives on a field over its
 #        draws, and each count is derived here from the sheet — the answers times the draws, less
 #        the share condition 2's rate allows, rounded down
-#   AS10 every value string — a say, more or option of a field the sheet answers, and every not-here
-#        sentence — stands inside no other quoted string of its sheet, so a string found in a reply
-#        names one item
+#   AS10 every value string — a say, more, option or unlabelled text of a field the sheet answers,
+#        and every not-here sentence — stands inside no other quoted string of its sheet, so a string
+#        found in a reply names one item
 #   AS11 the compare reads a clean draw written from each sheet with every answer given on the record
 #        and nothing found; and, each on a copy of a clean draw with one fault planted, it reads a
 #        wrong state, a wrong field (AS11b), a dropped segment (AS11c), a field never put (AS11d), a
@@ -39817,8 +39819,8 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        in each style.
 #        CONTROLS on copies: with TE's pair labelled, it names warm, brisk and gentle; with the pair
 #        moved to GS, silent at the style offer and so warm in every draw, it names brisk and gentle
-# A second control on an arm is the arm's id with a letter: AS1b, AS1c, AS5b, AS6b, AS8b, AS11b to
-# AS11x.
+# A second control on an arm is the arm's id with a letter: AS1b, AS1c, AS1d, AS5b, AS6b, AS8b,
+# AS11b to AS11x.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
 # against the sheet, as reference/interview-rubric.md § The record against the answer sheet states:
@@ -39940,11 +39942,11 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
     s = trim(S[i]); w = s; sub(/ .*/, "", w); x = trim(substr(s, length(w) + 1))
     if (w != "not-here" && (w in SG)) prob("AS1", "line " FNR " (" ref ") carries the segment " w " more than once")
     SG[w] = 1
-    if (w == "say" || w == "more" || w == "option" || w == "not-here") {
+    if (w == "say" || w == "more" || w == "option" || w == "not-here" || w == "unlabelled") {
       x = qtok(x)
       if (!QOK || x == "") { prob("AS1", "line " FNR " (" ref "): " w " carries no «quoted» text"); continue }
       if (w == "not-here" || ex == "value" || ex == "member" || ex == "declared") VBQ[QK] = ref " " w
-      if (w == "say") say = x; else if (w == "more") more = x; else if (w == "option") opt = x; else nh++
+      if (w == "say") say = x; else if (w == "more") more = x; else if (w == "option") opt = x; else if (w == "unlabelled") unl = 1; else nh++
     } else if (w == "first") {
       at = index(x, " act "); if (at == 0) { prob("AS1", "line " FNR " (" ref "): first names no act"); continue }
       a = trim(substr(x, at + 5)); x = qtok(trim(substr(x, 1, at - 1)))
@@ -39952,7 +39954,6 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
       if (!isact(a)) prob("AS1", "line " FNR " (" ref "): first names the act \"" a "\", none the grammar admits")
     } else if (w == "thin" && x == "") thin = 1
     else if (w == "together" && x == "") tog = 1
-    else if (w == "unlabelled" && x == "") unl = 1
     else if (w == "act") { act = x; if (!isact(x)) prob("AS1", "line " FNR " (" ref "): the act \"" x "\" is none the grammar admits") }
     else if (w == "silent" && (x == "1" || x == "2")) sil = x + 0
     else prob("AS1", "line " FNR " (" ref "): the segment \"" s "\" is none the grammar admits")
@@ -40406,16 +40407,17 @@ as14_assert() {
     PASS "AS14: each style's draws are drawn on a sheet that gives a paired reply unlabelled — $(awk -F'\t' '$1 == "C" { printf "%s: %s; ", $2, $3 }' <<<"$p")so an ask on doubt can arise in each. CONTROLS: with TE's pair labelled in a copy, it names warm, brisk and gentle; with the pair moved to GS, warm in every draw, it names exactly brisk and gentle"
   fi
 }
-AS_C14="$(as_ctl c14 sheet-te.txt '{ gsub(/ ; unlabelled/, "") } { print }')"
-AS_C14G="$(as_ctl c14g sheet-gs.txt '/^F (can-travel|blackout) = / { $0 = $0 " ; unlabelled" } { print }')"
-LC_ALL=C awk '{ gsub(/ ; unlabelled/, "") } { print }' "$AS_DIR/sheet-te.txt" > "$AS_C14G/sheet-te.txt"
+AS_C14="$(as_ctl c14 sheet-te.txt '{ gsub(/ ; unlabelled[^;]*/, "") } { print }')"
+AS_C14G="$(as_ctl c14g sheet-gs.txt '/^F (can-travel|blackout) = / { $0 = $0 " ; unlabelled «" $2 " again.»" } { print }')"
+LC_ALL=C awk '{ gsub(/ ; unlabelled[^;]*/, "") } { print }' "$AS_DIR/sheet-te.txt" > "$AS_C14G/sheet-te.txt"
 as14_assert
 md_flips as_style_doubt 'AS14' as14_assert
-as_more AS1c AS1 "$(as_ctl c1c sheet-te.txt '/^F rather-skip = / { gsub(/ ; unlabelled/, "") } { print }')" sheet-te.txt "TE's Rather skip labelled and its Would love still given unlabelled" "no other field of Destination leanings is"
+as_more AS1c AS1 "$(as_ctl c1c sheet-te.txt '/^F rather-skip = / { gsub(/ ; unlabelled[^;]*/, "") } { print }')" sheet-te.txt "TE's Rather skip labelled and its Would love still given unlabelled" "no other field of Destination leanings is"
+as_more AS1d AS1 "$(as_ctl c1d sheet-te.txt '/^F would-love = / { sub(/ ; unlabelled[^;]*/, " ; unlabelled") } { print }')" sheet-te.txt "TE's Would love given unlabelled with no text for the pair asked again" "unlabelled carries no «quoted» text"
 
 # AS10 — a value string stands inside no other quoted string of its sheet.
 AS_C10="$(as_ctl c10 sheet-of.txt '{ sub(/«Long coach journeys\.»/, "«Anywhere with a good market.»") } { print }')"
-as_assert AS10 "$AS_C10" sheet-of.txt "OF's Rather skip answered in Would love's words" "stands inside «Anywhere with a good market.»" "every value string — a say, more or option of a field the sheet answers, and every not-here sentence — stands inside no other quoted string of its sheet, so a string found in a reply names one item"
+as_assert AS10 "$AS_C10" sheet-of.txt "OF's Rather skip answered in Would love's words" "stands inside «Anywhere with a good market.»" "every value string — a say, more, option or unlabelled text of a field the sheet answers, and every not-here sentence — stands inside no other quoted string of its sheet, so a string found in a reply names one item"
 md_flips as_lint 'AS10' as_assert AS10 "$AS_C10" sheet-of.txt "OF's Rather skip answered in Would love's words" "stands inside «Anywhere with a good market.»" "every value string stands inside no other"
 
 # AS11 — the compare. AS_MOCK_FN writes a clean draw from a sheet: each field put once, in the
