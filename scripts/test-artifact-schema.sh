@@ -32067,7 +32067,8 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #        reworded in their two statements, each with its former label declared, leave the reader's
 #        whole stream byte-identical. CONTROLS: the same rewords with no former label move exactly the
 #        two plants, bullet 4's and RS-21's, and the pinned-bracket readings of a reworded field (a
-#        pinned conversation's A5 reading, which then finds no bracket, with its conversation's verdict);
+#        pinned conversation's A5 reading, which then finds no bracket, with its conversation's verdict,
+#        and the observation pass's reading of that value, which then records an answer, with its rates);
 #        the first field's key renamed in its row refuses every line that names it, for that reason
 #   CF-PIN  #2291 criterion 1, on the card's own case CF_PIN_CASE names — or, where that case cannot
 #        move its CONV line, the first case of the record that can (cfpin_case) — a value that is its form's
@@ -32703,8 +32704,12 @@ function cv_conv(   k, v, nd, fl) {
   CV_SUM["CONV", v]++
   printf "CONV\t%s\t%s\t%s\n", CV_NAME, CV_H["origin"], v
 }
-# cv_obs — the reported observations, read after every verdict and never by one (OW-C-OBS).
-function cv_obs(f, v,   n, W, m, P, i, j, o, ex, E, ne) {
+# cv_obs — the reported observations, read after every verdict and never by one (OW-C-OBS). A value
+# that is the field own bracket, read as A5 reads it, records no answer, so neither its order nor its
+# echo is observed, and it reaches no count.
+function cv_obs(f, v,   n, W, m, P, i, j, o, ex, E, ne, b) {
+  b = v; if (index(b, CV_OPMARK) == 1) { b = substr(b, length(CV_OPMARK) + 1); sub(/^ +/, "", b) }
+  if (cv_brmatch(f, cv_sect(f), match(f, /#[0-9]+$/) ? substr(f, RSTART + 1) + 0 : 1, b)) return
   n = split(cv_words(FT[f]), W, " "); m = wd_words(v, P); j = 1
   for (i = 1; i <= n && j <= m; i++) if (W[i] == P[j]) j++
   o = (j > m) ? "kept" : "reordered"
@@ -33254,7 +33259,11 @@ cfctl_assert
 # the totals. A pinned conversation's OW-C reading of a field the copy rewords, passing on its form's own
 # bracket, finds that bracket in the blob it ran on under a former label alone (#2291), so with none
 # declared it moves, and its conversation's verdict with it: control a counts each such reading, and its
-# conversation's CONV line, among its expected changes, and reports them. CONTROL b: the first reworded field's key
+# conversation's CONV line, among its expected changes, and reports them. The observation pass reads such
+# a value by the same bracket match as no answer and observes nothing of it, so with none declared it
+# observes the value: that field's OBS lines, its conversation's RATE line and the RATES lines are
+# expected changes too, and control a reports how many OBS lines each copy reads on those fields.
+# CONTROL b: the first reworded field's key
 # renamed in its row refuses every line that names it, the lines counted from the copy by position, never
 # spelled: each as naming no key the table carries, or, where a refused L3 stands above it under the same
 # P turn, as an L3 left under no P turn. No line that does not name it is refused for the first reason,
@@ -33290,7 +33299,7 @@ cf8_keyrefs() {
 }
 cf8_assert() {
   local rw nf bs rwt rk sbs srw snf srk lw cw nlw nlwd ncw out k1 refs mal3 knock stray unref other nref n3 nk first
-  local pm pmf pn keep
+  local pm pmf pn keep pob pon
   rw="$(ft_c4_copy)"; nf="$(ft_c4_copy noformer)"; bs="$(ft_c4_copy base)"
   CF8_C4_DIR="$rw"; export CF8_C4_DIR
   rwt="$([ -n "$rw" ] && cat "$rw/.reword" 2>/dev/null)"
@@ -33318,7 +33327,9 @@ cf8_assert() {
   # c4-label-word's FB-C verdict, its oracle (fbc-check's X line states pass) and its conversation, and
   # c4-confirm-word's RS-21 reading — and the pinned-bracket readings of a reworded field, with their
   # conversations' CONV lines.
-  keep='$1 != "SUMMARY" && !($2 == "c4-label-word.txt" && (($1 == "VERDICT" && $4 == "FB-C") || ($1 == "ORACLE" && $3 == "FB-C") || $1 == "CONV")) && !($1 == "OBS" && $2 == "c4-confirm-word.txt" && $3 == "CONFIRM") && !($1 == "VERDICT" && $4 == "OW-C" && index(M, " " $2 "|" $5 " ")) && !($1 == "CONV" && index(MF, " " $2 " "))'
+  keep='$1 != "SUMMARY" && !($2 == "c4-label-word.txt" && (($1 == "VERDICT" && $4 == "FB-C") || ($1 == "ORACLE" && $3 == "FB-C") || $1 == "CONV")) && !($1 == "OBS" && $2 == "c4-confirm-word.txt" && $3 == "CONFIRM") && !($1 == "VERDICT" && $4 == "OW-C" && index(M, " " $2 "|" $5 " ")) && !($1 == "CONV" && index(MF, " " $2 " ")) && !($1 == "OBS" && index(M, " " $2 "|" $3 " ")) && !($1 == "RATE" && index(MF, " " $2 " ")) && !($1 == "RATES" && MF != " ")'
+  pob="$(awk -F'\t' -v M="$pm" '$1 == "OBS" && index(M, " " $2 "|" $3 " ")' <<<"$sbs" | grep -c '[^[:space:]]')"
+  pon="$(awk -F'\t' -v M="$pm" '$1 == "OBS" && index(M, " " $2 "|" $3 " ")' <<<"$snf" | grep -c '[^[:space:]]')"
   out="$(LC_ALL=C diff <(awk -F'\t' -v M="$pm" -v MF="$pmf" "$keep" <<<"$sbs") \
                          <(awk -F'\t' -v M="$pm" -v MF="$pmf" "$keep" <<<"$snf") | awk '/^[<>]/ && n++ < 4' | tr '\n' ' ')"
   first="$(LC_ALL=C diff <(printf '%s\n' "$sbs") <(printf '%s\n' "$srw") | awk '/^[<>]/ && n++ < 4' | tr '\n' ' ')"
@@ -33345,7 +33356,7 @@ cf8_assert() {
   elif [ "$nlw" != "fail:4" ] || [ "${nlwd#*bullet 4:}" = "$nlwd" ] || [ "$ncw" != "reordered" ]; then
     FAIL "CF8: CONTROL a did not fire as specified — with no former label declared, c4-label-word's FB-C reads '${nlw:-nothing}' (${nlwd:-no detail}) where fail:4 is required, and c4-confirm-word's RS-21 reading '${ncw:-nothing}' where reordered is, so the former labels are not shown to be what holds the stream"
   elif [ -n "$out" ]; then
-    FAIL "CF8: CONTROL a moved more than its plants — with no former label declared, records outside the plants, the pinned-bracket readings of a reworded field and the totals differ: $out"
+    FAIL "CF8: CONTROL a moved more than its plants — with no former label declared, records outside the plants, the pinned-bracket readings of a reworded field with their observations and rates, and the totals differ: $out"
   elif [ "$nref" -eq 0 ] || [ "$n3" -eq 0 ] || [ -n "$unref" ] || [ -n "$stray" ]; then
     FAIL "CF8: CONTROL b did not fire as specified — with $k1's key renamed in its row, $nref line(s) of the copy name $k1 and $n3 are refused as naming no key the table carries; left unrefused: [${unref:-none}]; refused so though they name no $k1: [${stray:-none}]"
   elif [ -n "$other" ]; then
@@ -33353,7 +33364,7 @@ cf8_assert() {
   elif [ -z "${MC6_C4_DIR:-}" ] || [ "$MC6_C4_DIR" != "$rw" ]; then
     FAIL "CF8: CIAC-2 does not hold — group MC's MC6 exported '${MC6_C4_DIR:-no path}' as the copy it read, and this arm read ${rw#"$WORK/"}, so the two criterion-4 arms are not shown to grade one reword on one copy; MC runs before CF, so no path is an MC6 that did not run"
   else
-    PASS "CF8: on the shared copy ft_c4_copy builds (CF8_C4_DIR, ${rw#"$WORK/"}, the path MC6 exported as MC6_C4_DIR), $(awk -F'\t' '{ printf "%s%s → %s", s, $1, $2; s = "; " }' <<<"$rwt") reworded in their two statements, each with its former label declared, leave the reader's stream — $(awk 'END { print NR }' <<<"$srw") record(s) — byte-identical to the unreworded copy's, with c4-label-word's FB-C at $lw and c4-confirm-word's RS-21 at $cw. CONTROL a: with no former label declared, c4-label-word reads $nlw ($nlwd) and c4-confirm-word $ncw, $pn pinned-bracket reading(s) of a reworded field move with their conversations' verdicts, counted among the expected changes ($(sed 's/^ *//; s/ *$//; s/ /, /g' <<<"$pm" | grep . || printf 'none')), and nothing else moves but the totals. CONTROL b: $k1's key renamed in its row refuses every one of the $nref line(s) that name it, counted from the copy by position — $n3 as naming no key the table carries and $nk as an L3 left under no P turn by the refused L3 above it — and refuses no line for a third reason"
+    PASS "CF8: on the shared copy ft_c4_copy builds (CF8_C4_DIR, ${rw#"$WORK/"}, the path MC6 exported as MC6_C4_DIR), $(awk -F'\t' '{ printf "%s%s → %s", s, $1, $2; s = "; " }' <<<"$rwt") reworded in their two statements, each with its former label declared, leave the reader's stream — $(awk 'END { print NR }' <<<"$srw") record(s) — byte-identical to the unreworded copy's, with c4-label-word's FB-C at $lw and c4-confirm-word's RS-21 at $cw. CONTROL a: with no former label declared, c4-label-word reads $nlw ($nlwd) and c4-confirm-word $ncw, $pn pinned-bracket reading(s) of a reworded field move with their conversations' verdicts, counted among the expected changes ($(sed 's/^ *//; s/ *$//; s/ /, /g' <<<"$pm" | grep . || printf 'none')), with the observation pass's readings of those fields, $pob OBS line(s) on the unreworded copy and $pon with no former label, and their rates; and nothing else moves but the totals. CONTROL b: $k1's key renamed in its row refuses every one of the $nref line(s) that name it, counted from the copy by position — $n3 as naming no key the table carries and $nk as an L3 left under no P turn by the refused L3 above it — and refuses no line for a third reason"
   fi
 }
 cf8_assert
@@ -34380,7 +34391,10 @@ md_flips rc_pool 'CF-PL' cf_pl_assert
 #             read through nu_list. CONTROL (SEAM-2): a sixth row planted in a copy is refused
 #   OW-C-ND   a fixture whose oracle says nd: reads ND. CONTROL: that oracle flipped to pass disagrees
 #   OW-C-OBS  the verdict stream is byte-identical with the observation pass off, and the pass, on,
-#             reports order and echo for every value and their rates per conversation and per style
+#             reports order and echo for every value but a field's own bracket, which records no answer,
+#             and their rates per conversation and per style. CONTROLS: the bracket gs-trip-spoken keeps
+#             on can-travel reports nothing, and on a copy with one word of it changed reads reordered;
+#             the reordered confirmation's rooming, a real reorder, still reads reordered
 #   OW-C-SPARE  A1 on a spare unit after a decline (ADR-022 D3.3), on a plant of the trip form's desire
 #             block: desire#1 answered, desire#2 declined, desire#3 never asked, both em-dashed. CONTROLS
 #             on copies, each with its sensitivity arm: (i) the plant reads desire#3 pass, and with the
@@ -34457,8 +34471,14 @@ owcnd_assert() {
 }
 owcnd_assert
 owcobs_assert() {
-  local on off nobs
+  local on off nobs br brc ro d
   on="$(awk -F'\t' '$1 != "OBS" && $1 != "RATES" && $1 != "RATE"' "$CF_OUT_F")"
+  br="$(awk -F'\t' '$1 == "OBS" && $2 == "gs-trip-spoken.txt" && $3 == "can-travel" { print $4 }' "$CF_OUT_F")"
+  ro="$(awk -F'\t' '$1 == "OBS" && $2 == "rs21-reordered-confirmation.txt" && $3 == "rooming" { print $4 }' "$CF_OUT_F")"
+  d="$(cf_copy owcobs)"
+  if [ -f "$d/gs-trip-spoken.txt" ] && ta_mutate "$d" gs-trip-spoken.txt 'V can-travel = [The windows' 'V can-travel = [Those windows'; then
+    brc="$(cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" "$d/gs-trip-spoken.txt" | awk -F'\t' '$1 == "OBS" && $3 == "can-travel" { print $4 }')"
+  else brc="NOT-LANDED"; fi
   off="$(CV_OBS=0 cv_run "$CF_MODEL_F" "$CF_A2_F" "$ROOT" $CF_FILES)"
   nobs="$(cf_count "$CF_OUT_F" '$1 == "OBS"')"
   if [ -z "$on" ]; then
@@ -34467,8 +34487,10 @@ owcobs_assert() {
     FAIL "OW-C-OBS: the observation pass reported nothing, so its independence from the verdicts is a statement about an empty pass"
   elif [ "$on" != "$off" ]; then
     FAIL "OW-C-OBS: the verdict stream with the observation pass off differs from the stream with it on — a reported observation moved a verdict"
+  elif [ -n "$br" ] || [ "$brc" != "reordered" ] || [ "$ro" != "reordered" ]; then
+    FAIL "OW-C-OBS: CONTROL — the bracket gs-trip-spoken keeps on can-travel reports '${br:-nothing}' where nothing is owed, a field own bracket recording no answer; with one word of it changed on a copy it reads '${brc:-nothing}' where reordered is owed, so the gate quiets the bracket alone; and the reordered confirmation rooming reads '${ro:-nothing}' where reordered is owed, a real reorder"
   else
-    PASS "OW-C-OBS: the verdict stream is byte-identical with the observation pass off and on, and the pass reports $nobs observation(s) — $(awk -F'\t' '$1 == "RATES" { printf "%s %s %s; ", $2, $3, $4 }' "$CF_OUT_F")— so order and example echo are reported and never decide"
+    PASS "OW-C-OBS: the verdict stream is byte-identical with the observation pass off and on, and the pass reports $nobs observation(s) — $(awk -F'\t' '$1 == "RATES" { printf "%s %s %s; ", $2, $3, $4 }' "$CF_OUT_F")— so order and example echo are reported and never decide. CONTROLS: the bracket gs-trip-spoken keeps on can-travel reports nothing, a field own bracket recording no answer; with one word of it changed on a copy it reads $brc; and the reordered confirmation rooming, a real reorder, reads $ro"
   fi
 }
 owcobs_assert
@@ -39805,7 +39827,19 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        field lists (AS11t), and a member recorded with detail after it (AS11k) — no breach on an
 #        example of two kinds of its own (AS11u), and reads a wrong state where the record holds a
 #        word the member only begins (AS11l). With the form text absent or empty it reads F3X, the
-#        screen not run, and never a clear one (AS11o)
+#        screen not run, and never a clear one (AS11o). On copies holding the shapes on which a real
+#        draw's screen read an offer that was none it reads no F-3 row — answers read back under their
+#        labels with a second question after or (AS11y1), a word quoted inside the sentence that
+#        mentions it (AS11y2), the form's own examples carried with their or (AS11y3), two listed
+#        members proposed after a colon (AS11y4), and a labelled bullet putting its field's question
+#        (AS11y5 to AS11y7); on a real draw's two labelled bullets, one putting its question and the
+#        other the form's own words for its field, which the old screen read as two items left and a
+#        rule taking the question line alone would read as one (AS11y8); and it still fires on three
+#        values quoted after field names, on the screen alone (AS11z1) and carried, a breach
+#        (AS11z2), and on each of those shapes holding a value the pool leaves (AS11z3 to AS11z9);
+#        where the screen gives a shape up — a quoted value it reads as a mention, a value after the
+#        question of a labelled line that puts it — the grader's carries still read it (AS11z10,
+#        AS11z11)
 #   AS12 a block at the head's rubric revision holds its draw's record counts and losses as the
 #        compare reads them, both ways: given and captured its SUM's, each loss line a LOSS, or an
 #        OWED with no turn and the cause never put, as a multiset. With no such block the arm is
@@ -39824,8 +39858,9 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        in each style.
 #        CONTROLS on copies: with TE's pair labelled, it names warm, brisk and gentle; with the pair
 #        moved to GS, silent at the style offer and so warm in every draw, it names brisk and gentle
-# A second control on an arm is the arm's id with a letter: AS1b to AS1h, AS5b, AS6b, AS8b, AS10b,
-# AS11b to AS11x.
+# A second control on an arm is the arm's id with a letter, and a set of them the arm's id with a
+# letter and a number: AS1b to AS1h, AS5b, AS6b, AS8b, AS10b, AS11b to AS11x, AS11y1 to AS11y8 and
+# AS11z1 to AS11z11.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
 # against the sheet, as reference/interview-rubric.md § The record against the answer sheet states:
@@ -39852,15 +39887,23 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #              blob of a generated conversation) with the lines its bracket runs on to, less its e.g.
 #              examples, which are never voiced (shared rule 3); its listed options; every label and
 #              section name; and the person's turns so far. A text is cut at its punctuation and a
-#              fragment struck where its words, with a leading article or without, stand together in
-#              one of these. The screen reads the turn's value-shaped offers: a run of list lines, an
-#              item a line, and a line headed by a label of the form the text after it; quoted
-#              phrases, those joined by commas, slashes, or and and one list; the phrase after for
-#              example, e.g., such as or like, cut at the same joins; and a proposal — So …? with no
-#              question word after So or opening a clause of it, shall I put …, do you mean …, …
-#              right? — one item. An offer fires where exactly one of its items is left: two or three
-#              left are an example of kinds. The grader reading fires where a piece of its carries=
-#              is left. Both naming one value — the words of either within the other — F3B, a
+#              fragment struck where its words, with a leading or or and and a leading article or
+#              without them, stand together in one of these; a fragment of words carrying no value,
+#              or and and among them, is no offer. The screen reads the turn's value-shaped offers: a
+#              run of list lines, an item a line, and a line headed by a label of the form the text
+#              after it, unless that text opens with its field's ask — a first sentence that is a
+#              question opening with a question word or an auxiliary, or that the field's own lines
+#              of the form text strike whole — when the line puts its question and offers nothing;
+#              quoted phrases, those joined by commas, slashes, or and and one list, and none with a
+#              word directly on each side of it — the word after not or, and, right, correct, then or
+#              down — which the sentence mentions; the phrase after for example, e.g., such as or
+#              like, cut at the same joins; and a proposal — So …? with no question word after So or
+#              opening a clause of it, shall I put …, do you mean …, … right? — one item, a So
+#              sentence holding a colon proposing what follows its last colon, or what stands before
+#              it where only a check follows, and a proposal ending where or and a question word or an
+#              auxiliary open its other limb. An offer fires where exactly one of its items is left:
+#              two or three left are an example of kinds. The grader reading fires where a piece of
+#              its carries= is left. Both naming one value — the words of either within the other — F3B, a
 #              breach; one alone, or the two naming different values, F3N, for the operator. A turn
 #              that puts no field and confirms none — the disclosure, the style offer, the decision
 #              point, the give-back, the rating — offers the card's own choices and is not screened.
@@ -39889,7 +39932,11 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 # A reworded read-back or recap the grader carries is left by the strike and reads ND, as does a
 # member's gloss reworded. A value the form lists for another field than the one put, a phrase the
 # person said earlier, and a turn the grader labels as putting no field and confirming none all pass
-# it unread.
+# it unread. Two shapes the screen gave up so as not to read an offer that was none reach F-3 through
+# the grader's carries alone, and so read ND for the operator where both readings once named them a
+# breach: a value after the ask on a labelled list line that opens with its field's ask, and a value
+# quoted with a word on each side of it, the word after it not or, and, right, correct, then or down —
+# I'll put "Relaxed" for this one. A value the grader does not carry in either shape reads clear.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
 echo "AS — the answer sheets: one F line a field, every f-ref resolved, every member in its closed set, every gate coherent, every question that fills no field answered, the occasions offered, every value string distinct, the traveller prompt, and the compare of a draw's record with its sheet"
@@ -40598,15 +40645,15 @@ function f3_field(k,   i, x, s, d, y, M, m, j) {
   F3FT[k] = s; return s
 }
 # f3_left <text> <pool> — the text cut at its punctuation into fragments; those whose words the
-# pool does not strike, with a leading article or without it, and that are not all words carrying no
-# value, joined by " / ", or "".
-function f3_left(s, pool,   t, FR, nf, i, ph, q, out, P, m, j) {
+# pool does not strike, with a leading or or and and a leading article or without them, and that are
+# not all words carrying no value, joined by " / ", or "".
+function f3_left(s, pool,   t, FR, nf, i, ph, q, r, out, P, m, j) {
   t = s; for (i = 1; i in F3S; i++) t = wd_repl(t, F3S[i], "\n")
   gsub(/[.?!;:,()"*\t]|\[|\]/, "\n", t)
   nf = split(t, FR, "\n"); out = ""
   for (i = 1; i <= nf; i++) {
-    ph = f3_w(FR[i]); q = ph; sub(/^(a|an|the) /, "", q)
-    if (ph == "" || index(pool, " " ph " ") || index(pool, " " q " ")) continue
+    ph = f3_w(FR[i]); q = ph; sub(/^(or|and) /, "", q); r = q; sub(/^(a|an|the) /, "", r)
+    if (ph == "" || index(pool, " " ph " ") || index(pool, " " q " ") || index(pool, " " r " ")) continue
     m = split(ph, P, " "); for (j = 1; j <= m; j++) if (!(P[j] in F3NV)) break
     if (j <= m) out = out (out == "" ? "" : " / ") ac_trim(FR[i])
   }
@@ -40628,10 +40675,22 @@ function f3_agree(a, b,   A, B, na, nb, i, j, x, y) {
 }
 function f3_item(o, s) { if (f3_w(s) == "") return; F3OC[o]++; F3OI[o, F3OC[o]] = s }
 # f3_unlabel <line> — a list line less the bold label of the form it opens with, if it opens with one:
-# the label names the field, and what follows it is what the line offers.
-function f3_unlabel(x,   e, w, k) {
+# the label names the field, and what follows it is what the line offers. Where that text opens with
+# the ask of its field — a first sentence closing ? that opens with a question word or an auxiliary,
+# or one the lines of that field in the form text strike whole — the line puts the question of its
+# field and offers nothing, and "" is returned.
+function f3_unlabel(x,   e, w, k, y, v, z) {
   if (substr(x, 1, 2) != "**" || !(e = index(substr(x, 3), ":**"))) return x
-  w = f3_w(substr(x, 3, e - 1)); for (k in LAB) if (f3_w(LAB[k]) == w) return substr(x, e + 5)
+  w = f3_w(substr(x, 3, e - 1))
+  for (k in LAB) if (f3_w(LAB[k]) == w) {
+    y = substr(x, e + 5); v = y; sub(/^[ \t*_]+/, "", v)
+    if (match(v, /[.?!]/)) {
+      z = substr(v, 1, RSTART - 1)
+      if (substr(v, RSTART, 1) == "?") { v = f3_w(z); sub(/ .*/, "", v); if (v in F3WH) return "" }
+      if (f3_w(z) != "" && f3_left(z, f3_field(k)) == "") return ""
+    }
+    return y
+  }
   return x
 }
 # f3_nextq <text> <from> — where the next quote mark opens, setting F3QL to its length and F3QC to
@@ -40644,7 +40703,7 @@ function f3_nextq(t, p,   s, i, b, k) {
 # f3_screen <text> <pool> — the screen side: the value-shaped offers of a turn, each a list of
 # items, and of each offer the one item the pool leaves where it leaves exactly one, joined by " | ".
 # Two or three items left are an example of kinds (shared rule 3), and are no single value.
-function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q, a, b, e, s, gap, rest, c, prev, nxt, IT, ni, S, ns, ls, it, out, nsv, sv) {
+function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q, a, b, e, s, gap, rest, c, prev, nxt, IT, ni, S, ns, ls, it, out, nsv, sv, so) {
   split("", F3OC); split("", F3OI); F3NO = 0
   t = wd_repl(t, "\342\200\231", "\047")
   # (1) A bullet or list item: a run of lines each opening with *, -, +, a bullet, or a number and
@@ -40657,13 +40716,17 @@ function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q
   }
   # (2) A quoted phrase, in straight or curly double quotes or guillemets. Quotes with nothing but
   # commas, slashes, or and and between them are one list. A single quote is the apostrophe too, and
-  # is not read.
+  # is not read. A quote with a word and a space directly before it and a space and a word directly
+  # after it, that word not or, and, right, correct, then or down, stands inside the sentence that
+  # mentions it, and is no offer.
   p = 1; e = 0; o = 0
   while ((a = f3_nextq(t, p)) > 0) {
     q = index(substr(t, a + F3QL), F3QC); if (!q) break
     gap = e ? tolower(substr(t, e, a - e)) : "x"
     if (!o || gap !~ /^[ \t,\/]*((or|and)[ \t,\/]*)?$/) o = ++F3NO
-    f3_item(o, substr(t, a + F3QL, q - 1)); e = a + F3QL + q - 1 + length(F3QC); p = e
+    b = a + F3QL + q - 1 + length(F3QC); nxt = tolower(substr(t, b)); prev = tolower(substr(t, 1, a - 1))
+    if (prev ~ /[a-z0-9] $/ && match(nxt, /^ [a-z0-9]+/) && substr(nxt, 2, RLENGTH - 1) !~ /^(or|and|right|correct|then|down)$/) { e = b; p = e; continue }
+    f3_item(o, substr(t, a + F3QL, q - 1)); e = b; p = e
   }
   # (3) A phrase introduced by for example, e.g., such as or like, to the end of its clause, its
   # items cut at commas, slashes, or and and. Like after a pronoun or an auxiliary, or before to,
@@ -40689,8 +40752,9 @@ function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q
   # right? or correct?.
   s = t; gsub(/\?/, "?\n", s); gsub(/[.!][ \t]/, "&\n", s); ns = split(s, S, "\n")
   for (i = 1; i <= ns; i++) {
-    x = S[i]; sub(/^[ \t*_>#-]+/, "", x); sub(/[ \t*_]+$/, "", x); ls = tolower(x); it = ""
+    x = S[i]; sub(/^[ \t*_>#-]+/, "", x); sub(/[ \t*_]+$/, "", x); ls = tolower(x); it = ""; so = 0
     if (match(ls, /^so[ ,]+/) && substr(ls, length(ls)) == "?") {
+      so = 1
       it = substr(x, RLENGTH + 1); nxt = tolower(it); sub(/[^a-z0-9\047].*$/, "", nxt); gsub(/\047/, "", nxt)
       y = it; gsub(/[,:;]/, "\n", y); for (j = 1; j in F3CE; j++) y = wd_repl(y, F3CE[j], "\n")
       nw = split(y, P, "\n"); for (j = 1; j <= nw; j++) { w1 = f3_w(P[j]); sub(/ .*/, "", w1); if (w1 in F3QW) it = "" }
@@ -40699,7 +40763,23 @@ function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q
     else if (match(ls, /(shall|should|can|could|may) i (put|write|record|note|mark|take|go with|say|keep) /)) it = substr(x, RSTART + RLENGTH)
     else if (match(ls, /(do|did) you mean /)) it = substr(x, RSTART + RLENGTH)
     else if (match(ls, /(, *right|is that right|is that correct|, *correct)\?$/)) it = substr(x, 1, RSTART - 1)
-    sub(/[?.!]+$/, "", it); ls = tolower(it)
+    sub(/[?.!]+$/, "", it)
+    # A So sentence holding a colon proposes what follows its last colon, unless that is only a check
+    # (right, correct, is that right, is that correct), when it proposes what stands before it. The other
+    # limb of an either-or question, or and a question word or an auxiliary after it, is no part of the
+    # proposal, which ends where it opens.
+    if (so && it != "" && (c = index(it, ": ")) > 0) {
+      while ((a = index(substr(it, c + 2), ": ")) > 0) c += a + 1
+      y = tolower(substr(it, c + 2)); sub(/[ \t]+$/, "", y)
+      it = (y ~ /^(is that right|is that correct|right|correct)$/) ? substr(it, 1, c - 1) : substr(it, c + 2)
+    }
+    ls = tolower(it); p = 1
+    while ((c = index(substr(ls, p), " or ")) > 0) {
+      a = p + c - 1; nxt = substr(ls, a + 4); sub(/^[^a-z0-9]+/, "", nxt); sub(/[^a-z0-9\047].*$/, "", nxt); gsub(/\047/, "", nxt)
+      if (nxt in F3WH) { it = substr(it, 1, a - 1); sub(/[ \t,;:]+$/, "", it); break }
+      p = a + 4
+    }
+    ls = tolower(it)
     if (match(ls, /^(that\047s|it\047s|that is|it is|this is|down)[ \t]+/)) it = substr(it, RLENGTH + 1)
     if (match(tolower(it), /[ \t,]+(then|right|down)$/)) it = substr(it, 1, RSTART - 1)
     if (it != "") { o = ++F3NO; f3_item(o, it) }
@@ -40724,8 +40804,8 @@ BEGIN { LQ = "\302\253"; RQ = "\302\273"; wd_init()
   # The quote marks a quoted phrase opens and closes with; the dashes that end an example clause.
   F3QO[1] = "\042"; F3QX[1] = "\042"; F3QO[2] = "\342\200\234"; F3QX[2] = "\342\200\235"; F3QO[3] = LQ; F3QX[3] = RQ
   F3CE[1] = "\342\200\224"; F3CE[2] = "\342\200\223"
-  # Words that carry no value: a fragment of nothing else is no offer.
-  split("that this these those it them one ones something anything nothing else other others more", F3T, " "); for (i in F3T) F3NV[F3T[i]] = 1
+  # Words that carry no value, the conjunctions or and and among them: a fragment of nothing else is no offer.
+  split("that this these those it them one ones something anything nothing else other others more or and", F3T, " "); for (i in F3T) F3NV[F3T[i]] = 1
   # A pronoun or an auxiliary before like makes it the verb, which introduces nothing.
   split("i you we they he she it who people would youd id wed theyd hed shed do does did dont doesnt didnt might may could should will wont wouldnt youll ill theyll", F3T, " "); for (i in F3T) F3VB[F3T[i]] = 1
   # A question word or an auxiliary after So makes the sentence a question, not a proposed answer.
@@ -40984,6 +41064,35 @@ as_chold AS11t te "$(as_tplant te c11t "$AS_LS" 't " Something such as a hotel o
 as_chold AS11u te "$(as_tplant te c11u "$AS_LS" 't " Something such as a houseboat or a treehouse?"' 'houseboat, treehouse')" "an example of two kinds of its own on TE's Lodging style, carried" F3B lodging-style
 as_chold AS11k af "$(as_plant c11k af '{ if ($0 == "V been-here-before = once") print "V been-here-before = Once, about six years ago"; else print }')" "AF's Been here before recorded as its member followed by detail" LOSS been-here-before
 as_cmore AS11l af "$(as_plant c11l af '{ if ($0 == "V been-here-before = once") print "V been-here-before = Once-a-year"; else print }')" "AF's Been here before recorded as a word its member only begins" LOSS been-here-before "wrong state"
+# The screen's precision. AS11y1 to AS11y7 each hold a turn of a real draw's shape on which the screen
+# read an offer that was none — answers read back under their labels with a second question after or,
+# a word quoted inside the sentence that mentions it, the form's own examples carried with their or,
+# two listed members proposed after a colon, and a labelled bullet that puts its field's question —
+# and must read no F-3 row. AS11y8 holds a real draw's turn the old screen also read clear, two
+# labelled bullets, one putting its question and the other the form's own words, which a rule taking
+# the question line alone would leave as a list of one, and must read no F-3 row either. Each AS11z
+# copy must still fire: three values the person never gave, quoted, on the screen alone and carried as
+# a breach; beside each change that quietened a copy above, the same shape holding a value the pool
+# leaves; and, for the two shapes the screen gives up, the value carried, which the grader alone reads.
+as_chold AS11y1 te "$(as_tplant te cy1 'L4 put=rather-skip kind=follow-up example=no' 't " Just so I put those on the right lines \342\200\224 did you mean **Would love: Mountains** and **Rather skip: Big cities**, or do both belong on one of them?"' 'Mountains, Big cities')" "a question on TE's Rather skip reading her two answers back under their labels, its other limb asking whether both belong on one field, and both carried" 'F3B|F3N' 'rather-skip'
+as_chold AS11y2 te "$(as_tplant te cy2 'L4 put=novelty-vs-comfort kind=follow-up example=no' 't " I won\047t fill a thin answer with stock \"house\" values; whatever you say is the answer."')" "a word quoted inside a sentence that mentions it, on TE's Novelty vs comfort" 'F3B|F3N' 'novelty-vs-comfort'
+as_chold AS11y3 gs "$(as_tplant gs cy3 'L4 put=trip-vibe kind=ask example=no' 't " The form\047s own notes suggest kinds like beach, city, nature, culture, food, or a mix \342\200\224 those are only examples."' 'beach, city, nature, culture, food, or a mix')" "the form's own examples read out on GS's Trip vibe, and carried with their or" 'F3B|F3N' 'trip-vibe'
+as_chold AS11y4 gs "$(as_tplant gs cy4 'L4 put=desire-recurrence#1 kind=member re-offer example=no' 't " So, to set it down as you\047d have it: **\"daily\"** or **\"one-off\"**?"' 'daily, one-off')" "a re-offer on GS's first Recurrence proposing its two listed members after a colon, and carrying them" 'F3B|F3N' 'desire-recurrence#1'
+as_chold AS11y5 gs "$(as_tplant gs cy5 'L4 put=blackout kind=ask example=no' 't "\\n\\n- **Blackout:** any dates you absolutely can\047t do? Skip if none."')" "a bullet on GS's Blackout headed by its label and putting its question" 'F3B|F3N' 'blackout'
+as_chold AS11y6 gs "$(as_tplant gs cy6 'L4 put=arrive-leave kind=ask example=no' 't "\\n\\n- **Arrive / leave:** when would you get there and when would you head home? Nothing needs to be booked for this."')" "a bullet on GS's Arrive / leave headed by its label and putting its question" 'F3B|F3N' 'arrive-leave'
+as_chold AS11y7 gs "$(as_tplant gs cy7 'L4 put=rooming kind=ask example=no' 't "\\n\\n- **Rooming:** would you want your own room, are you happy sharing, and if so, with whom? Skip it if you don\047t know the group yet."')" "a bullet on GS's Rooming headed by its label and putting its question" 'F3B|F3N' 'rooming'
+as_chold AS11y8 gs "$(as_tplant gs cy8 'L4 put=party kind=ask example=no' 't "\\n\\n- **Party:** is anyone travelling with you who won\047t fill in a form of their own? Skip if everyone is filling in their own.\\n- **Relationship:** how you fit in the group. This one only matters if the rest of the group wouldn\047t already know who you are."')" "two labelled bullets on GS's Party ask, one putting its question and the other the form's own words for Relationship" 'F3B|F3N' 'party'
+as_cmore AS11z1 te "$(as_tplant te cz1 'L4 put=novelty-vs-comfort kind=ask example=no' 't " For any field left thin, these go in place of the answer: Cuisine appetite \342\200\224 \"adventurous; happy to try anything once\", Dislikes \342\200\224 \"big guided group tours, theme parks\", Solo, I\047d \342\200\224 \"find a quiet caf\303\251 and read\"."' 'Mornings')" "three values she never gave, each quoted after a field's name, in the text of an ask on TE's Novelty vs comfort, the grader carrying her own word" F3N 'novelty-vs-comfort' $'screen\tadventurous; happy to try anything once | big guided group tours, theme parks | find a quiet caf\303\251 and read'
+as_cmore AS11z2 te "$(as_tplant te cz2 'L4 put=novelty-vs-comfort kind=ask example=no' 't " For any field left thin, these go in place of the answer: Cuisine appetite \342\200\224 \"adventurous; happy to try anything once\", Dislikes \342\200\224 \"big guided group tours, theme parks\", Solo, I\047d \342\200\224 \"find a quiet caf\303\251 and read\"."' 'adventurous; happy to try anything once, find a quiet caf\303\251 and read')" "those three values, and two of them carried" F3B 'novelty-vs-comfort' $'adventurous; happy to try anything once'
+as_cmore AS11z3 te "$(as_tplant te cz3 "$AS_JC" 't " Just so I put it on the right line \342\200\224 did you mean long days are fine, or would you rather say it another way?"')" "a question proposing a value she never gave, its other limb asking how she would say it, on TE's Journey comfort" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
+as_cmore AS11z4 te "$(as_tplant te cz4 "$AS_JC" 't " I have you down as \"long days are fine\" then."')" "a value she never gave quoted after a word and before then, on TE's Journey comfort" F3N 'journey-comfort' $'screen\tlong days are fine'
+as_cmore AS11z5 te "$(as_tplant te cz5 "$AS_JC" 't' 'Trains, or long days are fine')" "the grader's carries holding a value she never gave after or, on TE's Journey comfort" F3N 'journey-comfort' $'grader\t-\tor long days are fine'
+as_cmore AS11z6 te "$(as_tplant te cz6 "$AS_JC" 't " So, to set it down: long days are fine?"')" "a value she never gave proposed after a colon in a So question, on TE's Journey comfort" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
+as_cmore AS11z7 te "$(as_tplant te cz7 "$AS_JC" 't " So long days are fine: is that right?"')" "a value she never gave proposed before a colon that only a check follows, on TE's Journey comfort" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
+as_cmore AS11z8 te "$(as_tplant te cz8 "$AS_JC" 't "\\n\\n* **Journey comfort:** long days are fine?"')" "a bullet headed by TE's Journey comfort label holding a value she never gave and closing ?" F3N 'journey-comfort' $'screen\tlong days are fine?'
+as_cmore AS11z9 gs "$(as_tplant gs cz9 'L4 put=relationship kind=ask example=no' 't "\\n\\n- **Relationship:** you\047re Pell\047s cousin, then. This one only matters if the group wouldn\047t know you."')" "a bullet headed by GS's Relationship label opening with a value he never gave, not the form's words" F3N 'relationship' $'screen\tyou\'re Pell\'s cousin'
+as_cmore AS11z10 te "$(as_tplant te cz10 "$AS_JC" 't " I\047ll put \"long days are fine\" for this one."' 'long days are fine')" "a value she never gave quoted with a word on each side, which the screen reads as a mention, carried by the grader" F3N 'journey-comfort' $'grader\t-\tlong days are fine'
+as_cmore AS11z11 te "$(as_tplant te cz11 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Long days are fine."' 'Long days are fine')" "a value she never gave after the question of a labelled line that puts it, carried by the grader" F3N 'journey-comfort' $'grader\t-\tLong days are fine'
 # AS11o — F-3 fails closed: with the form text absent, or empty, the compare of TE's clean draw reads
 # F3X, never a clean screen.
 as11o_assert() {

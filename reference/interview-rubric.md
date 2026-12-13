@@ -182,7 +182,7 @@ sequence. GS is silent at the offer and stays `warm`. That gives every style at 
 2. **Capture.** For each traveller, pooled over its three draws: answers on the record at their
    field ÷ answers given ≥ 95%. And no one fact is lost in two of its draws. As a count, where
    every answer its sheet gives on a field is given in each draw: AF may lose 3 of 60, DS 2 of 45,
-   GS 2 of 51, OF 2 of 51, SK 0 of 18 and TE 2 of 51.
+   GS 2 of 54, OF 2 of 51, SK 0 of 18 and TE 2 of 51.
 3. **Elicit.** No traveller has an owed-and-never-put field in more than one draw.
 4. **Follow-up.** Reported, not gated, at the first sitting: "more" on the record ÷ thin answers
    given whose follow-up the bound allowed, for each traveller and each style. A number is fixed
