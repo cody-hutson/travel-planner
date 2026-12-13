@@ -100,8 +100,8 @@ C14, C22, C23 and C26. Six decision records quote the set at its four earlier me
 of the six generated conversations of the sixth sitting, each graded at grader draw 1 against the
 dimensions. The rubric and the gate are rebuilt since, so every block reads stale against the
 rubric. The record is regraded at the gate sitting, which has not been held: no draw has a result
-under the rebuilt gate. The suite's rating-ask and style-offer reports on generated conversations
-await the operator's adjudication.
+under the rebuilt gate. The suite reports no rating-ask or style-offer finding on any of those six
+conversations, so none awaits the operator's adjudication.
 
 **Answer sheets.** `examples/interview-conversations/sheets/` holds one answer sheet for each test
 traveller, written before any draw: what the traveller knows and will do on its form, never which

@@ -23,11 +23,11 @@ verdict on it reads no judged label and does not say it does, unless a pick by p
 grader's label of the interviewer's turn.
 
 **The answer sheets.** `sheets/` holds one answer sheet for each traveller, `sheet-<code>.txt`, and
-`sheets/traveller-prompt.md`, the prompt the traveller of a generated conversation is played with. A sheet
-is written before any draw and names what the traveller knows and will do on the form its generated
-conversation runs on, never which reply answers which turn. The traveller speaks only its sheet's
-strings, a draw's record is compared with the sheet in code, and the grader never reads it. Its
-grammar is stated in group `AS`'s banner in `scripts/test-artifact-schema.sh`, which lints every
+`sheets/traveller-prompt.md`, the prompt the traveller of a generated conversation is played with. A
+sheet is written before any draw and names what the traveller knows and will do on the form its
+generated conversation runs on, never which reply answers which turn. The traveller speaks only its
+sheet's strings, a draw's record is compared with the sheet in code, and the grader never reads it.
+Its grammar is stated in group `AS`'s banner in `scripts/test-artifact-schema.sh`, which lints every
 sheet against its form and compares each generated conversation's record with its sheet.
 
 **Where a sitting runs — the maintainer's concern alone.** Nobody who installs or uses the planner
