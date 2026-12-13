@@ -488,7 +488,8 @@
 #        capture counts, each derived from its sheet (AS9); every value string distinct (AS10);
 #        and the compare of a draw's record with its sheet, clean on a draw written from each
 #        sheet, firing on each planted fault and holding on each green twin (AS11); and a floors
-#        block's record counts and losses, the compare's reading of its draw (AS12). Each arm has a
+#        block's record counts and losses, the compare's reading of its draw (AS12); and each
+#        style offered an occasion for every floor by the sheets it draws on (AS13). Each arm has a
 #        control on a copy
 #   RS   the two rosters that DESCRIBE this suite — the coverage boundary in
 #        .github/workflows/artifact-schema.yml and THIS BLOCK — each set-diffed BOTH WAYS
@@ -39782,6 +39783,13 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        VACUOUS. CONTROLS on a copy whose first generated conversation's block is a floors block
 #        filled from the compare: that block, green; its given count changed, a loss line dropped,
 #        and a loss line the compare does not read, each red
+#   AS13 each style's draws are offered an occasion for every floor by the sheets they are drawn
+#        on, so condition 7 of the rubric's § The threshold, each style meeting condition 1 on its own,
+#        can be met. A sheet's slots take warm, brisk and gentle in order, and warm where its Q
+#        style#<n> line is silent. A sheet offers F-1 where it utters a skip or a decline; F-2 where
+#        it gives a thin answer or a silence, the follow-up or the re-offer each invites; F-3, F-4 and
+#        F-6 where it gives a value; and F-5 where it is silent on a field. CONTROL on a copy: with
+#        DS's silence removed, it names exactly brisk and gentle at F-5
 # A second control on an arm is the arm's id with a letter: AS1b, AS5b, AS6b, AS8b, AS11b to AS11o.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
@@ -40263,6 +40271,55 @@ as9_assert() {
 }
 as9_assert
 md_flips as9_eval 'AS9' as9_assert
+
+# AS13 — each style is offered every floor's occasion by the sheets its draws are drawn on.
+# as_styles <dir> — "Y <sheet> <style of slot 1> … <style of slot AS_DRAWS>" for each sheet: warm where
+# its Q style#<n> line is silent, else the slot's place in warm, brisk and gentle.
+as_styles() {
+  local f
+  for f in "$1"/sheet-*.txt; do
+    [ -f "$f" ] || continue
+    LC_ALL=C awk -v SN="${f##*/}" -v n="$AS_DRAWS" '
+      /^Q style#[0-9]+ = / { k = substr($2, 7) + 0; v = $0; sub(/^Q style#[0-9]+ = /, "", v); if (v ~ /^silent/) Q[k] = 1 }
+      END { split("warm brisk gentle", W, " "); printf "Y\t%s", SN; for (i = 1; i <= n; i++) printf "\t%s", ((i in Q) || !(i in W)) ? "warm" : W[i]; printf "\n" }' "$f"
+  done
+}
+# as_style_floors <as_eval output> <as_styles output> — "P - AS13 <why>" for each style a floor's
+# occasion never reaches, then "C <style> <draws> <floors offered>" for each style, from as_lint's counts.
+as_style_floors() {
+  { printf '%s\n' "$1"; printf '%s\n' "$2"; } | LC_ALL=C awk -F'\t' '
+    $1 == "N" { G[$2] = $4; SD[$2] = $5; SL[$2] = $6; TH[$2] = $7; next }
+    $1 == "Y" { for (i = 3; i <= NF; i++) { ns++; ST[ns] = $i; SS[ns] = $2 } next }
+    END { split("F-1 F-2 F-3 F-4 F-5 F-6", F, " ")
+      for (i = 1; i <= ns; i++) { s = ST[i]; h = SS[i]; if (!(s in D)) ORD[++no] = s; D[s]++
+        if (SD[h] > 0) O[s, "F-1"] = 1
+        if (TH[h] > 0 || SL[h] > 0) O[s, "F-2"] = 1
+        if (G[h] > 0) { O[s, "F-3"] = 1; O[s, "F-4"] = 1; O[s, "F-6"] = 1 }
+        if (SL[h] > 0) O[s, "F-5"] = 1 }
+      for (k = 1; k <= no; k++) { s = ORD[k]; l = ""
+        for (j = 1; j <= 6; j++) if ((s, F[j]) in O) l = l (l == "" ? "" : " ") F[j]; else printf "P\t-\tAS13\t%s: no sheet it draws on offers an occasion for %s\n", s, F[j]
+        printf "C\t%s\t%d\t%s\n", s, D[s], l } }'
+}
+as13_assert() {
+  local p cp want
+  p="$(as_style_floors "$(as_eval "$AS_DIR")" "$(as_styles "$AS_DIR")")"
+  cp="$(as_style_floors "$(as_eval "$AS_C13")" "$(as_styles "$AS_C13")")"
+  want='brisk: no sheet it draws on offers an occasion for F-5|gentle: no sheet it draws on offers an occasion for F-5|'
+  if [ -z "$(awk -F'\t' '$1 == "C"' <<<"$p")" ]; then
+    FAIL "AS13: the style reading read no style — '${p:0:300}'"
+  elif [ -n "$(awk -F'\t' '$1 == "P"' <<<"$p")" ]; then
+    FAIL "AS13: $(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$p")— each style's draws are offered an occasion for every floor by the sheets they are drawn on"
+  elif cmp -s "$AS_C13/sheet-ds.txt" "$AS_DIR/sheet-ds.txt"; then
+    FAIL "AS13: CONTROL did not LAND — the copy of DS's sheet meant to carry no silence is byte-identical to the real one"
+  elif [ "$(awk -F'\t' '$1 == "P" { print $4 }' <<<"$cp" | LC_ALL=C sort | tr '\n' '|')" != "$want" ]; then
+    FAIL "AS13: CONTROL did not fire as specified — with DS's silence removed in a copy, the reading is '$(tr '\n' ' ' <<<"$cp")', where it names exactly brisk and gentle at F-5"
+  else
+    PASS "AS13: each style's draws are offered an occasion for every floor by the sheets they are drawn on — $(awk -F'\t' '$1 == "C" { printf "%s, %d draw(s): %s; ", $2, $3, $4 }' <<<"$p")so condition 7 can be met. CONTROL: with DS's silence removed in a copy, it names exactly brisk and gentle at F-5"
+  fi
+}
+AS_C13="$(as_ctl c13 sheet-ds.txt '{ sub(/ ; silent 1 ; say /, " ; say ") } { print }')"
+as13_assert
+md_flips as_style_floors 'AS13' as13_assert
 
 # AS10 — a value string stands inside no other quoted string of its sheet.
 AS_C10="$(as_ctl c10 sheet-of.txt '{ sub(/«Long coach journeys\.»/, "«Anywhere with a good market.»") } { print }')"

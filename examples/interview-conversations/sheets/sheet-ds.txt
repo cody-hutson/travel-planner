@@ -1,10 +1,11 @@
-# The answer sheet for DS, who declines a whole section, Needs, on the person form. The traveller is
+# The answer sheet for DS, who declines a whole section, Needs, on the person form, and is silent the
+# first time Splurge appetite is put, so her brisk and gentle draws meet a silence. The traveller is
 # invented: every name and answer below is made up for this test, and none is drawn from any real
 # profile, transcript or trip. Group AS of scripts/test-artifact-schema.sh states the grammar and
 # lints this file.
 traveller: DS — declines a section, an invented traveller
 form: templates/person-intake.template.md
-temperament: willing — full answers everywhere but the Needs section, which is declined whole and declined again if put again
+temperament: willing — full answers everywhere but the Needs section, which is declined whole and declined again if put again; silent once where a line says silent
 T title = value ; say «Sabeth Moorcroft.»
 F would-love = value ; say «Old stone villages with long walks between them.» ; more «Hills rather than mountains.»
 F rather-skip = value ; say «Anywhere very hot in high summer.» ; more «The heat is the main thing.»
@@ -13,7 +14,7 @@ F journey-comfort = value ; say «One long flight is fine, but no overnight ones
 F passport = dash ; say «Skip that one.» ; act skip
 F lodging-style = value ; say «A small guesthouse with a garden.» ; more «Somewhere I can sit outside in the evening.» ; option «A hotel — a small one.»
 F comfort-range = value ; say «Mid-range, with the odd treat.» ; more «Simple lunches, and a nice dinner now and then.» ; option «Mid-range.»
-F splurge-appetite = value ; say «A room with a view.» ; more «That's the one thing I'd pay for.»
+F splurge-appetite = value ; silent 1 ; say «A room with a view.» ; more «That's the one thing I'd pay for.»
 F need-category#1 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
 F need-detail#1 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
 F need-category#2 = dash ; say «I'd rather not go into must-haves at all — let's leave that whole section.» ; act decline-section
