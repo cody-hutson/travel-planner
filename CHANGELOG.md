@@ -137,11 +137,12 @@ judged labels only where the `ADR-045` exception above applies, and an `FB-C` ve
 says so. A block at the head's rubric revision grades floors, not dimensions: its method
 revision, a line for each of `F-1` to `F-6` (`clear`, `breach` with its turns, `ND` or
 `not-exercised`), `record = given g captured c lost l`, one line for each loss with its turn and
-cause, and each lapse by turn. `RB4.G` holds that grammar and the verdict it implies, `RB7` the
-draws a key takes, `CF9` the file's name, and `AS12` a floors block's counts and losses to the
-compare's reading of its draw; `RB-COPY` holds that a control's copy of the record took every
-entry. `scripts/check-integration-note.py --check-conduct` reads a record stale against the
-rubric, the traveller prompt and the answer sheets as well as the card and forms.
+cause, and each lapse by turn. `RB4.G` holds that grammar and the verdict it implies, and never a
+floor `clear` beside an unruled mech line failing the bullet the floor table names as that floor's
+check; `RB7` the draws a key takes, `CF9` the file's name, and `AS12` a floors block's counts and
+losses to the compare's reading of its draw; `RB-COPY` holds that a control's copy of the record
+took every entry. `scripts/check-integration-note.py --check-conduct` reads a record stale against
+the rubric, the traveller prompt and the answer sheets as well as the card and forms.
 
 **Suite.** `scripts/test-artifact-schema.sh` reads a generated conversation's form brackets from
 the form blob its `conduct-revision` line names, never from the live form, and a blob it cannot
