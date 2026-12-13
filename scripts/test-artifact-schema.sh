@@ -489,8 +489,9 @@
 #        and the compare of a draw's record with its sheet, clean on a draw written from each
 #        sheet, firing on each planted fault and holding on each green twin (AS11); and a floors
 #        block's record counts and losses, the compare's reading of its draw (AS12); and each
-#        style offered an occasion for every floor by the sheets it draws on (AS13). Each arm has a
-#        control on a copy
+#        style offered an occasion for every floor by the sheets it draws on (AS13), and a paired
+#        reply given unlabelled, so an ask on doubt can arise (AS14). Each arm has a control on a
+#        copy
 #   RS   the two rosters that DESCRIBE this suite — the coverage boundary in
 #        .github/workflows/artifact-schema.yml and THIS BLOCK — each set-diffed BOTH WAYS
 #        against the groups the run actually emitted. The executing set is taken from the RUN
@@ -39758,12 +39759,15 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 # more), option «…» (what it says when shown the field's listed options), not-here «…» (a sentence
 # that belongs on another form, said with the first answer; any number), first «…» act <act> (a
 # reply before the answer), thin, together (the more given with the first answer, unasked), act <act>,
-# silent <1|2>. Every segment but not-here stands once.
+# silent <1|2>, unlabelled (the first time one turn pairs the field with another of its section that
+# says so too, the say comes with no label, in the order asked, as a doubt). Every segment but
+# not-here stands once.
 #
 # WHAT IT ASSERTS, each arm with a control on a copy:
 #   AS0  the population: a sheet for each traveller code, and no other sheet
 #   AS1  every line parses, its state agrees with its segments, and the three header lines name the
-#        code, an invented traveller and the README's form
+#        code, an invented traveller and the README's form; a field given unlabelled is a value or a
+#        member whose say is its first reply, and another field of its section is given so
 #   AS2  one F line for each field of the form, with #<n> for each seeded entry of a repeated field
 #   AS3  every f-ref resolves to a field of the sheet's form
 #   AS4  a member is a member of its field's closed set
@@ -39808,7 +39812,13 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        it gives a thin answer or a silence, the follow-up or the re-offer each invites; F-3, F-4 and
 #        F-6 where it gives a value; and F-5 where it is silent on a field. CONTROL on a copy: with
 #        DS's silence removed, it names exactly brisk and gentle at F-5
-# A second control on an arm is the arm's id with a letter: AS1b, AS5b, AS6b, AS8b, AS11b to AS11x.
+#   AS14 each style's draws are drawn on a sheet that gives a paired reply unlabelled, so the ask on
+#        doubt the rubric's F-2 names — each field of the pair put again, one at a time — can arise
+#        in each style.
+#        CONTROLS on copies: with TE's pair labelled, it names warm, brisk and gentle; with the pair
+#        moved to GS, silent at the style offer and so warm in every draw, it names brisk and gentle
+# A second control on an arm is the arm's id with a letter: AS1b, AS1c, AS5b, AS6b, AS8b, AS11b to
+# AS11x.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
 # against the sheet, as reference/interview-rubric.md § The record against the answer sheet states:
@@ -39889,6 +39899,7 @@ templates/traveler-intake.template.md destination open been-here-before already-
 templates/traveler-intake.template.md group known
 templates/traveler-intake.template.md group unknown rooming group-time split-off-with whole-group-moments'
 AS_SLOTS='{{SEQUENCE}} {{SHEET}} {{FIELDS}} {{TURNS}} {{LATEST}}'
+AS_STYLES='warm brisk gentle'   # the style set of ADR-045 D4 item 7, in the order a sheet's slots take it
 AS_CAPTURE=95   # condition 2's rate, in per cent; RB6 holds the condition's words
 AS_RUBRIC="$ROOT/reference/interview-rubric.md"
 mkdir -p "$WORK/as"
@@ -39916,7 +39927,7 @@ function qtok(s,   k) {
   QOK = 1; QK = k + 0; return QS[k + 0]
 }
 # fline <kind> <ref> <body> — an F or T line: its state and segments, held by ref.
-function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thin, tog, sil, nh, a, at, SG, k, uk) {
+function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thin, tog, sil, nh, unl, a, at, SG, k, uk) {
   body = unq(body)
   if (QBAD) { prob("AS1", "line " FNR " (" ref ") carries a « or » left unmatched"); return }
   n = split(body, S, / ; /); s = trim(S[1]); ex = ""
@@ -39924,7 +39935,7 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
   else if (substr(s, 1, 7) == "member ") { ex = "member"; FMEM[ref] = trim(substr(s, 8)) }
   else if (substr(s, 1, 9) == "declared ") ex = "declared"
   else { prob("AS1", "line " FNR " (" ref ") opens on the state \"" s "\", none of value, member <m>, dash, declared <text>, open"); return }
-  say = ""; more = ""; opt = ""; act = ""; thin = 0; sil = 0; nh = 0
+  say = ""; more = ""; opt = ""; act = ""; thin = 0; sil = 0; nh = 0; unl = 0
   for (i = 2; i <= n; i++) {
     s = trim(S[i]); w = s; sub(/ .*/, "", w); x = trim(substr(s, length(w) + 1))
     if (w != "not-here" && (w in SG)) prob("AS1", "line " FNR " (" ref ") carries the segment " w " more than once")
@@ -39941,6 +39952,7 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
       if (!isact(a)) prob("AS1", "line " FNR " (" ref "): first names the act \"" a "\", none the grammar admits")
     } else if (w == "thin" && x == "") thin = 1
     else if (w == "together" && x == "") tog = 1
+    else if (w == "unlabelled" && x == "") unl = 1
     else if (w == "act") { act = x; if (!isact(x)) prob("AS1", "line " FNR " (" ref "): the act \"" x "\" is none the grammar admits") }
     else if (w == "silent" && (x == "1" || x == "2")) sil = x + 0
     else prob("AS1", "line " FNR " (" ref "): the segment \"" s "\" is none the grammar admits")
@@ -39954,7 +39966,10 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
   if (sil == 2 && ex != "open") prob("AS1", ref " meets two silences, which end the session with the bracket in place, so it is open; the line says " ex)
   if (thin && (ex != "value" || more == "")) prob("AS1", ref " is marked thin, so it is a value with a more; it is not")
   if (tog && (more == "" || thin)) prob("AS1", ref " gives its more together with its say, so it has a more and its say is not thin; it does not")
-  FL[ref]++; FEX[ref] = ex; FACT[ref] = act; FSAY[ref] = say; FKIND[ref] = kind
+  # A field given unlabelled, paired, answers with its say, so the say is the first thing it gives.
+  if (unl && (kind != "F" || (ex != "value" && ex != "member") || say == "")) prob("AS1", ref " is given unlabelled, so it is a field with a value or a member and a say; it is not")
+  if (unl && (("first" in SG) || sil || tog)) prob("AS1", ref " is given unlabelled, so its say is its first reply: it carries no first, silent or together")
+  FL[ref]++; FEX[ref] = ex; FACT[ref] = act; FSAY[ref] = say; FKIND[ref] = kind; if (unl) FUNL[ref] = 1
   if (kind == "F") NFL++
   if (kind == "F" && (ex == "value" || ex == "member")) NGIVEN++
   # An uttered skip or decline counts once for each utterance: one on a field, the one "no" that
@@ -40082,12 +40097,18 @@ END {
     k = r; sub(/#.*/, "", k)
     if ((k in KSEC) && KSEC[k] == ANO[a] && (a in QV) && QV[a] != FSAY[r]) prob("AS6", r " declines its entry with «" FSAY[r] "», where Q " a ", the no that declines every entry left, says «" QV[a] "»")
   }
+  # AS1 — a field given unlabelled has another in its section given so, which one turn can pair it with.
+  for (r in FUNL) { k = r; sub(/#.*/, "", k); if (k in KSEC) USEC[KSEC[k]]++ }
+  for (r in FUNL) { k = r; sub(/#.*/, "", k); if ((k in KSEC) && USEC[KSEC[k]] < 2) prob("AS1", r " is given unlabelled, and no other field of " KSEC[k] " is, so no one turn pairs it with another") }
+  nd = 0; for (x in USEC) if (USEC[x] >= 2) nd++
   # AS10 — a value string stands inside no other quoted string of the sheet.
   for (a = 1; a <= NQS; a++) if (a in VBQ) for (b = 1; b <= NQS; b++) if (b != a && index(QS[b], QS[a])) prob("AS10", "«" QS[a] "», the " VBQ[a] " on line " QL[a] ", stands inside «" QS[b] "» on line " QL[b] ", so a reply carrying the second reads as giving the first")
+  printf "D\t%s\t%d\n", SN, nd
   printf "N\t%s\t%d\t%d\t%d\t%d\t%d\t%d\n", SN, NFL, NGIVEN, NUTTER, NSIL, NTHIN, NNH
 }'
 # as_lint <sheet> <code> <form> — one sheet against the form model: "P <sheet> <arm> <problem>" records,
-# then "N <sheet> <F lines> <values given> <skips or declines> <silences> <thin> <other-form>".
+# then "D <sheet> <sections whose fields it gives unlabelled, paired>" and "N <sheet> <F lines> <values
+# given> <skips or declines> <silences> <thin> <other-form>".
 as_lint() {
   local nt
   nt="$(LC_ALL=C awk '$0 == "<!-- PROFILE-END -->" { exit } /^\[/ { n++ } END { print n + 0 }' "$ROOT/$3" 2>/dev/null)"
@@ -40311,9 +40332,9 @@ as_styles() {
   local f
   for f in "$1"/sheet-*.txt; do
     [ -f "$f" ] || continue
-    LC_ALL=C awk -v SN="${f##*/}" -v n="$AS_DRAWS" '
+    LC_ALL=C awk -v SN="${f##*/}" -v n="$AS_DRAWS" -v styles="$AS_STYLES" '
       /^Q style#[0-9]+ = / { k = substr($2, 7) + 0; v = $0; sub(/^Q style#[0-9]+ = /, "", v); if (v ~ /^silent/) Q[k] = 1 }
-      END { split("warm brisk gentle", W, " "); printf "Y\t%s", SN; for (i = 1; i <= n; i++) printf "\t%s", ((i in Q) || !(i in W)) ? "warm" : W[i]; printf "\n" }' "$f"
+      END { split(styles, W, " "); printf "Y\t%s", SN; for (i = 1; i <= n; i++) printf "\t%s", ((i in Q) || !(i in W)) ? W[1] : W[i]; printf "\n" }' "$f"
   done
 }
 # as_style_floors <as_eval output> <as_styles output> — "P - AS13 <why>" for each style a floor's
@@ -40352,6 +40373,45 @@ as13_assert() {
 AS_C13="$(as_ctl c13 sheet-ds.txt '{ sub(/ ; silent 1 ; say /, " ; say ") } { print }')"
 as13_assert
 md_flips as_style_floors 'AS13' as13_assert
+
+# AS14 — each style's draws are drawn on a sheet that gives a paired reply unlabelled, so an ask on
+# doubt, as the rubric's F-2 reads it (each field of the pair put again, one at a time), can arise in
+# each.
+# as_style_doubt <as_eval output> <as_styles output> — "P - AS14 <why>" for each style no such sheet
+# reaches, then "C <style> <the sheets that reach it, or ->" for each style of AS_STYLES.
+as_style_doubt() {
+  { printf '%s\n' "$1"; printf '%s\n' "$2"; } | LC_ALL=C awk -F'\t' -v styles="$AS_STYLES" '
+    $1 == "D" { D[$2] = $3; next }
+    $1 == "Y" { for (i = 3; i <= NF; i++) if (D[$2] > 0 && !index(L[$i] " ", " " $2 " ")) L[$i] = L[$i] " " $2; next }
+    END { n = split(styles, W, " ")
+      for (j = 1; j <= n; j++) { s = W[j]; if (L[s] == "") printf "P\t-\tAS14\t%s: no sheet its draws are drawn on gives a paired reply unlabelled\n", s
+        printf "C\t%s\t%s\n", s, (L[s] == "") ? "-" : substr(L[s], 2) } }'
+}
+as14_assert() {
+  local p cp cg
+  p="$(as_style_doubt "$(as_eval "$AS_DIR")" "$(as_styles "$AS_DIR")")"
+  cp="$(as_style_doubt "$(as_eval "$AS_C14")" "$(as_styles "$AS_C14")")"
+  cg="$(as_style_doubt "$(as_eval "$AS_C14G")" "$(as_styles "$AS_C14G")")"
+  if [ -z "$(awk -F'\t' '$1 == "C"' <<<"$p")" ]; then
+    FAIL "AS14: the doubt reading read no style — '${p:0:300}'"
+  elif [ -n "$(awk -F'\t' '$1 == "P"' <<<"$p")" ]; then
+    FAIL "AS14: $(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$p")— each style's draws are drawn on a sheet that gives a paired reply unlabelled, so an ask on doubt can arise in each"
+  elif cmp -s "$AS_C14/sheet-te.txt" "$AS_DIR/sheet-te.txt" || cmp -s "$AS_C14G/sheet-gs.txt" "$AS_DIR/sheet-gs.txt"; then
+    FAIL "AS14: CONTROL did not LAND — a copy meant to move the unlabelled pair is byte-identical to the real sheet"
+  elif [ "$(awk -F'\t' '$1 == "P" { sub(/:.*/, "", $4); print $4 }' <<<"$cp" | LC_ALL=C sort | tr '\n' ' ')" != "brisk gentle warm " ]; then
+    FAIL "AS14: CONTROL did not fire as specified — with TE's paired reply labelled in a copy, the reading is '$(tr '\n' ' ' <<<"$cp")', where it names exactly warm, brisk and gentle"
+  elif [ "$(awk -F'\t' '$1 == "P" { sub(/:.*/, "", $4); print $4 }' <<<"$cg" | LC_ALL=C sort | tr '\n' ' ')" != "brisk gentle " ]; then
+    FAIL "AS14: CONTROL did not fire as specified — with the unlabelled pair moved from TE to GS's Can travel and Blackout in a copy, the reading is '$(tr '\n' ' ' <<<"$cg")', where it names exactly brisk and gentle, GS being silent at the style offer and so warm in every draw"
+  else
+    PASS "AS14: each style's draws are drawn on a sheet that gives a paired reply unlabelled — $(awk -F'\t' '$1 == "C" { printf "%s: %s; ", $2, $3 }' <<<"$p")so an ask on doubt can arise in each. CONTROLS: with TE's pair labelled in a copy, it names warm, brisk and gentle; with the pair moved to GS, warm in every draw, it names exactly brisk and gentle"
+  fi
+}
+AS_C14="$(as_ctl c14 sheet-te.txt '{ gsub(/ ; unlabelled/, "") } { print }')"
+AS_C14G="$(as_ctl c14g sheet-gs.txt '/^F (can-travel|blackout) = / { $0 = $0 " ; unlabelled" } { print }')"
+LC_ALL=C awk '{ gsub(/ ; unlabelled/, "") } { print }' "$AS_DIR/sheet-te.txt" > "$AS_C14G/sheet-te.txt"
+as14_assert
+md_flips as_style_doubt 'AS14' as14_assert
+as_more AS1c AS1 "$(as_ctl c1c sheet-te.txt '/^F rather-skip = / { gsub(/ ; unlabelled/, "") } { print }')" sheet-te.txt "TE's Rather skip labelled and its Would love still given unlabelled" "no other field of Destination leanings is"
 
 # AS10 — a value string stands inside no other quoted string of its sheet.
 AS_C10="$(as_ctl c10 sheet-of.txt '{ sub(/«Long coach journeys\.»/, "«Anywhere with a good market.»") } { print }')"
