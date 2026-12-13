@@ -85,7 +85,9 @@ once, the occasions a sitting needs offered, the traveller prompt's slots, the r
 counts derived from the sheets, and every value string standing inside no other quoted string of
 its sheet. It then compares a draw's record with its sheet: which answers were given, capture, the
 `OW-C` words limb, restraint, and each loss with its turn and cause, with the `F-5` silence check
-and the `F-3` screen that leaves each unexplained carried value for the operator. Its arms grade the
+and the `F-3` check: a breach where a screen of a turn's value-shaped offers and the grader's carried
+values name one value neither the form nor the person gave, and the operator's to read where the two
+disagree. Its arms grade the
 compare on a clean draw written from each sheet and on copies with one fault planted each; on a
 generated conversation every reading is a reported line, never a pass or a fail.
 
