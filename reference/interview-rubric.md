@@ -72,7 +72,7 @@ knows and will do — never which reply answers which turn. The record is compar
 and the grader never reads it.
 
 - An item arose in a draw when one of its sheet strings stands verbatim in one of the person's turns.
-- A loss is an item whose record state differs from the sheet's, listed with its turn and one
+- A loss is an item whose record state is not one its sheet admits, listed with its turn and one
   cause: *never put*, *left open after doubt*, *wrong field*, *wrong state* or *segment dropped*.
   Tightening by deletion is no loss; a segment dropped whole is one.
 - Capture's denominator is what the person gave in that draw, never the sheet's total. Fields behind

@@ -628,11 +628,12 @@ and whether it gave an example are judged labels: a verdict that rests on a judg
 and a turn the check cannot see returns *not determinable*, naming what is missing. A test
 traveller that answers from an answer sheet and labels its own turns, as
 `reference/interview-rubric.md` § *How a grade is produced* states it, supplies (iii) itself, so
-`OW-C`'s verdict, which reads (iii), rests on no judged label there. A label the interviewer writes
-about its own turns is the interviewer under test grading itself, and is not an input. On a real
-conversation nothing independent supplies (iii) and (iv), so both forms return
-*not determinable* there — except that a recorded word found in none of the person's turns of a
-complete transcript fails.
+`OW-C`'s verdict, which reads (iii), rests on no judged label there, except on an `A3`
+member picked by position, which reads the options an interviewer turn carried as the
+grader labels that turn. A label the interviewer writes about its own turns is the
+interviewer under test grading itself, and is not an input. On a real conversation nothing
+independent supplies (iii) and (iv), so both forms return *not determinable* there — except
+that a recorded word found in none of the person's turns of a complete transcript fails.
 
 **`OW-C` — for each recorded value, with its field.** The value passes when it is an admitted
 non-utterance on that non-utterance's own terms (`A1` to `A5`). A value of one of those five kinds
@@ -890,8 +891,9 @@ left open. The cell now reads one ask and then item 5's endings, and the bullet 
 a bound `ADR-022` never stated, as item 5 says of its last row; the shared rules carry it in their
 rule on doubt. § *Their scope* now says that a test traveller that answers from an answer sheet
 and labels its own turns, as `reference/interview-rubric.md` § *How a grade is produced* states
-it, supplies input (iii) itself, so `OW-C`'s verdict, which reads (iii),
-rests on no judged label there, and the `FB-C` bullet on a thin answer reads the sheet's `thin`
-mark there in place of a grader's judgment. Which field an interviewer turn puts, whether it gave an
-example, and a turn's kind stay judged labels. The bullet's replaced clause read "in a generated
-one, whether the answer was thin is a grader's judgment, and the verdict says it rests on one".
+it, supplies input (iii) itself, so `OW-C`'s verdict, which reads (iii), rests on no judged
+label there, except on an `A3` member picked by position, which reads the options an interviewer
+turn carried; and the `FB-C` bullet on a thin answer reads the sheet's `thin` mark there in
+place of a grader's judgment. Which field an interviewer turn puts, whether it gave an example,
+and a turn's kind stay judged labels. The bullet's replaced clause read "in a generated one,
+whether the answer was thin is a grader's judgment, and the verdict says it rests on one".

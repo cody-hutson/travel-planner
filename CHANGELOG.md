@@ -41,12 +41,13 @@ for word and gives the count back below the form's end-of-profile heading:
   leaves the output, every field shipping as the form has it, in place of an em dash on every field
   of a skipped section; the three Recurrence brackets no longer say to leave the em dash for a
   one-off, so a one-off records its member, as Step 6 says.
-- `ADR-045` is amended to agree: D3 item 1 bounds the ask on doubt at one, then item 5's endings,
-  and D5's D5.6 bullet names that count as a bound `ADR-022` never stated. § The predicates says a
-  test traveller that answers from an answer sheet and labels its own turns supplies the person's
-  turns, so `OW-C` rests on no judged label there, and `FB-C` reads the sheet's thin mark.
-  `ADR-012`'s three quotations of the old Step 2 sentence are re-pointed to the sentence that
-  replaced it, with an amendment entry; no decision changes.
+- `ADR-045` is amended to agree: D3 item 1 bounds the ask on doubt at one, then item 5's
+  endings, and D5's D5.6 bullet names that count as a bound `ADR-022` never stated. § The
+  predicates says a test traveller that answers from an answer sheet and labels its own turns
+  supplies the person's turns, so `OW-C` rests on no judged label there, except on an `A3`
+  member picked by position, which reads the options an interviewer turn carried, and `FB-C`
+  reads the sheet's thin mark. `ADR-012`'s three quotations of the old Step 2 sentence are
+  re-pointed to the sentence that replaced it, with an amendment entry; no decision changes.
 - Two new classes hold the entries: C25, `travelers/.<key>.interviews` beside a traveller
   file, and C26, `people/.<person-id>.interviews` beside a person record, each with a schema in
   `reference/schemas/` and a witness in the people-library demo. Only `/trip-record` writes them.
@@ -122,9 +123,8 @@ paragraph fixes the graded draws a key takes by the sitting's kind, 3 at a `gate
 `shakedown`, and names the void classes: a carrier stop, or `traveller-fidelity`, which needs a
 fidelity line naming the words the check left; two such voids of one traveller stop the sitting. A
 generated conversation's header names its method revision, and its file is
-`gen-<code>-<run-seq>.txt`. On such a conversation the traveller labelled the person's
-turns, so an `OW-C` verdict over it does not say it rests on judged labels, unless a pick
-by position read the grader's label of the interviewer's turn; an `FB-C` verdict always
+`gen-<code>-<run-seq>.txt`. On such a conversation an `OW-C` verdict says it rests on
+judged labels only where the `ADR-045` exception above applies, and an `FB-C` verdict always
 says so. A block at the head's rubric revision grades floors, not dimensions: its method
 revision, a line for each of `F-1` to `F-6` (`clear`, `breach` with its turns, `ND` or
 `not-exercised`), `record = given g captured c lost l`, one line for each loss with its turn and
