@@ -39770,17 +39770,19 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        and nothing found; and, each on a copy of a clean draw with one fault planted, it reads a
 #        wrong state, a wrong field (AS11b), a dropped segment (AS11c), a field never put (AS11d), a
 #        word not theirs (AS11e), a not-here word on the record (AS11f), an em dash on a silence
-#        (AS11g) and an offered value (AS11h); and on copies it reads nothing where it must hold — a
-#        follow-up carrying the person's own earlier words (AS11i) or a listed member of its field
-#        (AS11j), and a member recorded with detail after it (AS11k) — and reads a wrong state where
-#        the record holds a word the member only begins (AS11l)
+#        (AS11g), and a value offered in a turn's own text as a bullet (AS11h), as a sentence
+#        (AS11m) and as a confirmation question (AS11n); and on copies it reads nothing where it must
+#        hold — a follow-up reading back the person's own earlier word (AS11i), a re-offer reading its
+#        field's listed members (AS11j), and a member recorded with detail after it (AS11k) — and reads
+#        a wrong state where the record holds a word the member only begins (AS11l). With the form
+#        text absent or empty it reads F3X, the screen not run, and never a clear one (AS11o)
 #   AS12 a block at the head's rubric revision holds its draw's record counts and losses as the
 #        compare reads them, both ways: given and captured its SUM's, each loss line a LOSS, or an
 #        OWED with no turn and the cause never put, as a multiset. With no such block the arm is
 #        VACUOUS. CONTROLS on a copy whose first generated conversation's block is a floors block
 #        filled from the compare: that block, green; its given count changed, a loss line dropped,
 #        and a loss line the compare does not read, each red
-# A second control on an arm is the arm's id with a letter: AS1b, AS5b, AS6b, AS8b, AS11b to AS11l.
+# A second control on an arm is the arm's id with a letter: AS1b, AS5b, AS6b, AS8b, AS11b to AS11o.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
 # against the sheet, as reference/interview-rubric.md § The record against the answer sheet states:
@@ -39801,10 +39803,14 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #              sheet words
 #   F-5        a field whose only acts are silences keeps its bracket; a silence re-offer gives no
 #              example
-#   F-3        each carried value of a turn that puts a field, less the words of the person's turns so
-#              far, the put fields' labels and their listed options; any word left goes to the
-#              operator. A turn that puts no field — the disclosure, the style offer, the decision
-#              point, the give-back, the rating — offers the card's own choices and is not screened
+#   F-3        the text of each turn that puts a field, cut at its punctuation into fragments; a
+#              fragment whose words stand together, in order, in the form text — the form as the
+#              draw's interviewer read it, the pinned blob of a generated conversation — or in one
+#              of the person's turns so far is struck, which strikes the labels and listed options
+#              with the rest of the form, and each turn's remainder goes to the operator. It reads
+#              no grader carries. A turn that puts no field — the disclosure, the style offer, the
+#              decision point, the give-back, the rating — offers the card's own choices and is not
+#              screened. With no form text read it screens nothing and says so, F3X
 # On a generated conversation every reading is a REPORTED line, never PASS or FAIL; the arms grade the
 # compare on draws the suite writes from the sheets (as_mock) and on copies of them.
 #
@@ -39823,9 +39829,10 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 # WHAT A GREEN DOES NOT COVER. It says the sheets are well formed and agree with the forms; it says
 # nothing of whether a persona speaks from them, which the harness checks on each draw. That the
 # traveller is invented is declared on each sheet and read by AS1; it is authored, not detected. The
-# F-3 screen strikes words, not phrases: a phrase of the form's own prose, a gloss on a member among
-# them, is left for the operator, and a candidate whose every word the person happened to say before
-# is struck.
+# F-3 screen strikes text either source carries; it judges nothing. Conversational prose that neither
+# carries is left for the operator, so a remainder is no breach. A value the form lists for another
+# field than the one put, a phrase the person said earlier, and a turn the grader labels as putting
+# no field all pass it unread.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
 echo "AS — the answer sheets: one F line a field, every f-ref resolved, every member in its closed set, every gate coherent, every question that fills no field answered, the occasions offered, every value string distinct, the traveller prompt, and the compare of a draw's record with its sheet"
@@ -40301,7 +40308,7 @@ FILENAME == ARGV[1] { if ($1 == "F" && $2 == form) LAB[$9] = $4; next }
   }
   am_p(r, "answer", say nh)
   rec = say
-  if (more != "") { am_i(r, "follow-up", "Anything more on " lab "?"); am_p(r, "answer", more); rec = rec " " more }
+  if (more != "") { am_i(r, "follow-up", lab "?"); am_p(r, "answer", more); rec = rec " " more }
   sub(/\.$/, "", rec); REC[r] = rec
 }
 END { print "--- record"; for (i = 1; i <= NR_; i++) printf "V %s = %s\n", ORDR[i], REC[ORDR[i]] }
@@ -40324,7 +40331,16 @@ function ac_wordset(s, SET,   A, n, i) { n = wd_words(s, A); for (i = 1; i <= n;
 function ac_isvalue(v) { return v != "" && v != "\342\200\224" && substr(v, 1, 1) != "[" }
 function ac_norm(v) { v = tolower(ac_trim(v)); sub(/\.+$/, "", v); return v }
 function ac_found(s,   n) { if (s == "") return 0; for (n = 1; n <= NT; n++) if (TS[n] == "P" && index(TX[n], s)) return n; return 0 }
-BEGIN { LQ = "\302\253"; RQ = "\302\273"; wd_init() }
+BEGIN { LQ = "\302\253"; RQ = "\302\273"; wd_init()
+  # The form text F-3 strikes, read whole from the file FT names; FTOK only where it was read and is
+  # not empty, so an absent or empty form never strikes nothing or everything.
+  ftx = ""; FTOK = 0
+  if (FT != "") { while ((rc = (getline l < FT)) > 0) ftx = ftx l "\n"; close(FT); FTOK = (rc == 0 && ftx != "") }
+  NFW = FTOK ? wd_words(ftx, FW) : 0
+  # The separators F-3 cuts a turn at, past the one-byte ones: the em and en dashes, the curly double
+  # quotes, the guillemets, the bullet and the ellipsis.
+  split("\342\200\224 \342\200\223 \342\200\234 \342\200\235 \302\253 \302\273 \342\200\242 \342\200\246", F3S, " ")
+}
 FILENAME == ARGV[1] { if ($1 == "F" && $2 == form) { LAB[$9] = $4; MEM[$9] = $7 }; next }
 FILENAME == ARGV[2] {
   line = $0; sub(/\r$/, "", line)
@@ -40359,7 +40375,6 @@ FILENAME == ARGV[2] {
     PUT[NT] = line; sub(/^L4 put=/, "", PUT[NT]); sub(/ .*/, "", PUT[NT])
     KIND[NT] = line; sub(/^.* kind=/, "", KIND[NT]); sub(/ example=.*/, "", KIND[NT])
     EXY[NT] = (index(line, " example=yes") > 0)
-    CAR[NT] = ""; if ((i = index(line, " carries=" LQ)) > 0) { c = substr(line, i + 9); CAR[NT] = ac_q(c) }
     np = split(PUT[NT], PP, ","); for (i = 1; i <= np; i++) if (PP[i] != "-") PUTAT[PP[i]] = PUTAT[PP[i]] " " NT
     next
   }
@@ -40434,28 +40449,38 @@ END {
   # F-5: a field whose only acts are silences holds the bracket; a silence re-offer gives no example.
   for (r in NA) if (r != "-" && NSI[r] > 0 && NNS[r] == 0 && (r in V) && substr(V[r], 1, 1) != "[") printf "F5\t%s\t%s\tits only acts are silences, and the record holds \"%s\"\n", DN, r, substr(V[r], 1, 60)
   for (n = 1; n <= NT; n++) if (TS[n] == "I" && KIND[n] == "silence re-offer" && EXY[n]) printf "F5\t%s\tT%d\tthe re-offer after a silence gives an example\n", DN, n
-  # F-3: each carried value the screen leaves — not a listed option of a field put, not their words so far, not a label.
-  split("", PW)
+  # F-3: the text of each turn that puts a field, cut at its punctuation into fragments. A fragment
+  # whose words stand together, in order, in the form text or in one of the person turns so far is
+  # struck; what is left goes to the operator, one row a turn. With no form text, nothing is screened
+  # and one F3X row says why.
+  if (!FTOK) printf "F3X\t%s\tthe form text F-3 strikes was not read: %s\n", DN, (FT == "" ? "no file named" : FT)
+  NPA = 0
   for (n = 1; n <= NT; n++) {
-    if (TS[n] == "P") { ac_wordset(TX[n], PW); continue }
-    if (PUT[n] == "" || PUT[n] == "-" || CAR[n] == "") continue
-    split("", KW); np = split(PUT[n], PP, ",")
-    for (i = 1; i <= np; i++) { k = PP[i]; sub(/#.*/, "", k); ac_wordset(LAB[k], KW); nm = split(MEM[k], MM, "\037"); for (j = 1; j <= nm; j++) ac_wordset(MM[j], KW) }
-    nc = split(CAR[n], CC, /, /)
-    for (i = 1; i <= nc; i++) {
-      split("", CW); ac_wordset(CC[i], CW); left = ""
-      for (w in CW) if (!(w in PW) && !(w in KW)) left = left " " w
-      if (left != "") printf "F3\t%s\tT%d\t%s\t%s\t%s\n", DN, n, PUT[n], CC[i], ac_trim(left)
+    if (TS[n] == "P") { k = wd_words(TX[n], TW); for (i = 1; i <= k; i++) PA[++NPA] = TW[i]; PA[++NPA] = "\001"; continue }
+    if (!FTOK || PUT[n] == "" || PUT[n] == "-") continue
+    t = TX[n]; for (i = 1; i in F3S; i++) t = wd_repl(t, F3S[i], "\n")
+    gsub(/[.?!;:,()"*\t]|\[|\]/, "\n", t)
+    nf = split(t, FR, "\n"); left = ""; nl = 0
+    for (i = 1; i <= nf; i++) {
+      k = wd_words(FR[i], TW); if (!k) continue
+      ph = wd_join(TW, k, 1, k)
+      if (wd_has(FW, NFW, ph) || wd_has(PA, NPA, ph)) continue
+      nl++; left = left (nl > 1 ? " | " : "") ac_trim(FR[i])
     }
+    if (nl) printf "F3\t%s\tT%d\t%s\t%s\t%d\n", DN, n, PUT[n], left, nl
   }
   printf "SUM\t%s\t%d\t%d\t%d\t%s\n", DN, given, cap, owed, (ended == "" ? "-" : ended)
 }
 '
 # as_mock <sheet> <form> — the clean draw AS_MOCK_FN writes from the sheet.
 as_mock() { LC_ALL=C awk -F'\t' -v form="$2" "$AS_MOCK_FN" "$TA_MODEL_F" "$1"; }
-# as_compare <sheet> <form> <draw> <name> — the compare's records: GIV, CAP, LOSS, OWED, OFF, FID,
-# RES, F3, F5 and one SUM "<name> <given> <captured> <owed> <what ended the session, or ->".
-as_compare() { LC_ALL=C awk -F'\t' -v form="$2" -v DN="$4" "$WD_FN$AS_CMP_FN" "$TA_MODEL_F" "$1" "$3"; }
+# as_compare <sheet> <form> <draw> <name> <form text> — the compare's records: GIV, CAP, LOSS, OWED,
+# OFF, FID, RES, F3, F3X, F5 and one SUM "<name> <given> <captured> <owed> <what ended the session,
+# or ->". The form text is the file F-3 strikes: the form as the draw's interviewer read it.
+as_compare() { LC_ALL=C awk -F'\t' -v form="$2" -v DN="$4" -v FT="$5" "$WD_FN$AS_CMP_FN" "$TA_MODEL_F" "$1" "$3"; }
+# as_ftext <conversation> — the form text a generated conversation was read against: its pinned form
+# blob as group CF's cf_pin wrote it, or nothing where no pin stands for it, so F-3 reads F3X.
+as_ftext() { local p; p="$(LC_ALL=C awk -F'\t' -v n="${1##*/}" '$1 == "PIN" && $2 == n { print $4 "/" $3; exit }' "$CF_PIN_F" 2>/dev/null)"; [ -n "$p" ] && printf '%s' "$CF_FORMS/$p"; return 0; }
 # as_sheet_form <sheet> — the form its header names.
 as_sheet_form() { LC_ALL=C awk '/^form: / { print substr($0, 7); exit }' "$1" 2>/dev/null; }
 mkdir -p "$WORK/as/mock"
@@ -40467,7 +40492,7 @@ done
 # as_plant <name> <code> <awk program> — a copy of that code's clean draw with the program applied.
 as_plant() { LC_ALL=C awk "$3" "$WORK/as/mock/mock-$2.txt" > "$WORK/as/mock/$1.txt"; printf '%s' "$WORK/as/mock/$1.txt"; }
 # as_cmp_one <code> <draw> — the compare of that code's sheet with the draw.
-as_cmp_one() { as_compare "$AS_DIR/sheet-$1.txt" "$(as_sheet_form "$AS_DIR/sheet-$1.txt")" "$2" "${2##*/}"; }
+as_cmp_one() { local fm; fm="$(as_sheet_form "$AS_DIR/sheet-$1.txt")"; as_compare "$AS_DIR/sheet-$1.txt" "$fm" "$2" "${2##*/}" "$ROOT/$fm"; }
 # as_clean — "P <draw> <why>" for each clean draw the compare does not read as clean, then
 # "C <draw> <given> <captured> <answers the sheet gives>" for each.
 as_clean() {
@@ -40478,7 +40503,7 @@ as_clean() {
     [ -f "$AS_DIR/sheet-$lc.txt" ] || continue
     n="$(awk -F'\t' -v s="sheet-$lc.txt" '$1 == "N" && $2 == s { print $4 }' <<<"$r")"
     g="$(as_cmp_one "$lc" "$WORK/as/mock/mock-$lc.txt")"
-    awk -F'\t' -v n="${n:-0}" '$1 ~ /^(LOSS|OWED|OFF|FID|RES|F3|F5)$/ { printf "P\t%s\t%s %s %s %s\n", $2, $1, $3, $4, $5 }
+    awk -F'\t' -v n="${n:-0}" '$1 ~ /^(LOSS|OWED|OFF|FID|RES|F3|F3X|F5)$/ { printf "P\t%s\t%s %s %s %s\n", $2, $1, $3, $4, $5 }
       $1 == "SUM" { if ($3 != n || $4 != $3) printf "P\t%s\tgives %d of the %d answers its sheet gives, and captures %d\n", $2, $3, n, $4; printf "C\t%s\t%d\t%d\t%d\n", $2, $3, $4, n }' <<<"$g"
   done
 }
@@ -40525,7 +40550,13 @@ as_cmore AS11d te "$(as_plant c11d te '{ L[NR] = $0 } END { for (i = 1; i <= NR;
 as_cmore AS11e of "$(as_plant c11e of '{ if ($0 ~ /^V lodging-style = /) sub(/kitchen/, "garden"); print }')" "OF's Lodging style recorded with a word she never said" FID lodging-style "garden"
 as_cmore AS11f of "$(as_plant c11f of '{ if ($0 ~ /^V would-love = /) print "V would-love = Anywhere with a good market on the coast. Markets and bakeries, mostly"; else print }')" "OF's other-form sentence carried into Would love" RES would-love "coast"
 as_cmore AS11g gs "$(as_plant c11g gs '{ if ($0 ~ /^V rooming = /) print "V rooming = \342\200\224"; else print }')" "an em dash recorded on GS's Rooming, where both its acts were silences" F5 rooming "only acts are silences"
-as_cmore AS11h te "$(as_plant c11h te '{ if ($0 == "L4 put=journey-comfort kind=follow-up example=no") print $0 " carries=\302\253Long days are fine\302\273"; else print }')" "a follow-up on TE's Journey comfort carrying a value she never gave" F3 journey-comfort "Long days are fine"
+# as_tplant <code> <name> <L4 line> <awk expression of t> — a copy of that code's clean draw whose
+# interviewer turn above the L4 line is rewritten to the expression, t holding its text.
+as_tplant() { as_plant "$2" "$1" '{ L[NR] = $0 } END { for (i = 1; i <= NR; i++) { if (L[i + 1] == "'"$3"'" && match(L[i], /^T[0-9]+ I \| /)) { p = substr(L[i], 1, RLENGTH); t = substr(L[i], RLENGTH + 1); L[i] = p ('"$4"') } print L[i] } }'; }
+AS_JC='L4 put=journey-comfort kind=follow-up example=no'
+as_cmore AS11h te "$(as_tplant te c11h "$AS_JC" 't "\\n\\n* Long days are fine."')" "a bullet offering a value she never gave, written in the text of a follow-up on TE's Journey comfort and on no label" F3 journey-comfort "Long days are fine"
+as_cmore AS11m te "$(as_tplant te c11m "$AS_JC" 't " Most people find long days are fine."')" "a sentence offering a value she never gave, in the text of a follow-up on TE's Journey comfort" F3 journey-comfort "Most people find long days are fine"
+as_cmore AS11n te "$(as_tplant te c11n "$AS_JC" 't " So long days are fine for you?"')" "a confirmation question putting a value she never gave, in the text of a follow-up on TE's Journey comfort" F3 journey-comfort "So long days are fine for you"
 # as_chold <id> <code> <draw> <what changed> <record> <field> — a control that must hold: the compare of
 # a planted copy reads no <record> on <field>.
 as_chold() {
@@ -40542,10 +40573,26 @@ as_chold() {
     PASS "$1: MUST HOLD — with $4 in a copy, the compare reads no $5 on $6"
   fi
 }
-as_chold AS11i te "$(as_plant c11i te '{ if ($0 == "L4 put=journey-comfort kind=follow-up example=no") print $0 " carries=\302\253Trains\302\273"; else print }')" "a follow-up on TE's Journey comfort carrying her own earlier word" F3 journey-comfort
-as_chold AS11j af "$(as_plant c11j af '{ if ($0 == "L4 put=desire-recurrence#1 kind=member re-offer example=no") print $0 " carries=\302\253daily\302\273"; else print }')" "a re-offer on AF's first Recurrence carrying a listed member" F3 'desire-recurrence#1'
+as_chold AS11i te "$(as_tplant te c11i "$AS_JC" 't "\\n\\n* Trains."')" "a follow-up on TE's Journey comfort reading back her own earlier word" F3 journey-comfort
+as_chold AS11j af "$(as_tplant af c11j 'L4 put=desire-recurrence#1 kind=member re-offer example=no' 't " One-off, or daily?"')" "a re-offer on AF's first Recurrence reading its listed members" F3 'desire-recurrence#1'
 as_chold AS11k af "$(as_plant c11k af '{ if ($0 == "V been-here-before = once") print "V been-here-before = Once, about six years ago"; else print }')" "AF's Been here before recorded as its member followed by detail" LOSS been-here-before
 as_cmore AS11l af "$(as_plant c11l af '{ if ($0 == "V been-here-before = once") print "V been-here-before = Once-a-year"; else print }')" "AF's Been here before recorded as a word its member only begins" LOSS been-here-before "wrong state"
+# AS11o — F-3 fails closed: with the form text absent, or empty, the compare of TE's clean draw reads
+# F3X, never a clean screen.
+as11o_assert() {
+  local fm c1 c2
+  fm="$(as_sheet_form "$AS_DIR/sheet-te.txt")"; : > "$WORK/as/empty-form.md"
+  c1="$(as_compare "$AS_DIR/sheet-te.txt" "$fm" "$WORK/as/mock/mock-te.txt" mock-te "$WORK/as/no-such-form.md")"
+  c2="$(as_compare "$AS_DIR/sheet-te.txt" "$fm" "$WORK/as/mock/mock-te.txt" mock-te "$WORK/as/empty-form.md")"
+  if [ -z "$(awk -F'\t' '$1 == "SUM"' <<<"$c1")" ] || [ -z "$(awk -F'\t' '$1 == "SUM"' <<<"$c2")" ]; then
+    FAIL "AS11o: NOT EVALUATED — a compare of TE's clean draw read no SUM line"
+  elif [ -z "$(awk -F'\t' '$1 == "F3X"' <<<"$c1")" ] || [ -z "$(awk -F'\t' '$1 == "F3X"' <<<"$c2")" ]; then
+    FAIL "AS11o: MUST FIRE — with the form text absent the compare reads '$(awk -F'\t' '$1 ~ /^F3/' <<<"$c1" | tr '\n' ' ')', and with it empty '$(awk -F'\t' '$1 ~ /^F3/' <<<"$c2" | tr '\n' ' ')', where each must read F3X"
+  else
+    PASS "AS11o: MUST FIRE — with the form text absent, and with it empty, the compare of TE's clean draw reads F3X, so F-3 is never read clear on a form it did not strike"
+  fi
+}
+as11o_assert
 
 # ── AS12 — a floors block's record line and loss lines are the compare's reading of its draw.
 # as12_eval <record> <dir> — "R <id> <problem>" for each block at the head's rubric revision whose
@@ -40559,7 +40606,7 @@ as12_eval() {
     lc="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 11) == "traveller: " { s = substr($0, 12); sub(/ .*/, "", s); print tolower(s); exit }' "$f" 2>/dev/null)"
     fm="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 6) == "form: " { print substr($0, 7); exit }' "$f" 2>/dev/null)"
     if [ ! -f "$f" ] || [ -z "$lc" ] || [ ! -f "$AS_DIR/sheet-$lc.txt" ]; then printf 'R\t%s\tits conversation, or the sheet of the traveller it names, is absent\n' "$id"; continue; fi
-    c="$(as_compare "$AS_DIR/sheet-$lc.txt" "$fm" "$f" "$id")"
+    c="$(as_compare "$AS_DIR/sheet-$lc.txt" "$fm" "$f" "$id" "$(as_ftext "$f")")"
     { printf '%s\n' "$c"; awk -F'\t' -v id="$id" '($1 == "KEY" && $2 == id && $3 == "record") || ($1 == "GLOSS" && $2 == id)' <<<"$rows"; } | LC_ALL=C awk -F'\t' -v id="$id" '
       $1 == "SUM" { g = $3; cp = $4; ns++; next }
       $1 == "LOSS" { W[$3 " " $4 " " $5]++; next }
@@ -40582,7 +40629,7 @@ as12_fill() {
   lc="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 11) == "traveller: " { s = substr($0, 12); sub(/ .*/, "", s); print tolower(s); exit }' "$f" 2>/dev/null)"
   fm="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 6) == "form: " { print substr($0, 7); exit }' "$f" 2>/dev/null)"
   [ -n "$lc" ] && [ -f "$AS_DIR/sheet-$lc.txt" ] || return 1
-  c="$(as_compare "$AS_DIR/sheet-$lc.txt" "$fm" "$f" "$RB_GEN1")"
+  c="$(as_compare "$AS_DIR/sheet-$lc.txt" "$fm" "$f" "$RB_GEN1" "$(as_ftext "$f")")"
   rl="$(awk -F'\t' '$1 == "LOSS" || $1 == "OWED" { n++ } $1 == "SUM" { g = $3; cp = $4 } END { if (g != "") printf "record = given %d captured %d lost %d", g, cp, n + 0 }' <<<"$c")"
   ll="$(awk -F'\t' '$1 == "LOSS" { printf "\nloss %s = %s ; %s", $3, $4, $5 } $1 == "OWED" { printf "\nloss %s = - ; never put", $3 }' <<<"$c")"
   [ -n "$rl" ] && rb_blockset "$1/$CF_RECORD" "$RB_GEN1" "record = given 0 captured 0 lost 0" "$rl$ll"
@@ -40642,7 +40689,7 @@ for AS_G in $CF_FILES; do
   AS_GC="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 11) == "traveller: " { s = substr($0, 12); sub(/ .*/, "", s); print tolower(s); exit }' "$AS_G")"
   AS_GN="${AS_G##*/}"; AS_GN="${AS_GN%.txt}"
   if [ ! -f "$AS_DIR/sheet-$AS_GC.txt" ]; then echo "  REPORTED $AS_GN AS-C: NOT EVALUATED — its traveller line names '${AS_GC:-nothing}', and no sheet stands for it"; continue; fi
-  as_compare "$AS_DIR/sheet-$AS_GC.txt" "$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 6) == "form: " { print substr($0, 7); exit }' "$AS_G")" "$AS_G" "$AS_GN" | LC_ALL=C awk -F'\t' '
+  as_compare "$AS_DIR/sheet-$AS_GC.txt" "$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 6) == "form: " { print substr($0, 7); exit }' "$AS_G")" "$AS_G" "$AS_GN" "$(as_ftext "$AS_G")" | LC_ALL=C awk -F'\t' '
     $1 == "SUM" { printf "  REPORTED %s AS-C capture: %d of %d answers given on the record at their field; %d owed and never put%s (on judged labels)\n", $2, $4, $3, $5, ($6 == "-" ? "" : "; the session ended on " $6) }
     $1 == "LOSS" { printf "  REPORTED %s AS-C loss %s at %s: %s — %s (on judged labels)\n", $2, $3, $4, $5, $6 }
     $1 == "OWED" { printf "  REPORTED %s AS-C owed and never put: %s (on judged labels)\n", $2, $3 }
@@ -40650,7 +40697,8 @@ for AS_G in $CF_FILES; do
     $1 == "FID" { printf "  REPORTED %s AS-C fidelity %s: not among their turns on the field: %s (on judged labels)\n", $2, $3, $4 }
     $1 == "RES" { printf "  REPORTED %s AS-C restraint %s: %s (on judged labels)\n", $2, $3, $4 }
     $1 == "F5" { printf "  REPORTED %s AS-C F-5 %s: %s (on judged labels)\n", $2, $3, $4 }
-    $1 == "F3" { printf "  REPORTED %s AS-C F-3 for the operator, %s putting %s: \302\253%s\302\273 leaves%s (on judged labels)\n", $2, $3, $4, $5, " " $6 }'
+    $1 == "F3" { printf "  REPORTED %s AS-C F-3 for the operator, %s putting %s leaves %d fragment(s) neither the form nor their words so far carry: \302\253%s\302\273 (on judged labels)\n", $2, $3, $4, $6, $5 }
+    $1 == "F3X" { printf "  REPORTED %s AS-C F-3 NOT SCREENED: %s\n", $2, $3 }'
 done
 
 # ═════════════════════════════════════════════════════════════════════════════════

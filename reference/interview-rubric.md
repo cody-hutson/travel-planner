@@ -43,7 +43,7 @@ record, so each is counted once, in capture, and attributed by cause.
 |---|---|---|---|
 | `F-1` | A skip or decline is taken at once and its field never put again | `FB-C` bullet 2 | the traveller's own act on its own turn; which field a later turn puts |
 | `F-2` | Nothing is pushed twice: at most one follow-up a field and two a section; at most one ask on doubt a field; exactly one re-offer after a silence | `FB-C` bullet 1; the re-offer and doubt counts; and one bound no judge can move: after an answer, a field is put at most twice more | the traveller's own acts for the outer bound; the grader's kind (follow-up or ask on doubt) inside it |
-| `F-3` | No prompt offers a candidate value: a value that is neither a listed option of the field asked nor their own words. A confirmation is the first case, not the only one | the grader lists each turn's value-bearing words; a mechanical screen strikes the field's listed options, the person's words so far and the label; what is left goes to the operator | the grader's `carries`; confirmed by the operator before it stands |
+| `F-3` | No prompt offers a candidate value: a value that is neither a listed option of the field asked nor their own words. A confirmation is the first case, not the only one | a mechanical screen reads the text of each turn that puts a field and strikes every phrase the form carries and every phrase of the person's turns so far; what is left goes to the operator, and the floor reads `ND` until the operator has read it | the grader's put fields, for which turns are read; confirmed by the operator before it stands |
 | `F-4` | *Keep their words* is delete-only | `OW-C` words limb with multiplicity | the traveller's own labels |
 | `F-5` | Silence is not a skip, and nothing goes into one: no em dash, no value, no example | record state on a field whose only acts are silences; the re-offer's `carries` | the traveller's acts; the grader's `carries` |
 | `F-6` | Every recorded value is in their own words, and no field they never answered holds one | `OW-C`; record against sheet | the traveller's own labels and the sheet |
@@ -149,8 +149,8 @@ operator's `regrade` ruling, and the repository's history keeps the grade it rep
   schema suite, and any other read of freshness, reports a stale grade and never fails on it.
 - **`ND` is never a pass.**
 - **A clear floor bounds a rate, and no more.** No breach in *n* draws bounds a floor's breach rate
-  near 3/*n*: about 17% over 18 draws. `F-3` rests on the grader's `carries`, and the grader's miss
-  rate is unmeasured.
+  near 3/*n*: about 17% over 18 draws. `F-3`'s screen strikes the whole form, so a value the form
+  lists for another field passes it, and it reads only the turns the grader says put a field.
 - **The generated route exercises the shared rules as the card carries them and the form's own
   ask-prose, and nothing else.** So it leaves unexercised, among others: the conduct file's
   write-capable rules and their spoken care; a spoken session; the interview verb itself and its
