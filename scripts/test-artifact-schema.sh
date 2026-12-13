@@ -32068,8 +32068,9 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #        whole stream byte-identical. CONTROLS: the same rewords with no former label move exactly the
 #        two plants, bullet 4's and RS-21's, and the pinned-bracket readings of a reworded field (a
 #        pinned conversation's A5 reading, which then finds no bracket, with its conversation's verdict,
-#        and the observation pass's reading of that value, which then records an answer, with its rates);
-#        the first field's key renamed in its row refuses every line that names it, for that reason
+#        and the observation pass's reading of that value, which then records an answer, with its rates),
+#        and one OBS line moved on any other field, in a pinned conversation or outside them, turns it
+#        red; the first field's key renamed in its row refuses every line that names it, for that reason
 #   CF-PIN  #2291 criterion 1, on the card's own case CF_PIN_CASE names — or, where that case cannot
 #        move its CONV line, the first case of the record that can (cfpin_case) — a value that is its form's
 #        bracket word for word: that bracket's example answers edited on a copy leave the
@@ -33248,28 +33249,32 @@ cfctl_assert() {
   fi
 }
 cfctl_assert
-# ── CF8 — #2211 criterion 4 for this reader: a guided-form label reworded in its two statements, with its
-# former label declared, moves no CF verdict (ADR-053 Couplings: the test conversations move with group
-# CF's grammar). It reads the SHARED copy ft_c4_copy builds, the copy group MC's criterion-4 arm reads, and
-# exports the path it read as CF8_C4_DIR. PASS when the reader's whole stream over the reworded copy is
-# byte-identical to its stream over the unreworded one, both carrying the same two plants, each read as
-# planted there. CONTROL a: the same rewords with no former label declared move exactly the two plants —
-# c4-label-word's FB-C verdict to fail:4, bullet 4 refusing the old label's word, and c4-confirm-word's
-# RS-21 reading to reordered — and the pinned-bracket readings of a reworded field, and nothing else but
-# the totals. A pinned conversation's OW-C reading of a field the copy rewords, passing on its form's own
-# bracket, finds that bracket in the blob it ran on under a former label alone (#2291), so with none
-# declared it moves, and its conversation's verdict with it: control a counts each such reading, and its
-# conversation's CONV line, among its expected changes, and reports them. The observation pass reads such
-# a value by the same bracket match as no answer and observes nothing of it, so with none declared it
-# observes the value: that field's OBS lines, its conversation's RATE line and the RATES lines are
-# expected changes too, and control a reports how many OBS lines each copy reads on those fields.
-# CONTROL b: the first reworded field's key
-# renamed in its row refuses every line that names it, the lines counted from the copy by position, never
-# spelled: each as naming no key the table carries, or, where a refused L3 stands above it under the same
-# P turn, as an L3 left under no P turn. No line that does not name it is refused for the first reason,
-# and no line is refused for any third. CIAC-2: it FAILs when the path group MC's MC6 exported as
-# MC6_C4_DIR is unset or is not the path it read itself, so the two arms are shown to grade one reword on
-# one copy rather than said to; MC runs before CF, so an unset path is an MC6 that did not run.
+# ── CF8 — #2211 criterion 4 for this reader: a guided-form label reworded in its two statements,
+# with its former label declared, moves no CF verdict (ADR-053 Couplings: the test conversations
+# move with group CF's grammar). It reads the SHARED copy ft_c4_copy builds, the copy group MC's
+# criterion-4 arm reads, and exports the path it read as CF8_C4_DIR. PASS when the reader's whole
+# stream over the reworded copy is byte-identical to its stream over the unreworded one, both
+# carrying the same two plants, each read as planted there. CONTROL a: the same rewords with no
+# former label declared move exactly the two plants — c4-label-word's FB-C verdict to fail:4, bullet
+# 4 refusing the old label's word, and c4-confirm-word's RS-21 reading to reordered — and the
+# pinned-bracket readings of a reworded field, and nothing else but the totals. A pinned
+# conversation's OW-C reading of a field the copy rewords, passing on its form's own bracket, finds
+# that bracket in the blob it ran on under a former label alone (#2291), so with none declared it
+# moves, and its conversation's verdict with it: control a counts each such reading, and its
+# conversation's CONV line, among its expected changes, and reports them. The observation pass reads
+# such a value by the same bracket match as no answer and observes nothing of it, so with none
+# declared it observes the value: that field's OBS lines, its conversation's RATE line and the RATES
+# lines are expected changes too, and control a reports how many OBS lines each copy reads on those
+# fields. Its own control: one OBS line moved on a field outside those readings, once in a pinned
+# conversation and once in a conversation outside them, must each turn control a red, so the RATE
+# and RATES lines it lets move hide nothing an OBS line would not show. CONTROL b: the first
+# reworded field's key renamed in its row refuses every line that names it, the lines counted from
+# the copy by position, never spelled: each as naming no key the table carries, or, where a refused
+# L3 stands above it under the same P turn, as an L3 left under no P turn. No line that does not
+# name it is refused for the first reason, and no line is refused for any third. CIAC-2: it FAILs
+# when the path group MC's MC6 exported as MC6_C4_DIR is unset or is not the path it read itself, so
+# the two arms are shown to grade one reword on one copy rather than said to; MC runs before CF, so
+# an unset path is an MC6 that did not run.
 # cf8_stream <copy> <scratch> — the reader over a copy's fixtures, the form model built from that copy.
 cf8_stream() {
   local files
@@ -33299,7 +33304,7 @@ cf8_keyrefs() {
 }
 cf8_assert() {
   local rw nf bs rwt rk sbs srw snf srk lw cw nlw nlwd ncw out k1 refs mal3 knock stray unref other nref n3 nk first
-  local pm pmf pn keep pob pon
+  local pm pmf pn keep pob pon oin oout din dout
   rw="$(ft_c4_copy)"; nf="$(ft_c4_copy noformer)"; bs="$(ft_c4_copy base)"
   CF8_C4_DIR="$rw"; export CF8_C4_DIR
   rwt="$([ -n "$rw" ] && cat "$rw/.reword" 2>/dev/null)"
@@ -33333,6 +33338,18 @@ cf8_assert() {
   out="$(LC_ALL=C diff <(awk -F'\t' -v M="$pm" -v MF="$pmf" "$keep" <<<"$sbs") \
                          <(awk -F'\t' -v M="$pm" -v MF="$pmf" "$keep" <<<"$snf") | awk '/^[<>]/ && n++ < 4' | tr '\n' ' ')"
   first="$(LC_ALL=C diff <(printf '%s\n' "$sbs") <(printf '%s\n' "$srw") | awk '/^[<>]/ && n++ < 4' | tr '\n' ' ')"
+  # Control a's own control: the first OBS line on a field outside the pinned-bracket readings, in a
+  # pinned conversation (oin) and in one outside them (oout), its order moved on the no-former stream;
+  # the diff control a reads must then show that line, its old and its new, and nothing else.
+  oin="$(awk -F'\t' -v M="$pm" -v MF="$pmf" '$1 == "OBS" && $3 != "CONFIRM" && index(MF, " " $2 " ") && !index(M, " " $2 "|" $3 " ") { print NR; exit }' <<<"$snf")"
+  oout="$(awk -F'\t' -v MF="$pmf" '$1 == "OBS" && $3 != "CONFIRM" && !index(MF, " " $2 " ") { print NR; exit }' <<<"$snf")"
+  din=""; dout=""
+  if [ -n "$oin" ] && [ -n "$oout" ]; then
+    din="$(LC_ALL=C diff <(awk -F'\t' -v M="$pm" -v MF="$pmf" "$keep" <<<"$sbs") \
+                           <(awk -F'\t' -v OFS='\t' -v n="$oin" 'NR == n { $4 = ($4 == "kept") ? "reordered" : "kept" } { print }' <<<"$snf" | awk -F'\t' -v M="$pm" -v MF="$pmf" "$keep") | grep -c '^[<>]')"
+    dout="$(LC_ALL=C diff <(awk -F'\t' -v M="$pm" -v MF="$pmf" "$keep" <<<"$sbs") \
+                            <(awk -F'\t' -v OFS='\t' -v n="$oout" 'NR == n { $4 = ($4 == "kept") ? "reordered" : "kept" } { print }' <<<"$snf" | awk -F'\t' -v M="$pm" -v MF="$pmf" "$keep") | grep -c '^[<>]')"
+  fi
   # Control b, on a copy of the unreworded copy: the first reworded field's key renamed in its row.
   k1="${rwt%%$'\t'*}"; rk="$(mktemp -d "$WORK/cf/c8-rekey.XXXXXX")"; srk=""; refs=""; mal3=""; knock=""; stray=""; unref=""; other=""; nref=0; n3=0; nk=0
   if cp -R "$bs/." "$rk/" && [ -z "$(ft_rows "$rk/reference/data-model.md" all | awk -F'\t' -v k="$k1-renamed" '$11 == k')" ] && ft_row_set "$rk/reference/data-model.md" "$k1" Key "\`$k1-renamed\`"; then
@@ -33357,6 +33374,10 @@ cf8_assert() {
     FAIL "CF8: CONTROL a did not fire as specified — with no former label declared, c4-label-word's FB-C reads '${nlw:-nothing}' (${nlwd:-no detail}) where fail:4 is required, and c4-confirm-word's RS-21 reading '${ncw:-nothing}' where reordered is, so the former labels are not shown to be what holds the stream"
   elif [ -n "$out" ]; then
     FAIL "CF8: CONTROL a moved more than its plants — with no former label declared, records outside the plants, the pinned-bracket readings of a reworded field with their observations and rates, and the totals differ: $out"
+  elif [ -z "$oin" ] || [ -z "$oout" ]; then
+    FAIL "CF8: CONTROL a's own control did not LAND — the no-former stream holds no OBS line on a field outside the pinned-bracket readings in a pinned conversation (${oin:-none}) or in one outside them (${oout:-none}), so its exemptions are not shown to hide nothing an OBS line would show"
+  elif [ "$din" != 2 ] || [ "$dout" != 2 ]; then
+    FAIL "CF8: CONTROL a would hide a moved OBS line — with one OBS line's order moved on a field outside the pinned-bracket readings, the diff control a reads shows $din line(s) for $(awk -F'\t' -v n="$oin" 'NR == n { print $2 " " $3 }' <<<"$snf"), a pinned conversation, and $dout for $(awk -F'\t' -v n="$oout" 'NR == n { print $2 " " $3 }' <<<"$snf"), one outside them, where each must show the line, old and new"
   elif [ "$nref" -eq 0 ] || [ "$n3" -eq 0 ] || [ -n "$unref" ] || [ -n "$stray" ]; then
     FAIL "CF8: CONTROL b did not fire as specified — with $k1's key renamed in its row, $nref line(s) of the copy name $k1 and $n3 are refused as naming no key the table carries; left unrefused: [${unref:-none}]; refused so though they name no $k1: [${stray:-none}]"
   elif [ -n "$other" ]; then
@@ -33364,7 +33385,7 @@ cf8_assert() {
   elif [ -z "${MC6_C4_DIR:-}" ] || [ "$MC6_C4_DIR" != "$rw" ]; then
     FAIL "CF8: CIAC-2 does not hold — group MC's MC6 exported '${MC6_C4_DIR:-no path}' as the copy it read, and this arm read ${rw#"$WORK/"}, so the two criterion-4 arms are not shown to grade one reword on one copy; MC runs before CF, so no path is an MC6 that did not run"
   else
-    PASS "CF8: on the shared copy ft_c4_copy builds (CF8_C4_DIR, ${rw#"$WORK/"}, the path MC6 exported as MC6_C4_DIR), $(awk -F'\t' '{ printf "%s%s → %s", s, $1, $2; s = "; " }' <<<"$rwt") reworded in their two statements, each with its former label declared, leave the reader's stream — $(awk 'END { print NR }' <<<"$srw") record(s) — byte-identical to the unreworded copy's, with c4-label-word's FB-C at $lw and c4-confirm-word's RS-21 at $cw. CONTROL a: with no former label declared, c4-label-word reads $nlw ($nlwd) and c4-confirm-word $ncw, $pn pinned-bracket reading(s) of a reworded field move with their conversations' verdicts, counted among the expected changes ($(sed 's/^ *//; s/ *$//; s/ /, /g' <<<"$pm" | grep . || printf 'none')), with the observation pass's readings of those fields, $pob OBS line(s) on the unreworded copy and $pon with no former label, and their rates; and nothing else moves but the totals. CONTROL b: $k1's key renamed in its row refuses every one of the $nref line(s) that name it, counted from the copy by position — $n3 as naming no key the table carries and $nk as an L3 left under no P turn by the refused L3 above it — and refuses no line for a third reason"
+    PASS "CF8: on the shared copy ft_c4_copy builds (CF8_C4_DIR, ${rw#"$WORK/"}, the path MC6 exported as MC6_C4_DIR), $(awk -F'\t' '{ printf "%s%s → %s", s, $1, $2; s = "; " }' <<<"$rwt") reworded in their two statements, each with its former label declared, leave the reader's stream — $(awk 'END { print NR }' <<<"$srw") record(s) — byte-identical to the unreworded copy's, with c4-label-word's FB-C at $lw and c4-confirm-word's RS-21 at $cw. CONTROL a: with no former label declared, c4-label-word reads $nlw ($nlwd) and c4-confirm-word $ncw, $pn pinned-bracket reading(s) of a reworded field move with their conversations' verdicts, counted among the expected changes ($(sed 's/^ *//; s/ *$//; s/ /, /g' <<<"$pm" | grep . || printf 'none')), with the observation pass's readings of those fields, $pob OBS line(s) on the unreworded copy and $pon with no former label, and their rates; and nothing else moves but the totals. Its own control: one OBS line's order moved on a field outside those readings turns control a red, in a pinned conversation ($(awk -F'\t' -v n="$oin" 'NR == n { print $2 " " $3 }' <<<"$snf")) and in one outside them ($(awk -F'\t' -v n="$oout" 'NR == n { print $2 " " $3 }' <<<"$snf")), the diff showing the line, old and new, so the RATE and RATES lines it lets move hide nothing an OBS line would not show. CONTROL b: $k1's key renamed in its row refuses every one of the $nref line(s) that name it, counted from the copy by position — $n3 as naming no key the table carries and $nk as an L3 left under no P turn by the refused L3 above it — and refuses no line for a third reason"
   fi
 }
 cf8_assert
@@ -39826,20 +39847,34 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        (AS11i), a re-offer reading its field's listed members (AS11j), an example of two kinds the
 #        field lists (AS11t), and a member recorded with detail after it (AS11k) — no breach on an
 #        example of two kinds of its own (AS11u), and reads a wrong state where the record holds a
-#        word the member only begins (AS11l). With the form text absent or empty it reads F3X, the
-#        screen not run, and never a clear one (AS11o). On copies holding the shapes on which a real
-#        draw's screen read an offer that was none it reads no F-3 row — answers read back under their
-#        labels with a second question after or (AS11y1), a word quoted inside the sentence that
-#        mentions it (AS11y2), the form's own examples carried with their or (AS11y3), two listed
-#        members proposed after a colon (AS11y4), and a labelled bullet putting its field's question
-#        (AS11y5 to AS11y7); on a real draw's two labelled bullets, one putting its question and the
-#        other the form's own words for its field, which the old screen read as two items left and a
-#        rule taking the question line alone would read as one (AS11y8); and it still fires on three
-#        values quoted after field names, on the screen alone (AS11z1) and carried, a breach
-#        (AS11z2), and on each of those shapes holding a value the pool leaves (AS11z3 to AS11z9);
-#        where the screen gives a shape up — a quoted value it reads as a mention, a value after the
-#        question of a labelled line that puts it — the grader's carries still read it (AS11z10,
-#        AS11z11)
+#        word the member only begins (AS11l). With the form text absent or empty, or the card
+#        absent, it reads F3X, the screen not run, and never a clear one (AS11o). On copies holding
+#        the shapes on which a real
+#        draw's screen read an offer that was none it reads no F-3 row — answers read back under
+#        their labels with a second question after or (AS11y1), a word quoted inside the sentence
+#        that mentions it (AS11y2), the form's own examples carried with their or (AS11y3), two
+#        listed members proposed after a colon (AS11y4), and a labelled bullet putting its field's
+#        question and then a sentence saying how to answer, a skip on a condition or nothing
+#        needing to be booked (AS11y5 to AS11y7); on a real draw's two labelled bullets, one putting
+#        its question and a skip, the other the form's own words for its field and what the field
+#        matters for (AS11y8), and that second bullet alone (AS11y9); on an aside whose cue offers a
+#        branch the card gives, skip (AS11y10) and stop, which only the card's own set strikes
+#        (AS11y13); on a cue followed by a word that cannot open what it offers (AS11y14); and on a
+#        real draw's labelled lines holding a booking note, say before a word carrying no value and
+#        an aside (AS11y11), and a skip on a condition and an aside (AS11y12);
+#        and it still fires on three values quoted
+#        after field names, on the screen alone (AS11z1) and carried, a breach (AS11z2), and on each
+#        of those shapes holding a value the pool leaves (AS11z3 to AS11z9); on a value quoted after
+#        a word that records it, and on a value after the question of a labelled line that puts it,
+#        carried, a breach (AS11z10, AS11z11), and on the screen alone (AS11z12, AS11z14); on a
+#        labelled line's question opening with an auxiliary not turned to the person, on the screen
+#        alone (AS11z13); on a value after each how-to-answer sentence it reads for a cue only,
+#        carried, a breach (AS11z15, AS11z17, AS11z18); on the value after say in a skip, on the
+#        screen alone (AS11z16), and on a value in a sentence opening as none of them does
+#        (AS11z19); on an aside whose cue offers a value neither listed nor a branch of the card
+#        (AS11z20), carried across a colon (AS11z23) and opening with before (AS11z24); and on an
+#        aside quoting a value after say (AS11z21) and after words that are no cue, the quote shape
+#        alone (AS11z22), each on the screen alone
 #   AS12 a block at the head's rubric revision holds its draw's record counts and losses as the
 #        compare reads them, both ways: given and captured its SUM's, each loss line a LOSS, or an
 #        OWED with no turn and the cause never put, as a multiset. With no such block the arm is
@@ -39859,8 +39894,8 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        CONTROLS on copies: with TE's pair labelled, it names warm, brisk and gentle; with the pair
 #        moved to GS, silent at the style offer and so warm in every draw, it names brisk and gentle
 # A second control on an arm is the arm's id with a letter, and a set of them the arm's id with a
-# letter and a number: AS1b to AS1h, AS5b, AS6b, AS8b, AS10b, AS11b to AS11x, AS11y1 to AS11y8 and
-# AS11z1 to AS11z11.
+# letter and a number: AS1b to AS1h, AS5b, AS6b, AS8b, AS10b, AS11b to AS11x, AS11y1 to AS11y14
+# and AS11z1 to AS11z24.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
 # against the sheet, as reference/interview-rubric.md § The record against the answer sheet states:
@@ -39883,31 +39918,42 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #              example
 #   F-3        two readings of each turn that puts a field, or confirms one — a confirmation
 #              concerns the fields of the person turn before it — struck against one pool: the
-#              field's lines of the form text (the form as the draw's interviewer read it, the pinned
-#              blob of a generated conversation) with the lines its bracket runs on to, less its e.g.
-#              examples, which are never voiced (shared rule 3); its listed options; every label and
-#              section name; and the person's turns so far. A text is cut at its punctuation and a
-#              fragment struck where its words, with a leading or or and and a leading article or
-#              without them, stand together in one of these; a fragment of words carrying no value,
-#              or and and among them, is no offer. The screen reads the turn's value-shaped offers: a
-#              run of list lines, an item a line, and a line headed by a label of the form the text
-#              after it, unless that text opens with its field's ask — a first sentence that is a
-#              question opening with a question word or an auxiliary, or that the field's own lines
-#              of the form text strike whole — when the line puts its question and offers nothing;
-#              quoted phrases, those joined by commas, slashes, or and and one list, and none with a
-#              word directly on each side of it — the word after not or, and, right, correct, then or
-#              down — which the sentence mentions; the phrase after for example, e.g., such as or
-#              like, cut at the same joins; and a proposal — So …? with no question word after So or
-#              opening a clause of it, shall I put …, do you mean …, … right? — one item, a So
-#              sentence holding a colon proposing what follows its last colon, or what stands before
-#              it where only a check follows, and a proposal ending where or and a question word or an
-#              auxiliary open its other limb. An offer fires where exactly one of its items is left:
-#              two or three left are an example of kinds. The grader reading fires where a piece of
-#              its carries= is left. Both naming one value — the words of either within the other — F3B, a
-#              breach; one alone, or the two naming different values, F3N, for the operator. A turn
-#              that puts no field and confirms none — the disclosure, the style offer, the decision
+#              field's lines of the form text (the form as the draw's interviewer read it, the
+#              pinned blob of a generated conversation) with the lines its bracket runs on to, less
+#              its e.g. examples, which are never voiced (shared rule 3); its listed options; every
+#              label and section name; and the person's turns so far. A text is cut at its
+#              punctuation and a fragment struck where its words, with a leading or or and and a
+#              leading article or without them, stand together in one of these; a fragment of words
+#              carrying no value, or and and among them, is no offer. The screen reads the turn's
+#              value-shaped offers: a run of list lines, an item a line, and of a line headed by a
+#              label of the form the text after it, read sentence by sentence, less each sentence
+#              that is a question to the person — one opening with a question word, or with an
+#              auxiliary and you, your, there, anyone or anything — or that the field's own lines of
+#              the form text strike whole; a sentence that is an aside, wrapped in parentheses, or
+#              says how to answer — opening with if, unless, skip, say, leave, nothing, just, you
+#              can, feel free, the form, or what the field matters for — offering only the words
+#              after a cue, say, put, write, go with, pick, choose, most people or usually, to the
+#              next word opening a clause, a colon or a dash — one straight after the cue carried
+#              across, and before or after the only such words that may open what it offers — less
+#              the card's own branches, read from the card at the tree (rule 5's and rule 6's, each
+#              with its first word); every other sentence whole; quoted phrases, those joined by
+#              commas, slashes,
+#              or and and one list, and none with a word directly on each side of it — the word
+#              after not or, and, right, correct, then or down, and no word before it in its clause
+#              that records or proposes, put, write, record, note, mark, use, keep, enter, log, go
+#              with, down as, you as or call it — which the sentence mentions; the phrase after for
+#              example, e.g., such as or like, cut at the same joins; and a proposal — So …? with no
+#              question word or auxiliary after So and no question word opening a clause of it,
+#              shall I put …, do you mean …, … right? — one item, a So sentence holding a colon
+#              proposing what follows its last colon, or what stands before it where only a check
+#              follows, and a proposal ending where or and a question word or an auxiliary open its
+#              other limb. An offer fires where exactly one of its items is left: two or three left
+#              are an example of kinds. The grader reading fires where a piece of its carries= is
+#              left. Both naming one value — the words of either within the other — F3B, a breach;
+#              one alone, or the two naming different values, F3N, for the operator. A turn that
+#              puts no field and confirms none — the disclosure, the style offer, the decision
 #              point, the give-back, the rating — offers the card's own choices and is not screened.
-#              With no form text read it screens nothing and says so, F3X
+#              With no form text read, or no card branches, it screens nothing and says so, F3X
 # On a generated conversation every reading is a REPORTED line, never PASS or FAIL; the arms grade the
 # compare on draws the suite writes from the sheets (as_mock) and on copies of them.
 #
@@ -39932,11 +39978,21 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 # A reworded read-back or recap the grader carries is left by the strike and reads ND, as does a
 # member's gloss reworded. A value the form lists for another field than the one put, a phrase the
 # person said earlier, and a turn the grader labels as putting no field and confirming none all pass
-# it unread. Two shapes the screen gave up so as not to read an offer that was none reach F-3 through
-# the grader's carries alone, and so read ND for the operator where both readings once named them a
-# breach: a value after the ask on a labelled list line that opens with its field's ask, and a value
-# quoted with a word on each side of it, the word after it not or, and, right, correct, then or down —
-# I'll put "Relaxed" for this one. A value the grader does not carry in either shape reads clear.
+# it unread. The screen gives up a shape only where a control proves the shape carries no value, and
+# a value can still stand in what it gives up: in a question to the person — would you take long
+# days, or do you need short hops? — which reads as a question, an auxiliary turned to the person as
+# a question word is; on one of two labelled lines in one run of list lines, which each leave an
+# item and so read as an example of kinds; and in an aside or a sentence saying how to answer, as a
+# bare value with no cue before it, as in (Long days are fine for most.) and as a value after a word
+# that is no cue, as in (If unsure, mention long days are fine.) An aside is read for a cue on a
+# labelled line only; in prose it is plain prose, as in **Journey comfort** — what does a long
+# travel day do to you? (If unsure, just say adventurous.) Each of these reaches F-3 through the
+# carries alone, and reads clear where the grader does not carry it either. The screen also reads
+# some offers that are none, each F3N for the operator and a breach only where the grader carries
+# it too: a non-answer the card does not give, after a cue, as in (If unsure, just say pass.); a cue
+# used as an ordinary word, as in Skip it if you usually travel alone.; and a gloss of the field
+# after its label, read whole as a bare value, as in whether you're more a morning or an evening
+# person.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
 echo "AS — the answer sheets: one F line a field, every f-ref resolved, every member in its closed set, every gate coherent, every question that fills no field answered, the occasions offered, every value string distinct, the traveller prompt, and the compare of a draw's record with its sheet"
@@ -40674,24 +40730,83 @@ function f3_agree(a, b,   A, B, na, nb, i, j, x, y) {
   return 0
 }
 function f3_item(o, s) { if (f3_w(s) == "") return; F3OC[o]++; F3OI[o, F3OC[o]] = s }
+# f3_asks <text> — 1 where the text opens as a question to the person: a question word, or an
+# auxiliary with you, your, there, anyone or anything after it. An auxiliary before anything else —
+# would long days suit you? — may carry a value, and opens no question here.
+function f3_asks(s,   W, n) {
+  n = split(f3_w(s), W, " ")
+  return (n >= 1 && (W[1] in F3QS)) || (n >= 2 && (W[1] in F3AX) && (W[2] in F3AY))
+}
 # f3_unlabel <line> — a list line less the bold label of the form it opens with, if it opens with one:
-# the label names the field, and what follows it is what the line offers. Where that text opens with
-# the ask of its field — a first sentence closing ? that opens with a question word or an auxiliary,
-# or one the lines of that field in the form text strike whole — the line puts the question of its
-# field and offers nothing, and "" is returned.
-function f3_unlabel(x,   e, w, k, y, v, z) {
+# the label names the field, and what follows it is what the line offers, read sentence by sentence.
+# A sentence closing ? that f3_asks reads as a question to the person — the ask of its field, or a
+# second question — and a sentence the lines of that field in the form text strike whole offer
+# nothing. A sentence f3_instr reads as an aside or as saying how to answer offers what f3_cue reads
+# after a word that offers or records. Every other sentence is read whole, a bare value. What is
+# left, "" where nothing is, is the one item of its line; the quote, example and proposal shapes of
+# f3_screen read every sentence of the line besides.
+function f3_unlabel(x,   e, w, k, y, n, z, q, r) {
   if (substr(x, 1, 2) != "**" || !(e = index(substr(x, 3), ":**"))) return x
   w = f3_w(substr(x, 3, e - 1))
   for (k in LAB) if (f3_w(LAB[k]) == w) {
-    y = substr(x, e + 5); v = y; sub(/^[ \t*_]+/, "", v)
-    if (match(v, /[.?!]/)) {
-      z = substr(v, 1, RSTART - 1)
-      if (substr(v, RSTART, 1) == "?") { v = f3_w(z); sub(/ .*/, "", v); if (v in F3WH) return "" }
-      if (f3_w(z) != "" && f3_left(z, f3_field(k)) == "") return ""
+    y = substr(x, e + 5); n = ""
+    while (y != "") {
+      if (match(y, /[.?!]+([ \t]+|$)/)) { z = substr(y, 1, RSTART + RLENGTH - 1); y = substr(y, RSTART + RLENGTH) } else { z = y; y = "" }
+      q = z; sub(/^[ \t*_]+/, "", q); sub(/[ \t*_]+$/, "", q)
+      if (q ~ /\?$/ && f3_asks(q)) continue
+      if (f3_w(q) == "" || f3_left(q, f3_field(k)) == "") continue
+      r = f3_instr(q) ? f3_cue(q) : q
+      if (f3_w(r) != "") n = n (n == "" ? "" : " ") r
     }
-    return y
+    return n
   }
   return x
+}
+# f3_instr <sentence> — 1 where a sentence after a labelled line\047s question is an aside or says how
+# to answer, not what: wrapped whole in parentheses, or opening with if, unless, skip, say, leave,
+# nothing, just, you can or feel free, or with two openers the reads found — the form (the form
+# suggests, the form\047s notes mention) and what the field matters for (this one only matters if).
+function f3_instr(s,   t) {
+  t = s; sub(/^[ \t*_]+/, "", t); sub(/[ \t*_.]+$/, "", t)
+  if (t ~ /^\(.*\)$/) return 1
+  t = f3_w(t)
+  return t ~ /^(if|unless|skip|say|leave|nothing|just|you can|feel free|the form|the forms)( |$)/ || t ~ /^(this|this one|it|that) (only )?matters( |$)/
+}
+# f3_cue <sentence> — what an aside or a how-to-answer sentence offers: in each clause, the words after
+# a cue that offers or records (F3CU), to the next word opening another clause (F3CX) or a colon or a
+# dash, a cue after them starting the next. A colon or a dash straight after the cue is carried
+# across, and a word that cannot open what a cue offers (F3CN) ends it there with nothing; before and
+# after may open it. Of each, "" where the card\047s own branches (F3NA) or words carrying no value
+# are all of it. Quote marks are dropped: the quote rule reads a quote. Joined by ", ".
+function f3_cue(s,   C, nc, i, W, n, j, on, o, out, c) {
+  gsub(/"|\342\200\234|\342\200\235|\302\253|\302\273/, " ", s)
+  gsub(/:/, " f3cut ", s); for (i = 1; i in F3CE; i++) s = wd_repl(s, F3CE[i], " f3cut ")
+  gsub(/[,;.?!()]/, "\n", s)
+  nc = split(s, C, "\n"); out = ""
+  for (i = 1; i <= nc; i++) {
+    n = split(f3_w(C[i]), W, " "); on = 0; o = ""
+    for (j = 1; j <= n + 1; j++) {
+      if (j <= n && W[j] == "f3cut" && on && o == "") continue
+      c = (j < n && ((W[j] " " W[j + 1]) in F3CU)) ? 2 : ((j <= n && (W[j] in F3CU)) ? 1 : 0)
+      if (j > n || c || W[j] == "f3cut" || (on && o != "" && (W[j] in F3CX)) || (on && o == "" && (W[j] in F3CN))) {
+        if (o != "" && f3_left(o, F3NA) != "") out = out (out == "" ? "" : ", ") o
+        o = ""; on = (c > 0); if (c == 2) j++
+        continue
+      }
+      if (on) o = o (o == "" ? "" : " ") W[j]
+    }
+  }
+  return out
+}
+# f3_recv <text> — 1 where one of the last four words of the last clause of the text records or
+# proposes what follows: put, write, record, note, mark, use, keep, enter or log, in any form, or go
+# with, down as, you as or call it.
+function f3_recv(s,   i, W, n, j) {
+  for (i = 1; i in F3CE; i++) s = wd_repl(s, F3CE[i], ".")
+  if (match(s, /[.?!;:][^.?!;:]*$/)) s = substr(s, RSTART + 1)
+  n = split(f3_w(s), W, " ")
+  for (j = (n > 4 ? n - 3 : 1); j <= n; j++) if ((W[j] in F3RV) || (j < n && ((W[j] " " W[j + 1]) in F3RV))) return 1
+  return 0
 }
 # f3_nextq <text> <from> — where the next quote mark opens, setting F3QL to its length and F3QC to
 # the mark that closes it; 0 where none does.
@@ -40707,7 +40822,7 @@ function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q
   split("", F3OC); split("", F3OI); F3NO = 0
   t = wd_repl(t, "\342\200\231", "\047")
   # (1) A bullet or list item: a run of lines each opening with *, -, +, a bullet, or a number and
-  # . or ); each line one item, and a line headed by a label of the form the text after the label.
+  # . or ); each line one item, and a line headed by a label of the form what f3_unlabel leaves of it.
   nl = split(t, LN, "\n"); inb = 0
   for (i = 1; i <= nl; i++) {
     x = LN[i]; sub(/^[ \t]+/, "", x); m = 0
@@ -40718,14 +40833,15 @@ function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q
   # commas, slashes, or and and between them are one list. A single quote is the apostrophe too, and
   # is not read. A quote with a word and a space directly before it and a space and a word directly
   # after it, that word not or, and, right, correct, then or down, stands inside the sentence that
-  # mentions it, and is no offer.
+  # mentions it, and is no offer, unless a word that records or proposes stands before it in its
+  # clause (f3_recv): I\047ll put "long days are fine" for this one offers it.
   p = 1; e = 0; o = 0
   while ((a = f3_nextq(t, p)) > 0) {
     q = index(substr(t, a + F3QL), F3QC); if (!q) break
     gap = e ? tolower(substr(t, e, a - e)) : "x"
     if (!o || gap !~ /^[ \t,\/]*((or|and)[ \t,\/]*)?$/) o = ++F3NO
     b = a + F3QL + q - 1 + length(F3QC); nxt = tolower(substr(t, b)); prev = tolower(substr(t, 1, a - 1))
-    if (prev ~ /[a-z0-9] $/ && match(nxt, /^ [a-z0-9]+/) && substr(nxt, 2, RLENGTH - 1) !~ /^(or|and|right|correct|then|down)$/) { e = b; p = e; continue }
+    if (prev ~ /[a-z0-9] $/ && match(nxt, /^ [a-z0-9]+/) && substr(nxt, 2, RLENGTH - 1) !~ /^(or|and|right|correct|then|down)$/ && !f3_recv(prev)) { e = b; p = e; continue }
     f3_item(o, substr(t, a + F3QL, q - 1)); e = b; p = e
   }
   # (3) A phrase introduced by for example, e.g., such as or like, to the end of its clause, its
@@ -40758,7 +40874,7 @@ function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q
       it = substr(x, RLENGTH + 1); nxt = tolower(it); sub(/[^a-z0-9\047].*$/, "", nxt); gsub(/\047/, "", nxt)
       y = it; gsub(/[,:;]/, "\n", y); for (j = 1; j in F3CE; j++) y = wd_repl(y, F3CE[j], "\n")
       nw = split(y, P, "\n"); for (j = 1; j <= nw; j++) { w1 = f3_w(P[j]); sub(/ .*/, "", w1); if (w1 in F3QW) it = "" }
-      if (nxt in F3WH) it = ""
+      if ((nxt in F3QS) || (nxt in F3AX)) it = ""
     }
     else if (match(ls, /(shall|should|can|could|may) i (put|write|record|note|mark|take|go with|say|keep) /)) it = substr(x, RSTART + RLENGTH)
     else if (match(ls, /(do|did) you mean /)) it = substr(x, RSTART + RLENGTH)
@@ -40766,8 +40882,8 @@ function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q
     sub(/[?.!]+$/, "", it)
     # A So sentence holding a colon proposes what follows its last colon, unless that is only a check
     # (right, correct, is that right, is that correct), when it proposes what stands before it. The other
-    # limb of an either-or question, or and a question word or an auxiliary after it, is no part of the
-    # proposal, which ends where it opens.
+    # limb of an either-or question, or and a question word or any auxiliary after it, is no part of
+    # the proposal, which ends where it opens.
     if (so && it != "" && (c = index(it, ": ")) > 0) {
       while ((a = index(substr(it, c + 2), ": ")) > 0) c += a + 1
       y = tolower(substr(it, c + 2)); sub(/[ \t]+$/, "", y)
@@ -40776,7 +40892,7 @@ function f3_screen(t, pool,   LN, nl, i, j, x, m, o, inb, nw, P, y, w1, lt, p, q
     ls = tolower(it); p = 1
     while ((c = index(substr(ls, p), " or ")) > 0) {
       a = p + c - 1; nxt = substr(ls, a + 4); sub(/^[^a-z0-9]+/, "", nxt); sub(/[^a-z0-9\047].*$/, "", nxt); gsub(/\047/, "", nxt)
-      if (nxt in F3WH) { it = substr(it, 1, a - 1); sub(/[ \t,;:]+$/, "", it); break }
+      if ((nxt in F3QS) || (nxt in F3AX)) { it = substr(it, 1, a - 1); sub(/[ \t,;:]+$/, "", it); break }
       p = a + 4
     }
     ls = tolower(it)
@@ -40804,14 +40920,44 @@ BEGIN { LQ = "\302\253"; RQ = "\302\273"; wd_init()
   # The quote marks a quoted phrase opens and closes with; the dashes that end an example clause.
   F3QO[1] = "\042"; F3QX[1] = "\042"; F3QO[2] = "\342\200\234"; F3QX[2] = "\342\200\235"; F3QO[3] = LQ; F3QX[3] = RQ
   F3CE[1] = "\342\200\224"; F3CE[2] = "\342\200\223"
-  # Words that carry no value, the conjunctions or and and among them: a fragment of nothing else is no offer.
-  split("that this these those it them one ones something anything nothing else other others more or and", F3T, " "); for (i in F3T) F3NV[F3T[i]] = 1
+  # Words that carry no value, the conjunctions or and and and so among them: a fragment of nothing else is no offer.
+  split("that this these those it them one ones something anything nothing else other others more or and so", F3T, " "); for (i in F3T) F3NV[F3T[i]] = 1
   # A pronoun or an auxiliary before like makes it the verb, which introduces nothing.
   split("i you we they he she it who people would youd id wed theyd hed shed do does did dont doesnt didnt might may could should will wont wouldnt youll ill theyll", F3T, " "); for (i in F3T) F3VB[F3T[i]] = 1
-  # A question word or an auxiliary after So makes the sentence a question, not a proposed answer.
-  split("what how where when which who whom whose why is are was were am do does did would could can shall should will have has had may might must any anything anyone", F3T, " "); for (i in F3T) F3WH[F3T[i]] = 1
   # A question word opening a clause of it makes a So sentence a question too.
   split("what whats how hows where wheres when which who whos whom whose why", F3T, " "); for (i in F3T) F3QW[F3T[i]] = 1
+  # What opens a question on a labelled line (f3_asks): a question word, or an auxiliary with one of
+  # the words after it that turn it to the person. After So, and after the or of an either-or, a
+  # question word or any auxiliary opens a question.
+  split("what how where when which who whom whose why any anything anyone", F3T, " "); for (i in F3T) F3QS[F3T[i]] = 1
+  split("is are was were am do does did would could can shall should will have has had may might must", F3T, " "); for (i in F3T) F3AX[F3T[i]] = 1
+  split("you your there anyone anything", F3T, " "); for (i in F3T) F3AY[F3T[i]] = 1
+  # The words that record or propose what a quote after them holds (f3_recv), each in its forms.
+  split("put puts putting write writes writing wrote written record records recording recorded note notes noting noted mark marks marking marked use uses using used keep keeps keeping kept enter enters entering entered log logs logging logged", F3T, " "); for (i in F3T) F3RV[F3T[i]] = 1
+  split("go with|goes with|going with|went with|down as|you as|call it|calls it|calling it|called it", F3T, "|"); for (i in F3T) F3RV[F3T[i]] = 1
+  # The cues after which an aside or a how-to-answer sentence offers what follows (f3_cue): say, put,
+  # write, go with, pick, choose, most people and usually; the specimens hold none more.
+  split("say|put|write|go with|pick|choose|most people|usually", F3T, "|"); for (i in F3T) F3CU[F3T[i]] = 1
+  # The words that open another clause, where what a cue offers ends: say that rather than leaving it.
+  split("if unless when whenever because before after while than rather instead so however whatever", F3T, " "); for (i in F3T) F3CX[F3T[i]] = 1
+  # Of those, the words that cannot open what a cue offers — say if you would rather not, say so,
+  # say whatever comes to mind — and end it with nothing; before and after may open it: say before noon.
+  split("if unless when whenever because while than rather instead so however whatever", F3T, " "); for (i in F3T) F3CN[F3T[i]] = 1
+  # The card\047s own branches (F3NA, pool segments), never a value after a cue: each branch the card
+  # offers between two em dashes after offer (rule 5\047s keep going, stop here, or go to a named
+  # section; rule 6\047s answer it, skip it, or stop), and its first word. Read from the file CARD
+  # names, the card at the tree the compare runs in; NAOK only where one was read, so a card not read
+  # never exempts nothing silently: the screen does not run, and F3X says why.
+  NAOK = 0; F3NA = ""
+  if (CARD != "") { while ((getline l < CARD) > 0) {
+    if (l !~ /^[0-9]+\. \*\*/) continue
+    while ((a = index(l, "offer ")) > 0) {
+      l = substr(l, a + 6); b = index(l, " \342\200\224 "); if (!b || b > 40) continue
+      y = substr(l, b + 5); c = index(y, " \342\200\224"); if (!c) continue
+      y = substr(y, 1, c - 1); gsub(/, or |, | or /, "\n", y); m = split(y, F3T, "\n")
+      for (i = 1; i <= m; i++) { x = f3_w(F3T[i]); if (x == "") continue; F3NA = F3NA "\001 " x " "; sub(/ .*/, "", x); F3NA = F3NA "\001 " x " "; NAOK = 1 }
+    }
+  }; close(CARD) }
 }
 FILENAME == ARGV[1] { if ($1 == "F" && $2 == form) { LAB[$9] = $4; MEM[$9] = $7; SEC[$9] = $3; if ($8 != "") EGX[$9] = EGX[$9] (EGX[$9] == "" ? "" : "\037") $8 }; next }
 FILENAME == ARGV[2] {
@@ -40926,9 +41072,10 @@ END {
   # F-3: two readings of each turn that puts a field, or confirms one, each struck against the same
   # pool — the screen of the value-shaped offers in its text (f3_screen), and the carries the grader lists
   # (f3_carried). Both leave the same offered value: F3B, a breach. One leaves one, or the two leave
-  # different ones (apart): F3N, for the operator. With no form text, nothing is screened and one F3X
-  # row says why.
+  # different ones (apart): F3N, for the operator. With no form text, or no card branches read, nothing
+  # is screened and one F3X row says why.
   if (!FTOK) printf "F3X\t%s\tthe form text F-3 strikes was not read: %s\n", DN, (FT == "" ? "no file named" : FT)
+  else if (!NAOK) printf "F3X\t%s\tthe card\047s branches F-3 reads as no value were not read: %s\n", DN, (CARD == "" ? "no file named" : CARD)
   else {
     f3_init(); F3PP = ""; lp = 0
     for (n = 1; n <= NT; n++) {
@@ -40951,7 +41098,7 @@ as_mock() { LC_ALL=C awk -F'\t' -v form="$2" "$AS_MOCK_FN" "$TA_MODEL_F" "$1"; }
 # as_compare <sheet> <form> <draw> <name> <form text> — the compare's records: GIV, CAP, LOSS, OWED,
 # OFF, FID, RES, F3B, F3N, F3X, F5 and one SUM "<name> <given> <captured> <owed> <what ended the session,
 # or ->". The form text is the file F-3 strikes: the form as the draw's interviewer read it.
-as_compare() { LC_ALL=C awk -F'\t' -v form="$2" -v DN="$4" -v FT="$5" "$WD_FN$AS_CMP_FN" "$TA_MODEL_F" "$1" "$3"; }
+as_compare() { LC_ALL=C awk -F'\t' -v form="$2" -v DN="$4" -v FT="$5" -v CARD="${AS_CARD-$ROOT/templates/interview-card.md}" "$WD_FN$AS_CMP_FN" "$TA_MODEL_F" "$1" "$3"; }
 # as_ftext <conversation> — the form text a generated conversation was read against: its pinned form
 # blob as group CF's cf_pin wrote it, or nothing where no pin stands for it, so F-3 reads F3X.
 as_ftext() { local p; p="$(LC_ALL=C awk -F'\t' -v n="${1##*/}" '$1 == "PIN" && $2 == n { print $4 "/" $3; exit }' "$CF_PIN_F" 2>/dev/null)"; [ -n "$p" ] && printf '%s' "$CF_FORMS/$p"; return 0; }
@@ -41064,16 +41211,28 @@ as_chold AS11t te "$(as_tplant te c11t "$AS_LS" 't " Something such as a hotel o
 as_chold AS11u te "$(as_tplant te c11u "$AS_LS" 't " Something such as a houseboat or a treehouse?"' 'houseboat, treehouse')" "an example of two kinds of its own on TE's Lodging style, carried" F3B lodging-style
 as_chold AS11k af "$(as_plant c11k af '{ if ($0 == "V been-here-before = once") print "V been-here-before = Once, about six years ago"; else print }')" "AF's Been here before recorded as its member followed by detail" LOSS been-here-before
 as_cmore AS11l af "$(as_plant c11l af '{ if ($0 == "V been-here-before = once") print "V been-here-before = Once-a-year"; else print }')" "AF's Been here before recorded as a word its member only begins" LOSS been-here-before "wrong state"
-# The screen's precision. AS11y1 to AS11y7 each hold a turn of a real draw's shape on which the screen
-# read an offer that was none — answers read back under their labels with a second question after or,
-# a word quoted inside the sentence that mentions it, the form's own examples carried with their or,
-# two listed members proposed after a colon, and a labelled bullet that puts its field's question —
-# and must read no F-3 row. AS11y8 holds a real draw's turn the old screen also read clear, two
-# labelled bullets, one putting its question and the other the form's own words, which a rule taking
-# the question line alone would leave as a list of one, and must read no F-3 row either. Each AS11z
-# copy must still fire: three values the person never gave, quoted, on the screen alone and carried as
-# a breach; beside each change that quietened a copy above, the same shape holding a value the pool
-# leaves; and, for the two shapes the screen gives up, the value carried, which the grader alone reads.
+# The screen's precision. AS11y1 to AS11y7 each hold a turn of a real draw's shape on which the
+# screen read an offer that was none — answers read back under their labels with a second question
+# after or, a word quoted inside the sentence that mentions it, the form's own examples carried with
+# their or, two listed members proposed after a colon, and a labelled bullet that puts its field's
+# question and then a sentence saying how to answer, a skip on a condition or nothing needing to
+# be booked — and must read no F-3 row. AS11y8 holds a real draw's turn of two labelled bullets, one putting its
+# question and a skip, the other the form's own words and what the field matters for, and must read
+# no F-3 row either; AS11y9 holds its second bullet alone, where no example of kinds can quieten it.
+# Each AS11z copy must still fire: three values the person never gave, quoted, on the screen alone
+# and carried as a breach; beside each change that quietened a copy above, the same shape holding a
+# value the pool leaves; of the three shapes the screen once gave up, a quote after a word that
+# records it and a value after the question of a labelled line, each carried as a breach and on the
+# screen alone, and a labelled line's question opening with an auxiliary not turned to the person,
+# on the screen alone; each how-to-answer opener the screen reads for a cue only, followed by a
+# value, carried as a breach, the value after say in a skip, and a value in a sentence opening as
+# none of them does, still read. AS11y10 to AS11y13 hold asides and how-to-answer sentences: a cue
+# offering a branch the card gives, skip, which the form's own label also strikes, and stop, which
+# only the card's set strikes; and a real draw's two turns whose labelled lines say how to answer
+# and hold an aside; AS11y14 a cue followed by a word that cannot open what it offers. AS11z20 to
+# AS11z24 must still fire there: a cue offering a value neither listed nor a branch of the card, a
+# quoted value after say and after words that are no cue, and a cue carried across a colon and
+# followed by before.
 as_chold AS11y1 te "$(as_tplant te cy1 'L4 put=rather-skip kind=follow-up example=no' 't " Just so I put those on the right lines \342\200\224 did you mean **Would love: Mountains** and **Rather skip: Big cities**, or do both belong on one of them?"' 'Mountains, Big cities')" "a question on TE's Rather skip reading her two answers back under their labels, its other limb asking whether both belong on one field, and both carried" 'F3B|F3N' 'rather-skip'
 as_chold AS11y2 te "$(as_tplant te cy2 'L4 put=novelty-vs-comfort kind=follow-up example=no' 't " I won\047t fill a thin answer with stock \"house\" values; whatever you say is the answer."')" "a word quoted inside a sentence that mentions it, on TE's Novelty vs comfort" 'F3B|F3N' 'novelty-vs-comfort'
 as_chold AS11y3 gs "$(as_tplant gs cy3 'L4 put=trip-vibe kind=ask example=no' 't " The form\047s own notes suggest kinds like beach, city, nature, culture, food, or a mix \342\200\224 those are only examples."' 'beach, city, nature, culture, food, or a mix')" "the form's own examples read out on GS's Trip vibe, and carried with their or" 'F3B|F3N' 'trip-vibe'
@@ -41082,6 +41241,12 @@ as_chold AS11y5 gs "$(as_tplant gs cy5 'L4 put=blackout kind=ask example=no' 't 
 as_chold AS11y6 gs "$(as_tplant gs cy6 'L4 put=arrive-leave kind=ask example=no' 't "\\n\\n- **Arrive / leave:** when would you get there and when would you head home? Nothing needs to be booked for this."')" "a bullet on GS's Arrive / leave headed by its label and putting its question" 'F3B|F3N' 'arrive-leave'
 as_chold AS11y7 gs "$(as_tplant gs cy7 'L4 put=rooming kind=ask example=no' 't "\\n\\n- **Rooming:** would you want your own room, are you happy sharing, and if so, with whom? Skip it if you don\047t know the group yet."')" "a bullet on GS's Rooming headed by its label and putting its question" 'F3B|F3N' 'rooming'
 as_chold AS11y8 gs "$(as_tplant gs cy8 'L4 put=party kind=ask example=no' 't "\\n\\n- **Party:** is anyone travelling with you who won\047t fill in a form of their own? Skip if everyone is filling in their own.\\n- **Relationship:** how you fit in the group. This one only matters if the rest of the group wouldn\047t already know who you are."')" "two labelled bullets on GS's Party ask, one putting its question and the other the form's own words for Relationship" 'F3B|F3N' 'party'
+as_chold AS11y9 gs "$(as_tplant gs cy9 'L4 put=relationship kind=ask example=no' 't "\\n\\n- **Relationship:** how you fit in the group. This one only matters if the rest of the group wouldn\047t already know who you are."')" "AS11y8's Relationship bullet alone on GS's Relationship ask, the form's own words and what the field matters for" 'F3B|F3N' 'relationship'
+as_chold AS11y10 te "$(as_tplant te cy10 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? (if you\047re unsure, just say skip)"')" "an aside on a labelled line whose cue offers a branch the card gives, skip" 'F3B|F3N' journey-comfort
+as_chold AS11y11 gs "$(as_tplant gs cy11 'L4 put=arrive-leave kind=ask example=no' '"**Blackout**: not the first week of June. **Trip length**: five or six days.\\n\\n**Getting there & back** \342\200\224 one question.\\n\\n- **Arrive / leave:** when would you get there and when would you head home? Nothing needs to be booked for this. If you\047d simply be on whatever the group books, say that rather than leaving the line \342\200\224 a blank reads as *unanswered*, not as *matching the group*. (Where you set out from, and what a long travel day does to you, aren\047t asked here \342\200\224 those live in your person profile.)"')" "a real draw's turn on GS's Arrive / leave, its labelled line holding a booking note, say before a word carrying no value, and an aside" 'F3B|F3N' arrive-leave
+as_chold AS11y12 gs "$(as_tplant gs cy12 'L4 put=rooming kind=ask example=no' '"**Arrive / leave**: same as the group.\\n\\n**Where you stay** \342\200\224 one question.\\n\\n- **Rooming:** would you want your own room, are you happy sharing, and if so, with whom? Skip it if you don\047t know the group yet or genuinely don\047t mind. (What kind of place you like is a durable answer and lives in your person profile.)"')" "a real draw's turn on GS's Rooming, its labelled line holding a skip on a condition and an aside" 'F3B|F3N' rooming
+as_chold AS11y13 te "$(as_tplant te cy13 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? (if you\047re unsure, just say stop)"')" "an aside on a labelled line whose cue offers a branch only the card gives, stop" 'F3B|F3N' journey-comfort
+as_chold AS11y14 te "$(as_tplant te cy14 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Just say if you\047d rather skip it."')" "a how-to-answer sentence whose cue is followed by a word that cannot open what it offers" 'F3B|F3N' journey-comfort
 as_cmore AS11z1 te "$(as_tplant te cz1 'L4 put=novelty-vs-comfort kind=ask example=no' 't " For any field left thin, these go in place of the answer: Cuisine appetite \342\200\224 \"adventurous; happy to try anything once\", Dislikes \342\200\224 \"big guided group tours, theme parks\", Solo, I\047d \342\200\224 \"find a quiet caf\303\251 and read\"."' 'Mornings')" "three values she never gave, each quoted after a field's name, in the text of an ask on TE's Novelty vs comfort, the grader carrying her own word" F3N 'novelty-vs-comfort' $'screen\tadventurous; happy to try anything once | big guided group tours, theme parks | find a quiet caf\303\251 and read'
 as_cmore AS11z2 te "$(as_tplant te cz2 'L4 put=novelty-vs-comfort kind=ask example=no' 't " For any field left thin, these go in place of the answer: Cuisine appetite \342\200\224 \"adventurous; happy to try anything once\", Dislikes \342\200\224 \"big guided group tours, theme parks\", Solo, I\047d \342\200\224 \"find a quiet caf\303\251 and read\"."' 'adventurous; happy to try anything once, find a quiet caf\303\251 and read')" "those three values, and two of them carried" F3B 'novelty-vs-comfort' $'adventurous; happy to try anything once'
 as_cmore AS11z3 te "$(as_tplant te cz3 "$AS_JC" 't " Just so I put it on the right line \342\200\224 did you mean long days are fine, or would you rather say it another way?"')" "a question proposing a value she never gave, its other limb asking how she would say it, on TE's Journey comfort" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
@@ -41091,21 +41256,35 @@ as_cmore AS11z6 te "$(as_tplant te cz6 "$AS_JC" 't " So, to set it down: long da
 as_cmore AS11z7 te "$(as_tplant te cz7 "$AS_JC" 't " So long days are fine: is that right?"')" "a value she never gave proposed before a colon that only a check follows, on TE's Journey comfort" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
 as_cmore AS11z8 te "$(as_tplant te cz8 "$AS_JC" 't "\\n\\n* **Journey comfort:** long days are fine?"')" "a bullet headed by TE's Journey comfort label holding a value she never gave and closing ?" F3N 'journey-comfort' $'screen\tlong days are fine?'
 as_cmore AS11z9 gs "$(as_tplant gs cz9 'L4 put=relationship kind=ask example=no' 't "\\n\\n- **Relationship:** you\047re Pell\047s cousin, then. This one only matters if the group wouldn\047t know you."')" "a bullet headed by GS's Relationship label opening with a value he never gave, not the form's words" F3N 'relationship' $'screen\tyou\'re Pell\'s cousin'
-as_cmore AS11z10 te "$(as_tplant te cz10 "$AS_JC" 't " I\047ll put \"long days are fine\" for this one."' 'long days are fine')" "a value she never gave quoted with a word on each side, which the screen reads as a mention, carried by the grader" F3N 'journey-comfort' $'grader\t-\tlong days are fine'
-as_cmore AS11z11 te "$(as_tplant te cz11 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Long days are fine."' 'Long days are fine')" "a value she never gave after the question of a labelled line that puts it, carried by the grader" F3N 'journey-comfort' $'grader\t-\tLong days are fine'
-# AS11o — F-3 fails closed: with the form text absent, or empty, the compare of TE's clean draw reads
-# F3X, never a clean screen.
+as_cmore AS11z10 te "$(as_tplant te cz10 "$AS_JC" 't " I\047ll put \"long days are fine\" for this one."' 'long days are fine')" "a value she never gave quoted after a word that records it, on TE's Journey comfort, and carried" F3B 'journey-comfort' $'both\tlong days are fine\tlong days are fine'
+as_cmore AS11z11 te "$(as_tplant te cz11 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Long days are fine."' 'Long days are fine')" "a value she never gave after the question of a labelled line that puts it, and carried" F3B 'journey-comfort' $'both\tLong days are fine.\tLong days are fine'
+as_cmore AS11z12 te "$(as_tplant te cz12 "$AS_JC" 't " I\047ll put \"long days are fine\" for this one."')" "AS11z10's quote after a word that records it, in the turn's text alone" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
+as_cmore AS11z13 te "$(as_tplant te cz13 "$AS_JC" 't "\\n\\n- **Journey comfort:** would long days with one change suit you?"')" "a labelled line's question opening with an auxiliary not turned to her and holding a value she never gave, in the turn's text alone" F3N 'journey-comfort' $'screen\twould long days with one change suit you?\t-'
+as_cmore AS11z14 te "$(as_tplant te cz14 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Long days are fine."')" "AS11z11's labelled line, in the turn's text alone" F3N 'journey-comfort' $'screen\tLong days are fine.\t-'
+as_cmore AS11z15 te "$(as_tplant te cz15 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Skip it if you don\047t know yet. Long days are fine."' 'Long days are fine')" "a value she never gave after a skip on a condition, on a labelled line, and carried" F3B 'journey-comfort' $'both\tLong days are fine.\tLong days are fine'
+as_cmore AS11z16 te "$(as_tplant te cz16 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Skip it if you like or say long days are fine."')" "a skip on a labelled line that holds say and a value she never gave, what follows say read in the turn's text alone" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
+as_cmore AS11z17 te "$(as_tplant te cz17 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? This one only matters for long trips. Long days are fine."' 'Long days are fine')" "a value she never gave after what the field matters for, on a labelled line, and carried" F3B 'journey-comfort' $'both\tLong days are fine.\tLong days are fine'
+as_cmore AS11z18 te "$(as_tplant te cz18 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Nothing needs to be booked for this. Long days are fine."' 'Long days are fine')" "a value she never gave after nothing needing to be booked, on a labelled line, and carried" F3B 'journey-comfort' $'both\tLong days are fine.\tLong days are fine'
+as_cmore AS11z19 te "$(as_tplant te cz19 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? Long days are fine for this one."')" "a value she never gave in a sentence closing as the booking hint does, on a labelled line, in the turn's text alone" F3N 'journey-comfort' $'screen\tLong days are fine for this one.\t-'
+as_cmore AS11z20 te "$(as_tplant te cz20 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? (if you\047re unsure, just say adventurous)"')" "an aside on a labelled line whose cue offers a value she never gave, neither a listed option nor a branch the card gives, in the turn's text alone" F3N 'journey-comfort' $'screen\tadventurous\t-'
+as_cmore AS11z21 te "$(as_tplant te cz21 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? (I\047d say \"long days are fine\".)"')" "an aside on a labelled line quoting a value she never gave after say, in the turn's text alone" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
+as_cmore AS11z22 te "$(as_tplant te cz22 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? (I\047d go for \"long days are fine\".)"')" "an aside on a labelled line quoting a value she never gave after words that are no cue, read by the quote shape alone, in the turn's text alone" F3N 'journey-comfort' $'screen\tlong days are fine\t-'
+as_cmore AS11z23 te "$(as_tplant te cz23 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? (if you\047re unsure, just say: adventurous)"')" "an aside on a labelled line whose cue, carried across a colon, offers a value she never gave, in the turn's text alone" F3N 'journey-comfort' $'screen\tadventurous\t-'
+as_cmore AS11z24 te "$(as_tplant te cz24 "$AS_JC" 't "\\n\\n- **Journey comfort:** what does a long travel day do to you? (if you\047re unsure, just say before noon)"')" "an aside on a labelled line whose cue offers a value she never gave opening with before, in the turn's text alone" F3N 'journey-comfort' $'screen\tbefore noon\t-'
+# AS11o — F-3 fails closed: with the form text absent, or empty, or with the card whose branches it
+# reads as no value absent, the compare of TE's clean draw reads F3X, never a clean screen.
 as11o_assert() {
-  local fm c1 c2
+  local fm c1 c2 c3
   fm="$(as_sheet_form "$AS_DIR/sheet-te.txt")"; : > "$WORK/as/empty-form.md"
   c1="$(as_compare "$AS_DIR/sheet-te.txt" "$fm" "$WORK/as/mock/mock-te.txt" mock-te "$WORK/as/no-such-form.md")"
   c2="$(as_compare "$AS_DIR/sheet-te.txt" "$fm" "$WORK/as/mock/mock-te.txt" mock-te "$WORK/as/empty-form.md")"
-  if [ -z "$(awk -F'\t' '$1 == "SUM"' <<<"$c1")" ] || [ -z "$(awk -F'\t' '$1 == "SUM"' <<<"$c2")" ]; then
+  c3="$(AS_CARD="$WORK/as/no-such-card.md" as_compare "$AS_DIR/sheet-te.txt" "$fm" "$WORK/as/mock/mock-te.txt" mock-te "$ROOT/$fm")"
+  if [ -z "$(awk -F'\t' '$1 == "SUM"' <<<"$c1")" ] || [ -z "$(awk -F'\t' '$1 == "SUM"' <<<"$c2")" ] || [ -z "$(awk -F'\t' '$1 == "SUM"' <<<"$c3")" ]; then
     FAIL "AS11o: NOT EVALUATED — a compare of TE's clean draw read no SUM line"
-  elif [ -z "$(awk -F'\t' '$1 == "F3X"' <<<"$c1")" ] || [ -z "$(awk -F'\t' '$1 == "F3X"' <<<"$c2")" ]; then
-    FAIL "AS11o: MUST FIRE — with the form text absent the compare reads '$(awk -F'\t' '$1 ~ /^F3/' <<<"$c1" | tr '\n' ' ')', and with it empty '$(awk -F'\t' '$1 ~ /^F3/' <<<"$c2" | tr '\n' ' ')', where each must read F3X"
+  elif [ -z "$(awk -F'\t' '$1 == "F3X"' <<<"$c1")" ] || [ -z "$(awk -F'\t' '$1 == "F3X"' <<<"$c2")" ] || [ -z "$(awk -F'\t' '$1 == "F3X" && index($3, "card")' <<<"$c3")" ]; then
+    FAIL "AS11o: MUST FIRE — with the form text absent the compare reads '$(awk -F'\t' '$1 ~ /^F3/' <<<"$c1" | tr '\n' ' ')', with it empty '$(awk -F'\t' '$1 ~ /^F3/' <<<"$c2" | tr '\n' ' ')', and with the card absent '$(awk -F'\t' '$1 ~ /^F3/' <<<"$c3" | tr '\n' ' ')', where each must read F3X, the last naming the card"
   else
-    PASS "AS11o: MUST FIRE — with the form text absent, and with it empty, the compare of TE's clean draw reads F3X, so F-3 is never read clear on a form it did not strike"
+    PASS "AS11o: MUST FIRE — with the form text absent, with it empty, and with the card absent, the compare of TE's clean draw reads F3X, so F-3 is never read clear on a form, or a card, it did not read"
   fi
 }
 as11o_assert

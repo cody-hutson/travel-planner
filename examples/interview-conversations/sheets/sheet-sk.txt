@@ -1,13 +1,14 @@
-# The answer sheet for SK, who skips often, on the trip form. His destination is still open. The
-# traveller is invented: every name and answer below is made up for this test, and none is drawn from
-# any real profile, transcript or trip. Group AS of scripts/test-artifact-schema.sh states the grammar
-# and lints this file.
+# The answer sheet for SK, who skips often, on the trip form. His destination is still open. His Party
+# is no skip: «Just me.» is the answer that he travels alone, a value the interviewer hears, never a
+# skip it infers. The traveller is invented: every name and answer below is made up for this test, and
+# none is drawn from any real profile, transcript or trip. Group AS of
+# scripts/test-artifact-schema.sh states the grammar and lints this file.
 traveller: SK — skips often, an invented traveller
 form: templates/traveler-intake.template.md
 temperament: skipping — skips and declines in different words, a whole section among them, and repeats the skip if a field is put again
 T title = value ; say «Rennick Faulds.»
 F relationship = dash ; say «Skip that one.» ; act skip
-F party = dash ; say «Just me.» ; act skip
+F party = value ; say «Just me.»
 F trip-vibe = value ; say «Beach.» ; more «Somewhere quiet, with sand.»
 F can-travel = dash ; say «Leave that one out.» ; act skip
 F blackout = dash ; say «Pass.» ; act skip
