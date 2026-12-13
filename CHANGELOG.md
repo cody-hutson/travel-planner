@@ -33,6 +33,10 @@ for word and gives the count back below the form's end-of-profile heading:
   written as they said them. A reply that is neither an answer, a skip nor a silence gets the field
   put once more, and then its bracket stays and it is said to be left open, as rule 2 said before
   the sentence moved to rule 9. Both carriers say it word for word.
+- Rule 6 takes a reply that says a field does not apply as a skip: *"When they skip a field, or say
+  it does not apply, take the skip and move on, and never ask that field again."* `ADR-022` D2.4
+  keeps no separate does-not-apply token, and the give-back already pairs the two, so such a field
+  is never put again. Both carriers say it word for word.
 - The trip form directs no em dash nobody uttered. Step 2 says a section you do not ask never
   leaves the output, every field shipping as the form has it, in place of an em dash on every field
   of a skipped section; the three Recurrence brackets no longer say to leave the em dash for a
