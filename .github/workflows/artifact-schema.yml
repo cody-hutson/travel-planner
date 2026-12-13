@@ -326,13 +326,16 @@ name: Artifact schema
 #   CF   the interview conversation fixtures: their declaration both ways, the grammar with its
 #        plants refused, each declared kind the derived one, the kind lists held to ADR-045, the
 #        verdicts under every engine and locale, no ND counted, a generated verdict only reported,
-#        and each traveller among the authored and the generated conversations
+#        each traveller among the authored and the generated conversations, and each generated
+#        conversation named for its traveller and its draw
 #   RB   the interview rubric's shape — the floor table F-1 to F-6, each naming its check and the
 #        labels it rests on, the classes, the retired dimensions and the not-graded lines anchored —
 #        its citations of ADR-045's closed lists, held by neither, its isolation from every interviewer
 #        input, and its grading sections — how a grade is produced, its limits, and the seven threshold
 #        conditions word for word — and the grade record: one block per generated conversation, its verdict the conversation
-#        rule's, no MET against an unruled mechanical fail or ND, and no re-roll
+#        rule's, no MET against an unruled mechanical fail or ND, a block at the head's rubric
+#        revision grading floors with its record counts, and no re-roll: each key's graded draws the
+#        number its sitting's kind fixes, each void naming its class
 #   PJ   the traveller projection — scripts/project-traveler-data.sh prints no line a § 5.6
 #        field row labels in a shape its header's criterion reaches, keeps every line its
 #        criterion does not take, reads its selectors from the fence, and
@@ -359,8 +362,8 @@ name: Artifact schema
 #        traveller, one F line a field, every f-ref resolved, every member in its closed set,
 #        every gate's answer coherent with the fields behind it, every question that fills no
 #        field answered, the occasions a sitting needs offered, the traveller prompt's slots,
-#        the rubric's capture counts derived from the sheets, every value string distinct, and
-#        the compare of a draw's record with its sheet
+#        the rubric's capture counts derived from the sheets, every value string distinct, the
+#        compare of a draw's record with its sheet, and a floors block's record counts held to it
 #   RS   this coverage boundary itself, and the suite's own header roster, each set-diffed
 #        BOTH WAYS against the groups the run actually emitted. The executing set comes from
 #        the RUN, never from a static read of the suite. A group added and left undeclared

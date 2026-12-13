@@ -31,7 +31,8 @@ name: Integration note
 # or a block-owned form's > lines — to record the conduct suite's result in the body's "Conduct
 # suite result" section, which the template carries. It runs the same checker in --check-conduct
 # mode, whose header states the predicate; the section must be present and carry a word, and then the
-# grade record must be fresh against the head's card and forms, or the section must declare why not.
+# grade record must be fresh against the head's card, forms, rubric, traveller prompt and answer
+# sheets, or the section must declare why not.
 # On a draft a failing limb is a notice that binds once the pull request is ready for review. It
 # grades that a result is recorded and current, never that the grades are right. Its body reaches it
 # the same way, through its step's env: map, and the draft state with it.

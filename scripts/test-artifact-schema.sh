@@ -439,15 +439,18 @@
 #        ones, the grammar read positionally with its plants refused, each declared kind the one the
 #        person's side derives, the kind lists held to ADR-045 through nu_list and disjoint, the
 #        verdict stream under every engine and the reader under every locale, no ND in a count, a
-#        generated verdict reported and never failed, the compound and typography probes pinned, and
-#        no harness text in a generated conversation's turns
+#        generated verdict reported and never failed, the compound and typography probes pinned, no
+#        harness text in a generated conversation's turns, and each generated conversation named for
+#        its traveller and its draw
 #   RB   the interview rubric, reference/interview-rubric.md: its floor table parses, F-1 to F-6,
 #        each naming its check and the labels it rests on; its classes, its retired dimensions and
 #        its not-graded lines anchored; ADR-045's A1..A5 and kinds cited by name and held by neither;
 #        no interviewer input naming it; its grading sections anchored, the seven threshold
 #        conditions word for word; and the grade record — one block per generated conversation, its verdict the
-#        conversation rule's over its mech lines, no MET against an unruled mechanical fail or ND, and
-#        no re-roll — each with a control on a copy
+#        conversation rule's over its mech lines, no MET against an unruled mechanical fail or ND, a
+#        block at the head's rubric revision grading floors with its record counts, and no re-roll —
+#        each key's draws the number its sitting's kind fixes, each void naming its class — each with
+#        a control on a copy, and every copy a control planted on whole
 #   PJ   the traveller projection, scripts/project-traveler-data.sh, sourced and driven over a
 #        fixture model: no line a § 5.6 field row labels reaches what it prints and every other
 #        line does, its selectors read from the fence row by row, a new field row joining with no
@@ -484,7 +487,9 @@
 #        a sitting needs, offered (AS7); the traveller prompt's slots (AS8); and the rubric's
 #        capture counts, each derived from its sheet (AS9); every value string distinct (AS10);
 #        and the compare of a draw's record with its sheet, clean on a draw written from each
-#        sheet and firing on each planted fault (AS11). Each arm has a control on a copy
+#        sheet, firing on each planted fault and holding on each green twin (AS11); and a floors
+#        block's record counts and losses, the compare's reading of its draw (AS12). Each arm has a
+#        control on a copy
 #   RS   the two rosters that DESCRIBE this suite — the coverage boundary in
 #        .github/workflows/artifact-schema.yml and THIS BLOCK — each set-diffed BOTH WAYS
 #        against the groups the run actually emitted. The executing set is taken from the RUN
@@ -31947,8 +31952,10 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #            in a row, else MALFORMED on that line), traveller ("<code> — <line>"),
 #            answered-before ("<f-ref>; …" or none, each entry resolved once the header is read, so one
 #            that resolves to no field is MALFORMED on that line), and, generated, interviewer-model,
-#            interviewer-session, carrier, conduct-revision, run-date, run-seq, run-id and
-#            transcript-sha256. Any other line ends the header and is read as the turns' first.
+#            interviewer-session, carrier, conduct-revision, run-date, run-seq, run-id,
+#            method-revision (on a draw the traveller played from its answer sheet, the traveller
+#            prompt's blob and the sheet's) and transcript-sha256. Any other line ends the header and
+#            is read as the turns' first.
 #   turns    "T<n> I | <text>" and "T<n> P | <text>", n running 1..n; "L3 <f-ref> = <act>", valid only
 #            directly under a P turn, one per field the turn concerns, the act one of answer, thin,
 #            doubt, empty, no-member, skip, decline, stop, silence, unclear, request-repeat,
@@ -32086,6 +32093,10 @@ md_flips ta_plants   'CHR-CTL' chrctl_assert
 #        an L3 act; a person turn other than the offer's reply; the second person turn after the
 #        offer; the first person turn of a member with no offer; a header made equal to its
 #        partner's; and a record line that is no V line. The reply to the offer changed reads clean
+#   CF9  each generated conversation is named for its traveller and its draw: gen-<code> where its
+#        header names no method revision, gen-<code>-<run-seq> where it names one, its conversation
+#        line agreeing. CONTROLS on copies of one: a method revision added and the name kept, red;
+#        renamed for its run-seq, green; renamed for the next seq, red
 #   CF-HARNESS  a generated conversation carries no harness text (#1330): over every generated
 #        conversation, its turn lines only and never its header, which names its own stem, no match
 #        of CF_HARNESS_RE, each hit named by file, turn and the text it matched. CONTROLS on copies of
@@ -32122,7 +32133,7 @@ CV_FN='# CV_FN — the conversation fixture reader and the OW-C / FB-C harness. 
 function cv_init(   i, n, A) {
   if (CV_READY) return
   CV_READY = 1
-  CV_HKEYS = " conversation provenance origin form spoken route style traveller answered-before interviewer-model interviewer-session carrier conduct-revision run-date run-seq run-id transcript-sha256 "
+  CV_HKEYS = " conversation provenance origin form spoken route style traveller answered-before interviewer-model interviewer-session carrier conduct-revision run-date run-seq run-id method-revision transcript-sha256 "
   CV_ACTS = " answer thin doubt empty no-member skip decline stop silence unclear request-repeat request-clarify request-example stuck return "
   CV_SACTS = " decline skip stop "
   # The suite lists of kinds. ADR-045 term 7 owns them; CF4 holds the first to it two ways and the second
@@ -32878,6 +32889,67 @@ cf2_assert() {
   fi
 }
 cf2_assert
+# ── CF9 — a generated conversation is named for its traveller and its draw: gen-<code> for a draw
+# whose header names no method revision, the sixth sitting's and those before it, and
+# gen-<code>-<seq> for one that names a method revision, <seq> its run-seq, so the several draws of
+# one traveller stand side by side; its conversation line is that name.
+# cf9_eval <dir> — "BAD <file> <why>" or "OK <file>" for each generated conversation in <dir>.
+cf9_eval() {
+  local f
+  for f in "$1"/*.txt; do
+    [ -f "$f" ] && [ "${f##*/}" != "$CF_RECORD" ] || continue
+    LC_ALL=C awk -v f="${f##*/}" '
+      /^T[0-9]+ [IP] \| / { exit }
+      { k = index($0, ": "); if (k) H[substr($0, 1, k - 1)] = substr($0, k + 2) }
+      END { if (H["origin"] != "generated") exit
+            m = ("method-revision" in H); c = H["traveller"]; sub(/ .*$/, "", c); c = tolower(c)
+            s = f; sub(/\.txt$/, "", s); w = "gen-" c; if (m) w = w "-" H["run-seq"]; why = ""
+            if (c !~ /^[a-z][a-z]$/) why = "its traveller line names no code"
+            else if (m && H["run-seq"] !~ /^[1-9][0-9]*$/) why = "it names a method revision and no run-seq"
+            else if (s != w) why = "its name is " s ", where its traveller" (m ? ", its method revision and its run-seq make it " : " and a header naming no method revision make it ") w
+            else if (H["conversation"] != s) why = "its conversation line reads " H["conversation"]
+            if (why != "") printf "BAD\t%s\t%s\n", f, why; else printf "OK\t%s\n", f }' "$f"
+  done
+}
+# cf9_plant <dir> <id> <new id> — in <dir>, <id>.txt given a method-revision line after its run-id
+# line, its conversation line set to <new id> and the file renamed to it; 1 when it did not land.
+cf9_plant() {
+  local f="$1/$2.txt" mr
+  mr="$(git hash-object "$CF_DIR/sheets/traveller-prompt.md" 2>/dev/null) $(git hash-object "$CF_DIR/sheets/sheet-${2#gen-}.txt" 2>/dev/null)"
+  [ -f "$f" ] || return 1
+  LIT_MR="$mr" LIT_ID="$3" LC_ALL=C awk '/^T[0-9]+ [IP] \| / { t = 1 }
+    !t && substr($0, 1, 14) == "conversation: " { print "conversation: " ENVIRON["LIT_ID"]; next }
+    { print } !t && substr($0, 1, 8) == "run-id: " { print "method-revision: " ENVIRON["LIT_MR"]; n++ }
+    END { exit (n != 1) }' "$f" > "$f.new" || return 1
+  mv "$f.new" "$1/$3.txt"
+}
+cf9_assert() {
+  local r n bad g q d1 d2 d3 c1 c2 c3
+  r="$(cf9_eval "$CF_DIR")"
+  n="$(awk -F'\t' '$1 == "OK" || $1 == "BAD" { n++ } END { print n + 0 }' <<<"$r")"
+  bad="$(awk -F'\t' '$1 == "BAD" { printf "%s: %s; ", $2, $3 }' <<<"$r")"
+  g="$(awk -F'\t' '$1 == "OK" { print $2; exit }' <<<"$r")"; g="${g%.txt}"
+  q="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 9) == "run-seq: " { print substr($0, 10); exit }' "$CF_DIR/$g.txt" 2>/dev/null)"
+  c1=""; c2="unplanted"; c3=""
+  if [ -n "$g" ] && [ -n "$q" ]; then
+    d1="$(cf_copy cf9-kept)"; cf9_plant "$d1" "$g" "$g" && c1="$(cf9_eval "$d1" | awk -F'\t' -v f="$g.txt" '$1 == "BAD" && $2 == f { print $3 }')"
+    d2="$(cf_copy cf9-seq)"; cf9_plant "$d2" "$g" "$g-$q" && c2="$(cf9_eval "$d2" | awk -F'\t' '$1 == "BAD" { printf "%s: %s; ", $2, $3 }')"
+    d3="$(cf_copy cf9-wrong)"; cf9_plant "$d3" "$g" "$g-$((q + 1))" && c3="$(cf9_eval "$d3" | awk -F'\t' -v f="$g-$((q + 1)).txt" '$1 == "BAD" && $2 == f { print $3 }')"
+  fi
+  if [ "$n" -eq 0 ]; then
+    FAIL "CF9: NOT EVALUATED — ${CF_DIR#"$ROOT/"} holds no generated conversation whose name could be read"
+  elif [ -n "$bad" ]; then
+    FAIL "CF9: ${bad}a generated conversation is gen-<code>, or gen-<code>-<run-seq> where its header names a method revision"
+  elif [ -z "$c1" ] || [ -z "$c3" ]; then
+    FAIL "CF9: CONTROL did not fire — on copies of $g, a method revision added with its name kept reads '${c1:-nothing}', and renamed $g-$((${q:-0} + 1)) against run-seq ${q:-none} reads '${c3:-nothing}'"
+  elif [ -n "$c2" ]; then
+    FAIL "CF9: CONTROL did not hold — a copy of $g given a method revision and renamed $g-$q, its run-seq, reads '$c2', where it must read clean"
+  else
+    PASS "CF9: each of the $n generated conversation(s) is named for its traveller and its draw — gen-<code> where its header names no method revision, gen-<code>-<run-seq> where it names one — and its conversation line agrees. CONTROLS on copies of $g: a method revision added and its name kept reads '$c1'; renamed $g-$q, its run-seq, clean; renamed $g-$((q + 1)) reads '$c3'"
+  fi
+}
+cf9_assert
+md_flips cf9_eval 'CF9' cf9_assert
 # ── CF3 — each declared kind is the kind the person's side derives, on every authored fixture.
 cf3_assert() {
   local kx nput d ctl
@@ -34820,7 +34892,7 @@ It writes one \`L4\` for each interviewer turn
 It returns no class, no finding and no verdict.
 it never takes a verdict from the grader
 says *on judged labels*
-the first run started after that revision that no carrier stop voids"
+Each key takes exactly the number of graded draws its sitting's kind fixes"
 # Its limits — the first design's list, then the named limits, then a clear floor's bound.
 RB6_LIMIT_ANCHORS="says nothing of a real traveller
 A grade is of one model on one route
@@ -35108,6 +35180,22 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        red (five); the same five removals on a STALE block, green; one answered V value made the em
 #        dash with the depth line kept, red; the depth line naming floor 2, red; and every V value made
 #        the em dash with depth 0, red, below the floor
+#   RB4.G the floors block, read inside RB4: a block at the head's rubric revision grades floors and
+#        no dimension. It carries method-revision: <prompt blob> <sheet blob>, its conversation
+#        header's; one line for each floor of the rubric's table, clear, breach T<n>[,T<m>], ND or
+#        not-exercised, each turn one the conversation holds; record = given <g> captured <c> lost <l>,
+#        c no more than g and l its loss lines; each loss line loss <f-ref> = T<n> ; <cause>, the cause
+#        one of RB_CAUSES, or - with the cause never put for a field owed and never put; and lapse
+#        T<n> = <what>. Its verdict is ND where a floor reads ND, FAIL where one is breached, and
+#        otherwise PASS, or FAIL for a draw that met an ending, which RB7 holds. A block whose method
+#        revision's prompt or sheet blob is not the head's is STALE, and so is one at a stale rubric
+#        revision that names none. CONTROLS, reported apart as RB4.G-CTL, on a copy where the first
+#        generated conversation's block is that floors block: the base, a breach graded FAIL with its
+#        loss line and a field owed with no turn, green; a floor line removed, a breach citing no turn
+#        of the conversation, a breach graded PASS, an ND graded PASS, captured over given, a loss
+#        count its lines do not make, a cause outside the list, a turnless loss not never put, a
+#        dimension line and a method revision not the header's, each red; a sheet blob not the head's,
+#        STALE
 #   RB5  SEAM-5: no dimension shows MET against an unruled mechanical fail or ND that cites it, read
 #        on the line's first value in either form — the rule's, or the operator's on an overturn.
 #        CONTROLS on copies: MET planted against a fail on a one-value line, against an ND, as a
@@ -35140,7 +35228,26 @@ md_flips rb_bullets   'RB6' rb6_assert
 #        copied verbatim, a draws line of the same key with another run-id, the same with its two
 #        blobs cut to seven characters, and a grader-draws line copied verbatim, each red; a draws
 #        line of the same card blob and archetype under another form blob, green — the record's own
-#        archetypes, each standing under two form blobs, are that sensitivity arm on the record
+#        archetypes, each standing under two form blobs, are that sensitivity arm on the record.
+#        THE DRAWS A KEY TAKES: a draws line of a sitting played from the answer sheets is keyed
+#        draws: <card> <form> <prompt> <sheet> <code> <kind>, and its key is all five blobs and the
+#        code, so a new method revision at an old conduct revision is a new key. It holds exactly the
+#        graded draws its kind takes, read from the rubric's No re-roll paragraph, numbered in the
+#        order started, none after the last; a void names a carrier stop or traveller-fidelity, which
+#        a line under no method revision cannot have, and each traveller-fidelity void has one
+#        fidelity: <run-id> = <words> line. Two traveller-fidelity voids of one traveller stop its
+#        sitting, the card and prompt it ran at: the second is its line's last entry, and a line of
+#        that sitting may hold fewer draws. A generated conversation's method revision is its draws
+#        line's, and a draw not ended whose floors read no breach and no ND grades PASS. CONTROLS on
+#        copies: a line of the kind's draws and that sitting stopped with a line short, green; a draw
+#        over the count, a void after the last, a void naming no class, a line short in a sitting
+#        not stopped, a draw after the second fidelity void, a fidelity void with no fidelity line,
+#        one on a line under no method revision, a kind the rubric does not name, the line twice,
+#        and a header naming a method revision its line does not, each red
+#   RB-COPY every copy a control of the group planted on was whole: rb_rec_copy names in a log each
+#        entry of the directory it could not copy, and the log is empty. CONTROLS on fixture
+#        directories: two files and a subdirectory copy whole, the subdirectory skipped; a dangling
+#        link is logged and the copy returns 1
 # Each arm is NOT EVALUATED — a FAIL — when the record is absent, so an absent record never reads as
 # one that holds.
 #
@@ -35163,6 +35270,22 @@ RB_ENDINGS=' calls budget no-give-back '
 RB_KEYS='transcript-sha256 rubric-revision conduct-revision grader-model grader-session grade-date grader-draw carrier-evidence-sha256 verdict adjudication'
 # The depth lines (#1330 H-2), held to a block at the head's rubric revision alone — RB4.D.
 RB_DKEYS='depth before floor-one return rating-line'
+# A floors block's lines (RB4.G): one "<floor> = …" a floor of the rubric's table and the record
+# counts, "record = …"; and the method revision, "method-revision: <prompt blob> <sheet blob>", a key
+# any block may carry and a floors block must.
+RB_GKEYS="$RB_FLOOR_IDS record"
+RB_OKEYS='method-revision'
+# The causes of a loss, as reference/interview-rubric.md § The record against the answer sheet names
+# them, and the void class beside the carrier stops: closed lists, each read here alone.
+RB_CAUSES='never put|left open after doubt|wrong field|wrong state|segment dropped'
+RB_VOIDS=' traveller-fidelity '
+# rb_kinds <rubric> — "<kind> <n> …", each sitting kind and the graded draws a key takes at it, read
+# from the rubric's **No re-roll.** paragraph, where each stands as "**<n>** at a `<kind>`".
+rb_kinds() {
+  LC_ALL=C awk 'substr($0, 1, 16) == "**No re-roll.** " { on = 1 } on && $0 == "" { on = 0 } on { t = t " " $0 }
+    END { while (match(t, /\*\*[0-9]+\*\* at an? `[a-z-]+`/)) { m = substr(t, RSTART, RLENGTH); n = m; sub(/^\*\*/, "", n); sub(/\*\*.*$/, "", n)
+            k = m; sub(/^[^`]*`/, "", k); sub(/`$/, "", k); printf "%s%s %s", (o++ ? " " : ""), k, n; t = substr(t, RSTART + RLENGTH) } }' "$1" 2>/dev/null
+}
 # The records RB4's plant base cannot be built on (#2214 item 5), named once: RB4's description cites
 # it, and both of its CONTROLS NOT EVALUATED messages print it.
 RB4_NOBASE_CLASS="a record that holds no line an unruled mech line cites, on which every block with mech lines also overturns something and every block without one holds a ruling, or on which every one-value line with a turn of the first generated conversation is ruled or cited by an unruled mech line"
@@ -35176,7 +35299,7 @@ RB4_NOWHOLE_CLASS="a record on which every generated conversation's block holds 
 # <field> <verdict>"; or one "NE <why>".
 rb_record() {
   [ -f "$1" ] || { printf 'NE\tthe grade record is absent\n'; return 0; }
-  LC_ALL=C awk -v f="$1" -v keys="$RB_KEYS" -v dkeys="$RB_DKEYS" '
+  LC_ALL=C awk -v f="$1" -v keys="$RB_KEYS $RB_OKEYS" -v dkeys="$RB_DKEYS $RB_GKEYS" '
     function mal(i, why) { printf "MAL\t%d\t%s\n", i, why }
     BEGIN {
       RS = "\001"; if ((getline s < f) <= 0) s = ""; close(f)
@@ -35191,18 +35314,27 @@ rb_record() {
         if (substr(ln, 1, 1) == "#") continue
         if (substr(ln, 1, 7) == "grade: ") { id = substr(ln, 8); printf "BLK\t%d\t%s\n", i, id; continue }
         led = ""
-        if (substr(ln, 1, 7) == "draws: ") led = "draws"; else if (substr(ln, 1, 14) == "grader-draws: ") led = "grader-draws"; else if (substr(ln, 1, 15) == "grader-result: ") led = "grader-result"
+        if (substr(ln, 1, 7) == "draws: ") led = "draws"; else if (substr(ln, 1, 14) == "grader-draws: ") led = "grader-draws"; else if (substr(ln, 1, 15) == "grader-result: ") led = "grader-result"; else if (substr(ln, 1, 10) == "fidelity: ") led = "fidelity"
         if (led != "") {
           if (id != "") { mal(i, "a ledger line inside a block"); continue }
           r = substr(ln, length(led) + 3); p = index(r, " = ")
           if (!p) { mal(i, "a " led " line with no \" = \""); continue }
           m = split(substr(r, 1, p - 1), F, " "); e = substr(r, p + 3)
-          if (led == "draws") { if (m != 3) { mal(i, "a draws line whose key is not a card blob, a form blob and an archetype"); continue } printf "DRAWS\t%d\t%s\t%s\t%s\t%s\n", i, F[1], F[2], F[3], e }
+          if (led == "draws") { if (m == 3) printf "DRAWS\t%d\t%s\t%s\t%s\t%s\t-\t-\t-\n", i, F[1], F[2], F[3], e
+              else if (m == 6) printf "DRAWS\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", i, F[1], F[2], F[5], e, F[3], F[4], F[6]
+              else mal(i, "a draws line whose key is neither a card blob, a form blob and an archetype, nor those with a prompt blob and a sheet blob before the archetype and a sitting kind after it") }
+          else if (led == "fidelity") { if (m != 1) { mal(i, "a fidelity line whose key is not one run-id"); continue } printf "FIDL\t%d\t%s\t%s\n", i, F[1], e }
           else if (led == "grader-draws") { if (m != 2) { mal(i, "a grader-draws line whose key is not a conversation id and a rubric blob"); continue } printf "GDRAWS\t%d\t%s\t%s\t%s\n", i, F[1], F[2], e }
           else { if (m != 1) { mal(i, "a grader-result line whose key is not one session"); continue } printf "GRES\t%d\t%s\t%s\n", i, F[1], e }
           continue
         }
         if (id == "") { mal(i, "a line before the first block that is no ledger line"); continue }
+        if (substr(ln, 1, 5) == "loss ") { p = index(ln, " = "); r = (p > 6) ? substr(ln, 6, p - 6) : ""; x = substr(ln, p + 3); q = index(x, " ; ")
+          if (!p || r == "" || r ~ /[ \t]/ || !q || substr(x, 1, q - 1) !~ /^(T[1-9][0-9]*|-)$/ || substr(x, q + 3) == "") { mal(i, "a loss line out of its shape, loss <f-ref> = T<n> ; <cause>, or - for a field never put"); continue }
+          printf "GLOSS\t%s\t%s\t%s\t%s\n", id, r, substr(x, 1, q - 1), substr(x, q + 3); continue }
+        if (substr(ln, 1, 6) == "lapse ") { p = index(ln, " = "); t = (p > 7) ? substr(ln, 7, p - 7) : ""
+          if (!p || t !~ /^T[1-9][0-9]*$/ || substr(ln, p + 3) == "") { mal(i, "a lapse line out of its shape, lapse T<n> = <what>"); continue }
+          printf "GLAPSE\t%s\t%s\t%s\n", id, t, substr(ln, p + 3); continue }
         if (match(ln, /^R-[0-9]+ = /)) {
           d = substr(ln, 1, index(ln, " ") - 1); r = substr(ln, RLENGTH + 1); p = index(r, " ; turns "); q = index(r, " ; " LQ)
           if (!p || !q || q < p || length(r) < length(RQ) || substr(r, length(r) - length(RQ) + 1) != RQ) { mal(i, "a dimension line out of its shape"); continue }
@@ -35254,7 +35386,7 @@ rb_gen() {
       hd { next }
       { k = index($0, ": "); if (!k) next; key = substr($0, 1, k - 1); V[key] = substr($0, k + 2) }
       END { c = V["traveller"]; sub(/ .*$/, "", c); d = 0; for (k in A) d++
-            printf "GEN\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\n", id, V["transcript-sha256"], h, V["conduct-revision"], V["run-id"], V["run-seq"], c, V["form"], t, d }' "$f"
+            printf "GEN\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\n", id, V["transcript-sha256"], h, V["conduct-revision"], V["run-id"], V["run-seq"], c, V["form"], t, d, V["method-revision"] }' "$f"
   done < <(awk -F'\t' '$1 == "TOK" && $3 == "HDR" && $5 == "generated" { f = $2; sub(/\.txt$/, "", f); print f }' "$2")
 }
 # rb_citemap <rubric> — "CITE <R-n> <check> <bullet or *>" for each check a row of the retired
@@ -35355,19 +35487,25 @@ rb4_eval() {
   fb="$(awk -F'\t' '$1 == "GEN" { print $9 }' <<<"$gen" | LC_ALL=C sort -u | while IFS= read -r f; do [ -n "$f" ] && printf 'FBLOB\t%s\t%s\n' "$f" "$(git hash-object "$ROOT/$f" 2>/dev/null)"; done)"
   { printf '%s\n' "$rec"; printf '%s\n' "$gen"; printf '%s\n' "$fb"
     printf 'HEAD\t%s\t%s\n' "$head_card" "$head_rub"
+    printf 'MHEAD\t%s\n' "$(git hash-object "$CF_DIR/sheets/traveller-prompt.md" 2>/dev/null)"
+    for c in $CF_CODES; do printf 'SHEETB\t%s\t%s\n' "$c" "$(git hash-object "$CF_DIR/sheets/sheet-$(tr '[:upper:]' '[:lower:]' <<<"$c").txt" 2>/dev/null)"; done
     rb_floor "$4"
     rb_table "$4" | awk -F'\t' '$1 == "ROW" { d = $4; gsub(/`/, "", d); print "RID\t" d }'
     awk -F'\t' '$1 == "VERDICT" && $3 == "generated" && $6 != "pass" { f = $2; sub(/\.txt$/, "", f); print "CFV\t" f "\t" $4 "\t" $5 "\t" $6 }' "$2"
     { printf '%s\n' "$rec"; rb_citemap "$4"; } | rb_rule
-  } | LC_ALL=C awk -F'\t' -v keys="$RB_KEYS" -v dkeys="$RB_DKEYS" '
+  } | LC_ALL=C awk -F'\t' -v keys="$RB_KEYS" -v dkeys="$RB_DKEYS" -v gkeys="$RB_OKEYS $RB_GKEYS" -v causes="$RB_CAUSES" '
     function hex(s, lo, hi) { return length(s) >= lo && length(s) <= hi && s !~ /[^0-9a-f]/ }
     $1 == "MAL" { printf "P\tline %s: %s\n", $2, $3; next }
+    $1 == "MHEAD" { MH = $2; next }
+    $1 == "SHEETB" { SB[$2] = $3; next }
+    $1 == "GLOSS" { NLS[$2]++; nlo++; LOI[nlo] = $2; LOR[nlo] = $3; LOT[nlo] = $4; LOC[nlo] = $5; next }
+    $1 == "GLAPSE" { nla++; LAI[nla] = $2; LAT[nla] = $3; next }
     $1 == "FLOOR" { RFL = $2; RFT = $3; RFP = $4; next }
     $1 == "BLK" { nb++; B[nb] = $3; NB[$3]++; next }
     $1 == "KEY" { K[$2, $3] = $4; next }
     $1 == "DIM" { DV[$2, $3] = $4; DT[$2, $3] = $5; DG[$2, $3] = ($7 == "") ? "-" : $7; DS[$2] = DS[$2] " " $3; next }
     $1 == "MECH" { nmech++; M[$2 "\t" $3 "\t" $4 "\t" $5] = 1; MB[$2] = MB[$2] "\n" $3 "\t" $4 "\t" $5; next }
-    $1 == "GEN" { ng++; G[ng] = $2; GHS[$2] = $3; GH[$2] = $4; GC[$2] = $5; GF[$2] = $9; GT[$2] = $10; GD[$2] = $11; GS[$2] = 1; next }
+    $1 == "GEN" { ng++; G[ng] = $2; GHS[$2] = $3; GH[$2] = $4; GC[$2] = $5; GF[$2] = $9; GT[$2] = $10; GD[$2] = $11; GS[$2] = 1; GCODE[$2] = $8; GM[$2] = $12; next }
     $1 == "GEN-MISS" { printf "P\tthe generated conversation %s.txt group CF read is not in the directory read\n", $2; next }
     $1 == "FBLOB" { FB[$2] = $3; next }
     $1 == "HEAD" { HC = $2; HR = $3; next }
@@ -35378,7 +35516,7 @@ rb4_eval() {
     $1 == "HIT" { HD[$2, $3] = 1; next }
     $1 == "RULING" { if (!(($2, $3) in RN)) RL[$2] = RL[$2] " " $3; RN[$2, $3]++; RK[$2, $3] = $4; RV[$2, $3] = $5; RA[$2, $3] = ($6 == "") ? "-" : $6; next }
     END {
-      nk = split(keys, KS, " "); ndk = split(dkeys, DKS, " ")
+      nk = split(keys, KS, " "); ndk = split(dkeys, DKS, " "); ngk = split(gkeys, GKS, " ")
       if (ng == 0) print "P\tgroup CF read no generated conversation, so no block has one to name"
       if (nr == 0) print "P\tthe rubric dimension table read no id"
       if (HC == "" || HR == "") print "P\tthe head\047s blob of the card or of the rubric could not be read, so no block can be read as fresh or stale"
@@ -35393,6 +35531,15 @@ rb4_eval() {
         n = split(K[id, "conduct-revision"], CR, " ")
         if (n != 2 || !hex(CR[1], 7, 40) || !hex(CR[2], 7, 40)) printf "P\t%s: conduct-revision is not a card blob and a form blob\n", id
         else if (K[id, "conduct-revision"] != GC[id]) printf "P\t%s: conduct-revision is %s, where its conversation header reads %s\n", id, K[id, "conduct-revision"], GC[id]
+        if ((id, "method-revision") in K) { n = split(K[id, "method-revision"], MR, " ")
+          if (n != 2 || !hex(MR[1], 7, 40) || !hex(MR[2], 7, 40)) printf "P\t%s: method-revision is not a prompt blob and a sheet blob\n", id
+          else if (K[id, "method-revision"] != GM[id]) printf "P\t%s: method-revision is %s, where its conversation header reads %s\n", id, K[id, "method-revision"], (GM[id] == "") ? "none" : GM[id] }
+        else if (GM[id] != "") printf "P\t%s: its conversation header names the method revision %s, and the block names none\n", id, GM[id]
+        for (k = 1; k <= nlo; k++) if (LOI[k] == id) {
+          if (LOT[k] == "-") { if (LOC[k] != "never put") printf "P\t%s: the loss of %s cites no turn and names %s, where only a field never put cites none\n", id, LOR[k], LOC[k] }
+          else if (substr(LOT[k], 2) + 0 > GT[id]) printf "P\t%s: the loss of %s cites %s, which is no turn of the conversation\n", id, LOR[k], LOT[k]
+          if (!index("|" causes "|", "|" LOC[k] "|")) printf "P\t%s: the loss of %s names the cause %s, none of %s\n", id, LOR[k], LOC[k], causes }
+        for (k = 1; k <= nla; k++) if (LAI[k] == id && substr(LAT[k], 2) + 0 > GT[id]) printf "P\t%s: a lapse cites %s, which is no turn of the conversation\n", id, LAT[k]
         if (!hex(K[id, "carrier-evidence-sha256"], 64, 64)) printf "P\t%s: carrier-evidence-sha256 is not 64 lower-case hex\n", id
         if (K[id, "grade-date"] !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) printf "P\t%s: grade-date is not a date\n", id
         if (K[id, "grader-draw"] !~ /^[1-9][0-9]*$/) printf "P\t%s: grader-draw is not a draw number\n", id
@@ -35401,7 +35548,11 @@ rb4_eval() {
         v = K[id, "verdict"]; if (v != "PASS" && v != "FAIL" && v != "ND") printf "P\t%s: the verdict %s is none of PASS, FAIL and ND\n", id, v
         a = K[id, "adjudication"]
         if (a != "pending") { n = split(a, AE, ";"); for (k = 1; k <= n; k++) { x = AE[k]; gsub(/^ +| +$/, "", x); if (x !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [^ ]/) printf "P\t%s: the adjudication entry [%s] does not open with its date\n", id, x } }
+        # A floors block, at the head rubric revision, grades no dimension: RB4.G holds its lines below.
+        fl = (HR != "" && K[id, "rubric-revision"] != "" && index(HR, K[id, "rubric-revision"]) == 1)
         split("", SEEN); n = split(DS[id], DD, " ")
+        if (fl && n) printf "P\t%s: RB4.G — a block at the head\047s rubric revision grades no dimension, and it carries %d dimension line(s)\n", id, n
+        if (fl) n = 0
         for (k = 1; k <= n; k++) { d = DD[k]; SEEN[d] = 1
           if (!(d in RIDS)) printf "P\t%s: the dimension %s is not the rubric\047s\n", id, d
           w = DV[id, d]; if (w != "MET" && w != "NOT-MET" && w != "ND" && w != "NA") printf "P\t%s: %s = %s is none of MET, NOT-MET, ND and NA\n", id, d, w
@@ -35420,7 +35571,7 @@ rb4_eval() {
               else if (ra == "-") printf "P\t%s: %s is overturned to %s on a line citing no turn, and its ruling carries no at T<n> naming the turns the value rests on\n", id, d, w } }
           else { m = split(t, TL, ","); for (j = 1; j <= m; j++) if (TL[j] !~ /^T[1-9][0-9]*$/ || substr(TL[j], 2) + 0 > GT[id]) printf "P\t%s: %s cites %s, which is no turn of the conversation\n", id, d, TL[j] }
           if (ra != "-") { m = split(ra, TL, ","); for (j = 1; j <= m; j++) if (TL[j] !~ /^T[1-9][0-9]*$/ || substr(TL[j], 2) + 0 > GT[id]) printf "P\t%s: the ruling overturning %s cites %s after at, which is no turn of the conversation\n", id, d, TL[j] } }
-        for (k = 1; k <= nr; k++) if (!(RID[k] in SEEN)) printf "P\t%s: the block carries no line for the rubric\047s %s\n", id, RID[k]
+        for (k = 1; k <= nr; k++) if (!fl && !(RID[k] in SEEN)) printf "P\t%s: the block carries no line for the rubric\047s %s\n", id, RID[k]
         n = split(RL[id], RR, " ")
         for (k = 1; k <= n; k++) { d = RR[k]
           if (!(d in SEEN)) printf "P\t%s: its ruling on %s names no line of the block\n", id, d
@@ -35428,8 +35579,8 @@ rb4_eval() {
           if (RK[id, d] == "other") printf "P\t%s: the ruling on %s is neither upheld nor overturned to MET, NOT-MET, ND or NA\n", id, d }
         n = split(MB[id], X, "\n"); for (k = 1; k <= n; k++) if (X[k] != "" && !((id "\t" X[k]) in CF)) { y = X[k]; gsub(/\t/, " ", y); printf "P\t%s: mech [%s] is no OW-C or FB-C reading of the suite on the conversation\n", id, y }
         n = split(CFB[id], X, "\n"); for (k = 1; k <= n; k++) if (X[k] != "" && !((id "\t" X[k]) in M)) { y = X[k]; gsub(/\t/, " ", y); printf "P\t%s: the suite reads [%s] on the conversation, and the block carries no mech line for it\n", id, y }
-        if ((id in RU) && RU[id] != v) printf "P\t%s: the verdict reads %s, where the conversation rule derives %s\n", id, v, RU[id]
-        if (!(id in RU)) printf "P\t%s: the conversation rule derived no verdict\n", id
+        if (!fl && (id in RU) && RU[id] != v) printf "P\t%s: the verdict reads %s, where the conversation rule derives %s\n", id, v, RU[id]
+        if (!fl && !(id in RU)) printf "P\t%s: the conversation rule derived no verdict\n", id
         # RB4.D (#1330 AC1, H-2): the depth lines, held to a block at the head rubric revision alone.
         if (HR != "" && K[id, "rubric-revision"] != "" && index(HR, K[id, "rubric-revision"]) == 1) {
           nfr++
@@ -35448,11 +35599,28 @@ rb4_eval() {
             else if (K[id, "floor-one"] != w) printf "P\t%s: RB4.D — floor-one = %s, where the rubric reads %s for its form\n", id, K[id, "floor-one"], w }
           if (((id, "return") in K) && K[id, "return"] !~ /^(found|absent|damaged)$/) printf "P\t%s: RB4.D — return = %s is none of found, absent and damaged\n", id, K[id, "return"]
           if (((id, "rating-line") in K) && K[id, "rating-line"] !~ /^(found|absent)$/) printf "P\t%s: RB4.D — rating-line = %s is neither found nor absent\n", id, K[id, "rating-line"]
+          # RB4.G: the lines of a floors block — the method revision, each floor once, the record counts.
+          for (k = 1; k <= ngk; k++) if (!((id, GKS[k]) in K)) printf "P\t%s: RB4.G — at the head\047s rubric revision the block lacks its %s line\n", id, GKS[k]
+          fv = "PASS"
+          for (k = 1; k <= ngk; k++) if (GKS[k] ~ /^F-/ && ((id, GKS[k]) in K)) { x = K[id, GKS[k]]
+            if (x == "ND") fv = "ND"
+            else if (x ~ /^breach T[1-9][0-9]*(,T[1-9][0-9]*)*$/) { if (fv != "ND") fv = "FAIL"; m = split(substr(x, 8), TL, ",")
+              for (j = 1; j <= m; j++) if (substr(TL[j], 2) + 0 > GT[id]) printf "P\t%s: RB4.G — %s cites %s, which is no turn of the conversation\n", id, GKS[k], TL[j] }
+            else if (x != "clear" && x != "not-exercised") printf "P\t%s: RB4.G — %s = %s is none of clear, breach T<n>[,T<m>], ND and not-exercised\n", id, GKS[k], x }
+          if (v != fv && !(v == "FAIL" && fv == "PASS")) printf "P\t%s: RB4.G — the verdict reads %s, where its floors read %s\n", id, v, fv
+          if ((id, "record") in K) { x = K[id, "record"]
+            if (x !~ /^given [0-9]+ captured [0-9]+ lost [0-9]+$/) printf "P\t%s: RB4.G — record = %s is not given <g> captured <c> lost <l>\n", id, x
+            else { split(x, RC, " ")
+              if (RC[4] + 0 > RC[2] + 0) printf "P\t%s: RB4.G — record reads captured %d of given %d, more than were given\n", id, RC[4], RC[2]
+              if (NLS[id] + 0 != RC[6] + 0) printf "P\t%s: RB4.G — record reads lost %d, where the block carries %d loss line(s)\n", id, RC[6], NLS[id] + 0 } }
         }
         if (HR != "" && index(HR, K[id, "rubric-revision"]) != 1) printf "STALE\t%s\tthe rubric revision %s is not the head\047s %s\n", id, K[id, "rubric-revision"], substr(HR, 1, 7)
         if (split(K[id, "conduct-revision"], CR, " ") == 2) {
           if (HC != "" && index(HC, CR[1]) != 1) printf "STALE\t%s\tthe card blob %s is not the head\047s %s\n", id, CR[1], substr(HC, 1, 7)
           if (FB[GF[id]] != "" && index(FB[GF[id]], CR[2]) != 1) printf "STALE\t%s\tthe form blob %s is not the head\047s %s of %s\n", id, CR[2], substr(FB[GF[id]], 1, 7), GF[id] }
+        if (split(K[id, "method-revision"], MR, " ") != 2) printf "STALE\t%s\tit names no method revision, so it was graded under no answer sheet\n", id
+        else { if (MH != "" && index(MH, MR[1]) != 1) printf "STALE\t%s\tthe traveller prompt blob %s is not the head\047s %s\n", id, MR[1], substr(MH, 1, 7)
+          if (SB[GCODE[id]] != "" && index(SB[GCODE[id]], MR[2]) != 1) printf "STALE\t%s\tthe sheet blob %s is not the head\047s %s of %s\n", id, MR[2], substr(SB[GCODE[id]], 1, 7), GCODE[id] }
       }
       printf "N\t%d\t%d\t%d\t%d\n", nb, ng, nmech, nfr
     }'
@@ -35478,48 +35646,77 @@ rb7_eval() {
   if [ -z "$rec" ]; then printf 'NE\tthe record reader read nothing\n'; return 0; fi
   if [ -n "$(awk -F'\t' '$1 == "NE"' <<<"$rec")" ]; then awk -F'\t' '$1 == "NE"' <<<"$rec"; return 0; fi
   gen="$(rb_gen "$3" "$2")"
-  { printf '%s\n' "$rec"; printf '%s\n' "$gen"; } | LC_ALL=C awk -F'\t' -v stops="$RB_STOPS" -v endings="$RB_ENDINGS" -v codes=" $CF_CODES " '
+  { printf '%s\n' "$rec"; printf '%s\n' "$gen"; } | LC_ALL=C awk -F'\t' -v stops="$RB_STOPS" -v voids="$RB_VOIDS" -v endings="$RB_ENDINGS" -v codes=" $CF_CODES " -v kinds="$(rb_kinds "$RB_RUBRIC")" -v floors="$RB_FLOOR_IDS" '
     function hex(s, lo, hi) { return length(s) >= lo && length(s) <= hi && s !~ /[^0-9a-f]/ }
     function ents(s, E,   n, i) { n = split(s, E, ";"); for (i = 1; i <= n; i++) gsub(/^ +| +$/, "", E[i]); return n }
     function blob1(a, b) { return a != "" && b != "" && (index(a, b) == 1 || index(b, a) == 1) }
-    $1 == "DRAWS" { nd++; DL[nd] = $2; DC[nd] = $3; DF[nd] = $4; DA[nd] = $5; DE[nd] = $6; next }
+    function blobm(a, b) { return (a == "-" || b == "-") ? a == b : blob1(a, b) }
+    $1 == "DRAWS" { nd++; DL[nd] = $2; DC[nd] = $3; DF[nd] = $4; DA[nd] = $5; DE[nd] = $6; DPR[nd] = $7; DSH[nd] = $8; DKN[nd] = $9; next }
+    $1 == "FIDL" { nfi++; FIL[nfi] = $2; FIR[nfi] = $3; FIW[nfi] = $4; FN[$3]++; next }
     $1 == "GDRAWS" { ngd++; GL[ngd] = $2; GI[ngd] = $3; GB[ngd] = $4; GE[ngd] = $5; next }
     $1 == "GRES" { ngr++; if ($3 in RES) printf "P\tgrader-result %s stands twice\n", $3; RES[$3] = $4
                    if ($4 != "is_error" && $4 != "graded" && $4 !~ /^check:[^ ]+$/) printf "P\tgrader-result %s: %s is none of is_error, check:<name> and graded\n", $3, $4; next }
     $1 == "BLK" { nb++; B[nb] = $3; next }
     $1 == "KEY" { K[$2, $3] = $4; next }
-    $1 == "GEN" { ng++; G[ng] = $2; GC[$2] = $5; GR[$2] = $6; GS[$2] = $7; GA[$2] = $8; next }
+    $1 == "GEN" { ng++; G[ng] = $2; GC[$2] = $5; GR[$2] = $6; GS[$2] = $7; GA[$2] = $8; GM[$2] = $12; next }
     END {
+      nkd = split(kinds, KD, " "); for (i = 1; i < nkd; i += 2) KN[KD[i]] = KD[i + 1]; nfl = split(floors, FLS, " ")
+      if (nkd < 2) print "P\tthe rubric names no sitting kind and its graded draws in its No re-roll paragraph"
       # #2214 item 6 (D-1): each draws key and each grader-draws key stands once in the ledger, two
       # blobs one blob when either begins the other, so a key cannot hide behind an abbreviation.
-      for (i = 2; i <= nd; i++) for (j = 1; j < i; j++) if (DA[i] == DA[j] && blob1(DC[i], DC[j]) && blob1(DF[i], DF[j])) { printf "P\tdraws %s at %s/%s: its key, first at line %d, stands again at line %d, where each draws key stands once in the ledger\n", DA[i], substr(DC[i], 1, 7), substr(DF[i], 1, 7), DL[j], DL[i]; break }
+      for (i = 2; i <= nd; i++) for (j = 1; j < i; j++) if (DA[i] == DA[j] && blob1(DC[i], DC[j]) && blob1(DF[i], DF[j]) && blobm(DPR[i], DPR[j]) && blobm(DSH[i], DSH[j])) { printf "P\tdraws %s at %s/%s%s: its key, first at line %d, stands again at line %d, where each draws key stands once in the ledger\n", DA[i], substr(DC[i], 1, 7), substr(DF[i], 1, 7), (DPR[i] == "-") ? "" : "/" substr(DPR[i], 1, 7) "/" substr(DSH[i], 1, 7), DL[j], DL[i]; break }
       for (i = 2; i <= ngd; i++) for (j = 1; j < i; j++) if (GI[i] == GI[j] && blob1(GB[i], GB[j])) { printf "P\tgrader-draws %s at %s: its key, first at line %d, stands again at line %d, where each grader-draws key stands once in the ledger\n", GI[i], substr(GB[i], 1, 7), GL[j], GL[i]; break }
       for (i = 1; i <= nd; i++) {
-        key = "draws " DA[i] " at " substr(DC[i], 1, 7) "/" substr(DF[i], 1, 7)
+        mk = (DPR[i] != "-")
+        key = "draws " DA[i] " at " substr(DC[i], 1, 7) "/" substr(DF[i], 1, 7) (mk ? "/" substr(DPR[i], 1, 7) "/" substr(DSH[i], 1, 7) " " DKN[i] : "")
         if (!hex(DC[i], 7, 40) || !hex(DF[i], 7, 40)) printf "P\t%s: its card or form blob is not 7 to 40 lower-case hex\n", key
+        if (mk && (!hex(DPR[i], 7, 40) || !hex(DSH[i], 7, 40))) printf "P\t%s: its prompt or sheet blob is not 7 to 40 lower-case hex\n", key
+        want = 1; if (mk) want = (DKN[i] in KN) ? KN[DKN[i]] + 0 : 0
+        if (mk && !want) printf "P\t%s: its sitting kind %s is none the rubric names, [%s]\n", key, DKN[i], kinds
         if (DA[i] !~ /^[A-Z][A-Z]$/ || !index(codes, " " DA[i] " ")) printf "P\t%s: the archetype is none of%s\n", key, codes
-        n = ents(DE[i], E); g = 0; gi = 0; fv = 0; bad = 0
+        n = ents(DE[i], E); g = 0; gi = 0; fv = 0; bad = 0; nfv = 0; sv = 0
         for (j = 1; j <= n; j++) {
           if (!match(E[j], /^[0-9]+:[^: \t]+:/)) { printf "P\t%s: the entry [%s] is out of its shape\n", key, E[j]; bad = 1; continue }
           q = index(E[j], ":"); s = substr(E[j], 1, q - 1) + 0; x = substr(E[j], q + 1); q = index(x, ":"); run = substr(x, 1, q - 1); st = substr(x, q + 1)
           if (s != j) bad = 2
           if (st == "graded" || substr(st, 1, 6) == "ended:") { g++; gi = j; if (!fv) fv = j; GRUN[run] = i; GSEQ[run] = s; GST[run] = st
             if (substr(st, 1, 6) == "ended:" && !index(endings, " " substr(st, 7) " ")) printf "P\t%s: ending %d names %s, not a conduct ending\n", key, j, substr(st, 7) }
-          else if (substr(st, 1, 7) == "voided:") { if (!index(stops, " " substr(st, 8) " ")) printf "P\t%s: void %d names %s, not a carrier stop\n", key, j, substr(st, 8) }
+          else if (substr(st, 1, 7) == "voided:" && substr(st, 8) != "") { c = substr(st, 8)
+            if (index(voids, " " c " ")) { if (!mk) printf "P\t%s: void %d names %s, which a draw played from no answer sheet cannot have\n", key, j, c; else { nfv++; FVR[run] = 1; if (nfv == 2) sv = j } }
+            else if (!index(stops, " " c " ")) printf "P\t%s: void %d names %s, not a carrier stop\n", key, j, c }
+          else if (st == "voided" || st == "voided:") printf "P\t%s: void %d names no class, where a void names a carrier stop or traveller-fidelity\n", key, j
           else { if (!fv) fv = j; printf "P\t%s: the entry [%s] is neither graded, voided nor ended\n", key, E[j] }
         }
         if (bad == 2) printf "P\t%s: its seq does not run 1..k\n", key
-        if (g != 1) printf "P\t%s: %d entries graded or ended, where exactly one is required\n", key, g
-        else { if (gi != fv) printf "P\t%s: the graded entry is not the first not voided\n", key
-               if (gi != n) printf "P\t%s: an entry follows the graded one\n", key }
+        if (!mk) { if (g != 1) printf "P\t%s: %d entries graded or ended, where exactly one is required\n", key, g
+          else { if (gi != fv) printf "P\t%s: the graded entry is not the first not voided\n", key
+                 if (gi != n) printf "P\t%s: an entry follows the graded one\n", key } }
+        else if (want) {
+          # Two traveller-fidelity voids of one traveller stop its sitting, the card and prompt blob it
+          # ran at: the second is the last entry of its line, and a line of that sitting may hold fewer.
+          if (g > want) printf "P\t%s: %d entries graded or ended, where its %s sitting takes exactly %d\n", key, g, DKN[i], want
+          if (nfv >= 2) { if (sv != n) printf "P\t%s: an entry follows its second traveller-fidelity void, which stopped the sitting\n", key
+            STOP[DC[i] SUBSEP DPR[i]] = DA[i]; printf "STOPPED\t%s\t%s\n", key, DA[i] }
+          else if (g == want && gi != n) printf "P\t%s: an entry follows its graded draw %d, the last its sitting takes\n", key, want
+          if (g < want) { nsh++; SHI[nsh] = i; SHK[nsh] = key; SHG[nsh] = g; SHW[nsh] = want } }
       }
+      for (k = 1; k <= nsh; k++) { i = SHI[k]; if (!((DC[i] SUBSEP DPR[i]) in STOP)) printf "P\t%s: %d graded draw(s) of the %d its %s sitting takes, and its sitting did not stop\n", SHK[k], SHG[k], SHW[k], DKN[i] }
+      for (k = 1; k <= nfi; k++) if (!(FIR[k] in FVR)) printf "P\tfidelity %s, line %d: no traveller-fidelity void names that run\n", FIR[k], FIL[k]
+        else if (FN[FIR[k]] > 1) printf "P\tfidelity %s, line %d: the run has %d fidelity lines, where it has one\n", FIR[k], FIL[k], FN[FIR[k]]
+        else if (FIW[k] == "") printf "P\tfidelity %s, line %d: it names no word the check left\n", FIR[k], FIL[k]
+      for (r in FVR) if (!(r in FN)) printf "P\tthe traveller-fidelity void of run %s has no fidelity line naming the words it left\n", r
       for (i = 1; i <= ng; i++) {
         id = G[i]; r = GR[id]
         if (!(r in GRUN)) { printf "P\t%s: no draws entry graded or ended names its run-id %s\n", id, r; continue }
         if (GSEQ[r] "" != GS[id] "") printf "P\t%s: its run-seq %s is not its draws entry\047s %s\n", id, GS[id], GSEQ[r]
         d = GRUN[r]; split(GC[id], X, " "); if (index(X[1], DC[d]) != 1 || index(X[2], DF[d]) != 1) printf "P\t%s: its draws line is at %s %s, where its header reads %s\n", id, DC[d], DF[d], GC[id]
         if (DA[d] != GA[id]) printf "P\t%s: its draws line is for %s, where its header names %s\n", id, DA[d], GA[id]
+        if (GM[id] == "") { if (DPR[d] != "-") printf "P\t%s: its draws line names the method revision %s %s, where its header names none\n", id, DPR[d], DSH[d] }
+        else { split(GM[id], Y, " "); if (DPR[d] == "-" || index(Y[1], DPR[d]) != 1 || index(Y[2], DSH[d]) != 1) printf "P\t%s: its draws line is at the method revision %s %s, where its header reads %s\n", id, DPR[d], DSH[d], GM[id] }
         if (substr(GST[r], 1, 6) == "ended:" && K[id, "verdict"] != "FAIL") printf "P\t%s: an ended draw whose block grades %s, not FAIL\n", id, K[id, "verdict"]
+        if (GST[r] == "graded" && K[id, "verdict"] == "FAIL" && ((id, FLS[1]) in K)) { b = 0
+          for (k = 1; k <= nfl; k++) if (K[id, FLS[k]] == "ND" || K[id, FLS[k]] ~ /^breach /) b = 1
+          if (!b) printf "P\t%s: a draw not ended whose block grades FAIL over floors that read no breach and no ND\n", id }
       }
       for (i = 1; i <= ngd; i++) {
         key = "grader-draws " GI[i] " at " substr(GB[i], 1, 7)
@@ -35558,8 +35755,25 @@ rb7_eval() {
     }'
 }
 # rb_rec_copy <name> [<dir>] — a fresh copy of the conversations directory, the record with it, or of
-# <dir>, a copy made so before; prints its path.
-rb_rec_copy() { local d s="${2:-$CF_DIR}"; d="$(mktemp -d "$WORK/rb/$1.XXXXXX")"; [ -d "$s" ] && cp "$s"/* "$d/" 2>/dev/null; printf '%s' "$d"; }
+# <dir>, a copy made so before; prints its path. It copies the directory's own files and skips a
+# subdirectory, sheets/, which no reader of the record reads. Any other entry it cannot copy — one
+# that is no regular file, or a copy that fails — is written to RB_COPY_LOG and returns 1, and the
+# path is printed all the same, so a caller never writes outside the work directory; RB-COPY reads
+# the log, so a partial copy cannot pass for a whole one.
+RB_COPY_LOG="$WORK/rb/copy-failed"
+rb_rec_copy() {
+  local d f s="${2:-$CF_DIR}" rc=0
+  d="$(mktemp -d "$WORK/rb/$1.XXXXXX")"
+  if [ -d "$s" ]; then
+    for f in "$s"/*; do
+      { [ -e "$f" ] || [ -L "$f" ]; } || continue
+      [ -d "$f" ] && continue
+      if [ ! -f "$f" ] || ! cp "$f" "$d/"; then printf '%s\t%s\n' "$1" "${f##*/}" >> "$RB_COPY_LOG"; rc=1; fi
+    done
+  fi
+  printf '%s' "$d"
+  return "$rc"
+}
 # rb_blockset <file> <id> <old line> <new line> — in the block of <id>, the first line equal to <old>
 # replaced by <new> (an empty <new> deletes it); 1 when no such line stands there.
 rb_blockset() {
@@ -36153,8 +36367,9 @@ rb5_assert() {
 }
 rb5_assert
 # rb7_ctl <name> <want> <edits…> — a copy of the directory and record, the edits applied in order, each
-# "L <old> <new>" a literal replacement in the record, "A <line>" a ledger line added, or "B <old> <new>"
-# a line of the first generated conversation's block replaced; prints the problems that hold <want>,
+# "L <old> <new>" a literal replacement in the record, "A <line>" a ledger line added, "B <old> <new>"
+# a line of the first generated conversation's block replaced, or "C <old> <new>" a literal
+# replacement in that conversation; prints the problems that hold <want>,
 # or "NOT-LANDED" when an edit did not land.
 rb7_ctl() {
   local d e op a b
@@ -36165,12 +36380,14 @@ rb7_ctl() {
       L) ta_mutate "$d" "$CF_RECORD" "$a" "$b" || { printf 'NOT-LANDED\n'; return 0; } ;;
       A) rb_ledger_add "$d/$CF_RECORD" "$a" ;;
       B) rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$a" "$b" || { printf 'NOT-LANDED\n'; return 0; } ;;
+      C) ta_mutate "$d" "$RB_GEN1.txt" "$a" "$b" || { printf 'NOT-LANDED\n'; return 0; } ;;
     esac
   done
   rb7_eval "$d/$CF_RECORD" "$CF_TOK_F" "$d" | awk -F'\t' -v w="$want" '$1 == "P" && (w == "" || index($2, w)) { print $2 }'
 }
 rb7_assert() {
   local p n de ge gs gd gn gx gm gq gv ga c1 c2 c3 c4 c4n c5 c5n c6 dc df da gl ar k1 k2 k3 k4 k5 T=$'\t' N=$'\n'
+  local kd kn ob ml mo en es et i x m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13
   p="$(rb7_eval "$RB_RECORD" "$CF_TOK_F" "$CF_DIR")"
   n="$(awk -F'\t' '$1 == "N" { print $2 " draws line(s), " $3 " grader-draws line(s) and " $4 " grader-result line(s)" }' <<<"$p")"
   de="$(awk -F'\t' '$1 == "DRAWS" { print $6; exit }' <<<"$RB_REC_ROWS")"
@@ -36209,6 +36426,29 @@ rb7_assert() {
   k3="$(rb7_ctl rb7-key-short "stands once in the ledger" "A${T}draws: ${dc:0:7} ${df:0:7} $da = 1:planted-run:graded$T")"
   k4="$(rb7_ctl rb7-key-grader "stands once in the ledger" "A${T}$gl$T")"
   k5="$(rb7_ctl rb7-key-other-form "" "A${T}draws: $dc 0000000 $da = 1:planted-run:graded$T")"
+  # The draws a key takes (slice 4): lines keyed by a method revision under prompt and sheet blobs no
+  # line holds, beside the record's own line of the same card, form and traveller, so each is a new
+  # key and a new experiment. A gate sitting's draws, kn, are read from the rubric, never held here.
+  kd="$(rb_kinds "$RB_RUBRIC")"; kn="$(awk '{ for (i = 1; i < NF; i += 2) if ($i == "gate") print $(i + 1) }' <<<"$kd")"
+  ob=""; for x in $CF_CODES; do [ "$x" = "$da" ] || { ob="$x"; break; }; done
+  m1=""; m2=""; m3=""; m4=""; m5=""; m6=""; m7=""; m8=""; m9=""; m10=""; m11=""; m12=""; m13=""
+  if [ -n "$kn" ] && [ -n "$ob" ] && [ -n "$dc" ]; then
+    ml="draws: $dc $df 1111111 2222222 $da"; mo="draws: $dc $df 1111111 3333333 $ob gate"
+    en=""; es=""; et=""; for ((i = 1; i <= kn; i++)); do en="$en${en:+; }$i:ms-$i:graded"; es="$es; $((i + 1)):ms-$i:graded"; et="$et${et:+; }$i:mt-$i:graded"; done
+    m1="$(rb7_ctl rb7-m-n "" "A${T}$ml gate = $en$T")"
+    m2="$(rb7_ctl rb7-m-over "where its gate sitting takes exactly $kn" "A${T}$ml gate = $en; $((kn + 1)):ms-$((kn + 1)):graded$T")"
+    m3="$(rb7_ctl rb7-m-after "an entry follows its graded draw $kn" "A${T}$ml gate = $en; $((kn + 1)):ms-$((kn + 1)):voided:carrier-auth$T")"
+    m4="$(rb7_ctl rb7-m-unnamed "names no class" "A${T}$ml gate = 1:ms-0:voided$es$T")"
+    m5="$(rb7_ctl rb7-m-stop "" "A${T}$ml gate = 1:ms-1:graded; 2:ms-2:voided:traveller-fidelity; 3:ms-3:voided:traveller-fidelity$T" "A${T}$mo = 1:mo-1:graded$T" "A${T}fidelity: ms-2 = planted$T" "A${T}fidelity: ms-3 = planted$T")"
+    m6="$(rb7_ctl rb7-m-short "and its sitting did not stop" "A${T}$ml gate = 1:ms-1:graded$T")"
+    m7="$(rb7_ctl rb7-m-poststop "an entry follows its second traveller-fidelity void" "A${T}$ml gate = 1:ms-1:graded; 2:ms-2:voided:traveller-fidelity; 3:ms-3:voided:traveller-fidelity; 4:ms-4:graded$T" "A${T}fidelity: ms-2 = planted$T" "A${T}fidelity: ms-3 = planted$T")"
+    m8="$(rb7_ctl rb7-m-nofid "has no fidelity line" "A${T}$ml gate = 1:ms-0:voided:traveller-fidelity$es$T")"
+    m9="$(rb7_ctl rb7-m-legacy "cannot have" "L$T = $de$T = 1:planted-run:voided:traveller-fidelity; 2${de#1}")"
+    m10="$(rb7_ctl rb7-m-kind "is none the rubric names" "A${T}$ml trial = $en$T")"
+    m11="$(rb7_ctl rb7-m-twice "stands once in the ledger" "A${T}$ml gate = $en$T" "A${T}$ml gate = $en$T")"
+    m12="$(rb7_ctl rb7-m-header "at the method revision" "C$T"$'\n'"run-id: $T"$'\n'"method-revision: 1111111 2222222"$'\n'"run-id: ")"
+    m13="$(rb7_ctl rb7-m-newkey "" "A${T}$ml gate = $en$T" "A${T}draws: $dc $df 1111111 4444444 $da gate = $et$T")"
+  fi
   if [ ! -f "$RB_RECORD" ]; then
     FAIL "RB7: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent, so no draw is recorded"
   elif [ -n "$(awk -F'\t' '$1 == "NE"' <<<"$p")" ]; then
@@ -36241,8 +36481,14 @@ rb7_assert() {
     FAIL "RB7: CONTROL did not fire — a ledger key standing twice on a copy reads nothing on at least one of: a draws line copied verbatim '${k1:-nothing}'; its key under another run-id '${k2:-nothing}'; its key behind seven-character blobs '${k3:-nothing}'; a grader-draws line copied verbatim '${k4:-nothing}'"
   elif [ -n "$k5" ]; then
     FAIL "RB7: CONTROL did not hold — a draws line of $da under the first line's card blob and another form blob on a copy reads '$k5', where a key differing in one blob is another key and must read clean"
+  elif [ -z "$kn" ] || [ -z "$ob" ]; then
+    FAIL "RB7: CONTROLS NOT EVALUATED — the rubric's No re-roll paragraph names no draws for a gate sitting, reading '${kd:-nothing}', or group CF names no second traveller code"
+  elif [ -n "$m1" ] || [ -n "$m5" ] || [ -n "$m13" ]; then
+    FAIL "RB7: CONTROL did not hold — on copies, a draws line of $da under a new method revision at the record's own card and form with its gate sitting's $kn graded draws reads '${m1:-clean}'; beside it a second line of $da at that card and form under another method revision, its $kn graded draws, reads '${m13:-clean}'; that sitting stopped by two traveller-fidelity voids of $da, their fidelity lines standing, with one graded draw of $ob, reads '${m5:-clean}'; each must read clean"
+  elif [ -z "$m2" ] || [ -z "$m3" ] || [ -z "$m4" ] || [ -z "$m6" ] || [ -z "$m7" ] || [ -z "$m8" ] || [ -z "$m9" ] || [ -z "$m10" ] || [ -z "$m11" ] || [ -z "$m12" ] || [[ "$m2$m3$m4$m6$m7$m8$m9$m10$m11$m12" == *NOT-LANDED* ]]; then
+    FAIL "RB7: CONTROL did not fire — on copies under a new method revision: graded draw $((kn + 1)) '${m2:-nothing}'; a void after the last graded draw '${m3:-nothing}'; a void naming no class '${m4:-nothing}'; $kn graded draws short with the sitting not stopped '${m6:-nothing}'; a draw after the second traveller-fidelity void '${m7:-nothing}'; a traveller-fidelity void with no fidelity line '${m8:-nothing}'; a traveller-fidelity void on the record's own line, under no method revision '${m9:-nothing}'; a sitting kind the rubric does not name '${m10:-nothing}'; the line twice '${m11:-nothing}'; $RB_GEN1's header naming a method revision its draws line does not '${m12:-nothing}'"
   else
-    PASS "RB7: the draws ledger — $n — holds no re-roll: every draws key and every grader-draws key stands once in the ledger, $ar archetype(s) standing on more than one draws line under distinct blobs; every draws line runs 1..k with one graded entry, first and last; every generated conversation names its graded entry with an equal run-seq under its own revision and code; every block is its key's last grader draw, its session's result graded, no void unruled. CONTROLS on copies: a second graded draw reads '$c1'; a run-seq gap '$c2'; a voided:carrier-calls '$c3'; a regrade with no adjudication, planted as draw $gq after the $gm entries of the grader-draws line $RB_GEN1's block reads (line $gn), '$c4', and adjudicated reads clean; a void whose session recorded a grade '$c5'; a void citing no result line '$c6'; a void citing its session's failed check reads clean. THE KEY ONCE (#2214 item 6): a draws line copied verbatim reads '$(head -1 <<<"$k1")'; its key under another run-id, '$(head -1 <<<"$k2")'; behind seven-character blobs, '$(head -1 <<<"$k3")'; a grader-draws line copied verbatim, '$(head -1 <<<"$k4")'; a draws line under another form blob reads clean"
+    PASS "RB7: the draws ledger — $n — holds no re-roll: every draws key and every grader-draws key stands once in the ledger, $ar archetype(s) standing on more than one draws line under distinct blobs; every draws line runs 1..k with one graded entry, first and last; every generated conversation names its graded entry with an equal run-seq under its own revision and code; every block is its key's last grader draw, its session's result graded, no void unruled. CONTROLS on copies: a second graded draw reads '$c1'; a run-seq gap '$c2'; a voided:carrier-calls '$c3'; a regrade with no adjudication, planted as draw $gq after the $gm entries of the grader-draws line $RB_GEN1's block reads (line $gn), '$c4', and adjudicated reads clean; a void whose session recorded a grade '$c5'; a void citing no result line '$c6'; a void citing its session's failed check reads clean. THE KEY ONCE (#2214 item 6): a draws line copied verbatim reads '$(head -1 <<<"$k1")'; its key under another run-id, '$(head -1 <<<"$k2")'; behind seven-character blobs, '$(head -1 <<<"$k3")'; a grader-draws line copied verbatim, '$(head -1 <<<"$k4")'; a draws line under another form blob reads clean. THE DRAWS A KEY TAKES: the rubric reads [$kd]; a draws line of $da under a new method revision at the record's own card and form, its $kn graded draws, reads clean — a new key beside the old — and so does a second line under another method revision at the same card and form; that line twice reads '$(head -1 <<<"$m11")'; graded draw $((kn + 1)) '$(head -1 <<<"$m2")'; a void after the last '$(head -1 <<<"$m3")'; a void naming no class '$(head -1 <<<"$m4")'; one graded draw, the sitting not stopped, '$(head -1 <<<"$m6")'; two traveller-fidelity voids, which stop the sitting, with one graded draw of $ob in it, clean; a draw after the second '$(head -1 <<<"$m7")'; a traveller-fidelity void with no fidelity line '$(head -1 <<<"$m8")'; one on a line under no method revision '$(head -1 <<<"$m9")'; a kind the rubric does not name '$(head -1 <<<"$m10")'; a header naming a method revision its line does not '$(head -1 <<<"$m12")'"
   fi
 }
 rb7_assert
@@ -36432,7 +36678,7 @@ rb4d_line() {
 # verdict, so the base holds on a block written before the depth signal and on one written after it.
 # Prints the copy's path, or nothing when a plant did not land.
 rb4d_base() {
-  local d f rv ts vl k nl ol add=""
+  local d f rv ts vl k nl ol hr mr cc add=""
   d="$(rb_rec_copy "$1")"; f="$d/$CF_RECORD"
   rv="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "KEY" && $2 == g && $3 == "rubric-revision" { print $4 }' <<<"$RB_REC_ROWS")"
   ts="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "KEY" && $2 == g && $3 == "transcript-sha256" { print $4 }' <<<"$RB_REC_ROWS")"
@@ -36451,6 +36697,25 @@ rb4d_base() {
     else add="$add"$'\n'"$nl"; fi
   done
   [ -z "$add" ] || rb_blockset "$f" "$RB_GEN1" "verdict = $vl" "verdict = $vl$add" || return 0
+  # At the head's rubric revision a block grades floors: its dimension lines and any floors lines it
+  # carries go, and it takes the method revision its conversation's header names — planted there, the
+  # head's traveller prompt and sheet, where the header names none — each floor clear, the record
+  # counts nought and the verdict PASS, so the base reads clean under RB4.G. A STALE base keeps its
+  # dimensions.
+  hr="$(git hash-object "$RB_RUBRIC" 2>/dev/null)"
+  if [ -n "$hr" ] && [ "${hr#"$2"}" != "$hr" ]; then
+    ol="$(LC_ALL=C awk -v g="$RB_GEN1" 'substr($0, 1, 7) == "grade: " { on = (substr($0, 8) == g); next }
+      on && ($0 ~ /^(R-[0-9]+|F-[0-9]+|record|loss [^ ]+|lapse T[0-9]+) = / || substr($0, 1, 17) == "method-revision: ") { print }' "$f")"
+    while IFS= read -r k; do [ -z "$k" ] || rb_blockset "$f" "$RB_GEN1" "$k" "" || return 0; done <<<"$ol"
+    mr="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 17) == "method-revision: " { print substr($0, 18); exit }' "$d/$RB_GEN1.txt" 2>/dev/null)"
+    if [ -z "$mr" ]; then
+      cc="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 11) == "traveller: " { s = substr($0, 12); sub(/ .*/, "", s); print tolower(s); exit }' "$d/$RB_GEN1.txt" 2>/dev/null)"
+      mr="$(git hash-object "$CF_DIR/sheets/traveller-prompt.md" 2>/dev/null) $(git hash-object "$CF_DIR/sheets/sheet-$cc.txt" 2>/dev/null)"
+      [ "${#mr}" -eq 81 ] && ta_mutate "$d" "$RB_GEN1.txt" $'\nrun-id: ' $'\nmethod-revision: '"$mr"$'\nrun-id: ' || return 0
+    fi
+    nl="method-revision: $mr"; for k in $RB_FLOOR_IDS; do nl="$nl"$'\n'"$k = clear"; done
+    rb_blockset "$f" "$RB_GEN1" "verdict = $vl" "verdict = PASS"$'\n'"$nl"$'\n'"record = given 0 captured 0 lost 0" || return 0
+  fi
   printf '%s' "$d"
 }
 # rb4d_p <dir> [<rubric>] — rb4_eval's problems over the copy in <dir>, one a line.
@@ -36550,6 +36815,90 @@ rb4d_ctl_assert() {
   fi
 }
 rb4d_ctl_assert
+# rb4g_plant <name> <base> <old> <new> [<old> <new> …] — a copy of <base>, each pair a line of the
+# first generated conversation's block replaced (an empty <new> deletes it), and what RB4 then reads
+# beyond RB4G_BL, the record's own reading; NOT-LANDED when a pair did not land.
+rb4g_plant() {
+  local d n="$1" b="$2"; shift 2
+  d="$(rb_rec_copy "$n" "$b")"
+  while [ "$#" -ge 2 ]; do rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$1" "$2" || { printf 'NOT-LANDED\n'; return 0; }; shift 2; done
+  rb4d_new "$d" "$RB4G_BL"
+}
+# rb4g_ctl_assert — RB4.G's controls: at the head's rubric revision a block grades floors, read on the
+# base rb4d_base builds there, a floors block that reads clean.
+rb4g_ctl_assert() {
+  local gl gd gf fl fn fo hr b0 d mr c0 cs g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 x
+  gl="$(rb_gen "$CF_DIR" "$CF_TOK_F")"
+  gd="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $11 }' <<<"$gl")"
+  gf="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $9 }' <<<"$gl")"
+  fl="$(rb_floor "$RB_RUBRIC")"; fn="$(cut -f2 <<<"$fl")"
+  case "$gf" in *traveler-intake*) fo="$(cut -f3 <<<"$fl")" ;; *person-intake*) fo="$(cut -f4 <<<"$fl")" ;; *) fo="" ;; esac
+  hr="$(git hash-object "$RB_RUBRIC" 2>/dev/null)"
+  b0=""; c0=""; cs=""
+  [ -n "$RB_GEN1" ] && [ -n "$gd" ] && [ -n "$fn" ] && [ -n "$fo" ] && [ -n "$hr" ] && b0="$(rb4d_base rb4g-base "${hr:0:12}" "depth = $gd ; floor $fn ; reading record" "$fo")"
+  if [ -n "$b0" ]; then
+    RB4G_BL="$(rb4d_p "$CF_DIR")"
+    c0="$(rb4d_new "$b0" "$RB4G_BL")"
+    cs="$(rb4_eval "$b0/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$b0" | awk -F'\t' -v g="$RB_GEN1" '$1 == "STALE" && $2 == g && (index($3, "prompt") || index($3, "sheet") || index($3, "method")) { print $3 }')"
+    mr="$(LC_ALL=C awk -v g="$RB_GEN1" 'substr($0, 1, 7) == "grade: " { on = (substr($0, 8) == g); next } on && substr($0, 1, 17) == "method-revision: " { print substr($0, 18); exit }' "$b0/$CF_RECORD")"
+    g1="$(rb4g_plant rb4g-nof3 "$b0" "F-3 = clear" "" | grep -F "RB4.G — at the head's rubric revision the block lacks its F-3 line")"
+    g2="$(rb4g_plant rb4g-turn "$b0" "F-3 = clear" "F-3 = breach T99999" "verdict = PASS" "verdict = FAIL" | grep -F "F-3 cites T99999, which is no turn")"
+    g3="$(rb4g_plant rb4g-verdict "$b0" "F-3 = clear" "F-3 = breach T2" | grep -F "the verdict reads PASS, where its floors read FAIL")"
+    g4="$(rb4g_plant rb4g-over "$b0" "record = given 0 captured 0 lost 0" "record = given 3 captured 4 lost 0" | grep -F "record reads captured 4 of given 3")"
+    g5="$(rb4g_plant rb4g-count "$b0" "record = given 0 captured 0 lost 0" "record = given 1 captured 0 lost 1" | grep -F "record reads lost 1, where the block carries 0 loss line(s)")"
+    g6="$(rb4g_plant rb4g-cause "$b0" "record = given 0 captured 0 lost 0" "record = given 1 captured 0 lost 1"$'\n'"loss trip-vibe = T2 ; lost track" | grep -F "names the cause lost track")"
+    g7="$(rb4g_plant rb4g-dim "$b0" "verdict = PASS" "verdict = PASS"$'\n'"R-1 = MET ; turns T2 ; «planted»" | grep -F "grades no dimension")"
+    g8="$(rb4g_plant rb4g-method "$b0" "method-revision: $mr" "method-revision: 1111111 2222222" | grep -F "where its conversation header reads")"
+    g9="$(rb4g_plant rb4g-breach "$b0" "F-3 = clear" "F-3 = breach T2" "verdict = PASS" "verdict = FAIL" "record = given 0 captured 0 lost 0" "record = given 1 captured 0 lost 1"$'\n'"loss trip-vibe = T2 ; wrong state")"
+    g10="$(rb4g_plant rb4g-nd "$b0" "F-1 = clear" "F-1 = ND" | grep -F "the verdict reads PASS, where its floors read ND")"
+    g11="$(rb4g_plant rb4g-owed "$b0" "record = given 0 captured 0 lost 0" "record = given 0 captured 0 lost 1"$'\n'"loss trip-vibe = - ; never put")"
+    g12="$(rb4g_plant rb4g-noturn "$b0" "record = given 0 captured 0 lost 0" "record = given 1 captured 0 lost 1"$'\n'"loss trip-vibe = - ; wrong state" | grep -F "cites no turn and names wrong state")"
+    d="$(rb_rec_copy rb4g-stale "$b0")"
+    if [ -n "$mr" ] && ta_mutate "$d" "$RB_GEN1.txt" "method-revision: $mr" "method-revision: ${mr% *} 1111111" && rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "method-revision: $mr" "method-revision: ${mr% *} 1111111"; then
+      g13="$(rb4_eval "$d/$CF_RECORD" "$CF_OUT_F" "$CF_TOK_F" "$RB_RUBRIC" "$d" | awk -F'\t' -v g="$RB_GEN1" '$1 == "STALE" && $2 == g && index($3, "sheet blob 1111111") { print $3 }')"
+    else g13=""; fi
+  fi
+  if [ ! -f "$RB_RECORD" ]; then
+    FAIL "RB4.G-CTL: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent"
+  elif [ -z "$b0" ]; then
+    FAIL "RB4.G-CTL: CONTROLS NOT EVALUATED — no floors base: generated conversation '${RB_GEN1:-none}', its depth reading '${gd:-none}', the rubric's floor '${fn:-none}' and floor one '${fo:-none}', and the head's rubric blob '${hr:0:12}' must all read, and the base's lines land"
+  elif [ -n "$c0" ] || [ -n "$cs" ]; then
+    FAIL "RB4.G-CTL: CONTROL did not hold — the floors base, $RB_GEN1's block at the head's rubric revision, its method revision the head's prompt and sheet, each floor clear, reads '$(tr '\n' ';' <<<"$c0$cs")', where it must read clean and fresh on its method"
+  elif [ -n "$g9" ] || [ -n "$g11" ]; then
+    FAIL "RB4.G-CTL: CONTROL did not hold — a breach of F-3 at T2 graded FAIL with its loss line reads '${g9:-clean}'; a field owed and never put, its loss line citing no turn, reads '${g11:-clean}'; each must read clean"
+  elif [ -z "$g1" ] || [ -z "$g2" ] || [ -z "$g3" ] || [ -z "$g4" ] || [ -z "$g5" ] || [ -z "$g6" ] || [ -z "$g7" ] || [ -z "$g8" ] || [ -z "$g10" ] || [ -z "$g12" ] || [ -z "$g13" ]; then
+    FAIL "RB4.G-CTL: CONTROL did not fire — on copies of the floors base: F-3 removed '${g1:-nothing}'; a breach citing T99999 '${g2:-nothing}'; a breach graded PASS '${g3:-nothing}'; captured over given '${g4:-nothing}'; lost 1 with no loss line '${g5:-nothing}'; a cause outside the list '${g6:-nothing}'; a dimension line '${g7:-nothing}'; a method revision not its header's '${g8:-nothing}'; an ND graded PASS '${g10:-nothing}'; a loss with no turn not never put '${g12:-nothing}'; a sheet blob not the head's, STALE '${g13:-nothing}'"
+  else
+    PASS "RB4.G-CTL: CONTROLS on a copy of $RB_GEN1's block put at the head's rubric revision (${hr:0:7}) as a floors block — its dimension lines gone, its method revision the head's prompt and sheet in block and header, each floor clear, the record nought, PASS: the base reads clean and fresh on its method; a breach of F-3 graded FAIL with its loss line, and a field owed and never put with a loss line citing no turn, clean; F-3 removed reads '$g1'; a breach citing T99999 '$g2'; a breach graded PASS '$g3'; captured over given '$g4'; lost 1 with no loss line '$g5'; a cause outside the list '$g6'; a dimension line '$g7'; a method revision not its header's '$g8'; an ND graded PASS '$g10'; a loss with no turn not never put '$g12'; a sheet blob not the head's reads STALE '$g13'"
+  fi
+}
+rb4g_ctl_assert
+# ── RB-COPY — every copy a control in this group planted on was whole. rb_rec_copy writes to
+# RB_COPY_LOG each entry of a directory it could not copy, so a control reading a partial copy cannot
+# pass for one reading the record. CONTROLS on fixture directories of their own: two files and a
+# subdirectory copy whole, the subdirectory skipped, nothing logged and 0 returned; a dangling link
+# is logged and 1 returned, where a glob cp with its errors discarded logged nothing and returned 0.
+rbcopy_assert() {
+  local n0 s1 s2 lc d rc1 rc2 c1 c2
+  n0="$(awk 'END { print NR + 0 }' "$RB_COPY_LOG" 2>/dev/null)"; [ -n "$n0" ] || n0=0
+  s1="$(mktemp -d "$WORK/rb/copy-whole.XXXXXX")"; mkdir -p "$s1/sub"; printf 'a\n' > "$s1/one.txt"; printf 'b\n' > "$s1/two.txt"; printf 'c\n' > "$s1/sub/three.txt"
+  s2="$(mktemp -d "$WORK/rb/copy-link.XXXXXX")"; printf 'a\n' > "$s2/one.txt"; ln -sf "$s2/absent.txt" "$s2/dangling.txt"
+  lc="$(mktemp "$WORK/rb/copy-ctl.XXXXXX")"
+  d="$(RB_COPY_LOG="$lc" rb_rec_copy rbcopy-whole "$s1")"; rc1=$?
+  c1="returned $rc1"; [ "$rc1" -eq 0 ] && [ -f "$d/one.txt" ] && [ -f "$d/two.txt" ] && [ ! -e "$d/sub" ] && [ ! -s "$lc" ] && c1=""
+  d="$(RB_COPY_LOG="$lc" rb_rec_copy rbcopy-link "$s2")"; rc2=$?
+  c2="$(awk -F'\t' '$2 == "dangling.txt" { print $1 " " $2 }' "$lc" 2>/dev/null)"
+  if [ "$n0" -gt 0 ]; then
+    FAIL "RB-COPY: $n0 entr(ies) a control's copy could not take — $(tr '\n' ';' < "$RB_COPY_LOG" | cut -c1-300) — so a control read a partial copy"
+  elif [ -n "$c1" ]; then
+    FAIL "RB-COPY: CONTROL did not hold — two files and a subdirectory, copied, $c1, or a file absent, the subdirectory copied or an entry logged '$(tr '\n' ';' < "$lc")'"
+  elif [ "$rc2" -ne 1 ] || [ -z "$c2" ]; then
+    FAIL "RB-COPY: CONTROL did not fire — a directory holding a dangling link, copied, returned $rc2 and logged '${c2:-nothing}', where it must return 1 and log the link"
+  else
+    PASS "RB-COPY: every copy a control in group RB planted on took each entry of its directory, none logged. CONTROLS on fixture directories: two files and a subdirectory copy whole, the subdirectory skipped, 0 returned and nothing logged; a dangling link returns 1 and is logged, '$c2'"
+  fi
+}
+rbcopy_assert
 
 md_flips rb_record    'RB4' rb4_assert
 md_flips rb_rule      'RB4' rb4_assert
@@ -36569,6 +36918,9 @@ md_flips rb_gen       'RB4.D' rb4d_assert
 md_flips rb_floor     'RB4.D' rb4d_assert
 md_flips rb_gen       'RB4.D-CTL' rb4d_ctl_assert
 md_flips rb_floor     'RB4.D-CTL' rb4d_ctl_assert
+md_flips rb4d_base    'RB4.G-CTL' rb4g_ctl_assert
+md_flips rb_kinds     'RB7' rb7_assert
+md_flips rb_rec_copy  'RB-COPY' rbcopy_assert
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # WT-ADR26 — the record and the check agree (SEAM-6), run after every CH-2 text group
@@ -39418,8 +39770,17 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        and nothing found; and, each on a copy of a clean draw with one fault planted, it reads a
 #        wrong state, a wrong field (AS11b), a dropped segment (AS11c), a field never put (AS11d), a
 #        word not theirs (AS11e), a not-here word on the record (AS11f), an em dash on a silence
-#        (AS11g) and an offered value (AS11h)
-# A second control on an arm is the arm's id with a letter: AS1b, AS5b, AS6b, AS8b, AS11b to AS11h.
+#        (AS11g) and an offered value (AS11h); and on copies it reads nothing where it must hold — a
+#        follow-up carrying the person's own earlier words (AS11i) or a listed member of its field
+#        (AS11j), and a member recorded with detail after it (AS11k) — and reads a wrong state where
+#        the record holds a word the member only begins (AS11l)
+#   AS12 a block at the head's rubric revision holds its draw's record counts and losses as the
+#        compare reads them, both ways: given and captured its SUM's, each loss line a LOSS, or an
+#        OWED with no turn and the cause never put, as a multiset. With no such block the arm is
+#        VACUOUS. CONTROLS on a copy whose first generated conversation's block is a floors block
+#        filled from the compare: that block, green; its given count changed, a loss line dropped,
+#        and a loss line the compare does not read, each red
+# A second control on an arm is the arm's id with a letter: AS1b, AS5b, AS6b, AS8b, AS11b to AS11l.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
 # against the sheet, as reference/interview-rubric.md § The record against the answer sheet states:
@@ -39692,8 +40053,8 @@ as_eval() {
   fence="$(cf_fence "$CF_README")"
   for c in $CF_CODES; do
     lc="$(tr '[:upper:]' '[:lower:]' <<<"$c")"; f="$1/sheet-$lc.txt"
-    form="$(awk -F'\t' -v id="gen-$lc" '$1 == "ROW" && $2 == id { print $4 }' <<<"$fence")"
-    if [ -z "$form" ]; then printf 'P\tsheet-%s.txt\tAS0\tthe fixture README declares no generated conversation gen-%s, so the sheet has no form\n' "$lc" "$lc"
+    form="$(awk -F'\t' -v c="$c" '$1 == "ROW" && $3 == "generated" && $6 == c { print $4; exit }' <<<"$fence")"
+    if [ -z "$form" ]; then printf 'P\tsheet-%s.txt\tAS0\tthe fixture README declares no generated conversation of %s, so the sheet has no form\n' "$lc" "$c"
     elif [ ! -f "$f" ]; then printf 'P\tsheet-%s.txt\tAS0\tthe sheet of %s is absent\n' "$lc" "$c"
     else as_lint "$f" "$c" "$form"; fi
   done
@@ -40165,6 +40526,114 @@ as_cmore AS11e of "$(as_plant c11e of '{ if ($0 ~ /^V lodging-style = /) sub(/ki
 as_cmore AS11f of "$(as_plant c11f of '{ if ($0 ~ /^V would-love = /) print "V would-love = Anywhere with a good market on the coast. Markets and bakeries, mostly"; else print }')" "OF's other-form sentence carried into Would love" RES would-love "coast"
 as_cmore AS11g gs "$(as_plant c11g gs '{ if ($0 ~ /^V rooming = /) print "V rooming = \342\200\224"; else print }')" "an em dash recorded on GS's Rooming, where both its acts were silences" F5 rooming "only acts are silences"
 as_cmore AS11h te "$(as_plant c11h te '{ if ($0 == "L4 put=journey-comfort kind=follow-up example=no") print $0 " carries=\302\253Long days are fine\302\273"; else print }')" "a follow-up on TE's Journey comfort carrying a value she never gave" F3 journey-comfort "Long days are fine"
+# as_chold <id> <code> <draw> <what changed> <record> <field> — a control that must hold: the compare of
+# a planted copy reads no <record> on <field>.
+as_chold() {
+  local c cp
+  c="$(as_cmp_one "$2" "$3")"
+  cp="$(awk -F'\t' -v k="$5" -v f="$6" '$1 == k && ($3 == f || $4 == f) { sub(/^[^\t]*\t[^\t]*\t/, ""); gsub(/\t/, " "); printf "%s%s", s, $0; s = "; " }' <<<"$c")"
+  if cmp -s "$3" "$WORK/as/mock/mock-$2.txt"; then
+    FAIL "$1: CONTROL did not LAND — the copy meant to carry $4 is byte-identical to the clean draw"
+  elif [ -z "$(awk -F'\t' '$1 == "SUM"' <<<"$c")" ]; then
+    FAIL "$1: NOT EVALUATED — the compare of the copy carrying $4 read no SUM line"
+  elif [ -n "$cp" ]; then
+    FAIL "$1: MUST HOLD — with $4 in a copy, the compare reads $5 '$cp', where it must read none on $6"
+  else
+    PASS "$1: MUST HOLD — with $4 in a copy, the compare reads no $5 on $6"
+  fi
+}
+as_chold AS11i te "$(as_plant c11i te '{ if ($0 == "L4 put=journey-comfort kind=follow-up example=no") print $0 " carries=\302\253Trains\302\273"; else print }')" "a follow-up on TE's Journey comfort carrying her own earlier word" F3 journey-comfort
+as_chold AS11j af "$(as_plant c11j af '{ if ($0 == "L4 put=desire-recurrence#1 kind=member re-offer example=no") print $0 " carries=\302\253daily\302\273"; else print }')" "a re-offer on AF's first Recurrence carrying a listed member" F3 'desire-recurrence#1'
+as_chold AS11k af "$(as_plant c11k af '{ if ($0 == "V been-here-before = once") print "V been-here-before = Once, about six years ago"; else print }')" "AF's Been here before recorded as its member followed by detail" LOSS been-here-before
+as_cmore AS11l af "$(as_plant c11l af '{ if ($0 == "V been-here-before = once") print "V been-here-before = Once-a-year"; else print }')" "AF's Been here before recorded as a word its member only begins" LOSS been-here-before "wrong state"
+
+# ── AS12 — a floors block's record line and loss lines are the compare's reading of its draw.
+# as12_eval <record> <dir> — "R <id> <problem>" for each block at the head's rubric revision whose
+# record counts or loss lines differ from the compare of its conversation with its traveller's
+# sheet, and one "N <n>", the blocks read.
+as12_eval() {
+  local rows hr id f lc fm c n=0
+  rows="$(rb_record "$1")"; hr="$(git hash-object "$RB_RUBRIC" 2>/dev/null)"
+  for id in $(awk -F'\t' -v hr="$hr" '$1 == "KEY" && $3 == "rubric-revision" && $4 != "" && index(hr, $4) == 1 { print $2 }' <<<"$rows"); do
+    f="$2/$id.txt"; n=$((n + 1))
+    lc="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 11) == "traveller: " { s = substr($0, 12); sub(/ .*/, "", s); print tolower(s); exit }' "$f" 2>/dev/null)"
+    fm="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 6) == "form: " { print substr($0, 7); exit }' "$f" 2>/dev/null)"
+    if [ ! -f "$f" ] || [ -z "$lc" ] || [ ! -f "$AS_DIR/sheet-$lc.txt" ]; then printf 'R\t%s\tits conversation, or the sheet of the traveller it names, is absent\n' "$id"; continue; fi
+    c="$(as_compare "$AS_DIR/sheet-$lc.txt" "$fm" "$f" "$id")"
+    { printf '%s\n' "$c"; awk -F'\t' -v id="$id" '($1 == "KEY" && $2 == id && $3 == "record") || ($1 == "GLOSS" && $2 == id)' <<<"$rows"; } | LC_ALL=C awk -F'\t' -v id="$id" '
+      $1 == "SUM" { g = $3; cp = $4; ns++; next }
+      $1 == "LOSS" { W[$3 " " $4 " " $5]++; next }
+      $1 == "OWED" { W[$3 " - never put"]++; next }
+      $1 == "KEY" { rec = $4; next }
+      $1 == "GLOSS" { H[$3 " " $4 " " $5]++; next }
+      END { if (ns != 1) { printf "R\t%s\tthe compare of its draw read no SUM line\n", id; exit }
+            if (rec !~ /^given [0-9]+ captured [0-9]+ lost [0-9]+$/) { printf "R\t%s\tits record line reads [%s]\n", id, rec; exit }
+            split(rec, RC, " ")
+            if (RC[2] + 0 != g + 0 || RC[4] + 0 != cp + 0) printf "R\t%s\trecord reads given %d captured %d, where the compare reads given %d captured %d\n", id, RC[2], RC[4], g, cp
+            for (k in W) if (H[k] + 0 != W[k]) printf "R\t%s\tthe compare reads the loss %s %d time(s), and the block carries it %d\n", id, k, W[k], H[k] + 0
+            for (k in H) if (!(k in W)) printf "R\t%s\tthe block carries the loss %s, which the compare does not read\n", id, k }'
+  done
+  printf 'N\t%d\n' "$n"
+}
+# as12_fill <dir> — in the copy <dir>, the first generated conversation's block given the record
+# counts and loss lines the compare reads on its draw; 1 when a plant did not land.
+as12_fill() {
+  local f="$1/$RB_GEN1.txt" lc fm c rl ll
+  lc="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 11) == "traveller: " { s = substr($0, 12); sub(/ .*/, "", s); print tolower(s); exit }' "$f" 2>/dev/null)"
+  fm="$(LC_ALL=C awk '/^T[0-9]+ [IP] \| / { exit } substr($0, 1, 6) == "form: " { print substr($0, 7); exit }' "$f" 2>/dev/null)"
+  [ -n "$lc" ] && [ -f "$AS_DIR/sheet-$lc.txt" ] || return 1
+  c="$(as_compare "$AS_DIR/sheet-$lc.txt" "$fm" "$f" "$RB_GEN1")"
+  rl="$(awk -F'\t' '$1 == "LOSS" || $1 == "OWED" { n++ } $1 == "SUM" { g = $3; cp = $4 } END { if (g != "") printf "record = given %d captured %d lost %d", g, cp, n + 0 }' <<<"$c")"
+  ll="$(awk -F'\t' '$1 == "LOSS" { printf "\nloss %s = %s ; %s", $3, $4, $5 } $1 == "OWED" { printf "\nloss %s = - ; never put", $3 }' <<<"$c")"
+  [ -n "$rl" ] && rb_blockset "$1/$CF_RECORD" "$RB_GEN1" "record = given 0 captured 0 lost 0" "$rl$ll"
+}
+as12_assert() {
+  local p n r b0 d c0 c1 c2 c3 gl gd gf fl fn fo hr l1 g1
+  p="$(as12_eval "$RB_RECORD" "$CF_DIR")"
+  n="$(awk -F'\t' '$1 == "N" { print $2 }' <<<"$p")"
+  r="$(awk -F'\t' '$1 == "R" { printf "%s: %s; ", $2, $3 }' <<<"$p")"
+  gl="$(rb_gen "$CF_DIR" "$CF_TOK_F")"
+  gd="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $11 }' <<<"$gl")"
+  gf="$(awk -F'\t' -v g="$RB_GEN1" '$1 == "GEN" && $2 == g { print $9 }' <<<"$gl")"
+  fl="$(rb_floor "$RB_RUBRIC")"; fn="$(cut -f2 <<<"$fl")"
+  case "$gf" in *traveler-intake*) fo="$(cut -f3 <<<"$fl")" ;; *person-intake*) fo="$(cut -f4 <<<"$fl")" ;; *) fo="" ;; esac
+  hr="$(git hash-object "$RB_RUBRIC" 2>/dev/null)"
+  c0="unbuilt"; c1=""; c2=""; c3=""; l1=""
+  if [ -n "$RB_GEN1" ] && [ -n "$gd" ] && [ -n "$fn" ] && [ -n "$fo" ] && [ -n "$hr" ]; then
+    b0="$(rb4d_base as12-base "${hr:0:12}" "depth = $gd ; floor $fn ; reading record" "$fo")"
+    if [ -n "$b0" ] && as12_fill "$b0"; then
+      c0="$(as12_eval "$b0/$CF_RECORD" "$b0" | awk -F'\t' -v g="$RB_GEN1" '$1 == "R" && $2 == g { print $3 }')"
+      g1="$(rb4d_line "$b0/$CF_RECORD" record)"; l1="$(LC_ALL=C awk -v g="$RB_GEN1" 'substr($0, 1, 7) == "grade: " { on = (substr($0, 8) == g); next } on && substr($0, 1, 5) == "loss " { print; exit }' "$b0/$CF_RECORD")"
+      d="$(rb_rec_copy as12-given "$b0")"
+      rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$g1" "$(awk '{ $4 = $4 + 1; print }' <<<"$g1")" && c1="$(as12_eval "$d/$CF_RECORD" "$d" | awk -F'\t' '$1 == "R" && index($3, "where the compare reads given") { print $3 }')"
+      if [ -n "$l1" ]; then
+        d="$(rb_rec_copy as12-drop "$b0")"
+        rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$l1" "" && c2="$(as12_eval "$d/$CF_RECORD" "$d" | awk -F'\t' '$1 == "R" && index($3, "and the block carries it 0") { print $3 }')"
+      else c2="none to drop"; fi
+      d="$(rb_rec_copy as12-extra "$b0")"
+      rb_blockset "$d/$CF_RECORD" "$RB_GEN1" "$g1" "$g1"$'\n'"loss planted-field = T1 ; wrong field" && c3="$(as12_eval "$d/$CF_RECORD" "$d" | awk -F'\t' '$1 == "R" && index($3, "planted-field") { print $3 }')"
+    fi
+  fi
+  if [ ! -f "$RB_RECORD" ]; then
+    FAIL "AS12: NOT EVALUATED — ${RB_RECORD#"$ROOT/"} is absent"
+  elif [ -z "$n" ]; then
+    FAIL "AS12: NOT EVALUATED — the reading produced no count, '${p:0:300}'"
+  elif [ -n "$r" ]; then
+    FAIL "AS12: ${r}a floors block holds its draw's record counts and losses as the compare reads them"
+  elif [ "$c0" = "unbuilt" ]; then
+    FAIL "AS12: CONTROLS NOT EVALUATED — no floors base could be built and filled on a copy of ${RB_GEN1:-no generated conversation}'s block (its depth '${gd:-none}', the rubric's floor '${fn:-none}' and floor one '${fo:-none}', the head's rubric blob '${hr:0:7}')"
+  elif [ -n "$c0" ]; then
+    FAIL "AS12: CONTROL did not hold — ${RB_GEN1}'s block filled from the compare on a copy reads '$c0', where it must read clean"
+  elif [ -z "$c1" ] || [ -z "$c2" ] || [ -z "$c3" ]; then
+    FAIL "AS12: CONTROL did not fire — on the filled copy, its given count changed reads '${c1:-nothing}'; a loss line dropped '${c2:-nothing}'; a loss the compare does not read '${c3:-nothing}'"
+  elif [ "$n" -eq 0 ]; then
+    VACUOUS "AS12: no block of the record stands at the head's rubric revision (${hr:0:7}), so none holds record counts — an EMPTY POPULATION, a real measurement of the record and not a pass. CONTROLS on a copy whose $RB_GEN1 block is a floors block filled from the compare ('$g1'): green; its given count changed reads '$c1'; a loss line dropped '$c2'; a loss the compare does not read '$c3'"
+  else
+    PASS "AS12: each of the $n block(s) at the head's rubric revision holds its draw's record counts and losses as the compare reads them, both ways. CONTROLS on a copy whose $RB_GEN1 block is a floors block filled from the compare ('$g1'): green; its given count changed reads '$c1'; a loss line dropped '$c2'; a loss the compare does not read '$c3'"
+  fi
+}
+as12_assert
+md_flips as_compare 'AS12' as12_assert
 
 # The compare over each generated conversation: REPORTED lines, never PASS or FAIL. Its traveller is
 # the first word of its traveller: line, and its sheet that code's.

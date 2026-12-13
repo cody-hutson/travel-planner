@@ -89,6 +89,21 @@ and the `F-3` screen that leaves each unexplained carried value for the operator
 compare on a clean draw written from each sheet and on copies with one fault planted each; on a
 generated conversation every reading is a reported line, never a pass or a fail.
 
+**Several draws a traveller.** A draw's key is its conduct revision (card and form), its method
+revision (the traveller prompt and the answer sheet) and its traveller. The rubric's "No re-roll"
+paragraph fixes the graded draws a key takes by the sitting's kind, 3 at a `gate` sitting and 1 at a
+`shakedown`, and names the void classes: a carrier stop, or `traveller-fidelity`, which needs a
+fidelity line naming the words the check left; two such voids of one traveller stop the sitting. A
+generated conversation's header names its method revision, and its file is
+`gen-<code>-<run-seq>.txt`. A block at the head's rubric revision grades floors, not dimensions: its
+method revision, a line for each of `F-1` to `F-6` (`clear`, `breach` with its turns, `ND` or
+`not-exercised`), `record = given g captured c lost l`, one line for each loss with its turn and
+cause, and each lapse by turn. `RB4.G` holds that grammar and the verdict it implies, `RB7` the
+draws a key takes, `CF9` the file's name, and `AS12` a floors block's counts and losses to the
+compare's reading of its draw; `RB-COPY` holds that a control's copy of the record took every
+entry. `scripts/check-integration-note.py --check-conduct` reads a record stale against the
+rubric, the traveller prompt and the answer sheets as well as the card and forms.
+
 **Suite.** `scripts/test-artifact-schema.sh` reads a generated conversation's form brackets from
 the form blob its `conduct-revision` line names, never from the live form, and a blob it cannot
 read is a FAIL; `.github/workflows/artifact-schema.yml` checks out with `fetch-depth: 0`, so an

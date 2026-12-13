@@ -15,7 +15,9 @@ traveller, and `grade-record.txt` beside them holds their grades: it is the one 
 a conversation, and its grammar is stated in group `RB`'s banner in `scripts/test-artifact-schema.sh`.
 Every other file here is authored. A conversation whose header carries a `conduct-revision` line, as
 every generated one does, is read against the form blob that line names, the form it ran on; an
-authored one is read against the form as it stands now.
+authored one is read against the form as it stands now. A generated conversation whose header also
+carries a `method-revision` line, the traveller prompt and answer sheet it was played from, is one
+draw of several for its traveller and is named `gen-<code>-<run-seq>.txt`.
 
 **The answer sheets.** `sheets/` holds one answer sheet for each traveller, `sheet-<code>.txt`, and
 `sheets/traveller-prompt.md`, the prompt the traveller of a generated conversation is played with. A sheet

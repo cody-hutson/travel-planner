@@ -124,12 +124,17 @@ grader. `OW-C` and `FB-C` run over the labels. Every finding resting on the grad
 judged labels*. The operator rules at Stage 9 on every `F-3` finding, every `ND` and any disputed
 finding.
 
-**No re-roll.** A conduct revision is the card and the form the interviewer read. For each conduct
-revision and each traveller, the graded conversation is the first run started after that revision
-that no carrier stop voids, recorded whether it passes or fails; a run that meets a conduct ending
-before the give-back is that graded conversation, and grades `FAIL`. A grade is replaced only when
-its rubric revision changes or under the operator's `regrade` ruling, and the repository's history
-keeps the grade it replaced.
+**No re-roll.** A draw's key is its conduct revision, the card and the form the interviewer read;
+its method revision, the traveller prompt and the answer sheet the traveller played from; and its
+traveller. Each key takes exactly the number of graded draws its sitting's kind fixes, **3** at a
+`gate` sitting and **1** at a `shakedown`, numbered in the order they were started. They are the
+first draws no void voids, each recorded whatever it finds, and none is drawn after the last. A
+void names its class, a carrier stop or `traveller-fidelity`, and a void that names none is a
+re-roll. A run that meets a conduct ending before the give-back is one of the graded draws, and
+grades `FAIL`. A new method revision at an old conduct revision is a new key, and so a new
+experiment rather than a re-roll of the old one; the method changes only by a commit the pull
+request declares. A grade is replaced only when its rubric revision changes or under the
+operator's `regrade` ruling, and the repository's history keeps the grade it replaced.
 
 ## Its limits
 
@@ -137,7 +142,8 @@ keeps the grade it replaced.
   traveller graded is invented.
 - **A grade is of one model on one route** — the model its conversation names, on the card route —
   and says nothing of another model or another route.
-- **A grade is dated.** It is stale once the rubric, the card, the form or the model changes.
+- **A grade is dated.** It is stale once the rubric, the card, the form, the traveller prompt, the
+  answer sheet or the model changes.
   Only one check asks for work on a stale grade: on a pull request that changes the conduct, the
   conduct-suite job's freshness limb fails a stale grade the pull request leaves undeclared. The
   schema suite, and any other read of freshness, reports a stale grade and never fails on it.
