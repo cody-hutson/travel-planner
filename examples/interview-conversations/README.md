@@ -144,8 +144,9 @@ gen-gs                             generated templates/traveler-intake.template.
 gen-of                             generated templates/person-intake.template.md    no  OF
 ```
 
-The `rt-` conversations hold the rating ask (`reference/adr/ADR-046-interview-rating-and-engagement-record.md`
-D1), one case of a reply each, and group `CF` grades them through `CF-RA-C`. Two also feed
-the count a session keeps: `rt-low-rated`'s entry, as kept beside the traveller file, is the
-second entry of `examples/people-library-demo/travelers/.noor.interviews`, and `rt-person-pooled`'s
-return is `examples/interview-returns/found.txt`. `CF-RC` holds each to the turns that made it.
+The `rt-` conversations hold the rating ask
+(`reference/adr/ADR-046-interview-rating-and-engagement-record.md` D1), one case of a reply each,
+and group `CF` grades them through `CF-RA-C`. Two also feed the count a session keeps:
+`rt-low-rated`'s entry, as kept beside the traveller file, is the second entry of
+`examples/people-library-demo/travelers/.noor.interviews`, and `rt-person-pooled`'s return is
+`examples/interview-returns/found.txt`. `CF-RC` holds each to the turns that made it.
