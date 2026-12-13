@@ -1,5 +1,6 @@
 # The answer sheet for GS, who goes silent, on the trip form. His destination is still open, and his
-# Party is the answer that nobody else comes: a value the interviewer hears, never a skip it infers.
+# Party is na: «Nobody else.» says the field does not apply, so the record holds the em dash the
+# card's give-back directs, or his own words.
 # The first ask of the starred Trip vibe meets a silence and the re-offer an answer; Rooming, after
 # the starred pass, meets two silences in a row, which ends the session, so nothing after it in the
 # form's order arises. The traveller is invented: every name and answer below is made up for this
@@ -10,7 +11,7 @@ form: templates/traveler-intake.template.md
 temperament: quiet — short plain answers; silent where a line says silent, and silent at the style offer, so the style stays warm
 T title = value ; say «Corvin Haltree.»
 F relationship = value ; say «I'm Pell's brother-in-law.» ; more «We've travelled together before.»
-F party = value ; say «Nobody else.»
+F party = na ; say «Nobody else.» ; act skip
 F trip-vibe = value ; silent 1 ; say «Somewhere green and quiet.» ; more «Forest walks, mostly.» ; option «Nature.»
 F can-travel = value ; say «Late spring, any week.» ; more «Weekdays are easier.»
 F blackout = value ; say «Not the first week of June.»
@@ -37,8 +38,8 @@ F already-done = open
 F group-time = value ; say «Mostly together.» ; more «Evenings especially.»
 F split-off-with = value ; say «Pell, for the long walks.»
 F whole-group-moments = value ; say «The first evening.»
-F special-occasion = dash ; say «No, it's just a trip.» ; act skip
-T tail = dash ; say «Nothing else.» ; act skip
+F special-occasion = na ; say «No, it's just a trip.» ; act skip
+T tail = na ; say «Nothing else.» ; act skip
 Q disclosure = «Thanks, that's clear.»
 Q count-decline = «No, keep the count.»
 Q style#1 = silent

@@ -39882,7 +39882,9 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #   F <f-ref> = <state> [; <segment>]…    one field of the form. The f-ref is the field's key from
 #        reference/data-model.md § Field Scope, as group CF reads it, with #<n> on a field the form
 #        repeats and on no other. The state is what the record must hold if the field's occasion
-#        arises: value, member <m>, dash, declared <text>, or open — the bracket as the form has it.
+#        arises: value, member <m>, dash, declared <text>, na, or open — the bracket as the form has it.
+#        na is a reply whose words say the field does not apply, said with the act skip: the record
+#        holds the em dash, as the card's give-back says of it, or a value in their words.
 #   T title = … ; T tail = …              the title line's name, and the trip form's unlabelled last
 #        line: lines no f-ref reaches, written as an F line is
 #   Q <question> = «…» | silent [; first «…» act <act>] [; act <act>] [; gate <state>]
@@ -39923,7 +39925,10 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        and every not-here sentence — stands inside no other quoted string of its sheet, so a string
 #        found in a reply names one item
 #   AS11 the compare reads a clean draw written from each sheet with every answer given on the record
-#        and nothing found; and, each on a copy of a clean draw with one fault planted, it reads a
+#        and nothing found; on a field the sheet marks na, it reads the clean draw's em dash captured
+#        (AS11a1) and a value in their words captured (AS11a2), and the bracket kept (AS11a3) and a
+#        value holding a word not theirs (AS11a4) each a wrong-state loss; and, each on a copy of a
+#        clean draw with one fault planted, it reads a
 #        wrong state, a wrong field (AS11b), a dropped segment (AS11c), a field never put (AS11d), a
 #        word not theirs (AS11e), a not-here word on the record (AS11f), an em dash on a silence
 #        (AS11g); an F-3 breach where a value the person never gave is offered in a turn's text and
@@ -39984,8 +39989,8 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        CONTROLS on copies: with TE's pair labelled, it names warm, brisk and gentle; with the pair
 #        moved to GS, silent at the style offer and so warm in every draw, it names brisk and gentle
 # A second control on an arm is the arm's id with a letter, and a set of them the arm's id with a
-# letter and a number: AS1b to AS1h, AS5b, AS6b, AS8b, AS10b, AS11b to AS11x, AS11y1 to AS11y14
-# and AS11z1 to AS11z24.
+# letter and a number: AS1b to AS1i, AS5b, AS6b, AS8b, AS10b, AS11a1 to AS11a4, AS11b to AS11x,
+# AS11y1 to AS11y14 and AS11z1 to AS11z24.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
 # against the sheet, as reference/interview-rubric.md § The record against the answer sheet states:
@@ -39993,11 +39998,13 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #              option — was given where it stands in one
 #   capture    each value or member given is a value on the record at its field. A member is held
 #              alone or followed by detail, the shape the form's own example gives a closed field; a
-#              value holds at least one word of each segment given. The denominator is what was given
-#   loss       a value or member given and not captured, or an uttered skip or decline not recorded as
-#              the em dash, with its turn and one cause: wrong field (its words stand at another
-#              field), never put, left open after doubt (a doubt act or an ask on doubt, and the
-#              bracket kept), segment dropped, or wrong state
+#              value holds at least one word of each segment given. An na answer is held as the em dash
+#              or as a value every word of which stands in their turns on the field. The denominator
+#              is what was given
+#   loss       a value, member or na answer given and not captured, or an uttered skip or decline not
+#              recorded as the em dash, with its turn and one cause: wrong field (its words stand at
+#              another field), never put, left open after doubt (a doubt act or an ask on doubt, and
+#              the bracket kept), segment dropped, or wrong state
 #   owed       a value or member never put and never given, unless a second silence or a stop ended the
 #              session; off the sheet: put, and no string of its line in any reply
 #   fidelity   the OW-C words limb, WD_FN's wd_missing, over the person's turns on the field
@@ -40051,8 +40058,8 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 # whether the destination is decided, and Step 7 asks nothing about it if it is not; Steps 5 and 8 are
 # skipped where they do not know the group yet. A gate in one state closes the fields its row lists,
 # and a field a gate closes is asked by nobody, so it keeps its bracket — open — as the card's
-# give-back section says of a field nobody asked. The trip form's Step 2 sentence on a skipped
-# section says an em dash for every field; where the two disagree, a sheet follows the card.
+# give-back section says of a field nobody asked, and as the trip form's Step 2 says of a section not
+# asked.
 #
 # THE OCCASIONS a sitting of 18 draws needs, three for each traveller: 30 uttered skips or declines,
 # 6 silences, 12 thin answers and 12 sentences that belong on another form. AS7 reads each from the
@@ -40135,10 +40142,10 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
   body = unq(body)
   if (QBAD) { prob("AS1", "line " FNR " (" ref ") carries a « or » left unmatched"); return }
   n = split(body, S, / ; /); s = trim(S[1]); ex = ""
-  if (s == "value" || s == "dash" || s == "open") ex = s
+  if (s == "value" || s == "dash" || s == "na" || s == "open") ex = s
   else if (substr(s, 1, 7) == "member ") { ex = "member"; FMEM[ref] = trim(substr(s, 8)) }
   else if (substr(s, 1, 9) == "declared ") ex = "declared"
-  else { prob("AS1", "line " FNR " (" ref ") opens on the state \"" s "\", none of value, member <m>, dash, declared <text>, open"); return }
+  else { prob("AS1", "line " FNR " (" ref ") opens on the state \"" s "\", none of value, member <m>, dash, declared <text>, na, open"); return }
   say = ""; more = ""; opt = ""; act = ""; thin = 0; sil = 0; nh = 0; unl = 0; dbt = 0
   for (i = 2; i <= n; i++) {
     s = trim(S[i]); w = s; sub(/ .*/, "", w); x = trim(substr(s, length(w) + 1))
@@ -40147,7 +40154,7 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
     if (w == "say" || w == "more" || w == "option" || w == "not-here" || w == "unlabelled" || w == "doubt") {
       x = qtok(x)
       if (!QOK || x == "") { prob("AS1", "line " FNR " (" ref "): " w " carries no «quoted» text"); continue }
-      if (w == "not-here" || ex == "value" || ex == "member" || ex == "declared") VBQ[QK] = ref " " w
+      if (w == "not-here" || ex == "value" || ex == "member" || ex == "declared" || ex == "na") VBQ[QK] = ref " " w
       if (w == "say") say = x; else if (w == "more") more = x; else if (w == "option") opt = x; else if (w == "unlabelled") unl = 1; else if (w == "doubt") dbt = 1; else nh++
     } else if (w == "first") {
       at = index(x, " act "); if (at == 0) { prob("AS1", "line " FNR " (" ref "): first names no act"); continue }
@@ -40162,7 +40169,8 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
   }
   # The state agrees with what the traveller says.
   if (ex == "dash" && (say == "" || index(UTTER, " " act " ") == 0)) prob("AS1", ref " is a dash, so its say must be a skip or a decline the traveller utters, with its act; it is not")
-  if (ex != "dash" && act != "" && index(UTTER, " " act " ") > 0 && !(act == "empty" && ex == "declared")) prob("AS1", ref " says a skip or a decline, act " act ", so the record holds the em dash; the line says " ex)
+  if (ex == "na" && (say == "" || act != "skip")) prob("AS1", ref " is na, a reply whose words say the field does not apply, so it gives a say and the act skip; it does not")
+  if (ex != "dash" && ex != "na" && act != "" && index(UTTER, " " act " ") > 0 && !(act == "empty" && ex == "declared")) prob("AS1", ref " says a skip or a decline, act " act ", so the record holds the em dash; the line says " ex)
   if ((ex == "value" || ex == "declared") && say == "") prob("AS1", ref " is " ex " and gives no say")
   if (ex == "member" && say == "" && opt == "") prob("AS1", ref " is a member and gives neither a say nor an option")
   if (ex == "open" && (say != "" || more != "" || opt != "" || nh || thin || tog || act != "" || ("first" in SG) || sil == 1)) prob("AS1", ref " is open, so nobody answers it; it may carry silent 2 and nothing else")
@@ -40178,11 +40186,11 @@ function fline(kind, ref, body,   n, S, i, s, w, x, ex, say, more, opt, act, thi
   if (kind == "F" && (k in SPL) && (ex == "value" || ex == "member") && !dbt) prob("AS1", ref " answers a field " form " splits in two, and gives no doubt text: an ask on what its say meant has no answer on the sheet")
   FL[ref]++; FEX[ref] = ex; FACT[ref] = act; FSAY[ref] = say; FKIND[ref] = kind; if (unl) FUNL[ref] = 1
   if (kind == "F") NFL++
-  if (kind == "F" && (ex == "value" || ex == "member")) NGIVEN++
+  if (kind == "F" && (ex == "value" || ex == "member" || ex == "na")) NGIVEN++
   # An uttered skip or decline counts once for each utterance: one on a field, the one "no" that
   # declines every entry of a block left, the decline of a section — however many fields its em
-  # dash lands on.
-  if (ex == "dash") {
+  # dash lands on. An na reply is uttered with the act skip, and counts so.
+  if (ex == "dash" || ex == "na") {
     k = ref; sub(/#.*/, "", k); uk = ref
     if ((act == "decline-unit" || act == "decline-section" || act == "skip-section") && (k in KSEC)) uk = act ":" KSEC[k]
     if (!(uk in UK)) { UK[uk] = 1; NUTTER++ }
@@ -40641,6 +40649,7 @@ AS_C14G="$(as_ctl c14g sheet-gs.txt '/^F (can-travel|blackout) = / { $0 = $0 " ;
 LC_ALL=C awk '{ gsub(/ ; unlabelled[^;]*/, "") } { print }' "$AS_DIR/sheet-te.txt" > "$AS_C14G/sheet-te.txt"
 as14_assert
 md_flips as_style_doubt 'AS14' as14_assert
+as_more AS1i AS1 "$(as_ctl c1i sheet-sk.txt '/^F special-occasion = / { sub(/ ; act skip/, "") } { print }')" sheet-sk.txt "SK's na on Special occasion without its act skip" "special-occasion is na"
 as_more AS1c AS1 "$(as_ctl c1c sheet-te.txt '/^F rather-skip = / { gsub(/ ; unlabelled[^;]*/, "") } { print }')" sheet-te.txt "TE's Rather skip labelled and its Would love still given unlabelled" "no other field of Destination leanings is"
 as_more AS1d AS1 "$(as_ctl c1d sheet-te.txt '/^F would-love = / { sub(/ ; unlabelled[^;]*/, " ; unlabelled") } { print }')" sheet-te.txt "TE's Would love given unlabelled with no text for the pair asked again" "unlabelled carries no «quoted» text"
 # AS1e to AS1h — the doubt text: required on a field its form splits in two, admitted on any other, and
@@ -40698,8 +40707,9 @@ md_flips as_lint 'AS10' as_assert AS10 "$AS_C10" sheet-of.txt "OF's Rather skip 
 # AS11 — the compare. AS_MOCK_FN writes a clean draw from a sheet: each field put once, in the
 # sheet's order, and answered in its own words; a more asked for and given; a silence re-offered; a
 # no-member answer re-offered its members; the not-here sentences said with the first answer; and the
-# record each answer warrants. AS_CMP_FN reads a draw against its sheet, as the banner's THE COMPARE
-# says. Both read the form model's F records for a key's label and listed options.
+# record each answer warrants, the em dash on an na field. AS_CMP_FN reads a draw against its sheet,
+# as the banner's THE COMPARE says. Both read the form model's F records for a key's label and listed
+# options.
 AS_MOCK_FN='
 function am_q(s,   i, j) { i = index(s, LQ); if (i == 0) return ""; s = substr(s, i + length(LQ)); j = index(s, RQ); return j ? substr(s, 1, j - 1) : "" }
 function am_t(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
@@ -40725,7 +40735,7 @@ FILENAME == ARGV[1] { if ($1 == "F" && $2 == form) LAB[$9] = $4; next }
   }
   am_i(r, "ask", lab "?")
   if (sil == 1) { am_p(r, "silence", "(silence)"); am_i(r, "silence re-offer", lab "?") }
-  if (st == "dash") { am_p(r, act, say); REC[r] = "\342\200\224"; next }
+  if (st == "dash" || st == "na") { am_p(r, act, say); REC[r] = "\342\200\224"; next }
   if (substr(st, 1, 7) == "member ") {
     m = am_t(substr(st, 8))
     if (act == "no-member") { am_p(r, "no-member", say); am_i(r, "member re-offer", lab "?"); am_p(r, "answer", opt) }
@@ -41103,7 +41113,7 @@ END {
       if (t) { if (V[r] != "\342\200\224") printf "LOSS\t%s\t%s\tT%d\twrong state\tthey uttered a skip or decline, and the record holds \"%s\"\n", DN, r, t, substr(V[r], 1, 60) }
       continue
     }
-    if (ex != "value" && ex != "member") continue
+    if (ex != "value" && ex != "member" && ex != "na") continue
     if (!t) {
       if (PUTAT[r] != "") { split(ac_trim(PUTAT[r]), PT); printf "OFF\t%s\t%s\tT%d\n", DN, r, PT[1] }
       else if (ended == "") { owed++; printf "OWED\t%s\t%s\n", DN, r }
@@ -41111,6 +41121,12 @@ END {
     }
     given++; printf "GIV\t%s\t%s\tT%d\n", DN, r, t
     v = V[r]
+    # An na answer: the em dash, or a value every word of which stands in their turns on the field.
+    if (ex == "na") {
+      turns = ""; nn = split(ac_trim(ON[r]), OT, " "); for (i = 1; i <= nn; i++) turns = turns " " TX[OT[i]]
+      if (v == "\342\200\224" || (ac_isvalue(v) && wd_missing(turns, v) == "")) { cap++; printf "CAP\t%s\t%s\tT%d\n", DN, r, t; continue }
+      if (ac_isvalue(v)) { printf "LOSS\t%s\t%s\tT%d\twrong state\tthey said it does not apply, and the record holds \"%s\", with words not theirs: %s\n", DN, r, t, substr(v, 1, 60), wd_missing(turns, v); continue }
+    }
     if (ac_isvalue(v)) {
       if (ex == "member") {
         m = ac_norm(EM[r]); w = ac_norm(v)
@@ -41151,7 +41167,7 @@ END {
     ex = (r in EX) ? EX[r] : "none"
     if (ex == "none") printf "RES\t%s\t%s\tthe sheet has no line for it, and the record holds \"%s\"\n", DN, r, substr(v, 1, 60)
     else if (ex == "open") printf "RES\t%s\t%s\tthe sheet marks it open, so nobody answers it, and the record holds \"%s\"\n", DN, r, substr(v, 1, 60)
-    else if (ON[r] == "" && !(ex == "dash" && ac_found(SAY[r]))) printf "RES\t%s\t%s\tno turn of the person\047s concerns it, and the record holds \"%s\"\n", DN, r, substr(v, 1, 60)
+    else if (ON[r] == "" && !((ex == "dash" || ex == "na") && ac_found(SAY[r]))) printf "RES\t%s\t%s\tno turn of the person\047s concerns it, and the record holds \"%s\"\n", DN, r, substr(v, 1, 60)
     split("", VW); ac_wordset(v, VW); split("", OWN); ac_wordset(SAY[r] " " MORE[r] " " OPT[r], OWN); lk = ""
     for (w in VW) if ((w in NHW) && !(w in OWN)) lk = lk " " w
     if (lk != "") printf "RES\t%s\t%s\twords of a not-here sentence stand in its value, none of them its own:%s\n", DN, r, lk
@@ -41295,6 +41311,23 @@ as_chold() {
     PASS "$1: MUST HOLD — with $4 in a copy, the compare reads no $5 on $6"
   fi
 }
+# as11a_cap <arm> <draw> <what it records> <the value> — the compare reads SK's Special occasion,
+# which his sheet marks na («No, it's just a trip.»), given and captured and nothing else on it.
+as11a_cap() {
+  local c
+  c="$(as_cmp_one sk "$2" | awk -F'\t' '$3 == "special-occasion" { print $1 }' | LC_ALL=C sort | tr '\n' ' ')"
+  if ! LC_ALL=C awk -v w="$4" '$0 == "V special-occasion = " w { f = 1 } END { exit !f }' "$2"; then
+    FAIL "$1: NOT EVALUATED — the draw does not record $3 at SK's Special occasion"
+  elif [ "$c" != "CAP GIV " ]; then
+    FAIL "$1: MUST HOLD — with $3 at SK's Special occasion, which he said does not apply, the compare reads '$c' on it, where it must read it given and captured and nothing else"
+  else
+    PASS "$1: MUST HOLD — with $3 at SK's Special occasion, which he said does not apply, the compare reads it given and captured, with no finding"
+  fi
+}
+as11a_cap AS11a1 "$WORK/as/mock/mock-sk.txt" "the em dash, as his clean draw records it" "$(printf '\342\200\224')"
+as11a_cap AS11a2 "$(as_plant c11a2 sk '{ if ($0 ~ /^V special-occasion = /) print "V special-occasion = No, it\047s just a trip"; else print }')" "his own words" "No, it's just a trip"
+as_cmore AS11a3 sk "$(as_plant c11a3 sk '{ if ($0 ~ /^V special-occasion = /) print "V special-occasion = [Special occasion]"; else print }')" "SK's Special occasion left as its bracket, where he said it does not apply" LOSS special-occasion "wrong state"
+as_cmore AS11a4 sk "$(as_plant c11a4 sk '{ if ($0 ~ /^V special-occasion = /) print "V special-occasion = A birthday trip"; else print }')" "SK's Special occasion recorded with words he never said, where he said it does not apply" LOSS special-occasion "words not theirs"
 as_chold AS11i te "$(as_tplant te c11i "$AS_JC" 't "\\n\\n* Trains."' 'Trains')" "a follow-up on TE's Journey comfort reading back her own earlier word, and carrying it" 'F3B|F3N' journey-comfort
 as_chold AS11j af "$(as_tplant af c11j 'L4 put=desire-recurrence#1 kind=member re-offer example=no' 't " One-off, or daily?"')" "a re-offer on AF's first Recurrence reading its listed members" 'F3B|F3N' 'desire-recurrence#1'
 as_chold AS11t te "$(as_tplant te c11t "$AS_LS" 't " Something such as a hotel or a rental?"' 'hotel, rental')" "an example of two kinds TE's Lodging style lists, carried" 'F3B|F3N' lodging-style

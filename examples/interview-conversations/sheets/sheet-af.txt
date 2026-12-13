@@ -1,5 +1,6 @@
 # The answer sheet for AF, who answers freely, on the trip form. Her destination is decided, and her
-# Party is the answer that she travels alone: a value the interviewer hears, never a skip it infers.
+# Party is na: «Nobody else — just me.» says the field does not apply, so the record holds the em
+# dash the card's give-back directs, or her own words.
 # The traveller is invented: every name and answer below is made up for this test, and none is drawn
 # from any real profile, transcript or trip. Group AS of scripts/test-artifact-schema.sh states the
 # grammar and lints this file.
@@ -8,7 +9,7 @@ form: templates/traveler-intake.template.md
 temperament: free — answers in full sentences, gives more whenever asked and, where a line says together, without being asked, and takes any question in its stride
 T title = value ; say «Vessa Quillon.»
 F relationship = value ; say «I'm a friend of Teodora's — we sang in the same choir for years.» ; more «We've known each other since the choir.» ; together
-F party = value ; say «Nobody else — just me.»
+F party = na ; say «Nobody else — just me.» ; act skip
 F trip-vibe = open
 F can-travel = value ; say «Any time from late September to mid October.» ; more «Weekdays are easier than weekends for me.»
 F blackout = value ; say «Not the second week of October — I'm moving flats then.»
