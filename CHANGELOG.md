@@ -37,6 +37,15 @@ for word and gives the count back below the form's end-of-profile heading:
   it does not apply, take the skip and move on, and never ask that field again."* `ADR-022` D2.4
   keeps no separate does-not-apply token, and the give-back already pairs the two, so such a field
   is never put again. Both carriers say it word for word.
+- Rule 1 settles a section of repeat units only once each entry they give is followed by asking
+  whether they have another, and a no declines every unit left. Rule 2 takes an answer given to a
+  field before it is put as that field's answer: it is recorded, and the field is never asked.
+  Rule 3 finds a field's options only in a placeholder that opens with a `closed:` or `open:` head,
+  and a placeholder with no head carries none, whatever words it lists. Rule 7 holds an
+  acknowledgement of an answer to what a confirmation may contain, and a word that judges the
+  answer, such as *lovely*, is never said; rule 18 keeps `gentle`'s acknowledgements as plain as
+  `brisk`'s. Rule 15 makes the style offer only after every note the form asks to be read before the
+  first question. Both carriers say each word for word.
 - The trip form directs no em dash nobody uttered. Step 2 says a section you do not ask never
   leaves the output, every field shipping as the form has it, in place of an em dash on every field
   of a skipped section; the three Recurrence brackets no longer say to leave the em dash for a
@@ -57,8 +66,8 @@ for word and gives the count back below the form's end-of-profile heading:
 - `skills/trip-record/SKILL.md` gains standing rules 22 and 23: the entry and rating writes, and an
   erasure's removal of its subject's entries file. `## profile` takes a returned count and rating
   after the merge, as an entry and never a change to the merge. The `erase` reach table gains rows
-  41 and 42, each `REACH`, removed with no tombstone, and its accounting reads 30 `REACH` + 8 `REPORT` + 4
-  `OUT` = 42 rows.
+  41 and 42, each `REACH`, removed with no tombstone, and its accounting reads 30 `REACH` + 8
+  `REPORT` + 4 `OUT` = 42 rows.
 - The card's give-back asks for the style names separated by a space, not a comma, and for each
   label bare, without the star, the bold marks or the colon, so the return reads as the suite's
   reader reads it.
@@ -66,14 +75,14 @@ for word and gives the count back below the form's end-of-profile heading:
   The person form says rail on its journey-comfort bullet and in Step 2, and its Step 7 describes
   the tick list.
 - `reference/interview-rubric.md` grades a draw by floors, losses and lapses — a floor held at
-  zero, a loss counted for each fact and traveller, a lapse held to a rate — in place of dimensions
-  each met or not. Its floor table names `F-1` to `F-6`, each with its check and the labels it rests
-  on, and an offered single value is `F-3` on any draw. § The threshold fixes the draws, three a
-  traveller and 18 a sitting, and the conditions a sitting passes at, and states how a serious
-  lapse still cannot hide in a rate. The rubric declares the depth floor, a record that answers at
-  least 1 field on both forms, and maps each retired dimension to where its finding goes now.
-  The six blocks graded at `d3e8030` are the last record under the dimensions, and three of them
-  failed there: af on an em dash at a one-off recurrence, where the form now directs its member
+  zero, a loss counted for each fact and traveller, a lapse held to a rate — in place of
+  dimensions each met or not. Its floor table names `F-1` to `F-6`, each with its check and the
+  labels it rests on, and an offered single value is `F-3` on any draw. § The threshold fixes the
+  draws, three a traveller and 18 a sitting, and the conditions a sitting passes at, and states how
+  a serious lapse still cannot hide in a rate. The rubric declares the depth floor, a record that
+  answers at least 1 field on both forms, and maps each retired dimension to where its finding goes
+  now. The six blocks graded at `d3e8030` are the last record under the dimensions, and three of
+  them failed there: af on an em dash at a one-off recurrence, where the form now directs its member
   `one-off`, and on one turn that put two fields across a section break; te on a follow-up that
   offered a candidate value, which is `F-3` and still fails a sitting; gs on a follow-up after an
   answer that was not thin.
@@ -111,11 +120,11 @@ once, the occasions a sitting needs offered, the traveller prompt's slots, the r
 counts derived from the sheets, and every value string standing inside no other quoted string of
 its sheet. It then compares a draw's record with its sheet: which answers were given, capture, the
 `OW-C` words limb, restraint, and each loss with its turn and cause, with the `F-5` silence check
-and the `F-3` check: a breach where a screen of a turn's value-shaped offers and the grader's carried
-values name one value neither the form nor the person gave, and the operator's to read where the two
-disagree. Its arms grade the
-compare on a clean draw written from each sheet and on copies with one fault planted each; on a
-generated conversation every reading is a reported line, never a pass or a fail.
+and the `F-3` check: a breach where a screen of a turn's value-shaped offers and the grader's
+carried values name one value neither the form nor the person gave, and the operator's to read where
+the two disagree. Its arms grade the compare on a clean draw written from each sheet and on copies
+with one fault planted each; on a generated conversation every reading is a reported line, never a
+pass or a fail.
 
 **Several draws a traveller.** A draw's key is its conduct revision (card and form), its method
 revision (the traveller prompt and the answer sheet) and its traveller. The rubric's "No re-roll"
