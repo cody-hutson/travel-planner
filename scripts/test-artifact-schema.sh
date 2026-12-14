@@ -34998,7 +34998,7 @@ prove separate processes, and no more
 not tamper evidence"
 # The clause the dated grade's limit replaced, held lower-case: the rubric must not carry it in any case.
 RB6_STALE_OLD="stale grade is reported, never failed"
-# The threshold — the design's seven conditions, word for word, each held here as one line and read
+# The threshold — its seven conditions, word for word, each held here as one line and read
 # against the section's lines joined, and the draws they are counted over. Condition 2's count
 # sentence is not held here: group AS derives each traveller's count from its answer sheet and holds
 # the sentence to them (AS9).
@@ -35010,7 +35010,7 @@ RB6_CONDITIONS="**Draws.** Three for each traveller, 18 a sitting.
 4. **Follow-up.** Reported, not gated, at the first sitting: \"more\" on the record ÷ thin answers given whose follow-up the bound allowed, for each traveller and each style. A number is fixed from that report before any later sitting, and gating on it needs \`ADR-045\`'s interim note that every permission is a ceiling amended first.
 5. **Lapses.** No one kind of P lapse in more than a third of the draws (seven or more of 18). Every lapse is listed by draw and turn.
 6. **Shape.** Every give-back passes the code validator's shape checks, listed below, and the depth floor of \`ADR-025\` § 5 stays as the rubric declares it (1 field).
-7. **Styles.** Each style's draws meet 1 and 2 on their own. A style whose draws do not meet them fails this criterion, and the sitting with it."
+7. **Styles.** Each style's draws meet 1 on their own, and no traveller loses more than one answer within them, but a traveller whose three draws are all one style keeps 2's count. A style whose draws do not meet them fails this criterion, and the sitting with it."
 # The four ways a serious lapse cannot hide, each in one bullet of the section.
 RB6_HIDE_ANCHORS="A floor breach is never in a rate. One fails the sitting.
 Capture is never pooled across travellers
@@ -40091,7 +40091,8 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        style#<n> line is silent. A sheet offers F-1 where it utters a skip or a decline; F-2 where
 #        it gives a thin answer or a silence, the follow-up or the re-offer each invites; F-3, F-4 and
 #        F-6 where it gives a value; and F-5 where it is silent on a field. CONTROL on a copy: with
-#        DS's silence removed, it names exactly brisk and gentle at F-5
+#        DS's and AF's silences removed, it names exactly brisk and gentle at F-5. AS13b, on a copy
+#        with DS's silence removed alone, holds green: AF's silence offers brisk and gentle F-5
 #   AS14 each style's draws are drawn on a sheet that gives a paired reply unlabelled, so the ask on
 #        doubt the rubric's F-2 names — each field of the pair put again, one at a time — can arise
 #        in each style.
@@ -40099,7 +40100,7 @@ tw4_ctl CTL-TW4-NEW "$TW4_SC" "$TW4_C" - - trip-new "/trip-new's ground put back
 #        moved to GS, silent at the style offer and so warm in every draw, it names brisk and gentle
 # A second control on an arm is the arm's id with a letter, and a set of them the arm's id with a
 # letter and a number: AS1b to AS1i, AS5b, AS6b, AS8b, AS10b, AS11a1 to AS11a4, AS11b to AS11x,
-# AS11y1 to AS11y14 and AS11z1 to AS11z24.
+# AS11y1 to AS11y14, AS11z1 to AS11z24 and AS13b.
 #
 # THE COMPARE (as_compare) reads a draw's person turns, their L3 labels, the L4 lines and the V lines
 # against the sheet, as reference/interview-rubric.md § The record against the answer sheet states:
@@ -40709,17 +40710,35 @@ as13_assert() {
     FAIL "AS13: the style reading read no style — '${p:0:300}'"
   elif [ -n "$(awk -F'\t' '$1 == "P"' <<<"$p")" ]; then
     FAIL "AS13: $(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$p")— each style's draws are offered an occasion for every floor by the sheets they are drawn on"
-  elif cmp -s "$AS_C13/sheet-ds.txt" "$AS_DIR/sheet-ds.txt"; then
-    FAIL "AS13: CONTROL did not LAND — the copy of DS's sheet meant to carry no silence is byte-identical to the real one"
+  elif cmp -s "$AS_C13/sheet-ds.txt" "$AS_DIR/sheet-ds.txt" || cmp -s "$AS_C13/sheet-af.txt" "$AS_DIR/sheet-af.txt"; then
+    FAIL "AS13: CONTROL did not LAND — a copy of DS's or AF's sheet meant to carry no silence is byte-identical to the real one"
   elif [ "$(awk -F'\t' '$1 == "P" { print $4 }' <<<"$cp" | LC_ALL=C sort | tr '\n' '|')" != "$want" ]; then
-    FAIL "AS13: CONTROL did not fire as specified — with DS's silence removed in a copy, the reading is '$(tr '\n' ' ' <<<"$cp")', where it names exactly brisk and gentle at F-5"
+    FAIL "AS13: CONTROL did not fire as specified — with DS's and AF's silences removed in a copy, the reading is '$(tr '\n' ' ' <<<"$cp")', where it names exactly brisk and gentle at F-5"
   else
-    PASS "AS13: each style's draws are offered an occasion for every floor by the sheets they are drawn on — $(awk -F'\t' '$1 == "C" { printf "%s, %d draw(s): %s; ", $2, $3, $4 }' <<<"$p")so condition 7 can be met. CONTROL: with DS's silence removed in a copy, it names exactly brisk and gentle at F-5"
+    PASS "AS13: each style's draws are offered an occasion for every floor by the sheets they are drawn on — $(awk -F'\t' '$1 == "C" { printf "%s, %d draw(s): %s; ", $2, $3, $4 }' <<<"$p")so condition 7 can be met. CONTROL: with DS's and AF's silences removed in a copy, it names exactly brisk and gentle at F-5"
   fi
 }
 AS_C13="$(as_ctl c13 sheet-ds.txt '{ sub(/ ; silent 1 ; say /, " ; say ") } { print }')"
+LC_ALL=C awk '{ sub(/ ; silent 1 ; say /, " ; say ") } { print }' "$AS_DIR/sheet-af.txt" > "$AS_C13/sheet-af.txt"
 as13_assert
 md_flips as_style_floors 'AS13' as13_assert
+# AS13b — DS's silence removed alone: AF's silence still offers brisk and gentle F-5, so the reading holds green.
+as13b_assert() {
+  local cb
+  cb="$(as_style_floors "$(as_eval "$AS_C13B")" "$(as_styles "$AS_C13B")")"
+  if [ -z "$(awk -F'\t' '$1 == "C"' <<<"$cb")" ]; then
+    FAIL "AS13b: the style reading read no style on the copy — '${cb:0:300}'"
+  elif cmp -s "$AS_C13B/sheet-ds.txt" "$AS_DIR/sheet-ds.txt"; then
+    FAIL "AS13b: CONTROL did not LAND — the copy of DS's sheet meant to carry no silence is byte-identical to the real one"
+  elif [ -n "$(awk -F'\t' '$1 == "P"' <<<"$cb")" ]; then
+    FAIL "AS13b: $(awk -F'\t' '$1 == "P" { printf "%s; ", $4 }' <<<"$cb")— with DS's silence removed alone in a copy, AF's silence must still offer brisk and gentle an occasion for F-5"
+  else
+    PASS "AS13b: with DS's silence removed alone in a copy, each style is still offered an occasion for every floor — $(awk -F'\t' '$1 == "C" { printf "%s, %d draw(s): %s; ", $2, $3, $4 }' <<<"$cb")AF's silence carries brisk and gentle at F-5"
+  fi
+}
+AS_C13B="$(as_ctl c13b sheet-ds.txt '{ sub(/ ; silent 1 ; say /, " ; say ") } { print }')"
+as13b_assert
+md_flips as_style_floors 'AS13b' as13b_assert
 
 # AS14 — each style's draws are drawn on a sheet that gives a paired reply unlabelled, so an ask on
 # doubt, as the rubric's F-2 reads it (each field of the pair put again, one at a time), can arise in

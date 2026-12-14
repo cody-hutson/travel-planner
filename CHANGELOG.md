@@ -164,13 +164,17 @@ file the suite's reading puts the same boundary at 2 on the trip form and 1 on t
 Moving them is a follow-up candidate.
 
 **Size fence.** Read against `v0.84.0`, the previous release tag,
-`CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists one row new, none raised, lowered or
-dropped, and no file owes a row it lacks. `skills/trip-record/interview-conduct.md` is new to the
+`CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists new rows for
+`skills/trip-record/interview-conduct.md` and `reference/interview-rubric.md`, none raised, lowered
+or dropped, and no file owes a row it lacks. `skills/trip-record/interview-conduct.md` is new to the
 size fence at 27,293 bytes. It measured 19,148 at 0.84.0, under the 20,000-byte class floor, and
 owed no row. The entry and rating rules took it to 21,519, and its row was seeded at 23,671, that
 size plus its 10% headroom; the follow-up and example bounds, with rule 18, took it to 24,811, and
-the row was re-pinned at 27,293. It now measures 26,790. `skills/trip-record/SKILL.md` grew 13,307
-to 492,007, beneath its 524,978 row, so its row was not re-pinned. The other fenced files this
+the row was re-pinned at 27,293. It now measures 26,790. `reference/interview-rubric.md` is new to
+the fence at 22,119 bytes. It measured 11,878 at 0.84.0, under the class floor; the rebuild took it
+to 19,985, and condition 7's bound on what a traveller loses within one style's draws to 20,108, so
+its row was seeded at that size plus its 10% headroom. `skills/trip-record/SKILL.md` grew 13,307 to
+492,007, beneath its 524,978 row, so its row was not re-pinned. The other fenced files this
 release grew stand beneath their rows: `reference/data-architecture.md` grew 2,810 to 142,041,
 beneath 147,099; `reference/adr/ADR-045-interview-conversation-conduct.md` 2,159 to 73,675, beneath
 78,668; `reference/adr/ADR-012-people-library.md` 1,076 to 140,034, beneath 150,274;
