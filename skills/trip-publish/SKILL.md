@@ -1,10 +1,10 @@
 ---
 name: trip-publish
-description: Re-publish an already-public trip site after edits, or list what is published. The publish surface — never creates a repo, never rotates, never takes a site down, never publishes plaintext.
-argument-hint: update|list [--trip <slug>]
+description: Re-publish an already-public trip site after edits, host a preview of a proposed change, list what is published, or prepare a published trip for an erasure and finish it. The publish surface — never creates a repo, never rotates, never confirms, never takes a site down, never publishes plaintext.
+argument-hint: update|preview|list|erasure-prepare|erasure-finish [--remove] [--trip <slug>]
 disable-model-invocation: true
-allowed-tools: Bash(ls:*), Bash(grep:*), Bash(test:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh update:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh list:*), Read(${CLAUDE_SKILL_DIR}/../../reference/trip-resolution.md)
-disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh publish:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh rotate:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh unpublish:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh status:*), Bash(bash:*), Bash(sh:*), Write, Edit, NotebookEdit]
+allowed-tools: Bash(ls:*), Bash(grep:*), Bash(test:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh update:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh list:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh preview:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh erasure-prepare:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh erasure-finish:*), Read(${CLAUDE_SKILL_DIR}/../../reference/trip-resolution.md)
+disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh publish:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh confirm:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh rotate:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh unpublish:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh status:*), Bash(bash:*), Bash(sh:*), Write, Edit, NotebookEdit]
 ---
 
 # /trip-publish
@@ -107,10 +107,13 @@ is the case where one file's declared set spans both jobs at once.
 | Grant | The use that holds it |
 |---|---|
 | `Bash(ls:*)` | the trip-listing evidence block below, which the declared `contract-depth` requires |
-| `Bash(grep:*)` | the trip-record evidence block below, which the declared `contract-depth` requires; and, on an operator hand-off, the one line it prints, taken from `CLAUDE.md` § *Publishing to GitHub Pages* where that section is not already in context |
-| `Bash(test:*)` | `update`'s two preconditions. Chosen because it is the narrowest primitive that answers *is this variable set* and *is this path present*, and because it **discloses no contents** — it answers by exit status. A malformed invocation can still put a usage diagnostic on stderr; that names an operand, never a value |
+| `Bash(grep:*)` | the trip-record evidence block below, which the declared `contract-depth` requires; and, on an operator hand-off, the one line it prints, taken from `CLAUDE.md` § *Publishing to GitHub Pages*, or on a `confirm` hand-off its Step-1 *Approval recording* row, where that file is not already in context |
+| `Bash(test:*)` | `update`'s precondition and `preview`'s. Chosen because it is the narrowest primitive that answers *is this variable set*, and because it **discloses no contents** — it answers by exit status. A malformed invocation can still put a usage diagnostic on stderr; that names an operand, never a value |
 | `publish-trip-site.sh update` | `update`'s single invocation |
 | `publish-trip-site.sh list` | `list`'s single invocation |
+| `publish-trip-site.sh preview` | `preview`'s single invocation, with `--remove` where the user typed it |
+| `publish-trip-site.sh erasure-prepare` | `erasure-prepare`'s single invocation |
+| `publish-trip-site.sh erasure-finish` | `erasure-finish`'s single invocation |
 | `Read(${CLAUDE_SKILL_DIR}/../../reference/trip-resolution.md)` | the contract read every verb makes once per invocation, before it acts — the file this file's `Contract:` line names, and the one path the grant names |
 
 **The publish script's grants are named here by script and arm, and spelled only in the
@@ -212,6 +215,9 @@ data-root-pointer: ${HOME}/.travel-planner/data-root
 |---|---|---|---|---|
 | update | ACTIVE | any | any | G8 |
 | list | ANY | any | any | G0 |
+| preview | ACTIVE | any | any | G8 |
+| erasure-prepare | ANY | any | any | G8 |
+| erasure-finish | ANY | any | any | G8 |
 
 The block above is this file's contract declaration, and the requirement table sits
 **below** it, outside the fence, so it renders as a markdown table. The fence the
@@ -253,9 +259,9 @@ marks itself frozen, and it is applied by `skills/trip/SKILL.md` in the same ter
 path read only to test whether it exists — or whether it is readable — is a read, and is
 declared.** The reason is the one that section gives: the probe selecting a branch is the
 control the rule on that branch turns on, and an undeclared probe hides the one read the
-rule depends on. This file takes one such probe, `update`'s approver-declaration test, and
-declares it; what keeps it clear of a silent re-key is the script's own refusal, and `update`'s
-other precondition tests an environment variable.
+rule depends on. This file takes no such probe: `update`'s precondition and `preview`'s each
+test an environment variable, and what keeps `update` clear of a silent re-key is the script's
+own refusal.
 
 **A read of a path and a read of a value are different objects:**
 
@@ -307,7 +313,7 @@ This clause sits outside every verb section on purpose: a rule written inside on
 protects only the verbs that existed when it was written.
 
 1. **This command reaches only the arms its requirement table names.** It never invokes
-   `publish`, `rotate` or `unpublish`, in any form — not directly, not through `bash` or
+   `publish`, `confirm`, `rotate` or `unpublish`, in any form — not directly, not through `bash` or
    `sh`, not through any other wrapper, alias or generated command line. The direct route
    and the `bash`/`sh` routes are **denied**; everything past them is a **rule this file
    follows**, because the wrapper denial is an enumeration and a shell outside it is not
@@ -324,20 +330,28 @@ protects only the verbs that existed when it was written.
    construct in this file touches a passphrase path at all; the script holds the key check,
    and this file relays what it says. A refusal names the path and the variable — never a
    value, never a substitute, never a length, never a prefix.
-5. **It writes, creates and deletes no trip content** — nothing this repo treats as the
-   trip's own record. It introduces no field, so it claims no row in `CLAUDE.md` → *Write
-   ownership — trip-context.md, block by block*. **This rule is scoped to trip content
-   rather than to the `trips/` path, because the arm this file owns is not inert under
-   that path:** the script's `update` arm removes and re-creates the per-trip scratch
-   clone at `trips/<slug>/.publish/` and copies the re-encrypted page into it. That
-   directory is a scratch clone under `<data-root>` rather than trip content, which is why
-   it does not cross `reference/adr/ADR-007-command-entry-point.md` § 2's bound against
-   overwriting existing trip content — but it *is* a write under `trips/`, so a rule
-   phrased by path would be false the first time this command ran.
+5. **It writes one block of trip content and no other, and creates and deletes none** —
+   nothing else this repo treats as the trip's own record. The one block is
+   `trip-context.md`'s `### Effective Planning Days`: the script's migration step, which
+   `update` and `preview` run before they push, writes it once where an active trip with
+   declared approvers lacks it, and `CLAUDE.md` → *Write ownership — trip-context.md, block
+   by block* names that writer on the block's row. This file introduces no field. **The rule
+   is scoped to trip content rather than to the `trips/` path, because the arms this file
+   owns are not inert under that path:** they keep the script's own state there — the
+   scratch clone at `trips/<slug>/.publish/`, which `update` removes and re-creates, the
+   published record, the proposal and preview records, and the copy of the plan's keyed files
+   that `erasure-prepare` makes at `trips/<slug>/.erasure-snapshot/` and `erasure-finish`
+   removes. Those are the script's records of what it published, proposed and must carry
+   over, not the trip's own, which is why they do not cross
+   `reference/adr/ADR-007-command-entry-point.md` § 2's bound against overwriting existing
+   trip content — but they *are* writes under `trips/`, so a rule phrased by path would be
+   false the first time this command ran.
 6. **It creates no per-trip GitHub repository and takes no site down.** Repo creation and
    Pages-enabling belong to the `publish` arm, takedown to `unpublish`; both are denied.
    The local clone the `update` arm makes under `trips/` is the scratch working copy rule 5
-   names, not a repository this command creates.
+   names, not a repository this command creates. A preview path is not the site:
+   `preview --remove` and `erasure-prepare` take previews down in a commit that leaves the
+   live page as it was.
 7. **It never branches on freshness**, and adds no gate that blocks on it. G8 is reserved
    and report-only, and the contract records the reason: an unconditional
    render-newer-than-model gate refuses every correct publish rather than more of them.
@@ -407,7 +421,8 @@ else-branch, which is what separates a lookup from a classification.
    requirement table, read live from the table above. Not a prefix match, not a nearest
    match, not a fuzzy match, not a substring match.
 5. Everything after the verb token is that verb's argument string. Do not interpret it
-   here and do not forward it: no row of the table above declares an argument, so a
+   here. A verb whose own `## <verb> <signature>` heading declares an argument takes it as
+   that section says; on any other verb, or for a token that heading does not declare, a
    trailing token is reported and stops the invocation rather than being passed on.
 
 **This command has no default verb.** If no token remains after step 2, name the verbs of
@@ -456,9 +471,9 @@ later slice adds lands in the table or does not run.
 
 ## update
 
-**Reads:** in IDEATION, `trips/<slug>/.approvers` — an existence probe for the precondition below,
-no byte of it read — and no other trip path of its own. On a first-publish or key-remedy hand-off below, the one line
-it prints, from `CLAUDE.md` § *Publishing to GitHub Pages* — in context when this repository is the
+**Reads:** no trip path of its own. On a first-publish or key-remedy hand-off below, the one line
+it prints, from `CLAUDE.md` § *Publishing to GitHub Pages*, and on a `confirm` hand-off the one
+line in that file's Step-1 *Approval recording* row — in context when this repository is the
 workspace, otherwise taken with this file's `grep` grant from the engine root — and nothing else
 of that file. Reads no `trips/<slug>/trip-context.md`, no
 `trips/<slug>/trip-log.md`, no `trips/<slug>/.publish-slug` and nothing under
@@ -466,7 +481,7 @@ of that file. Reads no `trips/<slug>/trip-context.md`, no
 the destination by value, the publish script resolves the slug file itself, and a read here
 would give this command a second source for state it does not own. It reads no
 `trips/<slug>/.passphrase` either: the script holds that check. **Reads no passphrase
-value**, on this verb or anywhere in this file. The precondition's other check reads no path: it
+value**, on this verb or anywhere in this file. The precondition reads no path: it
 tests an environment variable, named here so its absence from the path list is not read as an
 omission. Runs `scripts/publish-trip-site.sh update` and dispatches no agent.
 **Non-interactive: the standing clause's *run nobody can answer*.**
@@ -477,8 +492,8 @@ it clear of the repo-creation reason that excludes the first publish.
 
 **The passphrase stop is verb selection, not output filtering.** The script paths that
 write a passphrase to standard output belong to arms this file denies. The arms this file
-owns emit none — `update`'s completion line names only the URL, and `list` prints an
-inventory table. Because the emitting paths are unreachable from here, **there is no
+owns emit none — `update`'s and `preview`'s completion lines name only a URL, `list` prints
+an inventory table, and the erasure arms print no key. Because the emitting paths are unreachable from here, **there is no
 passphrase value for a filter to miss**. Nothing in this file filters output for a secret,
 because nothing in it can produce one.
 
@@ -487,9 +502,8 @@ because nothing in it can produce one.
 **`update` never generates a key, and the script holds that rule:** with no `$STATICRYPT_PASSWORD`
 and no `.passphrase` it can read, it refuses before its resolver, naming `rotate`, so it pushes
 nothing and writes no passphrase. This verb relies on that refusal rather than duplicating it.
-The checks it makes of its own are below, in order, and the first to refuse stops it. Run
-each through `test` and no other primitive: each answers by exit status and **discloses no
-contents**.
+The check it makes of its own is below. Run it through `test` and no other primitive: it
+answers by exit status and **discloses no contents**.
 
 **The passphrase environment override is unset.**
 
@@ -507,24 +521,6 @@ that `STATICRYPT_PASSWORD` is set in this environment; that where the trip has a
 that file is the key of record; and that the remedy is to unset the variable — to change the site's
 passphrase, the operator runs `rotate` in their own terminal. Name the variable. Name no value, no substitute, no
 length, no prefix.
-
-**No approver declaration, where the mode is IDEATION.** Every IDEATION build is a pre-plan site,
-whatever the destination (`reference/site-layout-spec.md` § 3); in any other mode skip this check.
-With `trip.data_root` and `trip.slug` substituted:
-
-```
-test -e "<data-root>/trips/<slug>/.approvers" || test -L "<data-root>/trips/<slug>/.approvers"
-```
-
-Presence is the declaration, a link included, as `_approval_policy` in
-`scripts/publish-trip-site.sh` reads it. **A zero exit is a refusal, and it stops.** Say that this
-trip declares approvers and is in IDEATION; that approvers approve the plan only, so a pre-plan site
-carries nothing for them to approve; and the two ways forward. **Record a destination and move into
-a plan mode:** `/trip-record destination <chosen>`, then `/trip-record mode DISCOVERY` (`CLAUDE.md`
-§ *Starting a new trip*), then `/trip plan` and `/trip site`; the destination alone leaves the trip
-in IDEATION. **Or withdraw the approvers:** retiring a declaration is the operator's own act, and it
-removes `.approvals` with it (`skills/trip-record/SKILL.md` § *.approvers*, consequence 3).
-Run neither.
 
 ### Ordering
 
@@ -594,6 +590,17 @@ above, printing the line for whichever the operator names and running none. Rela
 stands: re-run once the named command has finished. Where the script says the holder is not running, the
 removal it names is the operator's to run, after checking that no publish command is running on the trip.
 
+**When the script holds**, it pushes nothing and names the act that clears the hold. Approvals
+still to be recorded, a page the organizer has not confirmed, and a record an interrupted push
+left staged are each settled by `confirm` at a terminal. A push that stopped is finished by the
+run its message names, `update`, or `publish` for a first publish, with the same plan and the
+same page; that needs no terminal, and the record holds only where either changed first. A page
+built before this version is
+rebuilt with `/trip site`; and where migration has a question only a terminal can answer, the
+remedy is this verb run at a terminal. `confirm` is denied here: relay it as an **operator
+hand-off** by the standard above, printing the line `**Reads:**` names with every placeholder
+filled, and run none. Name `/trip site` as the next move; do not run it from here.
+
 **When the resolved trip is `ARCHIVED`**, the row above declares `lifecycle: ACTIVE`, so
 G7 disposes `REFUSE`: name the cell the resolved state does not satisfy and the value the
 ladder resolved, and stop. Do not re-publish an archived trip.
@@ -619,7 +626,8 @@ pushes — so it performs no act whose effect lands outside the trip's own files
 
 Repo-wide, read-only, no trip, no arguments, depth `G0` on its own row. It reports each
 trip with its repo, status, published and edited dates, and the relation
-`build-to-published`, exactly as the script emits them.
+`build-to-published`, exactly as the script emits them, and under a trip whose page was built
+before this version, a line saying it needs `/trip site`. Render that line as printed.
 
 ### Invocation
 
@@ -649,7 +657,7 @@ commit's timestamp as a metadata residual no revert reaches.
 
 | relation | the derived side | the source side, by rule | when an operand is not observable |
 |---|---|---|---|
-| `build-to-published` | the render as last pushed, by the digest `trips/<slug>/.published-itinerary` records after every successful `publish`, `update` and `rotate` | the newest `trips/<slug>/outputs/*-travel-site.html`, the member `publish` takes | `UNDETERMINED`, naming the operand |
+| `build-to-published` | the render as last pushed, by the page key `trips/<slug>/.published-itinerary` records after every successful `publish`, `update` and `rotate` — or, in a record an earlier version wrote, its digest | the newest `trips/<slug>/outputs/*-travel-site.html`, the member `publish` takes | `UNDETERMINED`, naming the operand |
 
 The script's `list` evaluates it, outside `trip.freshness`, because what it compares crossed a channel
 (`reference/adr/ADR-035-site-transitions-and-refresh.md` § 1). It is report-only, and no verb of this
@@ -681,6 +689,98 @@ Distinct cases, and they are distinct branches.
   Keep *not published* and *could not determine* apart, and never collapse the
   indeterminate marker into a negative. Report the warning the script printed, so the
   reader knows which columns were not established.
+
+## preview [--remove]
+
+**Reads:** no trip path of its own; on a `confirm` hand-off, the one line § *update*'s
+`**Reads:**` line names for it, taken the same way. Reads no passphrase value. The
+precondition below reads no path: it tests an environment variable. Runs
+`scripts/publish-trip-site.sh preview` and dispatches no agent.
+**Non-interactive: the standing clause's *run nobody can answer*.**
+
+**What it is.** Host the proposed change — the page the organizer confirmed for the itinerary
+the working files now hold — encrypted under the trip's key, at `preview/<N>/` beside the live
+page, so the group can see it before they approve it. It records no approval, publishes nothing
+as approved, and leaves the live page as it was. With `--remove`, the one argument its heading
+declares, it takes the open proposal's preview down instead, and runs neither the migration
+step nor the gate.
+
+### Precondition — before any invocation is constructed
+
+§ *update*'s check, unchanged and for the same reason: the passphrase environment
+override is unset. Run the same `test`; a non-zero exit is a refusal, said in the same words,
+and it stops. The script refuses a preview on a trip that declares no approvers, and says
+why.
+
+### Invocation
+
+```
+${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh preview trips/<slug>
+```
+
+with `<slug>` replaced by `trip.slug`, ` --remove` appended where the user typed it, and
+`--data-root <trip.data_root>` appended as § *update* says, for the same reason.
+
+### Report
+
+Report what the script reported. On success its completion line names the preview's URL and
+says it is behind the site's passphrase, not approved and not published. A refusal or a hold
+pushed nothing; relay the act it names, by § *update*'s rule for a hold.
+
+## erasure-prepare
+
+**Reads:** no trip path of its own: the script reads, and copies, what it needs. Reads no
+passphrase value. Runs `scripts/publish-trip-site.sh erasure-prepare` and dispatches no agent.
+**Non-interactive: the standing clause's *run nobody can answer*.**
+
+**What it is.** The step before `/trip-record erase` on a trip that has been published. It
+takes every hosted preview down, because a preview shows the plan with the name about to be
+erased, and copies the files the plan is keyed on into `trips/<slug>/.erasure-snapshot/`, so
+that `erasure-finish` can carry the recorded approvals over to the erased plan. It reaches an
+archived trip, as the erase verb does. It takes no site down and touches no key.
+
+### Invocation
+
+```
+${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh erasure-prepare trips/<slug>
+```
+
+with `<slug>` and `--data-root` filled as § *update* says.
+
+### Report
+
+Relay the script's lines. On success, name the next two steps in order — `/trip-record erase`,
+then `/trip-publish erasure-finish` — and run neither from here. A refusal, such as a snapshot
+already standing or previews that could not all be taken down, changed nothing past what the
+script says; relay its remedy.
+
+## erasure-finish
+
+**Reads:** no trip path of its own: the script reads what it needs; on a `confirm` hand-off, the
+one line § *update*'s `**Reads:**` line names for it, taken the same way. Reads no passphrase
+value. Runs `scripts/publish-trip-site.sh erasure-finish` and dispatches no agent.
+**Non-interactive: the standing clause's *run nobody can answer*.**
+
+**What it is.** The step after `/trip-record erase`. It compares the erased trip with the
+snapshot; where only erased values changed, the approvals recorded for the plan before the
+erasure count for the erased plan. Then it removes the snapshot. It takes no site down and
+touches no key.
+
+### Invocation
+
+```
+${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh erasure-finish trips/<slug>
+```
+
+with `<slug>` and `--data-root` filled as § *update* says.
+
+### Report
+
+Relay the script's lines. Where it says the page still has to be confirmed for the erased plan,
+or that the approvals could not be carried over, the remedy is `confirm` at a terminal, as an
+operator hand-off by § *update*'s standard, and then `/trip-publish update`. A snapshot the
+script could not remove is named by it; removing it is the operator's act, and the erase verb's
+reach reports it while it stands.
 
 ## When a plaintext publish is what the user wants
 

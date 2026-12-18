@@ -62,6 +62,9 @@ Once `trips/` holds more than one trip, every command also takes `--trip <slug>`
 | `/trip-new` | `new` | — | not read at this depth | not read at this depth | not read at this depth | G2 |
 | `/trip-publish` | `update` | — | ACTIVE | any | any | G8 |
 | `/trip-publish` | `list` | — | ANY | any | any | G0 |
+| `/trip-publish` | `preview` | `[--remove]` | ACTIVE | any | any | G8 |
+| `/trip-publish` | `erasure-prepare` | — | ANY | any | any | G8 |
+| `/trip-publish` | `erasure-finish` | — | ANY | any | any | G8 |
 | `/trip-record` | `profile` | `<name>` | ACTIVE | any | any | G8 |
 | `/trip-record` | `person` | `<name>` | ACTIVE | any | any | G8 |
 | `/trip-record` | `travelers` | — | ACTIVE | any | any | G8 |

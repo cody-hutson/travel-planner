@@ -104,6 +104,32 @@ name: Publish guard
 #         directories (root, say) skips the RV53, RV54-mkdir and RV55-clonedir limbs,
 #         whose states it cannot build, and no such runner is in scope. RV52 and RV54
 #         start this suite's first background processes, each bounded and killed
+#   FP    a push that failed is finished by running a verb again: where the plan and the
+#         page are the ones the failed push staged, the next update, or publish after a first
+#         publish, takes its staged record up and pushes, needing no terminal, one commit on
+#         top of what reached the site. rotate still refuses while its clone holds the page
+#         that was not pushed, and run on a fresh clone pushes under a new key. A push that
+#         fails again leaves that record byte for byte; a plan or a page moved since, or any
+#         other staged record, holds every push on it, naming confirm; and a run the record
+#         admits is still refused where the site moved under a commit its clone never saw.
+#         Pure bash plus git with mocked gh/npx and no network, Node, authenticated CLI or
+#         terminal, so it has no legitimate skip and MUST NOT be named in
+#         GUARD_EXPECTED_SKIPS
+#   W     a reply is recorded on every verdict that is not a hold: on a trip that declares
+#         approvers, confirm records the approval or withdrawal the organizer states, decides
+#         again and ends by the new verdict, ahead of the "nothing to confirm" refusals. A
+#         withdrawal un-publishes nothing: the next update pushes the published page with a
+#         fresh stamp carrying the lower count. A trip that declares no approvers keeps those
+#         refusals. Pure bash plus git with mocked gh/npx and no network, Node, authenticated
+#         CLI or terminal, so it has no legitimate skip and MUST NOT be named in
+#         GUARD_EXPECTED_SKIPS
+#   EX    each worked example's planning-days block, taken out of a copy and derived again
+#         by migration: every line equals the line the template's rule gives for that
+#         example's inputs, written into the row, and the window (the arrival date, the full
+#         days, the departure date and the total) equals the example's own block's. An
+#         example whose inputs the rule cannot read holds, naming every one; recorded in the
+#         declared shape, the block is written over the same window. Pure bash plus perl on
+#         copies, so it has no legitimate skip and MUST NOT be named in GUARD_EXPECTED_SKIPS
 #   MD    the Discriminating-Evidence Rule: every assertion's PASS must require evidence
 #         its subject could only have produced by RUNNING. MD re-runs each registered
 #         assertion with its subject removed and requires it to flip, and statically

@@ -148,12 +148,15 @@ options and shows who would love or skip each.
 Trip-level band carrying the coordination state ADR-003 § *Decision 3* makes **pull-based**:
 there is no server and no push channel, so an async traveler learns a change is pending by
 opening the site. The state has to be complete on open, which is what every rule below follows
-from.
+from. **The engine writes the band, and the build writes only its place.** The `site` build puts
+`<!--tp:notice-->` where the band goes and writes no band, no rule or script for one, and the
+class token nowhere in the page; at each push `scripts/publish-trip-site.sh` fills that
+placeholder, in the copy of the page it pushes, from the records it reads.
 
-- Rendered **only** when the render's `coordination-state` frontmatter is `pending` or `updated`
-- Placement: immediately after the Hero Section, before the Overview Dashboard
+- Written **only** where the state the engine stamps is `pending` or `updated`
+- Placement: immediately after the Hero Section, before the Overview Dashboard — where the build puts `<!--tp:notice-->`
 - Two variants: `.coord-notice.is-pending` · `.coord-notice.is-updated`
-- Content: a static label string + the `coordination-since` date — and, on the `updated` variant of a trip that declares approvers, the approval count and the approval code below. **Nothing else**
+- Content: a static label string + the date the state began — the open change's date on `is-pending`, the publish date on `is-updated`. **Nothing else**: the change's number, the approval count and the code are on the version line the engine writes at `<!--tp:version-->`
 - No link, no expander, no traveler control — the state is complete on open or it is not delivered
 
 **Placement is derived, not chosen.** The Hero is `100svh`, so a band *inside* it competes with
@@ -161,61 +164,66 @@ the hero content; a band below the Overview Dashboard is below the fold on mobil
 the Hero is the first position reached by the initial scroll gesture at every §4 breakpoint.
 
 **The `is-updated` variant decays, and the decay is evaluated at open rather than at build.**
-Window **W = 7 days** from `coordination-since`; past it the band is not rendered. Seven is the
+Window **W = 7 days** from the date the band states; past it the engine's script removes the band at open. Seven is the
 minimum that works rather than a round number: pull-based means a traveler learns of a change
 only by opening the site, so the notice must survive at least one full weekly open cycle or an
-async traveler misses it between opens. Comparing the baked `coordination-since` date against the
+async traveler misses it between opens. Comparing the stamped date against the
 reader's own clock is **local computation over baked bytes, not a fetch**, so ADR-002 §
 *Decision 2* — which governs fetches — is untouched. A window evaluated at build time would
 freeze: a site built six months ago would still announce itself as recently updated.
 
-**Absent a pending change or a recent update, NOTHING IS EMITTED.** Where `coordination-state`
-is absent or `none`, the build emits **no node, no CSS rule and no script branch** for this
+**Absent a pending change or a recent update, NOTHING IS EMITTED.** Where the stamped state is
+`none`, the engine's notice block is empty: **no node, no CSS rule and no script branch** for this
 component. Not `display:none`, not an empty container, not a zero-height div — non-emission. On
 this artifact that is a byte-level property rather than a stylistic preference: the site is a
 single self-contained file encrypted wholesale (§8), so a hidden-but-present element changes the
 plaintext, changes the ciphertext, and produces a publish diff on a trip with no coordination
-activity at all. It is also what `scripts/publish-trip-site.sh` relies on — its
-itinerary-content projection excises this band by the `coord-notice` class token, and with no
-band emitted there is nothing to excise and the projection is exactly what it was before this
+activity at all. The page the build writes carries no band in any state, so the
+itinerary-content projection in `scripts/publish-trip-site.sh`, which excises this band by the
+`coord-notice` class token, finds nothing to excise in it and is exactly what it was before this
 component existed.
 
 **The band carries no plan content, and that is a construction rather than a review finding.**
-Its entire data input is `{enum, date}` — and, on the `updated` variant of a trip that declares
-approvers, `{enum, date, count, code}`, where the count is a number and the code is a digest from
-which no plan content can be read. There is no slot for a venue, a person, a time or a
-*what moved*, and the label strings are static literals in the build rather than values
-interpolated from plan content — so it cannot emit a member of the ADR-008 non-publishable class,
-and it needs no privacy mechanism of its own. ADR-003 § *Decision 2* has the organizer share the
-proposed change out of band; this band says only that there is one.
+On the site's page its entire data input is `{state, date}`. The version line adds the change's number,
+the plan's code and, on a trip that declares approvers, the approval count, where the number and
+the count are numbers and the code is a digest from which no plan content can be read. There is no
+slot for a venue, a person, a time or a *what moved*, and the label strings are fixed words from one
+table in `scripts/publish-trip-site.sh`, each held to a closed character set before it is written,
+rather than values interpolated from plan content — so it cannot emit a member of the ADR-008
+non-publishable class, and it needs no privacy mechanism of its own. ADR-003 § *Decision 2* has the
+organizer share the proposed change out of band; this band says only that there is one.
 
-**The `updated` variant's approval fields, rendered only where the render declares them.** Where
-the render's frontmatter carries `approval-count` and `approval-code` — which the `site` verb writes
-only from a record carrying an approval count, which only a trip that declares approvers produces —
-the `updated` band adds, after its date, one static statement and the two values: **Approvals, as
-stated by the organizer:** the count, and the plan's code as a grouped eight-character prefix
-beside the full code. The statement names the organizer as the source of the count and shows no
-threshold; it never says that travellers approved, because every approval it counts is the
-organizer's statement on a traveller's behalf. The prefix is for comparison by eye, and a
-comparison by eye is bounded by it: it catches an honest mistake, not a forgery. **The band's
-markup stays flat** — no element inside it carries the band's own tag name — **and its content stays
-inside the excision cap** the publish script declares for this band, because the itinerary
-projection excises the band by a bounded, lazy match to the first closing tag of the band's own
-name: a nested element of that name, or a band longer than the cap, is left in the digest, and every
-republish that changes only the marker then aborts.
+**The approval count is on the version line, and only where the trip declares approvers.** The
+engine writes the version line at `<!--tp:version-->` on every page it pushes: the change's number,
+its dates and the plan's code. Where the trip declares approvers, the line for a published version
+carries one static statement and the two values: **Approvals, as stated by the organizer:** the
+count, and the plan's code as a grouped eight-character prefix beside the full code. Where it
+declares none, the line carries the code without the statement or the count. The statement names
+the organizer as the source of the count and shows no threshold; it never says that travellers
+approved, because every approval it counts is the organizer's statement on a traveller's behalf.
+The prefix is for comparison by eye, and a comparison by eye is bounded by it: it catches an honest
+mistake, not a forgery.
+
+**The band's markup stays flat** — no element inside it carries the band's own tag name — **and its
+content stays inside the excision cap** the publish script declares for this band, because the
+itinerary projection excises the band by a bounded, lazy match to the first closing tag of the
+band's own name: a nested element of that name, or a band longer than the cap, is left in the
+digest, and every republish that changes only the marker then aborts.
 
 **Neither §9 element table gains a row.** This component is **site-additive scaffolding**, which §9.2
 permits in terms. §9.2's completeness rule is surjective plan → site, so an element with no
 `final-itinerary.md` source needs no mapping-table row; §9.3's exclusion list is for plan
 elements the site does not render, which this is not. Stated because editing both tables is the
-obvious wrong move. Its one §9 row is the render table's `<coordination-notice>` row, naming the
-states that may emit it; it is still not emitted when its state is `none`.
+obvious wrong move. Its §9 rows are the render table's `<coordination-notice>` rows, IDEATION's
+and the plan modes', and both read `rendered`: the build writes the notice's place in every state it
+builds, the engine's stamp fills it in every phase, and the block it writes is empty where its state
+is `none`.
 
-**The value comes from one place, and this section does not say where.** `coordination-state`
-and `coordination-since` are declared on C19's frontmatter in
-`reference/schemas/travel-site.md`; the build's resolution of them is declared in the
-`site` verb's read scope in `skills/trip/SKILL.md`. This section owns what the render *does* with the state and the
-reader-facing label; it holds no second copy of where the state comes from.
+**The state comes from one place, and this section does not say how it is derived.** The engine
+derives the state and the date it states at each push, from the records `scripts/publish-trip-site.sh`
+keeps; the `site` verb's section in `skills/trip/SKILL.md` declares that the build reads none of
+them. This section owns where the notice goes, what it says and when it is written; it holds no
+second copy of how the state is derived.
 
 ### Overview Dashboard
 - Navy background, 4×2 card grid (responsive: 2-col on mobile, 1-col at 480px)
@@ -1031,7 +1039,7 @@ outputs/links-reference.md  IDEATION                                        UNDE
 outputs/venue-matrix.md     IDEATION                                        UNDECIDED, DECIDED  excluded     §9.3
 outputs/event-status.md     IDEATION                                        UNDECIDED, DECIDED  excluded     §9.3
 <sticky-navigation>         IDEATION                                        UNDECIDED, DECIDED  excluded     §9.3
-<coordination-notice>       IDEATION                                        UNDECIDED, DECIDED  excluded     §9.3
+<coordination-notice>       IDEATION                                        UNDECIDED, DECIDED  rendered     coordination-notice
 <reference-matter>          IDEATION                                        UNDECIDED, DECIDED  excluded     §9.3
 <build>                     DISCOVERY, ENRICHMENT, ITERATION, RESEQUENCING  UNDECIDED           excluded     §9.3
 outputs/destination-shortlist.md  IDEATION                                        UNDECIDED  rendered  elements:round-trip-contract-elements-destination-shortlist
@@ -1076,7 +1084,6 @@ correct; dropping an *unlisted* plan element is the defect.
 | `outputs/venue-matrix.md` | IDEATION × UNDECIDED, DECIDED | As the itinerary's row. |
 | `outputs/event-status.md` | IDEATION × UNDECIDED, DECIDED | As the itinerary's row. |
 | `<sticky-navigation>` | IDEATION × UNDECIDED, DECIDED | IDEATION renders no plan, so there are no Day sections to navigate. |
-| `<coordination-notice>` | IDEATION × UNDECIDED, DECIDED | No plan change exists to announce. |
 | `<reference-matter>` | IDEATION × UNDECIDED, DECIDED | No plan front or back matter exists. |
 | `outputs/destination-shortlist.md` | IDEATION × DECIDED; DISCOVERY, ENRICHMENT, ITERATION, RESEQUENCING × DECIDED | Once a destination is recorded the question the shortlist answers is closed and `/trip ideas` refuses; its producer is skipped, so a rendered shortlist would drift; and a ranking beside the recorded destination would be a second source for *where* (`ADR-031` § 2). |
 | `<build>` | DISCOVERY, ENRICHMENT, ITERATION, RESEQUENCING × UNDECIDED | The `site` verb stops in its own section and builds nothing: no plan-phase page is built without a destination (`ADR-034` § 1). |
