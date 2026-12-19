@@ -442,6 +442,9 @@ md_flips() {   # md_flips <subject-fn> <id> <assertion-fn> [args…]
 
 # A template, because a bare mktemp on macOS ignores TMPDIR and writes under the per-user temporary directory.
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/tp-guard.XXXXXX")"
+# macOS sets TMPDIR with a trailing "/", so the template above can give WORK a "//". The script under
+# test prints its paths with single slashes, and every expected path below is built from WORK.
+WORK="$(printf '%s' "$WORK" | tr -s /)"
 
 # ── THE WHOLE RUN'S SIGNING WITNESS (#1617; review CD-2) ─────────────────────────────────────────────────────
 # Every git command this run makes reads its global configuration from one file, built here, which turns commit
