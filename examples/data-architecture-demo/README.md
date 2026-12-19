@@ -120,7 +120,7 @@ a synthetic one in a class whose rule does not require it.
 
 ### What is absent, and why
 
-Three classes have **no instance here**, each for its own reason. Absence is
+Four classes have **no instance here**, each for its own reason. Absence is
 declared rather than left to be inferred from a missing file.
 
 - **C6 `outputs/food-list.md` — absent on this fixture's own Depth rule.** C6 is
@@ -152,6 +152,10 @@ declared rather than left to be inferred from a missing file.
   `examples/ideation-demo/` holds the migrated instance, and a shortlist belongs to
   `IDEATION`, before a destination is chosen. This trip has one, so a shortlist here
   would contradict the fixture's own mode.
+- **C25 `travelers/.<traveler>.interviews` — already witnessed elsewhere.**
+  `examples/people-library-demo/travelers/.noor.interviews` holds it, beside the traveller
+  file whose person record carries the witness of C26, the same record's other root, so both
+  homes of one person's interview entries are witnessed together there.
 
 ## Internal consistency (F1–F11)
 

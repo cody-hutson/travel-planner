@@ -25,10 +25,11 @@ own order.** `agents/00-enrichment.md` parses a profile **by its stable field
 labels** — `Category:` / `Specific:` / `Applies to:` for a need, `Desire:` /
 `Priority tier:` / `Recurrence:` / `Theme tag(s):` / `Overlap:` for a desire, and
 the nine lifecycle-facet label groups beside them — so the labels are the parse
-surface and not decoration. `templates/traveler-intake.template.md` says it in
-terms: *keep every field label exactly as written; do not rename, reorder, merge,
-add, or drop sections or fields*, and *skipping a section never removes it from
-the output* — a skipped field keeps its line and takes an em dash. A profile that
+surface and not decoration. `templates/interview-card.md` says it in
+terms: *Every label exactly as the form writes it* … *Rename, reorder,
+merge, add or drop no section and no field.* The trip form adds that *a
+section you do not ask never leaves the output*: a field keeps its line,
+and one they skip or say does not apply takes an em dash. A profile that
 rendered its needs and desires as a markdown table would carry no label for the
 reconciler to read, and everything downstream of that parse — tier, recurrence,
 theme tags, overlap, the attention lens, the nightlife desire gate — would be

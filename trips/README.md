@@ -23,7 +23,9 @@ trips/<destination>-<year>/
 ├── trip-log.md         decision history; bridges planning sessions
 ├── travelers/          one profile per person for THIS trip, copied from the engine's
 │                       templates/traveler-intake.template.md — each may carry a
-│                       person: line pointing at that person's durable record
+│                       person: line pointing at that person's durable record, and
+│                       may have a dot-file ending .interviews beside it: the counts
+│                       and rating an interview of it left, and none of their words
 └── outputs/            agent artifacts, including the built travel site
 ```
 
@@ -48,7 +50,7 @@ Keep or clear per folder, because the four parts of a trip do not age the same w
 | `trip-log.md` | **keep** | Small, and the decision history is the part worth rereading when you plan the next one. |
 | `trip-context.md` | **keep** | Small, and it is the trip's shape — where you went, when, and what you booked. |
 | `outputs/` | **clear once archived** | The largest thing in the folder, and rebuildable from the two files above. |
-| `travelers/` | **clear once archived — durable answers belong in `people/`** | The most sensitive bytes in a trip folder — passport details, dates of birth, document expiries. **Do not copy a profile forward into the next trip.** A person's durable facts belong in `people/`, held once and referenced by each trip's `person:` line, so a trip folder is never how a person's facts survive. If someone filled a trip form before they had a record, `/trip-record extract <name>` builds the record from that profile's own answers and points the file at it — then clear. |
+| `travelers/` | **clear once archived — durable answers belong in `people/`** | The most sensitive bytes in a trip folder — passport details, dates of birth, document expiries. Clear the files ending `.interviews` there with the profiles; their names start with a dot. **Do not copy a profile forward into the next trip.** A person's durable facts belong in `people/`, held once and referenced by each trip's `person:` line, so a trip folder is never how a person's facts survive. If someone filled a trip form before they had a record, `/trip-record extract <name>` builds the record from that profile's own answers and points the file at it — then clear. |
 
 **Nothing here expires on its own.** No command deletes a trip folder, no timer runs,
 and archiving a trip does not shrink it. Clearing is a thing you do, and the point of
@@ -58,8 +60,9 @@ stop noticing.
 **Erasure is the one exception, and it removes a person rather than a trip.**
 `/trip-record erase <person-id>` exists for the person who asks to be deleted. It deletes no trip
 folder: it substitutes that person's identifying values at every location its own reach table
-names, rewrites their `travelers/` profile as a tombstone, deletes their record in
-[`../people/`](../people/README.md), and removes the built site and the publish staging clone. The
+names, rewrites their `travelers/` profile as a tombstone and removes the file of interview
+entries beside it, deletes their record in [`../people/`](../people/README.md) and the record's
+own entries file, and removes the built site and the publish staging clone. The
 roster row survives and the party size is unchanged — the person travelled. What the sweep cannot
 reach it names, rather than implying it was total. It is the operation the archive freeze still
 lets through, it runs only when you type the record's id at a terminal, and nothing it destroys can

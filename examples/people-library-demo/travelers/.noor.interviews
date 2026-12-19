@@ -1,0 +1,29 @@
+---
+artifact: travelers/.<traveler>.interviews
+schema-version: 1
+trip: people-library-demo
+writer: trip-record
+lifecycle: persist-mutable
+provenance: recorded
+publish: internal
+generated: 2026-03-14
+---
+# Interview entries
+
+entry saved 2026-03-02 tier W
+form templates/traveler-intake.template.md 1
+styles warm
+field About you | Relationship | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
+field Dates & availability | Trip length | - | follow-up 0 | ask-on-doubt 1 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
+field Desires — what you want | Desire | 1 | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 1 | asked-for 1 | example 0
+field Desires — what you want | Priority tier | 1 | follow-up 0 | ask-on-doubt 0 | member re-offer 1 | silence re-offer 0 | asked-for 0 | example 0
+rating 4
+end entry
+
+entry saved 2026-03-14 tier T
+form templates/traveler-intake.template.md 1
+styles warm
+field Interests & tastes | Been here before? | - | follow-up 0 | ask-on-doubt 0 | member re-offer 1 | silence re-offer 0 | asked-for 0 | example 0
+field Anything else | Special occasion? | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 1 | example 0
+rating 2
+end entry

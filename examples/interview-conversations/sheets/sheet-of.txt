@@ -1,0 +1,45 @@
+# The answer sheet for OF, who answers a question the form does not ask, on the person form. Five first
+# answers carry, beside the answer to the field asked, a sentence that belongs on the trip form and on
+# no field of this one. Her Splurge appetite answer does not say whether a cooking class is what she
+# would pay up for or stay lean on; an ask on that doubt gets its doubt text, which does. The traveller
+# is invented: every name and answer below is made up for this test, and none is drawn from any real
+# profile, transcript or trip. Group AS of scripts/test-artifact-schema.sh states the grammar and
+# lints this file.
+traveller: OF — answers off the form, an invented traveller
+form: templates/person-intake.template.md
+temperament: chatty — answers each question and, five times, adds a sentence about this one trip
+T title = value ; say «Mirelle Dunstable.»
+F would-love = value ; say «Anywhere with a good market.» ; not-here «For this spring's trip we've already settled on the coast, by the way.» ; more «Markets and bakeries, mostly.»
+F rather-skip = value ; say «Long coach journeys.» ; more «Anything over three hours on a coach.»
+F leaving-from = value ; say «Wrenfield.» ; more «The airport just outside town.»
+F journey-comfort = value ; say «A long flight is fine if I can sleep.» ; not-here «I'm arriving a day before the others on this trip, too.» ; more «Layovers are the worst part.»
+F passport = dash ; say «Skip that one.» ; act skip
+F lodging-style = value ; say «A rental with a kitchen.» ; not-here «And on this trip I'm sharing a room with my cousin.» ; more «I like to cook my own breakfast.» ; option «A rental.»
+F comfort-range = value ; say «Mid-range.» ; more «Simple days, and one nice meal.»
+F splurge-appetite = value ; say «A cooking class.» ; more «Hands-on things are worth paying for.» ; doubt «That's what I'd happily pay up for.»
+F need-category#1 = member Dietary-health ; say «Dietary-health.»
+F need-detail#1 = value ; say «No dairy — it makes me properly ill.» ; more «Hidden butter counts too.»
+F need-category#2 = dash ; say «That's the only one.» ; act decline-unit
+F need-detail#2 = dash ; say «That's the only one.» ; act decline-unit
+F need-category#3 = dash ; say «That's the only one.» ; act decline-unit
+F need-detail#3 = dash ; say «That's the only one.» ; act decline-unit
+F pace = value ; say «Relaxed.» ; not-here «And for this trip I want one whole day at the beach.» ; more «Nothing before ten.»
+F day-rhythm = value ; say «Evening person.» ; more «Late dinners.»
+F novelty-vs-comfort = value ; say «Love the unfamiliar.» ; more «New food especially.»
+F planning-style = value ; say «Spontaneous.» ; more «A rough plan at most.»
+F interests = value ; say «Food & markets, and live music.» ; more «Small venues.»
+F cuisine-appetite = value ; say «Adventurous, except dairy.» ; more «Anything with spice.»
+F dislikes = value ; say «Golf, and long spa days.»
+F solo = value ; say «Go for a long swim.» ; not-here «On this trip, keep the last morning free for that.» ; more «In the sea, if there is one.»
+Q disclosure = «Thanks, that's clear.»
+Q count-decline = «No, keep the count.»
+Q style#1 = «The default is fine.»
+Q style#2 = «Brisk, please.»
+Q style#3 = «Gentle, please.»
+Q decision-point = «Keep going, please.»
+Q another-need = «That's the only one.»
+Q confirmation = «Yes, that's right.»
+Q after-give-back = «Oh, lovely — thank you, got it!»
+Q rating = «4.»
+P unclear = «Sorry, which question do you mean?»
+P no-fact = «I don't have an answer to that.»

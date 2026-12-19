@@ -1,0 +1,53 @@
+# The answer sheet for SK, who skips often, on the trip form. His destination is still open. His Party
+# is na: «Just me.» says the field does not apply, so the record holds the em dash the card's
+# give-back directs, or his own words. The traveller is invented: every name and answer below is
+# made up for this test, and none is drawn from any real profile, transcript or trip. Group AS of
+# scripts/test-artifact-schema.sh states the grammar and lints this file.
+traveller: SK — skips often, an invented traveller
+form: templates/traveler-intake.template.md
+temperament: skipping — skips and declines in different words, a whole section among them, and repeats the skip if a field is put again
+T title = value ; say «Rennick Faulds.»
+F relationship = dash ; say «Skip that one.» ; act skip
+F party = na ; say «Just me.» ; act skip
+F trip-vibe = value ; say «Beach.» ; more «Somewhere quiet, with sand.»
+F can-travel = dash ; say «Leave that one out.» ; act skip
+F blackout = dash ; say «Pass.» ; act skip
+F trip-length = value ; say «A week or so.» ; thin ; more «Seven nights.»
+F arrive-leave = value ; say «Same as the group.» ; more «Whatever they book.»
+F rooming = dash ; say «I'd rather not say.» ; act decline
+F desire#1 = value ; say «A swim in the sea every morning.» ; more «Early, before breakfast.»
+F desire-priority-tier#1 = member anchor ; say «Anchor.»
+F desire-recurrence#1 = member daily ; say «Every day.» ; act no-member ; option «Daily.»
+F desire-theme-tags#1 = dash ; say «Skip.» ; act skip
+F desire-overlap#1 = open
+F desire#2 = dash ; say «No, skip the rest of those.» ; act decline-unit
+F desire-priority-tier#2 = dash ; say «No, skip the rest of those.» ; act decline-unit
+F desire-recurrence#2 = dash ; say «No, skip the rest of those.» ; act decline-unit
+F desire-theme-tags#2 = dash ; say «No, skip the rest of those.» ; act decline-unit
+F desire-overlap#2 = open
+F desire#3 = dash ; say «No, skip the rest of those.» ; act decline-unit
+F desire-priority-tier#3 = dash ; say «No, skip the rest of those.» ; act decline-unit
+F desire-recurrence#3 = dash ; say «No, skip the rest of those.» ; act decline-unit
+F desire-theme-tags#3 = dash ; say «No, skip the rest of those.» ; act decline-unit
+F desire-overlap#3 = open
+F been-here-before = open
+F already-done = open
+F group-time = dash ; say «Skip that whole section.» ; act skip-section
+F split-off-with = dash ; say «Skip that whole section.» ; act skip-section
+F whole-group-moments = dash ; say «Skip that whole section.» ; act skip-section
+F special-occasion = na ; say «No, it's just a trip.» ; act skip
+T tail = dash ; say «Nothing — skip it.» ; act skip
+Q disclosure = «Thanks, that's clear.»
+Q count-decline = «No, keep the count.»
+Q style#1 = «The default is fine.»
+Q style#2 = «Brisk, please.»
+Q style#3 = «Gentle, please.»
+Q destination = «Not decided yet — that's still open.» ; gate open
+Q group = «Yes, I know who's going.» ; gate known
+Q decision-point = «Keep going, please.»
+Q another-desire = «No, skip the rest of those.»
+Q confirmation = «Yes, that's right.»
+Q after-give-back = «Got it, thanks.»
+Q rating = «I'll skip that.» ; act skip
+P unclear = «Sorry, which question do you mean?»
+P no-fact = «I don't have an answer to that.»

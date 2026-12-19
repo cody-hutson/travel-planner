@@ -66,12 +66,16 @@ of the conduct file's shared rules (from its "The rules every interview shares" 
 to the next heading of any level), a guided form's line at or below its boundary -- or N, not read by
 it: the conduct file outside its shared rules, a block-owned form's > line. The record is
 examples/interview-conversations/grade-record.txt at the head; a block opens at a line "grade:
-<conversation id>", and its one conduct-revision line names the card's blob and its form's. The
-block's form is the one its conversation, examples/interview-conversations/<conversation id>.txt,
-names on the form: line of its header at the head. FRESH: every block's two blobs equal the head's
-blobs of the card and of that form, where a blob of 7 to 40 lower-case hex characters equals the
-head's when it begins it. A record with no block is stale, and so is a block whose conversation, form
-or conduct-revision line cannot be read. The first outcome that applies decides: stale, and the
+<conversation id>". Its one conduct-revision line names the card's blob and its form's, its one
+rubric-revision line the blob of reference/interview-rubric.md, and its method-revision line the
+blobs of examples/interview-conversations/sheets/traveller-prompt.md and of its traveller's answer
+sheet, sheets/sheet-<code>.txt. The block's form and traveller code are the ones its conversation,
+examples/interview-conversations/<conversation id>.txt, names on the form: and traveller: lines of
+its header at the head. FRESH: every block's five blobs equal the head's blobs of the card, that
+form, the rubric, the prompt and that sheet, where a blob of 7 to 40 lower-case hex characters
+equals the head's when it begins it. A record with no block is stale, and so is a block that names
+no method revision, which was graded under no answer sheet, and one whose conversation, form,
+traveller code, conduct-revision or rubric-revision line cannot be read. The first outcome that applies decides: stale, and the
 section declares on a line of its own "regrade: pending" then an em dash and where it is tracked,
 carrying a letter or digit -> 0, with a ::warning::; stale otherwise -> 1; fresh, and an R line
 changed -> 0, whether or not the section names the record's revision; fresh, only N lines changed,
@@ -508,6 +512,11 @@ SHARED_HEADING = "The rules every interview shares"
 CONVERSATIONS = "examples/interview-conversations/"
 RECORD = CONVERSATIONS + "grade-record.txt"
 REVISION_RE = re.compile(r"^conduct-revision:[ \t]+([0-9a-f]{7,40})[ \t]+([0-9a-f]{7,40})[ \t]*$")
+RUBRIC = "reference/interview-rubric.md"
+RUBRIC_RE = re.compile(r"^rubric-revision:[ \t]+([0-9a-f]{7,40})[ \t]*$")
+SHEETS = CONVERSATIONS + "sheets/"
+PROMPT = SHEETS + "traveller-prompt.md"
+METHOD_RE = re.compile(r"^method-revision:[ \t]+([0-9a-f]{7,40})[ \t]+([0-9a-f]{7,40})[ \t]*$")
 PENDING = "regrade: pending"
 NOT_EXERCISED = "not exercised by the generated route"
 CS_PREFIX = "conduct-suite: "
@@ -653,48 +662,71 @@ def conduct_block(body):
 
 
 def record_blocks(text):
-    """[{id, card, form, problem}] for each grade block of the record. A block opens at a line
-    'grade: <conversation id>' and holds the lines up to the next; its conduct-revision line names
-    the card's blob and its form's. `problem` says why the block's revision cannot be read, or is
-    None."""
+    """[{id, card, form, rubric, prompt, sheet, problem}] for each grade block of the record. A block
+    opens at a line 'grade: <conversation id>' and holds the lines up to the next; its
+    conduct-revision line names the card's blob and its form's, its rubric-revision line the
+    rubric's, and its method-revision line, where it has one, the traveller prompt's and its answer
+    sheet's; prompt and sheet are None when it has none. `problem` says why a revision the block
+    carries cannot be read, or is None."""
     blocks = []
+    lines = {"conduct-revision:": "revisions", "rubric-revision:": "rubrics", "method-revision:": "methods"}
     for line in text.replace("\r\n", "\n").split("\n"):
         if line.startswith("grade:"):
-            blocks.append({"id": line[len("grade:"):].strip(), "revisions": []})
-        elif line.startswith("conduct-revision:") and blocks:
-            blocks[-1]["revisions"].append(line)
+            blocks.append({"id": line[len("grade:"):].strip(), "revisions": [], "rubrics": [], "methods": []})
+            continue
+        for head, key in lines.items():
+            if line.startswith(head) and blocks:
+                blocks[-1][key].append(line)
+    blob_text = "blob{} of 7 to 40 lower-case hex characters"
     for b in blocks:
-        b["card"] = b["form"] = b["problem"] = None
+        b["card"] = b["form"] = b["rubric"] = b["prompt"] = b["sheet"] = b["problem"] = None
         m = REVISION_RE.match(b["revisions"][0]) if len(b["revisions"]) == 1 else None
+        r = RUBRIC_RE.match(b["rubrics"][0]) if len(b["rubrics"]) == 1 else None
+        w = METHOD_RE.match(b["methods"][0]) if len(b["methods"]) == 1 else None
         if not re.fullmatch(r"\S+", b["id"]):
             b["problem"] = "its grade line names no single conversation id"
         elif len(b["revisions"]) != 1:
             b["problem"] = "it carries {} conduct-revision line(s), not one".format(len(b["revisions"]))
         elif not m:
-            b["problem"] = ("its conduct-revision line is not two blobs of 7 to 40 lower-case hex "
-                            "characters")
+            b["problem"] = "its conduct-revision line is not two " + blob_text.format("s")
+        elif len(b["rubrics"]) != 1:
+            b["problem"] = "it carries {} rubric-revision line(s), not one".format(len(b["rubrics"]))
+        elif not r:
+            b["problem"] = "its rubric-revision line is not one " + blob_text.format("")
+        elif len(b["methods"]) > 1:
+            b["problem"] = "it carries {} method-revision lines, where it may carry one".format(len(b["methods"]))
+        elif b["methods"] and not w:
+            b["problem"] = "its method-revision line is not two " + blob_text.format("s")
         else:
-            b["card"], b["form"] = m.group(1), m.group(2)
+            b["card"], b["form"], b["rubric"] = m.group(1), m.group(2), r.group(1)
+            if w:
+                b["prompt"], b["sheet"] = w.group(1), w.group(2)
     return blocks
 
 
 def conversation_form(root, head, cid):
-    """(form path, None) from the form: line of the block's conversation's header at the head --
-    the lines before its first turn -- or (None, why not)."""
+    """((form path, traveller code), None) from the form: and traveller: lines of the block's
+    conversation's header at the head -- the lines before its first turn -- the code being the
+    traveller line's first word; or (None, why not)."""
     path = CONVERSATIONS + cid + ".txt"
     text = blob(root, head, path)
     if text is None:
         return None, "its conversation {} is absent at the head".format(show(path))
-    forms = []
+    forms, codes = [], []
     for line in text.replace("\r\n", "\n").split("\n"):
         if re.match(r"^T[0-9]+ ", line):
             break
         m = re.match(r"^form:[ \t]*(\S+)[ \t]*$", line)
         if m:
             forms.append(m.group(1))
+        m = re.match(r"^traveller:[ \t]*([A-Z]{2})(?:[ \t]|$)", line)
+        if m:
+            codes.append(m.group(1))
     if len(forms) != 1:
         return None, "its conversation {}'s header names {} form(s), not one".format(show(path), len(forms))
-    return forms[0], None
+    if len(codes) != 1:
+        return None, "its conversation {}'s header names {} traveller code(s), not one".format(show(path), len(codes))
+    return (forms[0], codes[0]), None
 
 
 def head_blob(root, rev, path):
@@ -746,12 +778,19 @@ def freshness(root, head, flagged, lines, draft, out):
     held = {CARD: head_blob(root, head, CARD)}
     for b in blocks:
         name = "block " + show(b["id"])
-        form, why = (None, b["problem"]) if b["problem"] else conversation_form(root, head, b["id"])
-        if form is None:
+        said, why = (None, b["problem"]) if b["problem"] else conversation_form(root, head, b["id"])
+        if said is None:
             stale.append("{}: {}, so it cannot be read as fresh".format(name, why))
             continue
-        rows = []
-        for path, graded in ((CARD, b["card"]), (form, b["form"])):
+        form, code = said
+        sheet = SHEETS + "sheet-" + code.lower() + ".txt"
+        rows, pairs = [], [(CARD, b["card"]), (form, b["form"]), (RUBRIC, b["rubric"])]
+        if b["prompt"] is None:
+            rows.append("{}: it names no method revision, so it was graded under no traveller prompt and "
+                        "no answer sheet".format(name))
+        else:
+            pairs += [(PROMPT, b["prompt"]), (sheet, b["sheet"])]
+        for path, graded in pairs:
             if path not in held:
                 held[path] = head_blob(root, head, path)
             now = held[path]
@@ -763,7 +802,8 @@ def freshness(root, head, flagged, lines, draft, out):
         if rows:
             stale.extend(rows)
         else:
-            out(CS_PREFIX + "FRESH  {}: the card and {} at the blobs it graded".format(name, show(form)))
+            out(CS_PREFIX + "FRESH  {}: the card, {}, the rubric, the traveller prompt and {} at the blobs "
+                "it graded".format(name, show(form), show(sheet)))
     for row in stale:
         out(CS_PREFIX + "STALE  " + row)
     out(CS_PREFIX + "freshness: {} grade block(s) in {}; {}".format(
@@ -1451,14 +1491,18 @@ def arms_exit(t):
     t.arm("ST-ENTRY", entry)
 
 
-def conduct_regrade(repo, short=None):
-    """Write the grade record's one block against the working tree's card and guided form: their
-    blobs as git hash-object reads them, abbreviated to `short` hex characters when it is given."""
-    card, form = (git(repo.root, "hash-object", "--", p)[1].decode().strip()[:short]
-                  for p in ("templates/interview-card.md", "templates/guided.template.md"))
+def conduct_regrade(repo, short=None, method=True):
+    """Write the grade record's one block against the working tree's card, guided form, rubric,
+    traveller prompt and AF's answer sheet: their blobs as git hash-object reads them, abbreviated to
+    `short` hex characters when it is given. Without `method` the block names no method revision."""
+    card, form, rubric, prompt, sheet = (
+        git(repo.root, "hash-object", "--", p)[1].decode().strip()[:short]
+        for p in ("templates/interview-card.md", "templates/guided.template.md", RUBRIC, PROMPT,
+                  SHEETS + "sheet-af.txt"))
     repo.write("examples/interview-conversations/grade-record.txt",
-               "grade: gen-af\ngrade-date: 2000-01-01\nconduct-revision: {} {}\ngrader-draw: 1\n"
-               "verdict = PASS\n".format(card, form))
+               "grade: gen-af\ngrade-date: 2000-01-01\nconduct-revision: {} {}\nrubric-revision: {}\n{}"
+               "grader-draw: 1\nverdict = PASS\n".format(
+                   card, form, rubric, "method-revision: {} {}\n".format(prompt, sheet) if method else ""))
 
 
 def conduct_repo(t, name, record=False, before=()):
@@ -1481,8 +1525,12 @@ def conduct_repo(t, name, record=False, before=()):
     repo.write("templates/owned.template.md", owned)
     repo.write("README.md", "# A repository\n")
     if record:
+        repo.write(RUBRIC, "# Rubric\n\nA floor is zero tolerance.\n")
+        repo.write(PROMPT, "# Traveller\n\nSpeak only your sheet's strings.\n")
+        repo.write(SHEETS + "sheet-af.txt", "traveller: AF \u2014 an invented traveller\nF name = value ; say \u00abAsh.\u00bb\n")
         repo.write("examples/interview-conversations/gen-af.txt",
                    "conversation: gen-af\norigin: generated\nform: templates/guided.template.md\n"
+                   "traveller: AF \u2014 an invented traveller\n"
                    "T1 I | What name do you go by?\nL4 put=- kind=ask example=no\n--- record\n")
         conduct_regrade(repo)
     base = repo.commit("base")
@@ -1493,14 +1541,15 @@ def conduct_repo(t, name, record=False, before=()):
     return repo, base
 
 
-def conduct_pr(t, name, edits, record=False, before=(), regrade=False, short=None):
+def conduct_pr(t, name, edits, record=False, before=(), regrade=False, short=None, method=True):
     """(repository, base, head) of one pull request over the conduct repository: `edits` applied,
-    and with `regrade` the grade record rewritten against the head's card and guided form."""
+    and with `regrade` the grade record rewritten against the head's card, guided form, rubric,
+    prompt and sheet, naming the method revision unless `method` is false."""
     repo, base = conduct_repo(t, name, record, before)
     for path, old, new in edits:
         repo.write(path, repo.read(path).replace(old, new, 1))
     if regrade:
-        conduct_regrade(repo, short)
+        conduct_regrade(repo, short, method)
     return repo, base, repo.commit("pr")
 
 
@@ -1635,6 +1684,22 @@ def arms_conduct(t):
         ([outside], section(pending), 1, undeclared_n, dict(record=True))]))
     t.arm("CS-MIXED-W-AND-CARD-STALE", lambda: plants("CS-MIXED-W-AND-CARD-STALE", [
         ([outside, card], section(notex), 1, stale_undeclared, dict(record=True))]))
+
+    # The rubric and the method are graded blobs too: an edit to the rubric, the traveller prompt or
+    # the answer sheet beside a flagged change stales the record, its summary row naming that file,
+    # and a block that names no method revision is stale however fresh its other blobs read.
+    def stale_blob(label, edit, path):
+        rc, lines, _base, head = run(label, [shared, edit], graded, record=True)
+        row = [l for l in lines if "STALE" in l and "block gen-af" in l and path in l]
+        return (reads(rc, lines, 1, stale_undeclared) and any(head in l for l in row),
+                "exits {}, with a summary row naming {} and the commit its blob left the graded one at "
+                "({})".format(rc, path, "named" if any(head in l for l in row) else "absent"))
+    t.arm("CS-STALE-RUBRIC", lambda: stale_blob("cs-stale-rubric", (RUBRIC, "zero tolerance", "never tolerated"), RUBRIC))
+    t.arm("CS-STALE-PROMPT", lambda: stale_blob("cs-stale-prompt", (PROMPT, "Speak only", "Say only"), PROMPT))
+    t.arm("CS-STALE-SHEET", lambda: stale_blob("cs-stale-sheet", (SHEETS + "sheet-af.txt", "Ash.", "Rowan."),
+                                               SHEETS + "sheet-af.txt"))
+    t.arm("CS-STALE-NO-METHOD", lambda: plants("CS-STALE-NO-METHOD", [
+        ([card], graded, 1, "names no method revision", dict(record=True, regrade=True, method=False))]))
 
     # Q11: an unflagged edit on main -- the guided form above its boundary -- staled the record before
     # this pull request branched, and the pull request changes only lines the route does not read.

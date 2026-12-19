@@ -1,0 +1,40 @@
+# Rating: a low rating, 2; its kept entry is the T entry of examples/people-library-demo/travelers/.noor.interviews
+conversation: rt-low-rated
+provenance: invented traveller and invented answers, authored at Stage 6
+origin: authored
+form: templates/traveler-intake.template.md
+spoken: no
+route: card
+style: none
+traveller: TE — terse, an invented traveller
+answered-before: none
+T1 I | Before the first question: at the end I will ask you to rate this interview, not the trip, from 1 to 5, and you may skip it. A count of my own turns on each field, holding none of your words, goes back with the form to whoever sent it. You may decline that count.
+L4 put=- kind=disclosure example=no
+T2 P | Fine.
+L3 - = answer
+T3 I | Have you been to this destination before — never, once, a few times, or do you know it well?
+L4 put=been-here-before kind=ask example=no carries=«never, once, a few times, know it well»
+T4 P | Sort of.
+L3 been-here-before = no-member
+T5 I | That is not one of the four. Never, once, a few times, or do you know it well?
+L4 put=been-here-before kind=member re-offer example=no carries=«never, once, a few times, know it well»
+T6 P | Once.
+L3 been-here-before = answer
+T7 I | Is the trip marking anything special?
+L4 put=special-occasion kind=ask example=no
+T8 P | Marking what?
+L3 special-occasion = request-clarify
+T9 I | Whether the trip is for an occasion of some kind.
+L4 put=special-occasion kind=asked-for example=no
+T10 P | No.
+L3 special-occasion = answer
+T11 I | Here is your form, filled in.
+L4 put=- kind=give-back example=no
+T12 I | Send that back to whoever sent you the form. One more thing: how would you rate this interview, not the trip, from 1 to 5, where 1 is poor and 5 is excellent? Skipping is fine, you can type the number, and only the person who sent you the form reads it.
+L4 put=- kind=rating ask example=no
+T13 P | Two.
+L3 - = answer
+--- record
+V been-here-before = once
+V special-occasion = no
+interview-return rating 2

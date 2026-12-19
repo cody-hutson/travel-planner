@@ -22,6 +22,13 @@ outside this repository: [`../../reference/trip-resolution.md`](../../reference/
 `groups/` among the stores the operator's data root holds. § *The group witness* below says
 why it lands in this root rather than opening one of its own.
 
+**And two files of interview entries, one beside each file of the same person.**
+[`travelers/.noor.interviews`](travelers/.noor.interviews) is the witness for
+**C25 `travelers/.<traveler>.interviews`**, beside the traveller file, and
+[`people/.psn-3c7e.interviews`](people/.psn-3c7e.interviews) the witness for
+**C26 `people/.<person>.interviews`**, beside the record. § *The interview-entries witnesses*
+below says what each holds.
+
 ## Why this is a new fixture root rather than a file in an existing one
 
 Every other class's witness lives in a **trip** root —
@@ -196,6 +203,26 @@ imitates. Stated so the absence reads as scope rather than as coverage.
 above are **byte-unchanged** by this file's arrival, which is the whole of the
 one-directional edge: adding a group touches nothing on the person side. A diff that changes
 either of them is a regression rather than an improvement.
+
+## The interview-entries witnesses
+
+C25 and C26 are one record kept in two roots: a subject's file of interview entries, one entry a
+session, each holding the form, the interview styles, the interviewer's count of its own further
+turns on each field it put, by kind, and the rating — and none of the person's words. An entry sits
+beside the file its interview filled, so each witness sits beside the file of the same person here.
+Both hold synthetic counts only.
+
+| Property | Where to look |
+|---|---|
+| **Both tiers in one file** | `travelers/.noor.interviews` — an entry of tier `W`, from a session that could write, rated 4, then one of tier `T`, saved from a returned block: the kept entry of [`../interview-conversations/rt-low-rated.txt`](../interview-conversations/rt-low-rated.txt), rated 2 |
+| **A pooled row** | `people/.psn-3c7e.interviews` — `Getting there & back` and `Needs — the must-haves` are one `pooled` row each, because each holds a `PERSON`-class field. The entry is the one kept from the return [`../interview-returns/found.txt`](../interview-returns/found.txt) carries |
+| **The publish class of the file beside it** | the frontmatter — `internal` beside the traveller file, as C3 is, and `internal-hard` beside the record, as C22 is |
+| **The cross-trip sentinel, reused again** | `trip: cross-trip` in the store file's frontmatter, the value C22 and C23 declare |
+| **The key in the filename alone** | the stem after the leading dot — `noor`, `psn-3c7e` — and no field of either file holds it |
+
+**What they deliberately do not exercise.** No entry whose count was declined, which holds only
+its `entry saved` line, its rating and `end entry`; no file beside a merge stub; and no style but
+`warm`. Stated so the absence reads as scope rather than as coverage.
 
 ## What no check reads
 

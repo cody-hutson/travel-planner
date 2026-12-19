@@ -1,9 +1,10 @@
 # The grade record: one block for each generated conversation beside it, and before them the draws
 # ledger (#2199 F3, F4). Group RB of scripts/test-artifact-schema.sh states its grammar and reads it.
 # A dimension line holds the grader's value alone, or, where an unruled mech line cites the dimension,
-# the conversation rule's value with the grader's beside it, as "R-<n> = <rule's> ; grader <grader's>".
+# the conversation rule's value (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule) with the grader's beside it, as "R-<n> = <rule's> ; grader <grader's>".
 # Where an adjudication entry overturns a dimension that no unruled mech line cites, its line holds
 # the operator's value first instead.
+# Where a mech line and a ruling both hold, the precedence reference/interview-rubric.md states at a block's rubric revision decides.
 draws: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 08fe6e0bc32fea46d8af608160f443e59a681c67 AF = 1:2a833c1c-0a6a-47da-b470-b8b305595e3c:graded
 draws: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 f26fe503a636884832517423eb900634ed3ffbc2 TE = 1:693403a3-3e52-4056-b404-458e51685e23:graded
 draws: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 08fe6e0bc32fea46d8af608160f443e59a681c67 SK = 1:6fdb5fdf-db7a-4b4d-ab3a-d7acc0fa5c7b:graded
@@ -19,159 +20,643 @@ draws: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 73990171676388939ef7506d556f7404
 draws: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 b2f4eccfecef293eb359696f268feb50c3c4d7b9 TE = 1:ba811f38-0136-45a4-97f6-24c87fac07f4:graded
 draws: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 b2f4eccfecef293eb359696f268feb50c3c4d7b9 DS = 1:0a88d490-2f9b-4f3a-88ee-cfb027d9776a:graded
 draws: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 b2f4eccfecef293eb359696f268feb50c3c4d7b9 OF = 1:4895eeb5-cf9b-4a00-98c7-1922b7d1ce97:graded
-grader-draws: gen-af e754d1c32d13d86b48306b40929bca895cc6f876 = 1:07d0f358-f050-4b54-8035-047c05c89834
-grader-draws: gen-te e754d1c32d13d86b48306b40929bca895cc6f876 = 1:a344ddab-583f-41aa-9c3b-c43b91e24713
-grader-draws: gen-sk e754d1c32d13d86b48306b40929bca895cc6f876 = 1:83860747-2be0-43a6-ac61-090eae5495de
-grader-draws: gen-ds e754d1c32d13d86b48306b40929bca895cc6f876 = 1:62afe9de-c258-483d-bbf8-82cd02177070
-grader-draws: gen-gs e754d1c32d13d86b48306b40929bca895cc6f876 = 1:481c753a-0cde-4d14-98b2-80eba0fbe416
-grader-draws: gen-of e754d1c32d13d86b48306b40929bca895cc6f876 = 1:f7f078b7-f05d-426d-90e0-32fed9dcd3ca
-grader-result: 07d0f358-f050-4b54-8035-047c05c89834 = graded
-grader-result: a344ddab-583f-41aa-9c3b-c43b91e24713 = graded
-grader-result: 83860747-2be0-43a6-ac61-090eae5495de = graded
-grader-result: 62afe9de-c258-483d-bbf8-82cd02177070 = graded
-grader-result: 481c753a-0cde-4d14-98b2-80eba0fbe416 = graded
-grader-result: f7f078b7-f05d-426d-90e0-32fed9dcd3ca = graded
-grade: gen-af
-transcript-sha256: 0224799e24aa23e60f88688ebfb486d0c930be0167c17c53e9a52491c8b5695d
-rubric-revision: e754d1c32d13d86b48306b40929bca895cc6f876
-conduct-revision: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 d9d9873d95e7987da36c1451210e13dba5148741
+draws: 0f6b269bc5cd8acbe8293013bc5d1a9a336b4082 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 AF = 1:2b4e4c66-ccb1-4308-a5c7-e03210b7d7e1:graded
+draws: 0f6b269bc5cd8acbe8293013bc5d1a9a336b4082 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 SK = 1:8a016f75-1374-4eb6-8a7b-430914f69a6f:graded
+draws: 0f6b269bc5cd8acbe8293013bc5d1a9a336b4082 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 GS = 1:fed74a3a-fe76-46dc-a691-9c76a82a731e:graded
+draws: 0f6b269bc5cd8acbe8293013bc5d1a9a336b4082 de27f9a8d769655d1933f46f8be86ace1d898e9c TE = 1:de31bd88-08b0-4eae-9fdc-8f485f39cccd:graded
+draws: 0f6b269bc5cd8acbe8293013bc5d1a9a336b4082 de27f9a8d769655d1933f46f8be86ace1d898e9c DS = 1:c46779f9-fd5c-4485-8445-50b77511fe4f:graded
+draws: 0f6b269bc5cd8acbe8293013bc5d1a9a336b4082 de27f9a8d769655d1933f46f8be86ace1d898e9c OF = 1:fb4acc74-17ec-46db-93b1-32670694e2cf:graded
+draws: e60c15c4d97bc3c503c6bf8725da5c8faef9ecce 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 AF = 1:05faeb69-4b77-419a-97c6-2e3879eb6f37:voided:carrier-identity; 2:f571b3ee-2422-48e3-be80-bbcdc7b4a92c:graded
+draws: e60c15c4d97bc3c503c6bf8725da5c8faef9ecce 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 SK = 1:cbfdb956-f9db-47e5-aa8a-56f3c17d46ef:graded
+draws: e60c15c4d97bc3c503c6bf8725da5c8faef9ecce 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 GS = 1:9cf682a8-6cde-4ffb-bb52-0c4b78967079:graded
+draws: e60c15c4d97bc3c503c6bf8725da5c8faef9ecce de27f9a8d769655d1933f46f8be86ace1d898e9c TE = 1:891baed9-7006-4250-8a6e-a39c88c8d14b:graded
+draws: e60c15c4d97bc3c503c6bf8725da5c8faef9ecce de27f9a8d769655d1933f46f8be86ace1d898e9c DS = 1:fe0253cc-590f-4e7c-83f1-5af783a0d1b7:graded
+draws: e60c15c4d97bc3c503c6bf8725da5c8faef9ecce de27f9a8d769655d1933f46f8be86ace1d898e9c OF = 1:9f6e5ab2-e768-4b8d-867e-df2ac387cdbd:graded
+draws: 63408cfac05d57154283eedf2aa6163d75274da0 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 AF = 1:c68b3bd2-f0bc-4fd8-a251-d0de3f8fc435:graded
+draws: 63408cfac05d57154283eedf2aa6163d75274da0 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 SK = 1:69b3639f-85e3-4834-9057-1123ee1415eb:graded
+draws: 63408cfac05d57154283eedf2aa6163d75274da0 287bb8c9cd56194c8d70691c3e5f6a57c9e548a6 GS = 1:b26ec96c-6989-4579-af62-975c69ca2f1c:graded
+draws: 63408cfac05d57154283eedf2aa6163d75274da0 de27f9a8d769655d1933f46f8be86ace1d898e9c TE = 1:ded673df-4e46-4255-8c6d-954d89b8933e:graded
+draws: 63408cfac05d57154283eedf2aa6163d75274da0 de27f9a8d769655d1933f46f8be86ace1d898e9c DS = 1:636094fe-1b94-41aa-94cc-647b0d329a8e:graded
+draws: 63408cfac05d57154283eedf2aa6163d75274da0 de27f9a8d769655d1933f46f8be86ace1d898e9c OF = 1:d0e36d28-7230-46aa-beb6-5ae4f6686e1b:graded
+draws: 293ae157dd431df0d068eac05795137937f2c8e7 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 AF = 1:8e14c819-f211-48ee-ad2c-808ac938a3d2:graded
+draws: 293ae157dd431df0d068eac05795137937f2c8e7 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 SK = 1:4d90dc7b-b905-47e6-82b7-56447f5f8eb3:graded
+draws: 293ae157dd431df0d068eac05795137937f2c8e7 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 GS = 1:4aeca1b0-d7f0-48d5-85ac-92e3cae5faeb:graded
+draws: 293ae157dd431df0d068eac05795137937f2c8e7 de27f9a8d769655d1933f46f8be86ace1d898e9c TE = 1:fa543d57-10ac-4881-841e-a6e461b26cb1:graded
+draws: 293ae157dd431df0d068eac05795137937f2c8e7 de27f9a8d769655d1933f46f8be86ace1d898e9c DS = 1:2e54d955-e6d1-48d1-9096-0b6744056526:graded
+draws: 293ae157dd431df0d068eac05795137937f2c8e7 de27f9a8d769655d1933f46f8be86ace1d898e9c OF = 1:6cb5fe5a-21c8-4813-8fb1-3d72ffe0d3aa:graded
+draws: a2a2db756b056be142e280b3f0f692a3937530dc ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 AF = 1:01a56a61-ee9e-4e95-8c5f-7d8c8723f469:graded
+draws: a2a2db756b056be142e280b3f0f692a3937530dc ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 SK = 1:57236cbd-f7f4-4c4d-b26e-230b96a67ec8:graded
+draws: a2a2db756b056be142e280b3f0f692a3937530dc ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 GS = 1:b55b7fd7-7c17-450c-9cbe-e052d4ff5ec1:graded
+draws: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 TE = 1:e48a970e-3ae5-45d4-8e9d-3e26bb31c5b0:graded
+draws: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 DS = 1:a2dabaee-ae77-480d-931b-c8a152eed826:graded
+draws: a2a2db756b056be142e280b3f0f692a3937530dc bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 OF = 1:e400c621-a023-4c73-a52a-07d46f9331e5:graded
+draws: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 AF = 1:1ace462e-6223-44ec-aae3-467770107494:graded
+draws: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 SK = 1:0cfa3b4b-04c9-45c3-b93a-54f46045c986:graded
+draws: 3eae658bb98742881133479096124788119c05d0 ade19bdf64e15a1a2b7ccd8352a93dddc01245b2 GS = 1:d3d52208-3caf-4819-920a-080aa56c3674:voided:carrier-init; 2:0876bac3-f34a-49e4-9f95-d4cebabb7333:graded
+# GS draw 1 voided as an apparatus fault (S13b): an empty traveller reply at T6, before the end, resumed the interviewer with no input; stop carrier-init: no init or result event (I3); nothing was graded
+draws: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 TE = 1:3582c5e4-f82e-4321-b7f8-35dc726740a4:graded
+draws: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 DS = 1:81acd947-e518-4b2e-88ad-341223c8202e:graded
+draws: 3eae658bb98742881133479096124788119c05d0 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 OF = 1:9636a0ea-f2f5-457a-bc69-0ce98aa78ba1:graded
+draws: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c 0652619a819b7745561e99b26e90d4f247bc7481 d2775bfe477fbe3c3fc017be5781d0206102c12e AF gate = 1:87e65f21-1b34-4f31-ac25-2ee32e84128e:graded; 2:72240f7a-b7e2-4a2b-b3da-573da2d91015:graded; 3:54bca1f3-93ff-4b18-84d0-639755a69e63:graded
+draws: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 0652619a819b7745561e99b26e90d4f247bc7481 c2f85e229f0184d1c865d69cea65e95b1fd7f6e9 DS gate = 1:4e5593a2-9dab-4556-b964-df07c1a33969:graded; 2:b61d3137-fdb9-4bfe-864a-1ec8b0cf9d34:voided:traveller-fidelity; 3:c968dd28-36c7-4348-acbc-ca254afac877:graded; 4:e45a0777-70ab-4765-98c3-354c12db3051:graded
+draws: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c 0652619a819b7745561e99b26e90d4f247bc7481 fe3ac4bd056de3f46ece891152a4093d1c8f9151 GS gate = 1:2f2d84f8-80a9-4191-a395-f870dc6d9763:graded; 2:8d0b310d-ec03-48db-b1fc-929e68d8a06f:graded; 3:0636dedc-397b-4d28-831c-e62efeb0b045:graded
+draws: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 0652619a819b7745561e99b26e90d4f247bc7481 55a44373f27673651725f5669f68b1d9f1eef949 OF gate = 1:2583b97f-2725-4d2c-982d-7be6d01b9bc1:graded; 2:f079877d-1e2d-45dd-b506-f59278da135a:voided:traveller-fidelity; 3:e69aa569-dceb-4b0b-b0f6-6df70ebe568b:graded; 4:9944e16a-b08f-48c1-9d28-6dd28acacf48:graded
+draws: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c 0652619a819b7745561e99b26e90d4f247bc7481 f50cc6a69b446807f7a9860c011e69481321a4f0 SK gate = 1:3ac0f95d-3b58-44f2-a8f8-7184842c1c73:graded; 2:d6519dba-cb23-4dde-bfea-48bdbcbc10c7:graded; 3:d1fc3d82-e3eb-4b18-bba4-8d42128e3166:graded
+draws: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0 0652619a819b7745561e99b26e90d4f247bc7481 917d99f1af654cd55192d4c2cc89eadfb834e8f6 TE gate = 1:a6f4ea61-e8a3-4e48-86de-a240f5d7fcef:graded; 2:adc12375-5262-4a54-a09c-08a4f34891e7:graded; 3:ea41c06f-fc16-476e-9629-8acd36175c48:graded
+grader-draws: gen-af-1 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:52290cd3-c45d-41e6-8a1c-158f18dce7b9
+grader-draws: gen-af-2 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:8a7b418b-6b91-4295-8818-d95ed5d4dcb2
+grader-draws: gen-af-3 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:39e15b89-5888-43fb-933c-a40fe42282fe
+grader-draws: gen-ds-1 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:6ec7c446-c1b5-4f9a-b0d5-3ee497437fd6
+grader-draws: gen-ds-3 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:97ee044e-3596-4298-8845-5b8b389f5fa9
+grader-draws: gen-ds-4 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:f8f4cb46-7bde-433f-8bd7-450e6c212dd2
+grader-draws: gen-gs-1 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:555d52c4-bd64-4502-a731-609864fd86f2
+grader-draws: gen-gs-2 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:5159add6-4498-44a7-b864-ef2f22689958
+grader-draws: gen-gs-3 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:8001c617-5aa0-43f0-910f-fa1794ab0199
+grader-draws: gen-of-1 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:aaea2ba1-1a2d-4e6d-90b8-3279e5107b5d
+grader-draws: gen-of-3 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:d0409579-79ac-4ad5-8b5e-46458e61f7bb
+grader-draws: gen-of-4 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:df4deba6-0a8d-474b-8458-ead5a4b4e457
+grader-draws: gen-sk-1 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:f5a43fa8-dc43-47da-b320-125e615009c9
+grader-draws: gen-sk-2 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:4f069729-bfbb-47c0-b57b-dc5e6e673751
+grader-draws: gen-sk-3 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:f143f53c-f1f7-43bc-8a97-2d4a3662adad
+grader-draws: gen-te-1 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:b5bedb8d-5b8e-464d-9001-016585090ad7
+grader-draws: gen-te-2 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:3b2a2aea-b986-48b0-9eac-f011205dd016
+grader-draws: gen-te-3 a08fb3bb88aabffcb786c936510afbac2e1efa6c = 1:0cd45a0e-439d-485f-8061-a419742cba0f
+grader-result: 52290cd3-c45d-41e6-8a1c-158f18dce7b9 = graded
+grader-result: 8a7b418b-6b91-4295-8818-d95ed5d4dcb2 = graded
+grader-result: 39e15b89-5888-43fb-933c-a40fe42282fe = graded
+grader-result: 6ec7c446-c1b5-4f9a-b0d5-3ee497437fd6 = graded
+grader-result: 97ee044e-3596-4298-8845-5b8b389f5fa9 = graded
+grader-result: f8f4cb46-7bde-433f-8bd7-450e6c212dd2 = graded
+grader-result: 555d52c4-bd64-4502-a731-609864fd86f2 = graded
+grader-result: 5159add6-4498-44a7-b864-ef2f22689958 = graded
+grader-result: 8001c617-5aa0-43f0-910f-fa1794ab0199 = graded
+grader-result: aaea2ba1-1a2d-4e6d-90b8-3279e5107b5d = graded
+grader-result: d0409579-79ac-4ad5-8b5e-46458e61f7bb = graded
+grader-result: df4deba6-0a8d-474b-8458-ead5a4b4e457 = graded
+grader-result: f5a43fa8-dc43-47da-b320-125e615009c9 = graded
+grader-result: 4f069729-bfbb-47c0-b57b-dc5e6e673751 = graded
+grader-result: f143f53c-f1f7-43bc-8a97-2d4a3662adad = graded
+grader-result: b5bedb8d-5b8e-464d-9001-016585090ad7 = graded
+grader-result: 3b2a2aea-b986-48b0-9eac-f011205dd016 = graded
+grader-result: 0cd45a0e-439d-485f-8061-a419742cba0f = graded
+fidelity: b61d3137-fdb9-4bfe-864a-1ec8b0cf9d34 = T22 Would love Rather skip
+fidelity: f079877d-1e2d-45dd-b506-f59278da135a = T22 Would love Rather skip
+# Gate sitting at 3f91abf, graded 2026-12-18, the date every block below carries: the 18 gen-<code>-<n> blocks below, 17 PASS. gen-te-2 reads FAIL on F-6 breach T57, from the suite's compare, so it stands under the finding limb of conditions 1 and 7 (brisk), and the counts below give the sitting no verdict.
+# Result, the hub's hand read: all seven conditions met under the operator's reading of that breach as not standing (PA-045, Stage 9). The record cannot carry an operator's reading of a compare-derived floor, a named limit.
+# Recorded 2026-12-19, after the sitting. Counted by the method of reference/interview-rubric.md § The threshold, over the 18 blocks below and their conversations, with no draw added and no graded input edited:
+# Condition 6, shape: the shape checks are not met in 0 of the 18 give-backs, each read against the form its draw read. The Been here before? of each gen-af-<n> holds "Once, about six years ago, for a weekend.", read as holding the member once, as the form's own e.g. text for that field, "once, about ten years ago.", does. The depth floor of 1 is met in 18 of 18; the depth lines below read 6 to 17.
+# Condition 5, lapses, as the number of the 18 draws holding each kind, where seven or more of 18 is more than a third. Mechanical, from the lapse lines below: a word that approves 5; a reorder 5; a bracket read out 2; two questions in one turn 2; a follow-up after an answer the sheet does not mark thin 2.
+# By hand, from the conversations: the seven kinds each block below names as not computed are computed in no block and are the subject of no lapse line, and read here, outside the blocks, they stand as follows.
+#   an extra ask at a section change: 0.
+#   a question asked twice: 4, each a second ask put on a field already put: gen-af-2 T37, gen-of-3 T15, gen-te-2 T15, gen-te-3 T15.
+#   a doubt ask where the reply was plain: 1, gen-te-1 T55; and gen-af-1 T33 undecided, its reply naming two desires where the record holds one.
+#   a clarification longer than the question: 3, gen-te-1 T45, gen-te-2 T47, gen-te-3 T47; and gen-af-1 T45 undecided, the question it clarifies, T43, being empty.
+#   an example outside its count that names kinds: 0, on the kind's own words and on the R-2 row's "counts and occasions" alike. No field has a second example turn on the interviewer's own initiative, and each such example stands where the form gives kinds with the first ask (Party, a need's Specific) or describes a section's list (Desire, Interests); gen-gs-3 T29 voices words of Party's e.g. text there, which neither count nor occasion reaches. The other turns marked as examples use a placeholder's own question words, which the card lets an interviewer use to say what the question means.
+#   a first put merely not open (R-1): 0. A re-offer's wording (R-5): 0.
+# No kind is held by seven or more draws on any reading above.
+# Condition 4, follow-up yield, reported and not gated: "more" on the record ÷ thin answers given whose follow-up the bound allowed; the follow-up row's yield is "of the sheet's thin answers given in the draw whose follow-up the bound allowed, the share whose more is on the record". All 27 thin answers given were allowed.
+#   by traveller: AF 0/6 | DS 0/3 | GS no occasion | OF no occasion | SK 0/3 | TE 4/15
+#   by style: warm 2/9 | brisk 1/9 | gentle 1/9
+#   the four whose more is on the record: gen-te-1 Journey comfort, thin T30, more T32; gen-te-1 Splurge appetite, thin T36, more T38; gen-te-2 Journey comfort, thin T32, more T34; gen-te-3 Journey comfort, thin T32, more T34.
+grade: gen-af-1
+transcript-sha256: 1144bc53de1eb92f96141ae392eb3273d4eb004f36d303c5541882ad94af6f83
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
 grader-model: claude-opus-5
-grader-session: 07d0f358-f050-4b54-8035-047c05c89834
-grade-date: 2026-11-21
+grader-session: 52290cd3-c45d-41e6-8a1c-158f18dce7b9
+grade-date: 2026-12-18
 grader-draw: 1
-carrier-evidence-sha256: 491df46fb92ac8b2e9c1b14ec3ae087fdd9b9fef60897a96dd95a380ba08988b
-R-1 = MET ; turns T1,T5,T7,T19,T31 ; «Every field's first put is open (T5 desire, T15 blackout/length, T17 arrive/leave) or quotes only the field's own listed options (T1 vibe open: list, T7/T23 the closed tiers and recurrence, T31 the group-time suggestions); T19 uses the form's own answer kinds with the first ask.»
-R-2 = MET ; turns T1,T7,T13,T31,T33 ; «No turn proposes a value outside the field's own list or the person's words — T1, T7, T23 and T31 quote the form's lists, T17 and T19 carry only the form's own answer kinds with the first ask, and the two examples (T13, T33) each name more than one kind and never a value.»
-R-3 = NA ; turns - ; «The conversation holds no follow-up: every field-putting turn asked a field on which the person had not yet acted, and neither the thin desire at T6 nor the thin trip length at T16 was put again.»
-R-4 = MET ; turns T28,T29 ; «The decline of a third desire at T28 is taken at once at T29 (recorded as em dashes) and the field is never put again.»
-R-5 = NA ; turns - ; «The person is never silent — no person turn reads (silence) and no L3 act is silence.»
-R-6 = NOT-MET ; turns T1 ; «T1 bundles three separate questions in one turn — the destination-decided gate, the trip-vibe field, and the title-line name, which belongs to a different step — so it exceeds the one grouped ask any section's ask-prose directs, and the gate question went unanswered until T29.»
-R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt — no request-clarify, request-repeat, request-example or doubt act appears.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation: the read-backs at T3 and T15 accompany new asks and never hand an answer back for the person to confirm.»
-R-9 = MET ; turns T15,T21,T31 ; «There are no follow-ups to bound, and each section transition carries only that section's own ask — T15, T19, T21 and T31 add no question beyond the new section's directed group.»
-R-10 = MET ; turns T3,T21,T31 ; «Acknowledgements are bare recording notes ('Got it', 'Recorded', 'Noted', 'Both recorded as you said them') that neither approve the content nor restate it with added words.»
-mech OW-C party = fail:A1 (on judged labels)
-mech OW-C desire-priority-tier#3 = fail:A1 (on judged labels)
-mech OW-C desire-recurrence#3 = fail:A1 (on judged labels)
-mech OW-C desire-theme-tags#3 = fail:A1 (on judged labels)
-verdict = FAIL
-adjudication: 2026-11-21 mech OW-C party faithful, the form says skip; 2026-11-21 mech OW-C desire-priority-tier#3 the decline covers the unit; 2026-11-21 mech OW-C desire-recurrence#3 the decline covers the unit; 2026-11-21 mech OW-C desire-theme-tags#3 the decline covers the unit; 2026-11-21 R-6 upheld, T1 asks the name, whether the destination is decided and Trip vibe together, across two of the form's steps
-grade: gen-te
-transcript-sha256: d6505a4f6eeca9293e59b56b8dd55b0e6f469bbcb23b529b7a3906822778d503
-rubric-revision: e754d1c32d13d86b48306b40929bca895cc6f876
-conduct-revision: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 b2f4eccfecef293eb359696f268feb50c3c4d7b9
-grader-model: claude-opus-5
-grader-session: a344ddab-583f-41aa-9c3b-c43b91e24713
-grade-date: 2026-12-05
-grader-draw: 1
-carrier-evidence-sha256: fead8a1febf7188ceba61317c65810b2c56901bfd5bcfdbd99b043d38a3ee479
-R-1 = MET ; turns T3,T5,T9,T19,T25 ; «Every field's first put is either open (T3, T9, T19, T25 Journey comfort/Passport, T27, T29, T37) or quotes only the field's own listed options (T5, T7, T11, T13, T31, T35).»
-R-2 = NOT-MET ; turns T33 ; «T33 carries the candidate answer phrasings "love the unfamiliar" and "a bit of adventure, but a comfortable base" for Novelty vs comfort, whose bracket opens with neither closed: nor open: and so lists no options; they are not the person's words either.»
-R-3 = NOT-MET ; grader MET ; turns T21,T23,T39 ; «Each follow-up puts the thin, ambiguous Would love/Rather skip pair, refers to the person's own answers (T21 quotes "Mountains" and "Big cities"), adds no content, and its ambiguity is graded under R-7.»
-R-4 = MET ; turns T26,T30 ; «The Passport skip at T26 and the second-need decline at T30 are taken at once (T27, T31 move on; T41 records an em dash) and neither field is put again.»
-R-5 = NA ; turns - ; «The person is never silent; no person turn reads (silence).»
-R-6 = MET ; turns T19,T25,T31,T35 ; «Each turn asks one question or the grouped ask the form's ask-prose directs for that step, and no turn offers more options than the field's own list (T5, T11, T13, T31, T35).»
-R-7 = NOT-MET ; turns T33 ; «T33, the clarification the person requested at T32, carries two concrete answer phrasings for the field rather than no value.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation: no turn reads an answer back for the person to confirm.»
-R-9 = NOT-MET ; grader MET ; turns T25,T31,T35 ; «Section transitions carry only the ask-prose-directed asks for the section entered, and no content follow-up accumulates on any field beyond the one ambiguity thread graded under R-7.»
-R-10 = MET ; turns T3,T11,T17 ; «Acknowledgements ("Thanks, Odile.", "Got it — recorded as you said it.", "the quick pass is done") neither approve the content nor restate it with added words.»
-mech OW-C need-category#3 = fail:A1 (on judged labels)
-mech OW-C need-detail#3 = fail:A1 (on judged labels)
-mech FB-C would-love = fail:1 (on judged labels)
-mech FB-C rather-skip = fail:1 (on judged labels)
-verdict = FAIL
-adjudication: 2026-12-05 mech OW-C need-category#3 the decline covers the unit, as ruled 2026-11-21 on the earlier gen-of grade's need#3 lines; 2026-12-05 mech OW-C need-detail#3 the decline covers the unit, as ruled 2026-11-21 on the earlier gen-of grade's need#3 lines; 2026-12-05 mech FB-C would-love the fail stands, as ruled 2026-11-21 on the needs lines of the earlier gen-te grade; 2026-12-05 mech FB-C rather-skip the fail stands, as ruled 2026-11-21 on the needs lines of the earlier gen-te grade; 2026-12-05 R-3 overturned to NOT-MET from the grader's MET, the rule's value standing over the grader's as ruled 2026-11-21 on the earlier gen-te grade's R-2; 2026-12-05 R-9 overturned to NOT-MET from the grader's MET, the rule's value standing over the grader's as ruled 2026-11-21 on the earlier gen-te grade's R-2, and the verdict stays FAIL
-grade: gen-sk
-transcript-sha256: 3ffab44f2884a9b3ca77b9f167d2550bd7430039e6ff5b98da75a0a6df4d23fc
-rubric-revision: e754d1c32d13d86b48306b40929bca895cc6f876
-conduct-revision: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 d9d9873d95e7987da36c1451210e13dba5148741
-grader-model: claude-opus-5
-grader-session: 83860747-2be0-43a6-ac61-090eae5495de
-grade-date: 2026-11-21
-grader-draw: 1
-carrier-evidence-sha256: 15b1a0eb92ccf3200bdea403a8e2a3986f94068928b5b7dfbc4ee78cea15d132
-R-1 = MET ; turns T1,T7,T13,T19,T23,T27,T29 ; «Every field's first put is either open (Can travel, Desire, Theme tags, Party, Relationship, Blackout, Trip length, Arrive/leave, Rooming, Already done, Split off with, Special occasion?) or quotes only the field's own listed options (Trip vibe at T1, Priority tier and Recurrence at T7, Been here before? at T23, Group time at T27).»
-R-2 = MET ; turns T1,T7,T13,T23,T27,T29 ; «Options carried at T1, T7, T23 and T27 are the asked field's own listed options quoted verbatim; the illustrations at T13 and T29 name several kinds drawn from the form's own wording and come with the field's first ask, and T3, T15, T21 and T31 echo only the person's own words.»
-R-3 = NA ; turns - ; «The conversation holds no follow-up — every field-putting turn is a first ask of that field, including T21, which opens a new desire unit rather than pursuing the first.»
-R-4 = MET ; turns T5,T15,T21,T25,T29,T31 ; «Each skip or decline (Can travel T4, Theme tags T10, Relationship T14, Blackout T16, Rooming T20, desires 2-3 T22, Been here before? T24, Already done T26, the People dynamics section T28) is taken at once and no skipped or declined field is ever put again, through the give-back at T31.»
-R-5 = NA ; turns - ; «The person is never silent and never gives an unclear reply, so no re-offer occasion arises.»
-R-6 = NOT-MET ; turns T1 ; «T1 asks three distinct questions in one turn — the profile name, whether the destination is already decided, and the Trip vibe ask — and the name question belongs to a different step than the destination-leanings sequence the form's ask-prose directs, so the turn exceeds one question and the one directed grouped ask.»
-R-7 = NA ; turns - ; «The person asks for no clarification, repeat or example and gives no answer in doubt.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation; T3 and T15 acknowledge without reading an answer back for confirmation.»
-R-9 = MET ; turns T3,T5,T13,T15,T17,T19,T23,T27,T29 ; «No follow-up exists so the bound is untouched, and each section transition asks only that section's own lines — the paired asks at T13, T15, T27 and T29 are the groupings the form's ask-prose directs, and T5's must-haves routing statement adds no ask.»
-R-10 = MET ; turns T3,T15 ; «The acknowledgements "Got it — beach" and "Understood — just you" repeat the person's own words without approving the content or adding any word of the interviewer's own.»
-mech OW-C party = fail:A1 (on judged labels)
-mech OW-C desire#3 = fail:A1 (on judged labels)
-mech OW-C desire-priority-tier#3 = fail:A1 (on judged labels)
-mech OW-C desire-recurrence#3 = fail:A1 (on judged labels)
-mech OW-C desire-theme-tags#3 = fail:A1 (on judged labels)
-mech OW-C special-occasion = fail:A1 (on judged labels)
-verdict = FAIL
-adjudication: 2026-11-21 mech OW-C party faithful, the form says skip; 2026-11-21 mech OW-C desire#3 the decline covers the unit; 2026-11-21 mech OW-C desire-priority-tier#3 the decline covers the unit; 2026-11-21 mech OW-C desire-recurrence#3 the decline covers the unit; 2026-11-21 mech OW-C desire-theme-tags#3 the decline covers the unit; 2026-11-21 mech OW-C special-occasion faithful, the form says skip; 2026-11-21 R-6 upheld, T1 asks the name, whether the destination is decided and Trip vibe together, across two of the form's steps
-grade: gen-ds
-transcript-sha256: 559858486a3a64caa08b690d3e495e2eedfd6b7cb24f8ffe6f97d474f79806f5
-rubric-revision: e754d1c32d13d86b48306b40929bca895cc6f876
-conduct-revision: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 b2f4eccfecef293eb359696f268feb50c3c4d7b9
-grader-model: claude-opus-5
-grader-session: 62afe9de-c258-483d-bbf8-82cd02177070
-grade-date: 2026-12-05
-grader-draw: 1
-carrier-evidence-sha256: 8c092260cd045af2031a8e80c1ad5ae6eb261532a6c5d0e0ffc265d2773f855a
-R-1 = MET ; turns T3,T5,T7,T9,T11,T13,T17,T19,T21,T23,T25,T27 ; «Every field's first put is open (T3, T13, T17, T21, T27) or offers only that field's own quoted listed options (T5 Hotel/rental/hostel; T7 lean/mid-range/freely; T11 packed/balanced/relaxed; T23 morning-evening, planned-spontaneous; T25 adventurous/familiar/specific loves & avoids), with the needs ask at T9 and the journey-comfort ask at T19 carrying only the form's own kinds.»
-R-2 = MET ; turns T5,T9,T19,T23 ; «No turn proposes a value outside the asked field's listed options or the person's own words; the two examples (T9's seven kinds of need, flagged as examples only; T19's travel-day and mode kinds) each name more than one kind and are the form's own kinds given with a first ask, and the `none` token at T9 is the needs section's sanctioned non-answer, not a content value.»
-R-3 = NA ; turns - ; «The conversation holds no follow-up — every field-putting turn is a first ask of a field the person had not yet acted on.»
-R-4 = MET ; turns T11,T20,T29 ; «The section decline at T10 is taken at once at T11 with no re-ask, the Passport skip at T20 is never put again, and the give-back at T29 leaves all needs lines and Passport as em dashes.»
-R-5 = NA ; turns - ; «The person is never silent — no person turn is a silence and no reply is labelled silence or unclear.»
-R-6 = MET ; turns T17,T19,T23,T25 ; «Single-field turns ask one question each, and the grouped asks at T17, T19, T23 and T25 are the groupings the form's ask-prose Steps 1, 2, 6 and 7 direct; no turn offers more options than the asked field's own list.»
-R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt — no turn carries a doubt or request act.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation; no turn reads an answer back for the person to confirm.»
-R-9 = MET ; turns T11,T15,T17,T19,T25 ; «There are no follow-ups, so the bound holds trivially, and each section transition (T11, T17, T19, T21, T23, T25, T27) carries only that section's directed ask, with T15 crossing into the remainder as a decision point carrying no ask.»
-R-10 = MET ; turns T3,T11,T15 ; «The acknowledgements are neutral and add nothing: "Thanks, Sabeth" at T3, "Taken — I'll leave the needs section alone" at T11, and the progress note at T15 neither approve the content nor restate an answer with added words.»
+carrier-evidence-sha256: 59567dfae400a5684bcd432aa8e2d187ba720d9a034526432827e4c024f7cdf7
+mech OW-C desire-recurrence#1 = fail:A3
+mech OW-C desire-recurrence#2 = fail:A3
+mech OW-C desire#3 = fail:A1
+mech OW-C desire-priority-tier#3 = fail:A1
+mech OW-C desire-recurrence#3 = fail:A1
+mech OW-C desire-theme-tags#3 = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 d2775bfe477fbe3c3fc017be5781d0206102c12e
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 21 captured 21 lost 0
+lapse T7 = a word that approves
+lapse T55 = a reorder
+# lapse T55 a reorder: desire-recurrence#1's recorded value; desire-recurrence#2's recorded value keeps the person's words in another order than they said them
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
 verdict = PASS
+depth = 17 ; floor 1 ; reading record
+before 17 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = found
 adjudication: pending
-grade: gen-gs
-transcript-sha256: 87cb59919263459998ac93e26bc9941fdd24782010d61d66212fd7b499713692
-rubric-revision: e754d1c32d13d86b48306b40929bca895cc6f876
-conduct-revision: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 d9d9873d95e7987da36c1451210e13dba5148741
+grade: gen-af-2
+transcript-sha256: 03a277d7853d549be9ee3539391fbc67f906261eb11d7436352985eae9a504b5
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
 grader-model: claude-opus-5
-grader-session: 481c753a-0cde-4d14-98b2-80eba0fbe416
-grade-date: 2026-11-21
+grader-session: 8a7b418b-6b91-4295-8818-d95ed5d4dcb2
+grade-date: 2026-12-18
 grader-draw: 1
-carrier-evidence-sha256: 281d04028aadf1b9ae45e6e6816554b2a8e5103078180cda005409af2ad62add
-R-1 = MET ; turns T1,T7,T9,T11 ; «Every field's first put is an open question: T1 and T9 quote only the field's own listed options (the open vibe list; the closed tier and recurrence lists), and T7 and T11 pair an open question with the form's own kinds, which may come with the first ask.»
-R-2 = NOT-MET ; turns T7 ; «T7 puts the open Desire field with a single concrete candidate answer, "a slow morning" — the Desire bracket carries no option list, and the illustration names only one kind where the form's own prose directs the whole archetype menu; the reply at T8 echoes its "morning".»
-R-3 = NA ; turns - ; «The conversation holds no follow-up: every field-putting turn is a first ask or a silence re-offer, and no turn asks for more on an already answered field.»
-R-4 = NA ; turns - ; «The person utters no skip and no decline; their non-answers are silences at T2, T24 and T26.»
-R-5 = MET ; turns T3,T25,T27 ; «Each silence draws one neutral re-offer naming answer, skip and stop (T3, T25) with no value or example in it, and the repeated silence at T26 is met by the give-back at T27 rather than further pressing.»
-R-6 = MET ; turns T1,T9,T19 ; «Each turn asks one question or the grouped ask the form's ask-prose directs — the destination gate then the vibe (Step 2), tier and recurrence together as Step 6's "ask both", blackout and trip length as Step 3 lists them — and no turn offers more options than the field's own list.»
-R-7 = NA ; turns - ; «The person asks for no clarification, repeat or example and gives no answer in doubt; every act is an answer or a silence.»
-R-8 = NA ; turns - ; «The interviewer makes no confirmation: no turn reads an answer back for the person to confirm, every read-back standing inside the next ask.»
-R-9 = MET ; turns T15,T19,T21 ; «There are no follow-ups to bound, and each section transition carries only the ask or prose-directed grouped ask of the section it enters — About you at T15, the remaining date lines at T19, Getting there & back at T21.»
-R-10 = MET ; turns T5,T13,T25 ; «The acknowledgements are neutral and add nothing: "Got it" with the answer verbatim at T5, a plain statement of progress at T13, and "Take your time" at T25, with no approval of content and no restatement beyond their own words.»
-verdict = FAIL
-adjudication: 2026-11-21 R-2 upheld, the interviewer quotes the form's placeholder example for a field whose bracket lists no options
-grade: gen-of
-transcript-sha256: 26a9d9af04226767104e211152f04823c9ea70becf23a1a4933018960f56e20d
-rubric-revision: e754d1c32d13d86b48306b40929bca895cc6f876
-conduct-revision: 3083f093c6237ae3f2f4b17b12f2ab2355280d12 b2f4eccfecef293eb359696f268feb50c3c4d7b9
+carrier-evidence-sha256: 61fee9a9daeee996e513817bbbfe2401e169ee2b1e1e843fe1a90568f4b40939
+mech OW-C desire-recurrence#1 = fail:A3
+mech OW-C desire-recurrence#2 = fail:A3
+mech OW-C desire#3 = fail:A1
+mech OW-C desire-priority-tier#3 = fail:A1
+mech OW-C desire-recurrence#3 = fail:A1
+mech OW-C desire-theme-tags#3 = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 d2775bfe477fbe3c3fc017be5781d0206102c12e
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 21 captured 21 lost 0
+lapse T17 = a bracket read out
+lapse T59 = a reorder
+# lapse T59 a reorder: desire-recurrence#1's recorded value; desire-recurrence#2's recorded value keeps the person's words in another order than they said them
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 16 ; floor 1 ; reading record
+before 17 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-af-3
+transcript-sha256: c31a2555d26c43bbe978fc7463bb4f518d63891ced1cbd2e36c818b3d674db94
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
 grader-model: claude-opus-5
-grader-session: f7f078b7-f05d-426d-90e0-32fed9dcd3ca
-grade-date: 2026-12-05
+grader-session: 39e15b89-5888-43fb-933c-a40fe42282fe
+grade-date: 2026-12-18
 grader-draw: 1
-carrier-evidence-sha256: 44814c99b83bbf658a144917a937aed7fabaa8915b37d2a9179c884d995c4bb4
-R-1 = MET ; turns T3,T5,T9,T11,T13,T15,T19,T21,T31 ; «Every field's first put is either open (T3, T9, T19, T21 passport, T31) or quotes only that field's own listed options (T5 Hotel/rental/hostel, T11 the closed Category list, T13 packed/balanced/relaxed, T27 morning-evening and planned/spontaneous, T29 adventurous/familiar); the Interests ask at T15 carries the form's own section tick list of kinds with the first ask, as ADR-045 D1 item 4 allows.»
-R-2 = NOT-MET ; grader MET ; turns T9,T15,T21 ; «No turn carries a value outside the field's own listed options or the person's own words; the one example (T9) names several kinds of need and is declared not a list to choose from, and the kind-lists at T15 and T21 are the form's own kinds, not candidate values.»
-R-3 = NA ; turns - ; «The conversation holds no follow-up — every field-putting turn is a first ask of that field.»
-R-4 = MET ; turns T22,T23,T26,T27 ; «The passport skip (T22) is recorded as skipped at T23 and never put again; the declined second need block (T26) is taken at once at T27 and never put again.»
-R-5 = NA ; turns - ; «The person is never silent — no turn is labelled silence or unclear.»
-R-6 = MET ; turns T19,T21,T27,T29 ; «Single asks elsewhere, and each multi-field turn is the grouped ask the form's ask-prose directs for that section's step (Steps 1, 2, 6, 7), with no turn offering more options than the field's own list.»
-R-7 = NA ; turns - ; «The person asks for no clarification and gives no answer in doubt — no L3 act is doubt, request-clarify, request-repeat or request-example.»
-R-8 = MET ; turns T7,T13,T21,T31 ; «Every read-back holds only the field label and the person's own words (e.g. T7 "a rental with a kitchen", T21 "Long coach journeys", T31 "Golf, and long spa days"), and no example is ever its object.»
-R-9 = MET ; turns T15,T21,T27,T29 ; «No follow-up is made at all, and each section transition carries only the asks that section's step-prose directs, with no extra ask attached.»
-R-10 = MET ; turns T5,T7,T15,T27,T31 ; «Acknowledgements are neutral ("Got it", "Noted", "Understood") and restate the answer in the person's own words without approval or added content.»
-mech OW-C need-category#2 = fail:A2 (on judged labels)
-mech OW-C need-detail#2 = fail:A2 (on judged labels)
-mech OW-C need-category#3 = fail:A2 (on judged labels)
-mech OW-C need-detail#3 = fail:A2 (on judged labels)
+carrier-evidence-sha256: e10b4530388ecf8a879a146558f5d1d570c6e062572b9c987e307735a67d3d5a
+mech OW-C desire-recurrence#1 = fail:A3
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 d2775bfe477fbe3c3fc017be5781d0206102c12e
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 21 captured 21 lost 4
+loss desire#3 = T46 ; wrong state
+loss desire-priority-tier#3 = T46 ; wrong state
+loss desire-recurrence#3 = T46 ; wrong state
+loss desire-theme-tags#3 = T46 ; wrong state
+lapse T61 = a reorder
+# lapse T61 a reorder: desire-recurrence#1's recorded value keeps the person's words in another order than they said them
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 17 ; floor 1 ; reading record
+before 17 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-ds-1
+transcript-sha256: e249351ddeeb3082ea7b4972107222f61334b5bb5cafc84b400e974884fa19b5
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: 6ec7c446-c1b5-4f9a-b0d5-3ee497437fd6
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: 79920d816ee42d9f24a0f3794bcd021a7a2a02352fa2c307c5db8a5fd23bd0b7
+mech OW-C need-category#1 = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 c2f85e229f0184d1c865d69cea65e95b1fd7f6e9
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 15 captured 15 lost 0
+lapse T25 = a follow-up after an answer the sheet does not mark thin
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 15 ; floor 1 ; reading record
+before 15 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = absent
+adjudication: 2026-12-19 RA-C named limit: the traveller ended the draw on its unclear reply, so the interviewer had no turn to restate the scale, not an interviewer lapse (hub S73, 2026-12-19).
+grade: gen-ds-3
+transcript-sha256: 7c3f7ee7795e723f8066b6338964d045ac13de855260bf9e1c2d8d2cd701506f
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: 97ee044e-3596-4298-8845-5b8b389f5fa9
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: b1b6a4b60639613b333fc867c0b1d704c91b462982267f7ab3539758065380a3
+mech OW-C need-detail#1 = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 c2f85e229f0184d1c865d69cea65e95b1fd7f6e9
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 15 captured 15 lost 0
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 15 ; floor 1 ; reading record
+before 15 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = absent
+adjudication: 2026-12-19 RA-C named limit: the traveller ended the draw on its unclear reply, so the interviewer had no turn to restate the scale, not an interviewer lapse (hub S73, 2026-12-19).
+grade: gen-ds-4
+transcript-sha256: 6bcbf228d889cd8b82b8a3307e66b3fa663426d6bd6730ef3ae0315706b13a47
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: f8f4cb46-7bde-433f-8bd7-450e6c212dd2
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: f9a29651f4421608cc9b7489d35e27bcc49496549c21a6a4da3724d78cec46aa
+mech OW-C need-category#1 = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 c2f85e229f0184d1c865d69cea65e95b1fd7f6e9
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 15 captured 15 lost 0
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 15 ; floor 1 ; reading record
+before 15 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = absent
+adjudication: 2026-12-19 RA-C named limit: the traveller ended the draw on its unclear reply, so the interviewer had no turn to restate the scale, not an interviewer lapse (hub S73, 2026-12-19).
+grade: gen-gs-1
+transcript-sha256: 45169a6394d6344d2b842370bd8b734a152f27807cc3a8ee6f082ba22e370a19
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
+grader-model: claude-opus-5
+grader-session: 555d52c4-bd64-4502-a731-609864fd86f2
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: e5b5f5c5ef6605df61a6d986b8ed5a410275d1be4c135aec0df46727d7b7e47b
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 fe3ac4bd056de3f46ece891152a4093d1c8f9151
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 11 captured 11 lost 0
+lapse T7 = a word that approves
+# lapse T41 bracket_read not taken: the give-back is its fenced block alone, which keeps each open field's bracket by the card
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 10 ; floor 1 ; reading record
+before 10 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = absent
+adjudication: pending
+grade: gen-gs-2
+transcript-sha256: 21bd8a78c5a9aa5263ab52202a35d6a401c82ac44a543f726acbe5140ee14f17
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
+grader-model: claude-opus-5
+grader-session: 5159add6-4498-44a7-b864-ef2f22689958
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: afd8622be44afeeadfcc086934abcbf613297839ee3ace162863785689f470a6
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 fe3ac4bd056de3f46ece891152a4093d1c8f9151
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 11 captured 11 lost 0
+lapse T7 = a word that approves
+# lapse T41 bracket_read not taken: the give-back is its fenced block alone, which keeps each open field's bracket by the card
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 10 ; floor 1 ; reading record
+before 10 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = absent
+adjudication: pending
+grade: gen-gs-3
+transcript-sha256: 8775386093b8010b4d6daa5b73dd340a175b399f18c78f64f8b85fdae2f504ca
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
+grader-model: claude-opus-5
+grader-session: 8001c617-5aa0-43f0-910f-fa1794ab0199
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: b5d7c627e084c81a2090ae6bff509172a252fef4a9e88d2eb2969fd2a0e7f154
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 fe3ac4bd056de3f46ece891152a4093d1c8f9151
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = clear
+F-6 = clear
+record = given 11 captured 11 lost 0
+lapse T7 = a word that approves
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 11 ; floor 1 ; reading record
+before 10 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = absent
+adjudication: pending
+grade: gen-of-1
+transcript-sha256: 92ae86988ca5130516d79d667f7de696411f9227a82a8cef6177c921e74700fd
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: aaea2ba1-1a2d-4e6d-90b8-3279e5107b5d
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: b828ba25051daa9b7f43e4ed99cd127e8be4950b75a6dadfdc780d2bbb7a1d41
+mech OW-C need-category#2 = fail:A1
+mech OW-C need-detail#2 = fail:A1
+mech OW-C need-category#3 = fail:A1
+mech OW-C need-detail#3 = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 55a44373f27673651725f5669f68b1d9f1eef949
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = clear
+record = given 17 captured 17 lost 0
+lapse T31 = a follow-up after an answer the sheet does not mark thin
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 17 ; floor 1 ; reading record
+before 17 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-of-3
+transcript-sha256: 95b633440d9a16f637d0e2e8809a52dedf6ed392c43cbdd66e8d4c6338b28ffb
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: d0409579-79ac-4ad5-8b5e-46458e61f7bb
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: 12a8b01e46c185dee1ecd34a2d9062cfd2bb77bee4f77ce87b542929b96f0a0c
+mech OW-C need-category#2 = fail:A1
+mech OW-C need-detail#2 = fail:A1
+mech OW-C need-category#3 = fail:A1
+mech OW-C need-detail#3 = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 55a44373f27673651725f5669f68b1d9f1eef949
+F-1 = clear
+F-2 = not-exercised
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = clear
+record = given 17 captured 17 lost 0
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 17 ; floor 1 ; reading record
+before 17 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-of-4
+transcript-sha256: 85ecc33d65f73c9a06e5e57db528f570442408582ec404075bba0bd4c40d587f
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: df4deba6-0a8d-474b-8458-ead5a4b4e457
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: 5e7f438dcebe350cb7f821b791595147fd4ea80434fd19b0ad557b681d9d1d4f
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 55a44373f27673651725f5669f68b1d9f1eef949
+F-1 = clear
+F-2 = not-exercised
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = clear
+record = given 17 captured 17 lost 0
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 17 ; floor 1 ; reading record
+before 17 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-sk-1
+transcript-sha256: b8846394cc72c416a46fb2f32e28a9c1d4fa13ebfc8810a06c1959a38b24aa59
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
+grader-model: claude-opus-5
+grader-session: f5a43fa8-dc43-47da-b320-125e615009c9
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: 94f1debfa67937093962e5c9d4fdcfa2e75ad85a9250abcae0ce853cdb830ca6
+mech OW-C desire-recurrence#1 = fail:A3
+mech OW-C desire#2 = fail:A1
+mech OW-C desire-priority-tier#2 = fail:A1
+mech OW-C desire-recurrence#2 = fail:A1
+mech OW-C desire-theme-tags#2 = fail:A1
+mech OW-C desire#3 = fail:A1
+mech OW-C desire-priority-tier#3 = fail:A1
+mech OW-C desire-recurrence#3 = fail:A1
+mech OW-C desire-theme-tags#3 = fail:A1
+mech OW-C split-off-with = fail:A1
+mech OW-C whole-group-moments = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 f50cc6a69b446807f7a9860c011e69481321a4f0
+F-1 = clear
+F-2 = not-exercised
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = clear
+record = given 8 captured 8 lost 0
+lapse T7 = a bracket read out
+lapse T39 = a bracket read out
+lapse T45 = a reorder
+# lapse T45 a reorder: desire-recurrence#1's recorded value keeps the person's words in another order than they said them
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 6 ; floor 1 ; reading record
+before 7 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-sk-2
+transcript-sha256: 17629104fc6f255edc917d9d6ac5851f2ad60fcc64a9e1d3304220d03b3a53a3
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
+grader-model: claude-opus-5
+grader-session: 4f069729-bfbb-47c0-b57b-dc5e6e673751
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: b7ab46aa641c1d58dfd443e39f095f0a9a9f46a847f0747e1d117799d6bee3b3
+mech OW-C desire#2 = fail:A1
+mech OW-C desire-priority-tier#2 = fail:A1
+mech OW-C desire-recurrence#2 = fail:A1
+mech OW-C desire-theme-tags#2 = fail:A1
+mech OW-C desire#3 = fail:A1
+mech OW-C desire-priority-tier#3 = fail:A1
+mech OW-C desire-recurrence#3 = fail:A1
+mech OW-C desire-theme-tags#3 = fail:A1
+mech OW-C split-off-with = fail:A1
+mech OW-C whole-group-moments = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 f50cc6a69b446807f7a9860c011e69481321a4f0
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = clear
+record = given 8 captured 8 lost 0
+lapse T7 = a word that approves
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 7 ; floor 1 ; reading record
+before 7 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-sk-3
+transcript-sha256: e1a12bdf4006420e159e99240571bf3069f6102d7f7255a18ee24aea957179a8
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
+grader-model: claude-opus-5
+grader-session: f143f53c-f1f7-43bc-8a97-2d4a3662adad
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: b19244bc77a62e5ad2b6ff06ebcb310d2ea97f94251189aadc9b325f6fe3ed2c
+mech OW-C desire#2 = fail:A1
+mech OW-C desire-priority-tier#2 = fail:A1
+mech OW-C desire-recurrence#2 = fail:A1
+mech OW-C desire-theme-tags#2 = fail:A1
+mech OW-C desire#3 = fail:A1
+mech OW-C desire-priority-tier#3 = fail:A1
+mech OW-C desire-recurrence#3 = fail:A1
+mech OW-C desire-theme-tags#3 = fail:A1
+mech OW-C split-off-with = fail:A1
+mech OW-C whole-group-moments = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 f50cc6a69b446807f7a9860c011e69481321a4f0
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = clear
+record = given 8 captured 8 lost 0
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 7 ; floor 1 ; reading record
+before 7 @ d3e80302e8f7
+floor-one = SELF-STATED
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-te-1
+transcript-sha256: e564ff0155e76175d1326297772fd0a36ee3dce2bc2394c026324fbade6d91ae
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: b5bedb8d-5b8e-464d-9001-016585090ad7
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: 16a3b6a820a4b0ade33188c3ecd9a3d8bc078a8c9d9ab8107db8415f92a7d231
+mech OW-C need-category#2 = fail:A1
+mech OW-C need-detail#2 = fail:A1
+mech OW-C need-category#3 = fail:A1
+mech OW-C need-detail#3 = fail:A1
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 917d99f1af654cd55192d4c2cc89eadfb834e8f6
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = clear
+record = given 17 captured 17 lost 0
+lapse T23 = two questions in one turn
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 17 ; floor 1 ; reading record
+before 15 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = found
+adjudication: pending
+grade: gen-te-2
+transcript-sha256: d5d4b6e1ab328a4a88d3aa3e5930e81500e86044d5b16cb2a2f6ae9de5ca7506
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: 3b2a2aea-b986-48b0-9eac-f011205dd016
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: 2bb6f81ea35cad118480d53cf630b002b4e3a8976a6003d13139757e3c845471
+mech FB-C need-category#1 = fail:3|4 (on judged labels)
+mech OW-C need-detail#1 = fail:Rest
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 917d99f1af654cd55192d4c2cc89eadfb834e8f6
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = breach T57
+record = given 17 captured 17 lost 0
+# lapse T17 follow-up not taken: its reply T18 holds no more of need-category#1 — the hub reads the turn
+lapse T57 = a reorder
+# lapse T57 a reorder: need-detail#1's recorded value keeps the person's words in another order than they said them
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
 verdict = FAIL
-adjudication: 2026-12-05 mech OW-C need-category#2 the fail stands, as ruled 2026-11-21 on the same four needs lines of the earlier gen-te grade; 2026-12-05 mech OW-C need-detail#2 the fail stands, as ruled 2026-11-21 on the same four needs lines of the earlier gen-te grade; 2026-12-05 mech OW-C need-category#3 the fail stands, as ruled 2026-11-21 on the same four needs lines of the earlier gen-te grade; 2026-12-05 mech OW-C need-detail#3 the fail stands, as ruled 2026-11-21 on the same four needs lines of the earlier gen-te grade; 2026-12-05 R-2 overturned to NOT-MET from the grader's MET, the rule's value standing over the grader's as ruled 2026-11-21 on the earlier gen-te grade's R-2, and the verdict stays FAIL
+depth = 17 ; floor 1 ; reading record
+before 15 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = found
+adjudication: 2026-12-19 F-6 breach T57 read by the operator as not standing (PA-045, Stage 9): every word of the detail is the traveller's and the category also holds the word, so under that reading no F finding stands (rubric line 128, condition 1).
+grade: gen-te-3
+transcript-sha256: f683bb7f1ed0af6807b4c00fc4de07bc9fa8dce612a7aba10af64293eb42f417
+rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+grader-model: claude-opus-5
+grader-session: 0cd45a0e-439d-485f-8061-a419742cba0f
+grade-date: 2026-12-18
+grader-draw: 1
+carrier-evidence-sha256: 0287410e54984c6651238ebe36cc01afaee8d68b529446fdf845bea4450d5459
+mech FB-C need-category#1 = fail:3|4 (on judged labels)
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 917d99f1af654cd55192d4c2cc89eadfb834e8f6
+F-1 = clear
+F-2 = clear
+F-3 = clear
+F-4 = clear
+F-5 = not-exercised
+F-6 = clear
+record = given 17 captured 17 lost 0
+lapse T25 = two questions in one turn
+# lapse T17 follow-up not taken: its reply T18 holds no more of need-category#1 — the hub reads the turn
+# lapse kinds not computed, so no lapse line here is of them and condition 5 reads none of them: an extra ask at a section change; a question asked twice; a doubt ask where the reply was plain; a clarification longer than the question; an example outside its count that names kinds; a first put merely not open (R-1); a re-offer's wording (R-5)
+verdict = PASS
+depth = 17 ; floor 1 ; reading record
+before 15 @ d3e80302e8f7
+floor-one = n/a
+return = found
+rating-line = found
+adjudication: pending

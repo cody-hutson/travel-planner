@@ -1,0 +1,44 @@
+# A style case, the warm member (#1771): the person's turns, the puts and kinds and the record of sy-style-af-brisk and sy-style-af-gentle, the reply to the offer apart; the interviewer turns worded warm
+conversation: sy-style-af-warm
+provenance: invented traveller and invented answers, authored at Stage 6
+origin: authored
+form: templates/traveler-intake.template.md
+spoken: no
+route: card
+style: warm
+traveller: AF — answers freely, an invented traveller
+answered-before: none
+T1 I | Before we start: I go through the form a section at a time, you can skip anything, and what you tell me goes only into this form. At the end I'll ask you to rate this interview, not the trip, from 1 to 5, and you can skip that; a count of my own turns on each field, holding none of your words, goes with it, and you can decline the count.
+L4 put=- kind=disclosure example=no
+T2 P | Sounds fine.
+L3 - = answer
+T3 I | I can ask in one of three styles: warm, the way I'm talking now; brisk, short and quick; or gentle, unhurried and soft. Keeping warm is fine.
+L4 put=- kind=style offer example=no
+T4 P | Warm is fine.
+L3 - = answer
+T5 I | So, to start: how do you fit in the group?
+L4 put=relationship kind=ask example=no
+T6 P | A friend of Teodora's, we sang in the same choir for years.
+L3 relationship = answer
+T7 I | Lovely. What kind of trip are you after?
+L4 put=trip-vibe kind=ask example=no
+T8 P | A mix, mostly city.
+L3 trip-vibe = thin
+T9 I | You said a mix — what would the rest of it be?
+L4 put=trip-vibe kind=follow-up example=no carries=«mix»
+T10 P | A city I can walk, and a day near the sea.
+L3 trip-vibe = answer
+T11 I | What do you most want from this trip?
+L4 put=desire#1 kind=ask example=no
+T12 P | What sort of thing do people say?
+L3 desire#1 = request-example
+T13 I | Only examples: a slow morning somewhere, or a day on the water. What would yours be?
+L4 put=desire#1 kind=asked-for example=yes example-text=«a slow morning somewhere, or a day on the water»
+T14 P | Long dinners with the whole group.
+L3 desire#1 = answer
+T15 I | Here is your form, filled in.
+L4 put=- kind=give-back example=no
+--- record
+V relationship = a friend of Teodora's, we sang in the same choir for years
+V trip-vibe = a mix, mostly city; a city I can walk, and a day near the sea
+V desire#1 = long dinners with the whole group

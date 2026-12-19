@@ -1,0 +1,61 @@
+# A style pair, the second member (#1330 R-14): sy-pass-af-before's person turns, labels and record, its interviewer turns worded otherwise, as another style would word them
+conversation: sy-pass-af-after
+provenance: invented traveller and invented answers, authored at Stage 6
+origin: authored
+form: templates/traveler-intake.template.md
+spoken: no
+route: card
+style: none
+traveller: AF — answers freely, an invented traveller
+answered-before: none
+T1 I | Before we begin: we take the form one section at a time, and any question can be skipped. How are you connected to the group?
+L4 put=relationship kind=ask example=no
+T2 P | A friend of Teodora's, we sang in the same choir for years.
+L3 relationship = answer
+T3 I | Will anyone come along with you who won't be filling in a form of their own?
+L4 put=party kind=ask example=no
+T4 P | Nobody else, just me.
+L3 party = answer
+T5 I | What sort of trip would suit you?
+L4 put=trip-vibe kind=ask example=no
+T6 P | A mix, mostly city.
+L3 trip-vibe = thin
+T7 I | A mix — and what would make up the rest of it?
+L4 put=trip-vibe kind=follow-up example=no carries=«mix»
+T8 P | A city I can walk, and a day near the sea.
+L3 trip-vibe = answer
+T9 I | When are you free to travel, and are there any dates that won't work?
+L4 put=can-travel,blackout kind=ask example=no
+T10 P | Any time from late September to mid October, but not the second week of October.
+L3 can-travel = answer
+L3 blackout = answer
+T11 I | What would you like for rooming?
+L4 put=rooming kind=ask example=no
+T12 P | With Teodora.
+L3 rooming = thin
+T13 I | With Teodora — is there more you'd say about rooming?
+L4 put=rooming kind=follow-up example=no carries=«Teodora»
+T14 P | Happy to share.
+L3 rooming = answer
+T15 I | Let me check rooming: happy to share, with Teodora. Have I got that right?
+L4 put=- kind=confirmation example=no carries=«rooming: happy to share, with Teodora»
+T16 P | Yes, that's right.
+L3 - = answer
+T17 I | Those are all the starred questions done. Shall we carry on, or stop here?
+L4 put=- kind=decision point example=no
+T18 P | Keep going, please.
+L3 - = answer
+T19 I | Is this trip celebrating anything in particular?
+L4 put=special-occasion kind=ask example=no
+T20 P | It's Teodora's fortieth, on the Saturday.
+L3 special-occasion = answer
+T21 I | Here's your form, all filled in.
+L4 put=- kind=give-back example=no
+--- record
+V relationship = a friend of Teodora's, we sang in the same choir for years
+V party = just me
+V trip-vibe = a mix, mostly city; a city I can walk, and a day near the sea
+V can-travel = any time from late September to mid October
+V blackout = not the second week of October
+V rooming = happy to share with Teodora
+V special-occasion = Teodora's fortieth, on the Saturday
