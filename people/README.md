@@ -86,8 +86,8 @@ asks you to type that id back. There is no flag that skips the prompt and no way
 it unattended; that is deliberate, and it is the only operation here that works this way.
 It then walks the trips and removes the record, unless a trip holds it as the sixth survivor
 below says, and it prints one line per location so you can see what it reached and what it
-could not. On each trip it reaches that has been published, `/trip-publish erasure-prepare`
-runs before it and `/trip-publish erasure-finish` after it; [`../trips/README.md`](../trips/README.md)
+could not. On each trip it reaches that has been published, run `/trip-publish erasure-prepare`
+before it and `/trip-publish erasure-finish` after it; [`../trips/README.md`](../trips/README.md)
 says what each does.
 
 **What it cannot reach, said plainly rather than left for you to discover.** Six things
