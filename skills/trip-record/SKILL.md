@@ -4,7 +4,7 @@ description: Record what you know about a trip — traveler profiles, third-part
 argument-hint: profile|person|travelers|destination|mode|group|fact ...
 disable-model-invocation: true
 allowed-tools: Bash(ls:*), Bash(grep:*), Bash(date:*), Read, Write, Edit, Task
-disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh:*), Bash(bash:*), Bash(sh:*), NotebookEdit]
+disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh:*), Bash(bash:*), Bash(sh:*), NotebookEdit, Bash(curl:*), Bash(wget:*), WebFetch]
 ---
 
 # /trip-record
@@ -70,7 +70,7 @@ choose; `argument-hint`, which carries as much of this file's verb list as the i
 and is graded as a **pair** with the `description` beside it pointing at
 `reference/command-reference.md` for the rest, so editing either half alone is what breaks it; and
 every entry of `disallowed-tools`, which denies the publish script directly and through `bash` and
-`sh`.
+`sh`, and the network through `curl`, `wget` and `WebFetch`.
 
 **What `disallowed-tools` does at runtime was an open question here, and `ADR-007` has closed
 it.** Its 2026-09-11 amendment discharged the tool-list question by **quoting the published

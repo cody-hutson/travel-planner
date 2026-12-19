@@ -97,11 +97,19 @@ C14, C22, C23 and C26. Six decision records quote the set at its four earlier me
 `ADR-016`, `ADR-025`, `ADR-026`, `ADR-027` and `ADR-029` — and none is corrected.
 
 **The grade record.** `examples/interview-conversations/grade-record.txt` holds one block for each
-of the six generated conversations of the sixth sitting, each graded at grader draw 1 against the
-dimensions. The rubric and the gate are rebuilt since, so every block reads stale against the
-rubric. The record is regraded at the gate sitting, which has not been held: no draw has a result
-under the rebuilt gate. The suite reports no rating-ask or style-offer finding on any of those six
-conversations, so none awaits the operator's adjudication.
+of the gate sitting's 18 graded draws, and those 18 conversations replace the six of the sixth
+sitting, which were graded at grader draw 1 against the dimensions and read stale against the
+rebuilt rubric. The six blocks, their conversations and their fence rows leave the record, and the
+repository's history keeps them, as the rubric states for a replaced grade; the draws ledger keeps
+every sitting's draws lines.
+
+**The gate sitting's result.** Its 18 graded draws were made at `3f91abf`, three for each
+traveller, and two more were voided for traveller fidelity and are named in the ledger. 17 read
+PASS. `gen-te-2` reads an `F-6` breach at turn 57 on the compare: the detail repeats the category's
+word "Rest", with nothing invented or lost. The operator read it at Stage 9 as not standing, so all
+seven conditions are met under that reading, which the block's adjudication entry carries beside
+the breach. The record cannot yet carry an operator's reading of a compare-derived floor, a named
+limit.
 
 **Answer sheets.** `examples/interview-conversations/sheets/` holds one answer sheet for each test
 traveller, written before any draw: what the traveller knows and will do on its form, never which
@@ -149,12 +157,17 @@ the form blob its `conduct-revision` line names, never from the live form, and a
 read is a FAIL; `.github/workflows/artifact-schema.yml` checks out with `fetch-depth: 0`, so an
 earlier blob is in the clone. New arms, with their controls, read the entries, the return and the
 rating line, the styles and the style offer, the follow-up and example bounds and the depth
-signal. The controls in `RB4.D`, `RB5`, `RB7`, `RB-RA` and `CF-PIN` now build their plants from
-the record they read and grade only what a plant adds, so a real finding on the record no longer
-turns one red. Never-carry 5 exempts the floor-one token only where it is the whole value of a
-floor-one line inside a block of the grade record and equals the floor the rubric declares for
-that block's form. `scripts/test-publish-guard.sh` arms K5 and U6 hold both entries files
-git-ignored, each beside a control.
+signal. The controls in `RB4.D`, `RB5`, `RB7`, `RB-RA` and `CF-PIN` now grade only what a plant
+adds, so a real finding on the record no longer turns one red, and those of `RB7`, `RB-RA` and
+`CF-PIN` build their plants from the record they read. The controls of `CF9`, `RB4`, `RB5` and
+`RB4.D` choose their subject by a stated criterion, never by position: where the record need not
+hold a subject of that kind, a draw of the retired form or a block of dimension lines, they plant
+on a copy of the new authored conversation `case-plain-answers.txt`, promoted to one. `CF2`'s
+control removes every generated row of one traveller, not one row, and `RB7`'s header plant
+follows what the header holds. Never-carry 5 exempts the floor-one token only where it is the
+whole value of a floor-one line inside a block of the grade record and equals the floor the rubric
+declares for that block's form. `scripts/test-publish-guard.sh` arms K5 and U6 hold both entries
+files git-ignored, each beside a control.
 
 **What did not move.** The five suite sites that read `ANSWERED()` on a bullet's own line — four
 inline predicates and the horizon arm's `HZ_NOTVAL` — read as they did at 0.84.0, and were not
@@ -162,6 +175,11 @@ moved to the data model's whole-value reading, which reads a value's continuatio
 rubric states the depth floor in both terms instead: on a record the two agree, and on a profile
 file the suite's reading puts the same boundary at 2 on the trip form and 1 on the person form.
 Moving them is a follow-up candidate.
+
+**`/trip-record` and `/trip` deny `curl`, `wget` and `WebFetch`.** Each file's `disallowed-tools`
+adds `Bash(curl:*)`, `Bash(wget:*)` and `WebFetch` after `NotebookEdit`. It is a declared,
+turn-scoped removal, as `ADR-007` § *Context* states: durable blocking still needs a
+permission-settings deny rule, which this repository does not ship. No other verb's list changes.
 
 **Size fence.** Read against `v0.84.0`, the previous release tag,
 `CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists new rows for
@@ -173,14 +191,15 @@ size plus its 10% headroom; the follow-up and example bounds, with rule 18, took
 the row was re-pinned at 27,293. It now measures 26,790. `reference/interview-rubric.md` is new to
 the fence at 22,119 bytes. It measured 11,878 at 0.84.0, under the class floor; the rebuild took it
 to 19,985, and condition 7's bound on what a traveller loses within one style's draws to 20,108, so
-its row was seeded at that size plus its 10% headroom. `skills/trip-record/SKILL.md` grew 13,307 to
-492,007, beneath its 524,978 row, so its row was not re-pinned. The other fenced files this
+its row was seeded at that size plus its 10% headroom. `skills/trip-record/SKILL.md` grew 13,400 to
+492,100, beneath its 524,978 row, so its row was not re-pinned. The other fenced files this
 release grew stand beneath their rows: `reference/data-architecture.md` grew 2,810 to 142,041,
 beneath 147,099; `reference/adr/ADR-045-interview-conversation-conduct.md` 2,159 to 73,675, beneath
 78,668; `reference/adr/ADR-012-people-library.md` 1,076 to 140,034, beneath 150,274;
 `templates/person-intake.template.md` 275 to 20,287, beneath 22,014; `CLAUDE.md` 246 to 91,244,
-beneath 97,553; `reference/data-model.md` 158 to 237,347, beneath 246,314; and
-`reference/site-layout-spec.md` 124 to 81,975, beneath 89,911. No other fenced file grew, and
+beneath 97,553; `reference/data-model.md` 158 to 237,347, beneath 246,314;
+`reference/site-layout-spec.md` 124 to 81,975, beneath 89,911; and `skills/trip/SKILL.md` 38 to
+115,175, beneath 118,008. No other fenced file grew, and
 `templates/traveler-intake.template.md` fell 107 to 21,067.
 
 ## [0.84.0] — 2026-12-04 — Travellers record what they disliked, and are told what earlier trips left on file
