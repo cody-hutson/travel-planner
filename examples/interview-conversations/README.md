@@ -118,6 +118,7 @@ case-single-re-ask                 authored  templates/traveler-intake.template.
 case-second-follow-up-as-doubt     authored  templates/traveler-intake.template.md  no  TE
 case-directed-follow-up            authored  templates/traveler-intake.template.md  no  AF
 case-follow-up-per-field           authored  templates/person-intake.template.md    no  TE
+case-plain-answers                 authored  templates/traveler-intake.template.md  no  AF
 rt-number                          authored  templates/traveler-intake.template.md  no  TE
 rt-no-number-then-skip             authored  templates/traveler-intake.template.md  no  TE
 rt-silence                         authored  templates/traveler-intake.template.md  no  TE
