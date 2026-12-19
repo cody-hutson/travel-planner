@@ -79,8 +79,9 @@ a normal state, not an error (see *Missing leanings* below).
 
 **Who may be named, and whose leanings count.** A traveler's leanings count
 only where they filled in their own form: their entry carries neither
-`[OPERATOR-PROVIDED]` nor `[THIRD-PARTY]` and is not a `PROFILE MISSING` gap.
-Anyone else contributes nothing to this artifact, named or anonymized: their
+`[OPERATOR-PROVIDED]` nor `[THIRD-PARTY]`, is not a `PROFILE MISSING` gap and
+does not carry `[OFF-PAGE]`, the mark of a traveller who asked to be left off
+the group's page. Anyone else contributes nothing to this artifact, named or anonymized: their
 leanings enter no candidate set, veto, love-count, coverage line or equity note,
 and no line describes them
 (`reference/adr/ADR-030-what-the-private-site-may-show.md` § 2). This binds every

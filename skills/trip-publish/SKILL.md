@@ -661,18 +661,21 @@ commit's timestamp as a metadata residual no revert reaches.
 
 The script's `list` evaluates it, outside `trip.freshness`, because what it compares crossed a channel
 (`reference/adr/ADR-035-site-transitions-and-refresh.md` § 1). It is report-only, and no verb of this
-command branches on it. It observes content identity — the organizer-confirm gate's own projection — so
-a rebuild or a touch that changes nothing visible reads current; its verdicts are the shipped freshness
+command branches on it. Against a record in this version's shape it compares the page key, a hash of
+the newest build's bytes as they sit on disk, so a touch, or a rebuild whose bytes come out the same,
+reads current, and a change to any byte, seen or not, reads behind. Against a record an earlier version
+wrote it compares that record's digest, over the itinerary text the earlier gate projected, so there a
+rebuild or a touch that changes nothing visible reads current. Its verdicts are the shipped freshness
 family's, compared as `skills/trip/SKILL.md` § *The freshness report* compares them. A record staged by
-a push and not yet put in place, a record that cannot be read, no record on this machine, and a record
-written under the earlier digest that no longer matches each leave the verdict undetermined, naming what
-could not be read. A record written under another reading of the page that no longer matches leaves it
-undetermined only where the page reads differently under the two readings, and reads behind otherwise.
-It says nothing about whether the page is
-served: `unpublish` leaves the record, and the status column carries that. It cannot observe a push
-made from another machine; text outside the
-projection — the coordination band and the declaration block, by design, and text a browser shows that
-the digest still drops, as the comment above `strip_to_itinerary_text` states.
+a push and not yet put in place, a record that cannot be read, no record on this machine, no local
+build, a build that cannot be keyed or projected, and a record written under the earlier digest that no
+longer matches each leave the verdict undetermined, naming what could not be read. A record written
+under another reading of the page that no longer matches leaves it undetermined only where the page
+reads differently under the two readings, and reads behind otherwise. It says nothing about whether the
+page is served: `unpublish` leaves the record, and the status column carries that. It cannot observe a
+push made from another machine, and against a record an earlier version wrote it cannot see text
+outside the projection — the coordination band and the declaration block, by design, and text a
+browser shows that the digest still drops, as the comment above `strip_to_itinerary_text` states.
 
 ### Never assert a publication state that was not observed
 

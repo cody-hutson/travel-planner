@@ -108,8 +108,9 @@ file is a restatement, and it is committed only because it is *derived and asser
 remembered: the same guard that grades the command surface recomputes the region above and fails on a
 divergence, so the eighth enumeration is held to the standard the other seven already meet.
 
-Three publish actions stay deliberately outside this surface and remain terminal commands you run
-yourself — creating the published repo, rotating its passphrase, and deleting it. ADR-007 § 4
+Four publish actions stay deliberately outside this surface and remain terminal commands you run
+yourself — creating the published repo, rotating its passphrase, deleting it, and confirming a
+change before it goes live. ADR-007 § 4
 dispositions every publish form one way or the other and records the reasoning.
 
 **When a verb is added, removed or renamed**, the command file's requirement table is the thing to

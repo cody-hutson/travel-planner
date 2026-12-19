@@ -3,6 +3,71 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.86.0] — 2026-12-19 — A traveller can ask to be left off the group's page, and the site says when a proposed change was not made
+
+**A traveller can ask to be left off the group's page, and the site says when a change it showed as
+waiting was given up.**
+
+- A traveller asks to be left off through `/trip-record profile`, which writes
+  `On the group's page:` under `## About you` in their trip file. Any answer but `show me` is a
+  refusal; a placeholder, an em dash or no line is none. The enrichment reconciler marks that
+  traveller's entry in `outputs/traveler-model.md` `[OFF-PAGE]` each time it builds it, reading the
+  refusal from the traveller's own file, and the destination shortlist neither names them nor counts
+  their leanings.
+- `/trip-record profile` runs the reconcile in the same act when a change narrows what the file
+  said: a change to an answered value, a removal or a refusal. A change that narrows nothing runs
+  none.
+- On a trip that declares approvers, a refusal recorded this way, with its reconcile, leaves the
+  plan's code unchanged: the page rebuilt after it waits for the organizer's confirmation of the
+  page, and for no approval.
+- When a change the site showed as waiting is given up before it publishes, the site says for
+  7 days, by the reader's clock, "The proposed change was not made. The plan published on <date>
+  stands." A change waiting for approval outranks that notice, and that notice outranks "updated".
+  A return to an earlier plan, shown as waiting and then given up, reads "The proposed change was
+  not made", and a revert that publishes reads "updated". A change the site never showed as waiting
+  announces nothing when it is dropped, and no date is rewritten.
+- When a push cannot stage the publish record it leaves, it names the cause it met and the act that
+  clears it, and pushes nothing. `reference/publishing-runbook.md` cautions that a sync client, such
+  as iCloud Drive, Dropbox or OneDrive, can change a trip's files while a push runs.
+- `CLAUDE.md` states what `confirm`'s terminal check does: it records an approval only from a
+  terminal, refuses a command run without one, and is no barrier against software on the
+  operator's own machine.
+- Erasing a person on a trip that has been published takes three steps:
+  `/trip-publish erasure-prepare`, then `/trip-record erase`, then `/trip-publish erasure-finish`.
+  `people/README.md` says so where it describes the delete path.
+- `reference/adr/ADR-059-the-declared-approvers-approve-the-plan-only.md` records the approval gate
+  as v0.84.1 shipped it and is Accepted, and each earlier record it supersedes in part is marked at
+  the text it replaces, `ADR-010` § 5's `extend-seam` band on the gate surface among them: there the
+  decision function replaces the seam. `reference/schemas/travel-site.md`,
+  `reference/site-layout-spec.md` and `skills/trip-publish/SKILL.md` § *list* now describe the
+  engine as it runs: the page `/trip site` builds carries no approval pair, and a push of a page
+  keyed in this version's shape reads its bytes as they sit on disk. `ADR-010` § 5 says that the
+  change-confirmation gate it describes is read only where an earlier version's records are.
+
+**Downgrade.** The publish record gains one optional line. A version of the engine before this one
+cannot read a record that carries it and holds the push.
+
+**Size fence.** Read against `v0.85.0`, the previous release tag, `CH_EMIT=growth bash
+scripts/test-corpus-hygiene.sh` lists one row raised, none new, lowered or dropped, and no file owes
+a row it lacks. `reference/adr/ADR-035-site-transitions-and-refresh.md` was re-pinned from 22,378 to
+25,189 bytes: the amendment entry `reference/adr/README.md` § *Convention* requires, recording the
+gate v0.84.1 shipped, took it to 22,899, past a ceiling that had left 208 bytes of headroom.
+`reference/adr/ADR-059-the-declared-approvers-approve-the-plan-only.md` carries no row: the row of
+26,102 its proposed draft was given in this release was removed when the record was accepted, and at
+17,798 bytes it stands beneath the 20,000-byte on-demand floor. The other files this release grew
+stand beneath their rows: `CLAUDE.md` grew 446 to 94,645, beneath 97,553; `agents/00-enrichment.md`
+584 to 82,165, beneath 82,813; `people/README.md` 204 to 20,699, beneath 22,545; `ADR-010` 2,521 to
+46,035, beneath 46,051; `ADR-028` 1,373 to 82,451, beneath 85,334; `ADR-029` 3,285 to 63,086,
+beneath 64,173; `ADR-031` 1,449 to 52,659, beneath 55,113; `ADR-038` 1,590 to 69,724, beneath
+74,948; `reference/adr/README.md` 349 to 29,644, beneath 31,148; `reference/data-model.md` 771 to
+238,118, beneath 246,314; `reference/site-layout-spec.md` 707 to 83,391, beneath 89,911;
+`skills/trip-publish/SKILL.md` 419 to 54,754, beneath 61,107; and `skills/trip-record/SKILL.md`
+2,699 to 496,264, beneath 524,978. No other ceiling was raised.
+
+**Size fence at 0.84.1.** That release's entry did not state the re-pin it made. Read against
+`v0.84.0`, `skills/trip-publish/SKILL.md` was re-pinned from 48,711 to 61,107 bytes, the file having
+grown from 48,605 to 54,335 in that release; no other row moved.
+
 ## [0.85.0] — 2026-12-06 — An interview offers its styles, asks once for a rating, and keeps a count of its own turns
 
 **An interview now says before its first question what its end holds and offers three styles,

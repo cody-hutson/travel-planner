@@ -95,7 +95,7 @@ same reader. Rows stand in byte order of the path.
 64173      reference/adr/ADR-029-group-approval-return-and-threshold.md
 51958      reference/adr/ADR-030-what-the-private-site-may-show.md
 55113      reference/adr/ADR-031-site-phase-model.md
-22378      reference/adr/ADR-035-site-transitions-and-refresh.md
+25189      reference/adr/ADR-035-site-transitions-and-refresh.md
 41376      reference/adr/ADR-037-group-snapshot.md
 74948      reference/adr/ADR-038-contact-emergency-group-visibility.md
 34208      reference/adr/ADR-041-third-party-roster-standing.md

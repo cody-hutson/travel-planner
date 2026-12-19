@@ -62,7 +62,11 @@ stop noticing.
 folder: it substitutes that person's identifying values at every location its own reach table
 names, rewrites their `travelers/` profile as a tombstone and removes the file of interview
 entries beside it, deletes their record in [`../people/`](../people/README.md) and the record's
-own entries file, and removes the built site and the publish staging clone. The
+own entries file, and removes the built site and the publish staging clone. On
+a trip that has been published, run `/trip-publish erasure-prepare` before it, which takes any
+hosted preview down and keeps a private copy of the plan, and `/trip-publish erasure-finish` after
+it, which carries the group's recorded approvals over where the erasure changed nothing else and
+removes that copy. The
 roster row survives and the party size is unchanged — the person travelled. What the sweep cannot
 reach it names, rather than implying it was total. It is the operation the archive freeze still
 lets through, it runs only when you type the record's id at a terminal, and nothing it destroys can

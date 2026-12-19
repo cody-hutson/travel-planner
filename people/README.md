@@ -87,7 +87,9 @@ it unattended; that is deliberate, and it is the only operation here that works 
 It then walks the trips, removing the file of interview entries beside their traveller file on
 each trip it reaches, and removes the record and its own file of entries, unless a trip holds
 them as the sixth survivor below says. It prints one line per location so you can see what it
-reached and what it could not.
+reached and what it could not. On each trip it reaches that has been published, run
+`/trip-publish erasure-prepare` before it and `/trip-publish erasure-finish` after it;
+[`../trips/README.md`](../trips/README.md) says what each does.
 
 **What it cannot reach, said plainly rather than left for you to discover.** Six things
 survive it, and the last three survive for a different reason than the first three. A trip

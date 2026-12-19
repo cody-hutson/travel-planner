@@ -1,6 +1,10 @@
 # ADR-002: Living-site refresh — secret model, client-side ambient data, 0-plaintext-leak under automation
 
-- **Status:** Accepted (2026-07-12)
+- **Status:** Accepted (2026-07-12). **Superseded in part (2026-12-19, Saturday)** — Decision 3, as far as it
+  has each push carry a group-approved change, by
+  [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): a preview push carries a proposed
+  change's page, as ciphertext, beside the live site. The rest of that decision, and every other part
+  of this record, stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the Living-site epic (#60); this ADR is its milestone-head security gate (#66). The "establish the ADR-home convention" item from #66 is satisfied by ADR-001 and is not repeated here.
 
@@ -71,7 +75,10 @@ Re-publish fires on an **async traveler-update / plan-change event**, not on a w
 timer (those are handled client-side per Decision 2). The flow: a plan change is proposed and
 group-approved (the approval mechanism is out of scope for this ADR — tracked in #77), then the
 Mac mini re-bakes the site from local plaintext, re-encrypts, runs the pre-push guard, and
-pushes ciphertext. Event-driven republish keeps pushes rare and meaningful.
+pushes ciphertext. Event-driven republish keeps pushes rare and meaningful. *(Superseded in part
+(2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md), as far as each push
+carries a group-approved change: a preview push carries a proposed change's page, as ciphertext; the
+rest of this decision stands.)*
 
 ### 4. 0-plaintext-leak invariant under automation
 
@@ -95,6 +102,8 @@ Established by ADR-001 (`reference/adr/`); this ADR consumes it. No separate con
 - Client-side ambient data gives a "living" feel with no re-bake and no standing server —
   efficient in tokens and compute.
 - Event-driven republish makes each push a meaningful, group-approved change rather than timer noise.
+  *(Superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): a
+  preview push is not group-approved.)*
 - The guard's fail-closed posture carries into automation unchanged; a failure degrades to
   "stale but safe," never to a leak.
 
@@ -123,3 +132,14 @@ Established by ADR-001 (`reference/adr/`); this ADR consumes it. No separate con
 - Current model: `scripts/publish-trip-site.sh` (StatiCrypt encryption, passphrase resolution,
   the `verify_ciphertext` guard), `scripts/test-publish-guard.sh` (guard regression tests), `SECURITY.md`.
 - ADR-001 (`reference/adr/README.md`) — established the ADR convention.
+
+## Amendment history
+
+**Amendment (2026-12-19, Saturday) — the `Status:` line, Decision 3 and its consequence that each push is a
+group-approved change: the partial supersession by
+[ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) recorded; no decision changes here.**
+Since v0.84.1, `preview` pushes a proposed change's page, as ciphertext, beside the live site, before
+any approval, and `preview --remove` takes it down. The trigger Decision 3 chose, an event rather than
+a timer, and every other decision stand. This amendment records the decision and takes none: the
+`Status:` line carries it, and an inline marker stands at each superseded text, which is retained as
+decided.

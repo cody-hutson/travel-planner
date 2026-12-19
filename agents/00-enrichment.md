@@ -341,6 +341,13 @@ link against. Specifically:
     is precisely the capture that grant refuses. An `[OPERATOR-PROVIDED]` entry
     for a traveler expected to file *does* carry the line, as `unknown` until
     their profile arrives.
+- **A refusal is re-derived on every entry, every run.** Where a traveller's own file
+  answers `On the group's page` with a value other than `show me` — not a
+  placeholder, not an em dash — (`reference/data-model.md` § *Field Scope*, key
+  `group-page`), write `[OFF-PAGE]` on that traveller's entry heading, and where it
+  does not, write none. Read it from the file each time you build the entry — never
+  carry it from the model you are replacing, and never drop it because the entry was
+  re-derived: the file is the traveller's statement, and the model only repeats it.
 - **Write `outputs/traveler-model.md` as `[DERIVED]`.** This is a derived
   projection refreshed from the current source files whenever they change; every
   entry projected from a `travelers/<traveler>.md` file holds no independent state

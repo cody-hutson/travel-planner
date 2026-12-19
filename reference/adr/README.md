@@ -284,6 +284,7 @@ so each group stays in number order.
 | [ADR-003](ADR-003-group-coordination.md) | Group coordination — change representation, approval workflow, notification, privacy | Accepted |
 | [ADR-010](ADR-010-per-traveler-approval-collection.md) | Per-traveler approval collection — transport over server, the attestation ceiling, and the unnamed channel | Accepted |
 | [ADR-029](ADR-029-group-approval-return-and-threshold.md) | Group approval — the inbound return as an operator-mediated crossing, approvals the organizer records against a declared threshold, and one decision of ADR-003 superseded in part | Accepted |
+| [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) | The declared approvers approve the plan only — approvals bind the plan's sources with the group-only sources left out, the organizer's confirmation binds the whole page, every page meets one gate, and a change dropped before it publishes is announced as not made | Accepted |
 
 ### The traveller journey
 

@@ -1,6 +1,13 @@
 # ADR-029: Group approval — the inbound return as an operator-mediated crossing, approvals the organizer records against a declared threshold, and one decision of ADR-003 superseded in part
 
-- **Status:** Accepted (2026-09-27)
+- **Status:** Accepted (2026-09-27). **Superseded in part (2026-12-19, Saturday)** by
+  [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): § *Decision* 3, step 6, as far
+  as it holds for the approvals a change that leaves the plan's sources as published, which is where
+  [ADR-038](ADR-038-contact-emergency-group-visibility.md) § 4's supersession of that step, for a
+  change that only removes or narrows what the group sees about a person, takes effect; step 7 and
+  § *Decision* 6, as far as they fix what the render states; § *Decision* 5, as far as its digest is
+  taken over the page; and § *Decision* 3's re-dating of a change abandoned before any approval. The
+  rest of each, and every other part of this record, stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #718, the head design gate of the *Group approval engagement layer* milestone
   (#34), under the group-approval epic (#1297). The collection build that conforms to this record
@@ -384,8 +391,8 @@ Answers #718's second criterion. The flow, as a numbered step table:
 | 3 — Share | the organizer, to the group's thread | posts the change summary and the approval line, exactly as `ADR-003` § 2 already has them share the summary | none — operator-mediated, outbound |
 | 4 — Reply | each traveller who approves, in the thread | replies with that line; `withdraw <64 hex>` retracts; silence and refusal leave the plan held | none — V-2's traveller-side leg |
 | 5 — Record | the organizer, at a terminal | runs `confirm`, extended: selects a declared approver, pastes their line and types `CONFIRM`; the line is refused if it fails the grammar, or if its code is not the current outgoing digest, which is named as stale; on acceptance one `organizer-stated` record is appended and the running count is shown | `confirm` — terminal-only, no override flag, on CH-3 |
-| 6 — Gate | the engine | `update` proceeds only on `confirmed`: distinct declared approvers, each counted by their latest record for the outgoing digest, reach the threshold | S2 and S3 |
-| 7 — Render | the engine, to the travellers | the `updated` notice carries the approval count and the approval code, with one static statement that names the organizer as the source of the count and shows no threshold — for example *"k approvals, as stated by the organizer"*, never *"k travellers approved"* | CH-1 |
+| 6 — Gate | the engine | `update` proceeds only on `confirmed`: distinct declared approvers, each counted by their latest record for the outgoing digest, reach the threshold *(superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md), for a change that leaves the plan's sources as published, and with it by [ADR-038](ADR-038-contact-emergency-group-visibility.md) § 4, for a change that only removes or narrows what the group sees about a person in a source left out; the rest of this step stands)* | S2 and S3 |
+| 7 — Render | the engine, to the travellers | the `updated` notice carries the approval count and the approval code, with one static statement that names the organizer as the source of the count and shows no threshold — for example *"k approvals, as stated by the organizer"*, never *"k travellers approved"* *(superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md), as far as the count and the code ride the `updated` notice: a version line on every pushed page carries them, beside the change's number and its dates; the rest of this step stands)* | CH-1 |
 
 - A withdrawal recorded after the change has published un-publishes nothing, and the organizer
   decides whether to revert. It re-dates nothing either — the approval record keeps its date, and
@@ -394,7 +401,10 @@ Answers #718's second criterion. The flow, as a numbered step table:
   date and abandoned before any approval. Then a terminal act on the published plan that leaves
   the threshold met, a withdrawal among them, re-dates the record at the act, so the `pending`
   notice that change raised clears and the site shows the unchanged plan as recently updated, with
-  its own count and code, for up to seven days — the trade a revert already makes.
+  its own count and code, for up to seven days — the trade a revert already makes. *(Superseded in
+  part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) § 7, as far
+  as the re-dating: a change the site showed as waiting and then dropped is announced as not made,
+  and no record is re-dated; the rest of this bullet stands.)*
 - **Privilege split.** Declaring who approves is policy, and may be agent-addressable. Recording
   that someone approved is an attestation: **EXCLUDED `ADR-007 §2`, terminal-only, with no override
   flag** — the reason `ADR-007` § 4 row 11 already gives for `confirm`. With no declaration, this
@@ -435,7 +445,10 @@ Answers #718's third and fourth criteria.
 
 - The digest an approval binds is SHA-256 over the itinerary-content projection the gate already
   computes, carried in full as 64 lowercase hex characters. It is one value for the gate, the
-  carried line and the render.
+  carried line and the render. *(Superseded in part (2026-12-19, Saturday) by
+  [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) § 2, as far as the projection:
+  the digest is taken over the plan's sources and the trip's state, and the gate reads a key of the
+  page beside it; SHA-256, carried in full, stands.)*
 - CRC-32 leaves the approval path. The recommended route is the one-body swap `_digest_of`'s
   comment names, using perl's core `Digest::SHA`: perl is already required, and this sidesteps
   the BSD and GNU dialect split the comment cites.
@@ -465,7 +478,10 @@ Answers #718's fourth criterion.
   appending exactly one record. Whether it trims surrounding whitespace or folds the verb's case
   before the check is #719's to decide, bounded by the allowlist's purpose: no normalization may
   admit a byte that could carry a name, a need or a URL.
-- **The render (CH-1) gains at most two values: the approval count and the approval code.** Both
+- **The render (CH-1) gains at most two values: the approval count and the approval code.**
+  *(Superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) § 6:
+  the version line also carries the change's number and its dates; the rest of this decision
+  stands.)* Both
   are name-free, the threshold never reaches the render, and the pair is exactly `ADR-025` § 4's
   *"an aggregate count paired with a content digest"*. The `updated` notice's one static statement
   names the organizer as the source of the count and shows no threshold.
@@ -710,3 +726,14 @@ taken under the engine's reading; no decision changes.** It read as true of ever
 the `*)` abort message keeps its *"no organizer confirmation covers it"* wording under a
 declaration. Since the reading version, a declared trip whose records name an earlier reading is
 told that the reading changed instead; `_reading_measured` and the arms S33d–S33f state where.
+
+**Amendment (2026-12-19, Saturday) — the `Status:` line, § *Decision* 3 (steps 6 and 7, and the re-dating
+bullet), § *Decision* 5 and § *Decision* 6: the partial supersession by
+[ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) recorded, and [ADR-038](ADR-038-contact-emergency-group-visibility.md) § 4's of step 6 with it; no decision changes here.** v0.84.1 shipped the
+gate ADR-059 states: approvals bind the plan's sources, the organizer's confirmation binds the page,
+and a version line on every pushed page states the change's number and its dates beside the count
+and the code. ADR-059's notice replaces the re-dating. ADR-038 § 4 superseded step 6 for a change
+that only removes or narrows what the group sees about a person, to be recorded here when the
+replacement gate shipped; it takes effect with ADR-059's, as far as such a change falls in a source
+left out. This amendment records those decisions and takes none: the `Status:` line carries them,
+and an inline marker stands at each superseded text, which is retained as decided.

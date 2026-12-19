@@ -11,7 +11,10 @@
   `outputs/traveler-model.md`. The rest of § 4 — no traveller identity at the render, not even
   pseudonymously, and no approval attribution — and every other decision stand. The superseded
   text is retained as decided, with an inline marker pointing forward, per
-  `reference/adr/README.md` § *Convention*.
+  `reference/adr/README.md` § *Convention*. **Superseded in part (2026-12-19, Saturday)** — § 5's
+  band on the gate surface, by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md),
+  whose § 4 decision function replaces the seam there. The render surface still extends the
+  Coordination Notice component, and the rest of this record stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #88, under the group-coordination epic (#77). This record is the prerequisite
   architecture decision #88's first acceptance criterion requires, and it is that card's whole
@@ -257,17 +260,23 @@ the only admissible signal of who approved. Nothing decided above or below chang
 
 ### 5. The abstraction band is `extend-seam`, not `new-abstraction`
 
+*(Superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md)
+on the gate surface, where its § 4 decision function replaces the seam; on the render surface the band
+stands.)*
+
 The 2026-08-30 readiness note recorded a concern that #88's remediation implies a `new-abstraction`
 against the `extend-seam` band of the existing publish path — "the seam a new collection abstraction
 would duplicate." **That concern does not materialize.**
 
 #552 built its organizer-confirm gate in this release specifically so that a later replacement would
-be a substitution at a named seam rather than an excavation: the decision rule lives in the body of
+be a substitution at a named seam rather than an excavation: the decision rule lived in the body of
 `change_confirmation_state`, while `require_change_confirmation`, the one call line in `cmd_update`
-that reaches it, its five-token vocabulary and its allowlist-proceed / wildcard-abort structure sit
-outside it and are indifferent to how a confirmation was obtained. A collection mechanism replaces
+that reached it, its five-token vocabulary and its allowlist-proceed / wildcard-abort structure sat
+outside it and were indifferent to how a confirmation was obtained. A collection mechanism replaced
 that function's body; the one that shipped reached further, as the amendment at the end of this
-section records. On the render side, #551's Coordination Notice component is the extension point for
+section records. No call line reaches that gate now: every push meets the decision function
+[ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) § 4 states, and
+`change_confirmation_state` is read only where an earlier version's records are. On the render side, #551's Coordination Notice component is the extension point for
 any additional coordination state, and it already exists.
 
 **The band is `extend-seam` on both surfaces.** This matters to sequencing, not just to bookkeeping:
@@ -280,8 +289,8 @@ vocabulary four-token, and it was when this record landed. #1184 added a fifth t
 `undetermined`, and the count is corrected in place. `undetermined` means that whether the
 itinerary moved is unknown rather than known to have moved; the conditions under which the gate
 emits it are stated beside `change_confirmation_state` in `scripts/publish-trip-site.sh` and
-pinned by group S of `scripts/test-publish-guard.sh`. It is computed on every
-run and never written to disk. `require_change_confirmation` aborts on it with an arm of its own,
+pinned by group S of `scripts/test-publish-guard.sh`. It is computed where the state is
+read and never written to disk. `require_change_confirmation`'s body aborts on it with an arm of its own,
 because the wildcard arm's message asserts that the content differs, and `cmd_confirm` refuses it
 before the terminal check and the prompt; the proceed allowlist is unchanged, and the token is not
 an exemption.
@@ -306,12 +315,14 @@ so that the digest an approval binds is SHA-256 rather than CRC-32, as that reco
 requires, and kept a CRC-32 baseline readable, so that a plan recorded before the change still
 matches itself; it extended `cmd_confirm` with the recording act for a trip that declares approvers,
 reached ahead of the command's nothing-pending refusal; and it added a guard,
-`require_render_approval_code`, that refuses a render stating half of the approval pair, either
+`require_render_approval_code`, that refused a render stating half of the approval pair, either
 field twice, or an approval code that is not the code of the itinerary it carries — and, on `update`
 of an approved change on a trip that declares approvers, a render stating neither. `cmd_publish`
-calls that guard before the repo is touched. In `cmd_update` the gate's call line became one call to
-`require_publish_guards`, which calls `require_change_confirmation` unchanged and then the guard, so
-the gate is still reached from one call line and relocating it is still moving that line. The second
+called that guard before the repo was touched. In `cmd_update` the gate's call line became one call to
+`require_publish_guards`, which called `require_change_confirmation` unchanged and then the guard, so
+the gate was still reached from one call line and relocating it was still moving that line. Since
+v0.84.1 a page states one code, the plan's, written into the copy each push sends, and the guard is
+gone ([ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md)). The second
 paragraph's sentence and its naming of the gate's call site are corrected in place, and the
 restatement closing the amendment above is corrected by this paragraph. What they were used to
 establish still holds: `require_change_confirmation`'s body, the five-token vocabulary and the
@@ -548,3 +559,21 @@ approvers, the baseline's own plan whose approvals meet the threshold reads `con
 instead. The vocabulary is settled design, so the sentence now names where it is stated rather than
 restating it (`reference/adr/README.md` § *Convention*, *What an amendment may add*). No decision
 moves: the band is still `extend-seam`, and the vocabulary still has five members.
+
+**Amendment (2026-12-19, Saturday) — § 5, the 2026-09-26 account of the replacement as it shipped:
+its render guard is gone; no decision moves.** The account said the collection build added
+`require_render_approval_code`, "that refuses a render stating half of the approval pair", and that
+`cmd_publish` "calls that guard before the repo is touched". Since v0.84.1 a page states one code,
+the plan's, written into the copy each push sends ([ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md)),
+so the guard and the pair it checked are gone. The account now speaks of the guard in the past tense
+and says when it went.
+
+**Amendment (2026-12-19, Saturday) — § 5's second paragraph and the 2026-09-25 account: the gate
+they describe is reached by no call line, and the gate surface's band moved.** The paragraph said the decision rule
+"lives in the body of `change_confirmation_state`" and named `require_change_confirmation` "the one
+call line in `cmd_update` that reaches it", and the account said the token "is computed on every
+run". Since ADR-059 `require_change_confirmation` has no caller, every push meets ADR-059's decision
+function, and the state is read only where an earlier version's records are, so both now speak of
+the gate in the past tense and name where the push gate is stated. The gate surface's band moved
+with it, as the `Status:` line and the marker under § 5's heading record: ADR-059 § 4's decision
+function replaces the seam. On the render surface the band is still `extend-seam`.

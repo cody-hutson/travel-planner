@@ -2,8 +2,11 @@
 
 - **Status:** Accepted (2026-09-25). **Superseded in part (2026-11-20, Friday)** — § *Decision* 4, as far as
   its clause keeps the enrichment row's `Output File` cell from naming the presence file, by
-  [ADR-054](ADR-054-a-roster-row-names-what-its-agent-writes.md). The rest of that decision, and every
-  other part of this record, stands.
+  [ADR-054](ADR-054-a-roster-row-names-what-its-agent-writes.md). The rest of that decision stands.
+  **Superseded in part (2026-12-19, Saturday)** — § *Decision* 1, as far as its row names `/trip-record` the
+  trip window's only writer, by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): a
+  gated verb's migration also writes the block, once, where it is absent. The rest of that decision,
+  and every other part of this record, stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the *derived blocks get an owner* milestone. This record is its gating decision.
 - **What this record is.** It decides the owner, inputs, repair and provenance of both derived
@@ -397,6 +400,11 @@ in Decision 1.
 > | Block | Writer | Condition |
 > |-------|--------|-----------|
 > | `[DERIVED]` — `### Effective Planning Days` | `/trip-record` | Computed, never authored: each of its lines is recomputed in place, or reported as not recomputable, naming the unreadable input's label, in the same act, by any invocation that records a change to one of that line's declared inputs — the anchor origin's `### Outbound` or `### Return` legs as the template declares them, or `## Accommodation`'s `Check-in time:` or `Check-out time:` — under standing rule 15, and no line is rewritten on account of an input the act did not change. A statement about the block's own values records the input it derives from. |
+
+*(Superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md), as
+far as the row names `/trip-record` the block's only writer: on an active trip that declares
+approvers, a gated verb's first run writes the whole block once, where it is absent, by the same
+derivation, and never rewrites a block that is present; the rest of this decision stands.)*
 
 It replaces the trip window's half of row 4. The per-traveller half leaves the table with its block
 (Decision 10).
@@ -1111,3 +1119,11 @@ locators and the numbers rule 15, rule 16 and reach row 31 are not amended: the 
 scopes every locator to `54586fd`, and § *Decision* has each slice derive its number at its own base.
 
 **Amendment (2026-11-22, Sunday) — § *Decision* 12 and § *References*: citations of the resolution ladder re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and § *Decision* 12's pointer to `G8` now names that file, and the *References* item is split so the ladder is listed under it. The *Context* sentence on where parallel releases were editing, and the two rejected exits under D-13, keep their citations as written: the first states what was true when this record was authored, and the others are rejected options' reasons.
+
+**Amendment (2026-12-19, Saturday) — the `Status:` line and § *Decision* 1: the partial supersession by
+[ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) recorded; no decision changes here.**
+On an active trip that declares approvers, the first run of a gated verb writes the
+`### Effective Planning Days` block once, where it is absent, by the derivation Decision 1 gives
+`/trip-record`, and never rewrites a block that is present; `/trip-record` stays the block's owner.
+This amendment records the decision and takes none: the `Status:` line carries it, and an inline
+marker follows the quoted row, which is retained verbatim.
