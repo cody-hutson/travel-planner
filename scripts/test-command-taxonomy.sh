@@ -216,8 +216,11 @@
 #     OF2 the ideation prompt counting a leaning from an entry marked [OFF-PAGE]
 #     OF3 profile's read declaration not naming the reconciler it runs on a narrowing
 #     OF4 the controls: each arm red on a copy carrying its defect, for its own reason
+#     OF5 profile not stating that a field line the file lacks is added under the form section
+#         Field Scope names, for `group-page` the traveller form's About you
+#     OF6 OF5's controls: each defect red on a copy, and a re-wrapped copy left green
 #
-#   TD  a verb declaring the roster block as a read disposes of the count in it
+#   TD a verb declaring the roster block as a read disposes of the count in it
 #                                                                          (group TD)
 #     TD0 population, region coverage, and BOTH matchers' sensitivity + specificity arms
 #     TD1 a verb declares `## Group` in its own read line and never says what it does
@@ -6286,15 +6289,28 @@ fi
 #        entries whose leanings do not count.
 #   OF3  /trip-record profile's read declaration names the reconciler it dispatches and bounds the
 #        dispatch to a narrowing step 5 finds, and no longer says it dispatches no agent.
+#   OF5  a traveller file with no `On the group's page` line can take a refusal: profile's step 3
+#        adds a field line the file holds no line for under its section, citing standing rules 7
+#        and 20; rule 7 admits that append under the `##` section Field Scope names; rule 20 gives
+#        the created line the field's current label; the one Field Scope row keyed `group-page`
+#        names About you, the section the design places it in; and the traveller form carries that
+#        heading once. The condition "the file holds no line for" is graded with the clause, since
+#        it is what keeps a file that holds the line at one line.
 # OF0 is the subject: the three files read. OF4 is the control: four copies under $WORK, each
 # with one defect — the rule moved among the exits, the rule deleted, the ideation mark renamed,
 # and profile's dispatch clause put back to "Dispatches no agent" — each turning its own arm red,
-# for its own reason.
+# for its own reason. OF6 is OF5's: five copies, each with one defect — step 3's clause made to
+# add nothing, step 3's condition dropped, rule 7's append sent to the end of the file, the row's
+# section changed, the form's heading renamed — each red for its own reason; and one copy that
+# must not fire, step 3 re-wrapped and the row's section cell re-padded, which reads green.
 #
 # WHAT THIS GROUP DOES NOT ESTABLISH. That a dispatched reconciler writes the mark, that the
 # projection passes it on, or that the ideation agent leaves the traveller out: firing is not
 # assertable from prompt text. The projection's handling of the mark is graded by
-# scripts/test-artifact-schema.sh group PJ, over fixtures.
+# scripts/test-artifact-schema.sh group PJ, over fixtures. Nor that profile, run on a traveller
+# file with no `On the group's page` line, ends with exactly one such line under About you, or
+# that a file holding the line keeps one: no verb runs here, so OF5 grades the statements that
+# outcome follows from, and the outcome itself stays ungraded until a live run of the verb.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
 echo "── Group OF — a refusal to be shown on the group's page stands where an entry is built and read, and profile says it runs the reconcile."
@@ -6305,6 +6321,19 @@ OF_PR="$CDIR/trip-record/SKILL.md"
 OF_RR='This role is **read-and-reconcile only**'
 OF_EX='**Three exits change a carried entry'
 OF_WHO='**Who may be named'
+OF_DM="$ROOT/reference/data-model.md"
+OF_TF="$ROOT/templates/traveler-intake.template.md"
+OF_S3='3. `Edit` — only those field lines change'
+OF_R7='7. **An append into a file that exists is taken with `Edit`'
+OF_R20='20. **A field of a written profile is read under its current label'
+OF_C3A='is added under its section'
+OF_C3C='a field the file holds no line for is added under its section'
+OF_C3T='(standing rules 7 and 20)'
+OF_C7='for a field `reference/data-model.md` § *Field Scope* classifies and the file holds no line for, under the `##` section that classification names'
+OF_C20="a line it creates takes the field's current label"
+# The section the design places `group-page` in (SD-14: "ends with exactly one such line, under
+# About you"). Held here because it is the outcome OF5 grades the corpus against.
+OF_SD14_SEC='About you'
 
 # of_enrich <file> -> "<rule paragraphs> <first rule line> <read-and-reconcile line> <exits line>
 # <keys from the exits on> <Second Role sections>". A paragraph ends at a blank line and a new one
@@ -6411,6 +6440,64 @@ of_mut_profile() {
     { print > dst }
     END { print d + 0 }' "$1"
 }
+# of_sd14 <trip-record file> <data-model file> <traveller form> -> "<step-3 items> <adds a missing
+# line> <only where the file holds none> <cites rules 7 and 20> <rule-7 items> <its section clause>
+# <rule-20 items> <its created-label clause> <group-page rows> <form headings for that row's
+# section> <that section>". Step 3 is read inside § profile; each item runs to the next numbered
+# line or blank line, its whitespace collapsed, so a re-wrap moves no verdict. Fenced lines are not
+# read.
+of_sd14() {
+  LC_ALL=C awk -v s3="$OF_S3" -v r7="$OF_R7" -v r20="$OF_R20" -v c3a="$OF_C3A" -v c3c="$OF_C3C" \
+    -v c3t="$OF_C3T" -v c7="$OF_C7" -v c20="$OF_C20" '
+    FNR == 1 { f++; cap = 0; fd = 0; ins = 0 }
+    f == 1 && /^```/ { fd = !fd; cap = 0; next }
+    f == 1 && fd { next }
+    f == 1 && /^## / { ins = (index($0, "## profile ") == 1); cap = 0; next }
+    f == 1 && cap && (/^[[:space:]]*$/ || /^[0-9]+\. /) { cap = 0 }
+    f == 1 && ins && index($0, s3) == 1 { n3++; cap = 3 }
+    f == 1 && index($0, r7) == 1 { n7++; cap = 7 }
+    f == 1 && index($0, r20) == 1 { n20++; cap = 20 }
+    f == 1 && cap == 3 { p3 = p3 " " $0 }
+    f == 1 && cap == 7 { p7 = p7 " " $0 }
+    f == 1 && cap == 20 { p20 = p20 " " $0 }
+    f == 2 && /^\|/ && index($0, "| `group-page` |") > 0 {
+      rows++; split($0, cl, "|"); sec = cl[4]; gsub(/^[ \t]+|[ \t]+$/, "", sec)
+    }
+    f == 3 && sec != "" && $0 == "## " sec { hn++ }
+    END {
+      gsub(/[[:space:]]+/, " ", p3); gsub(/[[:space:]]+/, " ", p7); gsub(/[[:space:]]+/, " ", p20)
+      printf "%d %d %d %d %d %d %d %d %d %d %s\n", n3, (index(p3, c3a) > 0), (index(p3, c3c) > 0), \
+        (index(p3, c3t) > 0), n7, (index(p7, c7) > 0), n20, (index(p20, c20) > 0), rows, hn, sec
+    }' "$1" "$2" "$3"
+}
+of_sd14_why() {
+  local n3 a3 c3 t3 n7 k7 n20 k20 rows hn sec
+  read -r n3 a3 c3 t3 n7 k7 n20 k20 rows hn sec <<<"$1"
+  if [ "${n3:-0}" -ne 1 ]; then printf 'step 3 of the profile section, opening "%s", was found %s time(s), expected 1' "$OF_S3" "${n3:-0}"
+  elif [ "${a3:-0}" -ne 1 ]; then printf 'step 3 adds no line for a field the file holds no line for'
+  elif [ "${c3:-0}" -ne 1 ]; then printf 'step 3 adds a field line without the condition that the file holds no line for it, so a file that holds the line would gain a second'
+  elif [ "${t3:-0}" -ne 1 ]; then printf 'step 3 does not cite standing rules 7 and 20 for the line it adds'
+  elif [ "${n7:-0}" -ne 1 ]; then printf 'standing rule 7 was found %s time(s), expected 1' "${n7:-0}"
+  elif [ "${k7:-0}" -ne 1 ]; then printf 'standing rule 7 admits no append, for a field the file holds no line for, under the section Field Scope names'
+  elif [ "${n20:-0}" -ne 1 ]; then printf 'standing rule 20 was found %s time(s), expected 1' "${n20:-0}"
+  elif [ "${k20:-0}" -ne 1 ]; then printf 'standing rule 20 does not give a line a verb creates the current label'
+  elif [ "${rows:-0}" -ne 1 ]; then printf 'the Field Scope row keyed group-page was found %s time(s), expected 1' "${rows:-0}"
+  elif [ "$sec" != "$OF_SD14_SEC" ]; then printf 'the Field Scope row keyed group-page places the field under "%s", not under %s' "$sec" "$OF_SD14_SEC"
+  elif [ "${hn:-0}" -ne 1 ]; then printf 'the traveller form carries %s "## %s" heading(s), expected 1, so the added line has no section to go under' "${hn:-0}" "$sec"
+  else printf 'ok'
+  fi
+}
+# of_mut_sd14 <old> <new> <line marker> <src> <dst> -> 1 where the first occurrence of <old> on a
+# line carrying <line marker> (any line, where the marker is empty) was replaced by <new>, 0 otherwise.
+of_mut_sd14() {
+  LC_ALL=C awk -v o="$1" -v n="$2" -v on="$3" -v dst="$5" '
+    d == 0 && (on == "" || index($0, on) > 0) {
+      i = index($0, o)
+      if (i > 0) { $0 = substr($0, 1, i - 1) n substr($0, i + length(o)); d = 1 }
+    }
+    { print > dst }
+    END { print d + 0 }' "$4"
+}
 
 OF_OK=1
 if [ ! -r "$OF_EN" ]; then
@@ -6476,6 +6563,51 @@ elif [ "$OF_FP" -ne 1 ]; then
   FAIL "OF4: MUST FIRE — with profile's clause put back to 'Dispatches no agent', OF3 read '${OF_WP:-nothing}'"
 else
   PASS "OF4: CONTROL — on copies, the rule moved ${OF_NM} line(s) among the exits reads as standing outside the rules that build every entry, the rule deleted reads as 0 paragraphs, the ideation mark renamed ($OF_NI) reads as not named, and profile's clause put back reads as dispatching no agent: each arm fires for its own reason"
+fi
+
+if [ ! -r "$OF_DM" ] || [ ! -r "$OF_TF" ]; then
+  FAIL "OF5: reference/data-model.md or templates/traveler-intake.template.md does not read — the Field Scope row and the form heading OF5 joins are absent"
+elif [ "$OF_OK" -eq 0 ]; then
+  FAIL "OF5: VERDICT WITHHELD — OF0 did not pass"
+else
+  OF5_WHY="$(of_sd14_why "$(of_sd14 "$OF_PR" "$OF_DM" "$OF_TF")")"
+  if [ "$OF5_WHY" != ok ]; then
+    FAIL "OF5: a traveller file with no line for the field — ${OF5_WHY:-the grader printed nothing}"
+  else
+    PASS "OF5: /trip-record profile adds a field line the file holds no line for under its section, only where it holds none (step 3, standing rules 7 and 20), and the one Field Scope row keyed group-page places it under About you, a heading the traveller form carries once. Text only: no verb runs, so the file a run leaves is not graded"
+  fi
+fi
+
+OF_Q1="$WORK/of-sd14-s3add.md"; OF_Q2="$WORK/of-sd14-s3cond.md"; OF_Q3="$WORK/of-sd14-r7.md"
+OF_Q4="$WORK/of-sd14-row.md"; OF_Q5="$WORK/of-sd14-form.md"; OF_Q6="$WORK/of-sd14-wrap.md"
+OF_Q7="$WORK/of-sd14-pad.md"
+OF_E1="$(of_mut_sd14 'is added under its' 'is left out of' '' "$OF_PR" "$OF_Q1")"
+OF_E2="$(of_mut_sd14 'a field the file holds no line for is added under its' 'a field is added under its' '' "$OF_PR" "$OF_Q2")"
+OF_E3="$(of_mut_sd14 'under the `##` section that' 'at the end of the file, as' '' "$OF_PR" "$OF_Q3")"
+OF_E4="$(of_mut_sd14 '| About you |' '| Anything else |' '`group-page`' "$OF_DM" "$OF_Q4")"
+OF_E5="$(of_mut_sd14 '## About you' '## About me' '' "$OF_TF" "$OF_Q5")"
+OF_E6="$(of_mut_sd14 'is added under its' 'is added under\n   its' '' "$OF_PR" "$OF_Q6")"   # awk -v reads \n as a line feed
+OF_E7="$(of_mut_sd14 '| About you |' '|   About you  |' '`group-page`' "$OF_DM" "$OF_Q7")"
+OF_W1="$(of_sd14_why "$(of_sd14 "$OF_Q1" "$OF_DM" "$OF_TF")")"
+OF_W2="$(of_sd14_why "$(of_sd14 "$OF_Q2" "$OF_DM" "$OF_TF")")"
+OF_W3="$(of_sd14_why "$(of_sd14 "$OF_Q3" "$OF_DM" "$OF_TF")")"
+OF_W4="$(of_sd14_why "$(of_sd14 "$OF_PR" "$OF_Q4" "$OF_TF")")"
+OF_W5="$(of_sd14_why "$(of_sd14 "$OF_PR" "$OF_DM" "$OF_Q5")")"
+OF_W6="$(of_sd14_why "$(of_sd14 "$OF_Q6" "$OF_Q7" "$OF_TF")")"
+OF_G=0
+case "$OF_W1" in 'step 3 adds no line'*) OF_G=$((OF_G + 1)) ;; esac
+case "$OF_W2" in *'without the condition'*) OF_G=$((OF_G + 1)) ;; esac
+case "$OF_W3" in 'standing rule 7 admits no append'*) OF_G=$((OF_G + 1)) ;; esac
+case "$OF_W4" in *'under "Anything else", not under About you') OF_G=$((OF_G + 1)) ;; esac
+case "$OF_W5" in 'the traveller form carries 0 '*) OF_G=$((OF_G + 1)) ;; esac
+if [ "$OF_E1$OF_E2$OF_E3$OF_E4$OF_E5$OF_E6$OF_E7" != 1111111 ]; then
+  FAIL "OF6: a defect was not planted in its copy (edits: $OF_E1 $OF_E2 $OF_E3 $OF_E4 $OF_E5 $OF_E6 $OF_E7, each expected 1), so OF5's controls have nothing to grade"
+elif [ "$OF_G" -ne 5 ]; then
+  FAIL "OF6: MUST FIRE — $OF_G of 5 defects read for their own reason: step 3 adding nothing read '${OF_W1:-nothing}'; the condition dropped read '${OF_W2:-nothing}'; rule 7 sent to the file's end read '${OF_W3:-nothing}'; the row's section changed read '${OF_W4:-nothing}'; the form's heading renamed read '${OF_W5:-nothing}'"
+elif [ "$OF_W6" != ok ]; then
+  FAIL "OF6: MUST NOT FIRE — step 3 re-wrapped and the row's section cell re-padded read '${OF_W6:-nothing}', not ok: the grader reads layout, not the statements"
+else
+  PASS "OF6: CONTROL — on copies, step 3 adding nothing, its condition dropped, rule 7's append sent to the end of the file, the row's section changed and the form's heading renamed each turn OF5 red for its own reason, and step 3 re-wrapped with the row's cell re-padded reads green"
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
