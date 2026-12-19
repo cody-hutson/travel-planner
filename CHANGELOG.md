@@ -3,6 +3,38 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.84.1] — 2026-12-19 — An approval counts for the plan it names, and every page says which plan it carries
+
+**On a trip that declares approvers, an approval counts for the plan it names and for no other.**
+An approval line names the plan's code, which the publish script computes from the files the plan
+is keyed on, so a changed plan carries a different code and waits for its own approvals before it
+republishes. Every page the script pushes says which plan it carries:
+
+- The page `/trip site` builds carries placeholders for a notice and a version line, and every push
+  fills them in the copy it pushes, from the script's own records: the notice that a change is
+  waiting for approval or was recently published, and a version line with the change's number, its
+  dates, the plan's code and, on a trip that declares approvers, the approval count as the
+  organizer stated it. A page without the placeholders is held at the push, naming `/trip site`.
+- The organizer records each traveller's approval with the publish script's `confirm`, which
+  records one only from a terminal and refuses a command run without one. A change to the page
+  alone waits for the organizer's confirmation there, and for no approval.
+- `/trip-publish preview` hosts the proposed page, encrypted under the trip's key, beside the live
+  site at `preview/<n>/index.html`, carrying the proposal's number, the date it was built and its
+  code; `/trip-publish preview --remove` takes it down. A preview records no approval and publishes
+  nothing as approved.
+- After an upgrade, the first `publish`, `update`, `rotate`, `confirm` or `preview` on each trip
+  carries the trip's approval records over before it does anything else, and asks no traveller
+  anything. What it records, and what it asks of the organizer at a terminal, is in
+  `reference/publishing-runbook.md` § *After upgrading the engine*. On an active trip with declared
+  approvers whose `trip-context.md` lacks `### Effective Planning Days`, that run writes the block
+  once, by the derivation `/trip-record` uses, and never rewrites a block that is present.
+- On a published trip, `/trip-publish erasure-prepare` runs before `/trip-record erase` and
+  `/trip-publish erasure-finish` after it. The first takes the hosted previews down and keeps a
+  snapshot of the files the plan is keyed on; the second carries the recorded approvals over to the
+  erased plan where only erased values changed, and removes the snapshot.
+- On a trip that declares approvers, every page, a pre-plan page included, goes through the same
+  approval gate.
+
 ## [0.84.0] — 2026-12-04 — Travellers record what they disliked, and are told what earlier trips left on file
 
 **A traveller can now say what they would rather not be offered, and a returning traveller hears

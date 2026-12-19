@@ -36054,7 +36054,8 @@ fi
 #        template's `Flight:` lines declare and each check time as a clock time, in a sentence of its
 #        own, computes the delta line only from annotations with an explicit UTC offset, and opens
 #        by saying the engine's template is read, never this copy;
-#   TW3  `CLAUDE.md` § Write ownership carries § 1's row with the number TW1 found; `fact`'s
+#   TW3  `CLAUDE.md` § Write ownership carries § 1's row, each cell § 1's own plus one pinned addition,
+#        with the number TW1 found; `fact`'s
 #        `[DERIVED]` route row names that rule; its cross-block table names no trip-window
 #        consequence; its `**Reads:**` line names the block and the template; and every citation of
 #        a standing rule that shares a sentence with the recompute, in `fact` and in the conduct
@@ -36376,8 +36377,14 @@ tw2_ctl CTL-TW2-SOURCE "$TW2_C" source "the note's opening put back to reading t
 
 
 # ── TW3 — the writer is named, `fact` carries the recompute, and every citation names rule N. ──
+# The row's two pinned additions to § 1's cells, each compared whole and never as a prefix: the Writer cell names the
+# migration step as a second writer, once, where the block is absent, and the Condition cell closes with the clause that
+# bounds that write.
+TW3_WA="; and the publish script's migration step, once, where the block is absent"
+TW3_CA="Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and never rewrites a block that is present."
 # tw3_report <charter> <adr> <skill> <conduct> <N> — tab-separated records:
-#   ROWS <table rows> <rows with § 1's Block> <writer equal> <condition equal> <§ 1 row found>
+#   ROWS <table rows> <rows with § 1's Block> <writer equal> <condition equal> <§ 1 row found>, where a cell is equal
+#        when it is § 1's cell followed by its pinned addition, byte for byte
 #   ROUTE <route rows> <names rule N> <stale words>
 #   TABLE <headings> <rows> <rows naming the block>
 #   READS <Reads lines> <names the block> <names the template>
@@ -36385,7 +36392,7 @@ tw2_ctl CTL-TW2-SOURCE "$TW2_C" source "the note's opening put back to reading t
 #                                `recompute` or `Effective Planning Days`
 #   NSITE <fact sites> <conduct sites>
 tw3_report() {
-  LC_ALL=C awk -v N="$5" -v AD="$2" -v CH="$1" -v SK="$3" -v IC="$4" '
+  LC_ALL=C awk -v N="$5" -v AD="$2" -v CH="$1" -v SK="$3" -v IC="$4" -v WA="$TW3_WA" -v CA="$TW3_CA" '
     function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
     function cells(s, out,   k, i) { sub(/^[ \t]*\|/, "", s); sub(/\|[ \t]*$/, "", s); k = split(s, out, "|"); for (i = 1; i <= k; i++) out[i] = trim(out[i]); return k }
     function sites(txt, f,   s, p, c, t, n) {
@@ -36405,7 +36412,7 @@ tw3_report() {
     }
     FILENAME == CH {
       if (/^### Write ownership/) { w = 1; next } if (w && /^### /) w = 0
-      if (w && /^\|/ && $0 !~ /^\|[-| :]+\|$/) { if (!hd) { hd = 1; next }; nr++; cells($0, C); if (C[1] == QC[1]) { nb++; if (C[2] == QC[2]) we++; if (C[3] == QC3) ce++ } }
+      if (w && /^\|/ && $0 !~ /^\|[-| :]+\|$/) { if (!hd) { hd = 1; next }; nr++; cells($0, C); if (C[1] == QC[1]) { nb++; if (C[2] == QC[2] WA) we++; if (C[3] == QC3 " " CA) ce++ } }
       next
     }
     FILENAME == SK {
@@ -36442,7 +36449,7 @@ tw3_verdict() {
       if (N + 0 < 1) { print "no rule — TW1 found no rule, so there is no number to check against"; exit }
       if (r[2] < 1 || r[6] != 1) { print "population — § Write ownership read " r[2] + 0 " row(s) and ADR-028 § 1 " r[6] + 0 " quoted row(s), where at least one and one are owed"; exit }
       if (r[3] != 1) { print "row — " r[3] + 0 " row(s) of § Write ownership carry ADR-028 § 1'"'"'s Block cell, where one is owed"; exit }
-      if (r[4] != 1 || r[5] != 1) { print "row — the Block matches, but the Writer cell matches " r[4] + 0 " and the Condition cell, with standing rule " N ", " r[5] + 0 " time(s)"; exit }
+      if (r[4] != 1 || r[5] != 1) { print "row — the Block matches, but the Writer cell equals the ADR-028 § 1 cell plus its pinned addition " r[4] + 0 " time(s), and the Condition cell, with standing rule " N ", equals the § 1 cell plus its pinned addition " r[5] + 0 " time(s)"; exit }
       if (o[2] != 1) { print "route — " o[2] + 0 " `[DERIVED]` route row(s) in § fact, where one is owed"; exit }
       if (o[3] != 1 || o[4] != 0) { print "route — the `[DERIVED]` route row names standing rule " N " " o[3] + 0 " time(s) and carries the no-writer words " o[4] + 0 " time(s), where 1 and 0 are owed"; exit }
       if (t[2] != 1 || t[3] < 1) { print "table — the cross-block heading stands " t[2] + 0 " time(s) over " t[3] + 0 " row(s), where once and at least one are owed"; exit }
@@ -36458,7 +36465,7 @@ TW3_R="$(tw3_report "$TW_CH" "$TW_ADR" "$TW_SK" "$TW_IC" "$TW_N")"
 TW3_V="$(tw3_verdict "$TW3_R" "$TW_N")"
 TW3_NS="$(LC_ALL=C awk -F'\t' '$1 == "NSITE" { print $2 " in § fact and " $3 " in the conduct section" }' <<<"$TW3_R")"
 if [ "$TW3_V" = ok ]; then
-  PASS "TW3: § Write ownership carries ADR-028 § 1's row once, naming /trip-record under standing rule $TW_N; § fact's [DERIVED] route row names rule $TW_N and no longer says no writer exists; its cross-block table names no trip-window consequence; its **Reads:** line names the block and the template; and every citation of a standing rule beside the recompute — $TW3_NS, no fewer than the 4 and 2 sites it stands at — names rule $TW_N, the number TW1 found"
+  PASS "TW3: § Write ownership carries ADR-028 § 1's row once, each cell § 1's own plus one pinned addition — the migration step as a second writer, once, where the block is absent, and the clause bounding that write — naming /trip-record under standing rule $TW_N; § fact's [DERIVED] route row names rule $TW_N and does not say no writer exists; its cross-block table names no trip-window consequence; its **Reads:** line names the block and the template; and every citation of a standing rule beside the recompute — $TW3_NS, no fewer than the 4 and 2 sites it stands at — names rule $TW_N, the number TW1 found"
 else
   FAIL "TW3: $TW3_V. ADR-028 § 1's row names the writer, and every surface that names the rule names it by the number it lands under"
 fi
@@ -36495,6 +36502,24 @@ tw3_ctl CTL-TW3-FLOOR-FACT "$TW_CH" "$TW3_C" cite "the replacement write shape's
 TW3_C="$TW_WORK/tw3-floor-conduct.md"
 tw_swap "$TW_IC" "$TW3_C" "as standing rule $TW_N's own write" "as its own write"
 tw3_ctl CTL-TW3-FLOOR-CONDUCT "$TW_CH" "$TW_SK" cite "the conduct sentence's second citation of standing rule $TW_N deleted" "$TW3_C"
+# CTL-TW3-WA-ALT, CTL-TW3-WA-DROP, CTL-TW3-CA-ALT, CTL-TW3-CA-DROP, CTL-TW3-THIRD — MUST FIRE: each pinned addition
+# altered and dropped, and a third writer appended, in a copy of the charter. The cells are compared whole, so none
+# of these reads as § 1's cell with an addition it may carry.
+TW3_C="$TW_WORK/tw3-wa-alt.md"
+tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" "; and the publish script's migration step, twice, where the block is absent |"
+tw3_ctl CTL-TW3-WA-ALT "$TW3_C" "$TW_SK" row "the Writer cell's addition altered (once to twice)"
+TW3_C="$TW_WORK/tw3-wa-drop.md"
+tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" " |"
+tw3_ctl CTL-TW3-WA-DROP "$TW3_C" "$TW_SK" row "the Writer cell's addition dropped"
+TW3_C="$TW_WORK/tw3-ca-alt.md"
+tw_swap "$TW_CH" "$TW3_C" "$TW3_CA |" "Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and may rewrite a block that is present. |"
+tw3_ctl CTL-TW3-CA-ALT "$TW3_C" "$TW_SK" row "the Condition cell's addition altered (never rewrites to may rewrite)"
+TW3_C="$TW_WORK/tw3-ca-drop.md"
+tw_swap "$TW_CH" "$TW3_C" " $TW3_CA |" " |"
+tw3_ctl CTL-TW3-CA-DROP "$TW3_C" "$TW_SK" row "the Condition cell's addition dropped"
+TW3_C="$TW_WORK/tw3-third.md"
+tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" "$TW3_WA; and \`/trip plan\` |"
+tw3_ctl CTL-TW3-THIRD "$TW3_C" "$TW_SK" row "a third writer appended to the Writer cell"
 
 
 # ── TW4 — the surfaces the row change reconciled still say so. ──

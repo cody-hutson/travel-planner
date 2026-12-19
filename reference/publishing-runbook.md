@@ -31,9 +31,29 @@ After the push, `publish` enables Pages and prints the live URL plus **where the
 <engine-root>/scripts/publish-trip-site.sh update trips/<destination>-<year> --data-root <data-root>
 ```
 
+## What the live page says about a change
+
+The page `/trip site` builds carries two placeholders, and every push fills them in the copy it pushes, from the trip's own records: the notice that a change is waiting for approval or was recently published, and a version line with the change's number, its dates, the plan's code and, on a trip that declares approvers, the approvals as the organizer stated them. The notice: after an edit, the live page shows the pending notice once `confirm` or `preview` proposes it; `update` before that shows none.
+
+## After upgrading the engine
+
+The first `publish`, `update`, `rotate`, `confirm` or `preview` on each trip after an upgrade carries the trip's approval records over before it does anything else, and asks no traveller anything. What it records follows from what the trip held:
+
+- **Nothing waiting for approval.** The page on disk is recorded as the published plan, change 1, and every approval recorded for it counts for it.
+- **A change approved and not yet pushed.** It is recorded as an open proposal with its threshold met, and the approvals recorded for it count for it.
+- **A change still collecting approvals, or one whose approvals went stale.** It is recorded as an open proposal, the approvals recorded for it count for it, and the published plan is recorded as carried over.
+- **A state the run cannot read.** The trip is held, nothing is written, and the message names the reason.
+
+A traveller's reply that names the plan's code as it stood before the upgrade is accepted by `confirm` and counts for the open proposal. Four cases ask you for one act at a terminal:
+
+- **A page built before the upgrade** has no place for the notice. The live site keeps serving it, and every command above holds, naming `/trip site`: rebuild the page, then, once the change has its approvals, run `confirm` at a terminal to confirm the rebuilt page.
+- **A page rebuilt with the placeholders before the first run after an upgrade** is held by every push until you run `confirm` at a terminal to confirm it.
+- **A file the plan is keyed on that is newer than the page**: the first run asks, at a terminal, whether to key the plan as the files now stand, and you confirm by typing `CONFIRM`; anywhere else it holds, naming that.
+- **A trip with approvers that was never published** holds its first publish until you run `confirm` once more at a terminal.
+
 ## A rotation that stops, and what it refuses
 
-If an earlier `update` or `rotate` stopped at its push, `rotate` refuses until that page is dealt with: remove the trip's `.publish` directory (it is cloned again, and nothing is lost), or run `update` first if the current passphrase's holders should see the page. It reads the site before it writes anything, and refuses one it cannot reach, one rewound since this clone last recorded it, and one this clone is behind; the remedy for the last two is the same removal. A push that fails may still have reached the site: `.passphrase` already holds the new passphrase, and `update` finishes the rotation. `rotate` records that rotation beside the trip immediately after it writes the new key — the key file it wrote, and the page and the commit it replaced — and that record is what lets `update` publish under a key the live page is not yet under, while all three still stand; a site taken down and published again is a new commit, so it never matches. A successful push by `update` or `rotate` clears it. `rotate` also refuses a new passphrase that already opens the live page, because such a rotation would revoke nothing.
+If an earlier `update` or `rotate` stopped at its push, `rotate` refuses until that page is dealt with: remove the trip's `.publish` directory (it is cloned again, and nothing is lost), or run `update` first if the current passphrase's holders should see the page. It reads the site before it writes anything, and refuses one it cannot reach, one rewound since this clone last recorded it, and one this clone is behind; the remedy for the last two is the same removal. A push that fails may still have reached the site: `.passphrase` already holds the new passphrase, and `update` finishes the rotation. Where the failed push's message says it left a staged publish record, the run it names finishes the push with that record, needing no terminal, while the plan and the page stay as the failed push left them; if either changes first, every push holds on that record until `confirm`, run at a terminal, asks which plan the live site carries. `rotate` records that rotation beside the trip immediately after it writes the new key — the key file it wrote, and the page and the commit it replaced — and that record is what lets `update` publish under a key the live page is not yet under, while all three still stand; a site taken down and published again is a new commit, so it never matches. A successful push by `update` or `rotate` clears it. `rotate` also refuses a new passphrase that already opens the live page, because such a rotation would revoke nothing.
 
 ## Listing published sites
 
@@ -55,4 +75,4 @@ The default `unpublish` deletes the per-trip repo, and `CLAUDE.md` § *Publishin
 >
 > **Trust boundary.** Encryption runs via `npx staticrypt` (pinned to an exact version); your passphrase is passed to that package at publish time, so you are trusting the pinned StatiCrypt release and the npm supply chain.
 >
-> The trip repo is independent from this engine repo — a standalone public repo containing only the encrypted `index.html`. The plaintext itinerary, agent outputs, and `.passphrase` stay under `<data-root>/trips/` and are never published.
+> The trip repo is independent from this engine repo — a standalone public repo containing only encrypted pages: the site's `index.html` and, while a change is previewed, its preview at `preview/<n>/index.html`. The plaintext itinerary, agent outputs, and `.passphrase` stay under `<data-root>/trips/` and are never published.

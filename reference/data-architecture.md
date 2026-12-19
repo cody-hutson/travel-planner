@@ -1574,7 +1574,7 @@ with no site carries no row.
 1       examples/tokyo-2026/outputs/final-itinerary.md
 1       people/README.md
 2       reference/adr/ADR-006-third-party-data-capture.md
-4       reference/adr/ADR-007-command-entry-point.md
+6       reference/adr/ADR-007-command-entry-point.md
 20      reference/adr/ADR-008-publish-content-guard.md
 37      reference/adr/ADR-009-data-architecture.md
 12      reference/adr/ADR-011-per-traveler-cost-estimation.md
