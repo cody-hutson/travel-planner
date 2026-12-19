@@ -205,10 +205,13 @@ The prefix is for comparison by eye, and a comparison by eye is bounded by it: i
 mistake, not a forgery.
 
 **The band's markup stays flat** — no element inside it carries the band's own tag name — **and its
-content stays inside the excision cap** the publish script declares for this band, because the
-itinerary projection excises the band by a bounded, lazy match to the first closing tag of the
-band's own name: a nested element of that name, or a band longer than the cap, is left in the
-digest, and every republish that changes only the marker then aborts.
+content stays inside the excision cap** the publish script declares for this band. Both bound the
+itinerary projection, which excises the band by a bounded, lazy match to the first closing tag of
+the band's own name, so a nested element of that name, or a band longer than the cap, is left in
+the digest. That projection is read now only where records an earlier version wrote are read:
+when a gated command carries a trip over from them, and when `list` compares against one. No push
+of a page keyed in this version's shape reads it — that page's key is a hash of its bytes as they
+sit on disk, the band's among them.
 
 **Neither §9 element table gains a row.** This component is **site-additive scaffolding**, which §9.2
 permits in terms. §9.2's completeness rule is surjective plan → site, so an element with no

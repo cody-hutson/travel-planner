@@ -262,12 +262,14 @@ against the `extend-seam` band of the existing publish path — "the seam a new 
 would duplicate." **That concern does not materialize.**
 
 #552 built its organizer-confirm gate in this release specifically so that a later replacement would
-be a substitution at a named seam rather than an excavation: the decision rule lives in the body of
+be a substitution at a named seam rather than an excavation: the decision rule lived in the body of
 `change_confirmation_state`, while `require_change_confirmation`, the one call line in `cmd_update`
-that reaches it, its five-token vocabulary and its allowlist-proceed / wildcard-abort structure sit
-outside it and are indifferent to how a confirmation was obtained. A collection mechanism replaces
+that reached it, its five-token vocabulary and its allowlist-proceed / wildcard-abort structure sat
+outside it and were indifferent to how a confirmation was obtained. A collection mechanism replaced
 that function's body; the one that shipped reached further, as the amendment at the end of this
-section records. On the render side, #551's Coordination Notice component is the extension point for
+section records. No call line reaches that gate now: every push meets the decision function
+[ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) § 4 states, and
+`change_confirmation_state` is read only where an earlier version's records are. On the render side, #551's Coordination Notice component is the extension point for
 any additional coordination state, and it already exists.
 
 **The band is `extend-seam` on both surfaces.** This matters to sequencing, not just to bookkeeping:
@@ -280,8 +282,8 @@ vocabulary four-token, and it was when this record landed. #1184 added a fifth t
 `undetermined`, and the count is corrected in place. `undetermined` means that whether the
 itinerary moved is unknown rather than known to have moved; the conditions under which the gate
 emits it are stated beside `change_confirmation_state` in `scripts/publish-trip-site.sh` and
-pinned by group S of `scripts/test-publish-guard.sh`. It is computed on every
-run and never written to disk. `require_change_confirmation` aborts on it with an arm of its own,
+pinned by group S of `scripts/test-publish-guard.sh`. It is computed where the state is
+read and never written to disk. `require_change_confirmation`'s body aborts on it with an arm of its own,
 because the wildcard arm's message asserts that the content differs, and `cmd_confirm` refuses it
 before the terminal check and the prompt; the proceed allowlist is unchanged, and the token is not
 an exemption.
@@ -558,3 +560,11 @@ its render guard is gone; no decision moves.** The account said the collection b
 the plan's, written into the copy each push sends ([ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md)),
 so the guard and the pair it checked are gone. The account now speaks of the guard in the past tense
 and says when it went.
+
+**Amendment (2026-12-19, Saturday) — § 5's second paragraph and the 2026-09-25 account: the gate
+they describe is reached by no call line; no decision moves.** The paragraph said the decision rule
+"lives in the body of `change_confirmation_state`" and named `require_change_confirmation` "the one
+call line in `cmd_update` that reaches it", and the account said the token "is computed on every
+run". Since ADR-059 `require_change_confirmation` has no caller, every push meets ADR-059's decision
+function, and the state is read only where an earlier version's records are, so both now speak of
+the gate in the past tense and name where the push gate is stated.

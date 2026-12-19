@@ -33946,6 +33946,12 @@ md_flips wtadr26_cell 'WT-ADR26' wtadr26_assert
 #        each the only case its own test can refuse — exits exactly 2 with
 #        empty stdout and its own cause token on stderr, never a projection of a file read as
 #        fewer lines than it holds.
+#   PJ13 a refusal of the group's page, as the projection carries it to the shortlist writer: with
+#        no model on file the traveller file's `On the group's page` line reaches it and the
+#        file's Passport line does not [form]; a model entry marked [OFF-PAGE] reaches it with
+#        its mark [mark]; and a model entry that lost the mark reaches it with none, beside a
+#        traveller file that still refuses [lost] — the projection invents no mark and recovers
+#        none, so the reconciler's re-derivation is the refusal's only path once a model exists.
 #        PJ8 is not used: the scope-lock declined the review's eighth arm, the guard
 #        comparison, and leaving its id empty keeps these arms from reading as that one.
 #   PJ-IDEAS  the declaration that decides which source the projection prints for `/trip
@@ -33957,7 +33963,7 @@ md_flips wtadr26_cell 'WT-ADR26' wtadr26_assert
 #        record's leanings is observed by a live run of the verb. (registered: MD)
 #
 # EVERY ARM IS A CHAIN, by rule (ADR-048): one condition and one message per branch, PASS on
-# the last `else` only. PJ0, PJ2, PJ4 to PJ7, PJ9 to PJ12 and PJ-IDEAS's two controls are
+# the last `else` only. PJ0, PJ2, PJ4 to PJ7, PJ9 to PJ13 and PJ-IDEAS's two controls are
 # top-level code, which group FZ walks. PJ1, PJ3 and PJ-IDEAS live in functions because md_flips
 # takes an assertion FUNCTION, and ADR-048 § 3 records that the FZ walk does not read inside
 # one — so those are FZ-ungraded, and MD's dynamic arm covers them instead: MD[PJ1] removes
@@ -34805,6 +34811,59 @@ for pjt_c in model trav; do
     FAIL "PJ12[$pjt_c]: $pjt_w — the projection exited 2 with empty stdout, but not for the reason under test: stderr does not carry '$PJT_B12_TOK': $PJT_ERR"
   else
     PASS "PJ12[$pjt_c]: $pjt_w — refused, exit 2 [rc=2, expected 2] with empty stdout and the cause on stderr"
+  fi
+done
+
+# ── PJ13 — a refusal of the group's page, as the projection carries it to the shortlist writer.
+# Three trips, each with the same traveller file, which refuses and carries a Passport line:
+# [form] has no model, so the file is projected; [mark] has a model whose entry carries the mark;
+# [lost] has a model whose entry lacks it. The Passport canary is the sensitivity arm on [form],
+# one line in the source and none in the projection.
+PJT_OF="$PJT_FX/trips/off-page"
+PJT_OFL="- **On the group's page:** leave me off"
+for pjt_c in form mark lost; do
+  mkdir -p "$PJT_OF/$pjt_c/travelers"
+  printf '%s\n' '# Rowan' '' '## About you' "$PJT_OFL" '- **Passport:** Zorvanian · CNRY-PJS57' \
+    > "$PJT_OF/$pjt_c/travelers/rowan.md"
+done
+mkdir -p "$PJT_OF/mark/outputs" "$PJT_OF/lost/outputs"
+printf '%s\n' '# Traveler Model [DERIVED]' '' '## Rowan [OFF-PAGE]' '- **Pace:** slow mornings · KEEP-PJ-OFF' \
+  > "$PJT_OF/mark/outputs/traveler-model.md"
+printf '%s\n' '# Traveler Model [DERIVED]' '' '## Rowan' '- **Pace:** slow mornings · KEEP-PJ-OFF' \
+  > "$PJT_OF/lost/outputs/traveler-model.md"
+for pjt_c in form mark lost; do
+  pjt_d="$PJT_OF/$pjt_c"
+  case "$pjt_c" in
+    form) pjt_w='with no model on file, a traveller file that refuses' ;;
+    mark) pjt_w='a model whose entry carries [OFF-PAGE]' ;;
+    lost) pjt_w='a model whose entry lost [OFF-PAGE], beside a traveller file that still refuses' ;;
+  esac
+  pjt_eval "$PJT_DECL" "$pjt_d"
+  pjt_srcl="$(LC_ALL=C grep -c -F -x -- "$PJT_OFL" "$pjt_d/travelers/rowan.md")"
+  pjt_srcp="$(LC_ALL=C grep -c -F 'CNRY-PJS57' "$pjt_d/travelers/rowan.md")"
+  pjt_srcm=0; [ -f "$pjt_d/outputs/traveler-model.md" ] && pjt_srcm="$(LC_ALL=C grep -c -F '[OFF-PAGE]' "$pjt_d/outputs/traveler-model.md")"
+  pjt_outl="$(LC_ALL=C awk -v l="$PJT_OFL" '$0 == l { c++ } END { print c + 0 }' <<<"$PJT_OUT")"
+  pjt_outp="$(pjt_count "$(pjt_hits "$PJT_OUT" CNRY-PJS57)")"
+  pjt_outm="$(LC_ALL=C awk 'index($0, "[OFF-PAGE]") { c++ } END { print c + 0 }' <<<"$PJT_OUT")"
+  case "$pjt_c" in
+    form) pjt_wl=1; pjt_wm=0; pjt_wsm=0 ;;
+    mark) pjt_wl=0; pjt_wm=1; pjt_wsm=1 ;;
+    lost) pjt_wl=0; pjt_wm=0; pjt_wsm=0 ;;
+  esac
+  if [ "$PJT_LOADED" -ne 1 ]; then
+    FAIL "PJ13[$pjt_c]: $pjt_w — the subject did not load (PJ0 says why), so this case has nothing to grade"
+  elif [ "$pjt_srcl" -ne 1 ] || [ "$pjt_srcp" -ne 1 ] || [ "$pjt_srcm" -ne "$pjt_wsm" ]; then
+    FAIL "PJ13[$pjt_c]: $pjt_w — the fixture carries the refusal line $pjt_srcl time(s), the Passport canary $pjt_srcp time(s) and the mark $pjt_srcm time(s) in its model, where 1, 1 and $pjt_wsm are owed, so this case would grade some other trip"
+  elif [ "$PJT_RC" -ne 0 ]; then
+    FAIL "PJ13[$pjt_c]: $pjt_w — the projection exited $PJT_RC, expected exactly 0"
+  elif [ "$pjt_outp" -ne 0 ]; then
+    FAIL "PJ13[$pjt_c]: $pjt_w — the traveller file's Passport line reached the projection"
+  elif [ "$pjt_outl" -ne "$pjt_wl" ]; then
+    FAIL "PJ13[$pjt_c]: $pjt_w — the refusal line reached the projection $pjt_outl time(s), where $pjt_wl is owed: the model, where one is on file, is the only source the projection prints"
+  elif [ "$pjt_outm" -ne "$pjt_wm" ]; then
+    FAIL "PJ13[$pjt_c]: $pjt_w — [OFF-PAGE] reached the projection $pjt_outm time(s), where $pjt_wm is owed: the projection carries the model's mark and invents none"
+  else
+    PASS "PJ13[$pjt_c]: $pjt_w — exit 0, the refusal line $pjt_outl time(s) and [OFF-PAGE] $pjt_outm time(s) in the projection, as owed, and the Passport line left out [canary 1 in the source, 0 out]"
   fi
 done
 
@@ -36055,7 +36114,8 @@ fi
 #        own, computes the delta line only from annotations with an explicit UTC offset, and opens
 #        by saying the engine's template is read, never this copy;
 #   TW3  `CLAUDE.md` § Write ownership carries § 1's row, each cell § 1's own plus one pinned addition,
-#        with the number TW1 found; `fact`'s
+#        with the number TW1 found, and ADR-059 records the write the additions name — § 8 states
+#        it and § 9 marks it against ADR-028 § Decision 1; `fact`'s
 #        `[DERIVED]` route row names that rule; its cross-block table names no trip-window
 #        consequence; its `**Reads:**` line names the block and the template; and every citation of
 #        a standing rule that shares a sentence with the recompute, in `fact` and in the conduct
@@ -36078,6 +36138,7 @@ echo "── Group TW — the trip window's recompute rule, its declaration and 
 
 TW_WORK="$WORK/tw"; mkdir -p "$TW_WORK"
 TW_ADR="$ROOT/reference/adr/ADR-028-derived-planning-day-block-owners.md"
+TW_A59="$ROOT/reference/adr/ADR-059-the-declared-approvers-approve-the-plan-only.md"
 TW_SK="$ROOT/skills/trip-record/SKILL.md"
 TW_TP="$ROOT/templates/trip-context.template.md"
 TW_CH="$ROOT/CLAUDE.md"
@@ -36379,10 +36440,14 @@ tw2_ctl CTL-TW2-SOURCE "$TW2_C" source "the note's opening put back to reading t
 # ── TW3 — the writer is named, `fact` carries the recompute, and every citation names rule N. ──
 # The row's two pinned additions to § 1's cells, each compared whole and never as a prefix: the Writer cell names the
 # migration step as a second writer, once, where the block is absent, and the Condition cell closes with the clause that
-# bounds that write.
+# bounds that write. The record that decided the write is ADR-059: its § 8 bullet on the planning days must carry each
+# term the Condition addition restates, and its § 9 bullet on ADR-028 § Decision 1 must name § 8's migration.
+TW3_A8='a gated verb'"'"'s first run|`### Effective Planning Days` block once|where it is absent|never rewrites a block that is present'
 TW3_WA="; and the publish script's migration step, once, where the block is absent"
 TW3_CA="Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and never rewrites a block that is present."
-# tw3_report <charter> <adr> <skill> <conduct> <N> — tab-separated records:
+# tw3_report <charter> <adr> <skill> <conduct> <N> [<adr-059>] — tab-separated records:
+#   A59 <§ 8 planning-days bullets> <of TW3_A8's terms, how many the first carries> <§ 9 bullets on ADR-028
+#        § Decision 1> <of them, naming § 8's migration>
 #   ROWS <table rows> <rows with § 1's Block> <writer equal> <condition equal> <§ 1 row found>, where a cell is equal
 #        when it is § 1's cell followed by its pinned addition, byte for byte
 #   ROUTE <route rows> <names rule N> <stale words>
@@ -36392,7 +36457,7 @@ TW3_CA="Migration writes the whole block once, on a gated verb's first run again
 #                                `recompute` or `Effective Planning Days`
 #   NSITE <fact sites> <conduct sites>
 tw3_report() {
-  LC_ALL=C awk -v N="$5" -v AD="$2" -v CH="$1" -v SK="$3" -v IC="$4" -v WA="$TW3_WA" -v CA="$TW3_CA" '
+  LC_ALL=C awk -v N="$5" -v AD="$2" -v CH="$1" -v SK="$3" -v IC="$4" -v A9="${6:-$TW_A59}" -v WA="$TW3_WA" -v CA="$TW3_CA" -v A8="$TW3_A8" '
     function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
     function cells(s, out,   k, i) { sub(/^[ \t]*\|/, "", s); sub(/\|[ \t]*$/, "", s); k = split(s, out, "|"); for (i = 1; i <= k; i++) out[i] = trim(out[i]); return k }
     function sites(txt, f,   s, p, c, t, n) {
@@ -36404,6 +36469,22 @@ tw3_report() {
           while (match(t, /standing rule [0-9]+/)) { n = substr(t, RSTART + 14, RLENGTH - 14); printf "SITE\t%s\t%s\n", f, n; NS[f]++; t = substr(t, RSTART + RLENGTH) }
         }
       }
+    }
+    function bul9(   i, k, t, m) {
+      if (bk == "") return
+      t = bk; gsub(/[ \t]+/, " ", t)
+      if (bs == 8 && index(t, "- **The planning days.**") == 1) { pb++; if (pb == 1) { k = split(A8, m, "|"); for (i = 1; i <= k; i++) if (index(t, m[i])) pa++ } }
+      if (bs == 9 && index(t, "- **`ADR-028` § *Decision* 1") == 1) { sb++; if (index(t, "§ 8" "'"'"'" "s migration writes the block once")) sm++ }
+      bk = ""
+    }
+    FILENAME == A9 {
+      if (/^### /) { bul9(); bs = 0; if (index($0, "### 8. ") == 1) bs = 8; if (index($0, "### 9. ") == 1) bs = 9; next }
+      if (/^## /) { bul9(); bs = 0; next }
+      if (!bs) next
+      if (/^- /) { bul9(); bk = $0; next }
+      if (/^[ \t]*$/) { bul9(); next }
+      if (bk != "") bk = bk " " $0
+      next
     }
     FILENAME == AD {
       if (index($0, "### 1. ") == 1) { a1 = 1; next } if (a1 && /^### /) a1 = 0
@@ -36431,25 +36512,29 @@ tw3_report() {
       next
     }
     END {
+      bul9()
       printf "ROWS\t%d\t%d\t%d\t%d\t%d\n", nr, nb, we, ce, qr
+      printf "A59\t%d\t%d\t%d\t%d\n", pb, pa, sb, sm
       printf "ROUTE\t%d\t%d\t%d\n", ro, rn, rs
       printf "TABLE\t%d\t%d\t%d\n", th, trw, tbe
       printf "READS\t%d\t%d\t%d\n", rl, rb, rt
       sites(FT, "fact"); sites(CT, "conduct")
       printf "NSITE\t%d\t%d\n", NS["fact"], NS["conduct"]
-    }' "$2" "$1" "$3" "$4"
+    }' "$2" "${6:-$TW_A59}" "$1" "$3" "$4"
 }
 # tw3_verdict <report> <N> — `ok`, or the first limb that failed.
 tw3_verdict() {
   LC_ALL=C awk -F'\t' -v N="$2" '
     $1 == "ROWS" { split($0, r, "\t") } $1 == "ROUTE" { split($0, o, "\t") } $1 == "TABLE" { split($0, t, "\t") }
-    $1 == "READS" { split($0, d, "\t") } $1 == "NSITE" { split($0, s, "\t") }
+    $1 == "READS" { split($0, d, "\t") } $1 == "NSITE" { split($0, s, "\t") } $1 == "A59" { split($0, a, "\t") }
     $1 == "SITE" && $3 != N { bad = bad " " $2 " cites rule " $3 ";" }
     END {
       if (N + 0 < 1) { print "no rule — TW1 found no rule, so there is no number to check against"; exit }
       if (r[2] < 1 || r[6] != 1) { print "population — § Write ownership read " r[2] + 0 " row(s) and ADR-028 § 1 " r[6] + 0 " quoted row(s), where at least one and one are owed"; exit }
       if (r[3] != 1) { print "row — " r[3] + 0 " row(s) of § Write ownership carry ADR-028 § 1'"'"'s Block cell, where one is owed"; exit }
       if (r[4] != 1 || r[5] != 1) { print "row — the Block matches, but the Writer cell equals the ADR-028 § 1 cell plus its pinned addition " r[4] + 0 " time(s), and the Condition cell, with standing rule " N ", equals the § 1 cell plus its pinned addition " r[5] + 0 " time(s)"; exit }
+      if (a[2] != 1 || a[3] != 4) { print "record — ADR-059 § 8 carries " a[2] + 0 " planning-days bullet(s), the first stating " a[3] + 0 " of the 4 terms the Condition cell'"'"'s addition restates, where one and 4 are owed"; exit }
+      if (a[4] != 1 || a[5] != 1) { print "record — ADR-059 § 9 carries " a[4] + 0 " bullet(s) superseding ADR-028 § Decision 1 in part, naming § 8'"'"'s migration " a[5] + 0 " time(s), where one and 1 are owed"; exit }
       if (o[2] != 1) { print "route — " o[2] + 0 " `[DERIVED]` route row(s) in § fact, where one is owed"; exit }
       if (o[3] != 1 || o[4] != 0) { print "route — the `[DERIVED]` route row names standing rule " N " " o[3] + 0 " time(s) and carries the no-writer words " o[4] + 0 " time(s), where 1 and 0 are owed"; exit }
       if (t[2] != 1 || t[3] < 1) { print "table — the cross-block heading stands " t[2] + 0 " time(s) over " t[3] + 0 " row(s), where once and at least one are owed"; exit }
@@ -36465,20 +36550,21 @@ TW3_R="$(tw3_report "$TW_CH" "$TW_ADR" "$TW_SK" "$TW_IC" "$TW_N")"
 TW3_V="$(tw3_verdict "$TW3_R" "$TW_N")"
 TW3_NS="$(LC_ALL=C awk -F'\t' '$1 == "NSITE" { print $2 " in § fact and " $3 " in the conduct section" }' <<<"$TW3_R")"
 if [ "$TW3_V" = ok ]; then
-  PASS "TW3: § Write ownership carries ADR-028 § 1's row once, each cell § 1's own plus one pinned addition — the migration step as a second writer, once, where the block is absent, and the clause bounding that write — naming /trip-record under standing rule $TW_N; § fact's [DERIVED] route row names rule $TW_N and does not say no writer exists; its cross-block table names no trip-window consequence; its **Reads:** line names the block and the template; and every citation of a standing rule beside the recompute — $TW3_NS, no fewer than the 4 and 2 sites it stands at — names rule $TW_N, the number TW1 found"
+  PASS "TW3: § Write ownership carries ADR-028 § 1's row once, each cell § 1's own plus one pinned addition — the migration step as a second writer, once, where the block is absent, and the clause bounding that write, the write ADR-059 § 8 states and § 9 marks against ADR-028 § Decision 1 — naming /trip-record under standing rule $TW_N; § fact's [DERIVED] route row names rule $TW_N and does not say no writer exists; its cross-block table names no trip-window consequence; its **Reads:** line names the block and the template; and every citation of a standing rule beside the recompute — $TW3_NS, no fewer than the 4 and 2 sites it stands at — names rule $TW_N, the number TW1 found"
 else
-  FAIL "TW3: $TW3_V. ADR-028 § 1's row names the writer, and every surface that names the rule names it by the number it lands under"
+  FAIL "TW3: $TW3_V. ADR-028 § 1's row names the writer, ADR-059 records the migration step's write beside it, and every surface that names the rule names it by the number it lands under"
 fi
 
 # ── TW3's controls, each on a COPY of one file, the others real. ──
-# tw3_ctl <id> <charter> <skill> <expected reason head> <what changed> [<conduct>]
+# tw3_ctl <id> <charter> <skill> <expected reason head> <what changed> [<conduct>] [<adr-059>]
 tw3_ctl() {
-  local v dif=no ic="${6:-$TW_IC}"
-  v="$(tw3_verdict "$(tw3_report "$2" "$TW_ADR" "$3" "$ic" "$TW_N")" "$TW_N")"
+  local v dif=no ic="${6:-$TW_IC}" a9="${7:-$TW_A59}"
+  v="$(tw3_verdict "$(tw3_report "$2" "$TW_ADR" "$3" "$ic" "$TW_N" "$a9")" "$TW_N")"
   cmp -s "$TW_CH" "$2" || dif=yes
   cmp -s "$TW_SK" "$3" || dif=yes
   cmp -s "$TW_IC" "$ic" || dif=yes
-  if [ -s "$2" ] && [ -s "$3" ] && [ -s "$ic" ] && [ "$dif" = yes ] && [ "${v%% —*}" = "$4" ]; then
+  cmp -s "$TW_A59" "$a9" || dif=yes
+  if [ -s "$2" ] && [ -s "$3" ] && [ -s "$ic" ] && [ -s "$a9" ] && [ "$dif" = yes ] && [ "${v%% —*}" = "$4" ]; then
     PASS "$1: MUST FIRE — $5 in a copy, and TW3 reads '$4': ${v#* — }"
   else
     FAIL "$1: MUST FIRE — $5 in a copy; TW3 read '$v' where a '$4' finding is owed"
@@ -36520,6 +36606,14 @@ tw3_ctl CTL-TW3-CA-DROP "$TW3_C" "$TW_SK" row "the Condition cell's addition dro
 TW3_C="$TW_WORK/tw3-third.md"
 tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" "$TW3_WA; and \`/trip plan\` |"
 tw3_ctl CTL-TW3-THIRD "$TW3_C" "$TW_SK" row "a third writer appended to the Writer cell"
+# CTL-TW3-REC8, CTL-TW3-REC9 — MUST FIRE: in a copy of ADR-059, § 8's planning-days bullet loses one term the
+# Condition addition restates, and § 9's bullet on ADR-028 § Decision 1 no longer names § 8's migration.
+TW3_C="$TW_WORK/tw3-rec8.md"
+tw_swap "$TW_A59" "$TW3_C" "and never rewrites a block that is present." "and may rewrite a block that is present."
+tw3_ctl CTL-TW3-REC8 "$TW_CH" "$TW_SK" record "ADR-059 § 8's planning-days bullet altered (never rewrites to may rewrite)" "$TW_IC" "$TW3_C"
+TW3_C="$TW_WORK/tw3-rec9.md"
+tw_swap "$TW_A59" "$TW3_C" "§ 8's migration writes the block once." "§ 8 changes it."
+tw3_ctl CTL-TW3-REC9 "$TW_CH" "$TW_SK" record "ADR-059 § 9's bullet on ADR-028 § Decision 1 no longer naming § 8's migration" "$TW_IC" "$TW3_C"
 
 
 # ── TW4 — the surfaces the row change reconciled still say so. ──
