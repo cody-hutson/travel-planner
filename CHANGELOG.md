@@ -60,7 +60,7 @@ beneath 31,148; `reference/data-model.md` 771 to 237,960, beneath 246,314;
 to 54,754, beneath 61,107; and `skills/trip-record/SKILL.md` 2,699 to 482,864, beneath 524,978. No
 other ceiling was raised.
 
-**Size fence at 0.84.1.** The 0.84.1 entry did not state the re-pin it made. Read against
+**Size fence at 0.84.1.** That release's entry did not state the re-pin it made. Read against
 `v0.84.0`, `skills/trip-publish/SKILL.md` was re-pinned from 48,711 to 61,107 bytes, the file having
 grown from 48,605 to 54,335 in that release; no other row moved.
 
