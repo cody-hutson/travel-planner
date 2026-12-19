@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-12-19 — A traveller can ask to be left off the group's page, and the site says when a proposed change was not made
+## [0.86.0] — 2026-12-19 — A traveller can ask to be left off the group's page, and the site says when a proposed change was not made
 
 **A traveller can ask to be left off the group's page, and the site says when a change it showed as
 waiting was given up.**
