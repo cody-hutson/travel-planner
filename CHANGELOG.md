@@ -48,22 +48,22 @@ waiting was given up.**
 **Downgrade.** The publish record gains one optional line. A version of the engine before this one
 cannot read a record that carries it and holds the push.
 
-**Size fence.** Read against `v0.84.1`, the previous release tag, `CH_EMIT=growth bash
+**Size fence.** Read against `v0.85.0`, the previous release tag, `CH_EMIT=growth bash
 scripts/test-corpus-hygiene.sh` lists one row raised, none new, lowered or dropped, and no file owes
 a row it lacks. `reference/adr/ADR-035-site-transitions-and-refresh.md` was re-pinned from 22,378 to
 25,189 bytes: the amendment entry `reference/adr/README.md` § *Convention* requires, recording the
 gate v0.84.1 shipped, took it to 22,899, past a ceiling that had left 208 bytes of headroom.
 `reference/adr/ADR-059-the-declared-approvers-approve-the-plan-only.md` carries no row: the row of
-26,102 its proposed draft was given in this release was removed when the record was accepted at
-17,595 bytes, beneath the 20,000-byte on-demand floor. The other files this release grew stand
-beneath their rows: `CLAUDE.md` grew 446 to 94,000, beneath 97,553; `agents/00-enrichment.md` 584
-to 82,165, beneath 82,813; `ADR-010` 1,746 to 45,260, beneath 46,051; `ADR-028` 1,373 to 82,451,
-beneath 85,334; `ADR-029` 3,285 to 63,086, beneath 64,173; `ADR-031` 1,449 to 52,659, beneath
-55,113; `ADR-038` 1,590 to 69,724, beneath 74,948; `reference/adr/README.md` 349 to 29,644,
-beneath 31,148; `reference/data-model.md` 771 to 237,960, beneath 246,314;
-`reference/site-layout-spec.md` 707 to 83,267, beneath 89,911; `skills/trip-publish/SKILL.md` 419
-to 54,754, beneath 61,107; and `skills/trip-record/SKILL.md` 2,699 to 482,864, beneath 524,978. No
-other ceiling was raised.
+26,102 its proposed draft was given in this release was removed when the record was accepted, and at
+17,798 bytes it stands beneath the 20,000-byte on-demand floor. The other files this release grew
+stand beneath their rows: `CLAUDE.md` grew 446 to 94,645, beneath 97,553; `agents/00-enrichment.md`
+584 to 82,165, beneath 82,813; `people/README.md` 204 to 20,699, beneath 22,545; `ADR-010` 2,521 to
+46,035, beneath 46,051; `ADR-028` 1,373 to 82,451, beneath 85,334; `ADR-029` 3,285 to 63,086,
+beneath 64,173; `ADR-031` 1,449 to 52,659, beneath 55,113; `ADR-038` 1,590 to 69,724, beneath
+74,948; `reference/adr/README.md` 349 to 29,644, beneath 31,148; `reference/data-model.md` 771 to
+238,118, beneath 246,314; `reference/site-layout-spec.md` 707 to 83,391, beneath 89,911;
+`skills/trip-publish/SKILL.md` 419 to 54,754, beneath 61,107; and `skills/trip-record/SKILL.md`
+2,699 to 496,264, beneath 524,978. No other ceiling was raised.
 
 **Size fence at 0.84.1.** That release's entry did not state the re-pin it made. Read against
 `v0.84.0`, `skills/trip-publish/SKILL.md` was re-pinned from 48,711 to 61,107 bytes, the file having
