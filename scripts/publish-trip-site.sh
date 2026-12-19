@@ -7411,6 +7411,28 @@ _push_staged_note() { # <trip_dir> <the run that finishes it>
   printf 'The publish record this run staged is left at %s: %s finishes this push with it while the plan and the page stay as this run pushed them. If either changes first, every push holds on that record until you run  %s confirm %s  at a terminal and answer which plan the live site carries.' \
     "$(staged_record_path "$1")" "$2" "$(basename "$0")" "$1"
 }
+# Where the stager refused, the cause, read again in the stager's own order, and the act that clears it: a plan or a page
+# key off its shape; a staged record standing beside the record; the record in place in the released scheme, or in no
+# shape this version reads; otherwise a file the stager makes or moves in the trip folder could not be written.
+_push_stage_held() { # <trip_dir> <verb> -> never returns
+  local t="$1" v="$2" nx h='^[0-9a-f]{64}$' m
+  m="$v held — the publish record this push leaves could not be staged beside $(published_itinerary_path "$t")"
+  nx="$(staged_record_path "$t")"
+  if ! [[ "$_PUSH_PLAN" =~ $h ]] || ! [[ "$_PUSH_PAGE" =~ $h ]]; then
+    die "$m: the plan or the page this push leaves is not keyed in the shape this version records. Rebuild the page with /trip site, then run $v again. Nothing was pushed."
+  fi
+  if [ -e "$nx" ] || [ -L "$nx" ]; then
+    die "$m: a staged publish record stands there already, at $nx, so which plan the live site carries is not recorded. Run  $(basename "$0") confirm $t  at a terminal: it asks you to look at the live site and answer PUBLISHED or STAGED, and it keeps both records. Nothing was pushed."
+  fi
+  case "$(published_record_read "$t")" in
+    absent|recorded\ *) ;;
+    released)
+      die "$m: the record in place is still in the released scheme. Run $v again: it carries the record over first. Nothing was pushed." ;;
+    *)
+      die "$m: the record in place cannot be read in this version's shape. If a file named .published-itinerary.replaced-… is in the trip folder, rename it back to .published-itinerary; otherwise rename .published-itinerary aside (do not delete it), and the trip then reads as never published. Then run $v again. Nothing was pushed." ;;
+  esac
+  die "$m: a file could not be made or moved in the trip folder. Make the trip folder writable, and free space on its disk if it is full, then run $v again. Nothing was pushed."
+}
 # The record this push leaves, staged, and the page it serves, stamped into $_GATE_TMP/page.html. A new plan is opened in
 # the proposal register first (proposal.open names it where it is there already), because the stamp names its entry.
 _push_stage() { # <trip_dir> <verb>
@@ -7433,7 +7455,7 @@ _push_stage() { # <trip_dir> <verb>
     sd="$(stamp_data "$t" site "$_GATE_TMP/staged")"
   else
     nx="$(published_record_stage "$t" "$_PUSH_PLAN" "$_PUSH_PAGE")" \
-      || die "$vb held — the publish record this push leaves could not be staged beside $(published_itinerary_path "$t"): a staged record stands there already, or the record in place is not in this version's shape. Nothing was pushed."
+      || _push_stage_held "$t" "$vb"
     _GATE_TWIN="$nx"
     sd="$(stamp_data "$t" site)"
   fi

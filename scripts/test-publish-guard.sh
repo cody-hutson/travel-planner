@@ -12254,10 +12254,71 @@ s31i_assert() {
     fi ;;
   esac
 }
+# S31j — WHERE THE STAGER REFUSES, THE PUSH NAMES THE CAUSE AND THE ACT THAT CLEARS IT. A push (_push_stage) whose stager
+# refuses holds, naming its verb, the record it could not stage and that nothing was pushed, and between those the cause
+# the stager met, one limb per cause, each read from the push's own output:
+#   keys      a plan key off its shape: not keyed in this version's shape, naming /trip site
+#   staged    a staged record beside the record: the record named, and confirm at a terminal
+#   released  the record in place in the released scheme: the verb run again carries it over
+#   unusable  the record in place in no shape this version reads: renaming the record aside
+#   write     the stager's mktemp refusing, nothing else wrong: a file could not be made or moved, making the trip folder
+#             writable, and the verb run again; no other cause named
+# On each, the push does not go on past the refusal, and no limb's message names another limb's cause. CONTROL: on the
+# same trip with nothing wrong, the push stages and goes on. Reds: S31j-write-mut gives the write limb the cause a staged
+# or unreadable record gives, and S31j-staged-mut drops the staged-record test, so that refusal reads as a write.
+s31j_run() { # <trip> <verb> <plan> <page> <mktemp refuses: yes | no> -> the push's output, then S31J-AFTER where it went on
+  ( if [ "$5" = yes ]; then mktemp() { return 1; }; fi
+    _GATE_TMP="$(command mktemp -d "$WORK/s31j-tmp.XXXXXX")"
+    _PUSH_KIND=carry _PUSH_REUSE="" _PUSH_PLAN="$3" _PUSH_PAGE="$4" _PUSH_SRC="$1/$S15_RENDER" _push_stage "$1" "$2"
+    printf 'S31J-AFTER\n' ) </dev/null 2>&1
+}
+s31j_cell() { # <limb> <output> <verb> <phrase its cause carries> <phrase its act carries> -> the limb's failure, or nothing
+  local l="$1" o="$2" v="$3" c
+  case "$o" in *"$v held — the publish record this push leaves could not be staged beside "*"$4"*"$5"*"Nothing was pushed."*) ;;
+    *) printf ' %s[%s](want %s held, naming the record, "%s", "%s" and that nothing was pushed)' "$l" "$(printf '%s' "${o:0:220}" | tr '\n' ' ')" "$v" "$4" "$5"; return 0 ;; esac
+  case "$o" in *S31J-AFTER*) printf ' %s[the push went on past the refusal]' "$l"; return 0 ;; esac
+  for c in 'not keyed in the shape' 'a staged publish record stands there already' 'still in the released scheme' \
+           "cannot be read in this version's shape" 'a file could not be made or moved'; do
+    [ "$c" != "$4" ] || continue
+    case "$o" in *"$c"*) printf ' %s[names another cause: %s]' "$l" "$c"; return 0 ;; esac
+  done
+}
+s31j_assert() {
+  local a i p o why="" ctl
+  s37_def S31j _push_stage _push_stage_held published_record_stage || return 0
+  a="$(sb_trip "s31j-$RANDOM" 16:30 moved)" && read -r i p <<<"$(sb_keys "$a")" || { FAIL "S31j: the fixture could not be made"; return 0; }
+  ctl="$(s31j_run "$a" update "$SB_MOVED" "$p" no)"
+  rm -f "$a/.published-itinerary.next"
+  o="$(s31j_run "$a" update zz "$p" no)"
+  why="$why$(s31j_cell keys "$o" update 'not keyed in the shape' 'Rebuild the page with /trip site, then run update again')"
+  printf 'x\n' > "$a/.published-itinerary.next"
+  o="$(s31j_run "$a" rotate "$i" "$p" no)"
+  why="$why$(s31j_cell staged "$o" rotate 'a staged publish record stands there already' "confirm $a  at a terminal")"
+  rm -f "$a/.published-itinerary.next"; cp "$a/.published-itinerary" "$a.rec"
+  printf 'digest=%s\npublished=%s\nreading=1\n' "$i" "$SB_T0" > "$a/.published-itinerary"
+  o="$(s31j_run "$a" update "$i" "$p" no)"
+  why="$why$(s31j_cell released "$o" update 'still in the released scheme' 'Run update again: it carries the record over first')"
+  printf 'plan=zz\n' > "$a/.published-itinerary"
+  o="$(s31j_run "$a" publish "$i" "$p" no)"
+  why="$why$(s31j_cell unusable "$o" publish "cannot be read in this version's shape" 'rename .published-itinerary aside (do not delete it)')"
+  cp "$a.rec" "$a/.published-itinerary"
+  o="$(s31j_run "$a" update "$i" "$p" yes)"
+  why="$why$(s31j_cell write "$o" update 'a file could not be made or moved' 'Make the trip folder writable')"
+  if ! [[ "$i" =~ ^[0-9a-f]{64}$ ]] || ! s36_has "$ctl" S31J-AFTER; then
+    FAIL "S31j: CONTROL — on the trip with nothing wrong the push did not stage and go on (${ctl:0:200}), so a refusal below is not the cause's"
+  elif [ -n "$why" ]; then
+    FAIL "S31j:$why"
+  else
+    PASS "S31j: where the stager refuses, the push holds naming its verb, the record and that nothing was pushed, and names the cause it met and the act that clears it: a key off its shape and /trip site, a staged record and confirm at a terminal, a released record and the verb run again, an unreadable record and renaming it aside, and a write that failed and the trip folder made writable; no limb names another's cause, and none goes on; control: with nothing wrong the push stages and goes on"
+  fi
+}
+s31j_m_write() { s39_srcrw _push_stage_held 'a file could not be made or moved in the trip folder. Make the trip folder writable, and free space on its disk if it is full, then run $v again.' "a staged record stands there already, or the record in place is not in this version's shape."; }
+s31j_m_staged() { s39_srcrw _push_stage_held 'if [ -e "$nx" ] || [ -L "$nx" ]; then' 'if false; then'; }
 s31a_assert
 s31b_assert
 s31c_assert
 s31d_assert
+s31j_assert
 s31f_assert
 s31g_assert
 s31h_assert
@@ -18092,6 +18153,8 @@ S22b-mut|approval_record reading the derived traveller model|s22b_m_model|s22b_a
 S23b-mut|page_confirm writing a count into the pair record|s23b_m_count|s23b_assert|fmt[
 S29d-mut|a call to require_change_confirmation planted in require_publish_guards|s29d_m_rcc|s29d_assert|guards:
 S31g-mut|update running the staged-record check before the choice it reads|s31g_m_order|s31g_assert|cmd_update:[ staged-check-not-after-choice
+S31j-write-mut|the write limb given the cause a staged or unreadable record gives|s31j_m_write|s31j_assert|write[
+S31j-staged-mut|the staged-record test dropped, so that refusal reads as a write|s31j_m_staged|s31j_assert|staged[
 S21h-choice-mut|the choice serving the new page on a row the gate does not admit|s21r_m_admit|s21h_assert|choice[new /
 S21i-choice-mut|the choice serving the new page on a row the gate does not admit|s21r_m_admit|s21i_assert|choice[new /
 S21j-choice-mut|the choice serving the new page on a row the gate does not admit|s21r_m_admit|s21j_assert|choice[new /
