@@ -62,7 +62,7 @@ names, rewrites their `travelers/` profile as a tombstone, deletes their record 
 [`../people/`](../people/README.md), and removes the built site and the publish staging clone. On
 a trip that has been published, run `/trip-publish erasure-prepare` before it, which takes any
 hosted preview down and keeps a private copy of the plan, and `/trip-publish erasure-finish` after
-it, which carries the group's recorded approvals over where only the erased name changed and
+it, which carries the group's recorded approvals over where the erasure changed nothing else and
 removes that copy. The
 roster row survives and the party size is unchanged — the person travelled. What the sweep cannot
 reach it names, rather than implying it was total. It is the operation the archive freeze still
