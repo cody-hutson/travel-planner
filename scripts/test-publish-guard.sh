@@ -12283,9 +12283,11 @@ s31j_cell() { # <limb> <output> <verb> <phrase its cause carries> <phrase its ac
     case "$o" in *"$c"*) printf ' %s[names another cause: %s]' "$l" "$c"; return 0 ;; esac
   done
 }
-s31j_assert() {
-  local a i p o why="" ctl
-  s37_def S31j _push_stage _push_stage_held published_record_stage || return 0
+s31j_assert() { # its primitives are read here, since the shared s37_def is defined after this row runs
+  local a i p o f why="" ctl
+  for f in _push_stage _push_stage_held published_record_stage; do
+    declare -F "$f" >/dev/null || { FAIL "S31j: $f is not defined, so this row has no primitive to grade"; return 0; }
+  done
   a="$(sb_trip "s31j-$RANDOM" 16:30 moved)" && read -r i p <<<"$(sb_keys "$a")" || { FAIL "S31j: the fixture could not be made"; return 0; }
   ctl="$(s31j_run "$a" update "$SB_MOVED" "$p" no)"
   rm -f "$a/.published-itinerary.next"
@@ -12304,7 +12306,7 @@ s31j_assert() {
   cp "$a.rec" "$a/.published-itinerary"
   o="$(s31j_run "$a" update "$i" "$p" yes)"
   why="$why$(s31j_cell write "$o" update 'a file could not be made or moved' 'Make the trip folder writable')"
-  if ! [[ "$i" =~ ^[0-9a-f]{64}$ ]] || ! s36_has "$ctl" S31J-AFTER; then
+  if ! [[ "$i" =~ ^[0-9a-f]{64}$ ]] || [[ "$ctl" != *S31J-AFTER* ]]; then
     FAIL "S31j: CONTROL — on the trip with nothing wrong the push did not stage and go on (${ctl:0:200}), so a refusal below is not the cause's"
   elif [ -n "$why" ]; then
     FAIL "S31j:$why"
@@ -15099,7 +15101,7 @@ s37_pr_form() { # <form> <trip> <I> <P> -> .published-itinerary written in that 
     notice7)  s37_pub "$2" "$3" "$4"; printf 'notice=dropped 2 %s\nnotice=dropped 2 %s\n' "$S37_NOW" "$S37_NOW" >> "$f" ;;
   esac
 }
-# The sixth line (design § 2.1): a record with a well-formed notice line reads recorded with the same five fields, and
+# The sixth line, the notice line: a record with a well-formed notice line reads recorded with the same five fields, and
 # published_record_notice reads the line; a notice line of another state, a padded number or a bare date, or a
 # seventh line, reads unusable; a five-line record's notice reads none.
 s37_pr() { # one verdict
@@ -24764,7 +24766,7 @@ s39_mut_limb "S40-PU4-notice-mut" "the open-proposal test removed from stamp_dat
 s40pu4u </dev/null
 s39_mut_limb "S40-PU4u-open-mut" "stamp_data reading a proposal as open wherever the working plan is not the published one, with no register entry for it" \
   s40pu4_m_open s40pu4u 'a-pending-notice-went-out-with-no-proposal-open' </dev/null
-# S40-ND1 to -ND6 and S39-ND — THE DROPPED NOTICE (design § 2.3, notice_next; § 3, the stamp's dropped state). A push
+# S40-ND1 to -ND6 and S39-ND — THE DROPPED NOTICE (notice_next, and the stamp's dropped state). A push
 # stages the record's notice line from the register and the record in place: pending while a change is open, dropped
 # once a change the site announced was dropped, carried while the plan stands, and nothing otherwise. ND1 to ND4 grade
 # the line as real pushes write it, on a declared trip (threshold 1, no approval on file) published on its own plan,
