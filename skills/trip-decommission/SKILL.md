@@ -4,7 +4,7 @@ description: Take a trip's site offline, archive a concluded trip, or reopen an 
 argument-hint: temporary|archive|reopen [--trip <slug>]
 disable-model-invocation: true
 allowed-tools: Bash(ls:*), Bash(grep:*), Bash(date:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh unpublish:*), Read, Edit
-disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh publish:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh update:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh rotate:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh list:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh status:*), Bash(bash:*), Bash(sh:*), Write, NotebookEdit]
+disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh publish:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh update:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh rotate:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh list:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh status:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh confirm:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh preview:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh erasure-prepare:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh erasure-finish:*), Bash(bash:*), Bash(sh:*), Write, NotebookEdit]
 ---
 
 # /trip-decommission
@@ -86,13 +86,13 @@ push-time contract guard, and `temporary` and the hand-off rest on the script's 
 typed confirmation.
 
 - **Every publish-script arm this command does not own is denied by name** — `publish`, `update`,
-  `rotate`, `list` and its `status` alias. `ADR-007` §1 is **one authorization per function**, so the
+  `rotate`, `confirm`, `preview`, `erasure-prepare`, `erasure-finish`, `list` and its `status` alias. `ADR-007` §1 is **one authorization per function**, so the
   grant above is the `unpublish` arm rather than the script: a script-wide grant would authorize the
   whole dispatch table at once, which is the privilege union that ADR rejects. **The arms are denied
   individually rather than described**, because a boundary carried in prose is addressed to a reader
   while a `disallowed-tools` entry is addressed to the runtime — subject in full to the caveat above.
 - **What an entry carries is a name, and for the script entries the path sits inside that name — so
-  the spelling is load-bearing, and here is the residual.** All five denials, and the `unpublish`
+  the spelling is load-bearing, and here is the residual.** All nine denials, and the `unpublish`
   grant, spell the script **repo-relative**. This file's two evidence entries address no repo path at
   all: they name the operator data root through the `<data-root>` placeholder the agent resolves at
   read time, so the absolute `${CLAUDE_PROJECT_DIR}` spelling that used to sit beside these entries
@@ -256,8 +256,9 @@ the verbs that existed when it was written.
    achieves is subject to the caveat in the frontmatter section above. **The rest of this rule — the
    alias, the other interpreters, and the path spelling — is followed, not enforced**, and that
    section names each as a residual rather than covering it.
-3. **Never publishes, and never re-publishes.** No verb here runs `publish`, `update`, `rotate` or
-   `list` — nor `status`, which is `list` reached under a second name. **Each of those five arms is
+3. **Never publishes, and never re-publishes.** No verb here runs `publish`, `update`, `rotate`,
+   `confirm`, `preview`, `erasure-prepare`, `erasure-finish` or `list` — nor `status`, which is `list`
+   reached under a second name. **Each of those nine arms is
    denied by name in `disallowed-tools`, in the repo-relative spelling, so for that spelling this
    rule is written into an entry as well as into this clause** — with the frontmatter section's
    caveat on what an entry achieves, and its spelling residual, both applying in full. Where

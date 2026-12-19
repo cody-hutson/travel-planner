@@ -268,8 +268,9 @@ and this rule is added to it, never substituted for it.
 **The confirmation is declared and not enforced, which is the half a later slice must not
 overstate.** The tool lists are turn-scoped and they gate tools rather than acts, so no arrangement of
 them makes a confirmation happen. The typed confirmations a non-interactive caller structurally
-cannot answer belong to `scripts/publish-trip-site.sh`, and § 4 excludes every form they guard, so no
-addressed form rests on one. A confirmation on this surface is a rule a verb follows — the form
+cannot answer belong to `scripts/publish-trip-site.sh`. § 4 excludes every form whose only way past one
+is a flag or nothing at all, and an addressed form that meets one without a terminal holds, offers no
+override and names the terminal act, so no addressed form rests on one. A confirmation on this surface is a rule a verb follows — the form
 § *Context* requires of a command's conduct — and its strength is the strength of that rule.
 **Saying so is the requirement; a slice that implemented it as though the frontmatter held it would
 be claiming a control this record says is not there.**
@@ -472,27 +473,36 @@ branches carry different guards rather than the same guard reaching both — the
 still runs on the encrypted branch only. **The TTY leg is structurally permanent.** Bash
 pre-execution has no terminal; nothing in this release changes that, and nothing proposes to.
 
-**The TTY leg's determination: nothing replaces the human gates, because no addressed form reaches
-one.** The script holds exactly three stdin-terminal gates and no stdout-terminal test at all. One
-guards the plaintext publish, one guards the repo delete, and one guards `confirm`. **Those gates
-stand in front of four of the table's forms rather than three**, because the one guarding the
-plaintext publish sits inside the plaintext branch while `--opaque` is parsed independently and only
-names the repo — so `publish --plaintext` and `publish --plaintext --opaque` both reach it. Every
-other reachable form passes through no human gate whatsoever. The leg therefore does not bar the
-lifecycle — it bars four forms, and §2 independently bars three of them by forbidding the only two
-flags that reach their non-interactive limbs: `ALLOW_PLAINTEXT` reaches the two plaintext forms and
-`--yes` reaches the repo delete, while the gate on `confirm` has no override flag at all. **For
-those three forms the leg and the bound are co-extensive, and the bound is the firmer basis**,
-because a review that "solved" the leg by inventing a non-interactive confirmation substitute would
-still be stopped by a bound it cannot negotiate. The correct output is therefore not a substitute
-mechanism. It is the recorded finding that no substitute is needed, because the surface declines the
-forms rather than standing in for the gates.
+**The TTY leg's determination: nothing replaces the human gates, and an addressed form that reaches
+one holds rather than passing it.** The script holds exactly three stdin-terminal gates and no
+stdout-terminal test at all. One guards the plaintext publish, one guards the repo delete, and the
+third is the one predicate behind every human decision the script records: `confirm`'s prompts, the
+staged-record question `confirm` asks, and the migration step's question whether the plan is keyed as
+the trip's files now stand. Every verb that pushes a page runs that migration step first, and so does
+`confirm`, so **the third gate stands in front of two addressed forms, `update` and `preview`**. It
+is met there only where migration has that question to ask, and an addressed form that meets it
+without a terminal does not ask: it holds, offers no override flag, and names the act to run at a
+terminal. **The human gate therefore stays at the terminal, and no addressed form proceeds on an
+answer nobody gave.** Counted in forms, the three gates stand in front of ten of the table's fifteen:
+the two plaintext forms reach the first — it sits inside the plaintext branch while `--opaque` is
+parsed independently and only names the repo — the repo delete reaches the second, and the third
+stands in front of `update`, `preview`, the four `publish` forms, both `rotate` forms and `confirm`.
+The leg does not bar the lifecycle — it bars the four forms whose only way past a gate is a flag or
+nothing at all, and §2 independently bars three of them by forbidding the only two flags that reach
+their non-interactive limbs: `ALLOW_PLAINTEXT` reaches the two plaintext forms and `--yes` reaches the
+repo delete, while the gate on `confirm` has no override flag at all. **For those three forms the leg
+and the bound are co-extensive, and the bound is the firmer basis**, because a review that "solved"
+the leg by inventing a non-interactive confirmation substitute would still be stopped by a bound it
+cannot negotiate. The correct output is therefore not a substitute mechanism. It is the recorded
+finding that no substitute is needed, because the surface declines the forms it would have to stand in
+for and holds the rest at the terminal.
 
 **The dominant risk is gate absence, not gate unreachability — and the deferral above pointed at the
-smaller of the two.** Only four of the reachable forms are gated at all — the gates number three,
-the one guarding the plaintext publish standing in front of two of those forms. Absence of a gate is
-the publish lifecycle's dominant property: the default encrypted publish creates a public repo,
-enables Pages and prints the passphrase, behind no confirmation of any kind. The TTY leg was the
+smaller of the two.** Only four of the reachable forms are gated unconditionally — the gates number
+three, the one guarding the plaintext publish standing in front of two of those forms — and six more
+meet the third gate only where migration has a question to ask. Absence of a gate is the publish
+lifecycle's dominant property: the default encrypted publish of a trip with nothing to migrate creates
+a public repo, enables Pages and prints the passphrase, behind no confirmation of any kind. The TTY leg was the
 *visible* risk, not the main one. The main ones are credential disclosure and un-gated out-of-repo
 effect, and the partition below is drawn against those.
 
@@ -507,8 +517,8 @@ independently decides one. Limb (iii) is what makes the revert property a criter
 coincidence of the current script. Limb (ii)'s *or by command-line argument* is what stops a secret
 passed on the command line from reading as safe once a standard-output fix lands.
 
-**The disposition of every invocation form.** Eleven forms exist: the dispatch table admits seven
-subcommand arms, and the user-facing options on those arms resolve to eleven distinct parseable
+**The disposition of every invocation form.** Fifteen forms exist: the dispatch table admits ten
+subcommand arms, and the user-facing options on those arms resolve to fifteen distinct parseable
 invocations. Each carries exactly one disposition, and each excluded one carries at least one reason
 from a closed vocabulary. A flag that changes neither the disposition nor the reason earns no
 separate row in `CLAUDE.md`'s Step-1 table; it still earns one here, because completeness over
@@ -527,6 +537,10 @@ separate row in `CLAUDE.md`'s Step-1 table; it still earns one here, because com
 | 9 | `rotate --passphrase` | EXCLUDED | `#330-disclosure` + `argv-secret` | — |
 | 10 | `unpublish` (delete) | EXCLUDED | `ADR-007 §2` | — |
 | 11 | `confirm` | EXCLUDED | `ADR-007 §2` | — |
+| 12 | `preview` | ADDRESSED | — | `/trip-publish preview` |
+| 13 | `preview --remove` | ADDRESSED | — | `/trip-publish preview` |
+| 14 | `erasure-prepare` | ADDRESSED | — | `/trip-publish erasure-prepare` |
+| 15 | `erasure-finish` | ADDRESSED | — | `/trip-publish erasure-finish` |
 
 **Row 11 is the substantive call this table exists to make, not bookkeeping.** `update` is
 already ADDRESSED, so an agent can trigger a republish. `confirm` records the organizer's
@@ -567,6 +581,16 @@ rather than collapsed.
   is unset. Whether the key it does read is the one the live site is under is not checked, and stays a residual.
   `update` stays inside the addressed partition under limb (i): addressing it needs nothing of the
   script that the script does not do.
+- `preview` pushes a commit to an already-public repo, placing the proposed page, encrypted under the
+  trip's key, at a path beside the live page. **Reversal:** `preview --remove`, which removes that
+  path in a further commit; the encrypted page stays in the repository's history, as every page
+  `update` replaces does. `preview --remove` runs no migration and meets no gate, and it removes a
+  preview path, never the site.
+- `erasure-prepare` takes every hosted preview down, in a commit to the same repo, and copies the
+  trip's keyed files into the trip's own `.erasure-snapshot/`; `erasure-finish` carries the recorded
+  approvals over to the erased plan where only erased values changed, and removes that copy. Neither
+  generates or prints a key. **Reversal:** `preview` again, once the erasure is done; the previews it
+  took down showed the plan as it stood before the erasure, which is why they come down.
 - `list` writes local trip directory names into the session transcript. The session protocol already
   places that class of information in context on every session, and a directory name is not a
   credential. Limb (ii) is about credential disclosure; this does not meet it.
@@ -581,7 +605,7 @@ what it means, it does not amend it.
 them. `#330-disclosure` refers to the finding that the publish script writes the passphrase to
 standard output on the encrypted publish and rotate paths, where bash pre-execution would place it
 in the session transcript. It is tracked separately, it is **not** fixed by this decision, and it is
-why four of the eleven forms are excluded. Separately, the plaintext opt-out is slated to be
+why four of the fifteen forms are excluded. Separately, the plaintext opt-out is slated to be
 hard-disabled at the script layer in the automated re-bake path, tracked in another milestone; this
 decision converges with that by declining every plaintext form at the command layer, so no second
 and softer invocation path is introduced.
@@ -640,8 +664,8 @@ in the table above changes.
 
 - More files than a single-command shape, and a taxonomy guard to maintain alongside them.
 - The publish lifecycle stayed a manual terminal step for one release, leaving the surface
-  deliberately incomplete against its own lifecycle scope. The §4 amendment ends that for three of
-  its eleven invocation forms; the other eight are declared exclusions, so what remains outside the
+  deliberately incomplete against its own lifecycle scope. The §4 amendment ends that for seven of
+  its fifteen invocation forms; the other eight are declared exclusions, so what remains outside the
   surface is stated rather than pending.
 - `CLAUDE.md`'s Step-1 table changes role from source of truth to documentation of one; the table
   must be kept accurate to the command set rather than the reverse, which inverts how contributors
@@ -691,3 +715,14 @@ the variable is set stays. No row, disposition or reason in § 4's table changes
 **Amendment (2026-11-22, Sunday) — § *References*: the trip-resolution gate ladder's citation re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the item naming it as the artifact implementing § 2's sixth bound now names that file. It replaces "`CLAUDE.md` → "Resolving a trip"". § 2's first bound needs no amendment: it bounds a scoped invocation to the context its Step-2 row assigns, and `CLAUDE.md` § *Step 2* assigns every verb the read of the file its `Contract:` line names, so it stays true as written.
 
 **Amendment (2026-11-27, Friday) — § 1: the count of `/trip`'s write primitives corrected; no decision changes.** The 2026-08-28 account in § 1 said that `/trip`'s "`allowed-tools` grant carries two write primitives — `Edit` and `Write` —". The grant now also holds `Bash(touch:*)`, which `skills/trip/SKILL.md` § *site* uses only as `touch -c` on the page a build stands behind, after the build, so that page is the newest one every reader takes: it moves a modification time, changes no byte, and with `-c` creates no file. The sentence now names three and points at that use rather than restating it. § 2's bounds stand as written, and no decision moves.
+
+**Amendment (2026-12-12, Saturday) — the approval gate moves into the push path; § 4's counts and
+its TTY-leg determination are restated.** Every verb that pushes a page now runs a migration step and
+reads the approval gate first, so a page the organizer has not confirmed is held rather than
+published. Three arms joined the dispatch table and four forms joined § 4's table, each ADDRESSED
+through `/trip-publish`. The counts are corrected in place — fifteen forms, ten arms, seven addressed —
+and the eight exclusions and § *References*' *four* stand. The determination that no addressed form
+reaches a human gate stopped being true when `update` and `preview` began running migration, whose
+question only a terminal can answer; it is restated in place, as is § 1's sentence on the typed
+confirmations. The stdin-gate count is still three. `confirm` stays EXCLUDED, and `/trip-publish` now
+denies it by name. No other row, disposition or reason changes, and § 2's bounds stand.

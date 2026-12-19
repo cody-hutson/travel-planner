@@ -516,14 +516,15 @@ EXPECTED_FORMS=(
   'list' 'update' 'unpublish --disable-pages-only'
   'publish' 'publish --opaque' 'publish --plaintext' 'publish --plaintext --opaque'
   'rotate' 'rotate --passphrase' 'unpublish' 'confirm'
+  'preview' 'preview --remove' 'erasure-prepare' 'erasure-finish'
 )
 
 # main()'s dispatch arms, excluding the '*)' catch-all. Diffed as a SET in both
 # directions: an arm added AND an arm removed is a membership change a count would miss.
-EXPECTED_ARMS=( 'publish' 'update' 'confirm' 'rotate' 'list|status' 'unpublish' '-h|--help|help|""' )
+EXPECTED_ARMS=( 'publish' 'update' 'confirm' 'rotate' 'preview' 'erasure-prepare' 'erasure-finish' 'list|status' 'unpublish' '-h|--help|help|""' )
 
 # Subcommand tokens a delivered command file may invoke.
-ALLOWED_SUBS=( 'list' 'status' 'update' 'unpublish' )
+ALLOWED_SUBS=( 'list' 'status' 'update' 'unpublish' 'preview' 'erasure-prepare' 'erasure-finish' )
 
 # The DECLARED read-only key set, and the verb set of its command as adjudicated when the
 # set was last decided. This guard derives no live predicate for "reads and does not

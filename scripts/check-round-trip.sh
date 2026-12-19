@@ -969,7 +969,9 @@ rt_site_classes() {   # rt_site_classes <site-file>
 # A component's MARKER is a class § 3 declares for it: the class in its heading's
 # parenthetical — `### Coordination Notice (`.coord-notice`)` — or the token itself where §
 # 3 writes the token as a class (`.act-card`). A component § 3 gives no class has no marker,
-# and the shape pass cannot see it; it is counted as unobserved, never read as absent.
+# and the shape pass cannot see it; it is counted as unobserved, never read as absent. The
+# Coordination Notice's marker is the engine's: the publish script stamps it into the copy of the
+# page a push sends, and the page the build writes, which this walk reads, carries it in no state.
 rt_class_tokens() {   # rt_class_tokens <spec-file> -> the classes § 3 writes, one per line, unique
   awk '
     /^## 3\./ { insec = 1; next }

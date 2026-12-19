@@ -21,6 +21,10 @@
 #   publish-trip-site.sh confirm   <trip-dir>   (interactive; records the organizer's approval of an itinerary change,
 #                                                or, on a trip that declares approvers, each reply as the organizer's statement)
 #   publish-trip-site.sh rotate    <trip-dir> [--passphrase <new>]
+#   publish-trip-site.sh preview   <trip-dir> [--remove]   (hosts the preview of a proposed change beside the live site;
+#                                                          --remove takes a hosted preview down)
+#   publish-trip-site.sh erasure-prepare <trip-dir>   (before /trip-record's erase verb: previews down, a private snapshot)
+#   publish-trip-site.sh erasure-finish  <trip-dir>   (after it: approvals carried over where they can be; snapshot removed)
 #   publish-trip-site.sh list                       (read-only inventory of all trips under trips/; gh optional)
 #   publish-trip-site.sh unpublish <trip-dir> [--disable-pages-only] [--yes]
 #
@@ -38,26 +42,22 @@
 #   --yes          unpublish: skip the interactive confirmation (required for a non-interactive delete).
 #
 # Approval gate (ADR-029, which supersedes in part the organizer-confirm rule of ADR-003 §
-# Decision 2). Once a baseline is recorded, update refuses when the itinerary content of the
-# outgoing render differs from what is currently published and no approval covers it, or when it
-# cannot determine whether that content moved at all (a render it cannot read, project or
-# normalize, a baseline sidecar that is present but cannot be read as one, or a baseline record an
-# earlier push staged and never put in place); rotate re-publishes the same render and applies the
-# refusal itself. A republish carrying the SAME itinerary content — a coordination-state marker
-# change, say — is not a plan change and passes.
-# Two configurations:
-#   - A trip that declares no approvers is gated on the organizer's own confirmation, exactly as
-#     before. With no baseline, and no baseline record a push left staged, the gate is NOT ACTIVE
-#     there and update publishes without asking; publish, update and rotate refuse a push whose
-#     render they cannot identify or whose baseline they cannot stage beside the trip, stage the
-#     baseline record each push needs immediately before it and put it in place after, and warn
-#     when a push leaves that record staged instead; while it is, update refuses as undetermined
-#     what it would otherwise pass as unchanged or as ungated.
-#   - A trip that declares approvers (<trip-dir>/.approvers, written by /trip-record .approvers)
-#     is gated on the declared number of them approving this exact plan, each approval recorded
-#     by the organizer at a terminal as the organizer's statement. Its plan is evaluated against
-#     its approvals even with no baseline, and update refuses an approved plan whose render does
-#     not carry its approval count and code.
+# Decision 2). Every push — publish, update, rotate and preview — reads two keys of the working copy: the
+# itinerary key, over the plan's source files, and the page key, over the built page. It compares them with the
+# published record (.published-itinerary: plan=, page=) and decides by one table (publish.check). A page goes out
+# only where the organizer has confirmed, at a terminal, that it renders this exact plan (.change-confirmed:
+# plan=, page=) and, on a trip that declares approvers, the declared number of them have approved this exact
+# plan; a first publish of a trip with no approvers is the organizer's own act. Where the new page is held, a push
+# serves the published page with a fresh notice, or holds and names the act that clears it. The engine writes the
+# notice and the version line into the page's placeholders, so a page built before this version holds until it is
+# rebuilt with /trip site. A trip published under the released scheme is carried over first, once, with no one
+# asked again. A staged publish record left by a push of this version's that failed is finished by the next publish,
+# update or rotate whose plan and page are that record's, through the whole gate; any other holds every push until
+# confirm, at a terminal, asks which plan the live site carries.
+#   - A trip that declares no approvers is gated on the organizer's one confirmation of the pair.
+#   - A trip that declares approvers (<trip-dir>/.approvers, written by /trip-record .approvers) is gated
+#     on the declared number of them approving this exact plan, each approval recorded by the organizer at
+#     a terminal as the organizer's statement, and then on the organizer's confirmation of the page.
 # Record either with `confirm` (terminal only, no override flag). An approval binds to that exact
 # itinerary content, so a later edit re-opens the gate.
 #
@@ -221,16 +221,19 @@ commit_noreply() { # <repo_dir> <message>
 # ~25k-word list ≈ 88 bits. Falls back to 48 hex chars (192 bits) with no word list.
 # Override the policy here if you want longer/stronger passphrases.
 # ─────────────────────────────────────────────────────────────────────────────
+# rc 1, with no passphrase printed and its word list removed, where the CSPRNG read fails.
 gen_passphrase() {
-  local wl=/usr/share/dict/words n idx out="" tmp
+  local wl=/usr/share/dict/words n idx r out="" tmp
   if [ -r "$wl" ]; then
-    tmp=$(mktemp)
+    tmp="$(mktemp "${TMPDIR:-/tmp}/tp-words.XXXXXX")" || return 1
     LC_ALL=C grep -E '^[a-z]{4,8}$' "$wl" > "$tmp" 2>/dev/null || true
     n=$(wc -l < "$tmp"); n=${n//[^0-9]/}
     if [ "${n:-0}" -ge 2000 ]; then
       for _ in 1 2 3 4 5 6; do
         # Uniform-ish CSPRNG index: 4 random bytes from /dev/urandom, mod n.
-        idx=$(( $(od -An -N4 -tu4 < /dev/urandom | tr -d ' ') % n + 1 ))
+        r="$(od -An -N4 -tu4 < /dev/urandom | tr -d ' ')" || r=""
+        case "$r" in ''|*[!0123456789]*) rm -f "$tmp"; return 1 ;; esac
+        idx=$(( r % n + 1 ))
         out="${out:+$out-}$(sed -n "${idx}p" "$tmp")"
       done
       rm -f "$tmp"; printf '%s' "$out"; return
@@ -3336,15 +3339,14 @@ verify_ciphertext() { # <enc> <src> [boilerplate_html]
 # ═════════════════════════════════════════════════════════════════════════════
 # ORGANIZER-CONFIRM GATE (#552) — ADR-003 § Decision 2
 # ═════════════════════════════════════════════════════════════════════════════
-# ADR-003 decided a republish gates on the ORGANIZER's confirmation, not on a
-# system-counted quorum. This block is the gate: three pure resolvers, one abort,
-# and one recorder. It is deliberately placed BELOW the ADR-008 guard region and
-# ABOVE every subcommand, so it shares no hunk with either.
+# ADR-003 decided a republish gates on the ORGANIZER's confirmation, not on a system-counted quorum.
+# This block holds that decision's released reading, change_confirmation_state, which migration reads
+# to carry a trip's approvals over; every push that carries a page decides on publish_check, below. It is deliberately placed
+# BELOW the ADR-008 guard region and ABOVE every subcommand, so it shares no hunk with either.
 #
 # That rule is superseded in part by ADR-029's second decision; the default configuration
 # reproduces it exactly. The approval collection that replaced it (#719) extends this same
-# block: SEAM S2's body, the digest primitive, the approval sidecars and their readers, and the
-# render's approval-code guard below.
+# block: SEAM S2's body, the digest primitive, and the approval sidecars and their readers.
 #
 # ── WHAT THE GATE MEASURES, AND WHY IT IS NOT "A PUBLISH IS HAPPENING" ────────
 # The first cut of this design blocked a republish whenever a change was pending.
@@ -3414,13 +3416,13 @@ verify_ciphertext() { # <enc> <src> [boilerplate_html]
 # property every trip published before this change relies on.
 # ═════════════════════════════════════════════════════════════════════════════
 
-# SEAM S4 (#551) — the coordination notice's identity, and the only line in this
-# file that binds to #551's render. #551 declares the band as `.coord-notice` with
-# variants `.coord-notice.is-pending` / `.coord-notice.is-updated`, and declares
-# NON-EMISSION when coordination-state is absent or `none` — so on a trip with no
-# coordination activity there is nothing here to excise and the projection equals
-# strip_to_text exactly. If that class token changes, this line changes and nothing
-# else does.
+# SEAM S4 — the coordination notice's class token. The engine's stamp writes the notice under
+# it, as `.coord-notice.is-pending`, `.is-updated` or `.is-preview`, into the copy of the page it
+# pushes, and writes an empty notice block for `none`. stamp_placeholder_rule reads an unstamped
+# page carrying the token as `class-token-present`, which is never stamped, and
+# _itinerary_program excises a band carrying it. _STAMP_NOTICE_STYLE spells the token in its
+# rules, and reference/site-layout-spec.md § 3 declares it, so a change to the token changes
+# this line, that style and the spec together.
 _COORD_NOTICE_CLASS='coord-notice'
 # The excision cap, in source characters. #551 declares the band's content as "a
 # static label string + the coordination-since date. Nothing else." — so a few
@@ -3461,7 +3463,7 @@ _COORD_NOTICE_CAP=512
 # before falling back; with nothing to fall back to it would silence the one message
 # that explains the failure. The non-zero status now reaches itinerary_digest, which
 # turns it into this file's existing "nothing" answer for a projection it could not
-# take — an answer the resolver reads as `undetermined` and both recorders decline to write.
+# take — an answer the resolver reads as `undetermined`.
 #
 # ── THE DECLARATION BLOCK IS EXCISED BY THE CORPUS'S OWN FRONTMATTER GRAMMAR ──
 # (#552, fourth remediation — AI-012, and the AI-014 wording it corrects)
@@ -3678,7 +3680,7 @@ _ITINERARY_WS_SED=$'s/\xc2\xa0/ /g;s/\xe1\x9a\x80/ /g;s/\xe2\x80\x80/ /g;s/\xe2\
 
 # The itinerary-content identity of a site render. Nothing on an unreadable file — the
 # caller decides what an unreadable render means: the resolver reads it as `undetermined`,
-# neither a match nor a change (#1184), and both recorders decline to write.
+# neither a match nor a change (#1184).
 #
 # A FAILED PROJECTION TAKES THAT SAME "NOTHING" PATH (#552 D10), and the projection is
 # therefore run and CHECKED before the pipeline rather than inside it. Written as a
@@ -3789,9 +3791,8 @@ _itinerary_digest_pair() { # <html_file> -> "<sha256-token> <legacy-token>" from
 pending_change_path()     { printf '%s' "$1/outputs/change-summary.md"; }
 # The organizer's recorded approval, digest-bound to the itinerary it approves.
 change_confirmation_path() { printf '%s' "$1/.change-confirmed"; }
-# The plan as of the last successful push: its digest, the date and the reading, on three lines. Written by
-# record_published_itinerary, which cmd_publish, cmd_update and cmd_rotate each call after a
-# push, beside the staged twin staged_record_path names.
+# The plan as of the last successful push. Put in place by published_record_commit, which _push_record calls
+# after a push from publish, update and rotate, from the staged twin staged_record_path names.
 published_itinerary_path() { printf '%s' "$1/.published-itinerary"; }
 # The two approval sidecars (#719, ADR-029 § Decisions 2–4), under the same trip dir in the data root
 # and, like the three above, never copied into the per-trip repo. The site build reads NEITHER:
@@ -3802,8 +3803,8 @@ published_itinerary_path() { printf '%s' "$1/.published-itinerary"; }
 approver_declaration_path() { printf '%s' "$1/.approvers"; }
 approval_ledger_path()      { printf '%s' "$1/.approvals"; }
 # The baseline record a push has staged and not yet put in place (#1468 D-6): the baseline's
-# staged twin. stage_baseline_record writes it immediately before a push, and
-# record_published_itinerary moves it over .published-itinerary after the push succeeds. It is
+# staged twin. published_record_stage writes it immediately before a push, and
+# published_record_commit moves it over .published-itinerary after the push succeeds. It is
 # present between the two, and stays wherever that move fails, so the gate can read that a push's
 # record is outstanding. The previous release never opens it.
 staged_record_path()       { printf '%s' "$1/.published-itinerary.next"; }
@@ -3854,8 +3855,8 @@ _record_reading() { # <record_file> -> the reading its digest was taken under: <
 #              recorded", and the only one THE NO-BASELINE BRANCH in SEAM S2 is reached by.
 #   unusable   a sidecar is present — a file, a link (dangling or not), a directory — but no
 #              baseline can be read from it: it is not a readable regular file, it has no
-#              digest= line, or its token is neither 64 lowercase hex characters (what the
-#              recorder writes) nor the legacy <digits>-<digits> shape (what it wrote before #719).
+#              digest= line, or its token is neither 64 lowercase hex characters nor the legacy
+#              <digits>-<digits> shape.
 #   <token>    the recorded digest.
 # ADR-007 § 2: absence and a malformed or truncated file are different conditions and never the
 # same branch. _record_digest's fold put them on one branch, which for this sidecar — unlike
@@ -3877,152 +3878,6 @@ _baseline_record() { # <record_file> -> absent | unusable | the recorded digest 
     *-*) printf '%s' "$tok"; return 0 ;;
   esac
   printf 'unusable'
-  return 0
-}
-
-# The one staging step for a baseline record (#1468 case 4): a temp file beside <record_file>, in
-# the same directory, holding the three lines the recorder writes. Prints the temp path; returns
-# non-zero, leaving nothing behind, when the file cannot be created or written. The recorder
-# calls it after a push and require_recordable_baseline calls it before one, so the check before
-# the push cannot pass where the recorder's own staging would fail.
-_stage_published_record() { # <record_file> <digest> -> the staged path on stdout, or non-zero with nothing left
-  local tmp
-  tmp="$(mktemp "${1}.XXXXXX")" || return 1
-  if printf 'digest=%s\npublished=%s\nreading=%s\n' "$2" "$(_iso_now)" "$_ITINERARY_READING" > "$tmp"; then
-    printf '%s' "$tmp"
-    return 0
-  fi
-  rm -f "$tmp"
-  return 1
-}
-
-# The recorder's own warning when a push leaves no new baseline, worded by the state the push
-# leaves, read the way the gate reads it — through _baseline_record — so the words cannot disagree
-# with the next verdict. "NOT ACTIVE" is said only where it is true: no baseline, and no record
-# staged, on a trip that declares no approvers. A staged record is read three ways, as the gate
-# reads it: one that cannot be read holds every update; one holding another plan's digest was
-# written while this push was under way; and one holding this push's own digest, or one beside a
-# push whose digest is not known, is this push's. The third argument is the digest the push
-# carried, or nothing where it could not be identified.
-_warn_unrecorded() { # <trip_dir> <cause> <digest-or-empty> -> one warning, worded by the state the push leaves
-  local out nxt base nxt_dg
-  out="$(published_itinerary_path "$1")"
-  nxt="$(staged_record_path "$1")"
-  base="$(_baseline_record "$out")"
-  case "$base" in
-    unusable|'')
-      warn "$2 The push itself succeeded. No baseline was recorded for this push, and the sidecar at $out is present but cannot be used, so the organizer-confirm gate refuses the next update as undetermined until that file is repaired or deleted."
-      return 0 ;;
-  esac
-  nxt_dg="$(_baseline_record "$nxt")"
-  case "$nxt_dg" in
-    absent) ;;
-    unusable|'')
-      warn "$2 The push itself succeeded. No baseline was recorded for this push, and the baseline record staged at $nxt is present but cannot be read, so the organizer-confirm gate refuses every update as undetermined until that file is repaired or deleted."
-      return 0 ;;
-    *)
-      if [ -n "${3:-}" ] && [ "$nxt_dg" != "$3" ]; then
-        warn "$2 The push itself succeeded. No baseline was recorded for this push, and the record staged at $nxt holds another plan's digest, written while this push was under way. Until a push puts a record in place, the organizer-confirm gate cannot tell which plan the published site carries, so it refuses as undetermined an update of any other plan that it would otherwise pass as unchanged or as ungated, save a plan whose own approvals meet the threshold on a trip that declares approvers. Run one command on a trip at a time; then re-run update with the plan this trip should publish, which records it."
-      else
-        warn "$2 The push itself succeeded, and its baseline record is left staged at $nxt. Until a push puts a record in place, the organizer-confirm gate cannot tell which plan the published site carries, so it refuses as undetermined an update it would otherwise pass as unchanged or as ungated, save a plan whose own approvals meet the threshold on a trip that declares approvers; an update of a changed plan still needs its approval. Fix the cause, then re-run update with this plan to record its baseline — or, if the site does not carry this plan, delete $nxt."
-      fi
-      return 0 ;;
-  esac
-  case "$base" in
-    absent)
-      case "$(_approval_policy "$1" 2>/dev/null)" in
-        none)     warn "$2 The push itself succeeded. No baseline was recorded for this push, and this trip has none, so the organizer-confirm gate is NOT ACTIVE for it: every update will publish without asking for confirmation until a push records a baseline. Fix the cause, then re-run update to record one." ;;
-        declared) warn "$2 The push itself succeeded. No baseline was recorded for this push, and this trip has none; it declares approvers, so the gate still holds the next update until approvals of its outgoing plan are recorded. Fix the cause, then re-run update to record a baseline." ;;
-        *)        warn "$2 The push itself succeeded. No baseline was recorded for this push, and this trip has none; its approval sidecars are malformed, so the gate holds every plan change, and confirm records no approval, until they are repaired. Repair them and fix the cause, then re-run update to record a baseline." ;;
-      esac ;;
-    *)
-      if [ -n "${3:-}" ] && _baseline_matches "$1" "$base" "$3"; then
-        warn "$2 The push itself succeeded. No new baseline was recorded for this push, but the baseline the trip already had records this same plan, so the organizer-confirm gate's verdicts are unaffected."
-      else
-        warn "$2 The push itself succeeded. No new baseline was recorded for this push. The organizer-confirm gate keeps the baseline it already had — the plan published before this push — so until a push records a new one the next update is gated against that earlier plan, and a working copy reverted to it would publish without asking. Fix the cause, then re-run update to record this push's baseline."
-      fi ;;
-  esac
-  return 0
-}
-
-# Records the itinerary content that is now live. Called AFTER a push succeeds, so the sidecar never
-# claims content that was not published. Every push site hands it the digest of the plan its push
-# carried, which stage_baseline_record handed back, and that digest is what is recorded: the render
-# is not digested again here, so a render rebuilt during the push is never recorded as what the push
-# carried (#1468; CD-2 of the amendment-1 review, X-CD-1 of the amendment-2 review). Given it:
-#   - a staged record holding that digest is moved into place and READ BACK the way the gate reads
-#     it, so a record that landed somewhere else (inside a directory standing at the sidecar's path,
-#     say) is caught rather than assumed;
-#   - with no record staged, where the baseline already records that plan (the push re-published
-#     it), that digest is recorded beside the sidecar by _stage_published_record and moved into
-#     place the same way. A legacy (CRC-shaped) baseline is matched through the legacy shim, which
-#     reads the render: a render rewritten during such a push then fails to match, and the next case
-#     applies, which holds;
-#   - with no record staged, where the baseline does not record that plan, something other than this
-#     command removed the staged record during the push, and it is STAGED AGAIN, so the gate holds
-#     exactly as after a move that failed. Staging needs space after the push; where it fails, the
-#     old baseline is kept, and the warning says so;
-#   - a staged record holding another digest, or one that cannot be read, was changed during the
-#     push by something other than this command; it is left as it is, and the warning says so.
-# Called with two arguments, as no push site calls it since X-CD-1 and the suite's arms still do, the
-# render is digested here: a record of that plan already staged is moved into place, and otherwise
-# one is staged now, beside the sidecar, by _stage_published_record, and moved into place the same way.
-#
-# EVERY PATH THAT LEAVES NO NEW BASELINE WARNS, AND RETURNS 0 (#1184; #1468 case 4). The push has
-# already happened, so this cannot refuse; it can only be truthful, and no failed step may end the
-# command under errexit after a push that succeeded — the removal of a temp file included, which
-# fails for the same reason a move into the same directory does. A staged record that cannot be
-# moved into place is LEFT WHERE IT IS: it is what keeps the gate holding (SEAM S2). The warning is
-# _warn_unrecorded's, worded by the state the push leaves.
-record_published_itinerary() { # <trip_dir> <site_html> [<the digest stage_baseline_record handed back>]
-  local trip_dir="$1" site_html="$2" out nxt tmp="" dg base nxt_dg
-  out="$(published_itinerary_path "$trip_dir")"
-  nxt="$(staged_record_path "$trip_dir")"
-  if [ -n "${3:-}" ]; then
-    nxt_dg="$(_baseline_record "$nxt")"
-    if [ "$nxt_dg" = "$3" ]; then
-      if mv -f "$nxt" "$out" && [ "$(_baseline_record "$out")" = "$3" ]; then return 0; fi
-      _warn_unrecorded "$trip_dir" "could not put this push's staged baseline record, $nxt, in place at $out; any error printed above names the cause." "$3"
-      return 0
-    fi
-    if [ "$nxt_dg" = absent ]; then
-      base="$(_baseline_record "$out")"
-      case "$base" in
-        absent|unusable|'') ;;
-        *)
-          if _baseline_matches "$trip_dir" "$base" "$3"; then
-            if tmp="$(_stage_published_record "$out" "$3")" && mv -f "$tmp" "$out" && [ "$(_baseline_record "$out")" = "$3" ]; then return 0; fi
-            if [ -n "$tmp" ] && [ -e "$tmp" ]; then rm -f "$tmp" || :; fi
-            _warn_unrecorded "$trip_dir" "could not record the baseline at $out — the sidecar could not be staged, written or put in place beside it; any error printed above names the cause." "$3"
-            return 0
-          fi ;;
-      esac
-      if tmp="$(_stage_published_record "$out" "$3")" && mv -f "$tmp" "$nxt" && [ "$(_baseline_record "$nxt")" = "$3" ]; then
-        _warn_unrecorded "$trip_dir" "the baseline record this push staged at $nxt was removed while the push was under way, by something other than this command, so it was staged again rather than put in place." "$3"
-        return 0
-      fi
-      if [ -n "$tmp" ] && [ -e "$tmp" ]; then rm -f "$tmp" || :; fi
-      _warn_unrecorded "$trip_dir" "the baseline record this push staged at $nxt was removed while the push was under way, by something other than this command, and it could not be staged again; any error printed above names the cause." "$3"
-      return 0
-    fi
-    _warn_unrecorded "$trip_dir" "the baseline record this push staged at $nxt was changed while the push was under way, by something other than this command, so it was not put in place." "$3"
-    return 0
-  fi
-  dg="$(itinerary_digest "$site_html")"
-  if [ -z "$dg" ]; then
-    _warn_unrecorded "$trip_dir" "could not identify the itinerary content of $site_html — it could not be read, its itinerary text could not be projected, or that text could not be normalized; any error printed above names the cause." ""
-    return 0
-  fi
-  if [ "$(_baseline_record "$nxt")" = "$dg" ]; then
-    if mv -f "$nxt" "$out" && [ "$(_baseline_record "$out")" = "$dg" ]; then return 0; fi
-    _warn_unrecorded "$trip_dir" "could not put this push's staged baseline record, $nxt, in place at $out; any error printed above names the cause." "$dg"
-    return 0
-  fi
-  if tmp="$(_stage_published_record "$out" "$dg")" && mv -f "$tmp" "$out" && [ "$(_baseline_record "$out")" = "$dg" ]; then
-    return 0
-  fi
-  if [ -n "$tmp" ] && [ -e "$tmp" ]; then rm -f "$tmp" || :; fi
-  _warn_unrecorded "$trip_dir" "could not record the baseline at $out — the sidecar could not be staged, written or put in place beside it; any error printed above names the cause." "$dg"
   return 0
 }
 
@@ -4209,8 +4064,8 @@ _approval_tally() { # <trip_dir> <digest> -> "k t s"
 # hex, so a direct comparison with the outgoing SHA-256 digest can never be equal and every
 # published trip would read as moved. So a CRC-shaped baseline is compared with the LEGACY
 # projection of the outgoing render instead: equal means the published plan did not move, the
-# state is `none-pending`, and the next successful push re-records the baseline in SHA-256
-# through record_published_itinerary. Only S2 calls this, and only with the BASELINE. A
+# state is `none-pending`, and the next successful push re-records the baseline in SHA-256.
+# Only S2 calls this, and only with the BASELINE. A
 # CRC-shaped confirmation or ledger digest is never an approval: the ledger's grammar admits 64
 # hex alone, and a CRC-shaped `.change-confirmed` can never equal a 64-hex outgoing digest, so on
 # a trip that declares no approvers it reads `stale`.
@@ -4271,8 +4126,8 @@ _baseline_matches() { # <trip_dir> <baseline-digest> <outgoing-digest> -> 0 when
 # publishing (#719 DR-2).
 #
 # A STAGED RECORD HOLDS THE TWO VERDICTS THAT REST ON KNOWING WHICH PLAN IS LIVE (#1468 D-6).
-# stage_baseline_record writes .published-itinerary.next immediately before a push, and the
-# recorder moves it into place after; while it is present the site may carry its plan, or the plan
+# published_record_stage writes .published-itinerary.next immediately before a push, and the
+# committer moves it into place after; while it is present the site may carry its plan, or the plan
 # of an earlier push whose record it replaced, rather than the baseline's. So the outgoing plan
 # matching the baseline becomes undetermined whatever plan that record names, its own included —
 # a record of the baseline's own plan is left where a push of it failed after another plan's record
@@ -4660,283 +4515,6 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
   return 0
 }
 
-# The date an approval record KEEPS once its plan is published (#719's Stage 7 F-02, decided
-# option i), and the one exception to keeping it (item 8, the operator's decision). It prints the
-# record's own confirmed= value only where the record already names <digest> AND <digest> is the
-# published plan — read from .published-itinerary through the same shim S2 uses, so a baseline
-# recorded under the legacy digest still counts as this plan's — AND no change-summary entry is
-# dated after that value (_undecided_entry). Such an entry is a change raised after the approval
-# and abandoned before any approval of its own: the working copy is back on the published plan,
-# the mapping reads the entry as undecided, and a kept date would hold the site's `pending` band
-# with no terminal act left to clear it. There the caller stamps the act's own time instead —
-# the trade the C1 revert already makes: the next build shows the unchanged plan as recently
-# updated, with its own count and code, for up to seven days. It prints nothing otherwise, and
-# nothing where the record carries no confirmed= line; the caller then stamps the act's own time,
-# as before. Read-only, and 0 on every path, because its callers assign its output under `set -e`.
-_published_record_date() { # <trip_dir> <digest> -> the kept confirmed= value, or nothing
-  local trip_dir="$1" dg="$2" rec base line conf=""
-  [ -n "$dg" ] || return 0
-  rec="$(change_confirmation_path "$trip_dir")"
-  [ "$(_record_digest "$rec")" = "$dg" ] || return 0
-  base="$(_record_digest "$(published_itinerary_path "$trip_dir")")"
-  [ -n "$base" ] || return 0
-  _baseline_matches "$trip_dir" "$base" "$dg" || return 0
-  while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in confirmed=*) conf="${line#confirmed=}"; break ;; esac
-  done < "$rec"
-  [ -n "$conf" ] || return 0
-  if _undecided_entry "$trip_dir" "$conf"; then return 0; fi
-  printf '%s' "$conf"
-  return 0
-}
-
-# The declared path's writer of .change-confirmed (#719, as corrected at the scope-lock: C2, and
-# at Stage 7: F-02).
-# THE RECORD MIRRORS THE VERDICT. It is run by confirm's declared branch after the terminal check
-# on every run — one that records an approval or a withdrawal, and one that records nothing — so
-# the record is written from the tally for the plan the organizer is at, whatever moved that
-# tally: a recording, or a change to the declaration.
-#   k ≥ t, and the record already names -> the count alone is rewritten; digest= and confirmed=
-#   <digest>, the published plan          stay. Once a plan is published its record's date is kept,
-#                                         so no later terminal act — a late approval, a withdrawal
-#                                         that leaves the threshold met, a bare refresh — re-dates
-#                                         it and revives a recently-updated notice for a plan that
-#                                         did not change (_published_record_date) — save where the
-#                                         change summary holds an entry dated after that date,
-#                                         which the next row takes (item 8).
-#   k ≥ t, otherwise                   -> digest=<digest>, confirmed=<now>, approval-count=<k>.
-#                                         confirmed= is stamped at THIS act, so it dates the last
-#                                         terminal act before the plan publishes — the moment the
-#                                         layout spec's seven-day window runs from — including the
-#                                         refresh before a late push (C2's T + 8 case). A C1 revert
-#                                         is stamped here too, deliberately: a record naming an
-#                                         abandoned plan, re-anchored to the published one, is dated
-#                                         at the re-anchoring act, because only that date post-dates
-#                                         the entry raised for the abandoned change, and an entry the
-#                                         date does not post-date reads as undecided and holds the
-#                                         site's notice at pending. So is item 8's exit, for the same
-#                                         reason: a record that names the published plan, where a
-#                                         change raised after its date was abandoned before any
-#                                         approval, is dated at the act that leaves the threshold met.
-#   k < t, and the record names <digest> -> the count alone is rewritten; digest= and confirmed=
-#                                         stay, so a withdrawal after publication changes the
-#                                         count the next build renders and nothing else.
-#   k < t, and it does not               -> no write.
-# The record carries a digest, a date, a count and the reading, and NOTHING that names anybody (#719
-# INT-7); every write ends with reading=<n>, this engine's, under which the digest it writes was taken.
-# Atomic, as confirm's own write is. A top-level function, never inside cmd_confirm: group T reads
-# the FIRST `printf … digest=` in cmd_confirm's own body as the undeclared record's format (T6c).
-_record_threshold_met() { # <trip_dir> <digest> -> 0, or non-zero with nothing changed
-  local trip_dir="$1" dg="$2" rec tmp k t s line conf="" when
-  rec="$(change_confirmation_path "$trip_dir")"
-  read -r k t s <<<"$(_approval_tally "$trip_dir" "$dg")"
-  case "$k$t" in ''|*[!0123456789]*) return 1 ;; esac
-  if [ "$k" -ge "$t" ]; then
-    when="$(_published_record_date "$trip_dir" "$dg")"
-    if [ -z "$when" ]; then when="$(_iso_now)"; fi
-    tmp="$(mktemp "${rec}.XXXXXX")" || return 1
-    if printf 'digest=%s\nconfirmed=%s\napproval-count=%s\nreading=%s\n' "$dg" "$when" "$k" "$_ITINERARY_READING" > "$tmp" && mv -f "$tmp" "$rec"; then
-      return 0
-    fi
-    rm -f "$tmp"; return 1
-  fi
-  if [ "$(_record_digest "$rec")" != "$dg" ]; then return 0; fi
-  while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in confirmed=*) conf="${line#confirmed=}"; break ;; esac
-  done < "$rec"
-  if [ -z "$conf" ]; then return 0; fi
-  tmp="$(mktemp "${rec}.XXXXXX")" || return 1
-  if printf 'digest=%s\nconfirmed=%s\napproval-count=%s\nreading=%s\n' "$dg" "$conf" "$k" "$_ITINERARY_READING" > "$tmp" && mv -f "$tmp" "$rec"; then
-    return 0
-  fi
-  rm -f "$tmp"; return 1
-}
-
-# The approval pair a render declares, read from its C19 declaration block exactly as
-# scripts/validate-artifacts.sh's va_frontmatter reads it — line 1 exactly `<!--`, then every line
-# up to one that is exactly `-->` — so this guard and the validator agree on what the block is.
-# Prints "<count-occurrences> <code-occurrences> <code>", the code `-` where there is none.
-_render_approval_pair() { # <site_html> -> "nc nk code"
-  local f="$1" line n=0 nc=0 nk=0 code='-' v blanks=$' \t\r'
-  if [ -r "$f" ]; then
-    while IFS= read -r line || [ -n "$line" ]; do
-      n=$((n+1))
-      if [ "$n" -eq 1 ]; then
-        if [ "$line" != '<!--' ]; then break; fi
-        continue
-      fi
-      if [ "$line" = '-->' ]; then break; fi
-      case "$line" in
-        approval-count:*) nc=$((nc+1)) ;;
-        approval-code:*)
-          nk=$((nk+1))
-          v="${line#approval-code:}"
-          v="${v#"${v%%[!$blanks]*}"}"; v="${v%"${v##*[!$blanks]}"}"
-          code="${v:--}" ;;
-      esac
-    done < "$f"
-  fi
-  printf '%s %s %s' "$nc" "$nk" "$code"
-  return 0
-}
-
-# THE RENDER'S APPROVAL-CODE GUARD — #718's review FM-3, and the scope-lock's C2 presence rule.
-# The site verb copies the approval pair — the C19 fields `approval-count` and `approval-code` —
-# from .change-confirmed onto the render of a trip that declares approvers, and cannot check it,
-# because it holds no digest of what it writes. This guard binds the pair to the render it rides:
-#   more than one occurrence of either field                  -> abort
-#   one of the two, without the other                         -> abort — the pair travels together
-#   both, and the code is not this render's itinerary digest  -> abort — a published approval code
-#                                                                must be its own plan's
-#   neither                                                   -> proceed — except on update, when
-#       the trip declares approvers and S2 resolves `confirmed`: an approved declared push must
-#       carry its own count and code (C2). Without that rule a declaration change that meets the
-#       threshold publishes the changed plan behind a stale `pending` band with no count and no
-#       code — the latch #551's decision D11 removed, re-opened by another route.
-# It is not a second gate on the plan: S3 has already decided whether the plan may publish, and
-# this guard decides only whether the render's approval claim is true of the render. The count's
-# VALUE is never read — only its presence is. Called by update and rotate through
-# require_publish_guards, and by publish on its own, before any repo is probed, created or cloned.
-require_render_approval_code() { # <trip_dir> <site_html> <update|publish>
-  local trip_dir="$1" site_html="$2" path="${3:-update}" nc nk code own own_txt pol state rec rr
-  read -r nc nk code <<<"$(_render_approval_pair "$site_html")"
-  if [ "$nc" -gt 1 ] || [ "$nk" -gt 1 ]; then
-    die "GUARD ABORTED — the render ${site_html} declares approval-count or approval-code more than once, so it does not say which count and which code it states. Nothing was pushed. Rebuild the site."
-  fi
-  if [ "$nc" -ne "$nk" ]; then
-    die "GUARD ABORTED — the render ${site_html} carries one of approval-count and approval-code without the other; the pair travels together. Nothing was pushed. Rebuild the site."
-  fi
-  if [ "$nc" -eq 1 ]; then
-    own="$(itinerary_digest "$site_html")"
-    if [ "$code" != "$own" ]; then
-      if [ -n "$own" ]; then own_txt="$(_code_prefix "$own")"; else own_txt="(none — it could not be identified)"; fi
-      # The code the site verb copied from .change-confirmed, where that record was taken under another
-      # reading (#2286): the approval was given for the plan's code under that reading, so whether the
-      # plan also moved cannot be told, and a rebuild alone would change nothing.
-      rec="$(change_confirmation_path "$trip_dir")"; rr="$(_record_reading "$rec")"
-      if [ -n "$own" ] && [ "$(_approval_policy "$trip_dir" 2>/dev/null)" = declared ] && [ "$code" = "$(_record_digest "$rec")" ] && [ "$rr" != "$_ITINERARY_READING" ] && ! _reading_agrees "$site_html" "$rr"; then
-        die "GUARD ABORTED — the render states approval code $(_code_prefix "$code"), which was taken by an engine that reads pages differently (that engine used $(_reading_words "$rr"); this one uses reading ${_ITINERARY_READING}); under this engine's reading the itinerary it carries has code ${own_txt}, and whether the plan also moved cannot be told. Nothing was pushed. Ask the group for approval once more: run  $(basename "$0") confirm ${trip_dir}  at a terminal, share the approval line it prints in the group's thread, and record each reply with it. Once the approvals meet the threshold, rebuild the site and re-run the command that stopped here — publish, update or rotate."
-      fi
-      die "GUARD ABORTED — the render states approval code $(_code_prefix "$code"), but the itinerary it carries has code ${own_txt}: a published approval code must be the code of the plan it is published with. Nothing was pushed. Rebuild the site from the current records. If the plan that approval was for has been abandoned, run  $(basename "$0") confirm ${trip_dir}  at a terminal first — it re-anchors the approval record to the plan the render now carries, and the rebuilt site then states that plan's own code."
-    fi
-    return 0
-  fi
-  if [ "$path" = update ]; then
-    pol="$(_approval_policy "$trip_dir" 2>/dev/null)"
-    if [ "$pol" = declared ]; then
-      state="$(change_confirmation_state "$trip_dir" 2>/dev/null)"
-      if [ "$state" = confirmed ]; then
-        die "GUARD ABORTED — ${trip_dir} declares approvers and its outgoing plan is approved (state: confirmed), but the render carries no approval count or code, so the group would see the plan change without the count and the code that let them check it. Nothing was pushed. Run  $(basename "$0") confirm ${trip_dir}  at a terminal — pressing Enter at its approver prompt records nothing and writes the approval record for this plan — then rebuild the site and re-run."
-      fi
-    fi
-  fi
-  return 0
-}
-
-# Whether the outgoing plan is the one the baseline already records — S2's own predicate,
-# _baseline_matches over a usable token — with no push's record outstanding (CD-1, the #1468
-# review). Such a push needs no new record: where recording fails after it, the baseline it keeps
-# is still exact, so neither the guard's probe nor the staged record is required of it.
-_republishes_baseline() { # <trip_dir> <outgoing-digest> -> 0 when no record needs staging
-  local base
-  base="$(_baseline_record "$(published_itinerary_path "$1")")"
-  case "$base" in absent|unusable|'') return 1 ;; esac
-  [ "$(_baseline_record "$(staged_record_path "$1")")" = absent ] || return 1
-  _baseline_matches "$1" "$base" "$2"
-}
-
-# THE RECORD A PUSH WILL NEED, STAGED IMMEDIATELY BEFORE IT (#1468 D-6). The guard's probe proves the
-# trip directory could take a record when the command began; this writes the record itself, as
-# .published-itinerary.next, after the command's own writes (the clone, the ciphertext, the
-# commit), so a volume those writes filled refuses the push here rather than after it. Called by
-# publish, update and rotate, each after its own writes and immediately before its push: between
-# the two stand only rotate's progress line and, in publish, the push subshell's entry into the
-# clone its commit was made in. Neither writes to the trip's volume, and neither is a check that can
-# refuse. The step left after the push is then one rename. A rename can still fail: over a sidecar
-# that cannot be renamed over, in a directory that lost write, and on APFS on a volume that filled
-# during the push, where a rename needs space of its own (measured; HFS+ renamed in the same state).
-# So the gate does not rely on the rename: while a staged record is outstanding it refuses, as
-# undetermined, an update it would otherwise pass as unchanged or as ungated, save the baseline's
-# own plan on a trip that declares approvers where that plan's approvals meet the threshold (SEAM
-# S2), and the record stays where it is until a push puts it, or a newer one, in place. A failure
-# here stops the command before its push. There is nothing to stage where the push re-publishes the
-# recorded plan (_republishes_baseline).
-#
-# THE DIGEST OF THE PLAN THIS PUSH CARRIES IS HANDED BACK (#1468 D-6; CD-2 of the amendment-1 review,
-# X-CD-1 of the amendment-2 review). Given a fourth argument, that variable receives it by printf -v,
-# as encrypt_verify_commit hands back its commit: the digest written into the staged record, or,
-# where the push re-publishes the recorded plan and nothing is staged, that plan's digest. The caller
-# passes it to record_published_itinerary, which records that plan and never a digest read from the
-# render after the push, so a render rebuilt during the push is never recorded as what the push
-# carried. Call this as a bare command in the push's own shell: printf -v sets a variable in the
-# calling shell only, so inside $( ) or a subshell the digest is lost. The caller's variable must not
-# share a name with a local here.
-#
-# WHAT THIS DOES NOT REACH, stated as limits. Since the per-trip lock, two publish-path commands on one
-# machine cannot interleave here; what follows describes what two machines sharing one per-trip repository
-# can still do. Two publish-path commands run on one trip at the same moment share this one staged name and the one baseline, so the order of their stagers, pushes and
-# recorders decides what is left. The baseline can end naming a plan the site no longer carries,
-# beside a staged record. Or one command's recorder finds the staged name empty, because the other
-# command's record was put in place there first; it then stages its own plan again and warns, and
-# the plan the site does carry is held as undetermined. Either way the exit rests on the plan the
-# baseline records. Where the site carries that plan, deleting the staged file resolves this. Where
-# it carries another, deleting would let the baseline's plan publish over it unasked: update with
-# the plan the site should carry, which records it. Re-running update with the plan the staged file
-# names, where the site does not carry it, would publish that plan over the live one. Staging again
-# needs space after the push; where it fails, the baseline is left as it was and the recorder says
-# so. Another program rewriting or deleting the trip's
-# control files, or its render, during a push is the second limit. Two of its cases are reached: a
-# render rewritten after this step is never recorded, because the recorder records the plan this
-# push carried; and a staged record removed during the push is staged again, at the cost above. The
-# rest is not: the gate trusts the trip directory for every sidecar it reads, so such a program can
-# still leave a baseline naming a plan the site does not carry, and a render rewritten between the
-# encryption and this step is staged as though the push carried it. A first publish whose push failed
-# after its per-trip repository was created leaves its record staged on a trip with no baseline, and that
-# empty repository takes its first push from publish, run again, which puts the record in place.
-stage_baseline_record() { # <trip_dir> <site_html> <publish|update|rotate> [<var-to-receive-the-pushed-plan's-digest>]
-  local trip_dir="$1" site_html="$2" verb="$3" nxt dg tmp="" after='then re-run.'
-  [ "$verb" != rotate ] || after='then run update: the new passphrase is already recorded, and update finishes the rotation, as it does after a failed push.'
-  [ -z "${4:-}" ] || printf -v "$4" '%s' ''
-  dg="$(itinerary_digest "$site_html")"
-  [ -n "$dg" ] || die "$verb: could not identify the itinerary content of $site_html just before the push; any error printed above names the cause. Nothing was pushed. Fix the cause, $after"
-  if _republishes_baseline "$trip_dir" "$dg"; then
-    [ -z "${4:-}" ] || printf -v "$4" '%s' "$dg"
-    return 0
-  fi
-  nxt="$(staged_record_path "$trip_dir")"
-  if tmp="$(_stage_published_record "$(published_itinerary_path "$trip_dir")" "$dg")" && mv -f "$tmp" "$nxt" && [ "$(_baseline_record "$nxt")" = "$dg" ]; then
-    [ -z "${4:-}" ] || printf -v "$4" '%s' "$dg"
-    return 0
-  fi
-  if [ -n "$tmp" ] && [ -e "$tmp" ]; then rm -f "$tmp" || :; fi
-  die "$verb: could not stage this push's baseline record at $nxt; any error printed above names the cause. Nothing was pushed. Make $(dirname "$nxt") writable, or free space on its volume, $after"
-}
-
-# THE BASELINE GUARD (#1468 cases 2 and 4, under the milestone's direction that every fail-open
-# case a mechanism can reach closes). Proven before anything is cloned, committed, keyed or pushed:
-# the outgoing render has an itinerary identity, the digest the recorder will write; the sidecar's
-# path and its staged twin's are each absent or a regular file; and the recorder's own staging step,
-# _stage_published_record, succeeds beside the sidecar — so this cannot pass where that step would
-# fail. The probe is deleted at once, and a deletion that fails ends the command here, before the
-# push. A push that re-publishes the recorded plan needs no new record (_republishes_baseline), so
-# the probe is skipped for it. It is NOT the gate: it reads no approval and decides nothing about
-# whether the plan may publish, which is why publish may call it. What it cannot see is the trip
-# directory changing after it; stage_baseline_record writes the record itself immediately before
-# the push, and the gate holds while that record is outstanding (SEAM S2).
-require_recordable_baseline() { # <trip_dir> <site_html>
-  local trip_dir="$1" site_html="$2" out nxt dg tmp
-  dg="$(itinerary_digest "$site_html")"
-  [ -n "$dg" ] || die "GUARD ABORTED — could not identify the itinerary content of the outgoing render ${site_html}: it could not be read, its itinerary text could not be projected, or that text could not be normalized; any error printed above names the cause. A push of it would leave no baseline for the approval gate to compare the next update with, so nothing was pushed and the published site was not touched. Fix the cause, then re-run."
-  out="$(published_itinerary_path "$trip_dir")"
-  nxt="$(staged_record_path "$trip_dir")"
-  [ ! -e "$out" ] || [ -f "$out" ] || die "GUARD ABORTED — $out is not a regular file, so the baseline this push needs could not be recorded there. Nothing was pushed. Delete it, or put the trip's baseline back as a regular file, then re-run."
-  [ ! -e "$nxt" ] || [ -f "$nxt" ] || die "GUARD ABORTED — $nxt is not a regular file, so the record this push stages could not be written there. Nothing was pushed. Delete it, then re-run."
-  if _republishes_baseline "$trip_dir" "$dg"; then return 0; fi
-  tmp="$(_stage_published_record "$out" "$dg")" || die "GUARD ABORTED — could not stage the baseline beside $out, so this push could not record the plan it publishes; any error printed above names the cause. Nothing was pushed. Make $(dirname "$out") writable, then re-run."
-  rm -f "$tmp"
-  return 0
-}
-
 # ─────────────────────────────────────────────────────────────────────────────
 # THE GROUP-ONLY REFUSAL (#2155; ADR-030 § 6 safeguard 2). publish --plaintext refuses a render that
 # carries a section the private-site record keeps off every public page, and it refuses by that section's
@@ -5321,6 +4899,1927 @@ _build_source_wellformed() {
   return 0
 }
 
+# ── THE ITINERARY KEY AND THE PAGE KEY (version.read) ────────────────────────────────────────────────────
+# Two primitives, read by the gate (publish_check), proposal.open, stamp.data, confirm, preview, the migration and
+# the erasure carry-over.
+#
+# itinerary_version_read <trip_dir> prints records on stdout and returns 0 on every path:
+#   itinerary <64 hex>                 the SHA-256 of the manifest below
+#   page <64 hex> | page none          page_key_of the trip's newest outputs/*-travel-site.html, or none on file
+#   state <pre-plan|plan> <DECIDED|UNDECIDED> | state unrecognized
+#   file <path> <64 hex>               one per keyed file, sorted by path: the SHA-256 of its canonical bytes
+# or, where any of that cannot be read, exactly one record and no key:
+#   undetermined <cause>               the cause names the file or the fence that could not be read
+#
+# THE MANIFEST is the domain line, then the state line, then the file lines, each ended by one line feed:
+#   travel-planner/itinerary-version/1
+#   state <pre-plan|plan> <DECIDED|UNDECIDED>        (or: state unrecognized)
+#   file <path> <sha256 of that file's canonical bytes>
+# so the itinerary key is a pure function of the state and the canonical bytes of the keyed files.
+#
+# THE KEYED FILES are the `bound` rows of § 9.1's fence (_build_source_rows) present in the trip. Present
+# means the path exists, or is a link; a present file that is not a readable regular file is undetermined,
+# never absent. A fence read in part, or yielding no `bound` row, is undetermined. For a recognized state the
+# render table (round-trip-contract-artifacts) leaves a file out where exactly one of its rows covers the
+# state and that row is `excluded`, or is `rendered` with a non-empty home every component of which is in
+# the group-only-components fence, read through its element fence where the home names one. No row, two
+# rows, a malformed table, or an element fence that does not read: the file is keyed. A trip state that is
+# absent or unrecognized keys every bound file present, and is not by itself undetermined. Two reads key
+# nothing and are undetermined instead, since a key over no file is one constant that never moves: a trip
+# path that is not a readable directory, and a trip in which no file is keyed.
+#
+# THE STATE is read from trip-context.md: exactly one `**Current mode:**` line whose trimmed value is IDEATION
+# (pre-plan) or one of the four plan modes (plan), and exactly one `- **Primary destination:**` line, a
+# bracketed placeholder being UNDECIDED and any other value DECIDED. Anything else is unrecognized.
+#
+# CANONICAL BYTES, by byte-exact rules only; no rule reads the plan's prose, and every failure of a rule
+# puts more in the key:
+#   1. CRLF becomes LF.
+#   2. A leading front-matter block is left out where line 1 is exactly `---` and a later line is exactly
+#      `---`; otherwise the whole file counts.
+#   3. trip-context.md counts whole less the `##` blocks _IV_LEFT_OUT_BLOCKS names, each matched on an exact
+#      heading line and running to the next line starting `## `; less, inside the block the first line of
+#      _IV_DROPPED_LINE names, every line starting with its second line; and keeping, inside the left-out
+#      block the first line of _IV_KEPT_SUBBLOCK names, the sub-block its second line heads, from that exact
+#      line to the next line starting `## ` or `### `. A misspelt or unknown heading counts.
+#   4. outputs/event-status.md, under exactly one header line equal to _IV_STATUS_HEADER, keeps the first
+#      _IV_STATUS_KEEP cells of each `|` row of the table that header opens; any other header, or the header
+#      more than once, and the whole file counts. The two forms carry distinct first lines, so neither can
+#      equal the other.
+#   5. Every other keyed file counts byte for byte.
+#
+# page_key_of <file> prints the SHA-256 of _PAGE_KEY_DOMAIN, a line feed, then the file's bytes as they sit on
+# disk, and returns 0; or prints nothing and returns 1 where the file does not read. Nothing is excised and
+# nothing is parsed. The page domain line keeps a page key from ever equalling an itinerary key, and the
+# preimage is raw bytes, so it never equals the older itinerary_digest's normalized text.
+#
+# The block list is the operator's ruling and lives in one constant; changing the ruling changes it alone.
+# The three constants are assigned, not declared readonly, so a test can measure a changed list.
+_IV_DOMAIN='travel-planner/itinerary-version/1'
+_PAGE_KEY_DOMAIN='travel-planner/page/1'
+_IV_LEFT_OUT_BLOCKS='## Soft Preferences
+## Trip Style
+## Budget Posture
+## Weather Context [ENRICH]
+## Destination Baseline [ENRICH]
+## Events & Calendar [ENRICH]
+## Possible Day Trips
+## Locked Elements
+## Current Itinerary Status
+## Validation Requirements
+## Notes for All Agents
+## Dietary & Health
+## Hard Constraints
+## Logistics'
+_IV_KEPT_SUBBLOCK='## Logistics
+### Effective Planning Days [DERIVED]'
+_IV_DROPPED_LINE='## Accommodation
+- **Booking status:**'
+_IV_STATUS_HEADER='| Event ID | Venue | Event | Day | Time | Status | Requires booking? | Needs booking (derived) | Notes |'
+_IV_STATUS_KEEP=5
+
+# The one perl program behind both keys and the engine stamp. Operations: `digest <kind> <file>` and
+# `canon <kind> <file>`, kind being context, status or plain; `state <file>`; `keep <spec> <mode>
+# <disposition> <group-only tokens> <path>…`; `page <file>`; and, for the stamp below, `placeholders <page>`
+# and `stamp <page> <notice block> <version block>`, the second exiting 4 with nothing printed where the page
+# fails the placeholder rule or a block carries a placeholder or a marker string. A file that does not open
+# exits 3 with nothing printed.
+_IV_PROG='
+use strict; use warnings;
+use Digest::SHA qw(sha256_hex);
+binmode STDOUT;
+my $op = shift @ARGV;
+exit 2 unless defined $op;
+sub slurp { my ($p) = @_; exit 3 unless -f $p; open(my $h, "<:raw", $p) or exit 3; local $/; my $s = <$h>; close($h) or exit 3; return defined $s ? $s : q(); }
+sub unfront { my ($s) = @_; return ($s =~ /\A---\n(?:[^\n]*\n)*?---(?:\n|\z)/) ? substr($s, $+[0]) : $s; }
+sub left_out { my ($out, $blk) = @_; return $out->{$blk}; }
+sub context {
+  my ($s) = @_;
+  my %out = map { $_ => 1 } grep { length } split /\n/, (defined $ENV{IV_LEFT_OUT} ? $ENV{IV_LEFT_OUT} : q());
+  my ($subp, $subh) = split /\n/, (defined $ENV{IV_KEPT_SUB} ? $ENV{IV_KEPT_SUB} : q()), 2;
+  my ($dropb, $dropp) = split /\n/, (defined $ENV{IV_DROPPED_LINE} ? $ENV{IV_DROPPED_LINE} : q()), 2;
+  $subp = "\n" unless defined $subp and defined $subh and length $subh;
+  $dropb = "\n" unless defined $dropb and defined $dropp and length $dropp;
+  my ($blk, $insub, $o) = (q(), 0, q());
+  for my $l ($s =~ /[^\n]*\n|[^\n]+\z/g) {
+    my $t = $l; $t =~ s/\n\z//;
+    if (substr($t, 0, 3) eq "## ") { $blk = $t; $insub = 0; }
+    elsif ($blk eq $subp and substr($t, 0, 4) eq "### ") { $insub = ($t eq $subh) ? 1 : 0; }
+    if (left_out(\%out, $blk)) { $o .= $l if $insub and $blk eq $subp; next; }
+    next if $blk eq $dropb and index($t, $dropp) == 0;
+    $o .= $l;
+  }
+  return $o;
+}
+sub status {
+  my ($s) = @_;
+  my $h = defined $ENV{IV_STATUS_HEADER} ? $ENV{IV_STATUS_HEADER} : q();
+  my $k = defined $ENV{IV_STATUS_KEEP} ? $ENV{IV_STATUS_KEEP} : q();
+  my @l = split /\n/, $s, -1;
+  my $n = grep { $_ eq $h } @l;
+  return "whole\n" . $s unless $n == 1 and length $h and $k =~ /\A[1-9]\z/;
+  my ($in, $o) = (0, "columns\n");
+  for my $t (@l) {
+    if ($t eq $h) { $in = 1; $o .= "L$t\n"; next; }
+    if ($in and substr($t, 0, 1) eq "|") {
+      my @c = split /\|/, $t, -1;
+      if (@c == 11 and substr($t, -1) eq "|" and index($t, "\\|") < 0) { $o .= "R|" . join("|", @c[1 .. $k]) . "|\n"; next; }
+      $o .= "L$t\n"; next;
+    }
+    $in = 0; $o .= "L$t\n";
+  }
+  return $o;
+}
+sub canonical {
+  my ($kind, $p) = @_;
+  my $s = slurp($p); $s =~ s/\r\n/\n/g; $s = unfront($s);
+  return context($s) if $kind eq "context";
+  return status($s) if $kind eq "status";
+  return $s;
+}
+sub state_of {
+  my ($s) = @_; $s =~ s/\r\n/\n/g;
+  my @m = ($s =~ /^\*\*Current mode:\*\*(.*)$/mg);
+  my @d = ($s =~ /^- \*\*Primary destination:\*\*(.*)$/mg);
+  return "unrecognized" unless @m == 1 and @d == 1;
+  my ($m, $d) = ($m[0], $d[0]);
+  for ($m, $d) { s/\A[ \t]+//; s/[ \t\r]+\z//; }
+  my $c = $m eq "IDEATION" ? "pre-plan" : ($m =~ /\A(?:DISCOVERY|ENRICHMENT|ITERATION|RESEQUENCING)\z/ ? "plan" : q());
+  return "unrecognized" unless length $c;
+  return join(" ", $c, $m, ($d =~ /\A\[.*\]\z/s) ? "UNDECIDED" : "DECIDED");
+}
+sub fence {
+  my ($lines, $tag) = @_;
+  my ($n, $in, @r) = (0, 0);
+  for my $x (@$lines) {
+    if (not $in and $x eq "```$tag") { $n++; $in = 1; next; }
+    if ($in and $x eq "```") { $in = 0; next; }
+    next unless $in;
+    my $t = $x; $t =~ s/\A\s+//; $t =~ s/\s+\z//;
+    next if $t eq q() or substr($t, 0, 1) eq "#";
+    push @r, $t;
+  }
+  return ($n == 1 and not $in) ? \@r : undef;
+}
+sub cell { my ($c, $v) = @_; for my $x (split /,/, $c) { $x =~ s/\A\s+//; $x =~ s/\s+\z//; return 1 if $x eq $v; } return 0; }
+sub keep {
+  my ($spec, $mode, $disp, $go, @paths) = @_;
+  my %go = map { $_ => 1 } grep { length } split /\s+/, $go;
+  open(my $h, "<:raw", $spec) or return @paths;
+  my @L = map { my $x = $_; $x =~ s/\r?\n\z//; $x } <$h>;
+  close($h);
+  my $rt = fence(\@L, "round-trip-contract-artifacts");
+  return @paths unless $rt;
+  my @rows;
+  for my $r (@$rt) { my @f = split /\s\s+/, $r; return @paths unless @f == 5; push @rows, \@f; }
+  my @k;
+  PATH: for my $p (@paths) {
+    my @hit = grep { $_->[0] eq $p and cell($_->[1], $mode) and cell($_->[2], $disp) } @rows;
+    if (@hit != 1) { push @k, $p; next; }
+    next if $hit[0][3] eq "excluded";
+    if ($hit[0][3] ne "rendered") { push @k, $p; next; }
+    my @comp;
+    for my $part (split /\|/, $hit[0][4]) {
+      next if $part eq q();
+      if ($part =~ /\Aelements:(.+)\z/) {
+        my $ef = fence(\@L, $1);
+        unless ($ef) { push @k, $p; next PATH; }
+        for my $e (@$ef) {
+          my @x = split /\s\s+/, $e;
+          unless (@x >= 3) { push @k, $p; next PATH; }
+          push @comp, grep { length } split /\|/, $x[2] if $x[1] eq "rendered";
+        }
+      } else { push @comp, $part; }
+    }
+    next if @comp and not grep { not $go{$_} } @comp;
+    push @k, $p;
+  }
+  return @k;
+}
+if ($op eq "digest") { print sha256_hex(canonical($ARGV[0], $ARGV[1])); exit 0; }
+if ($op eq "canon") { print canonical($ARGV[0], $ARGV[1]); exit 0; }
+if ($op eq "state") { print state_of(slurp($ARGV[0])), "\n"; exit 0; }
+if ($op eq "keep") { print map { "$_\n" } keep(@ARGV); exit 0; }
+if ($op eq "page") { my $s = slurp($ARGV[0]); print sha256_hex($ENV{PAGE_DOMAIN} . "\n" . $s); exit 0; }
+sub env_of { my ($k) = @_; return defined $ENV{$k} ? $ENV{$k} : q(); }
+sub occurrences { my ($s, $n) = @_; return 0 unless length $n; my ($c, $i) = (0, 0); while (($i = index($s, $n, $i)) >= 0) { $c++; $i += length $n; } return $c; }
+sub placeholders {
+  my ($s) = @_;
+  my @m = split /\n/, env_of("STAMP_MARKS");
+  my ($ns, $vs, $cl) = (env_of("STAMP_NOTICE_SLOT"), env_of("STAMP_VERSION_SLOT"), env_of("STAMP_CLASS"));
+  return "rule-unset" unless @m == 4 and 4 == grep({ length } @m) and length $ns and length $vs and length $cl;
+  for my $m (@m) { return "engine-marker-present" if occurrences($s, $m); }
+  return "class-token-present" if occurrences($s, $cl);
+  for my $p (["notice", $ns], ["version", $vs]) {
+    my $c = occurrences($s, $p->[1]);
+    return "$p->[0]-placeholder-missing" if $c == 0;
+    return "$p->[0]-placeholder-repeated" if $c > 1;
+  }
+  return "ok";
+}
+if ($op eq "placeholders") { print placeholders(slurp($ARGV[0])), "\n"; exit 0; }
+if ($op eq "stamp") {
+  my $pg = slurp($ARGV[0]);
+  my @m = split /\n/, env_of("STAMP_MARKS");
+  my ($ns, $vs) = (env_of("STAMP_NOTICE_SLOT"), env_of("STAMP_VERSION_SLOT"));
+  exit 4 unless @ARGV == 3 and placeholders($pg) eq "ok";
+  for my $blk (@ARGV[1, 2]) { for my $x (@m, $ns, $vs) { exit 4 if occurrences($blk, $x); } }
+  my @r = sort { $b->[0] <=> $a->[0] } ([index($pg, $ns), length $ns, $m[0] . $ARGV[1] . $m[1]], [index($pg, $vs), length $vs, $m[2] . $ARGV[2] . $m[3]]);
+  substr($pg, $_->[0], $_->[1]) = $_->[2] for @r;
+  print $pg;
+  exit 0;
+}
+exit 2;
+'
+
+_iv_perl() { # <op> [args…] -> the program's output; its status is the program's
+  IV_LEFT_OUT="$_IV_LEFT_OUT_BLOCKS" IV_KEPT_SUB="$_IV_KEPT_SUBBLOCK" IV_DROPPED_LINE="$_IV_DROPPED_LINE" \
+  IV_STATUS_HEADER="$_IV_STATUS_HEADER" IV_STATUS_KEEP="$_IV_STATUS_KEEP" PAGE_DOMAIN="$_PAGE_KEY_DOMAIN" \
+  STAMP_NOTICE_SLOT="$_STAMP_NOTICE_SLOT" STAMP_VERSION_SLOT="$_STAMP_VERSION_SLOT" STAMP_MARKS="$_STAMP_MARKS" \
+  STAMP_CLASS="$_COORD_NOTICE_CLASS" \
+    perl -e "$_IV_PROG" "$@"
+}
+
+_iv_kind() { # <bound path> -> the canonical-bytes kind its digest is taken under
+  case "$1" in
+    trip-context.md)         printf 'context' ;;
+    outputs/event-status.md) printf 'status' ;;
+    *)                       printf 'plain' ;;
+  esac
+}
+
+page_key_of() { # <file> -> 64 lowercase hex, rc 0; or nothing, rc 1
+  local k
+  [ -f "$1" ] && [ -r "$1" ] || return 1
+  k="$(_iv_perl page "$1")" || return 1
+  [[ "$k" =~ ^[0-9a-f]{64}$ ]] || return 1
+  printf '%s\n' "$k"
+}
+
+itinerary_version_read() { # <trip_dir> -> records on stdout (above); returns 0
+  local d="$1" bound cand wf p present="" st cls disp keyed dg man key page pk files=""
+  # A path that is not a readable directory keys nothing, so it never yields a key: a key over no file
+  # would be the same constant for every mistyped path, and would read as unchanged.
+  if ! [ -d "$d" ] || ! [ -r "$d" ] || ! [ -x "$d" ]; then
+    printf 'undetermined the trip directory is not a readable directory\n'; return 0
+  fi
+  bound="$(_build_source_rows)"
+  cand="$(_build_source_candidates)"; wf="$(_build_source_wellformed)"
+  if [ -z "$bound" ]; then
+    printf 'undetermined the bound rows of the publish-contract-artifacts fence read none\n'; return 0
+  fi
+  if [ "$cand" != "$wf" ]; then
+    printf 'undetermined the publish-contract-artifacts fence reads in part: %s rows offered, %s well-formed\n' "$cand" "$wf"; return 0
+  fi
+  # Every bound file present is probed before any is read: present and not a readable regular file is held.
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    if [ -e "$d/$p" ] || [ -L "$d/$p" ]; then
+      if [ -f "$d/$p" ] && [ -r "$d/$p" ]; then
+        present="$present$p
+"
+      else
+        printf 'undetermined %s is present and is not a readable regular file\n' "$p"; return 0
+      fi
+    fi
+  done <<<"$bound"
+  st=unrecognized
+  case "$present" in
+    *'trip-context.md
+'*)
+      if ! st="$(_iv_perl state "$d/trip-context.md")"; then
+        printf 'undetermined trip-context.md did not read\n'; return 0
+      fi ;;
+  esac
+  if [ "$st" = unrecognized ]; then
+    keyed="$present"
+  else
+    cls="${st%% *}"; disp="${st##* }"; p="${st#* }"; p="${p% *}"
+    # shellcheck disable=SC2086
+    if ! keyed="$(_iv_perl keep "$_BUILD_SOURCES_SPEC" "$p" "$disp" "$(_group_only_rows | tr '\n' ' ')" $present)"; then
+      keyed="$present"
+    fi
+    st="$cls $disp"
+  fi
+  if [ -z "$keyed" ]; then
+    printf 'undetermined no keyed file is present\n'; return 0
+  fi
+  man="$_IV_DOMAIN
+state $st
+"
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    if ! dg="$(_iv_perl digest "$(_iv_kind "$p")" "$d/$p")" || ! [[ "$dg" =~ ^[0-9a-f]{64}$ ]]; then
+      printf 'undetermined %s did not read\n' "$p"; return 0
+    fi
+    files="${files}file $p $dg
+"
+  done <<<"$(printf '%s' "$keyed" | LC_ALL=C sort)"
+  man="$man$files"
+  key="$(printf '%s' "$man" | _digest_of)"
+  if ! [[ "$key" =~ ^[0-9a-f]{64}$ ]]; then
+    printf 'undetermined the manifest did not digest\n'; return 0
+  fi
+  page="$(newest_site_html "$d")"
+  if [ -z "$page" ]; then
+    pk=none
+  elif ! pk="$(page_key_of "$page")"; then
+    printf 'undetermined %s did not read\n' "${page#"$d"/}"; return 0
+  fi
+  printf 'itinerary %s\npage %s\nstate %s\n%s' "$key" "$pk" "$st" "$files"
+  return 0
+}
+
+# ── THE ENGINE STAMP (stamp.data), THE LOCAL PAGE COPY AND THE PREVIEW RECORD ───────────────────────────────
+# cmd_preview stamps its preview page and writes the preview record's hosted lines; update, rotate, preview and a
+# full unpublish write its removal lines. A push that carries a page stamps the copy it pushes (_push_stage), and
+# one that lands keeps the page it served as the published page's copy (_push_record).
+#
+# THE STAMP is written into an outgoing copy of the model-written page, never into outputs/. The page carries
+# _STAMP_NOTICE_SLOT and _STAMP_VERSION_SLOT, each exactly once, and stamp_page replaces those bytes with a
+# block of the engine's own, bounded by the marker strings in _STAMP_MARKS (notice begin, notice end,
+# version begin, version end). The placeholder rule is counted over the raw bytes by the perl op
+# `placeholders`, and its clauses are tried in one order, the first that holds deciding: the rule's own
+# strings unset, then a page already carrying a marker string, then one carrying the notice's class token
+# (_COORD_NOTICE_CLASS), then a notice placeholder missing or repeated, then a version placeholder missing or
+# repeated. A page none of them holds for reads `ok`, and only an `ok` page is stamped.
+#
+# The stamped page is a pure function of the page's bytes and the stamp's data: no clock, no environment and
+# no file but the page is read. Replacing each marked block with its placeholder returns the page byte for
+# byte; in the `none` state the notice block is empty, so the bytes come back then too. The `updated` notice
+# carries its own 7-day decay, evaluated by the reader's browser at open against the date it states, so a page
+# stamped months ago does not still announce a recent update.
+#
+# THE DATA IS AN ENUM, DATES, TWO NUMBERS, A SOURCE AND A CODE, and stamp_data_ok admits a record only where
+# every field has its shape, so the stamp has no slot that could carry a venue, a person or a time of day. Its
+# words come from _STAMP_LABELS alone, each checked against _STAMP_LABEL_RE before it is written. A record,
+# in this order:
+#   state      none | pending | updated | preview
+#   since      YYYY-MM-DD for pending and updated, the date the notice states; `-` for none and preview
+#   change     the change number, a positive whole number with no leading zero
+#   published  YYYY-MM-DD, the publish date; `-` in preview
+#   refreshed  YYYY-MM-DD, the date the page was refreshed; in preview, the date the preview was built
+#   count      the approval count, a whole number, or `-` where the trip declares no approvers; `-` in preview
+#   source     the count's source, one of _STAMP_SOURCES, where count is a number; `-` where count is `-`
+#   code       the itinerary key, 64 lowercase hex, shown as a grouped eight-character prefix beside itself
+# A preview carries no count, no source and no publish date, so nothing on it can read as an approval.
+_STAMP_NOTICE_SLOT='<!--tp:notice-->'
+_STAMP_VERSION_SLOT='<!--tp:version-->'
+_STAMP_MARKS='<!--tp:notice:begin-->
+<!--tp:notice:end-->
+<!--tp:version:begin-->
+<!--tp:version:end-->'
+_STAMP_SOURCES='organizer-stated'
+_STAMP_DATE_RE='^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+_STAMP_LABEL_RE='^[A-Za-z0-9 .,:-]+$'
+# The stamp's words, one table, `key<TAB>text`. The app layer may reword a text; the keys, and the block each
+# is written into, are the mechanism's. Where a key appears twice the first row governs; a key absent from the
+# table, or a text outside _STAMP_LABEL_RE, stops the stamp.
+_STAMP_LABELS='notice.pending	A change to this plan is waiting for approval, proposed
+notice.updated	This plan was updated
+notice.preview.lead	Preview of proposed change
+notice.preview.tail	Not approved. Not published.
+version.change	Change
+version.proposed	Proposed change
+version.published	published
+version.refreshed	page refreshed
+version.built	built
+version.awaiting	awaiting approval
+version.approvals	Approvals
+version.code	Code
+source.organizer-stated	as stated by the organizer'
+_STAMP_NOTICE_STYLE='<style>.coord-notice{display:block;box-sizing:border-box;width:100%;margin:0;padding:.75rem 1rem;text-align:center;border-bottom:1px solid currentColor}.coord-notice.is-preview{font-weight:700;border-bottom-width:3px}</style>'
+_STAMP_VERSION_STYLE='<style>.tp-version{margin:1rem;font-size:.85em;opacity:.85}.tp-version code{word-break:break-all}</style>'
+# Removes the `updated` band at open once 7 days (6048e5 ms) have passed since the date it carries, or where
+# that date does not parse.
+_STAMP_DECAY_SCRIPT='<script>(function(){var s=document.currentScript,b=s&&s.previousElementSibling,t;if(!b)return;t=Date.parse(b.getAttribute("data-since")+"T00:00:00Z");if(!(t>0)||Date.now()-t>=6048e5)b.parentNode.removeChild(b);})();</script>'
+
+_stamp_label() { # <key> -> its text, rc 0; nothing, rc 1, where the key is absent or its text is off _STAMP_LABEL_RE
+  local k t re="$_STAMP_LABEL_RE"
+  while IFS='	' read -r k t; do
+    [ "$k" = "$1" ] || continue
+    [[ "$t" =~ $re ]] || return 1
+    printf '%s' "$t"
+    return 0
+  done <<< "$_STAMP_LABELS"
+  return 1
+}
+
+stamp_data_ok() { # <state> <since> <change> <published> <refreshed> <count> <source> <code> -> rc 0 where every field has its shape
+  local d="$_STAMP_DATE_RE" n='^[1-9][0-9]*$' w='^(0|[1-9][0-9]*)$' h='^[0-9a-f]{64}$' s
+  [ "$#" -eq 8 ] || return 1
+  [[ "$3" =~ $n ]] && [[ "$5" =~ $d ]] && [[ "$8" =~ $h ]] || return 1
+  case "$1" in
+    pending|updated) [[ "$2" =~ $d ]] || return 1 ;;
+    none|preview)    [ "$2" = - ] || return 1 ;;
+    *)               return 1 ;;
+  esac
+  if [ "$1" = preview ]; then
+    [ "$4" = - ] && [ "$6" = - ] && [ "$7" = - ]
+    return
+  fi
+  [[ "$4" =~ $d ]] || return 1
+  if [ "$6" = - ]; then
+    [ "$7" = - ]
+    return
+  fi
+  [[ "$6" =~ $w ]] || return 1
+  for s in $_STAMP_SOURCES; do
+    [ "$7" != "$s" ] || return 0
+  done
+  return 1
+}
+
+# The notice state of the site, from two facts the gate's records hold: whether a proposal is open, and whether
+# the published version replaced an earlier one. An open proposal outranks a recent update; an input that is
+# neither yes nor no prints nothing and returns 1. The preview state is never derived: only a preview takes it.
+stamp_state_of() { # <proposal open: yes|no> <the published version replaced an earlier one: yes|no> -> pending | updated | none
+  case "$1" in yes|no) ;; *) return 1 ;; esac
+  case "$2" in yes|no) ;; *) return 1 ;; esac
+  if [ "$1" = yes ]; then printf 'pending'
+  elif [ "$2" = yes ]; then printf 'updated'
+  else printf 'none'
+  fi
+}
+
+_stamp_notice_block() { # <state> <since> <change> -> the notice block, empty for none; rc 1 where a label fails
+  local a b
+  case "$1" in
+    none) return 0 ;;
+    pending)
+      a="$(_stamp_label notice.pending)" || return 1
+      printf '%s<div class="%s is-pending" role="status"><span>%s</span> <time datetime="%s">%s</time></div>' \
+        "$_STAMP_NOTICE_STYLE" "$_COORD_NOTICE_CLASS" "$a" "$2" "$2" ;;
+    updated)
+      a="$(_stamp_label notice.updated)" || return 1
+      printf '%s<div class="%s is-updated" role="status" data-since="%s"><span>%s</span> <time datetime="%s">%s</time></div>%s' \
+        "$_STAMP_NOTICE_STYLE" "$_COORD_NOTICE_CLASS" "$2" "$a" "$2" "$2" "$_STAMP_DECAY_SCRIPT" ;;
+    preview)
+      a="$(_stamp_label notice.preview.lead)" && b="$(_stamp_label notice.preview.tail)" || return 1
+      printf '%s<div class="%s is-preview" role="status"><strong>%s %s. %s</strong></div>' \
+        "$_STAMP_NOTICE_STYLE" "$_COORD_NOTICE_CLASS" "$a" "$3" "$b" ;;
+    *) return 1 ;;
+  esac
+}
+
+_stamp_version_block() { # <state> <change> <published> <refreshed> <count> <source> <code> -> the version line; rc 1 where a label fails
+  local grp sep=' &middot; ' l1 l2 l3 l4="" l5 lc
+  grp="$(_code_prefix "$7")"
+  lc="$(_stamp_label version.code)" || return 1
+  if [ "$1" = preview ]; then
+    l1="$(_stamp_label version.proposed)" && l2="$(_stamp_label version.built)" && l3="$(_stamp_label version.awaiting)" || return 1
+    printf '%s<p class="tp-version">%s %s%s%s %s%s%s%s%s <span>%s</span> <code>%s</code></p>' \
+      "$_STAMP_VERSION_STYLE" "$l1" "$2" "$sep" "$l2" "$4" "$sep" "$l3" "$sep" "$lc" "$grp" "$7"
+    return 0
+  fi
+  l1="$(_stamp_label version.change)" && l2="$(_stamp_label version.published)" && l3="$(_stamp_label version.refreshed)" || return 1
+  if [ "$5" != - ]; then
+    l4="$(_stamp_label version.approvals)" && l5="$(_stamp_label "source.$6")" || return 1
+    l4="$sep$l4, $l5: $5"
+  fi
+  printf '%s<p class="tp-version">%s %s%s%s %s%s%s %s%s%s%s <span>%s</span> <code>%s</code></p>' \
+    "$_STAMP_VERSION_STYLE" "$l1" "$2" "$sep" "$l2" "$3" "$sep" "$l3" "$4" "$l4" "$sep" "$lc" "$grp" "$7"
+}
+
+stamp_placeholder_rule() { # <page> -> `ok`, or the first clause of the placeholder rule the page fails; rc non-zero where it cannot be read
+  _iv_perl placeholders "$1"
+}
+
+stamp_page() { # <page> <out> <stamp data record: 8 fields, above> -> rc 0 with <out> the stamped page; non-zero with <out> unchanged
+  local page="$1" out="$2" rule nb vb tmp
+  shift 2
+  stamp_data_ok "$@" || return 1
+  rule="$(stamp_placeholder_rule "$page")" || return 1
+  [ "$rule" = ok ] || return 1
+  nb="$(_stamp_notice_block "$1" "$2" "$3")" || return 1
+  vb="$(_stamp_version_block "$1" "$3" "$4" "$5" "$6" "$7" "$8")" || return 1
+  tmp="$(mktemp "$out.XXXXXX")" || return 1
+  if _iv_perl stamp "$page" "$nb" "$vb" > "$tmp"; then
+    mv -f "$tmp" "$out" && return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
+# THE LOCAL PAGE COPY. One copy of the unstamped page last published, kept in the trip folder — which no
+# subcommand copies into the per-trip repository — so a push that changes only the notice can stamp the page
+# the site already serves, though the file on disk was rebuilt since. It is served only where its own page key
+# equals the one asked for, so a copy that does not match the published record is never used.
+published_page_copy_path() { printf '%s' "$1/.published-page"; }
+keep_published_page() { # <trip_dir> <page> -> rc 0 with the copy in place; non-zero with any earlier copy unchanged
+  local f tmp
+  f="$(published_page_copy_path "$1")"
+  [ -f "$2" ] && [ -r "$2" ] || return 1
+  tmp="$(mktemp "$f.XXXXXX")" || return 1
+  if cp "$2" "$tmp" && cmp -s "$2" "$tmp"; then
+    mv -f "$tmp" "$f" && return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+published_page_for_key() { # <trip_dir> <page key> -> the copy's path, rc 0, where its page key equals <page key>; nothing, rc 1, otherwise
+  local f k h='^[0-9a-f]{64}$'
+  [[ "$2" =~ $h ]] || return 1
+  f="$(published_page_copy_path "$1")"
+  k="$(page_key_of "$f")" || return 1
+  [ "$k" = "$2" ] || return 1
+  printf '%s\n' "$f"
+}
+
+# THE PREVIEW RECORD, local and append-only, in the trip folder; it never leaves the machine. Two line shapes:
+#   preview <N> <itinerary key> <page key> <time> hosted <commit>
+#   preview-removed <N> <time> <commit | -> <cause>
+# N is the proposed change's number; the keys are 64 lowercase hex; <time> is _iso_now's; <commit> is 40 or 64
+# lowercase hex, and `-` only where the cause is `unpublish`, which deletes the repository and leaves no commit
+# to name. <cause> is one of _PREVIEW_REMOVAL_CAUSES. Each line is appended whole, by copy, append and rename.
+_PREVIEW_REMOVAL_CAUSES='replaced published closed rotate rotation-finished remove unpublish erase'
+preview_record_path() { printf '%s' "$1/.previews"; }
+_preview_append() { # <trip_dir> <line> -> 0, or non-zero with nothing changed
+  local f tmp
+  f="$(preview_record_path "$1")"
+  tmp="$(mktemp "$f.XXXXXX")" || return 1
+  if [ -e "$f" ]; then cat "$f" > "$tmp" || { rm -f "$tmp"; return 1; }; fi
+  printf '%s\n' "$2" >> "$tmp" || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$f" || { rm -f "$tmp"; return 1; }
+}
+_preview_cause_ok() { # <cause> -> rc 0 where it is one of _PREVIEW_REMOVAL_CAUSES
+  local c
+  for c in $_PREVIEW_REMOVAL_CAUSES; do
+    [ "$1" != "$c" ] || return 0
+  done
+  return 1
+}
+preview_record_hosted() { # <trip_dir> <N> <itinerary key> <page key> <commit> -> 0, or non-zero with nothing changed
+  local n='^[1-9][0-9]*$' h='^[0-9a-f]{64}$' c='^([0-9a-f]{40}|[0-9a-f]{64})$'
+  [[ "$2" =~ $n ]] && [[ "$3" =~ $h ]] && [[ "$4" =~ $h ]] && [[ "$5" =~ $c ]] || return 1
+  _preview_append "$1" "preview $2 $3 $4 $(_iso_now) hosted $5"
+}
+preview_record_removed() { # <trip_dir> <N> <commit | -> <cause> -> 0, or non-zero with nothing changed
+  local n='^[1-9][0-9]*$' c='^([0-9a-f]{40}|[0-9a-f]{64})$'
+  [[ "$2" =~ $n ]] && _preview_cause_ok "$4" || return 1
+  if [ "$3" = - ]; then
+    [ "$4" = unpublish ] || return 1
+  else
+    [[ "$3" =~ $c ]] || return 1
+  fi
+  _preview_append "$1" "preview-removed $2 $(_iso_now) $3 $4"
+}
+# The status of proposed change N's preview, from the record's last line about N: none (no line, or no record),
+# hosted (hosted, and both keys equal the ones given), hosted-out-of-date (hosted under other keys), removed.
+# Any line off both shapes, or a record present and unreadable, prints `undetermined <cause>` instead, whatever
+# the lines about N say. Prints one line and returns 0.
+preview_record_status() { # <trip_dir> <N> <itinerary key> <page key>
+  local f l a b c d e g k x last="" i=0 n='^[1-9][0-9]*$' h='^[0-9a-f]{64}$' cm='^([0-9a-f]{40}|[0-9a-f]{64})$'
+  local t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  if ! [[ "$2" =~ $n ]]; then printf 'undetermined the change number is not a positive whole number\n'; return 0; fi
+  f="$(preview_record_path "$1")"
+  if ! [ -e "$f" ] && ! [ -L "$f" ]; then printf 'none\n'; return 0; fi
+  if ! [ -f "$f" ] || ! [ -r "$f" ]; then printf 'undetermined the preview record is not a readable file\n'; return 0; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    i=$((i+1))
+    a=""; b=""; c=""; d=""; e=""; g=""; k=""; x=""
+    read -r a b c d e g k x <<< "$l"
+    if [ "$a" = preview ] && [ "$l" = "$a $b $c $d $e $g $k" ] && [[ "$b" =~ $n ]] && [[ "$c" =~ $h ]] && [[ "$d" =~ $h ]] \
+       && [[ "$e" =~ $t ]] && [ "$g" = hosted ] && [[ "$k" =~ $cm ]]; then
+      [ "$b" != "$2" ] || last="hosted $c $d"
+    elif [ "$a" = preview-removed ] && [ "$l" = "$a $b $c $d $e" ] && [[ "$b" =~ $n ]] && [[ "$c" =~ $t ]] \
+       && _preview_cause_ok "$e" && { [[ "$d" =~ $cm ]] || { [ "$d" = - ] && [ "$e" = unpublish ]; }; }; then
+      [ "$b" != "$2" ] || last=removed
+    else
+      printf 'undetermined the preview record line %s is off both shapes\n' "$i"; return 0
+    fi
+  done < "$f"
+  case "$last" in
+    '')      printf 'none\n' ;;
+    removed) printf 'removed\n' ;;
+    *)       if [ "$last" = "hosted $3 $4" ]; then printf 'hosted\n'; else printf 'hosted-out-of-date\n'; fi ;;
+  esac
+  return 0
+}
+
+# ── THE PROPOSAL REGISTER, THE DECISION FUNCTION AND THEIR RECORDS (proposal.open, publish.check, page.confirm,
+# approval.record, stamp.data) ─────────────────────────────────────────────────────────────────────────────────
+# publish, update, rotate, confirm and preview decide on publish_check (_gate_run); confirm and preview open the
+# proposal, confirm records the page confirmation and each approval, and a push that carries a page stamps it and
+# writes the plan=/page= record. proposal.open, page.confirm and approval.record take the per-trip lock in their own
+# process, and the last two read the version they act on again under it. The published-record stager and committer
+# take none: the push that calls them already holds it.
+#
+# THE REGISTER, `.proposals` in the trip folder, local and append-only. An entry is one proposal line and then one or
+# more file lines, the version's own lines as version.read reports them:
+#   proposal <N> <itinerary key> <replaced key | none> <YYYY-MM-DDTHH:MM:SSZ> <YYYY-MM-DD | none>
+#   file <path> <64 lowercase hex>
+# N runs 1, 2, 3 … with no gap and no leading zero; a key appears once, so the same content is the same proposal. The
+# replaced key is the published plan when the entry was opened; the last field is the change summary's entry date.
+# Every entry is appended whole, by copy, append and rename. One line off its shape holds every read of the register.
+# Between entries, and before the first, the register also holds alias lines, written by migration and by the erasure
+# carry-over and by nothing else:
+#   carried <from key> <to key> <YYYY-MM-DDTHH:MM:SSZ>
+# An approval of <from> counts for <to>, as if it named it; a key carried over is not an entry. Both keys are 64
+# lowercase hex and differ, and a key is carried over once. <to> need not be an entry's key.
+proposal_register_path() { printf '%s' "$1/.proposals"; }
+
+# The register's grammar. Prints the FIRST rule the file breaks, naming a line number and never a value, or nothing.
+_proposals_grammar() { # <register_file> -> the first rule it breaks, or nothing
+  local f="$1" line n=0 last=0 want=1 open=0 keys=" " froms=" " prev="" a b c d e g x
+  local h='^[0-9a-f]{64}$' t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' dd="$_STAMP_DATE_RE"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'it is present and is not a readable regular file'; return 0; fi
+  while :; do
+    if ! IFS= read -r line; then
+      if [ -z "$line" ]; then break; fi
+      last=1
+    fi
+    n=$((n+1))
+    if [ "$last" -eq 1 ]; then printf 'its line %d is not newline-terminated' "$n"; return 0; fi
+    a=""; b=""; c=""; d=""; e=""; g=""; x=""
+    read -r a b c d e g x <<< "$line"
+    case "$a" in
+      proposal)
+        if [ "$open" -eq 1 ]; then printf 'its line %d opens a proposal before the one above lists a file' "$n"; return 0; fi
+        if [ -n "$x" ] || [ "$line" != "$a $b $c $d $e $g" ]; then printf 'its line %d is not six fields separated by single spaces' "$n"; return 0; fi
+        if [ "$b" != "$want" ]; then printf 'its line %d does not carry the next change number' "$n"; return 0; fi
+        if ! [[ "$c" =~ $h ]]; then printf 'its line %d does not carry a 64-character lowercase key' "$n"; return 0; fi
+        case "$keys" in *" $c "*) printf 'its line %d proposes a key a second time' "$n"; return 0 ;; esac
+        if [ "$d" != none ] && ! [[ "$d" =~ $h ]]; then printf 'its line %d replaces neither a key nor none' "$n"; return 0; fi
+        if ! [[ "$e" =~ $t ]]; then printf 'its line %d does not carry a YYYY-MM-DDTHH:MM:SSZ time' "$n"; return 0; fi
+        if [ "$g" != none ] && ! [[ "$g" =~ $dd ]]; then printf 'its line %d carries neither a date nor none' "$n"; return 0; fi
+        keys="$keys$c "; want=$((want+1)); open=1 ;;
+      file)
+        if [ "$want" -eq 1 ]; then printf 'its line %d lists a file before any proposal' "$n"; return 0; fi
+        if [ "$prev" = carried ]; then printf 'its line %d lists a file after a line that carries a key over' "$n"; return 0; fi
+        if [ -n "$d" ] || [ "$line" != "$a $b $c" ]; then printf 'its line %d is not three fields separated by single spaces' "$n"; return 0; fi
+        case "$b" in
+          ''|/*|*[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._/-]*)
+            printf 'its line %d names a path off the charset, or from the root' "$n"; return 0 ;;
+        esac
+        if ! [[ "$c" =~ $h ]]; then printf 'its line %d does not carry a 64-character lowercase hash' "$n"; return 0; fi
+        open=0 ;;
+      carried)
+        if [ "$open" -eq 1 ]; then printf 'its line %d carries a key over before the proposal above lists a file' "$n"; return 0; fi
+        if [ -n "$e" ] || [ "$line" != "$a $b $c $d" ]; then printf 'its line %d is not four fields separated by single spaces' "$n"; return 0; fi
+        if ! [[ "$b" =~ $h ]] || ! [[ "$c" =~ $h ]]; then printf 'its line %d does not carry two 64-character lowercase keys' "$n"; return 0; fi
+        if [ "$b" = "$c" ]; then printf 'its line %d carries a key over to itself' "$n"; return 0; fi
+        case "$froms" in *" $b "*) printf 'its line %d carries a key over a second time' "$n"; return 0 ;; esac
+        if ! [[ "$d" =~ $t ]]; then printf 'its line %d does not carry a YYYY-MM-DDTHH:MM:SSZ time' "$n"; return 0; fi
+        froms="$froms$b " ;;
+      *) printf 'its line %d is neither a proposal line, a file line nor a carried line' "$n"; return 0 ;;
+    esac
+    prev="$a"
+  done < "$f"
+  if [ "$open" -eq 1 ]; then printf 'its last proposal lists no file'; return 0; fi
+  return 0
+}
+_proposal_register_state() { # <trip_dir> -> absent | ok | bad
+  local f
+  f="$(proposal_register_path "$1")"
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then printf 'absent'; return 0; fi
+  if [ -n "$(_proposals_grammar "$f")" ]; then printf 'bad'; else printf 'ok'; fi
+  return 0
+}
+# Lookups, on a register whose grammar has already been read.
+_proposal_find() { # <trip_dir> <n | key> <value> -> "N key replaced time date" of that entry, or nothing
+  local f l a b c d e g
+  f="$(proposal_register_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then return 0; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    case "$l" in "proposal "*) ;; *) continue ;; esac
+    read -r a b c d e g <<< "$l"
+    if [ "$2" = n ] && [ "$b" = "$3" ]; then printf '%s %s %s %s %s' "$b" "$c" "$d" "$e" "$g"; return 0; fi
+    if [ "$2" = key ] && [ "$c" = "$3" ]; then printf '%s %s %s %s %s' "$b" "$c" "$d" "$e" "$g"; return 0; fi
+  done < "$f"
+  return 0
+}
+_proposal_files() { # <trip_dir> <key> -> that entry's file lines, one per line
+  local f l a b c d in=0
+  f="$(proposal_register_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then return 0; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    case "$l" in
+      "proposal "*)
+        read -r a b c d <<< "$l"
+        if [ "$in" -eq 1 ]; then return 0; fi
+        if [ "$c" = "$2" ]; then in=1; fi ;;
+      "file "*)
+        if [ "$in" -eq 1 ]; then printf '%s\n' "$l"; fi ;;
+    esac
+  done < "$f"
+  return 0
+}
+_proposal_last_n() { # <trip_dir> -> the last entry's number, or 0
+  local f l a b c n=0
+  f="$(proposal_register_path "$1")"
+  if [ -f "$f" ] && [ -r "$f" ]; then
+    while IFS= read -r l || [ -n "$l" ]; do
+      case "$l" in "proposal "*) read -r a b c <<< "$l"; n="$b" ;; esac
+    done < "$f"
+  fi
+  printf '%s' "$n"
+}
+_proposal_append() { # <trip_dir> <lines, each newline-terminated> -> 0, or non-zero with nothing changed
+  local f tmp
+  f="$(proposal_register_path "$1")"
+  tmp="$(mktemp "$f.XXXXXX")" || return 1
+  if [ -e "$f" ]; then cat "$f" > "$tmp" || { rm -f "$tmp"; return 1; }; fi
+  printf '%s' "$2" >> "$tmp" || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$f" || { rm -f "$tmp"; return 1; }
+}
+# THE ALIASES. A key and every key carried over into it, directly or through a chain, one per line, the key first. A
+# cycle ends, because a key already in the set is never added again. With no register, or no alias line, the key alone.
+_carried_set() { # <trip_dir> <key> -> keys, one per line
+  local f
+  f="$(proposal_register_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf '%s\n' "$2"; return 0; fi
+  awk -v k="$2" '$1 == "carried" && NF == 4 { n++; fr[n] = $2; to[n] = $3 }
+    END {
+      s[k] = 1; print k
+      do {
+        ch = 0
+        for (j = 1; j <= n; j++) if ((to[j] in s) && !(fr[j] in s)) { s[fr[j]] = 1; print fr[j]; ch = 1 }
+      } while (ch)
+    }' "$f"
+}
+# The code a carried-over key was first shared under: the key's single chain of aliases followed back to its start.
+# Where a key on the chain has more than one alias into it, or the chain returns to a key it passed, the key itself.
+_carried_root() { # <trip_dir> <key> -> one key
+  local f
+  f="$(proposal_register_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf '%s' "$2"; return 0; fi
+  awk -v k="$2" '$1 == "carried" && NF == 4 { c[$3]++; fr[$3] = $2 }
+    END {
+      cur = k; seen[cur] = 1
+      while (cur in c) {
+        if (c[cur] != 1) { printf "%s", k; exit }
+        nx = fr[cur]
+        if (nx in seen) { printf "%s", k; exit }
+        seen[nx] = 1; cur = nx
+      }
+      printf "%s", cur
+    }' "$f"
+}
+# The tally of _approval_tally, "k t s", with every key carried over into <key> read as <key>: k counts the declared
+# approvers whose latest record bearing any key of the set is `approve`; s is 1 where one holds an `approve` record for
+# a key outside it. Where nothing is carried over into <key> it is _approval_tally's own answer, by delegation.
+_approval_tally_carried() { # <trip_dir> <key> -> "k t s"
+  local trip_dir="$1" ks dfile lfile line thr="" keys="" nk=0 k=0 s=0 key latest r f2 f3 f4 nl='
+'
+  ks="$(_carried_set "$trip_dir" "$2")"
+  if [ "$ks" = "$2" ]; then _approval_tally "$trip_dir" "$2"; return 0; fi
+  dfile="$(approver_declaration_path "$trip_dir")"
+  lfile="$(approval_ledger_path "$trip_dir")"
+  if [ -r "$dfile" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in
+        threshold=*) thr="${line#threshold=}" ;;
+        approver=*)  keys="$keys ${line#approver=}"; nk=$((nk+1)) ;;
+      esac
+    done < "$dfile"
+  fi
+  if [ "$thr" = all ]; then thr="$nk"; fi
+  case "$thr" in ''|0|*[!0123456789]*) thr=none ;; esac
+  for key in $keys; do
+    latest=""
+    if [ -r "$lfile" ]; then
+      while IFS= read -r line || [ -n "$line" ]; do
+        r="${line#* }"; f2="${r%% *}"; r="${r#* }"; f3="${r%% *}"; r="${r#* }"; f4="${r%% *}"
+        if [ "$f2" != "$key" ]; then continue; fi
+        case "$nl$ks$nl" in
+          *"$nl$f4$nl"*) latest="$f3" ;;
+          *) if [ "$f3" = approve ]; then s=1; fi ;;
+        esac
+      done < "$lfile"
+    fi
+    if [ "$latest" = approve ]; then k=$((k+1)); fi
+  done
+  printf '%s %s %s' "$k" "$thr" "$s"
+  return 0
+}
+# The change summary's entry date for a new proposal: the newest dated entry later than <published date>, or the
+# newest at all where nothing is published; `none` where there is no such entry or no readable summary. An entry is a
+# `## YYYY-MM-DD` heading, as _undecided_entry reads it, and a date off the calendar is no entry.
+_proposal_summary_date() { # <trip_dir> <published date | empty> -> YYYY-MM-DD | none
+  local f l d best="" c="${2:-}" D='[0123456789]' re="$_STAMP_DATE_RE"
+  f="$(pending_change_path "$1")"
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'none'; return 0; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    # shellcheck disable=SC2254  # $D is the spelled digit set, as in _undecided_entry
+    case "$l" in
+      "## "$D$D$D$D-$D$D-$D$D*)
+        d="${l:3:10}"
+        [[ "$d" =~ $re ]] || continue
+        if [ -n "$c" ] && [ "${d//-/}" -le "${c//-/}" ]; then continue; fi
+        if [ -z "$best" ] || [ "${d//-/}" -gt "${best//-/}" ]; then best="$d"; fi ;;
+    esac
+  done < "$f"
+  printf '%s' "${best:-none}"
+}
+# One record of version.read's output: the value of its `itinerary` or `page` line.
+_iv_field() { # <version.read output> <itinerary | page> -> that line's value, or nothing
+  local l
+  while IFS= read -r l; do
+    case "$l" in "$2 "*) printf '%s' "${l#"$2 "}"; return 0 ;; esac
+  done <<< "$1"
+  return 0
+}
+# The changed lines of an entry against the entry it replaced: `changed <path>` for each file whose hash moved, that
+# was added or that was dropped; `changed-state` where the files are the same and only the state line moved;
+# `changed-unknown` where the replaced version has no entry; every file where nothing was replaced.
+_proposal_changes() { # <trip_dir> <the entry's file lines> <replaced key | none>
+  local t="$1" new="$2" rep="$3" old l a b c n=0 nl='
+'
+  if [ "$rep" = none ]; then
+    while IFS= read -r l; do
+      [ -n "$l" ] || continue
+      read -r a b c <<< "$l"; printf 'changed %s\n' "$b"
+    done <<< "$new"
+    return 0
+  fi
+  old="$(_proposal_files "$t" "$rep")"
+  if [ -z "$old" ]; then printf 'changed-unknown\n'; return 0; fi
+  while IFS= read -r l; do
+    [ -n "$l" ] || continue
+    case "$nl$old$nl" in *"$nl$l$nl"*) continue ;; esac
+    read -r a b c <<< "$l"; printf 'changed %s\n' "$b"; n=$((n+1))
+  done <<< "$new"
+  while IFS= read -r l; do
+    [ -n "$l" ] || continue
+    read -r a b c <<< "$l"
+    case "$nl$new" in *"${nl}file $b "*) continue ;; esac
+    printf 'changed %s\n' "$b"; n=$((n+1))
+  done <<< "$old"
+  if [ "$n" -eq 0 ]; then printf 'changed-state\n'; fi
+  return 0
+}
+
+# PROPOSAL.OPEN. Opens the working version as a proposal, or names the one it already is:
+#   proposal <N> <key> <replaced key | none> <date | none>, then its changed lines
+#   nothing-proposed          the working version is the published one; nothing is written
+#   undetermined <cause>      keys, released-record, published-record, register, write-failed
+proposal_open() { # <trip_dir> -> the lines above on stdout; rc 0
+  local t="$1" v i pr plan=none pubd="" x2 x4 e n fl now date rep
+  _take_trip_lock "$t" proposal-open
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  pr="$(published_record_read "$t")"
+  case "$pr" in
+    absent) ;;
+    recorded\ *) read -r _ plan x2 pubd _ x4 <<< "$pr" ;;
+    released) printf 'undetermined released-record\n'; return 0 ;;
+    *) printf 'undetermined published-record\n'; return 0 ;;
+  esac
+  if [ "$(_proposal_register_state "$t")" = bad ]; then printf 'undetermined register\n'; return 0; fi
+  if [ "$i" = "$plan" ]; then printf 'nothing-proposed\n'; return 0; fi
+  e="$(_proposal_find "$t" key "$i")"
+  if [ -z "$e" ]; then
+    n=$(( $(_proposal_last_n "$t") + 1 ))
+    now="$(_iso_now)"
+    date="$(_proposal_summary_date "$t" "${pubd:0:10}")"
+    fl="$(awk '$1 == "file"' <<< "$v")"
+    if ! _proposal_append "$t" "proposal $n $i $plan $now $date
+$fl
+"; then
+      printf 'undetermined write-failed\n'; return 0
+    fi
+    e="$n $i $plan $now $date"
+  fi
+  read -r n _ rep x2 date <<< "$e"
+  printf 'proposal %s %s %s %s\n' "$n" "$i" "$rep" "$date"
+  _proposal_changes "$t" "$(_proposal_files "$t" "$i")" "$rep"
+  return 0
+}
+
+# PROPOSAL.STATUS of change N: `<state> <closure> <count> <threshold>`, one line, rc 0.
+#   published   its key is the published plan
+#   open        its key is the working version, not published, and not approved
+#   approved    the same, approved: k ≥ t on a declared trip; on one with no approvers, the pair names its key
+#   closed      reverted, where the working version is the published one this entry replaced; replaced otherwise
+# The count and threshold are the tally's for the entry's key on a declared trip, `- -` otherwise. `unknown` where no
+# entry has that number; `undetermined <cause>` where a record it reads cannot be read.
+proposal_status() { # <trip_dir> <N>
+  local t="$1" nn='^[1-9][0-9]*$' pr plan=none x2 x4 v i pol pc e n key rep st clo=- k=- th=- s tl
+  if ! [[ "$2" =~ $nn ]]; then printf 'undetermined change-number\n'; return 0; fi
+  if [ "$(_proposal_register_state "$t")" = bad ]; then printf 'undetermined register\n'; return 0; fi
+  pr="$(published_record_read "$t")"
+  case "$pr" in
+    absent) ;;
+    recorded\ *) read -r _ plan x2 _ x4 _ <<< "$pr" ;;
+    released) printf 'undetermined released-record\n'; return 0 ;;
+    *) printf 'undetermined published-record\n'; return 0 ;;
+  esac
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  pol="$(_approval_policy "$t")"
+  if [ "$pol" = malformed ]; then printf 'undetermined sidecar\n'; return 0; fi
+  pc="$(pair_confirmation_read "$t")"
+  if [ "$pc" = unusable ]; then printf 'undetermined sidecar\n'; return 0; fi
+  e="$(_proposal_find "$t" n "$2")"
+  if [ -z "$e" ]; then printf 'unknown\n'; return 0; fi
+  read -r n key rep _ x2 <<< "$e"
+  if [ "$pol" = declared ]; then
+    tl="$(_approval_tally_carried "$t" "$key")"; read -r k th s <<< "$tl"
+  fi
+  if [ "$key" = "$plan" ]; then
+    st=published
+  elif [ "$key" = "$i" ]; then
+    st=open
+    if [ "$pol" = declared ]; then
+      case "$th" in ''|*[!0123456789]*) ;; *) if [ "$k" -ge "$th" ]; then st=approved; fi ;; esac
+    else
+      case "$pc" in "pair $key "*) st=approved ;; esac
+    fi
+  else
+    st=closed; clo=replaced
+    if [ "$i" = "$plan" ] && [ "$rep" = "$plan" ]; then clo=reverted; fi
+  fi
+  printf '%s %s %s %s\n' "$st" "$clo" "$k" "$th"
+  return 0
+}
+
+# THE PUBLISHED RECORD, `.published-itinerary`, in its plan=/page= shape: five lines, exactly once each, in this order.
+#   plan=<itinerary key>  page=<page key>  published=<time>  refreshed=<time>  replaces=<key | none>
+# `published` is when this plan was first published, carried while the plan stays; `refreshed` is the last push;
+# `replaces` is the plan this one replaced, carried while the plan stays. A record carrying a `digest=` line and no
+# `plan=` is the released scheme's (ADR-029), read here as `released` and left to migration; one carrying both is
+# unusable. Its staged twin is staged_record_path's, written and committed by the two writers below.
+_published_record_parse() { # <file> -> absent | unusable | released | recorded <plan> <page> <published> <refreshed> <replaces>
+  local f="$1" l n=0 last=0 bad=0 dg=0 pl=0 p="" g="" u="" r="" rp="" h='^[0-9a-f]{64}$'
+  local t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then printf 'absent'; return 0; fi
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'unusable'; return 0; fi
+  while :; do
+    if ! IFS= read -r l; then
+      if [ -z "$l" ]; then break; fi
+      last=1
+    fi
+    n=$((n+1))
+    if [ "$last" -eq 1 ]; then bad=1; fi
+    case "$l" in digest=*) dg=1 ;; plan=*) pl=1 ;; esac
+    case "$n:$l" in
+      1:plan=*)      p="${l#plan=}" ;;
+      2:page=*)      g="${l#page=}" ;;
+      3:published=*) u="${l#published=}" ;;
+      4:refreshed=*) r="${l#refreshed=}" ;;
+      5:replaces=*)  rp="${l#replaces=}" ;;
+      *)             bad=1 ;;
+    esac
+    if [ "$last" -eq 1 ]; then break; fi
+  done < "$f"
+  if [ "$dg" -eq 1 ] && [ "$pl" -eq 0 ]; then
+    case "$(_baseline_record "$f")" in absent|unusable|'') printf 'unusable' ;; *) printf 'released' ;; esac
+    return 0
+  fi
+  if [ "$bad" -eq 0 ] && [ "$dg" -eq 0 ] && [ "$n" -eq 5 ] && [[ "$p" =~ $h ]] && [[ "$g" =~ $h ]] && [[ "$u" =~ $t ]] \
+     && [[ "$r" =~ $t ]] && { [ "$rp" = none ] || [[ "$rp" =~ $h ]]; }; then
+    printf 'recorded %s %s %s %s %s' "$p" "$g" "$u" "$r" "$rp"
+    return 0
+  fi
+  printf 'unusable'
+  return 0
+}
+published_record_read() { # <trip_dir> -> as _published_record_parse, of .published-itinerary
+  _published_record_parse "$(published_itinerary_path "$1")"
+}
+# The stager: the record this push will leave, written to the staged twin. Prints its path and returns 0; returns 1,
+# writing nothing, where a key is off its shape, a staged record is already outstanding, or the record in place is
+# neither absent nor in this shape (a released record is migration's, an unusable one is held).
+published_record_stage() { # <trip_dir> <plan> <page> -> the staged path on stdout, or rc 1 with nothing written
+  local nx cur now pub rep tmp x2 x4 x6 h='^[0-9a-f]{64}$'
+  [[ "$2" =~ $h ]] && [[ "$3" =~ $h ]] || return 1
+  nx="$(staged_record_path "$1")"
+  if [ -e "$nx" ] || [ -L "$nx" ]; then return 1; fi
+  cur="$(published_record_read "$1")"
+  now="$(_iso_now)"
+  case "$cur" in
+    absent) pub="$now"; rep=none ;;
+    recorded\ *)
+      read -r _ x2 _ x4 _ x6 <<< "$cur"
+      if [ "$x2" = "$2" ]; then pub="$x4"; rep="$x6"; else pub="$now"; rep="$x2"; fi ;;
+    *) return 1 ;;
+  esac
+  tmp="$(mktemp "$nx.XXXXXX")" || return 1
+  if printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s\n' "$2" "$3" "$pub" "$now" "$rep" > "$tmp" && mv -f "$tmp" "$nx"; then
+    printf '%s' "$nx"
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+# The committer: the staged record moved over the record, the outgoing record kept beside it as
+# .published-itinerary.replaced-XXXXXX. Returns 1, changing nothing, where nothing in this shape is staged or the
+# record in place is not a regular file.
+published_record_commit() { # <trip_dir> -> rc 0 with the staged record in place; rc 1 with nothing changed
+  local nx rec keep=""
+  nx="$(staged_record_path "$1")"; rec="$(published_itinerary_path "$1")"
+  case "$(_published_record_parse "$nx")" in recorded\ *) ;; *) return 1 ;; esac
+  if [ -e "$rec" ] || [ -L "$rec" ]; then
+    if [ ! -f "$rec" ] || [ ! -r "$rec" ]; then return 1; fi
+    keep="$(mktemp "$rec.replaced-XXXXXX")" || return 1
+    if ! cat "$rec" > "$keep"; then rm -f "$keep"; return 1; fi
+  fi
+  if mv -f "$nx" "$rec"; then return 0; fi
+  if [ -n "$keep" ]; then rm -f "$keep"; fi
+  return 1
+}
+
+# THE PAIR RECORD, `.change-confirmed`, in its plan=/page= shape: three lines, in this order, on a declared trip and
+# on one with no approvers alike.
+#   plan=<itinerary key>  page=<page key>  confirmed=<time>
+# The pair is confirmed only where its plan is the working itinerary key and its page the working page key. A record
+# with a `digest=` line and no `plan=` is the released scheme's and reads `released`: never a confirmation here.
+pair_confirmation_read() { # <trip_dir> -> absent | released | unusable | pair <plan> <page> <confirmed>
+  local f l n=0 last=0 bad=0 dg=0 pl=0 p="" g="" c="" h='^[0-9a-f]{64}$'
+  local t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  f="$(change_confirmation_path "$1")"
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then printf 'absent'; return 0; fi
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'unusable'; return 0; fi
+  while :; do
+    if ! IFS= read -r l; then
+      if [ -z "$l" ]; then break; fi
+      last=1
+    fi
+    n=$((n+1))
+    if [ "$last" -eq 1 ]; then bad=1; fi
+    case "$l" in digest=*) dg=1 ;; plan=*) pl=1 ;; esac
+    case "$n:$l" in
+      1:plan=*)      p="${l#plan=}" ;;
+      2:page=*)      g="${l#page=}" ;;
+      3:confirmed=*) c="${l#confirmed=}" ;;
+      *)             bad=1 ;;
+    esac
+    if [ "$last" -eq 1 ]; then break; fi
+  done < "$f"
+  if [ "$dg" -eq 1 ] && [ "$pl" -eq 0 ]; then printf 'released'; return 0; fi
+  if [ "$bad" -eq 0 ] && [ "$dg" -eq 0 ] && [ "$n" -eq 3 ] && [[ "$p" =~ $h ]] && [[ "$g" =~ $h ]] && [[ "$c" =~ $t ]]; then
+    printf 'pair %s %s %s' "$p" "$g" "$c"
+    return 0
+  fi
+  printf 'unusable'
+  return 0
+}
+
+# PAGE.CONFIRM: the organizer's confirmation of the pair <itinerary key> <page key>, the keys shown to them. At a
+# terminal only, with no flag to skip it (ADR-007 § 2). The keys are compared with the working ones before the lock and
+# again under it, so a page rebuilt while the organizer looked is never confirmed unseen. The record it replaces is
+# kept beside it, as confirm keeps it. One line, rc 0:
+#   recorded | changed-while-confirming | refused <terminal-required | malformed | keys | no-page | record | write-failed>
+page_confirm() { # <trip_dir> <itinerary key> <page key>
+  local t="$1" h='^[0-9a-f]{64}$' v v2 i p rec keep="" tmp
+  if ! _confirm_has_terminal; then printf 'refused terminal-required\n'; return 0; fi
+  if ! [[ "$2" =~ $h ]] || ! [[ "$3" =~ $h ]]; then printf 'refused malformed\n'; return 0; fi
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'refused keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  if [ "$p" = none ]; then printf 'refused no-page\n'; return 0; fi
+  if [ "$i" != "$2" ] || [ "$p" != "$3" ]; then printf 'changed-while-confirming\n'; return 0; fi
+  _take_trip_lock "$t" page-confirm
+  v2="$(itinerary_version_read "$t")"
+  i="$(_iv_field "$v2" itinerary)"; p="$(_iv_field "$v2" page)"
+  if [ "$i" != "$2" ] || [ "$p" != "$3" ]; then printf 'changed-while-confirming\n'; return 0; fi
+  rec="$(change_confirmation_path "$t")"
+  if [ -e "$rec" ] || [ -L "$rec" ]; then
+    if [ ! -f "$rec" ] || [ ! -r "$rec" ]; then printf 'refused record\n'; return 0; fi
+    keep="$(mktemp "$rec.replaced-XXXXXX")" || { printf 'refused write-failed\n'; return 0; }
+    if ! cat "$rec" > "$keep"; then rm -f "$keep"; printf 'refused write-failed\n'; return 0; fi
+  fi
+  tmp="$(mktemp "$rec.XXXXXX")" || { if [ -n "$keep" ]; then rm -f "$keep"; fi; printf 'refused write-failed\n'; return 0; }
+  if printf 'plan=%s\npage=%s\nconfirmed=%s\n' "$2" "$3" "$(_iso_now)" > "$tmp" && mv -f "$tmp" "$rec"; then
+    printf 'recorded\n'
+    return 0
+  fi
+  rm -f "$tmp"
+  if [ -n "$keep" ]; then rm -f "$keep"; fi
+  printf 'refused write-failed\n'
+  return 0
+}
+
+# APPROVAL.RECORD: one approver's approval or withdrawal of <itinerary key>, from <source>, appended to the ledger
+# through _ledger_append. The source must be one of _STAMP_SOURCES, and `organizer-stated` needs a terminal; the
+# approver must be declared; the key must be the working version, or a key carried over into it (_carried_set), before
+# the lock and under it, and it is appended as given. A record carrying the decision the approver's latest record on any
+# key of that set already carries is not appended (§ 2.5's idempotence); with no record yet, either decision is
+# appended. One line, rc 0:
+#   recorded | already-recorded | stale-version | unknown-approver | source-not-permitted
+#   | refused <malformed | terminal-required | no-approvers | sidecar | keys | write-failed>
+approval_record() { # <trip_dir> <approver> <approve | withdraw> <source> <itinerary key>
+  local t="$1" key="$2" verb="$3" src="$4" ik="$5" h='^[0-9a-f]{64}$' s ok=no pol dfile lfile l known=no v v2 i latest="" r f2 f3 f4
+  local ks nl='
+'
+  case "$verb" in approve|withdraw) ;; *) printf 'refused malformed\n'; return 0 ;; esac
+  case "$key" in ''|*[!abcdefghijklmnopqrstuvwxyz0123456789]*) printf 'refused malformed\n'; return 0 ;; esac
+  if ! [[ "$ik" =~ $h ]]; then printf 'refused malformed\n'; return 0; fi
+  for s in $_STAMP_SOURCES; do
+    if [ "$src" = "$s" ]; then ok=yes; fi
+  done
+  if [ "$ok" != yes ]; then printf 'source-not-permitted\n'; return 0; fi
+  if [ "$src" = organizer-stated ] && ! _confirm_has_terminal; then printf 'refused terminal-required\n'; return 0; fi
+  pol="$(_approval_policy "$t")"
+  case "$pol" in
+    declared) ;;
+    none) printf 'refused no-approvers\n'; return 0 ;;
+    *) printf 'refused sidecar\n'; return 0 ;;
+  esac
+  dfile="$(approver_declaration_path "$t")"
+  while IFS= read -r l || [ -n "$l" ]; do
+    if [ "$l" = "approver=$key" ]; then known=yes; fi
+  done < "$dfile"
+  if [ "$known" != yes ]; then printf 'unknown-approver\n'; return 0; fi
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'refused keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  ks="$(_carried_set "$t" "$i")"
+  case "$nl$ks$nl" in *"$nl$ik$nl"*) ;; *) printf 'stale-version\n'; return 0 ;; esac
+  _take_trip_lock "$t" approval-record
+  v2="$(itinerary_version_read "$t")"
+  i="$(_iv_field "$v2" itinerary)"
+  ks="$(_carried_set "$t" "$i")"
+  case "$nl$ks$nl" in *"$nl$ik$nl"*) ;; *) printf 'stale-version\n'; return 0 ;; esac
+  lfile="$(approval_ledger_path "$t")"
+  if [ -r "$lfile" ]; then
+    while IFS= read -r l || [ -n "$l" ]; do
+      r="${l#* }"; f2="${r%% *}"; r="${r#* }"; f3="${r%% *}"; r="${r#* }"; f4="${r%% *}"
+      if [ "$f2" != "$key" ]; then continue; fi
+      case "$nl$ks$nl" in *"$nl$f4$nl"*) latest="$f3" ;; esac
+    done < "$lfile"
+  fi
+  if [ "$latest" = "$verb" ]; then printf 'already-recorded\n'; return 0; fi
+  if _ledger_append "$t" "$key" "$verb" "$ik"; then printf 'recorded\n'; else printf 'refused write-failed\n'; fi
+  return 0
+}
+
+# THE PLANNING-DAYS HEADING, read where a trip declares approvers: 0 where trip-context.md is absent, or carries the
+# kept sub-block's heading line inside its block — both lines taken from _IV_KEPT_SUBBLOCK, a trailing CR stripped —
+# and 1 otherwise. Where the heading is misspelt the derived planning days fall outside the itinerary key, and a
+# change to them would move nothing an approval binds, so the decision function holds such a trip (row 12a).
+_planning_days_heading_ok() { # <trip_dir> -> rc 0 | 1
+  local f l n=0 blk="" sub="" in=0
+  while IFS= read -r l; do
+    n=$((n+1))
+    if [ "$n" -eq 1 ]; then blk="$l"; elif [ "$n" -eq 2 ]; then sub="$l"; fi
+  done <<< "$_IV_KEPT_SUBBLOCK"
+  if [ -z "$blk" ] || [ -z "$sub" ]; then return 1; fi
+  f="$1/trip-context.md"
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then return 0; fi
+  if [ ! -f "$f" ] || [ ! -r "$f" ]; then return 1; fi
+  while IFS= read -r l || [ -n "$l" ]; do
+    l="${l%$'\r'}"
+    if [ "$l" = "$blk" ]; then in=1; continue; fi
+    case "$l" in "## "*) in=0; continue ;; esac
+    if [ "$in" -eq 1 ] && [ "$l" = "$sub" ]; then return 0; fi
+  done < "$f"
+  return 1
+}
+
+# PUBLISH.CHECK — the decision function, read in this order: row 12 (its causes in the order below), 12a, 11, the rows
+# with no published record, then rows 1-10. One line, `<token> <row> <reason>`, rc 0. The token is one of the five;
+# the proceed set is {none-pending, confirmed}, as released. Whether the NEW page may go out is the reason's to say,
+# not the token's: publish_check_admits_page reads both.
+#   12   undetermined   keys | no-page | placeholder | staged-record | sidecar
+#                       (staged-record is not read where _gate_run admitted the staged record: the gate is then judged
+#                       against the record in place)
+#   12a  undetermined   planning-days                 declared, the planning-days heading not in its block
+#   11   undetermined   released-record               a released record: migrated first, at 4c
+#   16u  none-pending   first-publish                 no approvers, no published record: the organizer's own act
+#   16   by the tally   approvals-short | page-confirmed | page-unconfirmed   declared, no published record
+#   1    none-pending   unchanged                     the itinerary and the page as published
+#   2-3  none-pending   page-confirmed | page-unconfirmed   declared, the itinerary as published, the page moved
+#   4    unconfirmed    approvals-short               declared, the itinerary moved, k < t; stale where s = 1, whatever k
+#   5-7  confirmed      page-confirmed | page-unconfirmed   declared, the itinerary moved, k ≥ t: 5 the page as published
+#   8    none-pending   page-confirmed | page-unconfirmed   no approvers, the itinerary as published, the page moved
+#   9-10 confirmed | unconfirmed, as the pair is or is not confirmed   no approvers, the itinerary moved: 9 the page as published
+# Rows 5 and 9 carry, through the row number, that the page has not changed since the itinerary did. k, t and s are
+# _approval_tally_carried's for the working key: an approval of a key carried over into it counts for it.
+publish_check() { # <trip_dir>
+  local t="$1" v i p pg rule nx pol pr pc reg plan="" page="" x2 x4 pair=no tl k=0 th=none s=0 met=no row
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'undetermined 12 keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  if [ "$p" = none ]; then printf 'undetermined 12 no-page\n'; return 0; fi
+  pg="$(newest_site_html "$t")"
+  rule="$(stamp_placeholder_rule "$pg" 2>/dev/null)" || rule=""
+  if [ "$rule" != ok ]; then printf 'undetermined 12 placeholder\n'; return 0; fi
+  nx="$(staged_record_path "$t")"
+  if { [ -e "$nx" ] || [ -L "$nx" ]; } && [ -z "$_GATE_STAGED_OWN" ]; then printf 'undetermined 12 staged-record\n'; return 0; fi
+  pol="$(_approval_policy "$t")"; pr="$(published_record_read "$t")"; pc="$(pair_confirmation_read "$t")"
+  reg="$(_proposal_register_state "$t")"
+  if [ "$pol" = malformed ]; then printf 'undetermined 12 sidecar\n'; return 0; fi
+  if [ "$pr" = unusable ]; then printf 'undetermined 12 sidecar\n'; return 0; fi
+  if [ "$pc" = unusable ]; then printf 'undetermined 12 sidecar\n'; return 0; fi
+  if [ "$reg" = bad ]; then printf 'undetermined 12 sidecar\n'; return 0; fi
+  if [ "$pol" = declared ] && ! _planning_days_heading_ok "$t"; then printf 'undetermined 12a planning-days\n'; return 0; fi
+  if [ "$pr" = released ]; then printf 'undetermined 11 released-record\n'; return 0; fi
+  case "$pc" in "pair $i $p "*) pair=yes ;; esac
+  if [ "$pol" = declared ]; then
+    tl="$(_approval_tally_carried "$t" "$i")"; read -r k th s <<< "$tl"
+    case "$th" in ''|*[!0123456789]*) ;; *) if [ "$k" -ge "$th" ]; then met=yes; fi ;; esac
+  fi
+  if [ "$pr" = absent ]; then
+    if [ "$pol" = none ]; then printf 'none-pending 16u first-publish\n'; return 0; fi
+    plan=""; page=""; row=16
+  else
+    read -r _ plan page x2 _ x4 <<< "$pr"
+    if [ "$i" = "$plan" ] && [ "$p" = "$page" ]; then printf 'none-pending 1 unchanged\n'; return 0; fi
+    if [ "$pol" = declared ]; then
+      if [ "$i" = "$plan" ]; then
+        if [ "$pair" = yes ]; then printf 'none-pending 2 page-confirmed\n'; else printf 'none-pending 3 page-unconfirmed\n'; fi
+        return 0
+      fi
+      row=4
+    else
+      if [ "$i" = "$plan" ]; then
+        if [ "$pair" = yes ]; then printf 'none-pending 8 page-confirmed\n'; else printf 'none-pending 8 page-unconfirmed\n'; fi
+        return 0
+      fi
+      row=9
+      if [ "$p" != "$page" ]; then row=10; fi
+      if [ "$pair" = yes ]; then printf 'confirmed %s page-confirmed\n' "$row"; else printf 'unconfirmed %s page-unconfirmed\n' "$row"; fi
+      return 0
+    fi
+  fi
+  # A declared trip whose itinerary moved, or that has no published record (row 16, the page read as moved).
+  if [ "$met" != yes ]; then
+    if [ "$s" = 1 ]; then printf 'stale %s approvals-short\n' "$row"; else printf 'unconfirmed %s approvals-short\n' "$row"; fi
+    return 0
+  fi
+  if [ "$row" = 4 ]; then
+    row=6
+    if [ "$p" = "$page" ]; then row=5; fi
+    if [ "$pair" = yes ] && [ "$row" = 6 ]; then row=7; fi
+  fi
+  if [ "$pair" = yes ]; then printf 'confirmed %s page-confirmed\n' "$row"; else printf 'confirmed %s page-unconfirmed\n' "$row"; fi
+  return 0
+}
+# Whether the NEW page may go out on publish_check's verdict: rc 0 only where the token is in the proceed set AND the
+# reason is a confirmed pair or a first publish. Rows 1, 3, 5, 6 and 8 not confirmed, and 16 not confirmed, proceed on
+# their token and still hold the new page: what such a push may serve is the published page with a fresh stamp.
+publish_check_admits_page() { # <token> <reason> -> rc 0 | 1
+  case "$1" in none-pending|confirmed) ;; *) return 1 ;; esac
+  case "$2" in page-confirmed|first-publish) return 0 ;; esac
+  return 1
+}
+
+# STAMP.DATA: the eight fields stamp_page takes, read from the records, as `stamp <state> <since> <change> <published>
+# <refreshed> <count> <source> <code>`; or `undetermined <cause>`. One line, rc 0; every stamp is passed through
+# stamp_data_ok before it is printed.
+#   site     the record this push leaves: <record file> where one is given, else the staged twin where one is staged,
+#            else the published record. state from
+#            stamp_state_of — a proposal is open where the register holds the working version and it is not the
+#            published plan; the published version replaced one where `replaces` is not none. since: the open
+#            proposal's summary date, or its own date where it has none, when pending; the publish date when updated.
+#            change: the published plan's entry number. count and source: the tally's k for the published plan, every
+#            key carried over into it counted as it, and organizer-stated on a declared trip, `-` `-` otherwise. code:
+#            the published plan, or, where it was carried over, the code it was first shared under (_carried_root).
+#   preview  the open proposal: its number, today as the build date, and as the code the working key, or, where it
+#            was carried over, the code it was first shared under (_carried_root); nothing else.
+stamp_data() { # <trip_dir> <site | preview> [<record file>]
+  local t="$1" mode="$2" v i reg pol nx pr plan=none page pub="" ref="" rep=none e pe n st since=- cnt=- src=- k th s
+  local open=no rp=no out today ed et code
+  case "$mode" in site|preview) ;; *) printf 'undetermined mode\n'; return 0 ;; esac
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  reg="$(_proposal_register_state "$t")"
+  if [ "$reg" = bad ]; then printf 'undetermined register\n'; return 0; fi
+  pol="$(_approval_policy "$t")"
+  if [ "$pol" = malformed ]; then printf 'undetermined sidecar\n'; return 0; fi
+  nx="$(staged_record_path "$t")"
+  if [ "$mode" = site ] && [ -n "${3:-}" ]; then
+    pr="$(_published_record_parse "$3")"
+  elif [ "$mode" = site ] && { [ -e "$nx" ] || [ -L "$nx" ]; }; then
+    pr="$(_published_record_parse "$nx")"
+  else
+    pr="$(published_record_read "$t")"
+  fi
+  case "$pr" in
+    recorded\ *) read -r _ plan page pub ref rep <<< "$pr" ;;
+    absent) ;;
+    released) printf 'undetermined released-record\n'; return 0 ;;
+    *) printf 'undetermined published-record\n'; return 0 ;;
+  esac
+  e="$(_proposal_find "$t" key "$i")"
+  if [ "$mode" = preview ]; then
+    if [ -z "$e" ] || [ "$i" = "$plan" ]; then printf 'undetermined no-proposal\n'; return 0; fi
+    n="${e%% *}"; today="$(_iso_now)"; code="$(_carried_root "$t" "$i")"
+    out="preview - $n - ${today:0:10} - - $code"
+  else
+    if [ "$pr" = absent ]; then printf 'undetermined no-record\n'; return 0; fi
+    pe="$(_proposal_find "$t" key "$plan")"
+    if [ -z "$pe" ]; then printf 'undetermined unregistered\n'; return 0; fi
+    n="${pe%% *}"
+    if [ -n "$e" ] && [ "$i" != "$plan" ]; then open=yes; fi
+    if [ "$rep" != none ]; then rp=yes; fi
+    st="$(stamp_state_of "$open" "$rp")" || { printf 'undetermined state\n'; return 0; }
+    case "$st" in
+      pending)
+        read -r _ _ _ et ed <<< "$e"
+        since="$ed"
+        if [ "$since" = none ]; then since="${et:0:10}"; fi ;;
+      updated) since="${pub:0:10}" ;;
+    esac
+    if [ "$pol" = declared ]; then
+      read -r k th s <<< "$(_approval_tally_carried "$t" "$plan")"
+      cnt="$k"; src=organizer-stated
+    fi
+    code="$(_carried_root "$t" "$plan")"
+    out="$st $since $n ${pub:0:10} ${ref:0:10} $cnt $src $code"
+  fi
+  # shellcheck disable=SC2086  # the eight fields, split on purpose
+  if stamp_data_ok $out; then printf 'stamp %s\n' "$out"; else printf 'undetermined shape\n'; fi
+  return 0
+}
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# MIGRATION FROM THE RELEASED SCHEME, THE STAGED-RECORD RESOLUTION AND THE ERASURE CARRY-OVER. The gate runs the
+# migration on publish, update, rotate, confirm and preview (_gate_run); confirm resolves a staged record
+# (_confirm_staged); the erasure's finish carries the approvals over. Each that writes takes the per-trip lock in its
+# own process first.
+#
+# MIGRATION.READ prints, one record per line, what migration would find; it writes nothing:
+#   released <token>                 change_confirmation_state's reading — the released gate itself — or `undetermined`
+#                                    where it gives none (no page, or a record it cannot read)
+#   site <ready | needed | no-page>  whether the newest page carries the stamp's placeholders, so /trip site is not needed
+#   planning-days <state>            planning_days_state's
+#   planning-days-timezone not-recomputable <label>   where the block can be derived and its timezone line cannot;
+#                                    the block then carries the template's placeholder line in its place
+#
+# MIGRATION.APPLY maps one trip from the released records onto the register and the plan=/page= published record. It
+# never writes the pair record, and leaves a released `.change-confirmed` as it stands; it keeps the released published
+# record beside the new one, as the committer keeps any record it replaces. One line, rc 0:
+#   migrated <published | open> <itinerary key> <files written>
+#   nothing-to-migrate <migrated | unpublished>
+#   wrote planning-days              a trip already carried over: its planning-days block written, and nothing else
+#   held <staged-record | released-undetermined | approvers | published-record | released-date | register | planning-days
+#        | keys | sources-newer terminal-required | sources-newer declined | write-failed | register-after-write>
+# A trip already carried over (a publish record in this version's shape, or a register and no publish record) is not
+# carried over again: where the gate would hold it on row 12a, its planning-days block is written as a trip carried over
+# now gains it (_migration_planning_days). A malformed approval state holds before anything is written: read as no
+# declaration, it would carry the trip over without the planning-days block its approvers need. A register beside a
+# publish record that cannot be read holds `published-record`, naming the record, before the released reading is asked.
+# The register's first entry is the working version, change 1. Where the released reading is none-pending it is the
+# published plan, with the carried-over page key where the page already carries the placeholders: a page the released
+# scheme never pushed waits for the organizer's confirmation (page.confirm). Otherwise it is open, and replaces the published plan where one is published — the carried-over key
+# of the released digest, with the carried-over page key, because the sources that plan was built from are gone. One
+# alias line carries the outgoing page's released digest over to the working key, so an approval recorded under the
+# released code counts for it. A staged released record holds the trip until staged_record_resolve settles it. A run
+# whose record did not land is finished by the next: a register holding exactly the lines this run writes, at its own
+# time, is not written again.
+_MIG_CARRIED_DOMAIN='travel-planner/carried/1'
+_MIG_CARRIED_PAGE_DOMAIN='travel-planner/carried-page/1'
+_carried_key_of() { printf '%s\n%s\n' "$_MIG_CARRIED_DOMAIN" "$1" | _digest_of; }        # <released digest> -> a key
+_carried_page_of() { printf '%s\n%s\n' "$_MIG_CARRIED_PAGE_DOMAIN" "$1" | _digest_of; }  # <released digest> -> a page key
+
+# THE PLANNING-DAYS BLOCK, derived by templates/trip-context.template.md's rule for `### Effective Planning Days`.
+# Operations, each on trip-context.md: `state` (derive, or underivable <labels>: every input it cannot read, in the
+# template's order — Arrives:, Departs:, Check-in time:, Check-out time: — joined by ", "), `timezone` (not-recomputable <label>,
+# or nothing), `lines` (the block's lines) and `insert` (the file with the block added after the last line of
+# ## Logistics, every other byte as it was). The dates carry no year, so they are placed by their weekdays: the first
+# leap/non-leap reading under which the departure falls on its own weekday is taken, and none is underivable.
+_PD_PROG='
+use strict; use warnings;
+my ($op, $f) = @ARGV;
+open my $fh, "<", $f or do { print "underivable trip-context.md\n"; exit 0 };
+binmode $fh; my $raw = do { local $/; <$fh> }; close $fh;
+$raw = q() unless defined $raw;
+my @R = split /(?<=\n)/, $raw;
+my @L = map { my $x = $_; $x =~ s/\r?\n\z//; $x } @R;
+my $ls; for my $i (0 .. $#L) { if ($L[$i] eq "## Logistics") { $ls = $i; last } }
+unless (defined $ls) { print "underivable ## Logistics\n"; exit 0 }
+my $le = scalar @L; for my $i ($ls + 1 .. $#L) { if ($L[$i] =~ /\A## /) { $le = $i; last } }
+sub block { my ($h) = @_; my $s; for my $i ($ls + 1 .. $le - 1) { if ($L[$i] eq $h) { $s = $i; last } }
+  return () unless defined $s; my $e = $le; for my $i ($s + 1 .. $le - 1) { if ($L[$i] =~ /\A##/) { $e = $i; last } }
+  return @L[$s + 1 .. $e - 1]; }
+sub val { my ($l, $lab) = @_; return undef unless defined $l; return undef unless $l =~ /\Q$lab\E[ \t]*(.*?)[ \t]*(?:\||\z)/; return $1; }
+my %MON; my @MN = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec); @MON{@MN} = (1 .. 12);
+my %WD; my @WN = qw(Mon Tue Wed Thu Fri Sat Sun); @WD{@WN} = (0 .. 6);
+sub leg { my ($v) = @_;
+  return () unless defined $v and $v =~ /\A(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([0-9]{1,2}), ([0-9]{1,2}:[0-9]{2} [AP]M) (.+)\z/;
+  return ($WD{$1}, $MON{$2}, $3 + 0, $4, $5); }
+my @out = block("### Outbound"); my @ret = block("### Return");
+my @oa = grep { /Arrives:/ } @out; my @od = grep { /Departs:/ } @out; my @rd = grep { /Departs:/ } @ret;
+my @A = leg(@oa ? val($oa[-1], "Arrives:") : undef);
+my @D = leg(@rd ? val($rd[0], "Departs:") : undef);
+my @O = leg(@od ? val($od[0], "Departs:") : undef);
+sub off { my ($z) = @_; return undef unless defined $z and $z =~ /UTC([+-])([0-9]{1,2})(?::([0-9]{2}))?/;
+  my $m = $2 * 60 + (defined $3 ? $3 : 0); return $1 eq "-" ? -$m : $m; }
+if ($op eq "timezone") {
+  exit 0 unless @A;
+  my $t1 = @O ? off($O[4]) : undef; my $t2 = off($A[4]);
+  print "not-recomputable ", (defined $t1 ? "Arrives:" : "Departs:"), "\n" unless defined $t1 and defined $t2;
+  exit 0;
+}
+my ($cin, $cout, $acc);
+for my $i (0 .. $#L) { if ($L[$i] eq "## Accommodation") { $acc = $i; last } }
+if (defined $acc) {
+  for my $i ($acc + 1 .. $#L) {
+    last if $L[$i] =~ /\A## /;
+    if (!defined $cin and $L[$i] =~ /\A- \*\*Check-in time:\*\*[ \t]*([0-9]{1,2}:[0-9]{2} [AP]M)/) { $cin = $1 }
+    if (!defined $cout and $L[$i] =~ /\A- \*\*Check-out time:\*\*[ \t]*([0-9]{1,2}:[0-9]{2} [AP]M)/) { $cout = $1 }
+  }
+}
+my @miss;
+push @miss, "Arrives:" unless @A;
+push @miss, "Departs:" unless @D;
+push @miss, "Check-in time:" unless defined $cin;
+push @miss, "Check-out time:" unless defined $cout;
+if (@miss) { print "underivable ", join(", ", @miss), "\n"; exit 0 }
+my @DIM = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
+sub dim { my ($m, $lp) = @_; return $DIM[$m - 1] + (($m == 2 and $lp) ? 1 : 0); }
+sub doy { my ($m, $d, $lp) = @_; my $n = $d; $n += dim($_, $lp) for 1 .. $m - 1; return $n; }
+my ($diff, $la, $ld);
+for my $c ([0, 0, 0], [1, 1, 0], [0, 0, 1], [0, 1, 1], [1, 0, 1]) {
+  my ($ya, $yd, $wrap) = @$c;
+  next if $A[2] < 1 or $A[2] > dim($A[1], $ya) or $D[2] < 1 or $D[2] > dim($D[1], $yd);
+  my $x = doy($D[1], $D[2], $yd) - doy($A[1], $A[2], $ya);
+  if ($wrap) { $x += 365 + $ya; } elsif ($ya != $yd) { next; }
+  next unless $x >= 1 and $x < 366 and ($A[0] + $x) % 7 == $D[0];
+  ($diff, $la, $ld) = ($x, $ya, $yd); last;
+}
+unless (defined $diff) { print "underivable Departs:\n"; exit 0 }
+if ($op eq "state") { print "derive\n"; exit 0 }
+my @ds; my ($cm, $cd, $cl) = ($A[1], $A[2], $la);
+for my $k (0 .. $diff) {
+  push @ds, sprintf("%s %d (%s)", $MN[$cm - 1], $cd, $WN[($A[0] + $k) % 7]);
+  $cd++; if ($cd > dim($cm, $cl)) { $cd = 1; $cm++; if ($cm > 12) { $cm = 1; $cl = $ld; } }
+}
+my $N = $diff - 1;
+my @lines = ("- **$ds[0]:** Arrival day — arrives ~$A[3] local; check-in $cin");
+if ($N >= 2) { push @lines, "- **$ds[1] – $ds[$diff - 1]:** Full planning days ($N days)" }
+elsif ($N == 1) { push @lines, "- **$ds[1]:** Full planning days (1 day)" }
+else { push @lines, "- **Full planning days:** none" }
+push @lines, "- **$ds[$diff]:** Departure day — $D[3] flight; check-out $cout";
+push @lines, "- **Total:** $N full days + 2 partial days = " . ($N + 2) . " effective planning days";
+my $o1 = @O ? off($O[4]) : undef; my $o2 = off($A[4]);
+if (defined $o1 and defined $o2) {
+  my $dm = $o2 - $o1; my $ab = abs $dm; my $hh = int($ab / 60); my $mm = $ab % 60;
+  my $hs = $mm ? sprintf("%d:%02d", $hh, $mm) : $hh;
+  my $dir = $dm > 0 ? "eastbound" : $dm < 0 ? "westbound" : "no shift";
+  push @lines, "- **Timezone delta:** $O[4] to $A[4] = " . ($dm < 0 ? "-" : "+") . "$hs hours, $dir";
+} else { push @lines, "- **Timezone delta:** [Origin TZ] to [Destination TZ] = [+/- N hours], [eastbound/westbound]" }
+if ($op eq "lines") { print map { "$_\n" } @lines; exit 0 }
+if ($op eq "insert") {
+  my $k; for my $i ($ls + 1 .. $le - 1) { $k = $i if $L[$i] !~ /\A[ \t]*\z/ and $L[$i] ne "---" }
+  $k = $ls unless defined $k;
+  my $ins = "\n### Effective Planning Days [DERIVED]\n> Derived block. Not manually edited — see `CLAUDE.md` § *Write ownership*.\n\n" . join(q(), map { "$_\n" } @lines);
+  for my $i (0 .. $#R) { print $R[$i]; if ($i == $k) { print "\n" unless $R[$i] =~ /\n\z/; print $ins; } }
+  exit 0;
+}
+exit 2;
+'
+_pd_perl() { perl -e "$_PD_PROG" "$@"; }   # <state | timezone | lines | insert> <trip-context file>
+
+# PLANNING_DAYS_STATE, one line: `present` where the block stands and the gate reads it; `derive` where it is absent
+# and can be derived; `misspelt <line>` where it is absent and can be derived and a heading like it stands at that
+# line, which the gate does not read; `n/a archived` on an ARCHIVED trip, which receives no derivation; `n/a undeclared`
+# where the trip declares no approvers, whose gate does not read the block; `underivable <labels>` naming every input
+# the rule cannot read, whether or not a heading like it stands.
+planning_days_state() { # <trip_dir>
+  local t="$1" c lc
+  c="$t/trip-context.md"
+  if [ ! -f "$c" ] || [ ! -r "$c" ]; then
+    # A trip that declares no approvers needs no block, its gate not reading one, so it needs no file either.
+    [ "$(_approval_policy "$t" 2>/dev/null)" = declared ] || { printf 'n/a undeclared\n'; return 0; }
+    printf 'underivable trip-context.md\n'; return 0
+  fi
+  lc="$(awk '/^\*\*Lifecycle:\*\*/ { sub(/^\*\*Lifecycle:\*\*[ \t]*/, ""); sub(/[ \t\r]+$/, ""); print; exit }' "$c")"
+  case "$lc" in
+    ''|ACTIVE) ;;
+    ARCHIVED) printf 'n/a archived\n'; return 0 ;;
+    *) printf 'underivable Lifecycle:\n'; return 0 ;;
+  esac
+  if [ "$(_approval_policy "$t" 2>/dev/null)" != declared ]; then printf 'n/a undeclared\n'; return 0; fi
+  if _planning_days_heading_ok "$t"; then printf 'present\n'; return 0; fi
+  lc="$(awk 'tolower($0) ~ /^#+[ \t]*effective[ \t]*planning[ \t]*day/ { print NR; exit }' "$c")"
+  if [ -n "$lc" ]; then
+    case "$(_pd_perl state "$c")" in
+      derive) printf 'misspelt %s\n' "$lc"; return 0 ;;
+    esac
+  fi
+  _pd_perl state "$c"
+}
+_planning_days_write() { # <trip_dir> -> rc 0 with the block added; non-zero with the file unchanged
+  local c="$1/trip-context.md" tmp
+  tmp="$(mktemp "$c.XXXXXX")" || return 1
+  if _pd_perl insert "$c" > "$tmp" && mv -f "$tmp" "$c"; then return 0; fi
+  rm -f "$tmp"
+  return 1
+}
+
+migration_read() { # <trip_dir> -> the records above; rc 0
+  local t="$1" rel pg pd tz
+  rel="$(change_confirmation_state "$t" 2>/dev/null)"
+  printf 'released %s\n' "${rel:-undetermined}"
+  pg="$(newest_site_html "$t")"
+  if [ -z "$pg" ]; then printf 'site no-page\n'
+  elif [ "$(stamp_placeholder_rule "$pg" 2>/dev/null)" = ok ]; then printf 'site ready\n'
+  else printf 'site needed\n'
+  fi
+  pd="$(planning_days_state "$t")"
+  printf 'planning-days %s\n' "$pd"
+  if [ "$pd" = derive ] || [ "${pd%% *}" = misspelt ]; then
+    tz="$(_pd_perl timezone "$t/trip-context.md")"
+    if [ -n "$tz" ]; then printf 'planning-days-timezone %s\n' "$tz"; fi
+  fi
+  return 0
+}
+
+# The notice for a misspelt planning-days heading, once the block is written after the last line of ## Logistics.
+_planning_days_misspelt_note() { # <trip_dir> <planning_days_state's line, misspelt <n>>
+  printf 'migration: trip-context.md line %s, %s, reads like the planning-days heading but is not it. It is left in place and not read; the ### Effective Planning Days [DERIVED] block was written after the last line of ## Logistics.\n' \
+    "${2#misspelt }" "$(awk -v n="${2#misspelt }" 'NR == n { print; exit }' "$1/trip-context.md")" >&2
+}
+# THE PLANNING-DAYS STEP ON A TRIP ALREADY CARRIED OVER. Such a trip lacks the block where it declared approvers after it
+# was carried over, or the block was taken out or misspelt since. Where the gate would hold it on row 12a, the block is
+# written as a trip carried over now gains it, by the same derivation, once: derivable, the whole block; misspelt, the
+# block after the last line of ## Logistics, with the notice; not derivable, held, naming every input. A block that is
+# present is never rewritten, and a trip the gate does not hold on row 12a is left as it is. Where the gate admitted a
+# staged record of this version's (_GATE_STAGED_OWN), nothing is written: the trip holds on that record, which confirm
+# settles. An archived trip receives no derivation; row 12a names its exit. One line, rc 0:
+#   wrote planning-days | nothing-to-migrate migrated | held <planning-days | staged-record | write-failed>
+_migration_planning_days() { # <trip_dir>
+  local t="$1" pd
+  if [ "$(publish_check "$t" 2>/dev/null)" != 'undetermined 12a planning-days' ]; then
+    printf 'nothing-to-migrate migrated\n'; return 0
+  fi
+  pd="$(planning_days_state "$t")"
+  case "$pd" in
+    derive|misspelt\ *) ;;
+    underivable*) printf 'held planning-days\n'; return 0 ;;
+    *) printf 'nothing-to-migrate migrated\n'; return 0 ;;
+  esac
+  if [ -n "$_GATE_STAGED_OWN" ]; then printf 'held staged-record\n'; return 0; fi
+  _take_trip_lock "$t" migrate
+  if ! _planning_days_write "$t"; then printf 'held write-failed\n'; return 0; fi
+  if [ "${pd%% *}" = misspelt ]; then _planning_days_misspelt_note "$t" "$pd"; fi
+  printf 'wrote planning-days\n'
+  return 0
+}
+
+migration_apply() { # <trip_dir> -> one line (above); rc 0
+  local t="$1" nx rf pr reg pol rel bd="" pubd="" tre='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  local pd pg v0 v i p fl l a b c newer="" ans od now plan="" page="" kind lines first x5 tmp n=0 nl='
+'
+  nx="$(staged_record_path "$t")"
+  if { [ -e "$nx" ] || [ -L "$nx" ]; } && [ -z "$_GATE_STAGED_OWN" ]; then printf 'held staged-record\n'; return 0; fi
+  rf="$(published_itinerary_path "$t")"
+  pr="$(published_record_read "$t")"
+  reg="$(_proposal_register_state "$t")"
+  pol="$(_approval_policy "$t" 2>/dev/null)"
+  case "$pr" in
+    recorded\ *) _migration_planning_days "$t"; return 0 ;;
+    absent)
+      if [ "$reg" != absent ]; then _migration_planning_days "$t"; return 0; fi
+      if [ "$pol" = none ]; then printf 'nothing-to-migrate unpublished\n'; return 0; fi ;;
+  esac
+  # A staged record _gate_run admitted is a push of this version's, made after the trip was carried over: with anything
+  # left to carry over, it is not that push's, and it holds before anything is written.
+  if [ -n "$_GATE_STAGED_OWN" ]; then printf 'held staged-record\n'; return 0; fi
+  if [ "$pol" = malformed ]; then printf 'held approvers\n'; return 0; fi
+  # A register beside a publish record that cannot be read is a trip already carried over whose record broke: the hold
+  # names that record and how to clear it, and the released reading, which is for a trip on the released scheme, is not asked.
+  if [ "$reg" != absent ] && [ "$pr" = unusable ]; then printf 'held published-record\n'; return 0; fi
+  rel="$(change_confirmation_state "$t" 2>/dev/null)"
+  if [ -z "$rel" ] || [ "$rel" = undetermined ]; then printf 'held released-undetermined\n'; return 0; fi
+  if [ "$pr" != absent ] && [ "$pr" != released ]; then printf 'held published-record\n'; return 0; fi
+  if [ "$reg" = bad ]; then printf 'held register\n'; return 0; fi
+  if [ "$pr" = released ]; then
+    bd="$(_baseline_record "$rf")"
+    pubd="$(awk 'index($0, "published=") == 1 { print substr($0, 11); exit }' "$rf")"
+    if ! [[ "$pubd" =~ $tre ]]; then printf 'held released-date\n'; return 0; fi
+  fi
+  pd="$(planning_days_state "$t")"
+  case "$pd" in underivable*) printf 'held planning-days\n'; return 0 ;; esac
+  pg="$(newest_site_html "$t")"
+  v0="$(itinerary_version_read "$t")"
+  case "$v0" in undetermined*) printf 'held keys\n'; return 0 ;; esac
+  # A keyed file changed after the page was built may not be on the page the released code names (decision C9).
+  while IFS= read -r l; do
+    case "$l" in "file "*) ;; *) continue ;; esac
+    read -r a b c <<< "$l"
+    if [ "$t/$b" -nt "$pg" ]; then newer="$newer$b$nl"; fi
+  done <<< "$v0"
+  if [ -n "$newer" ]; then
+    if ! _confirm_has_terminal; then printf 'held sources-newer terminal-required\n'; return 0; fi
+    printf 'migration: these files changed after the site page was built, so the page may not show them:\n' >&2
+    printf '%s' "$newer" | awk '{ print "  " $0 }' >&2
+    printf 'Type CONFIRM to key the plan as these files now stand, or anything else to stop: ' >&2
+    ans=""; IFS= read -r ans || true
+    if [ "$ans" != CONFIRM ]; then printf 'held sources-newer declined\n'; return 0; fi
+  fi
+  _take_trip_lock "$t" migrate
+  case "$pd" in
+    derive|misspelt\ *)
+      if ! _planning_days_write "$t"; then printf 'held write-failed\n'; return 0; fi
+      n=$((n+1))
+      if [ "${pd%% *}" = misspelt ]; then _planning_days_misspelt_note "$t" "$pd"; fi ;;
+  esac
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) printf 'held keys\n'; return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  fl="$(awk '$1 == "file"' <<< "$v")"
+  od="$(itinerary_digest "$pg" 2>/dev/null)"
+  if [ -z "$od" ]; then printf 'held keys\n'; return 0; fi
+  now="$(_iso_now)"
+  if [ "$reg" = ok ]; then
+    first="$(awk 'NR == 1' "$(proposal_register_path "$t")")"
+    read -r _ _ _ _ x5 _ <<< "$first"
+    now="$x5"
+  fi
+  if [ "$pr" = absent ]; then
+    kind=open
+    lines="proposal 1 $i none $now $(_proposal_summary_date "$t" "")"
+  elif [ "$rel" = none-pending ]; then
+    kind=published; plan="$i"; page="$p"
+    if [ "$(stamp_placeholder_rule "$pg" 2>/dev/null)" = ok ]; then page="$(_carried_page_of "$bd")"; fi
+    lines="proposal 1 $i none $now none"
+  else
+    kind=open; plan="$(_carried_key_of "$bd")"; page="$(_carried_page_of "$bd")"
+    lines="proposal 1 $i $plan $now $(_proposal_summary_date "$t" "${pubd:0:10}")"
+  fi
+  lines="$lines$nl$fl${nl}carried $od $i $now$nl"
+  if [ "$reg" = ok ]; then
+    if [ "$(cat "$(proposal_register_path "$t")")$nl" != "$lines" ]; then
+      if [ "$n" -gt 0 ]; then printf 'held register-after-write\n'; else printf 'held register\n'; fi
+      return 0
+    fi
+  else
+    if ! _proposal_append "$t" "$lines"; then printf 'held write-failed\n'; return 0; fi
+    n=$((n+1))
+  fi
+  if [ -n "$plan" ]; then
+    tmp="$(mktemp "$nx.XXXXXX")" || { printf 'held write-failed\n'; return 0; }
+    if ! { printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none\n' "$plan" "$page" "$pubd" "$pubd" > "$tmp" \
+           && mv -f "$tmp" "$nx"; }; then
+      rm -f "$tmp"; printf 'held write-failed\n'; return 0
+    fi
+    if ! published_record_commit "$t"; then rm -f "$nx"; printf 'held write-failed\n'; return 0; fi
+    n=$((n+1))
+  fi
+  printf 'migrated %s %s %s\n' "$kind" "$i" "$n"
+  return 0
+}
+
+# STAGED_RECORD_RESOLVE: a released staged record beside the released published record — a push that stopped between
+# its push and its rename — settled by the organizer, who looks at the live site and states which plan it carries. At a
+# terminal only, with no flag to skip it (ADR-007 § 2); it reads nothing over the network and writes no confirmation.
+# STAGED moves the staged record over the published one, which is kept beside it as .published-itinerary.replaced-XXXXXX;
+# PUBLISHED sets the staged record aside as .published-itinerary.next.replaced-XXXXXX. Either way both records are kept,
+# and migration then maps the trip as it maps any. Both files are read again under the lock, and a change between the
+# question and the answer writes nothing. One line, rc 0:
+#   resolved <published | staged> | nothing-staged | declined | changed-while-resolving
+#   | refused <terminal-required | staged-unreadable | record | write-failed>
+# A staged record in this version's shape (plan=, page=) is the one a push of this version left; it is asked about the
+# same way, against a published record in the same shape or none, and STAGED puts it in place by published_record_commit.
+# A pair of records in different schemes is refused as `record`.
+_record_published_field() { # <record file> -> `published <time>`, or `none`
+  if [ ! -f "$1" ] || [ ! -r "$1" ]; then printf 'none'; return 0; fi
+  awk 'index($0, "published=") == 1 { printf "published %s", substr($0, 11); f = 1; exit } END { if (!f) printf "none" }' "$1"
+}
+staged_record_resolve() { # <trip_dir>
+  local t="$1" nx rec sp rp a b=absent ans keep="" sch
+  if ! _confirm_has_terminal; then printf 'refused terminal-required\n'; return 0; fi
+  nx="$(staged_record_path "$t")"; rec="$(published_itinerary_path "$t")"
+  sp="$(_published_record_parse "$nx")"
+  case "$sp" in
+    absent) printf 'nothing-staged\n'; return 0 ;;
+    released) sch=released ;;
+    recorded\ *) sch=recorded ;;
+    *) printf 'refused staged-unreadable\n'; return 0 ;;
+  esac
+  rp="$(_published_record_parse "$rec")"
+  case "$sch:$rp" in released:absent|released:released|recorded:absent|recorded:recorded\ *) ;; *) printf 'refused record\n'; return 0 ;; esac
+  a="$(cksum < "$nx")"
+  if [ "$rp" != absent ]; then b="$(cksum < "$rec")"; fi
+  printf 'A staged record stands beside the published one, so which plan the live site carries is not recorded.\n' >&2
+  printf '  published record: %s\n' "$(_record_published_field "$rec")" >&2
+  printf '  staged record:    %s\n' "$(_record_published_field "$nx")" >&2
+  printf 'Look at the live site. Type PUBLISHED if it carries the published plan, STAGED if it carries the staged one, or anything else to stop: ' >&2
+  ans=""; IFS= read -r ans || true
+  case "$ans" in PUBLISHED|STAGED) ;; *) printf 'declined\n'; return 0 ;; esac
+  _take_trip_lock "$t" staged-resolve
+  if [ "$(cksum < "$nx" 2>/dev/null)" != "$a" ]; then printf 'changed-while-resolving\n'; return 0; fi
+  if [ "$b" = absent ]; then
+    if [ -e "$rec" ] || [ -L "$rec" ]; then printf 'changed-while-resolving\n'; return 0; fi
+  elif [ "$(cksum < "$rec" 2>/dev/null)" != "$b" ]; then
+    printf 'changed-while-resolving\n'; return 0
+  fi
+  if [ "$ans" = STAGED ] && [ "$sch" = recorded ]; then
+    if published_record_commit "$t"; then printf 'resolved staged\n'; return 0; fi
+    printf 'refused write-failed\n'; return 0
+  fi
+  if [ "$ans" = STAGED ]; then
+    if [ "$b" != absent ]; then
+      keep="$(mktemp "$rec.replaced-XXXXXX")" || { printf 'refused write-failed\n'; return 0; }
+      if ! cat "$rec" > "$keep"; then rm -f "$keep"; printf 'refused write-failed\n'; return 0; fi
+    fi
+    if mv -f "$nx" "$rec"; then printf 'resolved staged\n'; return 0; fi
+    if [ -n "$keep" ]; then rm -f "$keep"; fi
+    printf 'refused write-failed\n'; return 0
+  fi
+  keep="$(mktemp "$nx.replaced-XXXXXX")" || { printf 'refused write-failed\n'; return 0; }
+  if mv -f "$nx" "$keep"; then printf 'resolved published\n'; return 0; fi
+  rm -f "$keep"
+  printf 'refused write-failed\n'
+  return 0
+}
+
+# THE ERASURE CARRY-OVER. An erasure (/trip-record erase) moves the itinerary key by rewriting one person's name; the
+# group approved the plan before the rewrite. Approvals carry when the new version equals the old one with exactly the
+# erase verb's defined rewrites applied: the roster row as the verb writes it — its name cell a `per-` token, its profile
+# path repointed to that token's file, every other cell `—` — and the name replaced elsewhere: inside ## Group in
+# trip-context.md, in every other keyed file, and in every retained copy. A name is matched whole, case-sensitively, on
+# Unicode word boundaries, and never inside another person's whole name (another roster name, or a [THIRD-PARTY] entry
+# of the traveler model). Any other change reads no-carry, and the group is asked again.
+#   erasure_snapshot <trip> <dir>      keeps, before the erasure, the version, the keyed files, the retained copies
+#                                      (outputs/final-itinerary-v*.md and .published-page) and the traveler model
+#   erasure_carry_check <trip> <dir>   `carry <old key> <new key>` or `no-carry <cause>`; it writes nothing
+#   erasure_carry_over <trip> <dir>    the alias line appended under the lock; `carried <old> <new>`, then
+#                                      `page-copy <old page key> <new page key>` or `page-copy none`
+# The carry-over does not write the published record. The kept page copy is served only against the record's `page=`
+# (published_page_for_key), and the erasure moves the copy's page key, so the push that follows an erasure records the
+# copy's new key there.
+_ER_PROG='
+use strict; use warnings; use Encode qw(decode encode FB_CROAK);
+my $op = shift @ARGV;
+sub slurp { my ($p) = @_; open my $h, "<", $p or return undef; binmode $h; local $/; my $s = <$h>; close $h; return defined $s ? $s : q(); }
+sub cells { my ($l) = @_; my @c = split /\|/, $l, -1; shift @c; pop @c if @c and $c[-1] =~ /\A[ \t]*\z/;
+  s/\A[ \t]+|[ \t]+\z//g for @c; return @c; }
+sub group_rows { my ($s) = @_; my ($in, @rows) = (0);
+  for my $l (split /\n/, $s, -1) { my $x = $l; $x =~ s/\r\z//;
+    if ($x eq "## Group") { $in = 1; next }
+    last if $in and $x =~ /\A## /;
+    if ($in and $x =~ /\A\|/) { push @rows, $x } elsif ($in and @rows) { last } }
+  return @rows; }
+if ($op eq "roster") {
+  my ($o, $n) = (slurp($ARGV[0]), slurp($ARGV[1]));
+  exit 3 unless defined $o and defined $n;
+  my @O = group_rows($o); my @N = group_rows($n);
+  exit 4 unless @O >= 3 and @O == @N and $O[0] eq $N[0] and $O[1] eq $N[1];
+  my ($r, $hits) = (undef, 0);
+  for my $i (2 .. $#O) { my @x = cells($O[$i]); my @y = cells($N[$i]);
+    if (@y and $y[0] =~ /\Aper-[0-9a-f]{4}\z/ and !(@x and $x[0] =~ /\Aper-[0-9a-f]{4}\z/)) { $r = $i; $hits++ } }
+  exit 4 unless $hits == 1;
+  my @x = cells($O[$r]); my @y = cells($N[$r]); my $tok = $y[0];
+  exit 4 unless @x == @y;
+  for my $j (1 .. $#x) {
+    if ($x[$j] =~ /\A(`?)travelers\/[^`|]*\.md(`?)\z/) { exit 4 unless $y[$j] eq "$1travelers/$tok.md$2" }
+    else { exit 4 unless $y[$j] eq "—" }
+  }
+  print "row $r\nsubject $x[0]\ntoken $tok\n";
+  for my $i (2 .. $#O) { next if $i == $r; my @c = cells($O[$i]); print "other $c[0]\n" if @c and length $c[0]; }
+  exit 0;
+}
+if ($op eq "thirdparty") {
+  my $s = slurp($ARGV[0]); exit 0 unless defined $s;
+  for my $l (split /\n/, $s) { next unless $l =~ /\A## (.+)\z/; my $h = $1; next unless index($h, "`[THIRD-PARTY]`") >= 0;
+    $h =~ s/[ \t]*`.*\z//; print "other $h\n" if length $h; }
+  exit 0;
+}
+if ($op eq "sub") {
+  my ($subj, $tok, $others, $in, $scope, $row, $ridx) = @ARGV;
+  my $s = slurp($in); exit 3 unless defined $s;
+  my $u = eval { decode("UTF-8", $s, FB_CROAK) }; exit 5 unless defined $u;
+  my @o = sort { length($b) <=> length($a) } grep { length } map { decode("UTF-8", $_) } split /\n/, $others;
+  my $sj = decode("UTF-8", $subj); my $tk = decode("UTF-8", $tok);
+  my $alt = @o ? join("|", map { quotemeta } @o) : "(?!)";
+  my $re = qr/(?<!\w)(?:($alt)|\Q$sj\E)(?!\w)/;
+  my $sb = sub { my ($t) = @_; $t =~ s/$re/defined $1 ? $1 : $tk/ge; return $t; };
+  if ($scope eq "group") {
+    my ($g, $ri, $acc) = (0, -1, q()); my $rt = decode("UTF-8", $row);
+    for my $l (split /(?<=\n)/, $u) { my $x = $l; $x =~ s/\r?\n\z//;
+      if ($x eq "## Group") { $g = 1; $acc .= $l; next }
+      $g = 0 if $g and $x =~ /\A## /;
+      unless ($g) { $acc .= $l; next }
+      $ri++ if $x =~ /\A\|/;
+      if ($x =~ /\A\|/ and $ri == $ridx) { my ($e) = $l =~ /(\r?\n)\z/; $acc .= $rt . (defined $e ? $e : q()); next }
+      $acc .= $sb->($l); }
+    $u = $acc;
+  } else { $u = $sb->($u); }
+  print encode("UTF-8", $u); exit 0;
+}
+exit 2;
+'
+_er_perl() { perl -e "$_ER_PROG" "$@"; }   # <roster | thirdparty | sub> <args…>
+
+erasure_snapshot() { # <trip_dir> <snapshot dir> -> rc 0 with the snapshot written; non-zero otherwise
+  local t="$1" s="$2" v l a b c f
+  v="$(itinerary_version_read "$t")"
+  mkdir -p "$s/kept/outputs" "$s/model" || return 1
+  printf '%s\n' "$v" > "$s/version" || return 1
+  : > "$s/retained" || return 1
+  while IFS= read -r l; do
+    case "$l" in "file "*) ;; *) continue ;; esac
+    read -r a b c <<< "$l"
+    mkdir -p "$s/kept/$(dirname "$b")" || return 1
+    cp -p "$t/$b" "$s/kept/$b" || return 1
+  done <<< "$v"
+  for f in "$t"/outputs/final-itinerary-v*.md "$t/.published-page"; do
+    [ -f "$f" ] || continue
+    b="${f#"$t"/}"
+    cp -p "$f" "$s/kept/$b" || return 1
+    printf '%s\n' "$b" >> "$s/retained" || return 1
+  done
+  if [ -f "$t/outputs/traveler-model.md" ]; then
+    cp -p "$t/outputs/traveler-model.md" "$s/model/traveler-model.md" || return 1
+  fi
+  return 0
+}
+
+erasure_carry_check() { # <trip_dir> <snapshot dir> -> one line (above); rc 0
+  local t="$1" s="$2" v0 v1 i0 i1 r row subj tok others l a b c e k rc f cur="" nl='
+'
+  if [ ! -f "$s/version" ] || [ ! -r "$s/version" ] || [ ! -f "$s/retained" ]; then printf 'no-carry snapshot\n'; return 0; fi
+  v0="$(cat "$s/version")"; v1="$(itinerary_version_read "$t")"
+  case "$v0" in undetermined*|'') printf 'no-carry keys\n'; return 0 ;; esac
+  case "$v1" in undetermined*|'') printf 'no-carry keys\n'; return 0 ;; esac
+  i0="$(_iv_field "$v0" itinerary)"; i1="$(_iv_field "$v1" itinerary)"
+  if [ "$i0" = "$i1" ]; then printf 'no-carry unchanged\n'; return 0; fi
+  if [ "$(awk '$1 == "state"' <<< "$v0")" != "$(awk '$1 == "state"' <<< "$v1")" ]; then printf 'no-carry state\n'; return 0; fi
+  if [ "$(awk '$1 == "file" { print $2 }' <<< "$v0")" != "$(awk '$1 == "file" { print $2 }' <<< "$v1")" ]; then
+    printf 'no-carry file-set\n'; return 0
+  fi
+  r="$(_er_perl roster "$s/kept/trip-context.md" "$t/trip-context.md")" || { printf 'no-carry roster\n'; return 0; }
+  row="$(awk '$1 == "row" { print $2 }' <<< "$r")"
+  subj="$(awk 'index($0, "subject ") == 1 { print substr($0, 9) }' <<< "$r")"
+  tok="$(awk 'index($0, "token ") == 1 { print substr($0, 7) }' <<< "$r")"
+  others="$( { awk 'index($0, "other ") == 1 { print substr($0, 7) }' <<< "$r"
+               _er_perl thirdparty "$s/model/traveler-model.md" | awk '{ print substr($0, 7) }'; } )"
+  e="$(mktemp -d "$s/expect.XXXXXX")" || { printf 'no-carry write-failed\n'; return 0; }
+  while IFS= read -r l; do
+    case "$l" in "file "*) ;; *) continue ;; esac
+    read -r a b c <<< "$l"
+    mkdir -p "$e/$(dirname "$b")"
+    if [ "$b" = trip-context.md ]; then
+      _er_perl sub "$subj" "$tok" "$others" "$s/kept/$b" group \
+        "$(awk -v n="$row" '/^## Group$/ { g = 1; next } g && /^## / { exit } g && /^\|/ { if (k++ == n) { print; exit } }' "$t/$b")" \
+        "$row" > "$e/$b"
+    else
+      _er_perl sub "$subj" "$tok" "$others" "$s/kept/$b" whole > "$e/$b"
+    fi
+    rc=$?
+    if [ "$rc" -eq 5 ]; then rm -rf "$e"; printf 'no-carry encoding\n'; return 0; fi
+    if [ "$rc" -ne 0 ]; then rm -rf "$e"; printf 'no-carry keys\n'; return 0; fi
+    k="$(_iv_perl digest "$(_iv_kind "$b")" "$e/$b")" || k=""
+    if [ -z "$k" ] || [ "$k" != "$c" ]; then rm -rf "$e"; printf 'no-carry keyed-bytes %s\n' "$b"; return 0; fi
+  done <<< "$v1"
+  for f in "$t"/outputs/final-itinerary-v*.md "$t/.published-page"; do
+    [ -f "$f" ] || continue
+    cur="$cur${f#"$t"/}$nl"
+  done
+  while IFS= read -r b; do
+    [ -n "$b" ] || continue
+    case "$nl$cur" in *"$nl$b$nl"*) ;; *) rm -rf "$e"; printf 'no-carry retained-copy %s\n' "$b"; return 0 ;; esac
+    mkdir -p "$e/$(dirname "$b")"
+    _er_perl sub "$subj" "$tok" "$others" "$s/kept/$b" whole > "$e/$b"
+    rc=$?
+    if [ "$rc" -eq 5 ]; then rm -rf "$e"; printf 'no-carry encoding\n'; return 0; fi
+    if [ "$rc" -ne 0 ] || ! cmp -s "$e/$b" "$t/$b"; then rm -rf "$e"; printf 'no-carry retained-copy %s\n' "$b"; return 0; fi
+  done < "$s/retained"
+  while IFS= read -r b; do
+    [ -n "$b" ] || continue
+    if ! grep -qxF -- "$b" "$s/retained"; then rm -rf "$e"; printf 'no-carry retained-copy %s\n' "$b"; return 0; fi
+  done <<< "$cur"
+  rm -rf "$e"
+  printf 'carry %s %s\n' "$i0" "$i1"
+  return 0
+}
+
+erasure_carry_over() { # <trip_dir> <snapshot dir> -> lines (above); rc 0
+  local t="$1" s="$2" r i0 i1 f tmp k0 k1
+  _take_trip_lock "$t" erasure-carry-over
+  r="$(erasure_carry_check "$t" "$s")"
+  case "$r" in carry\ *) ;; *) printf '%s\n' "$r"; return 0 ;; esac
+  read -r _ i0 i1 <<< "$r"
+  f="$(proposal_register_path "$t")"
+  tmp="$(mktemp "$f.XXXXXX")" || { printf 'no-carry write-failed\n'; return 0; }
+  if [ -e "$f" ] && ! cat "$f" > "$tmp"; then rm -f "$tmp"; printf 'no-carry write-failed\n'; return 0; fi
+  if ! printf 'carried %s %s %s\n' "$i0" "$i1" "$(_iso_now)" >> "$tmp"; then rm -f "$tmp"; printf 'no-carry write-failed\n'; return 0; fi
+  if [ -n "$(_proposals_grammar "$tmp")" ]; then rm -f "$tmp"; printf 'no-carry register\n'; return 0; fi
+  if ! mv -f "$tmp" "$f"; then rm -f "$tmp"; printf 'no-carry write-failed\n'; return 0; fi
+  printf 'carried %s %s\n' "$i0" "$i1"
+  k0="$(page_key_of "$s/kept/.published-page" 2>/dev/null)" || k0=""
+  k1="$(page_key_of "$(published_page_copy_path "$t")" 2>/dev/null)" || k1=""
+  if [ -n "$k0" ] && [ -n "$k1" ]; then printf 'page-copy %s %s\n' "$k0" "$k1"; else printf 'page-copy none\n'; fi
+  return 0
+}
+
+# ERASURE_PREVIEW_SWEEP: an erased person's name may stand in a hosted preview, so an erasure takes every preview down
+# through the preview's own take-down, recorded with the cause `erase`. A trip with no published record, no staged one,
+# no preview record and no clone answers `nothing-published` and reaches for no repository.
+erasure_preview_sweep() { # <trip_dir>
+  local t="$1" f
+  for f in "$(published_itinerary_path "$t")" "$(staged_record_path "$t")" "$(preview_record_path "$t")" "$t/.publish"; do
+    if [ -e "$f" ] || [ -L "$f" ]; then
+      ( _take_trip_lock "$t" erase
+        preflight; resolve_noreply_identity
+        _preview_refuse_pending_rotation "$t"
+        _preview_take_down "$t" erase )
+      return $?
+    fi
+  done
+  printf 'nothing-published\n'
+  return 0
+}
+
 # _field_class_values <trip_dir> -> records on stdout, tab-separated:
 #   V  <selector> <value>   a stated value of a declared field, from a value source on file
 #   NOTE <what>             a value source not on file, or a person reference that does not resolve
@@ -5680,19 +7179,312 @@ require_clean_build_sources() { # <trip_dir>
   return 0
 }
 
-# THE REPUBLISH PATH'S GUARDS, AS ONE CALL LINE (#719, the scope-lock's C5; #1468; #2156). update and
-# rotate call this and nothing else at the gate's position: S3 exactly as it was, then the render's
-# approval-code guard, then the baseline guard, then the source check. #85 relocates the gate onto its
-# event-driven path by moving that one line, as S3's own banner promises, so no guard can be left behind
-# by a relocation that carries S3 alone. publish calls the code guard, the baseline guard and the source
-# check on its own: S3 does not gate publish, by design.
+# THE REPUBLISH PATH'S GUARDS, AS ONE CALL LINE (#2156). update and rotate call this after the gate (_gate_run and
+# the page choice below) and before the clone: the source check. The approval decision is publish.check's alone, and
+# the published record is written by the push itself (_push_stage, _push_record), so neither lives here.
 require_publish_guards() { # <trip_dir> <site_html>
-  local trip_dir="$1" site_html="$2"
-  require_change_confirmation "$trip_dir"
-  require_render_approval_code "$trip_dir" "$site_html" update
-  require_recordable_baseline "$trip_dir" "$site_html"
-  require_clean_build_sources "$trip_dir"
+  require_clean_build_sources "$1"
   return 0
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# THE GATE ON EVERY PUSH (design § 2.9 and § 2.10). publish, update, rotate and preview run it under their own per-trip
+# lock, in this order: a staged publish record holds (confirm alone resolves it, at a terminal, because which plan the
+# live site carries is the organizer's to say), save one in this version's shape, which publish, update and rotate take
+# on through the gate and finish where it records this run's plan and page (_push_staged_check); then migration from the released scheme, once per trip; then the
+# decision function. Each primitive runs in this process with its answer through a private file: the lock is this
+# process's own, and a $(…) subshell would meet it held. confirm runs the same sequence after its staged-record question.
+#   _GATE_TMP    that private directory, made under ${TMPDIR:-/tmp} and removed on every exit
+#   _GATE_TWIN   the publish record this run staged and has not pushed; withdrawn on every exit before the push, so a run
+#                that stops early leaves no staged record. Each push clears it first: once a push is attempted it may have
+#                landed, and the staged record is then what says so (the next push finishes it, or row 12 holds).
+#   _GATE_STAGED_OWN  the staged record _gate_run admitted, as _published_record_parse reads it; empty where none was
+#   _GATE_LINE   publish.check's line, `<token> <row> <reason>`
+# Every hold names the act that clears it, and a hand step carries its own safety instruction in the message.
+# ─────────────────────────────────────────────────────────────────────────────
+_GATE_TMP=""
+_GATE_TWIN=""
+_GATE_OWNER=""
+_GATE_LINE=""
+_gate_cleanup() { # only in the process that made them: a subshell inherits the names, never the files
+  [ -n "$_GATE_TWIN$_GATE_TMP" ] || return 0
+  [ "$(exec sh -c 'printf "%s" "$PPID"')" = "$_GATE_OWNER" ] || return 0
+  if [ -n "$_GATE_TWIN" ]; then rm -f "$_GATE_TWIN"; _GATE_TWIN=""; fi
+  if [ -n "$_GATE_TMP" ]; then rm -rf "$_GATE_TMP"; _GATE_TMP=""; fi
+  return 0
+}
+_gate_tmp() { # <verb> -> _GATE_TMP made; dies with nothing changed where it cannot be
+  [ -z "$_GATE_TMP" ] || return 0
+  _GATE_OWNER="$(exec sh -c 'printf "%s" "$PPID"')"
+  _GATE_TMP="$(mktemp -d "${TMPDIR:-/tmp}/tp-gate.XXXXXX")" \
+    || { _GATE_TMP=""; die "$1: could not make a private temporary directory. Nothing was written or pushed."; }
+  [ -n "$_TRIP_LOCK" ] || trap '_release_trip_lock' EXIT
+  return 0
+}
+_gate_migration_hold() { # <verb> <trip_dir> <migration's line> -> never returns
+  local v="$1" t="$2" c="${3#held }" pd kr
+  case "$c" in
+    staged-record)
+      die "$v held — a staged publish record stands beside the published one at $(staged_record_path "$t"), so which plan the live site carries is not recorded. Run  $(basename "$0") confirm $t  at a terminal: it asks you to look at the live site and answer PUBLISHED or STAGED, and it keeps both records. Nothing was written or pushed." ;;
+    released-undetermined)
+      die "$v held — the approval state recorded for this trip before this version cannot be read, so it cannot be carried over. Rebuild the page with /trip site, or repair the file it is built from, then run $v again. Nothing was written." ;;
+    approvers)
+      die "$v held — the approval state of this trip cannot be read: its approver declaration (.approvers) or its approval ledger (.approvals) is unreadable or not in the form this version reads, or the ledger stands with no declaration beside it, so it cannot be carried over. Repair the approver declaration with /trip-record if that is the file; otherwise rename the unreadable ledger aside, keeping it. Then run $v again. Nothing was written." ;;
+    published-record)
+      die "$v held — the publish record $(published_itinerary_path "$t") cannot be read. If a file named .published-itinerary.replaced-… is in the trip folder, rename it back to .published-itinerary; otherwise rename .published-itinerary aside (do not delete it), and the trip then reads as never published. Then run $v again. Nothing was written." ;;
+    register)
+      die "$v held — the proposal register $(proposal_register_path "$t") does not read as this version expects. Rename it aside, keeping it (approvals already recorded stay in .approvals), and run $v again. Nothing was written." ;;
+    register-after-write)
+      die "$v held — the proposal register $(proposal_register_path "$t") does not read as this version expects. This run wrote trip-context.md's ### Effective Planning Days [DERIVED] block before it read the register, and wrote nothing else. Rename the register aside, keeping it (approvals already recorded stay in .approvals), and run $v again. Nothing was pushed." ;;
+    released-date)
+      die "$v held — the publish record's published= line is not in the form this version needs (published=YYYY-MM-DDTHH:MM:SSZ). Restore a kept copy, or correct that one line by hand to the time the site was published and change nothing else, then run $v again. Nothing was written." ;;
+    planning-days)
+      pd="$(planning_days_state "$t")"
+      case "$pd" in
+        "underivable trip-context.md")
+          die "$v held — this trip declares approvers, and its trip-context.md is absent or cannot be read, so whether it carries the ### Effective Planning Days [DERIVED] block, and the inputs that block is derived from, cannot be read. Restore the file, or make it readable, then run $v again. Nothing was written." ;;
+        "underivable Lifecycle:")
+          die "$v held — this trip declares approvers and its trip-context.md has no ### Effective Planning Days [DERIVED] block, and the file's **Lifecycle:** line reads a value other than ACTIVE or ARCHIVED, so whether the block is derived for this trip cannot be read. Restore that one line to **Lifecycle:** ACTIVE or **Lifecycle:** ARCHIVED, whichever the trip is, and change nothing else, then run $v again. Nothing was written." ;;
+        "underivable "*)
+          die "$v held — trip-context.md has no ### Effective Planning Days [DERIVED] block, and it cannot be derived: ${pd#underivable } cannot be read in the shape the template declares. Record that with /trip-record, then run $v again: that run writes the block. Nothing was written." ;;
+        "n/a archived")
+          die "$v held — this trip declares approvers and its trip-context.md has no ### Effective Planning Days [DERIVED] block, and the trip is archived, so the block is not derived for it. Reopen the trip with /trip-decommission reopen, then run $v again: that run writes the block. Nothing was pushed." ;;
+        derive|"misspelt "*)
+          die "$v held — trip-context.md has no ### Effective Planning Days [DERIVED] block, and it can be derived. Run $v again: that run writes the block, derived by the template's rule. Nothing was pushed." ;;
+      esac
+      die "$v held — the planning-days state of this trip changed while this run read it (it now reads ${pd:-nothing}). Run $v again. Nothing was pushed." ;;
+    keys)
+      kr="$(itinerary_version_read "$t")"
+      case "$kr" in
+        "undetermined no keyed file is present")
+          die "$v held — no file the plan is keyed on is present in the trip, so there is no plan to key and nothing to publish under it. Build the plan, rebuild the page with /trip site, and run $v again. Nothing was pushed." ;;
+        undetermined*)
+          die "$v held — the plan cannot be keyed: ${kr#undetermined }. Repair that, or rebuild the page with /trip site, and run $v again. Nothing was pushed." ;;
+      esac
+      die "$v held — the itinerary on the site page could not be read, so the plan cannot be keyed. Rebuild the page with /trip site, and run $v again. Nothing was pushed." ;;
+    "sources-newer terminal-required")
+      die "$v held — files the plan is keyed on changed after the site page was built, and whether the plan is keyed as they now stand is a question for you at a terminal. Run $v there. Nothing was written." ;;
+    "sources-newer declined")
+      die "$v held — you did not confirm keying the plan as the files now stand. Rebuild the page with /trip site, or run $v again and type CONFIRM. Nothing was written." ;;
+    write-failed)
+      die "$v held — a file could not be written while carrying this trip over to this version. Make the trip folder writable and run $v again; the steps already written are kept and are not repeated." ;;
+  esac
+  die "$v held — carrying this trip over to this version gave no answer it could read (${3:-nothing}). Nothing was pushed."
+}
+_gate_check_hold() { # <verb> <trip_dir> <publish.check line> -> never returns; the undetermined rows (12, 12a, 11)
+  local v="$1" t="$2" tok row why
+  read -r tok row why <<< "$3"
+  case "$row $why" in
+    "12 keys") _gate_migration_hold "$v" "$t" "held keys" ;;
+    "12 no-page")
+      die "$v held — this trip has no site page to publish. Build it with /trip site, then run $v again. Nothing was pushed." ;;
+    "12 placeholder")
+      die "$v held — the site page was built before this version and has no place for the approval notice. Run /trip site to rebuild it, then confirm the rebuilt page at a terminal ( $(basename "$0") confirm $t ), then run $v again. Nothing was pushed." ;;
+    "12 staged-record") _gate_migration_hold "$v" "$t" "held staged-record" ;;
+    "12 sidecar")
+      die "$v held — an approval or publish record of this trip cannot be read (.approvers, .approvals, .published-itinerary, .change-confirmed or .proposals). Repair the approver declaration with /trip-record if that is the file; otherwise rename the unreadable record aside, keeping it, and run  $(basename "$0") confirm $t  at a terminal. Nothing was pushed." ;;
+    "12a planning-days") _gate_migration_hold "$v" "$t" "held planning-days" ;;
+    "11 released-record")
+      die "$v held — the publish record is still in the released scheme, so it was not carried over to this version. Run $v again: it carries the record over first. Nothing was pushed." ;;
+  esac
+  die "$v held — the approval state of this trip reads as ${tok:-undetermined} (${row:-} ${why:-no answer}). Nothing was pushed."
+}
+_gate_wait_hold() { # <verb> <trip_dir> <publish.check line> -> never returns; a decided row whose new page is held
+  local v="$1" t="$2" tok row why
+  read -r tok row why <<< "$3"
+  if [ "$why" = approvals-short ]; then
+    die "$v held — this change to the plan has not been approved by enough of the group (publish.check: $tok, row $row). Record their replies with  $(basename "$0") confirm $t  at a terminal. No copy of the published page is kept in this trip to carry with a notice, so nothing was pushed."
+  fi
+  die "$v held on the organizer's confirmation of the page — the page as built has not been confirmed to render this plan (publish.check: $tok, row $row, $why). Run  $(basename "$0") confirm $t  at a terminal. Nothing was pushed."
+}
+# A run whose migration wrote the planning-days block on a trip already carried over (_migration_planning_days). The block
+# is part of the plan, so this run's plan is not the one the group approved: it pushes nothing, whatever the gate reads.
+# The trip is read again after the write, and the hold names the exit that state gives.
+_gate_wrote_hold() { # <verb> <trip_dir> <publish.check line, read after the write> -> never returns
+  local v="$1" t="$2" tok row why w x
+  read -r tok row why <<< "$3"
+  w="$v held — this run wrote trip-context.md's ### Effective Planning Days [DERIVED] block, derived by the template's rule, and wrote nothing else. The block is part of the plan, so the plan changed in this run, and a run that changes the plan pushes nothing"
+  if [ -z "$tok" ] || [ "$tok" = undetermined ]; then
+    die "$w. The approval state of this trip now reads ${tok:-no answer}${row:+ (row $row${why:+, $why})}: run $v again, and it stops on that row and names what clears it. Nothing was pushed."
+  fi
+  if publish_check_admits_page "$tok" "$why"; then
+    x="run $v again: it pushes this plan"
+  elif [ "$v" = confirm ]; then
+    x="run  $(basename "$0") confirm $t  again at a terminal: it asks about this plan"
+  elif [ "$why" = approvals-short ]; then
+    x="this plan has not been approved by enough of the group. Record their replies with  $(basename "$0") confirm $t  at a terminal, then run $v again"
+  else
+    x="the page as built has not been confirmed to render this plan. Run  $(basename "$0") confirm $t  at a terminal, then run $v again"
+  fi
+  die "$w. Next (publish.check: $tok, row $row, $why): $x. Nothing was pushed."
+}
+_gate_run() { # <trip_dir> <verb> -> _GATE_LINE set; dies on a staged record it does not admit, on every migration hold, and on a run that wrote the planning-days block
+  local t="$1" vb="$2" nx line="" sr=""
+  _GATE_LINE=""; _GATE_STAGED_OWN=""
+  nx="$(staged_record_path "$t")"
+  if [ -e "$nx" ] || [ -L "$nx" ]; then
+    # A staged record in this version's shape may be a push of this version's own that failed. publish, update and
+    # rotate go on through the gate, judged against the record in place, and _push_staged_check finishes that push or
+    # holds once this run's plan and page are known. Every other staged record, and every other verb, holds here.
+    case "$vb" in publish|update|rotate) [ -L "$nx" ] || sr="$(_published_record_parse "$nx")" ;; esac
+    case "$sr" in
+      recorded\ *) _GATE_STAGED_OWN="$sr" ;;
+      *) _gate_migration_hold "$vb" "$t" "held staged-record" ;;
+    esac
+  fi
+  _gate_tmp "$vb"
+  migration_apply "$t" > "$_GATE_TMP/migration" || die "$vb: carrying this trip over to this version could not run. Nothing was pushed."
+  IFS= read -r line < "$_GATE_TMP/migration" || :
+  case "$line" in
+    "migrated "*) info "carried this trip's records over to this version (${line#migrated })." ;;
+    "nothing-to-migrate "*) ;;
+    "wrote planning-days") _gate_wrote_hold "$vb" "$t" "$(publish_check "$t" 2>/dev/null)" ;;
+    *) _gate_migration_hold "$vb" "$t" "$line" ;;
+  esac
+  _GATE_LINE="$(publish_check "$t")"
+  [ -n "$_GATE_LINE" ] || die "$vb held — the approval state of this trip gave no answer. Nothing was pushed."
+  return 0
+}
+
+# THE PAGE A PUSH SERVES (design § 2.9). The new page where the decision admits it — a confirmed pair, or a first publish
+# that is the organizer's own act; otherwise the published page with a fresh notice: the kept copy whose page key is the
+# record's page=, or the working page where its page key is that one; otherwise held, naming the act that clears it.
+#   _PUSH_KIND  new | carry          _PUSH_SRC  the page, unstamped        _PUSH_PLAN / _PUSH_PAGE  the record it leaves
+#   _PUSH_KEEP  the open proposal's preview path, which a carrying update leaves hosted (design § 2.7 point 4)
+#   _PUSH_REUSE set where this push finishes one of this version's own that failed (_push_staged_check)
+_PUSH_KIND=""; _PUSH_SRC=""; _PUSH_PLAN=""; _PUSH_PAGE=""; _PUSH_KEEP=""; _PUSH_REUSE=""; _GATE_STAGED_OWN=""
+_push_choice() { # <trip_dir> <verb> <publish.check line> <site_html>
+  local t="$1" vb="$2" tok row why v i p pr plan page cp e
+  read -r tok row why <<< "$3"
+  [ "$tok" != undetermined ] || _gate_check_hold "$vb" "$t" "$3"
+  _PUSH_KIND=""; _PUSH_SRC=""; _PUSH_PLAN=""; _PUSH_PAGE=""; _PUSH_KEEP=""
+  v="$(itinerary_version_read "$t")"
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  if publish_check_admits_page "$tok" "$why"; then
+    _PUSH_KIND=new; _PUSH_SRC="$4"; _PUSH_PLAN="$i"; _PUSH_PAGE="$p"
+    return 0
+  fi
+  pr="$(published_record_read "$t")"
+  case "$pr" in
+    recorded\ *)
+      read -r _ plan page _ <<< "$pr"
+      cp="$(published_page_for_key "$t" "$page")" || cp=""
+      if [ -z "$cp" ] && [ "$p" = "$page" ]; then cp="$4"; fi
+      if [ -n "$cp" ]; then
+        _PUSH_KIND=carry; _PUSH_SRC="$cp"; _PUSH_PLAN="$plan"; _PUSH_PAGE="$page"
+        if [ "$i" != "$plan" ]; then
+          e="$(_proposal_find "$t" key "$i")"
+          if [ -n "$e" ]; then _PUSH_KEEP="preview/${e%% *}/index.html"; fi
+        fi
+        return 0
+      fi ;;
+  esac
+  _gate_wait_hold "$vb" "$t" "$3"
+}
+# A staged record _gate_run admitted is this push's own only where it records exactly the plan and the page this run
+# pushes: this run then finishes that push, reusing the record. Approval is never taken from it — this run's gate passed
+# what is pushed. Any other (a kind that stages nothing, or another plan or page) holds on it, row 12, before anything is
+# written.
+_push_staged_check() { # <trip_dir> <verb>
+  local plan page
+  _PUSH_REUSE=""
+  [ -n "$_GATE_STAGED_OWN" ] || return 0
+  read -r _ plan page _ <<< "$_GATE_STAGED_OWN"
+  case "$_PUSH_KIND" in
+    new|carry)
+      if [ "$plan" = "$_PUSH_PLAN" ] && [ "$page" = "$_PUSH_PAGE" ]; then _PUSH_REUSE=1; return 0; fi ;;
+  esac
+  _gate_migration_hold "$2" "$1" "held staged-record"
+}
+# The staged record as a push that finishes it leaves it: every line the same, refreshed= now. rc 1 where it no longer
+# reads in this version's shape, or no longer records the plan and the page this run pushes.
+_staged_record_refreshed() { # <trip_dir> -> five lines on stdout
+  local sr plan page pub rep
+  sr="$(_published_record_parse "$(staged_record_path "$1")")"
+  case "$sr" in recorded\ *) read -r _ plan page pub _ rep <<< "$sr" ;; *) return 1 ;; esac
+  [ "$plan" = "$_PUSH_PLAN" ] && [ "$page" = "$_PUSH_PAGE" ] || return 1
+  printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s\n' "$plan" "$page" "$pub" "$(_iso_now)" "$rep"
+}
+# What a failed push says of the record it staged: the run it names finishes the push with it while the plan and the page
+# stay as this run pushed them, and anything else holds on it until confirm.
+_push_staged_note() { # <trip_dir> <the run that finishes it>
+  printf 'The publish record this run staged is left at %s: %s finishes this push with it while the plan and the page stay as this run pushed them. If either changes first, every push holds on that record until you run  %s confirm %s  at a terminal and answer which plan the live site carries.' \
+    "$(staged_record_path "$1")" "$2" "$(basename "$0")" "$1"
+}
+# The record this push leaves, staged, and the page it serves, stamped into $_GATE_TMP/page.html. A new plan is opened in
+# the proposal register first (proposal.open names it where it is there already), because the stamp names its entry.
+_push_stage() { # <trip_dir> <verb>
+  local t="$1" vb="$2" line="" nx sd x st since ch pubd ref cnt src code
+  if [ "$_PUSH_KIND" = new ]; then
+    proposal_open "$t" > "$_GATE_TMP/proposal" \
+      || die "$vb held — the proposal register could not be opened for this plan. Nothing was pushed."
+    IFS= read -r line < "$_GATE_TMP/proposal" || :
+    case "$line" in
+      "proposal "*|nothing-proposed) ;;
+      *) die "$vb held — the proposal register could not record this plan (${line:-no answer}). Nothing was pushed." ;;
+    esac
+  fi
+  if [ -n "$_PUSH_REUSE" ]; then
+    # This push finishes one of this version's own that failed, and its record stands staged already. It stays exactly
+    # as it is until this push lands (_push_record), so a push that fails again leaves it byte for byte, and no exit
+    # before the push takes it away: _GATE_TWIN is never set to it. The stamp reads a copy refreshed now, kept private.
+    _staged_record_refreshed "$t" > "$_GATE_TMP/staged" \
+      || die "$vb held — the publish record staged at $(staged_record_path "$t") could not be read again to finish its push. Nothing was pushed."
+    sd="$(stamp_data "$t" site "$_GATE_TMP/staged")"
+  else
+    nx="$(published_record_stage "$t" "$_PUSH_PLAN" "$_PUSH_PAGE")" \
+      || die "$vb held — the publish record this push leaves could not be staged beside $(published_itinerary_path "$t"): a staged record stands there already, or the record in place is not in this version's shape. Nothing was pushed."
+    _GATE_TWIN="$nx"
+    sd="$(stamp_data "$t" site)"
+  fi
+  read -r x st since ch pubd ref cnt src code <<< "$sd"
+  [ "$x" = stamp ] || die "$vb held — the engine stamp for this page could not be read (${sd:-no answer}). Nothing was pushed."
+  stamp_page "$_PUSH_SRC" "$_GATE_TMP/page.html" "$st" "$since" "$ch" "$pubd" "$ref" "$cnt" "$src" "$code" \
+    || die "$vb held — the page could not be stamped: its placeholders could not be filled. Nothing was pushed."
+  return 0
+}
+# After a push that landed: the staged record put in place, and the page it served (unstamped) kept as the published
+# page's copy. Neither failure dies — the site already carries the page — and each says what the next run meets.
+_push_record() { # <trip_dir> <verb>
+  local t="$1" nx tmp=""
+  _GATE_TWIN=""
+  if [ -n "$_PUSH_REUSE" ]; then
+    # A finished push is recorded with the refresh it was stamped with. Where that copy cannot be put in place, the
+    # record staged before is committed: the same plan and page, an earlier refresh.
+    nx="$(staged_record_path "$t")"
+    if ! { tmp="$(mktemp "$nx.XXXXXX")" && cat "$_GATE_TMP/staged" > "$tmp" && mv -f "$tmp" "$nx"; }; then
+      [ -z "$tmp" ] || rm -f "$tmp"
+      warn "$2: the push landed, but the refresh time it was stamped with could not be written to its publish record, which keeps the earlier one."
+    fi
+  fi
+  if ! published_record_commit "$t"; then
+    warn "$2: the push landed, but the publish record staged at $(staged_record_path "$t") could not be put in place. The next push holds until  $(basename "$0") confirm $t , at a terminal, asks which plan the live site carries."
+    return 0
+  fi
+  keep_published_page "$t" "$_PUSH_SRC" \
+    || warn "$2: the push landed and is recorded, but a copy of the page it published could not be kept at $(published_page_copy_path "$t"). Until one is, a push that would carry the published page with a notice holds instead."
+  return 0
+}
+
+# R-c's page: the page the site serves, as its viewers read it — decrypted under <passphrase> into <out>, or copied as it
+# is where it is not encrypted. rc 0 with <out> written; non-zero, with nothing at <out>, where the key does not open it
+# or StatiCrypt could not run. The key reaches StatiCrypt only through the prefix assignment, never argv, and the
+# decrypted page is plaintext: <out> lies in the caller's private directory.
+_live_page_plaintext() { # <page_file> <passphrase> <out>
+  local lp_salt lp_dir lp_rc=0
+  [ -f "$1" ] && [ -r "$1" ] || return 1
+  if ! grep -q '"staticryptEncryptedMsgUniqueVariableName"' "$1"; then cp "$1" "$3"; return $?; fi
+  [ -n "$2" ] || return 1
+  lp_salt="$(sed -n 's/.*"staticryptSaltUniqueVariableName":[[:space:]]*"\([0-9a-f]\{32\}\)".*/\1/p' "$1")"
+  IFS= read -r lp_salt <<<"$lp_salt" || :
+  [ "${#lp_salt}" -eq 32 ] || return 1
+  lp_dir="$(mktemp -d "$(dirname "$3")/dec.XXXXXX")" || return 1
+  cp "$1" "$lp_dir/live.html" || { rm -rf "$lp_dir"; return 1; }
+  ( cd "$lp_dir" && STATICRYPT_PASSWORD="$2" \
+      npx --yes staticrypt@3.5.4 live.html --decrypt --config false --salt "$lp_salt" -d out </dev/null >/dev/null 2>&1 ) || lp_rc=$?
+  if [ "$lp_rc" -eq 0 ] && [ -s "$lp_dir/out/live.html" ] && mv -f "$lp_dir/out/live.html" "$3"; then rm -rf "$lp_dir"; return 0; fi
+  rm -rf "$lp_dir"; rm -f "$3"
+  return 1
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -5725,14 +7517,12 @@ cmd_publish() { # <trip_dir> [--plaintext] [--opaque]
   # runs this body with -e off, and each step that used to lean on it ran on to "Published". Where a callee has
   # printed its own refusal the step exits; otherwise its message opens publish: and names the step.
   site_html="$(resolve_site_html "$trip_dir")" || exit 1   # the resolver has printed its refusal
-  # The render's approval-code guard (#719, FM-3), before the repo is probed, created or pushed.
-  # S3 does not gate publish, by design — it cannot overwrite a published plan — but a render
-  # stating an approval code that is not its own plan's must not reach a first publish either.
-  require_render_approval_code "$trip_dir" "$site_html" publish
-  # The baseline guard (#1468 cases 2 and 4), before the repo is probed, created or pushed: a
-  # first publish that could not record its baseline would leave a trip that declares no
-  # approvers with the gate NOT ACTIVE. It is not the gate, which still does not run here.
-  require_recordable_baseline "$trip_dir" "$site_html"
+  # THE GATE (design § 2.9), before the per-trip repository is probed, a key is made or anything is created: a first
+  # publish goes out on a trip with no approvers as the organizer's own act, and on one that declares them only once the
+  # declared number have approved this exact plan and the organizer has confirmed the page (row 16).
+  _gate_run "$trip_dir" publish
+  _push_choice "$trip_dir" publish "$_GATE_LINE" "$site_html"
+  _push_staged_check "$trip_dir" publish
   # The group-only refusal (#2155; ADR-030 § 6 safeguard 2), first of the plaintext limb's content controls
   # and before the per-trip repository is probed, created or pushed, so ALLOW_PLAINTEXT, read only at the
   # confirmation below, reaches none of
@@ -5776,6 +7566,9 @@ cmd_publish() { # <trip_dir> [--plaintext] [--opaque]
     mkdir -p "$pub_dir" || die "publish: could not create $pub_dir. Nothing was created or pushed."
   fi
 
+  # The record this push leaves is staged and the page stamped; a stop before the push withdraws the record. The
+  # stamped page is the page both limbs check and carry.
+  _push_stage "$trip_dir" publish
   if [ "$plaintext" = "1" ]; then
     warn "PLAINTEXT publish requested — the itinerary will be WORLD-READABLE, no passphrase."
     # The content guard is the third content control on this limb — the group-only refusal and the source
@@ -5783,7 +7576,7 @@ cmd_publish() { # <trip_dir> [--plaintext] [--opaque]
     # the interactive typed-PUBLISH limb and the ALLOW_PLAINTEXT non-interactive limb,
     # and asking someone to type PUBLISH and THEN refusing trains them to read the prompt
     # as noise. Nothing has been copied to the publish dir at this point.
-    verify_publishable_content "$site_html" "$trip_dir" \
+    verify_publishable_content "$_GATE_TMP/page.html" "$trip_dir" \
       || die "GUARD ABORTED publish — the rendered site carries content that must not be published, or the render or its non-publishable class could not be determined. Nothing was pushed. Publish encrypted (drop --plaintext) or resolve the finding above."
     if [ -t 0 ]; then
       printf '  Type PUBLISH to confirm public, unencrypted publishing: '; read -r ans
@@ -5791,7 +7584,7 @@ cmd_publish() { # <trip_dir> [--plaintext] [--opaque]
     elif [ "${ALLOW_PLAINTEXT:-}" != "1" ]; then
       die "refusing non-interactive plaintext publish; re-run with ALLOW_PLAINTEXT=1 to override."
     fi
-    cp "$site_html" "$pub_dir/index.html" || die "publish: could not place the page in $pub_dir. Nothing was pushed."
+    cp "$_GATE_TMP/page.html" "$pub_dir/index.html" || die "publish: could not place the page in $pub_dir. Nothing was pushed."
     # The bytes this push carries are the bytes checked (#2155's review, F18): the refusal reads the staged
     # copy, so a render rebuilt since it first ran is refused rather than pushed, and the copy goes with it.
     refuse_group_only_render "$pub_dir/index.html" "$site_html" "$pub_dir/index.html"
@@ -5802,10 +7595,10 @@ cmd_publish() { # <trip_dir> [--plaintext] [--opaque]
     ensure_first_key "$trip_dir"
     passphrase="$(get_passphrase "$trip_dir")" || exit 1   # the resolver has printed its refusal
     info "Encrypting site (StatiCrypt — AES-256-CBC + HMAC, 600k PBKDF2)…"
-    enc="$(encrypt_to_tmp "$site_html" "$passphrase")" || die "publish: the encryption step failed. Nothing was pushed."
+    enc="$(encrypt_to_tmp "$_GATE_TMP/page.html" "$passphrase")" || die "publish: the encryption step failed. Nothing was pushed."
     info "Running pre-push verify guard…"
     boiler="$(make_boilerplate || true)"
-    verify_ciphertext "$enc/index.html" "$site_html" "${boiler:+$boiler/index.html}" \
+    verify_ciphertext "$enc/index.html" "$_GATE_TMP/page.html" "${boiler:+$boiler/index.html}" \
       || { rm -rf "$enc" "$boiler"; die "GUARD ABORTED publish — output is not verified ciphertext. Nothing was pushed."; }
     rm -rf "$boiler"
     cp "$enc/index.html" "$pub_dir/index.html" \
@@ -5824,25 +7617,21 @@ cmd_publish() { # <trip_dir> [--plaintext] [--opaque]
   commit_noreply "$pub_dir" "Publish trip site" \
     || die "publish: could not commit the page in $pub_dir (the git error above names the cause). Nothing was pushed."
   git -C "$pub_dir" branch -M main || die "publish: could not name the branch main in $pub_dir. Nothing was pushed."
-  # The baseline record this push needs, staged after the commit; between it and the push stands
-  # only the push subshell's entry into the clone (#1468 D-6). The digest of the plan this push
-  # carries comes back in `staged`, for the recorder.
-  local staged=""
+  local own
+  own="$(git -C "$pub_dir" rev-parse --verify -q HEAD)" \
+    || die "publish: could not read back this run's commit in $pub_dir. Nothing was pushed."
+  # From here the push may land, so the staged record stays whatever follows: publish run again finishes it, or it holds.
+  _GATE_TWIN=""
   if [ "$into_empty" != 1 ]; then
-    stage_baseline_record "$trip_dir" "$site_html" publish staged
     ( cd "$pub_dir" && gh repo create "$slug" --public --source=. --remote=origin --push >/dev/null ) \
-      || die "publish: creating the per-trip repository ${owner}/${slug} and pushing to it failed (gh's message is above). The repository may now exist — empty, or holding this page — or not exist at all; nothing is known to be published, and the baseline record this push staged is left at $(staged_record_path "$trip_dir"). Re-run publish: it creates the repository, or takes it if it is empty. If it answers that the repository already exists, the push reached it: remove $pub_dir and run update."
+      || die "publish: creating the per-trip repository ${owner}/${slug} and pushing to it failed (gh's message is above). The repository may now exist — empty, or holding this page — or not exist at all; nothing is known to be published. Re-run publish: it creates the repository, or takes it if it is empty. If it answers that the repository already exists, the push reached it: remove $pub_dir and run update. $(_push_staged_note "$trip_dir" 'that publish or update')"
   else
     # The clone's branch was renamed to main above, whatever the host's unborn HEAD gave it. The default
     # branch is set explicitly rather than left to what the host does with a first push, because the next
     # fresh clone checks out whatever it is, and update and rotate refuse anything but main. The push has
     # already happened by then, so this warns and does not refuse.
-    local own
-    own="$(git -C "$pub_dir" rev-parse --verify -q HEAD)" \
-      || die "publish: could not read back this run's commit in $pub_dir. Nothing was pushed."
-    stage_baseline_record "$trip_dir" "$site_html" publish staged
     push_trip_site "$pub_dir" "$own" publish \
-      || read_back_first_push "$pub_dir" "$own" "${owner}/${slug}"
+      || read_back_first_push "$pub_dir" "$own" "${owner}/${slug}" "$trip_dir"
     gh api -X PATCH "repos/${owner}/${slug}" -f default_branch=main >/dev/null 2>&1 \
       || warn "could not set main as the default branch of ${owner}/${slug}. The push itself succeeded. If a later clone reports another branch, make main the default in the repository's settings."
   fi
@@ -5852,12 +7641,9 @@ cmd_publish() { # <trip_dir> [--plaintext] [--opaque]
   local served=1 pages_src=""
   enable_pages "${owner}/${slug}" pages_src || served=0
 
-  # First publish establishes the baseline the #552 gate compares against. cmd_publish
-  # itself stays UNGATED — it dies above when the per-trip repo holds anything, so it
-  # structurally cannot overwrite a published plan — but without this line the gate
-  # would have no anchor on a freshly published trip and the FIRST unapproved change
-  # after a publish would sail through. Recording is not gating.
-  record_published_itinerary "$trip_dir" "$site_html" "$staged"
+  # The first publish records both keys it published (plan=, page=) and keeps the page's copy: every later push is
+  # decided against them.
+  _push_record "$trip_dir" publish
 
   if [ "$served" = 1 ]; then ok "Published: https://${owner}.github.io/${slug}/"; fi
   if [ "$plaintext" != "1" ]; then
@@ -5905,33 +7691,209 @@ ensure_pub_clone() { # <trip_dir> -> ensures <trip_dir>/.publish is the RIGHT pe
 # signed commit made the push a no-op that reported success, so a rotation read as done with the
 # site still under the old key (GHSA-gmm2-v7rr-jq7r). git -C rather than cd, so a trip path the
 # caller passes — relative, as operators type it — stays valid throughout.
-encrypt_verify_commit() { # <pub_dir> <site_html> <passphrase> <verb> [<var-to-receive-this-run's-commit>]
-  local pub_dir="$1" site_html="$2" passphrase="$3" verb="$4" enc boiler evc_blob evc_own
+#
+# THE PATH INSIDE THE CLONE, and the commit message, come from one list keyed on the verb, and from nothing else:
+# update and rotate write the root page, index.html, as "Update trip site"; preview writes
+# preview/<N>/index.html, N a positive integer with no leading zero, as "Add preview". Any other
+# verb or path stops the run before anything is encrypted, so no caller can place a page anywhere
+# else in the per-trip repository. The path is the optional sixth argument and defaults to
+# index.html, so update and rotate call this exactly as before; cmd_preview calls it with preview.
+# After staging its own path it applies the preview rule (_preview_rule_stage, below): a preview commit
+# keeps its own path and removes every other one under preview/; update removes them all save the one the optional
+# seventh argument names, the open proposal's, which an update carrying the published page keeps; rotate removes them all.
+encrypt_verify_commit() { # <pub_dir> <site_html> <passphrase> <verb> [<var-to-receive-this-run's-commit>] [<path in the clone>] [<preview path to keep>]
+  local pub_dir="$1" site_html="$2" passphrase="$3" verb="$4" evc_path="${6:-index.html}" evc_msg evc_n enc boiler evc_blob evc_own
   [ "${#passphrase}" -ge 12 ] || die "$verb: no usable passphrase (need ≥12 characters). Nothing was pushed."
-  if [ "$verb" = rotate ]; then info "Re-encrypting under the new passphrase…"; else info "Re-encrypting edited site…"; fi
+  case "$verb:$evc_path" in
+    update:index.html|rotate:index.html) evc_msg='Update trip site' ;;
+    preview:preview/*/index.html)
+      evc_n="${evc_path#preview/}"; evc_n="${evc_n%/index.html}"
+      case "$evc_n" in
+        ''|0*|*[!0-9]*) die "$verb: refused to write '$evc_path' — a preview's path is preview/<N>/index.html, N a positive whole number. Nothing was encrypted or pushed." ;;
+      esac
+      evc_msg='Add preview' ;;
+    *) die "$verb: refused to write '$evc_path' — update and rotate write index.html, and preview writes preview/<N>/index.html. Nothing was encrypted or pushed." ;;
+  esac
+  if [ "$verb" = rotate ]; then info "Re-encrypting under the new passphrase…"
+  elif [ "$verb" = preview ]; then info "Encrypting the preview…"
+  else info "Re-encrypting edited site…"; fi
   enc="$(encrypt_to_tmp "$site_html" "$passphrase")" || die "$verb: the encryption step failed. Nothing was pushed."
   info "Running pre-push verify guard…"
   boiler="$(make_boilerplate || true)"
   verify_ciphertext "$enc/index.html" "$site_html" "${boiler:+$boiler/index.html}" \
     || { rm -rf "$enc" "$boiler"; die "GUARD ABORTED $verb — output is not verified ciphertext. Nothing was pushed."; }
   rm -rf "$boiler"
-  cp "$enc/index.html" "$pub_dir/index.html" || { rm -rf "$enc"; die "$verb: could not place the ciphertext in $pub_dir. Nothing was pushed."; }
+  if [ "$evc_path" != index.html ]; then
+    mkdir -p "$pub_dir/${evc_path%/index.html}" || { rm -rf "$enc"; die "$verb: could not make the directory for $evc_path in $pub_dir. Nothing was pushed."; }
+  fi
+  cp "$enc/index.html" "$pub_dir/$evc_path" || { rm -rf "$enc"; die "$verb: could not place the ciphertext in $pub_dir. Nothing was pushed."; }
   # The page's git blob id, from this run's own private copy — nonced ciphertext, so no other
   # command's commit carries the same page. It is how this run recognises its own commit below.
   evc_blob="$(git -C "$pub_dir" hash-object "$enc/index.html")" \
     || { rm -rf "$enc"; die "$verb: could not fingerprint the ciphertext. Nothing was pushed."; }
   rm -rf "$enc"
   ok "Guard passed."
-  git -C "$pub_dir" add index.html || die "$verb: could not stage the ciphertext in $pub_dir. Nothing was pushed."
-  commit_noreply "$pub_dir" "Update trip site" \
+  git -C "$pub_dir" add -- "$evc_path" || die "$verb: could not stage the ciphertext in $pub_dir. Nothing was pushed."
+  # evc_n is set only for a preview path, so update and rotate keep nothing under preview/.
+  _preview_rule_stage "$pub_dir" "$verb" "${evc_n:+$evc_path}${7:-}"
+  commit_noreply "$pub_dir" "$evc_msg" \
     || die "$verb: could not commit the ciphertext in $pub_dir (the git error above names the cause). Nothing was pushed."
   # This run's own commit, read back at once and proved by its page. If another command moved the
   # clone in between, stop: nothing after this point may push, record or discard a commit that is
   # not this run's own. (The caller's variable must not share a name with a local here.)
   evc_own="$(git -C "$pub_dir" rev-parse --verify -q HEAD)" \
-    && [ "$(git -C "$pub_dir" rev-parse --verify -q "${evc_own}:index.html")" = "$evc_blob" ] \
+    && [ "$(git -C "$pub_dir" rev-parse --verify -q "${evc_own}:${evc_path}")" = "$evc_blob" ] \
     || die "$verb: another program, or a run from another machine sharing this data root, changed $pub_dir between this run's commit and its read-back. Nothing was pushed by this run; re-run."
   [ -z "${5:-}" ] || printf -v "$5" '%s' "$evc_own"
+}
+
+# THE PREVIEW RULE (design § 2.7 point 4), applied by every engine commit to the per-trip repository: the tree
+# keeps a preview path only for the open proposal, and only while its record's keys equal the working copy's.
+# A preview commit keeps the path it is writing. An update that publishes the working page keeps none: the proposal a
+# preview showed is the one being published. An update that carries the published page with a notice keeps the open
+# proposal's preview, because that proposal is still open (_push_choice). rotate keeps none: it revokes the key every
+# preview at the tip is under. The rule reads the
+# clone's own index — the tree the commit will hold — so a preview whose local record was lost is removed all the
+# same. On an index with no path under preview/ it runs no command that writes, and the commit is exactly the one
+# its caller makes without it.
+# Sets _PREVIEW_RULE_REMOVED to the number of paths it removed from the index and the work tree.
+_PREVIEW_RULE_REMOVED=0
+_preview_rule_stage() { # <pub_dir> <verb> [<path to keep>]
+  local pr_list pr_p pr_last="" pr_n=0
+  _PREVIEW_RULE_REMOVED=0
+  pr_list="$(mktemp)" || die "$2: could not make a temporary file to read the index of $1. Nothing was pushed."
+  git -C "$1" ls-files -z --cached > "$pr_list" \
+    || { rm -f "$pr_list"; die "$2: could not read the index of $1, so whether it holds a preview is not known. Nothing was pushed."; }
+  while IFS= read -r -d '' pr_p; do
+    case "$pr_p" in preview/*) ;; *) continue ;; esac
+    [ "$pr_p" != "${3:-}" ] && [ "$pr_p" != "$pr_last" ] || continue
+    pr_last="$pr_p"
+    git -C "$1" --literal-pathspecs rm -q -f -- "$pr_p" >/dev/null \
+      || { rm -f "$pr_list"; die "$2: could not remove $pr_p from $1. Nothing was pushed."; }
+    pr_n=$((pr_n+1))
+  done < "$pr_list"
+  rm -f "$pr_list"
+  _PREVIEW_RULE_REMOVED="$pr_n"
+  return 0
+}
+
+# Every path under preview/ in a commit's tree, one per line. rc 1 where the tree cannot be read.
+_preview_paths_at() { # <pub_dir> <commit>
+  local pa_f pa_p
+  pa_f="$(mktemp)" || return 1
+  git -C "$1" ls-tree -r -z --name-only "$2" > "$pa_f" 2>/dev/null || { rm -f "$pa_f"; return 1; }
+  while IFS= read -r -d '' pa_p; do
+    case "$pa_p" in preview/*) printf '%s\n' "$pa_p" ;; esac
+  done < "$pa_f"
+  rm -f "$pa_f"
+  return 0
+}
+
+# THE REMOVAL COMMIT, "Remove preview": the rule with nothing kept, committed and read back. It carries no
+# ciphertext, so it resolves no key. Returns 1, having committed nothing, where the clone's tip holds no path under
+# preview/: a path left only in the index — by a run whose commit was taken back — is unstaged and is not a removal.
+preview_remove_commit() { # <pub_dir> <verb> <var-to-receive-this-run's-commit>
+  local rc_own rc_left rc_d=0
+  _preview_rule_stage "$1" "$2"
+  [ "$_PREVIEW_RULE_REMOVED" -gt 0 ] || return 1
+  git -C "$1" diff --cached --quiet HEAD -- preview/ || rc_d=$?
+  case "$rc_d" in
+    0) return 1 ;;
+    1) ;;
+    *) die "$2: could not compare the index of $1 with its tip, so whether a preview is hosted there is not known. Nothing was pushed." ;;
+  esac
+  commit_noreply "$1" 'Remove preview' \
+    || die "$2: could not commit the removal of the preview in $1 (the git error above names the cause). Nothing was pushed."
+  rc_own="$(git -C "$1" rev-parse --verify -q HEAD)" \
+    || die "$2: could not read back this run's own commit in $1. Nothing was pushed by this run; re-run."
+  rc_left="$(_preview_paths_at "$1" "$rc_own")" \
+    || die "$2: could not read back the tree of this run's own commit in $1. Nothing was pushed by this run; re-run."
+  [ -z "$rc_left" ] \
+    || die "$2: another program, or a run from another machine sharing this data root, changed $1 between this run's commit and its read-back. Nothing was pushed by this run; re-run."
+  printf -v "$3" '%s' "$rc_own"
+}
+
+# THE TREE ASSERTION, read before a preview push or a removal push from git's own diffs, renames off: this run's
+# commit differs from its parent and from the site's fetched tip under preview/ only, and the root page's blob is
+# the same in both trees. A host commit holds its own path; a removal commit holds no path under preview/. Prints
+# what failed and returns 1; changes nothing.
+_preview_tree_holds() { # <pub_dir> <lease> <own> <host | remove> [<this run's preview path>]
+  local ta_f ta_p ta_base ta_a ta_b ta_left
+  ta_f="$(mktemp)" || { printf 'could not be read: no temporary file could be made'; return 1; }
+  for ta_base in "$3^" "$2"; do
+    if ! git -C "$1" diff-tree -r -z --no-renames --name-only "$ta_base" "$3" > "$ta_f" 2>/dev/null; then
+      rm -f "$ta_f"; printf 'could not be compared with %s' "$ta_base"; return 1
+    fi
+    while IFS= read -r -d '' ta_p; do
+      case "$ta_p" in
+        preview/*) ;;
+        *) rm -f "$ta_f"; printf 'changes %s, outside preview/, against %s' "$ta_p" "$ta_base"; return 1 ;;
+      esac
+    done < "$ta_f"
+  done
+  rm -f "$ta_f"
+  ta_a="$(git -C "$1" rev-parse --verify -q "$2:index.html" 2>/dev/null)" || ta_a=""
+  ta_b="$(git -C "$1" rev-parse --verify -q "$3:index.html" 2>/dev/null)" || ta_b=""
+  if [ -z "$ta_a" ] || [ "$ta_a" != "$ta_b" ]; then printf 'does not carry the root page the site serves now'; return 1; fi
+  if [ "$4" = host ]; then
+    git -C "$1" cat-file -e "$3:${5:-}" 2>/dev/null || { printf 'does not hold %s' "${5:-its preview}"; return 1; }
+    return 0
+  fi
+  ta_left="$(_preview_paths_at "$1" "$3")" || { printf 'could not be read'; return 1; }
+  [ -z "$ta_left" ] || { printf 'still holds a path under preview/'; return 1; }
+  return 0
+}
+
+# One preview-removed line for each preview/<N>/index.html in <before> and not in <after>, with <after> as the
+# removing commit. A path under preview/ of any other shape names no change and gets no line. A line that cannot
+# be written is warned about; the push it records has already happened, so this never stops the command.
+_preview_record_closed() { # <trip_dir> <pub_dir> <before> <after> <cause>
+  local rcl_list rcl_p rcl_n
+  rcl_list="$(_preview_paths_at "$2" "$3")" \
+    || { warn "the preview record could not be updated: the tree the site served before this push could not be read in $2."; return 0; }
+  while IFS= read -r rcl_p; do
+    [ -n "$rcl_p" ] || continue
+    rcl_n="${rcl_p#preview/}"; rcl_n="${rcl_n%/index.html}"
+    [ "preview/$rcl_n/index.html" = "$rcl_p" ] || continue
+    case "$rcl_n" in ''|0*|*[!0-9]*) continue ;; esac
+    ! git -C "$2" cat-file -e "$4:$rcl_p" 2>/dev/null || continue
+    preview_record_removed "$1" "$rcl_n" "$4" "$5" \
+      || warn "the preview of proposed change $rcl_n was removed from the site, but the local preview record could not be written, so it still reads that preview as hosted."
+  done <<< "$rcl_list"
+  return 0
+}
+
+# A full unpublish deletes the repository, previews and history included: one preview-removed line, commit `-`,
+# for each change the preview record still reads as hosted. An unreadable record is warned about and left as it is.
+_preview_record_unpublished() { # <trip_dir>
+  local ru_f ru_l ru_a ru_b ru_ns="" ru_n ru_re='^[1-9][0-9]*$'
+  ru_f="$(preview_record_path "$1")"
+  [ -e "$ru_f" ] || [ -L "$ru_f" ] || return 0
+  if ! [ -f "$ru_f" ] || ! [ -r "$ru_f" ]; then
+    warn "the preview record $ru_f is not a readable file, so it was not closed; it may still read a preview as hosted."
+    return 0
+  fi
+  while IFS= read -r ru_l || [ -n "$ru_l" ]; do
+    read -r ru_a ru_b _ <<< "$ru_l"
+    [ "$ru_a" = preview ] || continue
+    # Only a whole number joins the list, so the unquoted loop below never meets a glob character.
+    if ! [[ "$ru_b" =~ $ru_re ]]; then
+      warn "the preview record $ru_f has a line off its shape, so it was not closed; it may still read a preview as hosted."
+      return 0
+    fi
+    case " $ru_ns " in *" $ru_b "*) ;; *) ru_ns="$ru_ns $ru_b" ;; esac
+  done < "$ru_f"
+  for ru_n in $ru_ns; do
+    case "$(preview_record_status "$1" "$ru_n" - -)" in
+      hosted|hosted-out-of-date)
+        preview_record_removed "$1" "$ru_n" - unpublish \
+          || warn "the preview record could not be closed for proposed change $ru_n; it still reads that preview as hosted." ;;
+      undetermined*)
+        warn "the preview record $ru_f has a line off its shape, so it was not closed; it may still read a preview as hosted."
+        return 0 ;;
+    esac
+  done
+  return 0
 }
 
 # A rotation publishes everything beneath its own commit. A page an earlier update or rotate
@@ -6091,7 +8053,7 @@ enable_pages() { # <owner/slug> [<variable receiving the Pages source the read-b
 # the record. It has no main: the push did not land, and publish run again takes the repository under the key
 # this run recorded. Its main is another commit: another publish reached it first. It cannot be read: neither
 # can be told, and the refusal names the route from each state to a served page.
-read_back_first_push() { # <pub_dir> <this run's own commit> <owner/slug>
+read_back_first_push() { # <pub_dir> <this run's own commit> <owner/slug> <trip_dir>
   local rb_ref="" rb_rc=0
   rb_ref="$(git -C "$1" ls-remote --exit-code origin refs/heads/main 2>/dev/null)" || rb_rc=$?
   if [ "$rb_rc" -eq 0 ] && [ "${rb_ref%%[[:space:]]*}" = "$2" ]; then
@@ -6101,10 +8063,10 @@ read_back_first_push() { # <pub_dir> <this run's own commit> <owner/slug>
     return 0
   fi
   [ "$rb_rc" -ne 2 ] \
-    || die "publish: the push to the empty per-trip repository failed, and $3 still holds no main, so it did not land. Nothing was published. Re-run publish: it takes the repository under the passphrase this run recorded."
+    || die "publish: the push to the empty per-trip repository failed, and $3 still holds no main, so it did not land. Nothing was published. Re-run publish: it takes the repository under the passphrase this run recorded. $(_push_staged_note "$4" 'that publish')"
   [ "$rb_rc" -ne 0 ] \
-    || die "publish: the push to the empty per-trip repository failed, and $3's main now holds a commit this run did not make: another publish reached it first. Nothing of this run's was published, and the repository is now a published site. Remove $1 (it is cloned again from the published site) before running update, and first make sure the passphrase this trip records is the one that site is under."
-  die "publish: the push to the empty per-trip repository failed, and $3 could not be read back to tell whether it landed: a connection dropped after the server accepted a push reports failure here too. Re-run publish when GitHub can be reached. If the repository is still empty, publish takes it and nothing more is needed. If publish answers that the repository already exists, this push landed without its last two steps: run  gh api -X PATCH repos/$3 -f default_branch=main  and  gh api -X POST repos/$3/pages -f \"source[branch]=main\" -f \"source[path]=/\"  then remove $1; update then publishes to the served site as usual."
+    || die "publish: the push to the empty per-trip repository failed, and $3's main now holds a commit this run did not make: another publish reached it first. Nothing of this run's was published, and the repository is now a published site. The publish record this run staged is left at $(staged_record_path "$4") and does not describe that site, so run  $(basename "$0") confirm $4  at a terminal before anything else and answer which plan the live site carries. Then remove $1 (it is cloned again from the published site) before running update, and first make sure the passphrase this trip records is the one that site is under."
+  die "publish: the push to the empty per-trip repository failed, and $3 could not be read back to tell whether it landed: a connection dropped after the server accepted a push reports failure here too. Re-run publish when GitHub can be reached. If the repository is still empty, publish takes it and nothing more is needed. If publish answers that the repository already exists, this push landed without its last two steps: run  gh api -X PATCH repos/$3 -f default_branch=main  and  gh api -X POST repos/$3/pages -f \"source[branch]=main\" -f \"source[path]=/\"  then remove $1; update then publishes to the served site as usual. $(_push_staged_note "$4" 'that publish or update')"
 }
 
 # The site is published from main. A reused clone on another branch — a pre-existing repository
@@ -6201,6 +8163,12 @@ _take_trip_lock() { # <trip_dir> <verb>
   _die_rc "$TRIP_LOCK_STALE_RC" "$2 refused — this trip's lock at $l was taken by '$hc' (process $hp, started $hs), which is not running on this machine: it was stopped before it could release the lock (killed, or the machine stopped). Nothing was changed. If no publish command is running on this trip from another machine sharing this data root, remove the lock (rm -r $l) and re-run $2."
 }
 _release_trip_lock() {
+  _gate_cleanup
+  _trip_lock_drop
+}
+# The lock alone, released where this process holds it. confirm calls it before each of its prompts, so an organizer at
+# a prompt holds nothing; each primitive that writes takes the lock again and re-reads under it.
+_trip_lock_drop() {
   [ -n "$_TRIP_LOCK" ] || return 0
   local line p=""
   if [ -r "$_TRIP_LOCK/holder" ]; then
@@ -6219,15 +8187,14 @@ cmd_update() { # <trip_dir>
   require_passphrase_sources_agree "$trip_dir"
   preflight; resolve_noreply_identity
 
-  local site_html pub_dir passphrase owner slug mine="" lease="" prior="" staged=""
+  local site_html pub_dir passphrase owner slug mine="" lease="" prior=""
   site_html="$(resolve_site_html "$trip_dir")"
-  # THE APPROVAL GATE, THE RENDER'S APPROVAL-CODE GUARD, THE BASELINE GUARD AND THE SOURCE CHECK, as ONE
-  # call line (#552; #719 under ADR-029 and the scope-lock's C5; #1468; #2156). Its position is exact and
-  # load-bearing: after the render is resolved (the guards read it) and BEFORE ensure_pub_clone, which
-  # performs network I/O and can remove the publish dir. S3 runs first and decides whether the plan may
-  # publish; the code guard follows it because it needs the render's identity and must still precede the
-  # clone. On an abort nothing has been cloned, encrypted, copied or pushed — the same discipline the
-  # plaintext gate states for itself in cmd_publish. #85 relocates all four by moving this line.
+  # THE GATE (design § 2.9), then the page this push serves, then the source check. Their position is exact and
+  # load-bearing: after the render is resolved and BEFORE ensure_pub_clone, which performs network I/O and can remove
+  # the publish dir. On a hold nothing has been cloned, encrypted, copied or pushed.
+  _gate_run "$trip_dir" update
+  _push_choice "$trip_dir" update "$_GATE_LINE" "$site_html"
+  _push_staged_check "$trip_dir" update
   require_publish_guards "$trip_dir" "$site_html"
   pub_dir="$(ensure_pub_clone "$trip_dir")"
   owner="$(gh api user --jq '.login')"; slug="$(slug_for "$trip_dir")"
@@ -6241,8 +8208,10 @@ cmd_update() { # <trip_dir>
   require_key_for_update "$trip_dir"
   passphrase="$(get_passphrase "$trip_dir")"
 
+  # The record this push leaves is staged and the page stamped; a stop before the push withdraws the record.
+  _push_stage "$trip_dir" update
   # mine receives this run's own commit, read back and proved by its page (see the function).
-  encrypt_verify_commit "$pub_dir" "$site_html" "$passphrase" update mine
+  encrypt_verify_commit "$pub_dir" "$_GATE_TMP/page.html" "$passphrase" update mine "" "$_PUSH_KEEP"
   # The remote tip the key check below is made against, read BEFORE the check, and the lease the
   # push is bound to: a rotation that records its key and pushes after the check moves the remote
   # off this tip, so this run's push fails instead of fast-forwarding over it (see push_trip_site).
@@ -6288,10 +8257,10 @@ cmd_update() { # <trip_dir>
   # meantime has already recorded a new key, and pushing this run's ciphertext would put the
   # key it revoked back over it.
   require_key_of_record "$trip_dir" "$passphrase" "$pub_dir" "$mine"
-  # The baseline record this push needs, staged now, with nothing between it and the push
-  # (#1468 D-6): a push that fails leaves it staged, and the gate holds while it is. The digest of
-  # the plan this push carries comes back in `staged`, and the recorder records exactly that plan.
-  stage_baseline_record "$trip_dir" "$site_html" update staged
+  # From here the push may land, so the staged record stays whatever follows: a push that fails leaves it staged, and
+  # the next push finishes it where its plan and page are that record's (_push_staged_check), or holds on it (row 12)
+  # until confirm asks which plan the live site carries.
+  _GATE_TWIN=""
   if ! push_trip_site "$pub_dir" "$mine" update "$lease"; then
     # The push reported failure: the remote moved after the check, or the network failed, and it may
     # still have landed. A rotation that recorded a new key meanwhile is caught here: this run takes its
@@ -6299,186 +8268,110 @@ cmd_update() { # <trip_dir>
     # leave its page under the replaced key live. The remedy it names is a fresh clone, not a bare re-run:
     # after a landed push the re-run's commit does not descend from the site's tip, and it stops at the
     # descent check above. Otherwise the refusal below says the same of the push alone.
-    require_key_of_record "$trip_dir" "$passphrase" "$pub_dir" "$mine" "Its push reported failure, and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too, so the live page may be this run's, under the replaced key. Remove $pub_dir (it is cloned again from the published site) and re-run update, which publishes under the key now recorded."
-    die "update: the push to the per-trip repository failed — the site changed after this run checked it, or the network did — and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too. Re-run update: it re-reads the site first, and converges on whatever reached it."
+    require_key_of_record "$trip_dir" "$passphrase" "$pub_dir" "$mine" "Its push reported failure, and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too, so the live page may be this run's, under the replaced key. Remove $pub_dir (it is cloned again from the published site) and re-run update, which publishes under the key now recorded. $(_push_staged_note "$trip_dir" 'that update')"
+    die "update: the push to the per-trip repository failed — the site changed after this run checked it, or the network did — and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too. Re-run update: it re-reads the site first, and converges on whatever reached it. $(_push_staged_note "$trip_dir" 'that update')"
   fi
-  # The push succeeded, so this itinerary content IS what is published now. Recorded
-  # here rather than earlier for that reason: a sidecar written before the push would
-  # claim content a failed push never delivered, and the next republish would then
-  # compare against a plan nobody can see.
+  # The push succeeded, so the staged record IS what is published now, and it is put in place here rather than earlier
+  # for that reason: a record put in place before the push would claim a page a failed push never delivered.
+  # Every preview this push removed is closed in the local record: published, or rotation-finished where the
+  # pending-rotation exception admitted the key and the previews at the tip were under the key being revoked.
+  local pv_cause=published
+  [ "$kv" = opens ] || pv_cause=rotation-finished
+  _preview_record_closed "$trip_dir" "$pub_dir" "$lease" "$mine" "$pv_cause"
   # A rotation this push finished is published now, so its marker goes (#1820).
   _clear_pending_rotation "$trip_dir"
-  record_published_itinerary "$trip_dir" "$site_html" "$staged"
+  _push_record "$trip_dir" update
   ok "Updated: https://${owner}.github.io/${slug}/  (changes appear behind the passphrase prompt)"
 }
 
+# CONFIRM (design § 2.1, moments 5, 6, 8 and 10; RCA plan § 33, H1 and Q1). The organizer's terminal verb, in this order:
+#   1. A staged publish record, where one stands: which plan the live site carries is asked here and nowhere else
+#      (staged_record_resolve), so every other verb holds on it and names confirm.
+#   2. Migration from the released scheme, then the decision function, as every push runs them (_gate_run).
+#   3. The working version opened as a proposal (proposal.open), so the group's notice names its number.
+#   4. On a trip that declares approvers, on every verdict that is not a hold and ahead of the "nothing to confirm"
+#      refusals: the approval line to share, then a reply, an approval or a withdrawal, recorded as the organizer's
+#      statement (approval.record, source organizer-stated), or nothing where the organizer presses Enter. On the plan
+#      that is already published this is how a withdrawal after publication is recorded; it un-publishes nothing, and
+#      the site's count follows at the next update. The decision function then runs again and the run ends by its new
+#      verdict: unchanged, approvals short and a page already confirmed each end here, naming what comes next.
+#   5. Then, wherever the page as built is not yet confirmed for this plan: the organizer's confirmation of the pair
+#      (page.confirm). On a trip with no approvers that one confirmation covers the itinerary and the page, and the
+#      "nothing to confirm" refusals stand: a plan and a page as published, a first publish, a page already confirmed.
+# Everything it prints before the terminal check may be shared: the proposal's number, the plan's code and the count. Each
+# primitive takes the per-trip lock in this process before it writes, and compares what it was shown with what it finds
+# under the lock, so a confirmation never lands on a version nobody saw. There is deliberately no flag to skip the
+# terminal: these records are the organizer's attestation.
 cmd_confirm() { # <trip_dir>
   local trip_dir="${1:?usage: confirm <trip-dir>}"
   trip_dir="$(resolve_trip_dir "$trip_dir")"
   [ -d "$trip_dir" ] || die "no such trip dir$(trip_dir_where) — check the first argument after the command, which names the trip; it is not repeated here, in case a passphrase was typed in its place."
-
-  # BEFORE the state resolution below, and the position is the substance rather than a
-  # detail (#749). preflight is NOT called here — it demands npx and an authenticated gh,
-  # and this command is local, TTY-only and offline — so the one dependency this path
-  # genuinely has is asserted on its own. Placing it merely before the prompt would name the
-  # symptom rather than the cause: change_confirmation_state runs first, its
-  # itinerary_digest call returns EMPTY on a perl-less host, the state reads
-  # `undetermined`, and the refusal below turns the organizer away saying the itinerary's
-  # state could not be determined when the truth is that perl is missing. (Before #1184 the
-  # same path showed a `Gate state` that perl's absence fabricated and asked the organizer
-  # to confirm against it.) Graded by S11i, which reads the ORDER and not just the call.
   require_perl
-
-  local site_html state pending rec tmp dg ans pol band="" base_dg="" pair="" pin="" rec_dg="" keep=""
+  local site_html nx line="" tok row why v i p pol k=0 th=0 s=0 n=none pending rec=no code
   site_html="$(resolve_site_html "$trip_dir")"
-  state="$(change_confirmation_state "$trip_dir")"
-
-  # A TRIP THAT DECLARES APPROVERS TAKES ITS OWN BRANCH (#719, ADR-029 § Decision 3), and it is
-  # taken AHEAD of the "nothing to confirm" refusal below — the scope-lock's C1. That refusal
-  # exists so an organizer confirmation cannot pre-authorise an unseen future change. A record
-  # on the declared path binds to the outgoing plan's own digest and cannot do that; on the plan
-  # that is already published it is how a withdrawal after publication is recorded, and how a
-  # plan reverted after an approval re-anchors the approval record to itself. An undetermined
-  # state is still refused below before anything binds, on either path. _confirm_declared keeps
-  # the terminal-only, no-override-flag rule. A trip that declares no approvers takes neither of
-  # these branches; its way out of an abandoned change's band is the exit below.
-  pol="$(_approval_policy "$trip_dir" 2>/dev/null)"   # the state read above already printed any diagnostic
-  if [ "$pol" = declared ] && [ "$state" != undetermined ]; then
-    _confirm_declared "$trip_dir" "$site_html" "$state"
-    return $?
-  fi
-
-  # Where the plan going out is the published one (`none-pending`) there is no change to confirm,
-  # and the refusal below stands — save on a trip that declares no approvers whose baseline is
-  # present and usable and whose change summary holds an entry the site's mapping reads as
-  # undecided (_undeclared_band, #1556): the site still announces a change that is not coming.
-  # There the exit records the published plan as confirmed now, the act that dates the record
-  # past that entry. It pre-authorises nothing: the record names the published plan's own digest,
-  # checked against the baseline in the same read that yields it (_itinerary_digest_pair) and
-  # refused if the read after CONFIRM differs, and the gate compares the baseline first. A record it
-  # replaces that names another plan is named by its code in the prompt and kept beside the record,
-  # as the declared path keeps a record it retires (ADR-007 § 2's replace-with-preservation shape).
-  # "Back on the published plan" is the resolver's answer and a present baseline, never a second
-  # definition of it (CIAC-1).
-  if [ "$state" = none-pending ]; then
-    base_dg="$(_baseline_record "$(published_itinerary_path "$trip_dir")")"
-    if [ "$pol" = none ] && [ "$base_dg" != absent ]; then band="$(_undeclared_band "$trip_dir")"; fi
-    case "$band" in
-      held) ;;
-      unusable) die "cannot clear the pending notice for $trip_dir — the itinerary content of the outgoing render is the published plan, and its change summary holds an entry the site reads as pending, but its confirmation record $(change_confirmation_path "$trip_dir") is present and cannot be read as a dated confirmation: it is not a readable regular file, or it carries no well-formed digest= line or no confirmed= date. Nothing was recorded. Repair that file, or delete it; then re-run confirm." ;;
-      *) die "nothing to confirm for $trip_dir — the itinerary content of the outgoing render is the plan that is already published (or the trip has never been published). Confirmation binds to a change; there is none." ;;
+  _gate_tmp confirm
+  nx="$(staged_record_path "$trip_dir")"
+  if [ -e "$nx" ] || [ -L "$nx" ]; then _confirm_staged "$trip_dir"; fi
+  _gate_run "$trip_dir" confirm
+  read -r tok row why <<< "$_GATE_LINE"
+  [ "$tok" != undetermined ] || _gate_check_hold confirm "$trip_dir" "$_GATE_LINE"
+  # Step 4's branch: every verdict past the hold above, on a trip that declares approvers (rows 1-7 and 16).
+  pol="$(_approval_policy "$trip_dir" 2>/dev/null)"
+  if [ "$pol" = declared ]; then rec=yes; fi
+  if [ "$rec" = no ]; then
+    case "$row:$why" in
+      1:unchanged) die "nothing to confirm for $trip_dir — the plan and the page are the ones the site publishes." ;;
+      16u:first-publish) die "nothing to confirm for $trip_dir — it declares no approvers and has never been published, so its first publish is your own act:  $(basename "$0") publish $trip_dir" ;;
+      *:page-confirmed) die "nothing to confirm for $trip_dir — the page as built is confirmed for this plan (publish.check: $tok, row $row). Run  $(basename "$0") update $trip_dir  to publish it." ;;
     esac
   fi
-
-  # Refuse an UNDETERMINED state here, BEFORE the terminal check and the prompt (#1184; #1468
-  # case 5 and D-6). A confirmation is recorded against an identified itinerary and a known
-  # published plan, and here one of the two cannot be read: prompting would ask the organizer to
-  # type CONFIRM against a state nobody could compute. The refusal names which, read through the
-  # gate's own classifier.
-  [ "$state" != "undetermined" ] || {
-    case "$(_baseline_record "$(published_itinerary_path "$trip_dir")")" in
-      unusable|'') die "cannot confirm for $trip_dir — could not determine whether its itinerary changed: its published baseline $(published_itinerary_path "$trip_dir") is present but cannot be used — it is not a readable regular file, or it carries no well-formed digest= line. A confirmation is recorded against a known published plan and none can be read, so nothing was recorded. Restore read access to that file, or replace it from a backup, or delete it; then re-run." ;;
-    esac
-    case "$(_baseline_record "$(staged_record_path "$trip_dir")")" in
-      unusable|'') die "cannot confirm for $trip_dir — could not determine whether its itinerary changed: a baseline record an earlier push staged at $(staged_record_path "$trip_dir") is present but cannot be read — it is not a readable regular file, or it carries no well-formed digest= line — so which plan the published site carries is unknown. A confirmation is recorded against a known published plan and none can be read, so nothing was recorded. Repair that file, or delete it; then re-run." ;;
-    esac
-    dg="$(itinerary_digest "$site_html")"
-    if [ -n "$dg" ]; then
-      case "$(_baseline_record "$(staged_record_path "$trip_dir")")" in
-        absent) ;;
-        "$dg") die "cannot confirm for $trip_dir — could not determine whether its itinerary changed: a baseline record an earlier push staged is still outstanding at $(staged_record_path "$trip_dir"), and it names the plan going out, which the published baseline records as well, so which plan the published site carries is unknown. A confirmation is recorded against a known published plan and none can be read, so nothing was recorded. While that record stands this plan stays held, and re-running update with it cannot clear the record. If the site carries the plan the published baseline records, which is this one, the record is redundant: delete that file, then re-run. If it carries another plan, keep the file, because deleting it would let this plan publish over that one unasked: publish the plan the site should carry through update instead, with its confirmation or its approvals, or unpublish, then publish again." ;;
-        *) die "cannot confirm for $trip_dir — could not determine whether its itinerary changed: a baseline record an earlier push staged is still outstanding at $(staged_record_path "$trip_dir"), so which plan the published site carries is unknown. A confirmation is recorded against a known published plan and none can be read, so nothing was recorded. If the site carries the plan the published baseline records, the record is redundant: delete that file, then re-run. If it carries another plan, keep the file. Re-run update with the plan the site should carry — usually the plan that push carried — with its confirmation or its approvals, which records it. Where that push was a first publish, its per-trip repository may hold no page at all: publish takes that empty repository, and update refuses it." ;;
-      esac
-    fi
-    die "cannot confirm for $trip_dir — could not determine whether its itinerary changed: the outgoing render $site_html could not be read, its itinerary text could not be projected, or that text could not be normalized; any error printed above names the cause. A confirmation binds to an identified itinerary and there is none to bind to, so nothing was recorded."
-  }
-
-  # A malformed approval state (#719, FM-2 ii) holds every plan change at the gate, and it is not
-  # the organizer-confirm default either: recording an organizer confirmation here would not open
-  # the gate, and the organizer would be told it had. So it is refused, naming the files.
-  case "$pol" in
-    none) : ;;
-    *) die "cannot record for $trip_dir — its approval sidecars are malformed (the diagnostic above names the file and the rule it broke). Repair $(approver_declaration_path "$trip_dir") or $(approval_ledger_path "$trip_dir"), or retire both together; nothing was recorded." ;;
+  v="$(itinerary_version_read "$trip_dir")"
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  proposal_open "$trip_dir" > "$_GATE_TMP/proposal" || die "cannot confirm for $trip_dir — the proposal register could not be opened. Nothing was recorded."
+  IFS= read -r line < "$_GATE_TMP/proposal" || :
+  case "$line" in
+    "proposal "*) read -r _ n _ <<< "$line" ;;
+    nothing-proposed) n=none ;;
+    *) die "cannot confirm for $trip_dir — the proposal register could not record this plan (${line:-no answer}). Rename .proposals aside, keeping it, if it cannot be read, and run confirm again. Nothing was recorded." ;;
   esac
-
-  # TTY-only, with no override flag, and the absence of the flag is the point.
-  # ADR-007 §2 names the two existing flags that convert a refusal into a silent
-  # pass for a non-interactive caller and states that bound is not negotiable by a
-  # later slice. A third such override would be precisely the class of thing that
-  # bound forbids, so this requirement is hard: no automation can attest a group's
-  # consensus on the group's behalf.
-  _confirm_has_terminal || die "confirm requires a terminal — it records a human decision, and there is deliberately no flag to skip it. Run it yourself:  $(basename "$0") confirm ${trip_dir}"
-
-  # BOTH PATHS PIN THE PLAN BEFORE THEIR PROMPT (#1556; the scope-lock's amendments 1–3). The digest
-  # is read before the organizer is asked, its code is printed, and the read after CONFIRM must equal
-  # it: a render rebuilt while the organizer is at the prompt is refused, never confirmed unseen —
-  # the PRE-AUTHORISATION of an unseen future change this function refuses. The record write
-  # below is the one line both paths share (T6c and S23b read its format).
+  _trip_lock_drop
   pending="$(pending_change_path "$trip_dir")"
-  rec="$(change_confirmation_path "$trip_dir")"
-  if [ "$band" = held ]; then
-    pair="$(_itinerary_digest_pair "$site_html")"
-    pin="${pair%% *}"
-    { [ -n "$pair" ] && { [ "$base_dg" = "$pin" ] || [ "$base_dg" = "${pair#* }" ]; }; } \
-      || die "cannot clear the pending notice for $trip_dir — the outgoing render $site_html no longer reads as the published plan; nothing was recorded. Re-run confirm."
-    rec_dg="$(_record_digest "$rec")"
-    printf '\n  Clearing the pending notice for: %s\n' "$trip_dir"
-    printf '  Site render     : %s\n' "$site_html"
-    printf '  Change summary  : %s\n' "$pending"
-    printf '  Gate state      : %s — the plan going out is the published one\n' "$state"
-    printf '  Code, for comparing by eye: %s\n' "$(_code_prefix "$pin")"
-    printf '  The change summary holds a change the site shows as pending, and the plan going out is the published one, so that change is not coming.\n'
-    if [ -n "$rec_dg" ] && [ "$rec_dg" != "$pin" ] && [ "$rec_dg" != "${pair#* }" ]; then
-      printf '  The confirmation record names another version of the plan (code %s). Recording replaces it, and the record it replaces is kept beside it.\n' "$(_code_prefix "$rec_dg")"
-    else
-      rec_dg=""
-    fi
-    printf '  Type CONFIRM to record the published plan as confirmed now, which clears that notice at the next build: '; read -r ans
-  else
-    pin="$(itinerary_digest "$site_html")"
-    [ -n "$pin" ] || die "could not identify the itinerary content of $site_html — it could not be read, its itinerary text could not be projected, or that text could not be normalized; any error printed above names the cause. Nothing was recorded."
-    printf '\n  Confirming the itinerary change for: %s\n' "$trip_dir"
-    printf '  Site render     : %s\n' "$site_html"
-    if [ -r "$pending" ]; then
-      printf '  Change summary  : %s\n' "$pending"
-    else
-      warn "no change summary at $pending — confirming from the render alone."
-    fi
-    printf '  Gate state      : %s\n' "$state"
-    printf '  Code, for comparing by eye: %s\n' "$(_code_prefix "$pin")"
-    printf '  Type CONFIRM to record the group'"'"'s approval of this itinerary: '; read -r ans
+  printf '\n  Confirming for: %s\n' "$trip_dir"
+  printf '  Site render     : %s\n' "$site_html"
+  if [ -r "$pending" ]; then printf '  Change summary  : %s\n' "$pending"; fi
+  printf '  Gate state      : %s (row %s, %s)\n' "$tok" "$row" "$why"
+  if [ "$n" != none ]; then printf '  Proposed change : %s\n' "$n"
+  elif [ "$row" = 1 ]; then printf '  Proposed change : none — the plan and the page are the published ones\n'
+  else printf '  Proposed change : none — the plan is the published one; the page changed\n'; fi
+  # One code for a carried plan's whole life: the code it was first shared under, which the pages state too.
+  code="$(_carried_root "$trip_dir" "$i")"
+  printf '  Code, for comparing by eye: %s\n' "$(_code_prefix "$code")"
+  if [ "$rec" = yes ]; then
+    read -r k th s <<< "$(_approval_tally_carried "$trip_dir" "$i")"
+    printf '  Approval line — share it in the group'"'"'s thread with the change summary:\n'
+    printf 'approve %s\n' "$code"
+    printf '  Approvals recorded for this plan: %s\n' "$k"
+    _confirm_has_terminal || die "recording an approval requires a terminal — it records your statement of a traveller's approval, and there is deliberately no flag to skip it. The approval line above can be shared now; run  $(basename "$0") confirm $trip_dir  yourself to record each reply."
+    _confirm_approval "$trip_dir" "$i" || :
+    _gate_run "$trip_dir" confirm
+    read -r tok row why <<< "$_GATE_LINE"
+    [ "$tok" != undetermined ] || _gate_check_hold confirm "$trip_dir" "$_GATE_LINE"
+    read -r k th s <<< "$(_approval_tally_carried "$trip_dir" "$i")"
+    case "$why" in
+      unchanged) info "Nothing further to confirm for $trip_dir — the published plan and its page are unchanged, so nothing is published by this. Approvals recorded for the published plan: $k; the site's count follows at the next  $(basename "$0") update $trip_dir"; return 0 ;;
+      approvals-short) info "Approvals for this plan: $k; $th needed — not yet met."; return 0 ;;
+      page-confirmed)
+        if [ "$tok" = confirmed ]; then
+          ok "Approvals for this plan: $k; $th needed — met, and the page as built is confirmed for it. Run  $(basename "$0") update $trip_dir  to publish it."
+        else
+          ok "Approvals recorded for the published plan: $k. The page as built is confirmed for this plan (publish.check: $tok, row $row). Run  $(basename "$0") update $trip_dir  to publish it; the site's count follows there."
+        fi
+        return 0 ;;
+    esac
+    if [ "$tok" = confirmed ]; then ok "Approvals for this plan: $k; $th needed — met."; fi
   fi
-  [ "${ans:-}" = "CONFIRM" ] || die "aborted — nothing confirmed. The published plan is unchanged."
-  # The per-trip lock, taken here, immediately before the first write, so an organizer at the prompt above held
-  # nothing (#1819).
-  _take_trip_lock "$trip_dir" confirm
-
-  dg="$(itinerary_digest "$site_html")"
-  [ -n "$dg" ] || die "could not identify the itinerary content of $site_html — it could not be read, its itinerary text could not be projected, or that text could not be normalized; any error printed above names the cause. Nothing was recorded."
-  [ "$dg" = "$pin" ] \
-    || die "nothing was recorded for $trip_dir — the outgoing render changed while you were confirming, so it is no longer the plan whose code is shown above. Re-run confirm."
-  if [ -n "$rec_dg" ]; then
-    keep="$(mktemp "${rec}.replaced-XXXXXX")" || die "could not stage a copy of $rec — nothing was recorded."
-    if ! cat "$rec" > "$keep"; then rm -f "$keep"; die "could not keep a copy of $rec — nothing was recorded."; fi
-  fi
-  tmp="$(mktemp "${rec}.XXXXXX")" || die "could not stage the confirmation record beside $rec"
-  printf 'digest=%s\nconfirmed=%s\nreading=%s\n' "$dg" "$(_iso_now)" "$_ITINERARY_READING" > "$tmp"
-  mv -f "$tmp" "$rec"
-
-  # The pending change summary is NOT deleted or promoted here. #551 reads it to
-  # render the "change pending" state, and the writer never promotes its own output
-  # — the promotion IS the organizer's decision, and this record is where that
-  # decision lives. No post-republish cleanup is needed anywhere either: a later
-  # re-bake moves the itinerary content, the digest stops matching, and the state
-  # resolves `stale` on its own.
-  if [ "$band" = held ]; then
-    ok "Recorded. The published plan is confirmed as of now, so the change summary's entries read as decided: rebuild the site, and the next  $(basename "$0") update ${trip_dir}  publishes it with no pending notice."
-    [ -z "$keep" ] || info "the confirmation record it replaced is kept at $keep."
-    [ "$(_undeclared_band "$trip_dir")" != held ] \
-      || warn "the change summary holds an entry dated after today; the site goes on reading it as pending until a confirmation is recorded on or after that date."
-    return 0
-  fi
-  ok "Confirmed. The next  $(basename "$0") update ${trip_dir}  will publish this itinerary; a further edit re-opens the gate."
+  _confirm_has_terminal || die "confirm requires a terminal — it records a human decision, and there is deliberately no flag to skip it. Run it yourself:  $(basename "$0") confirm $trip_dir"
+  _confirm_page "$trip_dir" "$i" "$p" "$pol" "$row"
 }
 
 # The terminal test of confirm's declared branch. A function rather than an inline test so that
@@ -6488,128 +8381,187 @@ cmd_confirm() { # <trip_dir>
 # PP5 reads its literal as its scan's sensitivity arm.
 _confirm_has_terminal() { [ -t 0 ]; }
 
-# CONFIRM ON A TRIP THAT DECLARES APPROVERS (#719, ADR-029 § Decision 3, as corrected by the
-# scope-lock's C1, C2 and F5).
-#
-# BEFORE THE TERMINAL CHECK it prints only what may be shared: the header, the approval line for
-# the outgoing plan — `approve <64 hex>`, alone on its line and flush left, so it copies whole —
-# the plan's code grouped for comparing by eye, and how many approvals are recorded for this plan.
-# It prints no approver and no threshold, so a run with no terminal discloses the line to share
-# and a count, and names no approver and no plan content.
-#
-# THEN THE TERMINAL CHECK — terminal-only, with deliberately no flag to skip it: recording an
-# approval is the organizer's attestation, person-reserved for the reason ADR-007 § 4 gives confirm.
-#
-# AFTER IT: the threshold and the declared approvers by number, and then either one recording —
-# a pasted reply, checked against the grammar and against the outgoing plan's code, then CONFIRM —
-# or Enter, which records nothing. Either way the approval record is then written from the
-# verdict (C2, _record_threshold_met), which also re-anchors it to a published plan whose own
-# approvals meet the threshold (C1), and which keeps the date of a record that already names the
-# published plan (Stage 7 F-02) unless a change raised after that date was abandoned before any
-# approval (item 8) — keeping it is the one case whose closing message does not say "dated now". Where the plan going out IS the published one, its own
-# approvals fall short and the record names some other plan — an approval for a plan that was
-# then reverted, on a trip published before its declaration existed — the record is offered for
-# retirement behind CONFIRM, and the bytes it replaces are kept beside it (ADR-007 § 2's
-# replace-with-preservation shape). Nothing else is ever written without a CONFIRM.
-_confirm_declared() { # <trip_dir> <site_html> <state>
-  local trip_dir="$1" site_html="$2" state="$3"
-  local out_dg k t s pending keys="" nk=0 key line sel i raw parsed verb code ans recorded=0 rec rec_dg keep tmp kept
-  out_dg="$(itinerary_digest "$site_html")"
-  [ -n "$out_dg" ] || die "cannot record for $trip_dir — could not identify the itinerary content of $site_html; any error printed above names the cause. An approval binds to an identified itinerary, so nothing was recorded."
-  read -r k t s <<<"$(_approval_tally "$trip_dir" "$out_dg")"
-
-  printf '\n  Recording approvals for: %s\n' "$trip_dir"
-  printf '  Site render     : %s\n' "$site_html"
-  pending="$(pending_change_path "$trip_dir")"
-  if [ -r "$pending" ]; then
-    printf '  Change summary  : %s\n' "$pending"
-  else
-    warn "no change summary at $pending — share the approval line with your own description of the change."
-  fi
-  printf '  Gate state      : %s\n' "$state"
-  printf '  Approval line — share it in the group'"'"'s thread with the change summary:\n'
-  printf 'approve %s\n' "$out_dg"
-  printf '  Code, for comparing by eye: %s\n' "$(_code_prefix "$out_dg")"
-  printf '  Approvals recorded for this plan: %s\n' "$k"
-
-  _confirm_has_terminal || die "recording an approval requires a terminal — it records your statement of a traveller's approval, and there is deliberately no flag to skip it. The approval line above can be shared without one. Run it yourself:  $(basename "$0") confirm ${trip_dir}"
-
+# Step 1 of confirm: the staged record's question (staged_record_resolve), each answer worded with its exit.
+_confirm_staged() { # <trip_dir>
+  local t="$1" nx line=""
+  nx="$(staged_record_path "$t")"
+  staged_record_resolve "$t" > "$_GATE_TMP/staged" || die "cannot confirm for $t — the staged record could not be read. Nothing was written."
+  IFS= read -r line < "$_GATE_TMP/staged" || :
+  case "$line" in
+    "resolved staged") ok "Recorded: the live site carries the staged plan, so that record is now the published one; the record it replaced is kept beside it." ;;
+    "resolved published") ok "Recorded: the live site carries the published plan; the staged record is set aside beside it, kept." ;;
+    nothing-staged) ;;
+    "refused terminal-required")
+      die "confirm requires a terminal — a staged publish record stands beside the published one, and which plan the live site carries is your answer to give, with no flag to skip it. Run it yourself:  $(basename "$0") confirm $t" ;;
+    "refused staged-unreadable")
+      die "cannot confirm for $t — the staged record $nx cannot be read. Rename it aside, keeping it (do not delete it), and run confirm again: the published record then stands, and if the live site carries a newer plan, the next push of a confirmed page records it. Nothing was written." ;;
+    "refused record")
+      die "cannot confirm for $t — the publish record $(published_itinerary_path "$t") cannot be read while a staged record stands beside it. If a file named .published-itinerary.replaced-… is in the trip folder, rename it back to .published-itinerary; otherwise rename .published-itinerary aside (do not delete it). Then run confirm again. Nothing was written." ;;
+    declined) die "nothing was changed for $t — answer PUBLISHED or STAGED once you have looked at the live site; run confirm again." ;;
+    changed-while-resolving) die "nothing was written for $t — a publish record changed while you were answering. Run confirm again." ;;
+    *) die "cannot confirm for $t — the staged record could not be resolved (${line:-no answer}): a file could not be written. Make the trip folder writable and run confirm again; both records are as they were." ;;
+  esac
+  return 0
+}
+# Step 4 of confirm: one reply recorded as the organizer's statement. rc 0 with a record written or already present;
+# rc 1 where the organizer recorded nothing (Enter at the prompt); dies, naming the cause, on every refusal.
+_confirm_approval() { # <trip_dir> <itinerary key>
+  local t="$1" i="$2" keys="" nk=0 line key sel j raw parsed verb code ans r=""
   while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in approver=*) keys="$keys ${line#approver=}"; nk=$((nk+1)) ;; esac
-  done < "$(approver_declaration_path "$trip_dir")"
-  printf '\n  Approvals needed for this plan: %s, of %s declared approver(s):\n' "$t" "$nk"
-  i=0
-  for key in $keys; do
-    i=$((i+1)); printf '    %d) %s\n' "$i" "$key"
-  done
+  done < "$(approver_declaration_path "$t")"
+  printf '\n  Declared approvers (%s):\n' "$nk"
+  j=0
+  for key in $keys; do j=$((j+1)); printf '    %d) %s\n' "$j" "$key"; done
   printf '  Number of the approver whose reply you are recording, or Enter to record nothing: '
   read -r sel || sel=""
-  if [ -n "$sel" ]; then
-    case "$sel" in
-      *[!0123456789]*|?????*) die "not recorded — that is not the number of a declared approver. Nothing was written." ;;
-    esac
-    key=""; i=0
-    for line in $keys; do
-      i=$((i+1))
-      if [ "$i" -eq "$sel" ]; then key="$line"; fi
-    done
-    [ -n "$key" ] || die "not recorded — $sel is not the number of a declared approver. Nothing was written."
-    printf '  Paste the reply line from %s: ' "$key"
-    read -r raw || raw=""
-    parsed="$(_approval_line_parse "$raw")" || die "not recorded — that is not an approval line (the reason is above). Nothing was written."
-    verb="${parsed%% *}"; code="${parsed#* }"
-    if [ "$code" != "$out_dg" ]; then
-      die "not recorded — that line is for a different version of the plan (code $(_code_prefix "$code")); the current code is $(_code_prefix "$out_dg"). Ask for the current line."
-    fi
-    printf '  Type CONFIRM to record this as %s'"'"'s %s, stated by you (organizer-stated): ' "$key" "$verb"
-    read -r ans || ans=""
-    [ "${ans:-}" = "CONFIRM" ] || die "aborted — nothing recorded."
-    [ -n "$_TRIP_LOCK" ] || _take_trip_lock "$trip_dir" confirm   # the per-trip lock, before the first write (#1819)
-    _ledger_append "$trip_dir" "$key" "$verb" "$out_dg" \
-      || die "could not append to the approval ledger at $(approval_ledger_path "$trip_dir") — nothing was recorded, and the ledger is as it was."
-    recorded=1
-  fi
-
-  # Whether the write keeps the record's date — the record already names the published plan, and
-  # no change-summary entry is dated after it (item 8) — read BEFORE the write, through the one
-  # predicate the writer itself calls, so the message below says which it did and cannot disagree.
-  [ -n "$_TRIP_LOCK" ] || _take_trip_lock "$trip_dir" confirm   # the per-trip lock, before the record is written (#1819)
-  kept="$(_published_record_date "$trip_dir" "$out_dg")"
-  if ! _record_threshold_met "$trip_dir" "$out_dg"; then
-    if [ "$recorded" -eq 1 ]; then
-      die "could not write the approval record at $(change_confirmation_path "$trip_dir"). The ledger entry above stands; re-run confirm and press Enter at the approver prompt to write the record."
-    fi
-    die "could not write the approval record at $(change_confirmation_path "$trip_dir"); nothing was recorded."
-  fi
-  read -r k t s <<<"$(_approval_tally "$trip_dir" "$out_dg")"
-  if [ "$recorded" -eq 1 ]; then ok "Recorded as the organizer's statement."; else info "Nothing recorded."; fi
-  if [ "$k" -ge "$t" ] && [ -n "$kept" ]; then
-    ok "Approvals for this plan: $k; $t needed — met. This plan is the published one, so its approval record keeps the date it already carries and only its count is brought up to date; rebuild the site and run  $(basename "$0") update ${trip_dir}  to show that count while the site's notice is still showing."
-  elif [ "$k" -ge "$t" ]; then
-    ok "Approvals for this plan: $k; $t needed — met. The approval record for this plan is dated now; rebuild the site so it carries the approval count and code, then run  $(basename "$0") update ${trip_dir}"
+  if [ -z "$sel" ]; then info "Nothing recorded."; return 1; fi
+  case "$sel" in *[!0123456789]*|?????*) die "not recorded — that is not the number of a declared approver. Nothing was written." ;; esac
+  key=""; j=0
+  for line in $keys; do j=$((j+1)); if [ "$j" -eq "$sel" ]; then key="$line"; fi; done
+  [ -n "$key" ] || die "not recorded — $sel is not the number of a declared approver. Nothing was written."
+  printf '  Paste the reply line from %s: ' "$key"
+  read -r raw || raw=""
+  parsed="$(_approval_line_parse "$raw")" || die "not recorded — that is not an approval line (the reason is above). Nothing was written."
+  verb="${parsed%% *}"; code="${parsed#* }"
+  printf '  Type CONFIRM to record this as %s'"'"'s %s, stated by you (organizer-stated): ' "$key" "$verb"
+  read -r ans || ans=""
+  [ "${ans:-}" = "CONFIRM" ] || die "aborted — nothing recorded."
+  approval_record "$t" "$key" "$verb" organizer-stated "$code" > "$_GATE_TMP/approval" \
+    || die "not recorded — the approval ledger could not be written. Nothing was written."
+  IFS= read -r r < "$_GATE_TMP/approval" || :
+  case "$r" in
+    recorded) ok "Recorded as the organizer's statement: $key's $verb." ;;
+    already-recorded) info "Already recorded: $key's latest record on this plan is already a $verb, so nothing was appended." ;;
+    stale-version) die "not recorded — that line is for a different version of the plan (code $(_code_prefix "$code")); the current code is $(_code_prefix "$(_carried_root "$t" "$i")"). Ask for the current line. Nothing was written." ;;
+    unknown-approver) die "not recorded — $key is not a declared approver of this trip ($(approver_declaration_path "$t")). Nothing was written." ;;
+    source-not-permitted) die "not recorded — an approval stated by the organizer is not a permitted source here. Nothing was written." ;;
+    "refused terminal-required") die "not recorded — recording an approval requires a terminal; run  $(basename "$0") confirm $t  yourself. Nothing was written." ;;
+    "refused no-approvers") die "not recorded — this trip declares no approvers ($(approver_declaration_path "$t")), so the organizer's confirmation of the page is the approval. Nothing was written." ;;
+    "refused sidecar") die "not recorded — the approver declaration or the approval ledger cannot be read. Repair the declaration with /trip-record, then run confirm again. Nothing was written." ;;
+    "refused keys") die "not recorded — a file the plan is keyed on could not be read. Repair it, or rebuild the page with /trip site, and run confirm again. Nothing was written." ;;
+    "refused malformed") die "not recorded — the reply line does not read as  approve <code>  or  withdraw <code>. Nothing was written." ;;
+    *) die "not recorded — the approval ledger could not be written (${r:-no answer}). Make the trip folder writable and run confirm again; the ledger is as it was." ;;
+  esac
+  return 0
+}
+# Step 5 of confirm: the organizer's confirmation of the pair the page and the plan make, at a terminal.
+_confirm_page() { # <trip_dir> <itinerary key> <page key> <approval policy> <row>
+  local t="$1" ans r=""
+  _trip_lock_drop
+  printf '  Page, for comparing by eye: %s\n' "$(_code_prefix "$3")"
+  case "$5" in 5|9) printf '  The page has not changed since the itinerary did.\n' ;; esac
+  if [ "$4" = declared ]; then
+    printf '  Type CONFIRM to confirm that the page as built renders this plan: '
   else
-    info "Approvals for this plan: $k; $t needed — not yet met."
+    printf '  Type CONFIRM to record the group'"'"'s approval of this itinerary, and that the page as built renders it: '
   fi
+  read -r ans || ans=""
+  [ "${ans:-}" = "CONFIRM" ] || die "aborted — nothing confirmed. The published plan is unchanged."
+  page_confirm "$t" "$2" "$3" > "$_GATE_TMP/page" || die "nothing was recorded for $t — the confirmation could not be written."
+  IFS= read -r r < "$_GATE_TMP/page" || :
+  case "$r" in
+    recorded) ok "Confirmed. The next  $(basename "$0") update $t  publishes this page for this plan; a further edit to either re-opens the gate." ;;
+    changed-while-confirming) die "nothing was recorded for $t — the itinerary or the page changed while you were confirming, so they are no longer the pair shown above. Re-run confirm." ;;
+    "refused terminal-required") die "confirm requires a terminal — it records a human decision, and there is deliberately no flag to skip it. Run it yourself:  $(basename "$0") confirm $t" ;;
+    "refused no-page") die "nothing was recorded for $t — it has no site page to confirm. Build it with /trip site, then run confirm." ;;
+    "refused keys") die "nothing was recorded for $t — a file the plan is keyed on, or the page, could not be read. Repair it, or rebuild the page with /trip site, then run confirm." ;;
+    "refused record") die "nothing was recorded for $t — $(change_confirmation_path "$t") is not a readable file. Rename it aside, keeping it, and run confirm again." ;;
+    *) die "nothing was recorded for $t — the confirmation could not be written (${r:-no answer}). Make the trip folder writable and run confirm again; the record is as it was." ;;
+  esac
+  return 0
+}
 
-  rec="$(change_confirmation_path "$trip_dir")"
-  rec_dg="$(_record_digest "$rec")"
-  if [ "$state" = none-pending ] && [ "$k" -lt "$t" ] && [ -n "$rec_dg" ] && [ "$rec_dg" != "$out_dg" ]; then
-    printf '\n  The approval record names another version of the plan (code %s). The plan going out is the published one (code %s), and its own approvals fall short, so the site would go on stating the other version'"'"'s code and update refuses to publish that.\n' "$(_code_prefix "$rec_dg")" "$(_code_prefix "$out_dg")"
-    printf '  Type CONFIRM to retire the record — it becomes a record of the published plan with no approval count, and the record it replaces is kept beside it: '
-    read -r ans || ans=""
-    if [ "${ans:-}" = "CONFIRM" ]; then
-      keep="$(mktemp "${rec}.replaced-XXXXXX")" || die "could not stage a copy of $rec — nothing was retired."
-      if ! cat "$rec" > "$keep"; then rm -f "$keep"; die "could not keep a copy of $rec — nothing was retired."; fi
-      tmp="$(mktemp "${rec}.XXXXXX")" || die "could not stage the retired record beside $rec — nothing was retired; the copy is at $keep."
-      if printf 'digest=%s\nconfirmed=%s\nreading=%s\n' "$out_dg" "$(_iso_now)" "$_ITINERARY_READING" > "$tmp" && mv -f "$tmp" "$rec"; then
-        ok "Retired. The approval record now names the published plan, with no approval count; the record it replaced is kept at $keep."
-      else
-        rm -f "$tmp"; die "could not write the retired record — $rec is as it was; the copy is at $keep."
-      fi
-    else
-      info "Left as it is — the approval record still names the other version of the plan."
+# THE ERASURE STEPS (design § 2.11; RCA plan § 33, A4 Q2). /trip-record's erase verb rewrites the plan's files, so the
+# plan's key changes and the group's approvals would be asked for again. erasure-prepare runs before it: every hosted
+# preview is taken down (an erased name may stand in one) and a private snapshot of the files the plan is keyed on is
+# made at <trip-dir>/.erasure-snapshot. erasure-finish runs after it: where the erase verb changed nothing but the
+# erased person's name, the approvals are carried over to the erased plan (erasure_carry_over), and the snapshot, which
+# still holds the name, is removed whatever the outcome. The erase verb's reach reports a snapshot left behind.
+erasure_snapshot_path() { printf '%s/.erasure-snapshot' "$1"; }
+cmd_erasure_prepare() { # <trip_dir>
+  local trip_dir="${1:?usage: erasure-prepare <trip-dir>}" snap out=""
+  trip_dir="$(resolve_trip_dir "$trip_dir")"
+  [ -d "$trip_dir" ] || die "no such trip dir$(trip_dir_where) — check the first argument after the command, which names the trip; it is not repeated here, in case a passphrase was typed in its place."
+  snap="$(erasure_snapshot_path "$trip_dir")"
+  if [ -e "$snap" ] || [ -L "$snap" ]; then
+    die "erasure-prepare refused — a snapshot from an earlier erasure-prepare stands at $snap, and it holds the plan as it was before an erasure. Run  $(basename "$0") erasure-finish $trip_dir  first (it removes the snapshot), then run erasure-prepare again. Nothing was changed."
+  fi
+  # The sweep takes the lock in its own process, so it runs before this command takes it.
+  out="$(erasure_preview_sweep "$trip_dir")" \
+    || { [ -z "$out" ] || printf '%s\n' "$out"; die "erasure-prepare: the hosted previews could not all be taken down (above), and an erased name may stand in one. No snapshot was made; run erasure-prepare again before the erase verb."; }
+  if [ "$out" = nothing-published ]; then info "This trip has never been published, so no preview is hosted."
+  elif [ -n "$out" ]; then printf '%s\n' "$out"; fi
+  _take_trip_lock "$trip_dir" erasure-prepare
+  mkdir -m 700 "$snap" || die "erasure-prepare: could not make the snapshot directory $snap. Nothing was kept; the previews are down."
+  if ! erasure_snapshot "$trip_dir" "$snap"; then
+    rm -rf "$snap"
+    die "erasure-prepare: could not snapshot the plan's files into $snap, so approvals could not be carried over after the erasure. The partial snapshot was removed; the previews are down. Run erasure-prepare again."
+  fi
+  ok "Ready for the erasure: the previews are down and the plan is snapshotted at $snap (it holds the plan as it stands, names included). Run /trip-record's erase verb now, then  $(basename "$0") erasure-finish $trip_dir , which carries the approvals over and removes the snapshot."
+}
+cmd_erasure_finish() { # <trip_dir>
+  local trip_dir="${1:?usage: erasure-finish <trip-dir>}" snap a="" b="" x k0 k1
+  trip_dir="$(resolve_trip_dir "$trip_dir")"
+  [ -d "$trip_dir" ] || die "no such trip dir$(trip_dir_where) — check the first argument after the command, which names the trip; it is not repeated here, in case a passphrase was typed in its place."
+  snap="$(erasure_snapshot_path "$trip_dir")"
+  [ -d "$snap" ] && [ ! -L "$snap" ] \
+    || die "erasure-finish: no snapshot from erasure-prepare stands at $snap, so no approvals can be carried over: the group is asked again for the erased plan, and their replies are recorded with  $(basename "$0") confirm $trip_dir . Nothing was changed."
+  _take_trip_lock "$trip_dir" erasure-finish
+  _gate_tmp erasure-finish
+  erasure_carry_over "$trip_dir" "$snap" > "$_GATE_TMP/carry" || :
+  { IFS= read -r a || :; IFS= read -r b || :; } < "$_GATE_TMP/carry"
+  rm -rf "$snap" || warn "erasure-finish: the snapshot at $snap could not be removed, and it holds the plan as it was before the erasure, names included. Remove it by hand."
+  case "$a" in
+    "carried "*)
+      ok "The approvals recorded for the plan before the erasure now count for the erased plan, which differs from it only in the erased name."
+      read -r x k0 k1 <<< "$b"
+      if [ "$x $k0" != "page-copy none" ] && [ -n "$k1" ]; then
+        info "The page as built still has to be confirmed for the erased plan: run  $(basename "$0") confirm $trip_dir  at a terminal, then  $(basename "$0") update $trip_dir  records and publishes it."
+      fi ;;
+    "no-carry unchanged") info "The erase verb did not change the files the plan is keyed on, so nothing needed carrying over." ;;
+    "no-carry "*) warn "erasure-finish: the approvals could not be carried over (${a#no-carry }): the group is asked again for the erased plan, and their replies are recorded with  $(basename "$0") confirm $trip_dir ." ;;
+    *) warn "erasure-finish: carrying the approvals over gave no answer it could read (${a:-nothing}): the group is asked again for the erased plan, and their replies are recorded with  $(basename "$0") confirm $trip_dir ." ;;
+  esac
+  [ ! -e "$snap" ] || return 1
+  ok "Snapshot removed."
+}
+
+# THE PAGE A ROTATION SERVES (design § 2.9, `rotate`; RCA plan § 33, H2). As update's choice — a confirmed new page, or the
+# published page with a fresh notice — and, where neither can be served, the published page by one of two further means,
+# so that revoking a key is never harder than it was before this version:
+#   as-published (R-a)  the working page, unstamped, where its page key is the record's page= — the page as published,
+#                       built before this version and so without the placeholders a stamp needs
+#   live (R-c)          the page the site serves now, decrypted under the key of record (or read as it is, where it is
+#                       not encrypted) and re-encrypted under the new key; with that key lost, rotate holds, and unpublish
+#                       still takes the site down
+# The gate's other undetermined rows hold, as every push does.
+_rotate_choice() { # <trip_dir> <site_html> <publish.check line>
+  local t="$1" tok row why v i p pr page="" plan="" cp
+  read -r tok row why <<< "$3"
+  case "$tok $row $why" in
+    "undetermined 12 placeholder") ;;
+    undetermined\ *) _gate_check_hold rotate "$t" "$3" ;;
+  esac
+  _PUSH_KIND=""; _PUSH_SRC=""; _PUSH_PLAN=""; _PUSH_PAGE=""; _PUSH_KEEP=""
+  v="$(itinerary_version_read "$t")"
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  if [ "$tok" != undetermined ] && publish_check_admits_page "$tok" "$why"; then
+    _PUSH_KIND=new; _PUSH_SRC="$2"; _PUSH_PLAN="$i"; _PUSH_PAGE="$p"
+    return 0
+  fi
+  pr="$(published_record_read "$t")"
+  case "$pr" in recorded\ *) read -r _ plan page _ <<< "$pr" ;; esac
+  if [ -n "$page" ] && [ "$tok" != undetermined ]; then
+    cp="$(published_page_for_key "$t" "$page")" || cp=""
+    if [ -z "$cp" ] && [ "$p" = "$page" ]; then cp="$2"; fi
+    if [ -n "$cp" ]; then
+      _PUSH_KIND=carry; _PUSH_SRC="$cp"; _PUSH_PLAN="$plan"; _PUSH_PAGE="$page"
+      return 0
     fi
   fi
+  if [ -n "$page" ] && [ "$p" = "$page" ]; then _PUSH_KIND=as-published; _PUSH_SRC="$2"; return 0; fi
+  _PUSH_KIND=live
   return 0
 }
 
@@ -6629,8 +8581,9 @@ cmd_rotate() { # <trip_dir> [--passphrase <new>]
   trip_dir="$(resolve_trip_dir "$trip_dir")"
   [ -d "$trip_dir" ] || die "no such trip dir$(trip_dir_where) — check the first argument after the command, which names the trip; it is not repeated here, in case a passphrase was typed in its place."
   _take_trip_lock "$trip_dir" rotate
-  local pf="$trip_dir/.passphrase" site_html pub_dir owner slug mine="" staged="" lease=""
-  [ "$supplied" = "1" ] || newp="$(gen_passphrase)"
+  local pf="$trip_dir/.passphrase" site_html pub_dir owner slug mine="" lease="" src oldp
+  [ "$supplied" = "1" ] || newp="$(gen_passphrase)" \
+    || die "rotate: the passphrase generator failed. Nothing was changed: $pf is exactly as it was."
   # These refusals come BEFORE anything is written: an aborted rotation must leave .passphrase
   # exactly as it was, and the clone without a commit of its own.
   [ "${#newp}" -ge 12 ] || die "rotate refused — the new passphrase is shorter than 12 characters. Nothing was changed: $pf is exactly as it was."
@@ -6638,11 +8591,12 @@ cmd_rotate() { # <trip_dir> [--passphrase <new>]
   prove_key_path "$pf"
   preflight; resolve_noreply_identity
   site_html="$(resolve_site_html "$trip_dir")"
-  # rotate re-publishes the same render, so it applies update's own guards itself, as the same one
-  # call line (S8; ADR-029, #719 and #2156): the approval gate, the render's approval-code guard, the
-  # baseline guard and the source check. All run before anything is cloned or written, so a refusal
-  # leaves .passphrase exactly as it was — with an itinerary change pending, confirm or revert it first,
-  # then rotate.
+  # rotate meets the same gate as update (design § 2.9) and carries the published page under the new key unless a
+  # confirmed pair is waiting (_rotate_choice). The gate and the source check run before anything is cloned or written,
+  # so a hold leaves .passphrase exactly as it was.
+  _gate_run "$trip_dir" rotate
+  _rotate_choice "$trip_dir" "$site_html" "$_GATE_LINE"
+  _push_staged_check "$trip_dir" rotate
   require_publish_guards "$trip_dir" "$site_html"
   pub_dir="$(ensure_pub_clone "$trip_dir")"
   owner="$(gh api user --jq '.login')"; slug="$(slug_for "$trip_dir")"
@@ -6670,9 +8624,23 @@ cmd_rotate() { # <trip_dir> [--passphrase <new>]
     *)
       die "rotate refused — could not establish whether the new passphrase opens the page the site serves now (the page could not be read from $pub_dir, or StatiCrypt could not be run). Nothing was changed: $pf is exactly as it was. Re-run rotate when it can." ;;
   esac
+  # The page this rotation serves (_rotate_choice): a confirmed new page, or the published page with a fresh notice, each
+  # stamped with the record it leaves staged; the published page as built, unstamped, where it has no placeholders yet
+  # (R-a); or the page the site serves now, read under the key of record (R-c). Every one is a page already published
+  # or confirmed, so revoking a key never publishes a page nobody has confirmed.
+  case "$_PUSH_KIND" in
+    new|carry) _push_stage "$trip_dir" rotate; src="$_GATE_TMP/page.html" ;;
+    as-published) src="$site_html" ;;
+    *)
+      oldp="$(unset STATICRYPT_PASSWORD; get_passphrase "$trip_dir" 2>/dev/null)" || oldp=""
+      { git -C "$pub_dir" show "$lease:index.html" > "$_GATE_TMP/live.html" 2>/dev/null \
+          && _live_page_plaintext "$_GATE_TMP/live.html" "$oldp" "$_GATE_TMP/live-page.html"; } \
+        || die "rotate held — the page the site serves could not be read under the key of record ($pf does not open it, or StatiCrypt could not run), and rotate carries that page under the new key rather than publish a page nobody has confirmed. Nothing was changed: $pf is exactly as it was. To revoke access anyway, take the site down with  $(basename "$0") unpublish $trip_dir"
+      src="$_GATE_TMP/live-page.html" ;;
+  esac
   # The new key is handed down explicitly, so the environment is never read for it
   # (GHSA-gmm2-v7rr-jq7r) — a set STATICRYPT_PASSWORD can no longer take a rotation's place.
-  encrypt_verify_commit "$pub_dir" "$site_html" "$newp" rotate mine
+  encrypt_verify_commit "$pub_dir" "$src" "$newp" rotate mine
   # Checked here, before the key is recorded, because the push below is leased and a leased push forces:
   # another command moving this clone between the read above and this commit must stop this run, not
   # rewind the site.
@@ -6692,22 +8660,229 @@ cmd_rotate() { # <trip_dir> [--passphrase <new>]
   kdir="$(dirname "$(resolve_key_path "$pf")")"
   { _flush_path "$kdir" && { [ "$kdir" = "$trip_dir" ] || _flush_path "$trip_dir"; }; } \
     || die "rotate: the new passphrase is recorded in $pf and the record that lets update finish this rotation is written beside it, but the directory holding them could not be flushed to disk, so a crash could still undo them. Nothing was pushed, and the site is still under the previous passphrase. Run update to finish the rotation: it publishes under the passphrase now recorded."
-  # The baseline record this push needs, staged now, after the key is recorded; between it and the
-  # push stands only the progress line below, which writes nothing to the trip (#1468 D-6). A
-  # refusal here is a push that did not happen: the new key is recorded, and update finishes the
-  # rotation. The digest of the plan this push carries comes back in `staged`, for the recorder.
-  stage_baseline_record "$trip_dir" "$site_html" rotate staged
-  info "New passphrase recorded in the trip's .passphrase. Pushing — if the push fails, re-run update to finish the rotation; until it succeeds, the previous passphrase may still open the site."
+  # From here the push may land, so a staged record stays whatever follows: update finishes it, or it holds (row 12).
+  _GATE_TWIN=""
+  info "New passphrase recorded in the trip's .passphrase. Pushing — if the push fails, the message that follows says how to finish the rotation; until it succeeds, the previous passphrase may still open the site."
   if ! push_trip_site "$pub_dir" "$mine" rotate "$lease"; then
-    die "rotate: the push to the per-trip repository failed — the site changed after this run read it, or the network did — and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too. $pf already holds the new passphrase, recorded before the push. Run update to finish the rotation: it re-reads the site first, and converges on whatever reached it under that passphrase. Until it succeeds, the previous passphrase may still open the site."
+    local stg=""
+    case "$_PUSH_KIND" in
+      new|carry) stg=" $(_push_staged_note "$trip_dir" 'the update that finishes the rotation')" ;;
+    esac
+    die "rotate: the push to the per-trip repository failed — the site changed after this run read it, or the network did — and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too. $pf already holds the new passphrase, recorded before the push.$stg Run update to finish the rotation: it re-reads the site first, and converges on whatever reached it under that passphrase. Until it succeeds, the previous passphrase may still open the site."
   fi
+  _preview_record_closed "$trip_dir" "$pub_dir" "$lease" "$mine" rotate
   _clear_pending_rotation "$trip_dir"
-  record_published_itinerary "$trip_dir" "$site_html" "$staged"
+  case "$_PUSH_KIND" in new|carry) _push_record "$trip_dir" rotate ;; esac
   ok "Updated: https://${owner}.github.io/${slug}/  (changes appear behind the passphrase prompt)"
   warn "Passphrase ROTATED — anyone you previously shared the site with must re-receive the new one. Earlier versions stay in the per-trip repository's history, readable to anyone holding an old passphrase; to withdraw them, unpublish (which deletes the repository) and publish again."
   warn_if_environment_differs "$newp"
   announce_passphrase_file "New passphrase" "$pf"
   printf '\n'
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# preview — host the open proposed change, encrypted under the trip's own passphrase, at preview/<N>/ in the
+# per-trip repository (design § 2.7), or with --remove take every hosted preview down. Not reached from main()
+# yet: it is built and graded here, and becomes a command when the gate is wired into the push path.
+#
+# Its own conditions are read before the clone, in this order, and the first that holds decides:
+#   P7  the gate's answer is undetermined (rows 12, 12a and 11): held, cause named. First, because a state the gate
+#       cannot read cannot be placed in any later row — a malformed declaration is itself a row-12 cause.
+#   P4  no approvers declared: refused; the organizer is the only approver.
+#   —   a rotation pending: refused. Before P2, because P2 can push, and a push would move the tip the rotation
+#       record binds.
+#   P2  the working itinerary is the published one (rows 1–3): any preview at the clone's tip is removed, then
+#       refused, as nothing is proposed.
+#   P3  the (itinerary, page) pair not confirmed: held on page.confirm. Before proposal.open, so it writes nothing.
+# Then proposal.open (idempotent: the same content is the same proposal) names N, and the push path runs: the
+# repository must exist and hold a site (P5); its root page at the recorded tip must carry StatiCrypt's payload,
+# read before any key (P6); the key must open the page at the fetched tip, with no pending-rotation exception (P6).
+# The commit may differ from its parent and from the fetched tip under preview/ only, with the root page's blob
+# unchanged, read from the two trees before the push. Every refusal after the commit takes it back first.
+# It calls no gate that refuses a pending change, stages and writes no published record, and writes no approval
+# and no page confirmation. Its writes are the proposal register's entry, the preview record and the push.
+# ─────────────────────────────────────────────────────────────────────────────
+_PREVIEW_TMP=""
+_preview_refuse_pending_rotation() { # <trip_dir>
+  local f
+  f="$(pending_rotation_path "$1")"
+  if [ -e "$f" ] || [ -L "$f" ]; then
+    die "preview refused — a rotation of this trip's passphrase has not finished: $f records it, and binds the site's current tip, which a preview push would move. Nothing was written, committed or pushed. Run update to finish the rotation first; it publishes under the passphrase now recorded."
+  fi
+  return 0
+}
+
+# A refusal after this run's commit: the commit is taken back first, and the message says whether it was.
+_preview_refuse() { # <pub_dir> <this run's own commit> <message>
+  if discard_own_commit "$1" "$2"; then
+    die "$3 This run took its own commit back out of $1."
+  fi
+  die "$3 This run could not confirm its own commit in $1 and take it back — another command may have committed on top of it. Remove $1 (it is cloned again from the published site) before re-running preview."
+}
+
+# The push half every preview push shares: fetch, the rewind and descent checks, the tree assertion, and for a
+# host push the key check and the key of record; then the leased push. Sets _PREVIEW_LEASE to the tip it bound.
+_PREVIEW_LEASE=""
+_preview_push() { # <trip_dir> <pub_dir> <owner/slug> <prior> <own> <host | remove> <own preview path | -> <passphrase | ->
+  local lease why kv tip src
+  _PREVIEW_LEASE=""
+  if ! git -C "$2" fetch --quiet origin main; then
+    [ "$8" = - ] || require_key_of_record "$1" "$8" "$2" "$5"
+    refuse_emptied_repository "$2" "$3" preview "$1" "$5"
+    _preview_refuse "$2" "$5" "preview: could not fetch the site's current state into $2, so its push could not be bound to it. Nothing was pushed; re-run preview when the site can be reached."
+  fi
+  lease="$(git -C "$2" rev-parse --verify -q refs/remotes/origin/main)" \
+    || _preview_refuse "$2" "$5" "preview: could not read the record of the remote in $2 (refs/remotes/origin/main), so its push could not be bound to what its checks read. Nothing was pushed."
+  if ! git -C "$2" merge-base --is-ancestor "$4" "$lease"; then
+    git -C "$2" update-ref refs/remotes/origin/main "$4" "$lease"
+    _preview_refuse "$2" "$5" "preview refused — the site's history was rewound after $2 last recorded it (pages withdrawn from another machine, say), and pushing now would publish them again. Nothing was pushed. Remove $2 (it is cloned again from the published site) and re-run preview."
+  fi
+  git -C "$2" merge-base --is-ancestor "$lease" "$5" \
+    || _preview_refuse "$2" "$5" "preview: this run's commit does not descend from the site's current tip, so its push could not be a fast-forward — another command or machine moved the site. Nothing was pushed by this run. Remove $2 (it is cloned again from the published site, so nothing is lost) and re-run preview."
+  why="$(_preview_tree_holds "$2" "$lease" "$5" "$6" "$7")" \
+    || _preview_refuse "$2" "$5" "preview refused — this run's commit $why, and a preview push may change nothing but paths under preview/ and must leave the root page as the site serves it. Nothing was pushed."
+  if [ "$6" = host ]; then
+    if [ -n "${STATICRYPT_PASSWORD:-}" ]; then src="STATICRYPT_PASSWORD"; else src="$1/.passphrase"; fi
+    tip="$(git -C "$2" rev-parse --short "$lease" 2>/dev/null)" || tip="$lease"
+    kv="$(_key_opens_live_page "$2" "$lease" "$8")"
+    case "$kv" in
+      opens) ;;
+      does-not-open)
+        _preview_refuse "$2" "$5" "preview refused — the key this run would encrypt under, from $src, does not open the page the site serves now ($3 at ${tip}), so a preview under it could be read by no one who holds the site's passphrase. Nothing was pushed. If you hold the passphrase that opens the site, put it in $1/.passphrase (or set STATICRYPT_PASSWORD to it) and re-run preview; if it is lost, run rotate, which sets a new passphrase and announces it." ;;
+      not-encrypted)
+        _preview_refuse "$2" "$5" "preview refused — the page the site serves now ($3 at ${tip}) is not encrypted, and a trip published in the clear gets no hosted preview. Nothing was pushed." ;;
+      *)
+        _preview_refuse "$2" "$5" "preview refused — could not establish whether the key this run would encrypt under opens the page the site serves now (the page could not be read from $2, or StatiCrypt could not be run). Nothing was pushed. Re-run preview when it can." ;;
+    esac
+    require_key_of_record "$1" "$8" "$2" "$5"
+  fi
+  if ! push_trip_site "$2" "$5" preview "$lease"; then
+    [ "$8" = - ] || require_key_of_record "$1" "$8" "$2" "$5" "Its push reported failure, and it may still have reached the site. Remove $2 (it is cloned again from the published site) and re-run preview."
+    _preview_refuse "$2" "$5" "preview: the push to the per-trip repository failed — the site changed after this run checked it, or the network did — and it may still have reached the site: a connection dropped after the server accepted a push reports failure here too."
+  fi
+  _PREVIEW_LEASE="$lease"
+  return 0
+}
+
+# Take every preview at the clone's tip down in one "Remove preview" commit, pushed with the lease; record each
+# change it removed with <cause>. A tip with no path under preview/ is left as it is: nothing committed or pushed.
+_preview_take_down() { # <trip_dir> <closed | remove>
+  local pub_dir owner slug prior mine=""
+  pub_dir="$(ensure_pub_clone "$1")"
+  owner="$(gh api user --jq '.login')"; slug="$(slug_for "$1")"
+  refuse_empty_repository "$pub_dir" "${owner}/${slug}" preview "$1"
+  require_publish_branch "$pub_dir" preview
+  prior="$(git -C "$pub_dir" rev-parse --verify -q refs/remotes/origin/main)" \
+    || die "preview: could not read the record of the remote in $pub_dir (refs/remotes/origin/main), so a rewind of the site could not be detected. Nothing was pushed. Remove $pub_dir (it is cloned again from the published site, so nothing is lost) and re-run preview."
+  if ! preview_remove_commit "$pub_dir" preview mine; then
+    info "No preview is hosted at the site's recorded tip in $pub_dir; nothing was removed, committed or pushed."
+    return 0
+  fi
+  _preview_push "$1" "$pub_dir" "${owner}/${slug}" "$prior" "$mine" remove - -
+  _preview_record_closed "$1" "$pub_dir" "$_PREVIEW_LEASE" "$mine" "$2"
+  ok "Preview removed from https://${owner}.github.io/${slug}/ — the root page is unchanged. Earlier previews stay in the repository's history, readable to anyone holding the passphrase they were encrypted under."
+  return 0
+}
+
+cmd_preview() { # <trip_dir> [--remove]
+  local trip_dir="${1:?usage: preview <trip-dir> [--remove]}"; shift || true
+  local remove=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --remove) remove=1 ;;
+      *) die "unknown option for preview (not echoed, in case it holds a passphrase); try --remove. Nothing was changed." ;;
+    esac
+    shift
+  done
+  trip_dir="$(resolve_trip_dir "$trip_dir")"
+  [ -d "$trip_dir" ] || die "no such trip dir$(trip_dir_where) — check the first argument after the command, which names the trip; it is not repeated here, in case a passphrase was typed in its place."
+  _take_trip_lock "$trip_dir" preview
+  require_passphrase_sources_agree "$trip_dir"
+  preflight; resolve_noreply_identity
+  if [ "$remove" = 1 ]; then
+    _preview_refuse_pending_rotation "$trip_dir"
+    _preview_take_down "$trip_dir" remove
+    return 0
+  fi
+
+  local site_html v i p pc tok row why pair line x n key sd st since ch pubd ref cnt src code
+  local pub_dir owner slug prior mine="" passphrase
+  site_html="$(resolve_site_html "$trip_dir")"
+  # The gate every push that carries a page runs (a staged record holds, then migration, then publish.check), under this command's lock.
+  _gate_run "$trip_dir" preview
+  v="$(itinerary_version_read "$trip_dir")"
+  i="$(_iv_field "$v" itinerary)"; p="$(_iv_field "$v" page)"
+  require_clean_build_sources "$trip_dir"
+
+  pc="$_GATE_LINE"
+  read -r tok row why <<< "$pc"
+  case "$tok" in
+    confirmed|unconfirmed|stale|none-pending) ;;
+    *) die "preview held — the approval state of this trip reads as undetermined, cause: ${why:-no answer}. Whether a change is proposed is not known, so nothing was written, committed or pushed. Repair what that cause names, then run preview again." ;;
+  esac
+  [ "${#i}" -eq 64 ] && [ "${#p}" -eq 64 ] \
+    || die "preview held — the approval state of this trip reads as undetermined, cause: keys. Nothing was written, committed or pushed."
+  [ "$(_approval_policy "$trip_dir")" = declared ] \
+    || die "preview refused — this trip declares no approvers, so the organizer is its only approver and a confirmed change publishes with update; there is no one to preview it for. Nothing was written, committed or pushed."
+  _preview_refuse_pending_rotation "$trip_dir"
+  case "$row" in
+    1|2|3)
+      _preview_take_down "$trip_dir" closed
+      die "preview refused — nothing is proposed: the working itinerary is the version the site publishes, so there is no change to preview." ;;
+  esac
+  pair="$(pair_confirmation_read "$trip_dir")"
+  case "$pair" in
+    "pair $i $p "*) ;;
+    *) die "preview held on page.confirm — the organizer has not confirmed that the page as built renders this itinerary version, and a preview is hosted only for a confirmed (itinerary, page) pair. Nothing was written, committed or pushed." ;;
+  esac
+
+  _PREVIEW_TMP="$(mktemp -d)" || die "preview: could not make a private temporary directory. Nothing was written, committed or pushed."
+  trap 'rm -rf "$_PREVIEW_TMP"; _release_trip_lock' EXIT
+  # proposal.open takes the per-trip lock in its own process; called here, in this one, it is the lock this
+  # command already holds. Its answer goes through a file, because a command substitution is another process.
+  proposal_open "$trip_dir" > "$_PREVIEW_TMP/proposal" \
+    || die "preview held — the proposal register could not be opened for this change. Nothing was committed or pushed."
+  line=""; IFS= read -r line < "$_PREVIEW_TMP/proposal" || :
+  case "$line" in
+    "proposal "*) read -r x n key x <<< "$line" ;;
+    "undetermined "*) die "preview held — the proposal register reads as undetermined, cause: ${line#undetermined }. Nothing was committed or pushed." ;;
+    *) die "preview held — the proposal register and the approval state disagree about whether a change is proposed (the register answered: ${line:-nothing}). Nothing was committed or pushed." ;;
+  esac
+  [ "$key" = "$i" ] \
+    || die "preview held — the itinerary changed while this run was reading it. Nothing was committed or pushed; run preview again."
+
+  pub_dir="$(ensure_pub_clone "$trip_dir")"
+  owner="$(gh api user --jq '.login')"; slug="$(slug_for "$trip_dir")"
+  refuse_empty_repository "$pub_dir" "${owner}/${slug}" preview "$trip_dir"
+  require_publish_branch "$pub_dir" preview
+  prior="$(git -C "$pub_dir" rev-parse --verify -q refs/remotes/origin/main)" \
+    || die "preview: could not read the record of the remote in $pub_dir (refs/remotes/origin/main), so a rewind of the site could not be detected. Nothing was pushed. Remove $pub_dir (it is cloned again from the published site, so nothing is lost) and re-run preview."
+  git -C "$pub_dir" show "$prior:index.html" > "$_PREVIEW_TMP/live.html" 2>/dev/null \
+    || die "preview refused — the page the site serves could not be read from $pub_dir at its recorded tip, so whether it is encrypted is not known. Nothing was encrypted, committed or pushed, and no key was read. Remove $pub_dir (it is cloned again from the published site) and re-run preview."
+  grep -q '"staticryptEncryptedMsgUniqueVariableName"' "$_PREVIEW_TMP/live.html" \
+    || die "preview refused — the page the site serves is not encrypted (this site was published --plaintext), and a trip published in the clear gets no hosted preview: an unencrypted one would put a plan the group has not approved in public, and an encrypted one would need a passphrase the group was never given. Nothing was encrypted, committed or pushed, and no key was read. The group reviews the change from the change summary."
+  require_key_for_update "$trip_dir"
+  passphrase="$(get_passphrase "$trip_dir")"
+
+  sd="$(stamp_data "$trip_dir" preview)"
+  read -r x st since ch pubd ref cnt src code <<< "$sd"
+  [ "$x" = stamp ] && [ "$st" = preview ] && [ "$ch" = "$n" ] && [ "$code" = "$(_carried_root "$trip_dir" "$i")" ] \
+    || die "preview held — the engine stamp for this preview could not be read (${sd:-no answer}). Nothing was encrypted, committed or pushed."
+  cp "$site_html" "$_PREVIEW_TMP/source.html" \
+    || die "preview: could not copy the page into a private temporary directory. Nothing was encrypted, committed or pushed."
+  [ "$(page_key_of "$_PREVIEW_TMP/source.html")" = "$p" ] \
+    || die "preview held — the page was rebuilt while this run was reading it, so the pair it confirmed is not the page it would encrypt. Nothing was encrypted, committed or pushed; run preview again."
+  stamp_page "$_PREVIEW_TMP/source.html" "$_PREVIEW_TMP/preview.html" "$st" "$since" "$ch" "$pubd" "$ref" "$cnt" "$src" "$code" \
+    || die "preview: the page could not be stamped as a preview. Nothing was encrypted, committed or pushed."
+
+  encrypt_verify_commit "$pub_dir" "$_PREVIEW_TMP/preview.html" "$passphrase" preview mine "preview/$n/index.html"
+  _preview_push "$trip_dir" "$pub_dir" "${owner}/${slug}" "$prior" "$mine" host "preview/$n/index.html" "$passphrase"
+  _preview_record_closed "$trip_dir" "$pub_dir" "$_PREVIEW_LEASE" "$mine" replaced
+  preview_record_hosted "$trip_dir" "$n" "$i" "$p" "$mine" \
+    || warn "the preview is hosted, but the local preview record could not be written, so it does not read this preview as hosted."
+  rm -rf "$_PREVIEW_TMP"; _PREVIEW_TMP=""
+  trap '_release_trip_lock' EXIT
+  ok "Preview of proposed change $n: https://${owner}.github.io/${slug}/preview/${n}/  (behind the site's passphrase; not approved, not published)"
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -6779,6 +8954,18 @@ build_to_published() { # <trip_dir> -> one cell
   if [ "$bp_twin" -eq 1 ]; then
     printf "UNDETERMINED: a push's record is outstanding"; return 0
   fi
+  # A record in this version's shape names the page it published (page=): CURRENT where the newest build is that page.
+  case "$(published_record_read "$trip_dir")" in
+    recorded\ *)
+      read -r _ _ bp_rec _ <<< "$(published_record_read "$trip_dir")"
+      bp_site="$(newest_site_html "$trip_dir")"
+      if [ -z "$bp_site" ]; then printf 'UNDETERMINED: no local render'; return 0; fi
+      bp_rel="${bp_site#"$trip_dir"/}"
+      bp_dg="$(page_key_of "$bp_site" 2>/dev/null)" || bp_dg=""
+      if [ -z "$bp_dg" ]; then printf 'UNDETERMINED: %s cannot be keyed' "$bp_rel"; return 0; fi
+      if [ "$bp_dg" = "$bp_rec" ]; then printf 'CURRENT'; else printf 'BEHIND: %s' "$bp_rel"; fi
+      return 0 ;;
+  esac
   bp_rec="$(_baseline_record "$(published_itinerary_path "$trip_dir")")"
   case "$bp_rec" in
     absent) printf 'UNDETERMINED: no push recorded'; return 0 ;;
@@ -6849,7 +9036,8 @@ cmd_list() { # (no args, beyond the shared --data-root seam main strips)
     if [ "$online" = "1" ]; then
       if gh repo view "$owner/$slug" >/dev/null 2>&1; then
         status="live"
-        pub_iso="$(gh api "repos/$owner/$slug/commits?per_page=1" --jq '.[0].commit.committer.date' 2>/dev/null || true)"
+        # The newest commit that touched the root page: a preview push moves the repository's tip, never the site.
+        pub_iso="$(gh api "repos/$owner/$slug/commits?path=index.html&per_page=1" --jq '.[0].commit.committer.date' 2>/dev/null || true)"
         pub_epoch="$(_epoch_of_iso "$pub_iso")"
       else
         status="not published"
@@ -6859,6 +9047,10 @@ cmd_list() { # (no args, beyond the shared --data-root seam main strips)
     # online or not (see build_to_published).
     printf '%-22s %-24s %-14s %-12s %-12s %s\n' \
       "$base" "$slug" "$status" "$(_ymd_of_epoch "$pub_epoch")" "$(_ymd_of_epoch "$edited_epoch")" "$(build_to_published "$trip_dir")"
+    # The page built before this version has no place for the approval notice, so every push holds until it is rebuilt.
+    case "$(migration_read "$trip_dir" 2>/dev/null)" in
+      *"site needed"*) printf '  ↳ needs /trip site — its page was built before this version; rebuild it, then confirm the rebuilt page at a terminal\n' ;;
+    esac
   done
   [ "$any" = "1" ] || info "No trips under $_lroot/trips/ — see trips/README.md to start one."
   [ "$any" != "1" ] || printf '%s\n' "build-to-published: the page as last pushed against the newest local build, compared by content; evaluated here, outside trip.freshness; report-only."
@@ -6949,6 +9141,8 @@ cmd_unpublish() { # <trip_dir> [--disable-pages-only] [--yes]
   info "Deleting $owner/${slug}…"
   gh repo delete "$owner/$slug" --yes >/dev/null 2>&1 \
     || die "delete failed — check the delete_repo scope and that you own $owner/$slug."
+  # Every hosted preview went with the repository; the local preview record says so.
+  _preview_record_unpublished "$trip_dir"
   # The local mirror now points at a deleted repo; remove it so a later publish starts clean.
   rm -rf "$trip_dir/.publish" 2>/dev/null || true
   ok "Deleted $owner/$slug — the site and its public repo name are gone."
@@ -7057,10 +9251,13 @@ main() {
     update)      cmd_update    "$@" ;;
     confirm)     cmd_confirm   "$@" ;;
     rotate)      cmd_rotate    "$@" ;;
+    preview)     cmd_preview   "$@" ;;
+    erasure-prepare) cmd_erasure_prepare "$@" ;;
+    erasure-finish)  cmd_erasure_finish  "$@" ;;
     list|status) cmd_list      "$@" ;;
     unpublish)   cmd_unpublish "$@" ;;
     -h|--help|help|"") usage 0 ;;
-    *) die "unknown subcommand — it is not repeated here, in case a passphrase was typed in its place (try: publish | update | confirm | rotate | list | unpublish)" ;;
+    *) die "unknown subcommand — it is not repeated here, in case a passphrase was typed in its place (try: publish | update | confirm | rotate | preview | erasure-prepare | erasure-finish | list | unpublish)" ;;
   esac
 }
 

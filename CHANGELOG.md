@@ -66,8 +66,8 @@ for word and gives the count back below the form's end-of-profile heading:
 - `skills/trip-record/SKILL.md` gains standing rules 22 and 23: the entry and rating writes, and an
   erasure's removal of its subject's entries file. `## profile` takes a returned count and rating
   after the merge, as an entry and never a change to the merge. The `erase` reach table gains rows
-  41 and 42, each `REACH`, removed with no tombstone, and its accounting reads 30 `REACH` + 8
-  `REPORT` + 4 `OUT` = 42 rows.
+  43 and 44, after 0.84.1's rows 41 and 42, each `REACH`, removed with no tombstone, and its
+  accounting reads 31 `REACH` + 9 `REPORT` + 4 `OUT` = 44 rows.
 - The card's give-back asks for the style names separated by a space, not a comma, and for each
   label bare, without the star, the bold marks or the colon, so the return reads as the suite's
   reader reads it.
@@ -192,15 +192,47 @@ the row was re-pinned at 27,293. It now measures 26,790. `reference/interview-ru
 the fence at 22,119 bytes. It measured 11,878 at 0.84.0, under the class floor; the rebuild took it
 to 19,985, and condition 7's bound on what a traveller loses within one style's draws to 20,108, so
 its row was seeded at that size plus its 10% headroom. `skills/trip-record/SKILL.md` grew 13,400 to
-492,100, beneath its 524,978 row, so its row was not re-pinned. The other fenced files this
+493,565, beneath its 524,978 row, so its row was not re-pinned. The other fenced files this
 release grew stand beneath their rows: `reference/data-architecture.md` grew 2,810 to 142,041,
 beneath 147,099; `reference/adr/ADR-045-interview-conversation-conduct.md` 2,159 to 73,675, beneath
 78,668; `reference/adr/ADR-012-people-library.md` 1,076 to 140,034, beneath 150,274;
-`templates/person-intake.template.md` 275 to 20,287, beneath 22,014; `CLAUDE.md` 246 to 91,244,
+`templates/person-intake.template.md` 275 to 20,287, beneath 22,014; `CLAUDE.md` 246 to 93,800,
 beneath 97,553; `reference/data-model.md` 158 to 237,347, beneath 246,314;
-`reference/site-layout-spec.md` 124 to 81,975, beneath 89,911; and `skills/trip/SKILL.md` 38 to
-115,175, beneath 118,008. No other fenced file grew, and
+`reference/site-layout-spec.md` 124 to 82,684, beneath 89,911; and `skills/trip/SKILL.md` 38 to
+104,801, beneath 118,008. No other fenced file grew, and
 `templates/traveler-intake.template.md` fell 107 to 21,067.
+
+## [0.84.1] — 2026-12-19 — An approval counts for the plan it names, and every page says which plan it carries
+
+**On a trip that declares approvers, an approval counts for the plan it names and for no other.**
+An approval line names the plan's code, which the publish script computes from the files the plan
+is keyed on, so a changed plan carries a different code and waits for its own approvals before it
+republishes. Every page the script pushes says which plan it carries:
+
+- The page `/trip site` builds carries placeholders for a notice and a version line, and every push
+  fills them in the copy it pushes, from the script's own records: the notice that a change is
+  waiting for approval or was recently published, and a version line with the change's number, its
+  dates, the plan's code and, on a trip that declares approvers, the approval count as the
+  organizer stated it. A page without the placeholders is held at the push, naming `/trip site`.
+- The organizer records each traveller's approval with the publish script's `confirm`, which
+  records one only from a terminal and refuses a command run without one. A change to the page
+  alone waits for the organizer's confirmation there, and for no approval.
+- `/trip-publish preview` hosts the proposed page, encrypted under the trip's key, beside the live
+  site at `preview/<n>/index.html`, carrying the proposal's number, the date it was built and its
+  code; `/trip-publish preview --remove` takes it down. A preview records no approval and publishes
+  nothing as approved.
+- After an upgrade, the first `publish`, `update`, `rotate`, `confirm` or `preview` on each trip
+  carries the trip's approval records over before it does anything else, and asks no traveller
+  anything. What it records, and what it asks of the organizer at a terminal, is in
+  `reference/publishing-runbook.md` § *After upgrading the engine*. On an active trip with declared
+  approvers whose `trip-context.md` lacks `### Effective Planning Days`, that run writes the block
+  once, by the derivation `/trip-record` uses, and never rewrites a block that is present.
+- On a published trip, `/trip-publish erasure-prepare` runs before `/trip-record erase` and
+  `/trip-publish erasure-finish` after it. The first takes the hosted previews down and keeps a
+  snapshot of the files the plan is keyed on; the second carries the recorded approvals over to the
+  erased plan where only erased values changed, and removes the snapshot.
+- On a trip that declares approvers, every page, a pre-plan page included, goes through the same
+  approval gate.
 
 ## [0.84.0] — 2026-12-04 — Travellers record what they disliked, and are told what earlier trips left on file
 
