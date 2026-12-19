@@ -35,7 +35,7 @@ After the push, `publish` enables Pages and prints the live URL plus **where the
 
 ## What the live page says about a change
 
-The page `/trip site` builds carries two placeholders, and every push fills them in the copy it pushes, from the trip's own records: the notice that a change is waiting for approval or was recently published, and a version line with the change's number, its dates, the plan's code and, on a trip that declares approvers, the approvals as the organizer stated them. The notice: after an edit, the live page shows the pending notice once `confirm` or `preview` proposes it; `update` before that shows none.
+The page `/trip site` builds carries two placeholders, and every push fills them in the copy it pushes, from the trip's own records: the notice that a change is waiting for approval, was recently published, or was proposed and not made, and a version line with the change's number, its dates, the plan's code and, on a trip that declares approvers, the approvals as the organizer stated them. The notice: after an edit, the live page shows the pending notice once `confirm` or `preview` proposes it; `update` before that shows none. When the plan is put back as it was published while the live page shows a change waiting, the next push says the proposed change was not made and the plan published on its date stands. That notice shows for 7 days from that push, by the reader's own clock when the page opens, the same whether or not the change had its approvals, and the published plan's date, approval count and code do not change; a change proposed, shown and dropped again starts its 7 days again. A change dropped before any push showed it waiting shows no notice.
 
 ## After upgrading the engine
 
@@ -45,6 +45,8 @@ The first `publish`, `update`, `rotate`, `confirm` or `preview` on each trip aft
 - **A change approved and not yet pushed.** It is recorded as an open proposal with its threshold met, and the approvals recorded for it count for it.
 - **A change still collecting approvals, or one whose approvals went stale.** It is recorded as an open proposal, the approvals recorded for it count for it, and the published plan is recorded as carried over.
 - **A state the run cannot read.** The trip is held, nothing is written, and the message names the reason.
+
+A change the live page showed as waiting before the upgrade, and dropped before a push by this version showed it, shows no notice that it was not made. One push while the change is still open closes that gap: its drop is announced from then on.
 
 A traveller's reply that names the plan's code as it stood before the upgrade is accepted by `confirm` and counts for the open proposal. Four cases ask you for one act at a terminal:
 

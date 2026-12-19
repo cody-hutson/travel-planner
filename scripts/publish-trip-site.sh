@@ -5847,14 +5847,20 @@ proposal_status() { # <trip_dir> <N>
   return 0
 }
 
-# THE PUBLISHED RECORD, `.published-itinerary`, in its plan=/page= shape: five lines, exactly once each, in this order.
+# THE PUBLISHED RECORD, `.published-itinerary`, in its plan=/page= shape: five lines, exactly once each, in this order,
+# and an optional sixth.
 #   plan=<itinerary key>  page=<page key>  published=<time>  refreshed=<time>  replaces=<key | none>
+#   notice=<pending | dropped> <change number> <time>
 # `published` is when this plan was first published, carried while the plan stays; `refreshed` is the last push;
-# `replaces` is the plan this one replaced, carried while the plan stays. A record carrying a `digest=` line and no
+# `replaces` is the plan this one replaced, carried while the plan stays; `notice`, where present, is what the push
+# that left the record told the site of a proposed change (notice_next). A record carrying a `digest=` line and no
 # `plan=` is the released scheme's (ADR-029), read here as `released` and left to migration; one carrying both is
-# unusable. Its staged twin is staged_record_path's, written and committed by the two writers below.
+# unusable, and so is one whose sixth line is not a notice line in that shape. Its staged twin is staged_record_path's,
+# written and committed by the two writers below. The parse's reading is the five fields; published_record_notice
+# reads the sixth.
+_NOTICE_RE='^(pending|dropped) [1-9][0-9]* [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
 _published_record_parse() { # <file> -> absent | unusable | released | recorded <plan> <page> <published> <refreshed> <replaces>
-  local f="$1" l n=0 last=0 bad=0 dg=0 pl=0 p="" g="" u="" r="" rp="" h='^[0-9a-f]{64}$'
+  local f="$1" l n=0 last=0 bad=0 dg=0 pl=0 p="" g="" u="" r="" rp="" nl="" h='^[0-9a-f]{64}$' nre="$_NOTICE_RE"
   local t='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
   if [ ! -e "$f" ] && [ ! -L "$f" ]; then printf 'absent'; return 0; fi
   if [ ! -f "$f" ] || [ ! -r "$f" ]; then printf 'unusable'; return 0; fi
@@ -5872,6 +5878,7 @@ _published_record_parse() { # <file> -> absent | unusable | released | recorded 
       3:published=*) u="${l#published=}" ;;
       4:refreshed=*) r="${l#refreshed=}" ;;
       5:replaces=*)  rp="${l#replaces=}" ;;
+      6:notice=*)    nl="${l#notice=}" ;;
       *)             bad=1 ;;
     esac
     if [ "$last" -eq 1 ]; then break; fi
@@ -5880,7 +5887,8 @@ _published_record_parse() { # <file> -> absent | unusable | released | recorded 
     case "$(_baseline_record "$f")" in absent|unusable|'') printf 'unusable' ;; *) printf 'released' ;; esac
     return 0
   fi
-  if [ "$bad" -eq 0 ] && [ "$dg" -eq 0 ] && [ "$n" -eq 5 ] && [[ "$p" =~ $h ]] && [[ "$g" =~ $h ]] && [[ "$u" =~ $t ]] \
+  if [ "$bad" -eq 0 ] && [ "$dg" -eq 0 ] && { [ "$n" -eq 5 ] || { [ "$n" -eq 6 ] && [[ "$nl" =~ $nre ]]; }; } \
+     && [[ "$p" =~ $h ]] && [[ "$g" =~ $h ]] && [[ "$u" =~ $t ]] \
      && [[ "$r" =~ $t ]] && { [ "$rp" = none ] || [[ "$rp" =~ $h ]]; }; then
     printf 'recorded %s %s %s %s %s' "$p" "$g" "$u" "$r" "$rp"
     return 0
@@ -5891,11 +5899,59 @@ _published_record_parse() { # <file> -> absent | unusable | released | recorded 
 published_record_read() { # <trip_dir> -> as _published_record_parse, of .published-itinerary
   _published_record_parse "$(published_itinerary_path "$1")"
 }
-# The stager: the record this push will leave, written to the staged twin. Prints its path and returns 0; returns 1,
-# writing nothing, where a key is off its shape, a staged record is already outstanding, or the record in place is
-# neither absent nor in this shape (a released record is migration's, an unusable one is held).
-published_record_stage() { # <trip_dir> <plan> <page> -> the staged path on stdout, or rc 1 with nothing written
-  local nx cur now pub rep tmp x2 x4 x6 h='^[0-9a-f]{64}$'
+# The notice line of a record in this version's shape; `none` where it carries none, or does not read in this shape.
+published_record_notice() { # <record file> -> none | pending <n> <time> | dropped <n> <time>
+  local l n=0 x=""
+  case "$(_published_record_parse "$1")" in recorded\ *) ;; *) printf 'none'; return 0 ;; esac
+  { while IFS= read -r l; do n=$((n+1)); if [ "$n" -eq 6 ]; then x="${l#notice=}"; fi; done < "$1"; } 2>/dev/null || :
+  if [[ "$x" =~ $_NOTICE_RE ]]; then printf '%s' "$x"; else printf 'none'; fi
+}
+# THE NOTICE LINE a push stages: what the site is told of a proposed change, from the register and the record in place.
+#   pending <n> <time>  change n is open against the plan this push leaves (stamp_data's open test); the time is carried
+#                       from the record in place where it says n is pending on the same plan, and is now otherwise
+#   dropped <n> <time>  none is open, the working copy is the plan this push leaves, the record in place says n is
+#                       pending on the same plan, and n was raised against that record's plan and is not the plan pushed:
+#                       the time is now, and the band's 7 days run from its date. Once staged it is carried byte for
+#                       byte while the record in place says so on the same plan and n is not the plan pushed.
+#   nothing             otherwise: a first publish, another plan published, or a record in place that says neither.
+# The same plan is the record's own plan, or a key carried over into the plan pushed (_carried_set). A pure read: it
+# prints nothing where an input does not read, takes no lock and writes nothing.
+notice_next() { # <trip_dir> <the plan this push leaves> -> pending|dropped <n> <time>, or nothing
+  local t="$1" p="$2" v i e cur cp="" cs="" cn="" ct="" ce k r same=no
+  v="$(itinerary_version_read "$t")"
+  case "$v" in undetermined*) return 0 ;; esac
+  i="$(_iv_field "$v" itinerary)"
+  cur="$(published_record_read "$t")"
+  case "$cur" in
+    recorded\ *)
+      read -r _ cp _ <<< "$cur"
+      read -r cs cn ct <<< "$(published_record_notice "$(published_itinerary_path "$t")")"
+      while IFS= read -r k; do if [ "$k" = "$cp" ]; then same=yes; fi; done <<< "$(_carried_set "$t" "$p")" ;;
+  esac
+  e="$(_proposal_find "$t" key "$i")"
+  if [ -n "$e" ] && [ "$i" != "$p" ]; then
+    if [ "$same" = yes ] && [ "$cs" = pending ] && [ "$cn" = "${e%% *}" ]; then printf 'pending %s %s' "$cn" "$ct"
+    else printf 'pending %s %s' "${e%% *}" "$(_iso_now)"; fi
+    return 0
+  fi
+  case "$cs" in pending|dropped) ;; *) return 0 ;; esac
+  ce="$(_proposal_find "$t" n "$cn")"
+  [ -n "$ce" ] || return 0
+  read -r _ k r _ <<< "$ce"
+  [ "$k" != "$p" ] || return 0
+  if [ "$cs" = pending ] && [ "$same" = yes ] && [ "$i" = "$p" ] && [ "$r" = "$cp" ]; then
+    printf 'dropped %s %s' "$cn" "$(_iso_now)"
+  elif [ "$cs" = dropped ] && [ "$same" = yes ]; then
+    printf 'dropped %s %s' "$cn" "$ct"
+  fi
+  return 0
+}
+# The stager: the record this push will leave, written to the staged twin, with the notice line it is given
+# (notice_next) as its sixth. Prints its path and returns 0; returns 1, writing nothing, where a key is off its shape, a
+# staged record is already outstanding, or the record in place is neither absent nor in this shape (a released record
+# is migration's, an unusable one is held).
+published_record_stage() { # <trip_dir> <plan> <page> [<notice line>] -> the staged path on stdout, or rc 1 with nothing written
+  local nx cur now pub rep tmp x2 x4 x6 nt="${4:-}" h='^[0-9a-f]{64}$'
   [[ "$2" =~ $h ]] && [[ "$3" =~ $h ]] || return 1
   nx="$(staged_record_path "$1")"
   if [ -e "$nx" ] || [ -L "$nx" ]; then return 1; fi
@@ -5909,7 +5965,8 @@ published_record_stage() { # <trip_dir> <plan> <page> -> the staged path on stdo
     *) return 1 ;;
   esac
   tmp="$(mktemp "$nx.XXXXXX")" || return 1
-  if printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s\n' "$2" "$3" "$pub" "$now" "$rep" > "$tmp" && mv -f "$tmp" "$nx"; then
+  if printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s\n' "$2" "$3" "$pub" "$now" "$rep" > "$tmp" \
+     && { [ -z "$nt" ] || printf 'notice=%s\n' "$nt" >> "$tmp"; } && mv -f "$tmp" "$nx"; then
     printf '%s' "$nx"
     return 0
   fi
@@ -6175,8 +6232,10 @@ publish_check_admits_page() { # <token> <reason> -> rc 0 | 1
 #   site     the record this push leaves: <record file> where one is given, else the staged twin where one is staged,
 #            else the published record. state from
 #            stamp_state_of — a proposal is open where the register holds the working version and it is not the
-#            published plan; the published version replaced one where `replaces` is not none. since: the open
-#            proposal's summary date, or its own date where it has none, when pending; the publish date when updated.
+#            published plan; the published version replaced one where `replaces` is not none; a change was dropped
+#            where that record's notice line reads dropped. since: the open proposal's summary date, or its own date
+#            where it has none, when pending; the date of the notice line's time when dropped; the publish date when
+#            updated.
 #            change: the published plan's entry number. count and source: the tally's k for the published plan, every
 #            key carried over into it counted as it, and organizer-stated on a declared trip, `-` `-` otherwise. code:
 #            the published plan, or, where it was carried over, the code it was first shared under (_carried_root).
@@ -6184,7 +6243,7 @@ publish_check_admits_page() { # <token> <reason> -> rc 0 | 1
 #            was carried over, the code it was first shared under (_carried_root); nothing else.
 stamp_data() { # <trip_dir> <site | preview> [<record file>]
   local t="$1" mode="$2" v i reg pol nx pr plan=none page pub="" ref="" rep=none e pe n st since=- cnt=- src=- k th s
-  local open=no rp=no out today ed et code
+  local open=no rp=no dr=no rf dn out today ed et code
   case "$mode" in site|preview) ;; *) printf 'undetermined mode\n'; return 0 ;; esac
   v="$(itinerary_version_read "$t")"
   case "$v" in undetermined*) printf 'undetermined keys\n'; return 0 ;; esac
@@ -6195,12 +6254,13 @@ stamp_data() { # <trip_dir> <site | preview> [<record file>]
   if [ "$pol" = malformed ]; then printf 'undetermined sidecar\n'; return 0; fi
   nx="$(staged_record_path "$t")"
   if [ "$mode" = site ] && [ -n "${3:-}" ]; then
-    pr="$(_published_record_parse "$3")"
+    rf="$3"
   elif [ "$mode" = site ] && { [ -e "$nx" ] || [ -L "$nx" ]; }; then
-    pr="$(_published_record_parse "$nx")"
+    rf="$nx"
   else
-    pr="$(published_record_read "$t")"
+    rf="$(published_itinerary_path "$t")"
   fi
+  pr="$(_published_record_parse "$rf")"
   case "$pr" in
     recorded\ *) read -r _ plan page pub ref rep <<< "$pr" ;;
     absent) ;;
@@ -6219,12 +6279,17 @@ stamp_data() { # <trip_dir> <site | preview> [<record file>]
     n="${pe%% *}"
     if [ -n "$e" ] && [ "$i" != "$plan" ]; then open=yes; fi
     if [ "$rep" != none ]; then rp=yes; fi
-    st="$(stamp_state_of "$open" "$rp" no)" || { printf 'undetermined state\n'; return 0; }
+    dn="$(published_record_notice "$rf")"
+    case "$dn" in dropped\ *) dr=yes ;; esac
+    st="$(stamp_state_of "$open" "$rp" "$dr")" || { printf 'undetermined state\n'; return 0; }
     case "$st" in
       pending)
         read -r _ _ _ et ed <<< "$e"
         since="$ed"
         if [ "$since" = none ]; then since="${et:0:10}"; fi ;;
+      dropped)
+        read -r _ _ et <<< "$dn"
+        since="${et:0:10}" ;;
       updated) since="${pub:0:10}" ;;
     esac
     if [ "$pol" = declared ]; then
@@ -7407,14 +7472,16 @@ _push_staged_check() { # <trip_dir> <verb>
   esac
   _gate_migration_hold "$2" "$1" "held staged-record"
 }
-# The staged record as a push that finishes it leaves it: every line the same, refreshed= now. rc 1 where it no longer
-# reads in this version's shape, or no longer records the plan and the page this run pushes.
-_staged_record_refreshed() { # <trip_dir> -> five lines on stdout
-  local sr plan page pub rep
+# The staged record as a push that finishes it leaves it: every line the same, its notice line among them, refreshed=
+# now. rc 1 where it no longer reads in this version's shape, or no longer records the plan and the page this run pushes.
+_staged_record_refreshed() { # <trip_dir> -> five lines, or six with the notice line, on stdout
+  local sr plan page pub rep nt
   sr="$(_published_record_parse "$(staged_record_path "$1")")"
   case "$sr" in recorded\ *) read -r _ plan page pub _ rep <<< "$sr" ;; *) return 1 ;; esac
   [ "$plan" = "$_PUSH_PLAN" ] && [ "$page" = "$_PUSH_PAGE" ] || return 1
+  nt="$(published_record_notice "$(staged_record_path "$1")")"
   printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=%s\n' "$plan" "$page" "$pub" "$(_iso_now)" "$rep"
+  if [ "$nt" != none ]; then printf 'notice=%s\n' "$nt"; fi
 }
 # What a failed push says of the record it staged: the run it names finishes the push with it while the plan and the page
 # stay as this run pushed them, and anything else holds on it until confirm.
@@ -7444,10 +7511,11 @@ _push_stage_held() { # <trip_dir> <verb> -> never returns
   esac
   die "$m: a file could not be made or moved in the trip folder. Make the trip folder writable, and free space on its disk if it is full, then run $v again. Nothing was pushed."
 }
-# The record this push leaves, staged, and the page it serves, stamped into $_GATE_TMP/page.html. A new plan is opened in
-# the proposal register first (proposal.open names it where it is there already), because the stamp names its entry.
+# The record this push leaves, staged with the notice line notice_next gives it, and the page it serves, stamped into
+# $_GATE_TMP/page.html. A new plan is opened in the proposal register first (proposal.open names it where it is there
+# already), because the stamp names its entry.
 _push_stage() { # <trip_dir> <verb>
-  local t="$1" vb="$2" line="" nx sd x st since ch pubd ref cnt src code
+  local t="$1" vb="$2" line="" nx nt sd x st since ch pubd ref cnt src code
   if [ "$_PUSH_KIND" = new ]; then
     proposal_open "$t" > "$_GATE_TMP/proposal" \
       || die "$vb held — the proposal register could not be opened for this plan. Nothing was pushed."
@@ -7465,7 +7533,8 @@ _push_stage() { # <trip_dir> <verb>
       || die "$vb held — the publish record staged at $(staged_record_path "$t") could not be read again to finish its push. Nothing was pushed."
     sd="$(stamp_data "$t" site "$_GATE_TMP/staged")"
   else
-    nx="$(published_record_stage "$t" "$_PUSH_PLAN" "$_PUSH_PAGE")" \
+    nt="$(notice_next "$t" "$_PUSH_PLAN")"
+    nx="$(published_record_stage "$t" "$_PUSH_PLAN" "$_PUSH_PAGE" "$nt")" \
       || _push_stage_held "$t" "$vb"
     _GATE_TWIN="$nx"
     sd="$(stamp_data "$t" site)"

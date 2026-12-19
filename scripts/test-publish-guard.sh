@@ -15092,25 +15092,39 @@ s37_pr_form() { # <form> <trip> <I> <P> -> .published-itinerary written in that 
     dir)      mkdir "$f" ;;
     dangling) ln -s "$2/no-such-record" "$f" ;;
     good)     s37_pub "$2" "$3" "$4" ;;
+    notice)   s37_pub "$2" "$3" "$4"; printf 'notice=dropped 2 %s\n' "$S37_NOW" >> "$f" ;;
+    noticest) s37_pub "$2" "$3" "$4"; printf 'notice=updated 2 %s\n' "$S37_NOW" >> "$f" ;;
+    noticen)  s37_pub "$2" "$3" "$4"; printf 'notice=dropped 02 %s\n' "$S37_NOW" >> "$f" ;;
+    noticet)  s37_pub "$2" "$3" "$4"; printf 'notice=dropped 2 2027-06-10\n' >> "$f" ;;
+    notice7)  s37_pub "$2" "$3" "$4"; printf 'notice=dropped 2 %s\nnotice=dropped 2 %s\n' "$S37_NOW" "$S37_NOW" >> "$f" ;;
   esac
 }
+# The sixth line (design § 2.1): a record with a well-formed notice line reads recorded with the same five fields, and
+# published_record_notice reads the line; a notice line of another state, a padded number or a bare date, or a
+# seventh line, reads unusable; a five-line record's notice reads none.
 s37_pr() { # one verdict
-  local t i="" p="" form got want bad="" n=0
-  s37_def S37-PR published_record_read || return 0
+  local t i="" p="" form got want nr bad="" n=0
+  s37_def S37-PR published_record_read published_record_notice || return 0
   t="$(s37_trip PR)"; read -r i p <<<"$(s37_ip "$t")"
-  for form in absent released legacy garbage both swapped missing extra upper reps time nonl dir dangling good; do
+  for form in absent released legacy garbage both swapped missing extra upper reps time nonl dir dangling good \
+              notice noticest noticen noticet notice7; do
     s37_pr_form "$form" "$t" "$i" "$p"
     got="$(published_record_read "$t" 2>/dev/null)"; n=$((n+1))
     case "$form" in
       absent) want=absent ;;
       released|legacy) want=released ;;
-      good) want="recorded $i $p $S37_T1 $S37_T2 none" ;;
+      good|notice) want="recorded $i $p $S37_T1 $S37_T2 none" ;;
       *) want=unusable ;;
     esac
     [ "$got" = "$want" ] || bad="$bad $form=[$got]"
+    nr="$(published_record_notice "$t/.published-itinerary" 2>/dev/null)"
+    case "$form" in
+      notice) [ "$nr" = "dropped 2 $S37_NOW" ] || bad="$bad $form:notice=[$nr]" ;;
+      good|noticest) [ "$nr" = none ] || bad="$bad $form:notice=[$nr]" ;;
+    esac
   done
   if [ -n "$i" ] && [ -z "$bad" ]; then
-    PASS "S37-PR: over $n forms the reader reads absent, a released digest= record (64 hex or legacy) as released, the five lines in order as recorded with each value, and every other form unusable — a bad released digest, plan= beside digest=, lines out of order, missing or extra, an uppercase key, a bad replaces or time, no final newline, a directory and a dangling link"
+    PASS "S37-PR: over $n forms the reader reads absent, a released digest= record (64 hex or legacy) as released, the five lines in order as recorded with each value, the five lines and a well-formed notice line as recorded with the same five values, and every other form unusable — a bad released digest, plan= beside digest=, lines out of order, missing or extra, an uppercase key, a bad replaces or time, no final newline, a directory, a dangling link, and a sixth line naming another state, a padded change number or a bare date, or followed by a seventh; the notice reader reads the line, and none on a five-line record"
   else
     FAIL "S37-PR: read wrongly:$bad"
   fi
@@ -15252,7 +15266,7 @@ s37_sd() { # one verdict
   local i="" p="" t fx got want bad="" n=0
   s37_def S37-SD stamp_data stamp_data_ok || return 0
   t="$(s37_trip SD-k)"; read -r i p <<<"$(s37_ip "$t")"
-  for fx in none upd pend pendq count staged earlier unreg norec rel; do
+  for fx in none upd pend pendq count staged earlier drop dropup dropopen unreg norec rel; do
     t="$(s37_trip "SD-$fx")"
     case "$fx" in
       none)    s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1"; s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" none
@@ -15271,6 +15285,16 @@ s37_sd() { # one verdict
                want="stamp updated 2027-06-10 2 2027-06-10 2027-06-10 - - $i" ;;
       earlier) s37_rege "$t" 1 "$i" none; s37_rege "$t" 2 "$S37_K1" "$i"; s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" "$S37_K1"
                want="stamp updated 2026-08-28 1 2026-08-28 2026-08-29 - - $i" ;;
+      drop)    s37_rege "$t" 1 "$i" none; s37_rege "$t" 2 "$S37_K1" "$i"; s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" none
+               printf 'notice=dropped 2 2027-06-04T08:00:00Z\n' >> "$t/.published-itinerary"
+               want="stamp dropped 2027-06-04 1 2026-08-28 2026-08-29 - - $i" ;;
+      dropup)  s37_rege "$t" 1 "$S37_K2" none; s37_rege "$t" 2 "$i" "$S37_K2"; s37_rege "$t" 3 "$S37_K1" "$i"
+               s37_pub "$t" "$i" "$p" "$S37_T1" "$S37_T2" "$S37_K2"
+               printf 'notice=dropped 3 2027-06-04T08:00:00Z\n' >> "$t/.published-itinerary"
+               want="stamp dropped 2027-06-04 2 2026-08-28 2026-08-29 - - $i" ;;
+      dropopen) s37_rege "$t" 1 "$S37_K1" none; s37_rege "$t" 2 "$i" "$S37_K1" "$S37_T2" 2026-08-29; s37_pub "$t" "$S37_K1" "$p"
+               printf 'notice=dropped 2 2027-06-04T08:00:00Z\n' >> "$t/.published-itinerary"
+               want="stamp pending 2026-08-29 1 2026-08-28 2026-08-29 - - $S37_K1" ;;
       unreg)   s37_rege "$t" 1 "$S37_K1" none; s37_pub "$t" "$S37_K3" "$p"
                want='undetermined unregistered' ;;
       norec)   s37_rege "$t" 1 "$i" none
@@ -15282,7 +15306,7 @@ s37_sd() { # one verdict
     [ "$got" = "$want" ] && s37_sd_ok "$got" || bad="$bad $fx=[$got]"
   done
   if [ -n "$i" ] && [ -z "$bad" ]; then
-    PASS "S37-SD: over $n states the site stamp reads none, updated with the publish date, pending with the open proposal's summary date or else its own date, a declared count from the tally with its source, the staged record before the committed one, and an earlier version republished as updated under its own change number; a published key with no entry, no record and a released record read undetermined; each stamp is admitted by stamp_data_ok"
+    PASS "S37-SD: over $n states the site stamp reads none, updated with the publish date, pending with the open proposal's summary date or else its own date, a declared count from the tally with its source, the staged record before the committed one, an earlier version republished as updated under its own change number, dropped since the date of the record's dropped line (over updated on a plan that replaced another), and pending over that line with a proposal open; a published key with no entry, no record and a released record read undetermined; each stamp is admitted by stamp_data_ok"
   else
     FAIL "S37-SD: read wrongly:$bad"
   fi
@@ -15445,6 +15469,12 @@ while IFS='|' read -r s37mid s37mwhat s37mfn s37marm; do
   # shellcheck disable=SC2086  # the arm and its argument, split on purpose
   s33_mut "$s37mid" "$s37mwhat" "$s37mfn" $s37marm
 done <<<"$S37_MUTS"
+s37_m_prn()   { s39_srcrw _published_record_parse '{ [ "$n" -eq 6 ] && [[ "$nl" =~ $nre ]]; }' '[ "$n" -eq 6 ]'; }
+s37_m_sdd()   { s39_srcrw stamp_data 'case "$dn" in dropped\ *) dr=yes ;; esac' ':'; }
+s37_m_sdds()  { s39_srcrw stamp_data 'read -r _ _ et <<< "$dn"' 'et="$pub"'; }
+s39_mut_limb "S37-PR-notice-mut" "the record's sixth line admitted whatever follows notice=" s37_m_prn s37_pr 'noticest=[recorded' </dev/null
+s39_mut_limb "S37-SD-drop-mut" "stamp_data reading no dropped line in the record" s37_m_sdd s37_sd 'drop=[stamp none' </dev/null
+s39_mut_limb "S37-SD-dsince-mut" "stamp_data dating a dropped notice from the publish date" s37_m_sdds s37_sd 'drop=[stamp dropped 2026-08-28' </dev/null
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group S, S38 — THE PREVIEW'S PUSH AND ITS LIFETIME (design § 2.7): the preview subcommand end to end against a
@@ -24603,7 +24633,7 @@ s40pu9() { s40pu_assert 9 "decision-table row 9 (no approvers; the plan moved, t
   r9c 'confirmed 9 page-confirmed' now 2 -; }
 s40pu10() { s40pu_assert 10 "decision-table row 10 (no approvers; both moved, one confirmation covering both): update pushes the new page; $S40PU_SAYS, published now and replacing the outgoing plan, with the updated notice" \
   r10c 'confirmed 10 page-confirmed' now 2 -; }
-s40pu_m_stage()  { s39_srcrw _push_stage 'nx="$(published_record_stage "$t" "$_PUSH_PLAN" "$_PUSH_PAGE")"' 'nx=""'; }
+s40pu_m_stage()  { s39_srcrw _push_stage 'nx="$(published_record_stage "$t" "$_PUSH_PLAN" "$_PUSH_PAGE" "$nt")"' 'nx=""'; }
 s40pu_m_commit() { s39_srcrw _push_record 'if ! published_record_commit "$t"; then' 'if ! :; then'; }
 s40pu_m_copy()   { s39_srcrw _push_record 'keep_published_page "$t" "$_PUSH_SRC"' ': "$t" "$_PUSH_SRC"'; }
 s40pu_m_stamp()  { s39_srcrw _push_stage 'stamp_page "$_PUSH_SRC" "$_GATE_TMP/page.html"' 'cp "$_PUSH_SRC" "$_GATE_TMP/page.html"; :'; }
@@ -24631,7 +24661,7 @@ s40pu10 </dev/null; s40pu_reds 10 s40pu10
 #   PU4u  the working plan is never proposed: no register entry names it, before update or after, and the page goes out
 #         with no notice.
 # Limbs, in order: gate (publish_check prints row 4's line in S37_DTAB), landed, record, copy and stamped, as for
-# S40-PU1; then
+# S40-PU1, PU4's record carrying the notice line notice_next stages for proposal 2 (pending 2, dated now); then
 #   register  PU4: proposal 2 stands for the working plan; PU4u: no entry names the working plan
 #   notice    the page served carries the pending notice's block (PU4), or does not (PU4u). CONTROL: that block is read
 #             from the same copy stamped pending, and is absent from the unstamped copy
@@ -24670,6 +24700,7 @@ s40pu4_cell() { # <open | never> -> S40PU_WHY, empty where it holds
     S40PU_WHY=" r4z:CONTROL:the-working-plan-is-registered-before-the-push"; return 0
   fi
   want="$(printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none' "$S37_K1" "$p" "$S37_T1" "$S37_NOW")"
+  [ "$1" != open ] || want="$want"$'\n'"notice=pending 2 $S37_NOW"
   pd="${S37_T1:0:10}"; rd="${S37_NOW:0:10}"
   s38_key "$t" "$S38_PHRASE"; b="$(s38_bare "$t")"; L="$(s38_tip "$b")"
   kp="$(published_page_copy_path "$t")"
@@ -24733,6 +24764,283 @@ s39_mut_limb "S40-PU4-notice-mut" "the open-proposal test removed from stamp_dat
 s40pu4u </dev/null
 s39_mut_limb "S40-PU4u-open-mut" "stamp_data reading a proposal as open wherever the working plan is not the published one, with no register entry for it" \
   s40pu4_m_open s40pu4u 'a-pending-notice-went-out-with-no-proposal-open' </dev/null
+# S40-ND1 to -ND6 and S39-ND — THE DROPPED NOTICE (design § 2.3, notice_next; § 3, the stamp's dropped state). A push
+# stages the record's notice line from the register and the record in place: pending while a change is open, dropped
+# once a change the site announced was dropped, carried while the plan stands, and nothing otherwise. ND1 to ND4 grade
+# the line as real pushes write it, on a declared trip (threshold 1, no approval on file) published on its own plan,
+# its register holding that plan as change 1, given a bare remote whose root page opens under the key of record. A
+# change is raised by editing the itinerary and opening proposal 2 as confirm opens it; update then pushes on row 4
+# (row 5 where the change is approved), carrying the published page. It is dropped by restoring the itinerary byte for
+# byte. The clock reads S37_NOW at the first push, then each S40ND time in turn. ND5, ND6 and S39-ND build the record
+# and the register by hand in the two shapes ND1 and ND2 show a push writes.
+#   ND1  two pushes while proposal 2 is open each leave notice=pending 2, dated the first push; the second carries it
+#   ND2  the drop. CONTROL: the push while proposal 2 was open served is-pending. After the return the push leaves
+#        notice=dropped 2 dated that push, published= byte for byte and nothing staged, adds no ledger line and writes
+#        no pair record, and serves the kept copy stamped dropped since that date: its band carries the publish date,
+#        its version line the published plan's change 1, count and code. Cells: short (the gate reading row 4);
+#        met, proposal 2 approved to its threshold before the return (row 5), which reads the same; rotate, the drop
+#        pushed by rotate; again, proposal 2 raised, announced and dropped a second time, which dates the second drop
+#   ND3  a change raised and dropped before any push announced it (a five-line record beside an entry already
+#        reverted, as a trip published before the notice line leaves it) stages no line, and the page goes out with
+#        no notice
+#   ND4  a later push carries the dropped line and published= byte for byte, and the page stays dropped since the drop
+#   ND5  another plan published stages no line (CONTROL: with the published plan staying, the same record carries
+#        it); a revert of a published change, announced and then dropped, stages no line and reads updated
+#   ND6  a push that failed with the dropped line staged, finished later, commits that line with its own date
+#   S39-ND  an erasure carry-over made after the return keeps the line and its date, through the carried alias
+#        (CONTROL: with no alias the erased plan is another plan, and nothing is carried)
+S40ND_T2='2027-06-11T09:00:00Z'; S40ND_T3='2027-06-12T09:00:00Z'; S40ND_T4='2027-06-15T09:00:00Z'; S40ND_T5='2027-06-18T09:00:00Z'
+s40nd_trip() { # <name> -> S40ND_TRIP the trip, S40ND_I and S40ND_P its keys; S40ND_TRIP empty where it could not be made
+  local t
+  S40ND_TRIP=""; S40ND_I=""; S40ND_P=""
+  t="$(s37_trip "s40nd-$1-$RANDOM")"
+  [ -n "$t" ] || return 0
+  read -r S40ND_I S40ND_P <<<"$(s37_ip "$t")"
+  [ "${#S40ND_I}" -eq 64 ] && [ "${#S40ND_P}" -eq 64 ] || return 0
+  s37_decl "$t" 1 a; s37_pub "$t" "$S40ND_I" "$S40ND_P"
+  { printf 'proposal 1 %s none %s none\n' "$S40ND_I" "$S37_T1"; s37_files "$t"; } > "$t/.proposals"
+  s38_repo "$t" "$S38_PHRASE" || return 0
+  s38_key "$t" "$S38_PHRASE"
+  cp "$t/outputs/final-itinerary.md" "$t.itinerary" || return 0
+  S40ND_TRIP="$t"
+}
+s40nd_raise() { # <trip> -> the itinerary edited and its change opened as confirm opens it; S40ND_I2 the edited key
+  printf '\nA proposed change.\n' >> "$1/outputs/final-itinerary.md"
+  read -r S40ND_I2 _ <<<"$(s37_ip "$1")"
+  ( s37_now; proposal_open "$1" ) >/dev/null 2>&1
+}
+s40nd_return() { cp "$1.itinerary" "$1/outputs/final-itinerary.md"; }   # <trip> -> the itinerary restored byte for byte
+s40nd_push() { # <trip> <update | rotate> <clock> -> the command run as s38_run runs it, the clock reading <clock> and the
+               # page handed to the encryption kept at <trip>.served.html; S40ND_RC, S40ND_OUT, S40ND_REC, S40ND_PG
+  S40ND_NOW="$3"; S40ND_CAP="$1.served.html"; rm -f "$S40ND_CAP"
+  S40ND_OUT="$( ( s38_env
+                  _iso_now() { printf '%s' "$S40ND_NOW"; }
+                  _live_page_plaintext() { s21r_open "$@"; }
+                  encrypt_to_tmp() {
+                    local e
+                    cp "$1" "$S40ND_CAP" || return 1
+                    e="$(mktemp -d "$WORK/enc.XXXXXX")"; s38_encfile "$e/index.html" "$2"
+                    printf 'enc\n' >> "$S38_NPXLOG"; printf '%s' "$e"
+                  }
+                  set -eo pipefail; "cmd_$2" "$1" ) 2>&1 </dev/null )"; S40ND_RC=$?
+  S40ND_REC="$(s37_rec "$1" .published-itinerary)"
+  S40ND_PG=""; if [ -f "$S40ND_CAP" ]; then S40ND_PG="$(cat "$S40ND_CAP")"; fi
+}
+s40nd_rec() { # <refreshed> [notice line] -> the record a push leaves on the trip's own plan, published S37_T1
+  printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none' "$S40ND_I" "$S40ND_P" "$S37_T1" "$1"
+  if [ -n "${2:-}" ]; then printf '\nnotice=%s' "$2"; fi
+}
+s40nd_landed() { # <what> <want record> -> what failed, or nothing
+  if [ "$S40ND_RC" -ne 0 ]; then printf ' %s:not-landed(rc=%s)[%s]' "$1" "$S40ND_RC" "$(printf '%s' "${S40ND_OUT##*ERROR:}" | cut -c1-200)"
+  elif [ "$S40ND_REC" != "$2" ]; then printf ' %s:the-record-left[%s](want [%s])' "$1" "${S40ND_REC//$'\n'/ | }" "${2//$'\n'/ | }"
+  fi
+}
+s40nd_stamped() { # <trip> <state> <since> <refreshed> -> 0 where the page served is the kept copy stamped with that state
+                  # and those dates, change 1, the publish date kept, count 0 as stated by the organizer, and the plan's code
+  local kp
+  kp="$(published_page_copy_path "$1")"
+  [ -f "$kp" ] && [ -n "$S40ND_PG" ] \
+    && stamp_page "$kp" "$1.want.html" "$2" "$3" 1 "${S37_T1:0:10}" "${4:0:10}" 0 organizer-stated "$S40ND_I" \
+    && cmp -s "$S40ND_CAP" "$1.want.html"
+}
+
+s40nd1_assert() { # one verdict
+  local t why=""
+  s37_def S40-ND1 notice_next cmd_update proposal_open || return 0
+  s40nd_trip nd1; t="$S40ND_TRIP"; [ -n "$t" ] || { FAIL "S40-ND1: the fixture could not be made"; return 0; }
+  s40nd_raise "$t"
+  s40nd_push "$t" update "$S37_NOW"
+  why="$(s40nd_landed first-push "$(s40nd_rec "$S37_NOW" "pending 2 $S37_NOW")")"
+  if [ -z "$why" ]; then
+    s40nd_push "$t" update "$S40ND_T2"
+    why="$(s40nd_landed second-push "$(s40nd_rec "$S40ND_T2" "pending 2 $S37_NOW")")"
+  fi
+  if [ -z "$why" ]; then
+    PASS "S40-ND1: with proposal 2 open, update leaves the record notice=pending 2 dated its own push, and a second update a day later carries that date byte for byte while it refreshes the record"
+  else
+    FAIL "S40-ND1:$why"
+  fi
+}
+s40nd2_cell() { # <short | met | rotate | again> -> S40ND_WHY, empty where it holds
+  local c="$1" t vb=update led pend d="$S40ND_T3" w g gw='unconfirmed 4 approvals-short'
+  S40ND_WHY=""
+  s40nd_trip "nd2-$c"; t="$S40ND_TRIP"; [ -n "$t" ] || { S40ND_WHY=" $c:the-fixture-could-not-be-made"; return 0; }
+  [ "$c" != rotate ] || vb=rotate
+  s40nd_raise "$t"
+  if [ "$c" = met ]; then s37_led "$t" a approve "$S40ND_I2"; gw='confirmed 5 page-unconfirmed'; fi
+  g="$(publish_check "$t" 2>/dev/null)"
+  [ "$g" = "$gw" ] || { S40ND_WHY=" $c:CONTROL:gate-read[$g](want [$gw])"; return 0; }
+  s40nd_push "$t" update "$S37_NOW"; pend="$S40ND_PG"
+  S40ND_WHY="$(s40nd_landed "$c:CONTROL:announce" "$(s40nd_rec "$S37_NOW" "pending 2 $S37_NOW")")"
+  [ -n "$S40ND_WHY" ] && return 0
+  [[ "$pend" == *'class="coord-notice is-pending"'* ]] || { S40ND_WHY=" $c:CONTROL:the-push-while-proposal-2-was-open-did-not-serve-is-pending"; return 0; }
+  if [ "$c" = again ]; then
+    s40nd_return "$t"; s40nd_push "$t" update "$S40ND_T3"
+    S40ND_WHY="$(s40nd_landed "$c:first-drop" "$(s40nd_rec "$S40ND_T3" "dropped 2 $S40ND_T3")")"
+    [ -n "$S40ND_WHY" ] && return 0
+    s40nd_raise "$t"; s40nd_push "$t" update "$S40ND_T4"
+    S40ND_WHY="$(s40nd_landed "$c:announced-again" "$(s40nd_rec "$S40ND_T4" "pending 2 $S40ND_T4")")"
+    [ -n "$S40ND_WHY" ] && return 0
+    d="$S40ND_T5"
+  fi
+  led="$(s37_rec "$t" .approvals)"
+  s40nd_return "$t"
+  s40nd_push "$t" "$vb" "$d"
+  w="$(s40nd_rec "$d" "dropped 2 $d")"
+  S40ND_WHY="$(s40nd_landed "$c:the-drop" "$w")"
+  if [ -n "$S40ND_WHY" ]; then return 0
+  elif [ -e "$(staged_record_path "$t")" ]; then S40ND_WHY=" $c:the-drop:a-record-is-still-staged"
+  elif [ "$(s37_rec "$t" .approvals)" != "$led" ]; then S40ND_WHY=" $c:the-drop:the-ledger-changed"
+  elif [ "$(s37_rec "$t" .change-confirmed)" != '<absent>' ]; then S40ND_WHY=" $c:the-drop:a-pair-record-was-written"
+  elif [[ "$S40ND_PG" != *'class="coord-notice is-dropped" role="status" data-since="'"${d:0:10}"'"'* ]] \
+       || [[ "$S40ND_PG" != *'<time datetime="'"${S37_T1:0:10}"'">'* ]]; then
+    S40ND_WHY=" $c:the-page-is-not-stamped-dropped(want the is-dropped band since ${d:0:10}, naming the publish date ${S37_T1:0:10})"
+  elif ! s40nd_stamped "$t" dropped "${d:0:10}" "$d"; then
+    S40ND_WHY=" $c:the-stamp-is-not-the-drop's(state dropped since ${d:0:10}, change 1, published ${S37_T1:0:10}, count 0 organizer-stated, code the published plan)"
+  fi
+}
+s40nd2_assert() { # one verdict
+  local c why=""
+  s37_def S40-ND2 notice_next cmd_update cmd_rotate proposal_open stamp_data stamp_page || return 0
+  for c in short met rotate again; do s40nd2_cell "$c"; why="$why$S40ND_WHY"; done
+  if [ -z "$why" ]; then
+    PASS "S40-ND2: proposal 2 announced as pending, then the itinerary restored: the next push leaves notice=dropped 2 dated that push, published= byte for byte, nothing staged, no ledger line and no pair record, and serves the published page stamped dropped since that date, its band naming the publish date and its version line the plan's change 1, count and code — with proposal 2 below its threshold or approved to it, pushed by update or by rotate, and a second drop announced again dated anew; control: the push while proposal 2 was open served is-pending"
+  else
+    FAIL "S40-ND2:$why"
+  fi
+}
+s40nd3_assert() { # one verdict
+  local t why=""
+  s37_def S40-ND3 notice_next cmd_update proposal_open || return 0
+  s40nd_trip nd3; t="$S40ND_TRIP"; [ -n "$t" ] || { FAIL "S40-ND3: the fixture could not be made"; return 0; }
+  s40nd_raise "$t"; s40nd_return "$t"
+  if [ -z "$(_proposal_find "$t" key "$S40ND_I2")" ]; then FAIL "S40-ND3: CONTROL — proposal 2 was not registered, so its return is not a measurement"; return 0; fi
+  s40nd_push "$t" update "$S40ND_T3"
+  why="$(s40nd_landed push "$(s40nd_rec "$S40ND_T3")")"
+  if [ -z "$why" ] && [[ "$S40ND_PG" == *'coord-notice'* ]]; then why=" push:the-page-carries-a-notice"; fi
+  if [ -z "$why" ] && ! s40nd_stamped "$t" none - "$S40ND_T3"; then why=" push:the-stamp-is-not-none"; fi
+  if [ -z "$why" ]; then
+    PASS "S40-ND3: proposal 2 raised and dropped before any push announced it, its entry standing reverted beside a five-line record as a trip published before the notice line leaves it: update leaves the five lines, refreshed now, and serves the published page with no notice; control: proposal 2 is registered"
+  else
+    FAIL "S40-ND3:$why"
+  fi
+}
+s40nd4_assert() { # one verdict
+  local t why=""
+  s37_def S40-ND4 notice_next cmd_update proposal_open || return 0
+  s40nd_trip nd4; t="$S40ND_TRIP"; [ -n "$t" ] || { FAIL "S40-ND4: the fixture could not be made"; return 0; }
+  s40nd_raise "$t"; s40nd_push "$t" update "$S37_NOW"
+  s40nd_return "$t"; s40nd_push "$t" update "$S40ND_T3"
+  why="$(s40nd_landed CONTROL:the-drop "$(s40nd_rec "$S40ND_T3" "dropped 2 $S40ND_T3")")"
+  if [ -z "$why" ]; then
+    s40nd_push "$t" update "$S40ND_T4"
+    why="$(s40nd_landed later-push "$(s40nd_rec "$S40ND_T4" "dropped 2 $S40ND_T3")")"
+  fi
+  if [ -z "$why" ] && ! s40nd_stamped "$t" dropped "${S40ND_T3:0:10}" "$S40ND_T4"; then why=" later-push:the-stamp-is-not-dropped-since-the-drop"; fi
+  if [ -z "$why" ]; then
+    PASS "S40-ND4: three days after the drop, update carries notice=dropped 2 and published= byte for byte, refreshing only refreshed=, and the page stays dropped since the drop's date; control: the drop push left the line dated itself"
+  else
+    FAIL "S40-ND4:$why"
+  fi
+}
+s40nd5_assert() { # one verdict
+  local t i p k a b got st why=""
+  s37_def S40-ND5 notice_next published_record_stage stamp_data || return 0
+  # another plan published: the record on plan i says change 2 was dropped; the itinerary then moves to plan k,
+  # registered as change 3 and published
+  t="$(s37_trip "s40nd5-a-$RANDOM")"; read -r i p <<<"$(s37_ip "$t")"
+  s37_rege "$t" 1 "$i" none; s37_rege "$t" 2 "$S37_K1" "$i"
+  s37_pub "$t" "$i" "$p"; printf 'notice=dropped 2 %s\n' "$S40ND_T3" >> "$t/.published-itinerary"
+  got="$( ( s37_now; notice_next "$t" "$i" ) 2>/dev/null )"
+  [ "$got" = "dropped 2 $S40ND_T3" ] || why="$why CONTROL:the-plan-staying-did-not-carry-the-line[$got]"
+  printf '\nAnother plan.\n' >> "$t/outputs/final-itinerary.md"; read -r k _ <<<"$(s37_ip "$t")"
+  s37_rege "$t" 3 "$k" "$i"
+  got="$( ( s37_now; notice_next "$t" "$k" ) 2>/dev/null )"
+  [ -z "$got" ] || why="$why another-plan:a-line-was-staged[$got]"
+  # a revert of a published change: plan b replaced a and is published; the revert to a was announced as change 1
+  # pending, and the itinerary is back on b
+  t="$(s37_trip "s40nd5-b-$RANDOM")"; read -r a p <<<"$(s37_ip "$t")"
+  printf '\nA published change.\n' >> "$t/outputs/final-itinerary.md"; read -r b _ <<<"$(s37_ip "$t")"
+  s37_rege "$t" 1 "$a" none; s37_rege "$t" 2 "$b" "$a"
+  s37_pub "$t" "$b" "$p" "$S37_T1" "$S37_T2" "$a"; printf 'notice=pending 1 %s\n' "$S37_T2" >> "$t/.published-itinerary"
+  got="$( ( s37_now; notice_next "$t" "$b" ) 2>/dev/null )"
+  [ -z "$got" ] || why="$why revert:a-line-was-staged[$got]"
+  ( s37_now; published_record_stage "$t" "$b" "$p" "$got" ) >/dev/null 2>&1
+  st="$( ( s37_now; stamp_data "$t" site ) 2>/dev/null )"
+  [ "$st" = "stamp updated 2026-08-28 2 2026-08-28 2027-06-10 - - $b" ] || why="$why revert:the-stamp[$st](want [stamp updated 2026-08-28 2 2026-08-28 2027-06-10 - - $b])"
+  if [ -n "$i" ] && [ "${#k}" -eq 64 ] && [ "$k" != "$i" ] && [ "${#b}" -eq 64 ] && [ "$b" != "$a" ] && [ -z "$why" ]; then
+    PASS "S40-ND5: a record saying change 2 was dropped stages no line for another plan, and a revert of a published change announced as pending and then dropped stages no line, the plan staged reading updated; control: with the published plan staying, the same record carries the line"
+  else
+    FAIL "S40-ND5:$why"
+  fi
+}
+s40nd6_assert() { # one verdict
+  local t s w why=""
+  s37_def S40-ND6 _staged_record_refreshed cmd_update || return 0
+  s40nd_trip nd6; t="$S40ND_TRIP"; [ -n "$t" ] || { FAIL "S40-ND6: the fixture could not be made"; return 0; }
+  s37_rege "$t" 2 "$S37_K1" "$S40ND_I"
+  printf 'notice=pending 2 %s\n' "$S37_NOW" >> "$t/.published-itinerary"
+  s="$(s40nd_rec "$S40ND_T3" "dropped 2 $S40ND_T3")"; printf '%s\n' "$s" > "$(staged_record_path "$t")"
+  s40nd_push "$t" update "$S40ND_T4"
+  w="$(s40nd_rec "$S40ND_T4" "dropped 2 $S40ND_T3")"
+  why="$(s40nd_landed the-finished-push "$w")"
+  if [ -z "$why" ] && [ -e "$(staged_record_path "$t")" ]; then why=" the-finished-push:a-record-is-still-staged"; fi
+  if [ -z "$why" ] && ! s40nd_stamped "$t" dropped "${S40ND_T3:0:10}" "$S40ND_T4"; then why=" the-finished-push:the-stamp-is-not-dropped-since-the-drop"; fi
+  if [ -z "$why" ]; then
+    PASS "S40-ND6: a push that failed with notice=dropped 2 staged is finished by the next update, which commits that record refreshed now with the line's date unchanged, leaves nothing staged, and serves the page dropped since that date"
+  else
+    FAIL "S40-ND6:$why"
+  fi
+}
+s39nd_assert() { # one verdict
+  local t i p e got why=""
+  s37_def S39-ND notice_next _carried_set || return 0
+  t="$(s37_trip "s39nd-$RANDOM")"; read -r i p <<<"$(s37_ip "$t")"
+  s37_rege "$t" 1 "$i" none; s37_rege "$t" 2 "$S37_K1" "$i"
+  s37_pub "$t" "$i" "$p"; printf 'notice=dropped 2 %s\n' "$S40ND_T3" >> "$t/.published-itinerary"
+  printf '\nAn erased value.\n' >> "$t/outputs/final-itinerary.md"; read -r e _ <<<"$(s37_ip "$t")"
+  got="$( ( s37_now; notice_next "$t" "$e" ) 2>/dev/null )"
+  [ -z "$got" ] || why="$why CONTROL:with-no-alias-a-line-was-staged[$got]"
+  printf 'carried %s %s %s\n' "$i" "$e" "$S40ND_T4" >> "$t/.proposals"
+  got="$( ( s37_now; notice_next "$t" "$e" ) 2>/dev/null )"
+  [ "$got" = "dropped 2 $S40ND_T3" ] || why="$why the-alias:the-line-staged[$got](want [dropped 2 $S40ND_T3])"
+  if [ -n "$i" ] && [ "${#e}" -eq 64 ] && [ "$e" != "$i" ] && [ -z "$why" ]; then
+    PASS "S39-ND: after a drop, an erasure carry-over from the published plan to the erased one keeps notice=dropped 2 and its date for the erased plan's push; control: with no carried alias the erased plan is another plan and no line is staged"
+  else
+    FAIL "S39-ND:$why"
+  fi
+}
+s40nd_m_n1()    { s39_srcrw notice_next 'if [ -n "$e" ] && [ "$i" != "$p" ]; then' 'if [ -n "$e" ] && [ "$i" != "$p" ]; then return 0;'; }
+s40nd_m_t()     { s39_srcrw notice_next "printf 'pending %s %s' \"\$cn\" \"\$ct\"" "printf 'pending %s %s' \"\$cn\" \"\$(_iso_now)\""; }
+s40nd_m_arm()   { s39_srcrw stamp_state_of "elif [ \"\$3\" = yes ]; then printf 'dropped'" "elif false; then printf 'dropped'"; }
+s40nd_m_t0()    { s39_srcrw notice_next "printf 'dropped %s %s' \"\$cn\" \"\$(_iso_now)\"" "printf 'dropped %s %s' \"\$cn\" \"\$ct\""; }
+s40nd_m_rot()   { s39_srcrw _push_stage 'nt="$(notice_next "$t" "$_PUSH_PLAN")"' 'nt=""; [ "$vb" = rotate ] || nt="$(notice_next "$t" "$_PUSH_PLAN")"'; }
+s40nd_m_carry() { s39_srcrw notice_next '  e="$(_proposal_find "$t" key "$i")"' '  if [ "$cs" = dropped ] && [ "$same" = yes ]; then printf "dropped %s %s" "$cn" "$ct"; return 0; fi; e="$(_proposal_find "$t" key "$i")"'; }
+s40nd_m_d3()    { s39_srcrw notice_next 'case "$cs" in pending|dropped) ;; *) return 0 ;; esac' 'case "$cs" in pending|dropped) ;; *) cs=pending; cn="$(while read -r a b _; do [ "$a" != proposal ] || x="$b"; done < "$(proposal_register_path "$t")"; printf %s "${x:-}")" ;; esac'; }
+s40nd_m_n3()    { s39_srcrw notice_next "printf 'dropped %s %s' \"\$cn\" \"\$ct\"" "printf 'dropped %s %s' \"\$cn\" \"\$(_iso_now)\""; }
+s40nd_m_same()  { s39_srcrw notice_next 'elif [ "$cs" = dropped ] && [ "$same" = yes ]; then' 'elif [ "$cs" = dropped ]; then'; }
+s40nd_m_d4()    { s39_srcrw notice_next ' && [ "$r" = "$cp" ]' ''; }
+s40nd_m_fin()   { s39_srcrw _staged_record_refreshed "if [ \"\$nt\" != none ]; then printf 'notice=%s\\n' \"\$nt\"; fi" ':'; }
+s40nd_m_alias() { s39_srcrw notice_next 'while IFS= read -r k; do if [ "$k" = "$cp" ]; then same=yes; fi; done <<< "$(_carried_set "$t" "$p")" ;;' 'if [ "$cp" = "$p" ]; then same=yes; fi ;;'; }
+s40nd1_assert </dev/null
+s39_mut_limb "S40-ND1-mut" "notice_next writing no line while a proposal is open" s40nd_m_n1 s40nd1_assert 'first-push:the-record-left' </dev/null
+s39_mut_limb "S40-ND1-carry-mut" "notice_next dating each pending line now" s40nd_m_t s40nd1_assert 'second-push:the-record-left' </dev/null
+s40nd2_assert </dev/null
+s39_mut_limb "S40-ND2-arm-mut" "stamp_state_of with its dropped arm removed" s40nd_m_arm s40nd2_assert 'short:the-page-is-not-stamped-dropped' </dev/null
+s39_mut_limb "S40-ND2-date-mut" "the drop dated from the pending line, not from its own push" s40nd_m_t0 s40nd2_assert 'short:the-drop:the-record-left' </dev/null
+s39_mut_limb "S40-ND2-rotate-mut" "_push_stage staging no notice line for rotate" s40nd_m_rot s40nd2_assert 'rotate:the-drop:the-record-left' </dev/null
+s39_mut_limb "S40-ND2-again-mut" "a dropped line carried while a proposal is open" s40nd_m_carry s40nd2_assert 'again:announced-again:the-record-left' </dev/null
+s40nd3_assert </dev/null
+s39_mut_limb "S40-ND3-mut" "a drop staged from the register's newest entry where the record carries no pending line" s40nd_m_d3 s40nd3_assert 'push:the-record-left' </dev/null
+s40nd4_assert </dev/null
+s39_mut_limb "S40-ND4-mut" "the carried dropped line dated now" s40nd_m_n3 s40nd4_assert 'later-push:the-record-left' </dev/null
+s40nd5_assert </dev/null
+s39_mut_limb "S40-ND5-same-mut" "the dropped line carried with no same-plan test" s40nd_m_same s40nd5_assert 'another-plan:a-line-was-staged' </dev/null
+s39_mut_limb "S40-ND5-d4-mut" "a drop staged for an entry not raised against the plan in place" s40nd_m_d4 s40nd5_assert 'revert:a-line-was-staged' </dev/null
+s40nd6_assert </dev/null
+s39_mut_limb "S40-ND6-mut" "_staged_record_refreshed dropping the notice line" s40nd_m_fin s40nd6_assert 'the-finished-push:the-record-left' </dev/null
+s39nd_assert </dev/null
+s39_mut_limb "S39-ND-mut" "the same plan read as key equality, with no carried alias followed" s40nd_m_alias s39nd_assert 'the-alias:the-line-staged' </dev/null
 # RV54-list — list takes no lock: it reports while a command holds the trip.
 rv54l_assert() { # <id>
   local id="$1" name d root out rc reached=0 listed=0 arc
