@@ -248,6 +248,9 @@ To run another subcommand from the table, swap it in for `publish trips/<slug>` 
 | `update trips/<slug>` | Re-publish after changes. `/trip-publish update` does this from Claude Code |
 | `confirm trips/<slug>` | Confirm a change before it goes live. On a trip that declares approvers, it first records each traveler's reply as your statement. It runs only at a terminal |
 | `rotate trips/<slug>` | Change the passphrase |
+| `preview trips/<slug>` | Show the group a proposed change, encrypted under the trip's key, beside the live site. Add `--remove` to take it down |
+| `erasure-prepare trips/<slug>` | Before `/trip-record erase` on a published trip, take the previews down and keep a private snapshot of the plan, so its recorded approvals can be carried over |
+| `erasure-finish trips/<slug>` | After that erase, carry the approvals over where only erased values changed, and remove the snapshot |
 | `list` | Show every trip's publish state, and which sites are out of date |
 | `unpublish trips/<slug>` | Take the site down. This deletes the repo unless you add `--disable-pages-only` |
 

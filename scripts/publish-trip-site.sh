@@ -18,8 +18,8 @@
 # Usage:
 #   publish-trip-site.sh publish   <trip-dir> [--plaintext] [--opaque]
 #   publish-trip-site.sh update    <trip-dir>
-#   publish-trip-site.sh confirm   <trip-dir>   (interactive; records the organizer's approval of an itinerary change,
-#                                                or, on a trip that declares approvers, each reply as the organizer's statement)
+#   publish-trip-site.sh confirm   <trip-dir>   (interactive; records each approver's reply to the plan as the organizer's statement,
+#                                                where approvers are declared, and the organizer's confirmation of the page as built)
 #   publish-trip-site.sh rotate    <trip-dir> [--passphrase <new>]
 #   publish-trip-site.sh preview   <trip-dir> [--remove]   (hosts the preview of a proposed change beside the live site;
 #                                                          --remove takes a hosted preview down)
