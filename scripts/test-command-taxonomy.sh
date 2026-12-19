@@ -6285,6 +6285,9 @@ fi
 #        build every entry, ahead of "This role is **read-and-reconcile only**", and the key appears
 #        nowhere from the three exits that change a carried entry to the end of the role. A rule
 #        standing only among those exits binds a carried entry and leaves every rebuilt one unmarked.
+#        The rule says which answer refuses: it carries the clause "answers `On the group's page`
+#        with a value other than `show me`", read with its whitespace collapsed so a re-wrap moves
+#        no verdict.
 #   OF2  agents/destination-ideation.md's "Who may be named" paragraph names `[OFF-PAGE]` among the
 #        entries whose leanings do not count.
 #   OF3  /trip-record profile's read declaration names the reconciler it dispatches and bounds the
@@ -6296,10 +6299,11 @@ fi
 #        names About you, the section the design places it in; and the traveller form carries that
 #        heading once. The condition "the file holds no line for" is graded with the clause, since
 #        it is what keeps a file that holds the line at one line.
-# OF0 is the subject: the three files read. OF4 is the control: four copies under $WORK, each
-# with one defect — the rule moved among the exits, the rule deleted, the ideation mark renamed,
-# and profile's dispatch clause put back to "Dispatches no agent" — each turning its own arm red,
-# for its own reason. OF6 is OF5's: five copies, each with one defect — step 3's clause made to
+# OF0 is the subject: the three files read. OF4 is the control: five copies under $WORK, each
+# with one defect — the rule moved among the exits, the rule deleted, the rule's polarity
+# inverted to "answers `On the group's page` with `show me`", the ideation mark renamed, and
+# profile's dispatch clause put back to "Dispatches no agent" — each turning its own arm red, for
+# its own reason. OF6 is OF5's: five copies, each with one defect — step 3's clause made to
 # add nothing, step 3's condition dropped, rule 7's append sent to the end of the file, the row's
 # section changed, the form's heading renamed — each red for its own reason; and one copy that
 # must not fire, step 3 re-wrapped and the row's section cell re-padded, which reads green.
@@ -6321,6 +6325,7 @@ OF_PR="$CDIR/trip-record/SKILL.md"
 OF_RR='This role is **read-and-reconcile only**'
 OF_EX='**Three exits change a carried entry'
 OF_WHO='**Who may be named'
+OF_CL="answers \`On the group's page\` with a value other than \`show me\`"
 OF_DM="$ROOT/reference/data-model.md"
 OF_TF="$ROOT/templates/traveler-intake.template.md"
 OF_S3='3. `Edit` — only those field lines change'
@@ -6336,12 +6341,16 @@ OF_C20="a line it creates takes the field's current label"
 OF_SD14_SEC='About you'
 
 # of_enrich <file> -> "<rule paragraphs> <first rule line> <read-and-reconcile line> <exits line>
-# <keys from the exits on> <Second Role sections>". A paragraph ends at a blank line and a new one
-# opens at a list item or a bold lead; fenced lines are not read.
+# <keys from the exits on> <Second Role sections> <the first rule paragraph carries OF_CL>". A
+# paragraph ends at a blank line and a new one opens at a list item or a bold lead; fenced lines are
+# not read. The clause is looked for with the paragraph's whitespace collapsed.
 of_enrich() {
-  LC_ALL=C awk -v rr="$OF_RR" -v ex="$OF_EX" '
-    function close_unit() {
-      if (u != "" && index(u, "`group-page`") > 0 && index(u, "[OFF-PAGE]") > 0) { n++; if (pos == 0) pos = us }
+  LC_ALL=C awk -v rr="$OF_RR" -v ex="$OF_EX" -v cl="$OF_CL" '
+    function close_unit(   c) {
+      if (u != "" && index(u, "`group-page`") > 0 && index(u, "[OFF-PAGE]") > 0) {
+        n++
+        if (pos == 0) { pos = us; c = u; gsub(/[[:space:]]+/, " ", c); hc = (index(c, cl) > 0) }
+      }
       u = ""; us = 0
     }
     /^```/ { fd = !fd; next }
@@ -6354,17 +6363,18 @@ of_enrich() {
     /^[[:space:]]*$/ { close_unit(); next }
     /^- / || /^\*\*/ { close_unit() }
     { if (us == 0) us = NR; u = u " " $0 }
-    END { if (ins) close_unit(); printf "%d %d %d %d %d %d\n", n, pos, rrl, exl, kx, secs }' "$1"
+    END { if (ins) close_unit(); printf "%d %d %d %d %d %d %d\n", n, pos, rrl, exl, kx, secs, hc }' "$1"
 }
 # of_enrich_why <of_enrich record> -> "ok", or the first thing wrong.
 of_enrich_why() {
-  local n pos rr ex kx secs
-  read -r n pos rr ex kx secs <<<"$1"
+  local n pos rr ex kx secs hc
+  read -r n pos rr ex kx secs hc <<<"$1"
   if [ "${secs:-0}" -ne 1 ]; then printf '§ Second Role found %s time(s), expected 1' "${secs:-0}"
   elif [ "${rr:-0}" -eq 0 ]; then printf 'the read-and-reconcile line is not in § Second Role'
   elif [ "${ex:-0}" -le "$rr" ]; then printf 'the three-exits paragraph (line %s) does not follow the read-and-reconcile line (line %s)' "${ex:-0}" "$rr"
   elif [ "${n:-0}" -ne 1 ]; then printf '%s paragraph(s) of § Second Role name both the group-page key and the [OFF-PAGE] mark, expected 1' "${n:-0}"
   elif [ "${pos:-0}" -ge "$rr" ]; then printf 'the refusal rule opens at line %s, after the read-and-reconcile line at %s: it stands outside the rules that build every entry' "$pos" "$rr"
+  elif [ "${hc:-0}" -ne 1 ]; then printf 'the refusal rule does not carry the clause [%s]: it does not say that an answer other than show me is the refusal' "$OF_CL"
   elif [ "${kx:-0}" -ne 0 ]; then printf 'the group-page key appears %s time(s) from the three exits that change a carried entry onward' "$kx"
   else printf 'ok'
   fi
@@ -6417,12 +6427,19 @@ of_profile_why() {
 # moved to just after the exits line, or deleted.
 of_mut_enrich() {
   local pos
-  read -r _ pos _ _ _ _ <<<"$(of_enrich "$2")"
+  read -r _ pos _ _ _ _ _ <<<"$(of_enrich "$2")"
   LC_ALL=C awk -v s="${pos:-0}" -v m="$1" -v ex="$OF_EX" -v dst="$3" '
     NR == FNR { if (s > 0 && NR > s && e == 0 && (/^[[:space:]]*$/ || /^- / || /^\*\*/ || /^#/)) e = NR - 1; next }
     s > 0 && e > 0 && FNR >= s && FNR <= e { buf = buf $0 "\n"; c++; next }
     { print > dst; if (m == "move" && index($0, ex) == 1) printf "%s", buf > dst }
     END { print c + 0 }' "$2" "$2"
+}
+# of_mut_polarity <src> <dst> -> the number of lines on which the refusal rule's clause was inverted:
+# "with a value other than `show me`" made "with `show me`", so the rule names the wrong answer.
+of_mut_polarity() {
+  LC_ALL=C awk -v a='with a value other than `show me`' -v b='with `show me`' -v dst="$2" '
+    { i = index($0, a); if (i > 0) { $0 = substr($0, 1, i - 1) b substr($0, i + length(a)); c++ }; print > dst }
+    END { print c + 0 }' "$1"
 }
 # of_mut_ideation <src> <dst> -> the number of [OFF-PAGE] marks renamed.
 of_mut_ideation() {
@@ -6517,7 +6534,7 @@ if [ "$OF_OK" -eq 0 ]; then
 elif [ "$OF1_WHY" != ok ]; then
   FAIL "OF1: agents/00-enrichment.md — ${OF1_WHY:-the grader printed nothing}"
 else
-  PASS "OF1: agents/00-enrichment.md § Second Role carries the refusal rule once, in the rules that build every entry ahead of the read-and-reconcile line, and the group-page key appears nowhere from the three exits onward — so every entry, rebuilt or carried, is marked from its traveller's own file"
+  PASS "OF1: agents/00-enrichment.md § Second Role carries the refusal rule once, in the rules that build every entry ahead of the read-and-reconcile line, saying that an answer to On the group's page other than show me is the refusal, and the group-page key appears nowhere from the three exits onward"
 fi
 if [ "$OF_OK" -eq 0 ]; then
   FAIL "OF2: VERDICT WITHHELD — OF0 did not pass"
@@ -6535,20 +6552,26 @@ else
 fi
 
 OF_CM="$WORK/of-move.md"; OF_CD="$WORK/of-drop.md"; OF_CI="$WORK/of-ideation.md"; OF_CP="$WORK/of-profile.md"
+OF_CV="$WORK/of-polarity.md"
 OF_NM="$(of_mut_enrich move "$OF_EN" "$OF_CM")"
 OF_ND="$(of_mut_enrich drop "$OF_EN" "$OF_CD")"
+OF_NV="$(of_mut_polarity "$OF_EN" "$OF_CV")"
 OF_NI="$(of_mut_ideation "$OF_ID" "$OF_CI")"
 OF_NP="$(of_mut_profile "$OF_PR" "$OF_CP")"
 OF_WM="$(of_enrich_why "$(of_enrich "$OF_CM")")"
 OF_WD="$(of_enrich_why "$(of_enrich "$OF_CD")")"
+OF_WV="$(of_enrich_why "$(of_enrich "$OF_CV")")"
 OF_WI="$(of_ideation_why "$(of_ideation "$OF_CI")")"
 OF_WP="$(of_profile_why "$(of_profile "$OF_CP")")"
 OF_FM=0; case "$OF_WM" in *'outside the rules that build every entry'*) OF_FM=1 ;; esac
 OF_FD=0; case "$OF_WD" in '0 paragraph(s)'*) OF_FD=1 ;; esac
+OF_FV=0; case "$OF_WV" in 'the refusal rule does not carry the clause'*) OF_FV=1 ;; esac
 OF_FI=0; case "$OF_WI" in *'does not name [OFF-PAGE]'*) OF_FI=1 ;; esac
 OF_FP=0; case "$OF_WP" in *'still says it dispatches no agent'*) OF_FP=1 ;; esac
 if [ "${OF_NM:-0}" -lt 1 ] || [ "${OF_ND:-0}" -lt 1 ]; then
   FAIL "OF4: the rule paragraph was not found to move or drop in a copy (moved ${OF_NM:-0} line(s), dropped ${OF_ND:-0}), so the controls on OF1 have nothing to grade"
+elif [ "${OF_NV:-0}" -lt 1 ]; then
+  FAIL "OF4: the refusal rule's clause was not inverted in a copy, so the polarity control on OF1 has nothing to grade"
 elif [ "${OF_NI:-0}" -lt 1 ]; then
   FAIL "OF4: no [OFF-PAGE] mark was renamed in the ideation copy, so the control on OF2 has nothing to grade"
 elif [ "${OF_NP:-0}" -ne 1 ]; then
@@ -6557,12 +6580,14 @@ elif [ "$OF_FM" -ne 1 ]; then
   FAIL "OF4: MUST FIRE — with the rule moved among the exits that change a carried entry, OF1 read '${OF_WM:-nothing}', not the rule standing outside the rules that build every entry"
 elif [ "$OF_FD" -ne 1 ]; then
   FAIL "OF4: MUST FIRE — with the rule deleted, OF1 read '${OF_WD:-nothing}', not 0 paragraphs"
+elif [ "$OF_FV" -ne 1 ]; then
+  FAIL "OF4: MUST FIRE — with the rule's polarity inverted to an answer of show me, OF1 read '${OF_WV:-nothing}', not the clause missing"
 elif [ "$OF_FI" -ne 1 ]; then
   FAIL "OF4: MUST FIRE — with the ideation mark renamed, OF2 read '${OF_WI:-nothing}'"
 elif [ "$OF_FP" -ne 1 ]; then
   FAIL "OF4: MUST FIRE — with profile's clause put back to 'Dispatches no agent', OF3 read '${OF_WP:-nothing}'"
 else
-  PASS "OF4: CONTROL — on copies, the rule moved ${OF_NM} line(s) among the exits reads as standing outside the rules that build every entry, the rule deleted reads as 0 paragraphs, the ideation mark renamed ($OF_NI) reads as not named, and profile's clause put back reads as dispatching no agent: each arm fires for its own reason"
+  PASS "OF4: CONTROL — on copies, the rule moved ${OF_NM} line(s) among the exits reads as standing outside the rules that build every entry, the rule deleted reads as 0 paragraphs, the rule's polarity inverted ($OF_NV) reads as the clause missing, the ideation mark renamed ($OF_NI) reads as not named, and profile's clause put back reads as dispatching no agent: each arm fires for its own reason"
 fi
 
 if [ ! -r "$OF_DM" ] || [ ! -r "$OF_TF" ]; then
