@@ -214,6 +214,8 @@ the day this record was accepted.
 - **`ADR-031` § 2, the IDEATION row for `<coordination-notice>`:** IDEATION renders the notice.
 - **`ADR-002` § *Decision* 3, as far as each push carries a group-approved change:** a preview push
   carries a proposed change's page, as ciphertext.
+- **`ADR-010` § 5's band, as far as it names `extend-seam` on the gate surface:** there § 4's decision
+  function replaces the seam; the render surface still extends the Coordination Notice component.
 
 ### 10. Not settled here
 

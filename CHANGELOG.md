@@ -32,13 +32,18 @@ waiting was given up.**
 - `CLAUDE.md` states what `confirm`'s terminal check does: it records an approval only from a
   terminal, refuses a command run without one, and is no barrier against software on the
   operator's own machine.
+- Erasing a person on a trip that has been published takes three steps:
+  `/trip-publish erasure-prepare`, then `/trip-record erase`, then `/trip-publish erasure-finish`.
+  `people/README.md` says so where it describes the delete path.
 - `reference/adr/ADR-059-the-declared-approvers-approve-the-plan-only.md` records the approval gate
   as v0.84.1 shipped it and is Accepted, and each earlier record it supersedes in part is marked at
-  the text it replaces. `reference/schemas/travel-site.md`, `reference/site-layout-spec.md`,
-  `skills/trip-publish/SKILL.md` § *list* and `ADR-010` § 5 now describe the engine as it runs:
-  the page `/trip site` builds carries no approval pair, a push of a page keyed in this version's
-  shape reads its bytes as they sit on disk, and the change-confirmation gate is read only where an
-  earlier version's records are.
+  the text it replaces, `ADR-010` § 5's `extend-seam` band on the gate surface among them: there the
+  decision function replaces the seam. `reference/schemas/travel-site.md`,
+  `reference/site-layout-spec.md` and `skills/trip-publish/SKILL.md` § *list* now describe the
+  engine as it runs: the page `/trip site` builds carries no approval pair, and a push of a page
+  keyed in this version's shape reads its bytes as they sit on disk. `ADR-010` § 5 says that the
+  change-confirmation gate it describes is read only where an earlier version's records are.
+- The 0.85.0 heading's date is corrected to 2026-12-19, the day that release merged; it read 2026-12-06.
 
 **Downgrade.** The publish record gains one optional line. A version of the engine before this one
 cannot read a record that carries it and holds the push.
@@ -64,7 +69,7 @@ other ceiling was raised.
 `v0.84.0`, `skills/trip-publish/SKILL.md` was re-pinned from 48,711 to 61,107 bytes, the file having
 grown from 48,605 to 54,335 in that release; no other row moved.
 
-## [0.85.0] — 2026-12-06 — An interview offers its styles, asks once for a rating, and keeps a count of its own turns
+## [0.85.0] — 2026-12-19 — An interview offers its styles, asks once for a rating, and keeps a count of its own turns
 
 **An interview now says before its first question what its end holds and offers three styles,
 puts at most one follow-up on a field, and asks once at the end for a rating of the interview from

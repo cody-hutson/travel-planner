@@ -11,7 +11,11 @@
   `outputs/traveler-model.md`. The rest of § 4 — no traveller identity at the render, not even
   pseudonymously, and no approval attribution — and every other decision stand. The superseded
   text is retained as decided, with an inline marker pointing forward, per
-  `reference/adr/README.md` § *Convention*.
+  `reference/adr/README.md` § *Convention*. **Superseded in part (2026-12-19, Saturday)** — § 5's
+  band, as far as it names `extend-seam` on the gate surface, by
+  [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): there § 4's decision function
+  replaces the seam rather than extending it. The render surface still extends the Coordination
+  Notice component, and the rest of § 5, and every other part of this record, stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #88, under the group-coordination epic (#77). This record is the prerequisite
   architecture decision #88's first acceptance criterion requires, and it is that card's whole
@@ -256,6 +260,10 @@ per-traveller approval receipt stands exactly as written, and a count paired wit
 the only admissible signal of who approved. Nothing decided above or below changes.
 
 ### 5. The abstraction band is `extend-seam`, not `new-abstraction`
+
+*(Superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md),
+as far as the band on the gate surface: there § 4's decision function replaces the seam; on the render
+surface the band stands.)*
 
 The 2026-08-30 readiness note recorded a concern that #88's remediation implies a `new-abstraction`
 against the `extend-seam` band of the existing publish path — "the seam a new collection abstraction
@@ -562,9 +570,12 @@ so the guard and the pair it checked are gone. The account now speaks of the gua
 and says when it went.
 
 **Amendment (2026-12-19, Saturday) — § 5's second paragraph and the 2026-09-25 account: the gate
-they describe is reached by no call line; no decision moves.** The paragraph said the decision rule
+they describe is reached by no call line, and the gate surface's band moved.** The paragraph said the decision rule
 "lives in the body of `change_confirmation_state`" and named `require_change_confirmation` "the one
 call line in `cmd_update` that reaches it", and the account said the token "is computed on every
 run". Since ADR-059 `require_change_confirmation` has no caller, every push meets ADR-059's decision
 function, and the state is read only where an earlier version's records are, so both now speak of
-the gate in the past tense and name where the push gate is stated.
+the gate in the past tense and name where the push gate is stated. The band on the gate surface moved
+with it: ADR-059 § 4's decision function replaces the seam there rather than extending it, which the
+`Status:` line and the marker under § 5's heading record as a supersession in part. On the render
+surface the band is still `extend-seam`. This amendment records that decision and takes none.
