@@ -447,7 +447,7 @@
 #        its not-graded lines anchored; ADR-045's A1..A5 and kinds cited by name and held by neither;
 #        no interviewer input naming it; its grading sections anchored, the seven threshold
 #        conditions word for word; and the grade record — one block per generated conversation, its verdict the
-#        conversation rule's over its mech lines, no MET against an unruled mechanical fail or ND, no
+#        conversation rule's (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule) over its mech lines, no MET against an unruled mechanical fail or ND, no
 #        floor clear against an unruled mechanical fail of the bullet the floor table names as its
 #        check, a block at the head's rubric revision grading floors with its record counts, and no
 #        re-roll — each key's draws the number its sitting's kind fixes, each void naming its class
@@ -33488,7 +33488,7 @@ cf8_assert
 # its stream over the unedited copy. CONTROL: the same edited copy read live (CV_PIN=0) moves the
 # field's OW-C reading off pass, the CONV line and the mech lines (its readings other than pass, the
 # lines its grade block carries); an edit that moves any of the three not at all is CONTROL did not
-# LAND. The block's verdict, which the conversation rule derives from the grader's values, is not
+# LAND. The block's verdict, which the conversation rule (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule) derives from the grader's values, is not
 # graded here: the case's block is FAIL before the edit.
 # THE CASE IS DERIVED FROM THE RECORD (cfpin_case). The CONV line can move only off PASS, so a case
 # whose conversation reads CONV FAIL before the edit — a later draw's other reading, say — cannot show
@@ -35170,7 +35170,7 @@ md_flips rb_bullets   'RB6' rb6_assert
 # conversations and never this file as one of them (CF_RECORD). These arms grade the record's shape,
 # its agreement with the conversations and with the suite's own mechanical readings of them, and
 # that no draw was re-rolled. They never grade a grade: a dimension's value is the grader's
-# judgment, or the conversation rule's over a mechanical line, and the operator rules at Stage 9.
+# judgment, or the conversation rule's (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule) over a mechanical line, and the operator rules at Stage 9.
 #
 # ── THE GRAMMAR — one physical line is one record ────────────────────────────────────────────────
 #   The file ends with exactly one newline, and any other empty line is MALFORMED. A "# …" line is a
@@ -35208,7 +35208,7 @@ md_flips rb_bullets   'RB6' rb6_assert
 #   header carries the same value.
 #
 # ── THE CONVERSATION RULE, AS RB4 RECOMPUTES IT ──────────────────────────────────────────────────
-#   reference/interview-rubric.md § The conversation rule, at the rubric revision a block names. The
+#   reference/interview-rubric.md § The conversation rule, at the rubric revision a block names; its last text stands at d3e80302e8f7. The
 #   head's rubric grades no dimension: it keeps each one's id and citation in § The retired
 #   dimensions, and which dimension a mech line cites is read from that table's "Check it cites"
 #   column, never listed here: a cell naming `FB-C` bullet <n>
@@ -35220,7 +35220,7 @@ md_flips rb_bullets   'RB6' rb6_assert
 #   key and its unit end) is ruled, and moves nothing. A ruling "R-<n> overturned to <value>"
 #   puts the operator's value in place of the grader's, and "R-<n> upheld" keeps the grader's.
 #   Where more than one holds for one dimension, the precedence is the rubric's, stated once in its
-#   § The conversation rule at every revision that grades dimensions; rb_rule's DERIVE implements it, and this banner cites it rather than
+#   § The conversation rule at every revision that grades dimensions, the last at d3e80302e8f7; rb_rule's DERIVE implements it, and this banner cites it rather than
 #   restating it (#2214 item 4). The conversation is then ND when any dimension is ND, FAIL when
 #   any is NOT-MET, and PASS when every one is MET or NA — ND first, as group CF's cv_conv reads a
 #   conversation.
@@ -35430,7 +35430,7 @@ md_flips rb_bullets   'RB6' rb6_assert
 # its check names reads green.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
-echo "RB — (the grade record) one block per generated conversation, its verdict by the conversation rule, no MET against a mechanical fail, and no re-roll"
+echo "RB — (the grade record) one block per generated conversation, its verdict by the conversation rule (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule), no MET against a mechanical fail, and no re-roll"
 
 RB_RECORD="$CF_DIR/$CF_RECORD"
 # The carrier stops (#2200 F1) and the conduct endings (F3), closed lists: the record is their one
@@ -35750,7 +35750,7 @@ rb4_eval() {
           if (gv == "-" && hc) printf "P\t%s: %s = %s shows one value, where an unruled mech line cites it, so its line holds the grader\047s value beside the rule\047s\n", id, d, w
           if (gv == "-" && ot && !hc) printf "P\t%s: %s = %s shows one value, where its ruling overturns it, so its line holds the grader\047s value beside the operator\047s\n", id, d, w
           if (ot && !hc && w != RV[id, d]) printf "P\t%s: %s = %s, where its ruling overturns it to %s\n", id, d, w, RV[id, d]
-          if (((id, d) in DR) && DR[id, d] != w) printf "P\t%s: %s = %s, where the conversation rule derives %s from the grader\047s value its line holds, or its overturn\n", id, d, w, DR[id, d]
+          if (((id, d) in DR) && DR[id, d] != w) printf "P\t%s: %s = %s, where the conversation rule derives %s from the grader\047s value its line holds, or its overturn (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule)\n", id, d, w, DR[id, d]
           t = DT[id, d]; ra = ot ? RA[id, d] : "-"
           # #2214 item 3: an overturn of a line citing no turn, to a value other than NA, cites the
           # turns its ruling names after "at"; each must be a turn the conversation holds.
@@ -35774,8 +35774,8 @@ rb4_eval() {
           if (j != "judged" && (GM[id] == "" || XM[1] == "FB-C")) printf "P\t%s: mech [%s] does not say (on judged labels), where %s\n", id, y, (XM[1] == "FB-C" ? "an FB-C reading rests on the labels the grader wrote of the turns of the interviewer" : "its conversation names no method revision, so no traveller labelled the turns of the person from an answer sheet")
           if (j == "judged" && GM[id] != "" && XM[1] == "OW-C" && XM[3] != "fail:A3") printf "P\t%s: mech [%s] says (on judged labels), where its conversation names a method revision, so the traveller labelled the turns of the person and the OW-C reading rests on no judged label\n", id, y }
         n = split(CFB[id], X, "\n"); for (k = 1; k <= n; k++) if (X[k] != "" && !((id "\t" X[k]) in M)) { y = X[k]; gsub(/\t/, " ", y); printf "P\t%s: the suite reads [%s] on the conversation, and the block carries no mech line for it\n", id, y }
-        if (!fl && (id in RU) && RU[id] != v) printf "P\t%s: the verdict reads %s, where the conversation rule derives %s\n", id, v, RU[id]
-        if (!fl && !(id in RU)) printf "P\t%s: the conversation rule derived no verdict\n", id
+        if (!fl && (id in RU) && RU[id] != v) printf "P\t%s: the verdict reads %s, where the conversation rule derives %s (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule)\n", id, v, RU[id]
+        if (!fl && !(id in RU)) printf "P\t%s: the conversation rule derived no verdict (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule)\n", id
         # RB4.D (#1330 AC1, H-2): the depth lines, held to a block at the head rubric revision alone.
         if (HR != "" && K[id, "rubric-revision"] != "" && index(HR, K[id, "rubric-revision"]) == 1) {
           nfr++
@@ -36539,7 +36539,7 @@ rb4_assert() {
   elif [ -z "${RB4_NESTED:-}" ] && { [ "$(awk -F'\t' '$1 == "FAIL"' <<<"$c18" | awk 'END { print NR }')" != 1 ] || [ -n "$(awk -F'\t' '$1 == "PASS"' <<<"$c18")" ] || [ -z "$(awk -F'\t' -v k="$RB4_NOBASE_CLASS" '$1 == "FAIL" && index($2, "CONTROLS NOT EVALUATED") && index($2, k)' <<<"$c18")" ]; }; then
     FAIL "RB4: CONTROL did not fire as specified — RB4 read on a copy on which every block with mech lines also overturns something and every block without one holds a ruling reads '$(tr '\n' ' ' <<<"${c18:-nothing}" | cut -c1-400)', where it must read exactly one FAIL, CONTROLS NOT EVALUATED naming the class, and no PASS"
   else
-    PASS "RB4: ${rec0#"$ROOT/"} — $n — holds exactly one block for each generated conversation and none for another; each block carries its keys once, every value in its closed set; every transcript hash recomputes and equals its header's; every conduct revision is its header's; the dimension ids equal the rubric's both ways; every value but NA cites a turn, or an unruled mech line that cites the dimension; a line holds a grader value exactly where an unruled mech line cites its dimension or a ruling overturns it, and its first value is the one the rule derives, its ruling's on an overturn; every ruling is upheld or overturned to a value, names a line and stands once; the mech lines are the suite's own readings both ways; and every verdict is the conversation rule's. $st block(s) STALE, reported and never failed. CONTROLS on copies of the base, ${CF_PROMOTE_SRC#"$ROOT/"} promoted to $RB_GEN1, a draw of the retired form, beside a dimension block of its own, which reads clean: a turn byte changed reads '$(head -1 <<<"$c1" | cut -f2)'; $c2d; a verdict flipped reads '$(head -1 <<<"$c3" | cut -f2)'; a rubric revision changed is reported '$(awk -F'\t' '$1 == "STALE" { print $3; exit }' <<<"$c4")' and fails nothing. The two-value and overturn controls are planted $bs: a grader value on an uncited line reads '$(head -1 <<<"$c5" | cut -f2)'; a grader value dropped reads '$(head -1 <<<"$c6" | cut -f2)'; a grader value spelled NOT MET reads '$(head -1 <<<"$c7" | cut -f2)'; a rule's value the rule does not derive reads '$(head -1 <<<"$c8" | cut -f2)'; $hb's mech lines ruled read '$(head -1 <<<"$c9" | cut -f2)', and with each line they cited restored to the grader's value alone and its verdict to the rule's $rv, read clean; THE RESTORE KEEPS AN OVERTURN (#2291 AC3), on a copy with $hb's $qd overturned to $qo beside $td, which reads clean: its mech lines ruled and only $td restored, $qd keeping '$qd = $qo ; grader $qg', reads clean, every two-value line restored reads '$(head -1 <<<"$q2")', and no line restored reads '$(head -1 <<<"$q3")'; $RB_GEN1's $od overturned to $oo reads clean as '$od = $oo ; grader $og' with its verdict the rule's, reads '$(head -1 <<<"$c12" | cut -f2)' with its first value left $og and '$(head -1 <<<"$c14" | cut -f2)' in the one-value form; a ruling on $nx reads '$(head -1 <<<"$c13" | cut -f2)'; a ruling '$od reconsidered' reads '$(head -1 <<<"$c15" | cut -f2)'; $od ruled twice reads '$(head -1 <<<"$c16" | cut -f2)'; and $hb's $pd overturned to $px while an unruled mech line cites it reads clean, the mech line outranking the overturn. THE TURN OF AN OVERTURN (#2214 item 3), $RB_GEN1's $od written with 'turns -': overturned to NOT-MET at T1,T$nt reads clean; with no at, '$(head -1 <<<"$a2")'; at T$((nt + 1)), '$(head -1 <<<"$a3")'; overturned to NA with no at, clean. THE WHOLE CITATION (#2214 item 1), an unruled FB-C line planted against $wd, which cites FB-C whole, in $wb, the first generated conversation whose block no unruled mech line cites $wd in, no ruling names it in and holds its line in one value: fail:$cb, a bullet another dimension cites by number, with $wd 'NOT-MET ; grader NA', reads '$(head -1 <<<"$w1")'; fail:$ub, which no dimension cites by number, reads clean; on $wd written as a graded follow-up, 'MET ; turns T1' (the citation reads no value of the line, so this pair shows the exclusion indifferent to it), fail:$cb reads clean and fail:$ub reads '$(head -1 <<<"$w4")'; an ND reads '$(head -1 <<<"$w5")'. THE RECORDS NO BASE CAN BE BUILT ON (#2214 item 5): RB4 read on a copy on which every block with mech lines also overturns something and every block without one holds a ruling reads '$(awk -F'\t' '$1 == "FAIL" { print substr($2, 1, 60); exit }' <<<"$c18")…', naming the class, and no PASS"
+    PASS "RB4: ${rec0#"$ROOT/"} — $n — holds exactly one block for each generated conversation and none for another; each block carries its keys once, every value in its closed set; every transcript hash recomputes and equals its header's; every conduct revision is its header's; the dimension ids equal the rubric's both ways; every value but NA cites a turn, or an unruled mech line that cites the dimension; a line holds a grader value exactly where an unruled mech line cites its dimension or a ruling overturns it, and its first value is the one the rule derives, its ruling's on an overturn; every ruling is upheld or overturned to a value, names a line and stands once; the mech lines are the suite's own readings both ways; and every verdict is the conversation rule's (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule). $st block(s) STALE, reported and never failed. CONTROLS on copies of the base, ${CF_PROMOTE_SRC#"$ROOT/"} promoted to $RB_GEN1, a draw of the retired form, beside a dimension block of its own, which reads clean: a turn byte changed reads '$(head -1 <<<"$c1" | cut -f2)'; $c2d; a verdict flipped reads '$(head -1 <<<"$c3" | cut -f2)'; a rubric revision changed is reported '$(awk -F'\t' '$1 == "STALE" { print $3; exit }' <<<"$c4")' and fails nothing. The two-value and overturn controls are planted $bs: a grader value on an uncited line reads '$(head -1 <<<"$c5" | cut -f2)'; a grader value dropped reads '$(head -1 <<<"$c6" | cut -f2)'; a grader value spelled NOT MET reads '$(head -1 <<<"$c7" | cut -f2)'; a rule's value the rule does not derive reads '$(head -1 <<<"$c8" | cut -f2)'; $hb's mech lines ruled read '$(head -1 <<<"$c9" | cut -f2)', and with each line they cited restored to the grader's value alone and its verdict to the rule's $rv, read clean; THE RESTORE KEEPS AN OVERTURN (#2291 AC3), on a copy with $hb's $qd overturned to $qo beside $td, which reads clean: its mech lines ruled and only $td restored, $qd keeping '$qd = $qo ; grader $qg', reads clean, every two-value line restored reads '$(head -1 <<<"$q2")', and no line restored reads '$(head -1 <<<"$q3")'; $RB_GEN1's $od overturned to $oo reads clean as '$od = $oo ; grader $og' with its verdict the rule's, reads '$(head -1 <<<"$c12" | cut -f2)' with its first value left $og and '$(head -1 <<<"$c14" | cut -f2)' in the one-value form; a ruling on $nx reads '$(head -1 <<<"$c13" | cut -f2)'; a ruling '$od reconsidered' reads '$(head -1 <<<"$c15" | cut -f2)'; $od ruled twice reads '$(head -1 <<<"$c16" | cut -f2)'; and $hb's $pd overturned to $px while an unruled mech line cites it reads clean, the mech line outranking the overturn. THE TURN OF AN OVERTURN (#2214 item 3), $RB_GEN1's $od written with 'turns -': overturned to NOT-MET at T1,T$nt reads clean; with no at, '$(head -1 <<<"$a2")'; at T$((nt + 1)), '$(head -1 <<<"$a3")'; overturned to NA with no at, clean. THE WHOLE CITATION (#2214 item 1), an unruled FB-C line planted against $wd, which cites FB-C whole, in $wb, the first generated conversation whose block no unruled mech line cites $wd in, no ruling names it in and holds its line in one value: fail:$cb, a bullet another dimension cites by number, with $wd 'NOT-MET ; grader NA', reads '$(head -1 <<<"$w1")'; fail:$ub, which no dimension cites by number, reads clean; on $wd written as a graded follow-up, 'MET ; turns T1' (the citation reads no value of the line, so this pair shows the exclusion indifferent to it), fail:$cb reads clean and fail:$ub reads '$(head -1 <<<"$w4")'; an ND reads '$(head -1 <<<"$w5")'. THE RECORDS NO BASE CAN BE BUILT ON (#2214 item 5): RB4 read on a copy on which every block with mech lines also overturns something and every block without one holds a ruling reads '$(awk -F'\t' '$1 == "FAIL" { print substr($2, 1, 60); exit }' <<<"$c18")…', naming the class, and no PASS"
   fi
 }
 rb4_assert

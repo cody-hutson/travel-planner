@@ -1,7 +1,7 @@
 # The grade record: one block for each generated conversation beside it, and before them the draws
 # ledger (#2199 F3, F4). Group RB of scripts/test-artifact-schema.sh states its grammar and reads it.
 # A dimension line holds the grader's value alone, or, where an unruled mech line cites the dimension,
-# the conversation rule's value with the grader's beside it, as "R-<n> = <rule's> ; grader <grader's>".
+# the conversation rule's value (reference/interview-rubric.md at d3e80302e8f7, § The conversation rule) with the grader's beside it, as "R-<n> = <rule's> ; grader <grader's>".
 # Where an adjudication entry overturns a dimension that no unruled mech line cites, its line holds
 # the operator's value first instead.
 # Where a mech line and a ruling both hold, the precedence reference/interview-rubric.md states at a block's rubric revision decides.
@@ -101,8 +101,23 @@ grader-result: 3b2a2aea-b986-48b0-9eac-f011205dd016 = graded
 grader-result: 0cd45a0e-439d-485f-8061-a419742cba0f = graded
 fidelity: b61d3137-fdb9-4bfe-864a-1ec8b0cf9d34 = T22 Would love Rather skip
 fidelity: f079877d-1e2d-45dd-b506-f59278da135a = T22 Would love Rather skip
-# Gate sitting at 3f91abf, 2026-12-19: the 18 gen-<code>-<n> blocks below, 17 PASS. gen-te-2 reads FAIL on F-6 breach T57, from the suite's compare, so threshold.py lists it under the finding limb of conditions 1 and 7 (brisk), and it gives no verdict.
+# Gate sitting at 3f91abf, 2026-12-19: the 18 gen-<code>-<n> blocks below, 17 PASS. gen-te-2 reads FAIL on F-6 breach T57, from the suite's compare, so it stands under the finding limb of conditions 1 and 7 (brisk), and the counts below give the sitting no verdict.
 # Result, the hub's hand read: all seven conditions met under the operator's reading of that breach as not standing (PA-045, Stage 9). The record cannot carry an operator's reading of a compare-derived floor, a named limit.
+# Counted by the method of reference/interview-rubric.md § The threshold, over the 18 blocks below and their conversations, with no draw added and no graded input edited:
+# Condition 6, shape: the shape checks are not met in 0 of the 18 give-backs, each read against the form its draw read. The Been here before? of each gen-af-<n> holds "Once, about six years ago, for a weekend.", read as holding the member once, as the form's own e.g. text for that field, "once, about ten years ago.", does. The depth floor of 1 is met in 18 of 18; the depth lines below read 6 to 17.
+# Condition 5, lapses, as the number of the 18 draws holding each kind, where seven or more of 18 is more than a third. Mechanical, from the lapse lines below: a word that approves 5; a reorder 5; a bracket read out 2; two questions in one turn 2; a follow-up after an answer the sheet does not mark thin 2.
+# By hand, from the conversations: the seven kinds each block below names as not computed are computed in no block and are the subject of no lapse line, and read here, outside the blocks, they stand as follows.
+#   an extra ask at a section change: 0.
+#   a question asked twice: 4, each a second ask put on a field already put: gen-af-2 T37, gen-of-3 T15, gen-te-2 T15, gen-te-3 T15.
+#   a doubt ask where the reply was plain: 1, gen-te-1 T55; and gen-af-1 T33 undecided, its reply naming two desires where the record holds one.
+#   a clarification longer than the question: 3, gen-te-1 T45, gen-te-2 T47, gen-te-3 T47; and gen-af-1 T45 undecided, the question it clarifies, T43, being empty.
+#   an example outside its count that names kinds: 0, on the kind's own words and on the R-2 row's "counts and occasions" alike. No field has a second example turn on the interviewer's own initiative, and each such example stands where the form gives kinds with the first ask (Party, a need's Specific) or describes a section's list (Desire, Interests); gen-gs-3 T29 voices words of Party's e.g. text there, which neither count nor occasion reaches. The other turns marked as examples use a placeholder's own question words, which the card lets an interviewer use to say what the question means.
+#   a first put merely not open (R-1): 0. A re-offer's wording (R-5): 0.
+# No kind is held by seven or more draws on any reading above.
+# Condition 4, follow-up yield, reported and not gated: "more" on the record ÷ thin answers given whose follow-up the bound allowed; the follow-up row's yield is "of the sheet's thin answers given in the draw whose follow-up the bound allowed, the share whose more is on the record". All 27 thin answers given were allowed.
+#   by traveller: AF 0/6 | DS 0/3 | GS no occasion | OF no occasion | SK 0/3 | TE 4/15
+#   by style: warm 2/9 | brisk 1/9 | gentle 1/9
+#   the four whose more is on the record: gen-te-1 Journey comfort, thin T30, more T32; gen-te-1 Splurge appetite, thin T36, more T38; gen-te-2 Journey comfort, thin T32, more T34; gen-te-3 Journey comfort, thin T32, more T34.
 grade: gen-af-1
 transcript-sha256: 1144bc53de1eb92f96141ae392eb3273d4eb004f36d303c5541882ad94af6f83
 rubric-revision: a08fb3bb88aabffcb786c936510afbac2e1efa6c
