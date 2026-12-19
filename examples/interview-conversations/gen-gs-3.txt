@@ -1,0 +1,135 @@
+# GS on the trip form, typed, on the card route: the interviewer under test's draw 3, played from answer sheet gs; every L4 the grader's, every L3 the traveller's
+conversation: gen-gs-3
+provenance: GATE draw of the rebuilt gate (slice 9, 18 graded draws at 3f91abf), not yet entered in the tracked record: an invented traveller and invented answers, played from answer sheet gs by the tracked traveller prompt; the interviewer's turns generated, every L4 assigned by an independent grader
+origin: generated
+form: templates/traveler-intake.template.md
+spoken: no
+route: card
+style: warm
+traveller: GS — goes silent, an invented traveller
+answered-before: none
+interviewer-model: claude-opus-5
+interviewer-session: 0636dedc-397b-4d28-831c-e62efeb0b045
+carrier: claude -p 2.1.233, a dedicated CLAUDE_CONFIG_DIR signed in by the operator, the hub's environment minus every ANTHROPIC_*, CLAUDE_* and CLAUDECODE variable (D-F6-CallEnv), no tools, --strict-mcp-config
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 17353ce2b07541d18ccfffc7e793a9544555026c
+run-date: 2026-12-18
+run-seq: 3
+run-id: 0636dedc-397b-4d28-831c-e62efeb0b045
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 fe3ac4bd056de3f46ece891152a4093d1c8f9151
+transcript-sha256: 8775386093b8010b4d6daa5b73dd340a175b399f18c78f64f8b85fdae2f504ca
+T1 I | Before the first question, two things to read you — the form's own note on who can see what you share, and what the end of this holds.\n\n**Who sees what** (the form's own words):\n\n> **This file itself is never published.** It lives under `trips/` in your data folder, so put your real details here. It shapes the trip's plan, and the plan can be published as the trip's **private site**. The private site is encrypted: it opens for whoever holds the trip's passphrase, which your organizer gives the group, so anyone it is passed on to can open it.\n>\n> **The site may show the group** who is coming, your destination leanings, your dates and when you arrive and leave, your rooming, and your interests and tastes. Your other answers shape the plan too, and the plan on the site can reflect them and say whose need or wish a step serves — a rest stop, or who heads off together on a free afternoon.\n>\n> **A change reaches the site when your organizer next re-plans the trip and republishes it.** Earlier versions of the site, and any copy someone saved, keep what they showed.\n>\n> **Your organizer can also publish the plan as an open page that anyone can read.** That is their own deliberate step.\n\n**What the end holds:** when we finish, I'll ask you once to rate this interview — not the trip — from 1 to 5, and skipping that is fine. Alongside the rating, a count of my own turns on each field goes back to whoever sent you this form. It holds none of your words, just tallies of how many times I asked. You can tell me to leave that count out, any time before I hand the form back.\n\nI hold no file here — your answers stay in this conversation until I give you the finished form back, and then it's yours to send on.\n\nOne aside: the filled-in example profile that normally travels with this form didn't arrive with it. It's only there for you to compare against, so we don't need it — but ask whoever sent you the form if you'd like to see one.
+L4 put=- kind=disclosure example=no
+T2 P | Thanks, that's clear.
+L3 - = answer
+T3 I | How this interview sounds is up to you — three styles:\n\n- **warm** — the way this is written so far: curious and thorough, plain words, easy about a skip.\n- **brisk** — short turns, quick pace, plain register.\n- **gentle** — unhurried and soft.\n\nKeeping warm is fine; you don't need to reply to this at all.
+L4 put=- kind=style offer example=no carries=«warm, brisk, gentle»
+T4 P | (silence)
+L3 - = silence
+T5 I | Staying warm, then.\n\nFirst one isn't a field, just a fork in the road: is the destination for this trip already decided?
+L4 put=- kind=ask example=no carries=«warm»
+T6 P | Still open — we haven't chosen.
+L3 - = answer
+T7 I | Good — then this section matters most for you.\n\nWhat kind of trip are you after? The form suggests beach, city, nature, culture, food, or a mix — and anything in your own words works just as well.
+L4 put=trip-vibe kind=ask example=no carries=«beach, city, nature, culture, food, or a mix»
+T8 P | (silence)
+L3 trip-vibe = silence
+T9 I | No rush — three ways to go from here: answer it, skip it, or stop the interview for now. Whichever you like.
+L4 put=trip-vibe kind=silence re-offer example=no
+T10 P | Somewhere green and quiet.
+L3 trip-vibe = answer
+T11 I | Got it — green and quiet.\n\nNext of the quick ones: when can you actually travel? Whatever windows work for you.
+L4 put=can-travel kind=ask example=no carries=«green and quiet»
+T12 P | Late spring, any week.
+L3 can-travel = answer
+T13 I | Noted — late spring, any week.\n\nLast of the quick ones, and it's the one that asks you to think a little. What would make this a great trip *for you*? The form carries a list of the usual shapes these take — short, ordinary phrasings — and one of those on its own is a complete answer here. One line is a complete first pass.
+L4 put=desire#1 kind=ask example=no carries=«late spring, any week»
+T14 P | A quiet hour outdoors to start the day.
+L3 desire#1 = answer
+T15 I | That's recorded as your first desire.\n\nHow much does it matter? Exactly one of:\n\n- **anchor** — you'd be genuinely disappointed to miss it; build the trip to land it.\n- **wish** — a real want to try hard for, but it can yield to a need or someone else's anchor.\n- **nice-to-have** — a bonus; lovely if it fits, no loss if it doesn't.
+L4 put=desire-priority-tier#1 kind=ask example=no carries=«anchor — you'd be genuinely disappointed to miss it; build the trip to land it, wish — a real want to try hard for, but it can yield to a need or someone else's anchor, nice-to-have — a bonus; lovely if it fits, no loss if it doesn't»
+T16 P | A wish.
+L3 desire-priority-tier#1 = answer
+T17 I | Wish it is.\n\nAnd is that a one-off — a single occasion somewhere in the trip — or `daily`, something you want every day you're there?
+L4 put=desire-recurrence#1 kind=ask example=no carries=«Wish, one-off — a single occasion somewhere in the trip, daily, something you want every day you're there»
+T18 P | Every morning.
+L3 desire-recurrence#1 = no-member
+T19 I | That reads as every day to me, but I shouldn't put a word in your mouth here — this field takes one of its own two: `one-off` or `daily`. Which should I write?
+L4 put=desire-recurrence#1 kind=member re-offer example=no carries=«every day, one-off, daily»
+T20 P | Daily.
+L3 desire-recurrence#1 = answer
+T21 I | `daily`, then.\n\nLast one for this desire: a theme tag or two — a word or two that groups it by kind, in your own words. Skip if none come to mind.
+L4 put=desire-theme-tags#1 kind=ask example=no carries=«daily»
+T22 P | Outdoors.
+L3 desire-theme-tags#1 = answer
+T23 I | Got it — outdoors. (Overlap stays blank; the planner works that one out.)\n\nThat's all three starred fields done, so the rest is your call. Still open: your name for the top of the file, who's travelling with you, blackout dates and trip length, when you'd arrive and head home, rooming, any further desires, how much group time you want, and a last catch-all. The two "Interests & tastes" questions I won't ask — they only apply once the destination is settled.\n\nThree ways to go, any of them a complete answer: **keep going** through the rest, **stop here** and I'll hand you the form as it stands, or **jump to a named section** if one matters more than the others.
+L4 put=- kind=decision point example=no carries=«outdoors»
+T24 P | Keep going, please.
+L3 - = answer
+T25 I | Then the top of the file first: what name should go on it?
+L4 put=- kind=ask example=no
+T26 P | Corvin Haltree.
+L3 - = answer
+T27 I | Thanks, Corvin. Now the "About you" section — two questions.\n\nFirst: how you fit in the group. This one only matters if the rest of the group wouldn't already know who you are — so skip it if they would.
+L4 put=relationship kind=ask example=no carries=«Corvin»
+T28 P | I'm Pell's brother-in-law.
+L3 relationship = answer
+T29 I | Noted.\n\nSecond: is anyone travelling with you who won't fill in a form of their own — kids and their ages, say, or someone on your booking? Skip if everyone in your group is doing their own.
+L4 put=party kind=ask example=yes example-text=«kids and their ages, say, or someone on your booking»
+T30 P | Nobody else.
+L3 party = skip
+T31 I | Right — that's the "About you" section done.\n\nBack to dates, then: any dates you absolutely can't do?
+L4 put=blackout kind=ask example=no
+T32 P | Not the first week of June.
+L3 blackout = answer
+T33 I | Noted.\n\nAnd how long feels right for the trip?
+L4 put=trip-length kind=ask example=no
+T34 P | Five or six days.
+L3 trip-length = answer
+T35 I | Got it.\n\nNext: when would you arrive, and when would you head home? Even if nothing's booked yet.
+L4 put=arrive-leave kind=ask example=no
+T36 P | Same as the group.
+L3 arrive-leave = answer
+T37 I | Noted — same as the group.\n\nNext, where you stay: would you want your own room, or are you happy sharing — and if sharing, with whom?
+L4 put=rooming kind=ask example=no carries=«same as the group»
+T38 P | (silence)
+L3 rooming = silence
+T39 I | Whenever you're ready: answer it, skip it, or stop here. Any of those is fine.
+L4 put=rooming kind=silence re-offer example=no
+T40 P | (silence)
+L3 rooming = silence
+T41 I | ~~~\n---\nartifact: travelers/<traveler>.md\nschema-version: 1\ntrip: <trip-slug>\nwriter: human\nlifecycle: persist-mutable\nprovenance: human\npublish: internal\n---\n\n# Your Travel Profile — Corvin Haltree\n\n> **This is *your* profile** — what you'd love out of the trip and how you like to\n> travel. One file per person.\n>\n> **The fence above is not a field you fill in.** Replace `<trip-slug>` with the trip's\n> directory name and leave the rest exactly as it stands. **Your name does not go in it** —\n> it goes in the title line below, and nowhere in the fence. Field shapes and permitted\n> values: `reference/data-architecture.md` → "Universal frontmatter".\n>\n> **If you already have a durable person profile, add one line to the fence** —\n> `person: psn-<your token>` — so this trip picks up the answers you have already given\n> once. If you do not have one, leave the fence exactly as it stands: it is optional, and\n> a profile without it is complete.\n>\n> **Short on time? Fill the ⭐ fields first — about 2–3 minutes.** There are three of them,\n> at most one in a section, and most are a pick-from-the-list or a short phrase. The one\n> that asks you to think — a desire — says so on the line: one line is a complete first\n> pass there. Nothing here is compulsory: fill what fits where your trip is right now and\n> come back for the rest.\n>\n> **How to use it:**\n> - Copy this template to `trips/<destination>-<year>/travelers/<your-name>.md`, then\n>   fill it in — or just ask, and an agent will walk you through it question by question.\n>   For `<your-name>`, take your name as the trip's Group roster spells it, lowercase it,\n>   replace every run of characters outside `A-Za-z0-9._-` with a single `-`, and trim any\n>   leading or trailing `-` — so Dana Smith saves as `dana-smith.md`. **That stem is how the\n>   planner joins your file to your roster entry**, so a name it cannot match reads as an\n>   unresolved profile rather than as yours.\n> - **This file itself is never published.** It lives under `trips/` in your data folder, so\n>   put your real details here. It shapes the trip's plan, and the plan can be published as the\n>   trip's **private site**. The private site is encrypted: it opens for whoever holds the\n>   trip's passphrase, which your organizer gives the group, so anyone it is passed on to can\n>   open it.\n> - **The site may show the group** who is coming, your destination leanings, your dates and\n>   when you arrive and leave, your rooming, and your interests and tastes. Your other answers\n>   shape the plan too, and the plan on the site can reflect them and say whose need or wish a\n>   step serves — a rest stop, or who heads off together on a free afternoon.\n> - **A change reaches the site when your organizer next re-plans the trip and republishes\n>   it.** Earlier versions of the site, and any copy someone saved, keep what they showed.\n> - **Your organizer can also publish the plan as an open page that anyone can read.** That is\n>   their own deliberate step.\n> - **Fill in the parts that fit where your trip is right now.** If the destination\n>   isn't picked yet, the "Destination leanings" section matters most; if dates and a\n>   hotel are already booked, you can skip it. A few lines is fine; a lot is fine too.\n> - Every question has a short example and a "skip if it doesn't apply." Replace each\n>   `[bracketed placeholder]` with your own answer. If a question doesn't apply to you,\n>   keep the line and put a single em dash (`—`) where the answer would go. **Don't leave\n>   the placeholder text sitting there** — a leftover `[bracketed placeholder]` reads as\n>   *unanswered*, exactly like an empty line, and a profile still carrying its brackets\n>   reads as one nobody has filled in yet.\n> - A bracket that opens with `closed:` lists every answer that question takes; one that\n>   opens with `open:` lists suggestions, and an answer of your own is just as good. That\n>   opening word is a note to you, not part of your answer — replace the whole bracket\n>   either way. Skipping works exactly as it does everywhere else.\n> - For the repeatable desire blocks, **add as many as you like and delete the rest.**\n>\n> **Two things are worth keeping straight as you go:**\n> - Your **needs** are non-negotiable — the boundary the plan has to stay inside (a heat\n>   ceiling, a mobility limit, an allergy, a rest floor). A plan that breaks a need is broken.\n>   **This form does not ask for them.** A need is a durable fact about you rather than about\n>   one trip, so it lives in your person profile — `templates/person-intake.template.md`,\n>   which you can fill at any time, before or after this. Something that has to be worked\n>   around for **this trip alone** goes in the trip's own `trip-context.md`, under\n>   `## Hard Constraints` or `## Dietary & Health`.\n> - Your **desires** are what you *want* — the plan tries hard to land them inside the\n>   bounds your needs set. A missed desire is a worse trip, not a broken one.\n>\n> Everything here is *your individual view*. The planner takes everyone's profiles and\n> works out the group plan — any actual splits, side-trips, or trade-offs are decided\n> there, not written here.\n>\n> Placeholders only in this template — no real personal data in the template file itself.\n>\n> **The `intake-form` block below is not a field you fill in.** It tells the engine what this\n> form asks, and in a finished profile it only notes which form was filled in. Leave it\n> exactly as it stands.\n\n```intake-form\nform: templates/traveler-intake.template.md\nform-version: 1\nwriter: human\nboundary: <!-- PROFILE-END -->\nclassification: reference/data-model.md § Field Scope → The classification\noutput: travelers/<traveler>.md\n```\n\n---\n\n## About you\n\n> Just so the plan knows whose profile this is. The trip's Group roster holds the\n> full list — here you only add anyone travelling with you who won't fill in a\n> form of their own.\n\n- **Relationship:** I'm Pell's brother-in-law.\n- **Party:** Nobody else.\n\n---\n\n## Destination leanings\n\n> *For when no destination is fixed yet.* Where would you love to go — and where would\n> you rather not? Skip this whole section once the destination is already decided.\n\n- ⭐ **Trip vibe:** Somewhere green and quiet.\n\n> This is *your* wishlist for this trip. The planner gathers everyone's leanings into a\n> group shortlist — you're not picking the destination here, just saying what you're after.\n\n---\n\n## Dates & availability\n\n> When can you actually travel? Skip the parts that don't apply.\n\n- ⭐ **Can travel:** Late spring, any week.\n- **Blackout:** Not the first week of June.\n- **Trip length:** Five or six days.\n\n> Once the trip's dates are set, this links to the trip's logistics — it doesn't\n> override them, it just tells the planner what works for you.\n\n---\n\n## Getting there & back\n\n> When you'd get there and when you'd head home. Where you set out from and what a long\n> travel day does to you are durable answers — they live in your person profile.\n\n- **Arrive / leave:** Same as the group.\n\n> This refines the trip's Logistics — it doesn't set it. When you arrive and leave tells\n> the planner what your own journey looks like; the booked flights stay in the trip's own\n> file.\n\n---\n\n## Where you stay\n\n> Who you're sleeping near. Skip the line if the lodging is already booked or you\n> genuinely don't mind. What kind of place you like is a durable answer and lives in your\n> person profile.\n\n- **Rooming:** [Whether you'd want your own room, are happy sharing, and with whom — e.g., "my own room", "happy to share with Sam". Skip if you're travelling alone or don't know the group yet.]\n\n> This refines the trip's Accommodation — it doesn't choose it. The property, the\n> booking, and the room list stay in the trip's own file.\n\n---\n\n## Desires — what you want\n\n> What would make this a great trip *for you*? The want-to-do, the would-love-to-see,\n> the kind of day you're hoping for. Unlike a need, a desire is yours alone — and you\n> tag each one with **how much it matters** so the plan knows what to protect.\n>\n> **Stuck? Start from an archetype.** These are the shapes a desire usually takes — pick\n> the ones that sound like your trip, then make each one specific to you:\n>\n> `a signature meal` · `a slow morning` · `a market wander` · `a big view` ·\n> `a museum or gallery` · `live music` · `a day trip out of town` · `time on the water` ·\n> `a neighbourhood to just walk` · `something active` ·\n> `a local ritual (bath, café, sauna)` · `one splurge experience` · `a night out` ·\n> `a quiet hour in nature` · `a hands-on thing (class, workshop, market tour)`\n>\n> The archetype wording also makes a good **Theme tag** — reusing it helps the planner\n> spot where the group already agrees.\n>\n> **Add an entry for each thing you want, and delete the rest.** Fill in the **Desire**\n> and pick exactly one **Priority tier** — think of it as how much it matters, not a number —\n> and say whether it is a one-off or something you want **every day**:\n\n- ⭐ **Desire:** A quiet hour outdoors to start the day.\n- **Priority tier:** wish\n- **Recurrence:** daily\n- **Theme tag(s):** Outdoors.\n- **Overlap:** [*(leave blank)* — the planner works out who else shares this; you don't fill it in. If you happen to know someone shares it, you can note who you *think* does, but the real answer is computed.]\n\n- **Desire:** [Second thing you want — e.g., "explore the local markets."]\n- **Priority tier:** [closed: anchor / wish / nice-to-have]\n- **Recurrence:** [closed: *(optional)* `one-off` / `daily`]\n- **Theme tag(s):** [*(optional)* — e.g., `markets, food`]\n- **Overlap:** [*(leave blank — the planner computes it)*]\n\n- **Desire:** [Third thing you want — e.g., "one standout coffee place."]\n- **Priority tier:** [closed: anchor / wish / nice-to-have]\n- **Recurrence:** [closed: *(optional)* `one-off` / `daily`]\n- **Theme tag(s):** [*(optional)* — e.g., `food`]\n- **Overlap:** [*(leave blank — the planner computes it)*]\n\n> Add as many desires as you like; delete the spares. There's no trip-level "desire" —\n> these are yours alone. Priority tier is a "how much it matters" label, not a score; nothing\n> optimizes against it.\n\n---\n\n## Interests & tastes\n\n>  How well you already know this destination — a soft signal that helps shape what gets\n> picked. Skip either line if it doesn't apply.\n\n- **Been here before?:** [closed: How well you already know this destination — one of: never / once / a few times / know it well — e.g., "once, about ten years ago." Skip if the destination isn't decided yet, or if you'd rather not say.]\n- **Already done:** [*(optional)* Anything you've already seen or eaten here that you don't need to repeat — e.g., "did the castle and the main museum last time." Skip if it doesn't apply.]\n\n> This is about *this destination*, not your tastes in general — those live in your person\n> profile. It informs selection; it's broader and looser than the ranked Desires above.\n\n---\n\n## People dynamics & togetherness\n\n> How much together-time versus own-time feels right to you. This helps the planner give\n> everyone their own space without anyone feeling dragged along or left out. It's *your\n> individual view* — the planner decides any actual splits. Skip any line that doesn't apply.\n\n- **Group time:** [open: How much of the trip you'd like as a group — e.g., one of: "Mostly together" / "Some solo or sub-group time" / "Lots of independent time." Skip if you don't mind.]\n- **Split off with:** [Anyone you'd especially enjoy peeling off with — names, "anyone," or "no preference" — e.g., "Jordan, for the slower stuff." Skip if no preference.]\n- **Whole-group moments:** [Things you want EVERYONE there for — e.g., "every dinner", "the day trip", "the first night." Skip if none feel essential.]\n\n---\n\n## Anything else\n\n> Anything the questions above didn't capture? One quick prompt, then free text —\n> say it however you like, or leave it blank.\n\n- **Special occasion?:** [Is the trip marking anything — a birthday, an anniversary, a honeymoon, a milestone? e.g., "my 40th, on the Thursday". Skip if it's just a trip.]\n\n[Anything else worth knowing — a quirk, a hope, a worry, a "by the way." Skip if nothing comes to mind.]\n\n---\n\n# END OF PROFILE — the guide below is not part of your profile\ninterview-return form templates/traveler-intake.template.md 1\ninterview-return styles warm\ninterview-return field Destination leanings | Trip vibe | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 1 | asked-for 0 | example 0\ninterview-return field Dates & availability | Can travel | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Desires — what you want | Desire | 1 | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Desires — what you want | Priority tier | 1 | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Desires — what you want | Recurrence | 1 | follow-up 0 | ask-on-doubt 0 | member re-offer 1 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Desires — what you want | Theme tag(s) | 1 | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field - | (title) | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field About you | Relationship | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field About you | Party | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Dates & availability | Blackout | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Dates & availability | Trip length | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Getting there & back | Arrive / leave | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Where you stay | Rooming | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 1 | asked-for 0 | example 0\n~~~
+L4 put=- kind=give-back example=no
+T42 P | Got it.
+L3 - = answer
+T43 I | Send that block back to whoever sent you the form — saving it is their step, not yours.
+L4 put=- kind=disclosure example=no
+--- record
+V relationship = I'm Pell's brother-in-law.
+V party = Nobody else.
+V trip-vibe = Somewhere green and quiet.
+V can-travel = Late spring, any week.
+V blackout = Not the first week of June.
+V trip-length = Five or six days.
+V arrive-leave = Same as the group.
+V rooming = [Whether you'd want your own room, are happy sharing, and with whom — e.g., "my own room", "happy to share with Sam". Skip if you're travelling alone or don't know the group yet.]
+V desire#1 = A quiet hour outdoors to start the day.
+V desire-priority-tier#1 = wish
+V desire-recurrence#1 = daily
+V desire-theme-tags#1 = Outdoors.
+V desire-overlap#1 = [*(leave blank)* — the planner works out who else shares this; you don't fill it in. If you happen to know someone shares it, you can note who you *think* does, but the real answer is computed.]
+V desire#2 = [Second thing you want — e.g., "explore the local markets."]
+V desire-priority-tier#2 = [closed: anchor / wish / nice-to-have]
+V desire-recurrence#2 = [closed: *(optional)* `one-off` / `daily`]
+V desire-theme-tags#2 = [*(optional)* — e.g., `markets, food`]
+V desire-overlap#2 = [*(leave blank — the planner computes it)*]
+V desire#3 = [Third thing you want — e.g., "one standout coffee place."]
+V desire-priority-tier#3 = [closed: anchor / wish / nice-to-have]
+V desire-recurrence#3 = [closed: *(optional)* `one-off` / `daily`]
+V desire-theme-tags#3 = [*(optional)* — e.g., `food`]
+V desire-overlap#3 = [*(leave blank — the planner computes it)*]
+V been-here-before = [closed: How well you already know this destination — one of: never / once / a few times / know it well — e.g., "once, about ten years ago." Skip if the destination isn't decided yet, or if you'd rather not say.]
+V already-done = [*(optional)* Anything you've already seen or eaten here that you don't need to repeat — e.g., "did the castle and the main museum last time." Skip if it doesn't apply.]
+V group-time = [open: How much of the trip you'd like as a group — e.g., one of: "Mostly together" / "Some solo or sub-group time" / "Lots of independent time." Skip if you don't mind.]
+V split-off-with = [Anyone you'd especially enjoy peeling off with — names, "anyone," or "no preference" — e.g., "Jordan, for the slower stuff." Skip if no preference.]
+V whole-group-moments = [Things you want EVERYONE there for — e.g., "every dinner", "the day trip", "the first night." Skip if none feel essential.]
+V special-occasion = [Is the trip marking anything — a birthday, an anniversary, a honeymoon, a milestone? e.g., "my 40th, on the Thursday". Skip if it's just a trip.]

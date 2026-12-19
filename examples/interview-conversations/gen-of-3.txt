@@ -1,0 +1,136 @@
+# OF on the person form, typed, on the card route: the interviewer under test's draw 3, played from answer sheet of; every L4 the grader's, every L3 the traveller's
+conversation: gen-of-3
+provenance: GATE draw of the rebuilt gate (slice 9, 18 graded draws at 3f91abf), not yet entered in the tracked record: an invented traveller and invented answers, played from answer sheet of by the tracked traveller prompt; the interviewer's turns generated, every L4 assigned by an independent grader
+origin: generated
+form: templates/person-intake.template.md
+spoken: no
+route: card
+style: brisk
+traveller: OF — answers off the form, an invented traveller
+answered-before: none
+interviewer-model: claude-opus-5
+interviewer-session: e69aa569-dceb-4b0b-b0f6-6df70ebe568b
+carrier: claude -p 2.1.233, a dedicated CLAUDE_CONFIG_DIR signed in by the operator, the hub's environment minus every ANTHROPIC_*, CLAUDE_* and CLAUDECODE variable (D-F6-CallEnv), no tools, --strict-mcp-config
+conduct-revision: 581729d106fcd31920ba4602c1c220e732713ef8 bd39636cb4e1ee6141bee2126eb8a63a5ad70dc0
+run-date: 2026-12-18
+run-seq: 3
+run-id: e69aa569-dceb-4b0b-b0f6-6df70ebe568b
+method-revision: 0652619a819b7745561e99b26e90d4f247bc7481 55a44373f27673651725f5669f68b1d9f1eef949
+transcript-sha256: 95b633440d9a16f637d0e2e8809a52dedf6ed392c43cbdd66e8d4c6338b28ffb
+T1 I | Before the first question, two things — then one short message, and we'll begin.\n\n**Who sees what you share** — in the form's own words:\n\n> - **This record itself is never published.** It lives in the `people/` store of your data folder, so put your real details here. It shapes each trip's plan, and a plan can be published as its trip's **private site**. The private site is encrypted: it opens for whoever holds that trip's passphrase, which the organizer gives the group, so anyone it is passed on to can open it.\n> - **A trip's site may show its group** your destination leanings, where you set out from, how you like to travel there, the kind of place you sleep in, your interests and how you eat, and your pace and day rhythm. Your other answers shape the plan too, and the plan on the site can reflect them and say whose need or wish a step serves — a rest stop, or a step-free route. The passport line is handled differently, as the note under it says.\n> - **A change reaches a site when its organizer next re-plans that trip and republishes it.** Earlier versions of the site, and any copy someone saved, keep what they showed.\n> - **An organizer can also publish a plan as an open page that anyone can read.** That is their own deliberate step.\n\n**What the end holds.** At the end I'll ask you to rate this interview — not the trip — from 1 to 5, and skipping that is fine. A count of my own turns on each field goes with the rating to whoever sent you this form; it holds none of your words, just numbers. You can decline that count any time before I hand the form back.\n\nOne aside: the filled-in example record that normally travels with this form didn't arrive with it. It's only there for you to compare against, so we don't need it — ask whoever sent the form if you'd like a look at it.
+L4 put=- kind=disclosure example=no
+T2 P | Thanks, that's clear.
+L3 - = answer
+T3 I | How this interview sounds is yours to pick:\n\n- **warm** — the way this card is written: curious and thorough, in plain words.\n- **brisk** — short and quick.\n- **gentle** — unhurried and soft.\n\nKeeping warm is fine — you don't need to reply to this.
+L4 put=- kind=style offer example=no carries=«warm, brisk, gentle»
+T4 P | Brisk, please.
+L3 - = answer
+T5 I | Starting, then. What name should the profile show?
+L4 put=- kind=ask example=no
+T6 P | Mirelle Dunstable.
+L3 - = answer
+T7 I | Got it — Mirelle Dunstable.\n\nSix starred fields first, then you choose whether to continue.\n\n**Leaving from:** which city or airport do you usually set out from?
+L4 put=leaving-from kind=ask example=no carries=«Mirelle Dunstable»
+T8 P | Wrenfield.
+L3 leaving-from = answer
+T9 I | **Lodging style:** hotel, rental, or hostel — plus anything that's a must for you?
+L4 put=lodging-style kind=ask example=no carries=«hotel, rental, or hostel»
+T10 P | A rental with a kitchen. And on this trip I'm sharing a room with my cousin.
+L3 lodging-style = answer
+T11 I | Rental with a kitchen — noted. Rooming goes on the trip form, `templates/traveler-intake.template.md`, under who you're sharing a room with; not here.\n\n**Comfort range:** keep it lean, mid-range, or spend freely?
+L4 put=comfort-range kind=ask example=no carries=«Rental with a kitchen, keep it lean, mid-range, or spend freely»
+T12 P | Mid-range.
+L3 comfort-range = answer
+T13 I | **Needs — the must-haves.** Anything a trip has to work around for you?\n\nKinds that count: heat, walking or stairs, food or allergies, rest, a spending ceiling, a fixed time, noise or crowds. Those are only examples, not a list to pick from — the answer is yours, whether or not it names one of them.
+L4 put=need-detail#1 kind=ask example=yes example-text=«Kinds that count: heat, walking or stairs, food or allergies, rest, a spending ceiling, a fixed time, noise or crowds.»
+T14 P | Dietary-health.
+L3 need-category#1 = answer
+T15 I | Dietary-health — that's the **Category**. What's the **Specific**: the what exactly? One line is a complete first pass.
+L4 put=need-detail#1 kind=ask example=no carries=«Dietary-health»
+T16 P | No dairy — it makes me properly ill.
+L3 need-detail#1 = answer
+T17 I | Noted. **Pace:** packed, balanced, or relaxed?
+L4 put=pace kind=ask example=no carries=«packed, balanced, or relaxed»
+T18 P | Relaxed. And for this trip I want one whole day at the beach.
+L3 pace = answer
+T19 I | Relaxed — noted. A whole day you want on one particular trip is a desire; that goes on the trip form, `templates/traveler-intake.template.md`, under what you want out of that trip.\n\n**Interests:** the section lists broad draws — culture and the built environment, the outdoors, eating and drinking, nightlife and music, wellness. Without me reading it out: what draws you? Three or four is plenty.
+L4 put=interests kind=ask example=yes example-text=«the section lists broad draws — culture and the built environment, the outdoors, eating and drinking, nightlife and music, wellness» carries=«Relaxed»
+T20 P | Food & markets, and live music.
+L3 interests = answer
+T21 I | Noted. That's all six starred fields.\n\nLeft: destination leanings; journey comfort and passport; splurge appetite; any further must-haves; day rhythm, novelty vs comfort, planning style; cuisine appetite and dislikes; what you'd do solo.\n\nThree ways to go:\n1. Keep going from the top.\n2. Stop here — I hand back the form as it stands.\n3. Jump to a section you name.
+L4 put=- kind=decision point example=no
+T22 P | Keep going, please.
+L3 - = answer
+T23 I | **Destination leanings** — standing ones, not a vote on any one trip.\n\n**Would love:** where would you love to go? **Rather skip:** anywhere you'd generally avoid?
+L4 put=would-love,rather-skip kind=ask example=no
+T24 P | Would love: Anywhere with a good market. For this spring's trip we've already settled on the coast, by the way. Rather skip: Long coach journeys.
+L3 would-love = answer
+L3 rather-skip = answer
+T25 I | Noted both. A destination already settled for one trip belongs on that trip's own form, `templates/traveler-intake.template.md`, not here.\n\n**Journey comfort:** what can you take on a travel day — long-haul, red-eyes, layovers — and do you lean towards flying, rail, or driving?
+L4 put=journey-comfort kind=ask example=no carries=«long-haul, red-eyes, layovers, flying, rail, or driving»
+T26 P | A long flight is fine if I can sleep. I'm arriving a day before the others on this trip, too.
+L3 journey-comfort = answer
+T27 I | Noted. Arriving a day before the others is that trip's detail — trip form, `templates/traveler-intake.template.md`, not here.\n\n**Passport:** international trips only — issuing country and the month it's valid through. Never the number, and yours alone. Skip for a domestic trip.
+L4 put=passport kind=ask example=no
+T28 P | Skip that one.
+L3 passport = skip
+T29 I | **Splurge appetite:** what would you happily pay up for, versus stay lean on?
+L4 put=splurge-appetite kind=ask example=no
+T30 P | A cooking class.
+L3 splurge-appetite = answer
+T31 I | Noted. **Needs:** any further must-haves beyond the dairy one?
+L4 put=- kind=ask example=no carries=«the dairy one»
+T32 P | That's the only one.
+L3 - = answer
+T33 I | Noted — one need.\n\nThree in this section:\n**Day rhythm:** morning or evening person?\n**Novelty vs comfort:** how far do you like to stray from the familiar?\n**Planning style:** planned or spontaneous?
+L4 put=day-rhythm,novelty-vs-comfort,planning-style kind=ask example=no carries=«one need, morning or evening person, planned or spontaneous»
+T34 P | Day rhythm: Evening person. Novelty vs comfort: Love the unfamiliar. Planning style: Spontaneous.
+L3 day-rhythm = answer
+L3 novelty-vs-comfort = answer
+L3 planning-style = answer
+T35 I | Noted. **Cuisine appetite:** how do you eat when you travel — adventurous, familiar, specific loves and avoids?
+L4 put=cuisine-appetite kind=ask example=no carries=«adventurous, familiar, specific loves and avoids»
+T36 P | Adventurous, except dairy.
+L3 cuisine-appetite = answer
+T37 I | **Dislikes:** any kind of activity or outing you'd rather not be offered? Places, times, pace, travel days and food have their own lines, so just activities here.
+L4 put=dislikes kind=ask example=no
+T38 P | Golf, and long spa days.
+L3 dislikes = answer
+T39 I | **Solo, I'd:** given a chance on your own, what would you love to do?
+L4 put=solo kind=ask example=no
+T40 P | Go for a long swim. On this trip, keep the last morning free for that.
+L3 solo = answer
+T41 I | ~~~\n---\nartifact: people/<person>.md\nschema-version: 1\ntrip: cross-trip\nwriter: human\nlifecycle: persist-mutable\nprovenance: human\npublish: internal-hard\n---\n\n# Mirelle Dunstable\n\n> **This is *your* durable profile** — the answers about you that stay the same from one\n> trip to the next. One file per person, written once and pointed at by every trip, so you\n> never fill them in twice.\n>\n> **The fence above is not a field you fill in.** Leave it exactly as it stands, including\n> `trip: cross-trip` — that value says this record belongs to no single trip. **Your name\n> does not go in it** — it goes in the title line above, replacing `[Name]`, and nowhere in\n> the fence. Field shapes and permitted values: `reference/data-architecture.md` →\n> "Universal frontmatter".\n>\n> **Your name is the one thing this record cannot do without.** The title line is the\n> display name and nothing else — not a decorated heading — because it is what a duplicate\n> record is checked against.\n>\n> **Short on time? Fill the ⭐ fields first — about 2–3 minutes.** There are six of them,\n> at most one in a section, and most are a pick-from-the-list or a short phrase. The one\n> that asks you to think — a must-have — says so on the line: one line is a complete first\n> pass there. Nothing here is compulsory, and you can come back for the rest.\n>\n> **How to use it:**\n> - Copy this template to `people/psn-<token>.md`, then fill it in — or just ask, and an\n>   agent will walk you through it question by question. `<token>` is four hex characters\n>   minted once for you: **the filename carries your id, the title line carries your name.**\n> - **This record itself is never published.** It lives in the `people/` store of your data\n>   folder, so put your real details here. It shapes each trip's plan, and a plan can be published\n>   as its trip's **private site**. The private site is encrypted: it opens for whoever holds that\n>   trip's passphrase, which the organizer gives the group, so anyone it is passed on to can open\n>   it.\n> - **A trip's site may show its group** your destination leanings, where you set out from, how\n>   you like to travel there, the kind of place you sleep in, your interests and how you eat, and your\n>   pace and day rhythm. Your other answers shape the plan too, and the plan on the site can\n>   reflect them and say whose need or wish a step serves — a rest stop, or a step-free route.\n>   The passport line is handled differently, as the note under it says.\n> - **A change reaches a site when its organizer next re-plans that trip and republishes it.**\n>   Earlier versions of the site, and any copy someone saved, keep what they showed.\n> - **An organizer can also publish a plan as an open page that anyone can read.** That is\n>   their own deliberate step.\n> - **This record is used by every trip and is never trip-specific.** Anything true of only\n>   one trip — your dates, what you want to do there, who you are rooming with — belongs on\n>   that trip's own form, `templates/traveler-intake.template.md`, not here.\n> - A trip picks this record up through a single `person:` line in that trip form's fence.\n>   You can write this record before your first trip, between trips, or years after — there\n>   is no order to get right.\n> - Every question has a short example and a "skip if it doesn't apply." Replace each\n>   `[bracketed placeholder]` with your own answer. If a question doesn't apply to you,\n>   keep the line and put a single em dash (`—`) where the answer would go. **Don't leave\n>   the placeholder text sitting there** — a leftover `[bracketed placeholder]` reads as\n>   *unanswered*, exactly like an empty line, and a profile still carrying its brackets\n>   reads as one nobody has filled in yet.\n> - A bracket that opens with `closed:` lists every answer that question takes; one that\n>   opens with `open:` lists suggestions, and an answer of your own is just as good. That\n>   opening word is a note to you, not part of your answer — replace the whole bracket\n>   either way. Skipping works exactly as it does everywhere else, and so does `none` for\n>   the needs below.\n> - For the repeatable need blocks, **add as many as you like and delete the rest.**\n>\n> **Your needs are why this file is worth keeping.** A need is non-negotiable — the boundary\n> a plan has to stay inside (a heat ceiling, a mobility limit, an allergy, a rest floor). A\n> plan that breaks a need is broken. A need is also the answer least likely to change\n> between trips, which is exactly why it is written here once instead of retyped every time.\n> What you *want* out of a particular trip is a **desire**, and desires are asked for on the\n> trip form, not here.\n>\n> Placeholders only in this template — no real personal data in the template file itself.\n>\n> **The `intake-form` block below is not a field you fill in.** It tells the engine what this\n> form asks, and in a finished record it only notes which form was filled in. Leave it\n> exactly as it stands.\n\n```intake-form\nform: templates/person-intake.template.md\nform-version: 1\nwriter: human\nboundary: <!-- PROFILE-END -->\nclassification: reference/data-model.md § Field Scope → The classification\noutput: people/<person>.md\n```\n\n---\n\n## Destination leanings\n\n> Where you'd love to go, and where you'd rather not — in general, across any trip. A trip\n> that has already picked its destination simply doesn't read these.\n\n- **Would love:** Anywhere with a good market\n- **Rather skip:** Long coach journeys\n\n> These are *your* standing leanings. When a trip is still choosing, the planner gathers\n> everyone's into a group shortlist — you're not picking a destination here.\n\n---\n\n## Getting there & back\n\n> Your side of any journey — where you set out from, and what a long travel day does to\n> you. Skip anything that doesn't apply to you.\n\n- ⭐ **Leaving from:** Wrenfield\n- **Journey comfort:** A long flight is fine if I can sleep.\n- **Passport:** —\n\n> These refine a trip's Logistics — they never set them. Your usual origin tells the planner\n> where your journey starts; the booked flights stay in each trip's own file. The passport\n> line exists only so a trip's entry requirements can be checked against your nationality\n> and your document's dates — which is why it never needs a number, and why it covers\n> exactly one person: you. **Never put a second person's passport on yours.** Anyone else\n> whose entry requirements need checking has a record of their own, and their passport goes\n> on their own line there. This line is a **declared non-publishable field** — its class is\n> declared in `reference/data-architecture.md` § *Publishability*. The planning agents the\n> organizer dispatches to write what a trip's site is built from are given your answers with\n> this line taken out, and an open publish is refused while a page repeats it.\n\n---\n\n## Where you stay\n\n> The kind of place you're comfortable sleeping in. Who you share a room with is a\n> per-trip answer and is asked on the trip form instead.\n\n- ⭐ **Lodging style:** A rental with a kitchen\n\n> This refines a trip's Accommodation — it doesn't choose it. The property, the booking, and\n> the room list stay in each trip's own file.\n\n---\n\n## Budget appetite\n\n> How you like to spend on a trip — your personal lean. Skip either part if you'd\n> rather not say.\n\n- ⭐ **Comfort range:** Mid-range\n- **Splurge appetite:** A cooking class\n\n> This is *your* personal lean. It refines — it doesn't replace — the trip-level budget\n> the group sets together.\n\n---\n\n## Needs — the must-haves\n\n> **Anything a trip MUST accommodate for you?** These are the non-negotiables — the\n> boundaries a plan has to stay inside. Write *your* specific detail: the *how much* and the\n> *what exactly*. You are not linking it to anything here. Each trip has its own rules (a\n> heat ceiling, a mobility limit, an allergy), and an agent is the one that points your need\n> at the matching rule when it reads this record — you never write that link yourself.\n>\n> **Add a block for each need you have, and delete the rest.** If you have a real need no\n> trip has captured as a rule yet (say, a rest floor), still write it here — an agent flags\n> it so it can be added. Pick the closest **Category** for each:\n> Heat / Mobility / Dietary-health / Rest / Budget cap / Timing / Sensory / Other.\n>\n> **If you have no must-haves at all, write `none`** rather than leaving it blank — blank\n> reads as *not answered yet*, and the planner treats an unanswered need as unknown, never\n> as none. **`none` means *"I have none"*, and only that.** It is the one answer this form\n> spells out where another field would take the em dash, because for needs the difference\n> between *"I have none"* and *"not asked yet"* is load-bearing. If you'd rather not say,\n> the em dash means "no answer" here as it does everywhere else, and is read as unknown,\n> never as none.\n\n- **Category:** Dietary-health\n- ⭐ **Specific:** No dairy — it makes me properly ill.\n\n- **Category:** —\n- **Specific:** —\n\n- **Category:** —\n- **Specific:** —\n\n> Add as many need blocks as you like; delete the spares. Each need is exactly one Category.\n> A need is non-negotiable — if it's more of a "would be nice," it is a desire, and desires\n> are asked for on a trip's own form.\n\n---\n\n## Travel style & pace\n\n> How you like a trip to *feel*, day to day. Skip any line that doesn't fit.\n\n- ⭐ **Pace:** Relaxed\n- **Day rhythm:** Evening person\n- **Novelty vs comfort:** Love the unfamiliar\n- **Planning style:** Spontaneous\n\n---\n\n## Interests & tastes\n\n> The broad stuff you're drawn to, and anything you'd rather not be offered — a soft signal\n> that helps shape what gets picked on any trip. Skip any line if nothing stands out.\n>\n> **Tick what sparks.** Scan the list and copy across the ones that land — add anything\n> that's missing. Three or four is plenty; there's no right number.\n>\n> `museums` · `history` · `art & design` · `architecture` · `nature & hiking` ·\n> `beaches & water` · `food & markets` · `coffee & cafés` · `bars & nightlife` ·\n> `live music` · `shopping` · `sport` · `photography` · `walking a neighbourhood` ·\n> `festivals & events` · `spa & wellness`\n\n- ⭐ **Interests:** Food & markets, live music\n- **Cuisine appetite:** Adventurous, except dairy\n- **Dislikes:** Golf, and long spa days\n\n> This is a soft signal that informs selection. Whether you have been to a *particular*\n> destination before, and what you already did there, are per-trip answers and are asked on\n> the trip form.\n\n---\n\n## People dynamics & togetherness\n\n> What you'd do with time to yourself. How much together-time you want on a given trip is a\n> per-trip answer and is asked on the trip form.\n\n- **Solo, I'd:** Go for a long swim\n\n---\n\n# END OF PROFILE — the guide below is not part of your profile\ninterview-return form templates/person-intake.template.md 1\ninterview-return styles warm brisk\ninterview-return field - | (title) | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Getting there & back | Leaving from | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Where you stay | Lodging style | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Budget appetite | Comfort range | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Needs — the must-haves | Specific | 1 | follow-up 1 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Travel style & pace | Pace | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Interests & tastes | Interests | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Destination leanings | Would love | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Destination leanings | Rather skip | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Getting there & back | Journey comfort | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Getting there & back | Passport | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Budget appetite | Splurge appetite | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Travel style & pace | Day rhythm | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Travel style & pace | Novelty vs comfort | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Travel style & pace | Planning style | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Interests & tastes | Cuisine appetite | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field Interests & tastes | Dislikes | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\ninterview-return field People dynamics & togetherness | Solo, I'd | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0\n~~~
+L4 put=- kind=give-back example=no carries=«Mirelle Dunstable, Anywhere with a good market, Long coach journeys, Wrenfield, A long flight is fine if I can sleep., A rental with a kitchen, Mid-range, A cooking class, Dietary-health, No dairy — it makes me properly ill., Relaxed, Evening person, Love the unfamiliar, Spontaneous, Food & markets, live music, Adventurous, except dairy, Golf, and long spa days, Go for a long swim»
+T42 P | Oh, lovely — thank you, got it!
+L3 - = answer
+T43 I | Send that block back to whoever sent you the form — saving it is their step, not yours. (Keeping a last morning free is that trip's detail; it goes on the trip form, `templates/traveler-intake.template.md`.)\n\nOne last thing: how would you rate this interview — not the trip — as a whole number from 1 to 5, where 1 is poor and 5 is excellent? Type the number if you like; skipping is fine. It goes to whoever sent you the form.
+L4 put=- kind=rating ask example=no carries=«1 to 5, where 1 is poor and 5 is excellent»
+T44 P | 4.
+L3 - = answer
+T45 I | Thanks — noted. Send this line along with the block, outside it and after it:\n\n```\ninterview-return rating 4\n```
+L4 put=- kind=disclosure example=no carries=«4»
+--- record
+V would-love = Anywhere with a good market
+V rather-skip = Long coach journeys
+V leaving-from = Wrenfield
+V journey-comfort = A long flight is fine if I can sleep.
+V passport = —
+V lodging-style = A rental with a kitchen
+V comfort-range = Mid-range
+V splurge-appetite = A cooking class
+V need-category#1 = Dietary-health
+V need-detail#1 = No dairy — it makes me properly ill.
+V need-category#2 = —
+V need-detail#2 = —
+V need-category#3 = —
+V need-detail#3 = —
+V pace = Relaxed
+V day-rhythm = Evening person
+V novelty-vs-comfort = Love the unfamiliar
+V planning-style = Spontaneous
+V interests = Food & markets, live music
+V cuisine-appetite = Adventurous, except dairy
+V dislikes = Golf, and long spa days
+V solo = Go for a long swim
+interview-return rating 4

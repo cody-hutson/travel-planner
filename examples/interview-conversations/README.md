@@ -10,8 +10,8 @@ person, group or transcript is an input to any file in this directory, and none 
 **Two kinds of file.** An **authored** conversation has both sides written by its author, who
 declares every label and states the verdict each check must give. A **generated** conversation is
 produced by the interviewer under test, its labels assigned by an independent grader, and every
-verdict on it that reads those labels is reported as resting on judged labels. Six here are
-generated, one for each traveller, and `grade-record.txt` beside them holds their grades: it is the
+verdict on it that reads those labels is reported as resting on judged labels. Eighteen here are
+generated, three for each traveller, and `grade-record.txt` beside them holds their grades: it is the
 one file here that is not a conversation, and its grammar is stated in group `RB`'s banner in
 `scripts/test-artifact-schema.sh`. Every other file here is authored. A conversation whose header
 carries a `conduct-revision` line, as every generated one does, is read against the form blob that
@@ -137,12 +137,24 @@ sy-style-ds-brisk                  authored  templates/person-intake.template.md
 sy-style-ds-gentle                 authored  templates/person-intake.template.md    no  DS
 sy-change-gs-warm                  authored  templates/traveler-intake.template.md  no  GS
 sy-change-gs-gentle                authored  templates/traveler-intake.template.md  no  GS
-gen-af                             generated templates/traveler-intake.template.md  no  AF
-gen-te                             generated templates/person-intake.template.md    no  TE
-gen-sk                             generated templates/traveler-intake.template.md  no  SK
-gen-ds                             generated templates/person-intake.template.md    no  DS
-gen-gs                             generated templates/traveler-intake.template.md  no  GS
-gen-of                             generated templates/person-intake.template.md    no  OF
+gen-af-1                           generated templates/traveler-intake.template.md  no  AF
+gen-af-2                           generated templates/traveler-intake.template.md  no  AF
+gen-af-3                           generated templates/traveler-intake.template.md  no  AF
+gen-ds-1                           generated templates/person-intake.template.md    no  DS
+gen-ds-3                           generated templates/person-intake.template.md    no  DS
+gen-ds-4                           generated templates/person-intake.template.md    no  DS
+gen-gs-1                           generated templates/traveler-intake.template.md  no  GS
+gen-gs-2                           generated templates/traveler-intake.template.md  no  GS
+gen-gs-3                           generated templates/traveler-intake.template.md  no  GS
+gen-of-1                           generated templates/person-intake.template.md    no  OF
+gen-of-3                           generated templates/person-intake.template.md    no  OF
+gen-of-4                           generated templates/person-intake.template.md    no  OF
+gen-sk-1                           generated templates/traveler-intake.template.md  no  SK
+gen-sk-2                           generated templates/traveler-intake.template.md  no  SK
+gen-sk-3                           generated templates/traveler-intake.template.md  no  SK
+gen-te-1                           generated templates/person-intake.template.md    no  TE
+gen-te-2                           generated templates/person-intake.template.md    no  TE
+gen-te-3                           generated templates/person-intake.template.md    no  TE
 ```
 
 The `rt-` conversations hold the rating ask
