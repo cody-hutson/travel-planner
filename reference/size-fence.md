@@ -72,6 +72,7 @@ same reader. Rows stand in byte order of the path.
 81304      agents/06-validator.md
 33103      agents/07-nightlife.md
 36055      examples/data-architecture-demo/README.md
+22545      people/README.md
 58860      reference/adr/ADR-007-command-entry-point.md
 83538      reference/adr/ADR-008-publish-content-guard.md
 71493      reference/adr/ADR-009-data-architecture.md
@@ -104,12 +105,14 @@ same reader. Rows stand in byte order of the path.
 31148      reference/adr/README.md
 147099     reference/data-architecture.md
 246314     reference/data-model.md
+22119      reference/interview-rubric.md
 89911      reference/site-layout-spec.md
 41723      reference/trip-resolution.md
 60026      skills/trip-decommission/SKILL.md
 40851      skills/trip-new/SKILL.md
 61107      skills/trip-publish/SKILL.md
 524978     skills/trip-record/SKILL.md
+27293      skills/trip-record/interview-conduct.md
 118008     skills/trip/SKILL.md
 22014      templates/person-intake.template.md
 22110      templates/traveler-intake.template.md

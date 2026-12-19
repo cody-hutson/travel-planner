@@ -178,12 +178,54 @@ decide from.
 The [command reference](reference/command-reference.md) lists every verb, its arguments, and when it
 can run. If you have more than one trip, add `--trip <slug>` to say which one.
 
-To see what a filled-in traveler profile looks like, read
-[`examples/people-library-demo/travelers/noor.md`](examples/people-library-demo/travelers/noor.md).
 To see a finished itinerary from a real trip, read
 [`examples/tokyo-2026/outputs/final-itinerary.md`](examples/tokyo-2026/outputs/final-itinerary.md).
 Traveler records that carry over between trips, and groups of people who travel together, are
 covered in [`people/README.md`](people/README.md) and [`groups/README.md`](groups/README.md).
+
+## Filling in traveler profiles
+
+Each traveler on a trip has a profile at `trips/<slug>/travelers/<name>.md` in your data folder.
+`/trip-record profile <name>` creates one by any of three routes:
+
+1. **Walk through it here.** Claude asks the profile's questions a section at a time and saves each
+   answer as it is settled. If you stop part-way, run the same command again: it asks only what is
+   still unanswered, and never asks again a question that was answered or skipped.
+2. **Fill it in by hand.** Claude writes the blank form to the profile's path for the traveler to
+   fill in. The people-library example's
+   [`travelers/noor.md`](examples/people-library-demo/travelers/noor.md) is the same form with
+   answers written in.
+3. **Send it to someone who isn't here.** Send them three files: the form,
+   `templates/traveler-intake.template.md`; that example,
+   `examples/people-library-demo/travelers/noor.md`; and the interview card,
+   [`templates/interview-card.md`](templates/interview-card.md). They give the form and the card to
+   any AI assistant, which runs the same interview and hands back the finished profile as one block,
+   with a rating line to send after it when they give a rating. Give both to
+   `/trip-record profile <name>`: it creates the profile if there isn't one yet and merges the block
+   into it.
+
+**How the interview goes.** The same rules hold whether it runs here or in someone else's assistant,
+and for a person's own record too ([`people/README.md`](people/README.md) covers that interview):
+
+- **Before the first question** it says what the end holds. It will ask for a rating of the
+  interview, not the trip, from 1 to 5, which they can skip. It keeps a count of its own extra turns
+  on each question, holding none of their words, which goes to you, and they can decline that count.
+  Then it offers three styles: **warm**, the default, curious and thorough; **brisk**, short and
+  quick; and **gentle**, unhurried and soft. Keeping warm is fine, and they can ask for another
+  style later. A style changes how the questions sound, never what is saved.
+- **Each question is asked once.** After an answer that seems thin it may ask one follow-up on that
+  question, and no more than two in a section. A question they skip, or say doesn't apply, is never
+  asked again, and nothing is filled in that they didn't say.
+- **At the end it asks once for the rating**, where 1 is poor and 5 is excellent. Skipping it is
+  fine.
+
+**What is kept.** The answers go into the profile. The count and the rating go into a separate file
+beside it, named with a leading dot and the traveler's name in lower-case letters and digits only:
+`travelers/.noor.interviews` sits beside `travelers/noor.md`. It holds one entry for each interview
+and none of the traveler's words, and no site build reads it. Nothing in the engine acts on a
+rating; it is there for you to read, and when you save a returned block, the save tells you if its
+rating is 3 or under. `/trip-record erase <person-id>` removes these files beside the person's
+record and on every trip it reaches.
 
 ## Publishing a trip site
 

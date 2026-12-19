@@ -1,0 +1,21 @@
+---
+artifact: people/.<person>.interviews
+schema-version: 1
+trip: cross-trip
+writer: trip-record
+lifecycle: persist-mutable
+provenance: recorded
+publish: internal-hard
+generated: 2026-02-20
+---
+# Interview entries
+
+entry saved 2026-02-20 tier T
+form templates/person-intake.template.md 1
+styles warm
+field Destination leanings | Would love | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
+pooled Getting there & back | labels 3 | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 1 | asked-for 0 | example 0
+pooled Needs — the must-haves | labels 2 | follow-up 0 | ask-on-doubt 1 | member re-offer 0 | silence re-offer 0 | asked-for 1 | example 0
+field Travel style & pace | Pace | - | follow-up 0 | ask-on-doubt 0 | member re-offer 0 | silence re-offer 0 | asked-for 0 | example 0
+rating 5
+end entry

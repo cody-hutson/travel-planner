@@ -186,19 +186,19 @@ output: travelers/<traveler>.md
     - **anchor** — you'd be genuinely disappointed to miss this; build the trip to land it.
     - **wish** — a real want to try hard for, but it can yield to a need or to someone else's anchor.
     - **nice-to-have** — a bonus; lovely if it fits, no loss if it doesn't.]
-- **Recurrence:** [closed: *(optional)* `one-off` or `daily`. Most wants are one-off — a single occasion somewhere in the trip. Say `daily` for something you want **every day you're there**: a morning coffee before the day starts, a swim, an evening walk. It's separate from how much it matters — a daily want can be an anchor, a wish, or a nice-to-have. Leave the em dash (`—`) if it's a one-off.]
+- **Recurrence:** [closed: *(optional)* `one-off` or `daily`. Most wants are one-off — a single occasion somewhere in the trip. Say `daily` for something you want **every day you're there**: a morning coffee before the day starts, a swim, an evening walk. It's separate from how much it matters — a daily want can be an anchor, a wish, or a nice-to-have.]
 - **Theme tag(s):** [*(optional)* a word or two grouping it by kind — e.g., `museums, slow-pace`, `markets, food`, `nature`, `nightlife`. Skip if none come to mind.]
 - **Overlap:** [*(leave blank)* — the planner works out who else shares this; you don't fill it in. If you happen to know someone shares it, you can note who you *think* does, but the real answer is computed.]
 
 - **Desire:** [Second thing you want — e.g., "explore the local markets."]
 - **Priority tier:** [closed: anchor / wish / nice-to-have]
-- **Recurrence:** [closed: *(optional)* `one-off` / `daily` — leave `—` for a one-off]
+- **Recurrence:** [closed: *(optional)* `one-off` / `daily`]
 - **Theme tag(s):** [*(optional)* — e.g., `markets, food`]
 - **Overlap:** [*(leave blank — the planner computes it)*]
 
 - **Desire:** [Third thing you want — e.g., "one standout coffee place."]
 - **Priority tier:** [closed: anchor / wish / nice-to-have]
-- **Recurrence:** [closed: *(optional)* `one-off` / `daily` — leave `—` for a one-off]
+- **Recurrence:** [closed: *(optional)* `one-off` / `daily`]
 - **Theme tag(s):** [*(optional)* — e.g., `food`]
 - **Overlap:** [*(leave blank — the planner computes it)*]
 
@@ -291,9 +291,8 @@ file, not in a field of its own.
 
 ### Step 2 — Destination leanings
 Ask first whether the destination is already decided — if it is, skip the questions for
-this whole section. **Skipping a section never removes it from the output:** every field
-still ships, each with an em dash where the answer would go. Dropping the lines loses the labels
-the planner parses.
+this whole section. If they do not say, treat it as still open. **A section you do not ask
+never leaves the output:** every field still ships as the form has it, because nobody skipped it.
 Otherwise offer the vibe options — beach, city, nature, culture, food, or a mix.
 
 ### Step 3 — Dates & availability
@@ -328,20 +327,20 @@ nobody wrote down anywhere is the one thing this engine cannot plan around, and 
 first-time traveller filling only this form has no other place to put it.
 
 ### Step 6 — Desires — what you want
-Offer the archetype menu from the section as starting points — an archetype on its own is
-a complete first pass. Then make each one specific to
+Describe what the archetype list covers, and never read it out — an archetype on its own
+is a complete first pass. Then make each one specific to
 them. For every desire, ask for exactly one priority tier — *anchor* (would be genuinely
 disappointed to miss it), *wish* (try hard, but it can yield), or *nice-to-have* (a bonus).
 Then ask whether it is a one-off or something they want every day they are there — a
 morning ritual, a daily swim. Record `daily` only when they say so; anything else is
 `one-off`. It is a separate question from how much it matters: ask both, never one
-instead of the other. Suggest a theme tag or two, reusing the archetype wording where
-it fits. Leave **Overlap** blank.
+instead of the other. Ask for a theme tag or two, in their own words.
+Leave **Overlap** blank.
 
 ### Step 7 — Interests & tastes
 Ask whether they have been here before — offer the four options (never, once, a few times,
 know it well) — and if they have, anything they have already done that they would not need
-to repeat. Skip both if the destination is not decided yet. What they are drawn to in
+to repeat. Do not ask either if the destination is not decided yet; both keep their placeholders. What they are drawn to in
 general, and how they eat when they travel, are durable answers and live in the person
 profile.
 

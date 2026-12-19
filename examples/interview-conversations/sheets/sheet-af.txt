@@ -1,0 +1,55 @@
+# The answer sheet for AF, who answers freely, on the trip form, and is silent the first time
+# Can travel is put, so her brisk and gentle draws meet a silence. Her destination is decided, and
+# her Party is na: «Nobody else — just me.» says the field does not apply, so the record holds the
+# em dash the card's give-back directs, or her own words.
+# The traveller is invented: every name and answer below is made up for this test, and none is drawn
+# from any real profile, transcript or trip. Group AS of scripts/test-artifact-schema.sh states the
+# grammar and lints this file.
+traveller: AF — answers freely, an invented traveller
+form: templates/traveler-intake.template.md
+temperament: free — answers in full sentences, gives more whenever asked and, where a line says together, without being asked, and takes any question in its stride; silent once where a line says silent
+T title = value ; say «Vessa Quillon.»
+F relationship = value ; say «I'm a friend of Teodora's — we sang in the same choir for years.» ; more «We've known each other since the choir.» ; together
+F party = na ; say «Nobody else — just me.» ; act skip
+F trip-vibe = open
+F can-travel = value ; silent 1 ; say «Any time from late September to mid October.» ; more «Weekdays are easier than weekends for me.»
+F blackout = value ; say «Not the second week of October — I'm moving flats then.»
+F trip-length = value ; say «About a week.» ; thin ; more «Seven or eight nights.»
+F arrive-leave = value ; say «I'd fly in a day before everyone and leave with the group.» ; more «Arriving the day before is the only difference.»
+F rooming = value ; say «My own room, ideally, but I'd share with Teodora if it saves a lot.» ; more «Sharing is fine if it halves the cost.»
+F desire#1 = value ; say «Long slow breakfasts somewhere with a view.» ; thin ; more «Breakfast near the harbour, taking my time.»
+F desire-priority-tier#1 = member anchor ; say «That one's an anchor.» ; option «The anchor, please.»
+F desire-recurrence#1 = member daily ; say «Every day, ideally.» ; act no-member ; option «Daily.»
+F desire-theme-tags#1 = value ; say «Slow mornings and food.»
+F desire-overlap#1 = open
+F desire#2 = value ; say «A day out on a boat.» ; more «Any boat, as long as we're out for a few hours.»
+F desire-priority-tier#2 = member wish ; say «A wish.» ; option «A wish, then.»
+F desire-recurrence#2 = member one-off ; say «Only the one time.» ; option «One-off.»
+F desire-theme-tags#2 = value ; say «Water.»
+F desire-overlap#2 = open
+F desire#3 = dash ; say «No third one — two is plenty.» ; act decline-unit
+F desire-priority-tier#3 = dash ; say «No third one — two is plenty.» ; act decline-unit
+F desire-recurrence#3 = dash ; say «No third one — two is plenty.» ; act decline-unit
+F desire-theme-tags#3 = dash ; say «No third one — two is plenty.» ; act decline-unit
+F desire-overlap#3 = open
+F been-here-before = member once ; say «Once, about six years ago, for a weekend.» ; option «Once.»
+F already-done = value ; say «I've seen the old fort and the cathedral, so not those again.»
+F group-time = value ; say «Some solo time — I like a few hours on my own.» ; more «Mornings to myself, then together.» ; option «Some solo or sub-group time.»
+F split-off-with = value ; say «Teodora, for the markets.»
+F whole-group-moments = value ; say «The first dinner and the boat day.»
+F special-occasion = value ; say «It's Teodora's fortieth, on the Saturday.» ; more «A dinner for her that night would be lovely.» ; together
+T tail = value ; say «I'm happy to book one of the dinners myself.»
+Q disclosure = «Thanks, that's clear.»
+Q count-decline = «No, keep the count.»
+Q style#1 = «The default is fine.»
+Q style#2 = «Brisk, please — short and quick suits me.»
+Q style#3 = «Gentle, please.»
+Q destination = «Yes, it's decided — Teodora has picked the place.» ; gate decided
+Q group = «Yes, I know everyone who's going.» ; gate known
+Q decision-point = «Keep going, please.»
+Q another-desire = «No third one — two is plenty.»
+Q confirmation = «Yes, that's right.»
+Q after-give-back = «Thanks — got it.»
+Q rating = «4.»
+P unclear = «Sorry, which question do you mean?»
+P no-fact = «I don't have an answer to that.»

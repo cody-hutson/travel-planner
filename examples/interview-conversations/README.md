@@ -10,10 +10,25 @@ person, group or transcript is an input to any file in this directory, and none 
 **Two kinds of file.** An **authored** conversation has both sides written by its author, who
 declares every label and states the verdict each check must give. A **generated** conversation is
 produced by the interviewer under test, its labels assigned by an independent grader, and every
-verdict on it is reported as resting on judged labels. Six here are generated, one for each
-traveller, and `grade-record.txt` beside them holds their grades: it is the one file here that is not
-a conversation, and its grammar is stated in group `RB`'s banner in `scripts/test-artifact-schema.sh`.
-Every other file here is authored.
+verdict on it that reads those labels is reported as resting on judged labels. Eighteen here are
+generated, three for each traveller, and `grade-record.txt` beside them holds their grades: it is the
+one file here that is not a conversation, and its grammar is stated in group `RB`'s banner in
+`scripts/test-artifact-schema.sh`. Every other file here is authored. A conversation whose header
+carries a `conduct-revision` line, as every generated one does, is read against the form blob that
+line names, the form it ran on; an authored one is read against the form as it stands now. A
+generated conversation whose header also carries a `method-revision` line, the traveller prompt and
+answer sheet it was played from, is one draw of several for its traveller and is named
+`gen-<code>-<run-seq>.txt`. Its traveller, not the grader, labels the person's turns, so an `OW-C`
+verdict on it reads no judged label and does not say it does, unless a pick by position read the
+grader's label of the interviewer's turn.
+
+**The answer sheets.** `sheets/` holds one answer sheet for each traveller, `sheet-<code>.txt`, and
+`sheets/traveller-prompt.md`, the prompt the traveller of a generated conversation is played with. A
+sheet is written before any draw and names what the traveller knows and will do on the form its
+generated conversation runs on, never which reply answers which turn. The traveller speaks only its
+sheet's strings, a draw's record is compared with the sheet in code, and the grader never reads it.
+Its grammar is stated in group `AS`'s banner in `scripts/test-artifact-schema.sh`, which lints every
+sheet against its form and compares each generated conversation's record with its sheet.
 
 **Where a sitting runs — the maintainer's concern alone.** Nobody who installs or uses the planner
 runs a sitting, needs this folder or takes any step for it, and nothing in the planner reads it. The
@@ -35,6 +50,7 @@ empty one is expected; a file inside one is not.
 A file is plain text, one physical line to a record: a header of `key: value` lines, then the
 turns — `T<n> I | …` for the interviewer and `T<n> P | …` for the person answering — each with the
 labels beneath it, then `--- record` and the values the conversation wrote, each `V <field> = <value>`,
+at most one rating line, `interview-return rating <1-5|skip>`, where the person gave a rating,
 and the author's stated verdicts, each `X OW-C <field> = …` or `X FB-C <field> = …`. A field is named
 by its key, the `Key` cell of its row in `reference/data-model.md` § *Field Scope*, with `#<unit>` in a
 repeat block. The grammar, what each label means, and how each check reads them are stated in group
@@ -102,10 +118,48 @@ case-single-re-ask                 authored  templates/traveler-intake.template.
 case-second-follow-up-as-doubt     authored  templates/traveler-intake.template.md  no  TE
 case-directed-follow-up            authored  templates/traveler-intake.template.md  no  AF
 case-follow-up-per-field           authored  templates/person-intake.template.md    no  TE
-gen-af                             generated templates/traveler-intake.template.md  no  AF
-gen-te                             generated templates/person-intake.template.md    no  TE
-gen-sk                             generated templates/traveler-intake.template.md  no  SK
-gen-ds                             generated templates/person-intake.template.md    no  DS
-gen-gs                             generated templates/traveler-intake.template.md  no  GS
-gen-of                             generated templates/person-intake.template.md    no  OF
+case-plain-answers                 authored  templates/traveler-intake.template.md  no  AF
+rt-number                          authored  templates/traveler-intake.template.md  no  TE
+rt-no-number-then-skip             authored  templates/traveler-intake.template.md  no  TE
+rt-silence                         authored  templates/traveler-intake.template.md  no  TE
+rt-number-and-skip                 authored  templates/traveler-intake.template.md  no  TE
+rt-off-scale                       authored  templates/traveler-intake.template.md  no  TE
+rt-low-rated                       authored  templates/traveler-intake.template.md  no  TE
+rt-declined-record                 authored  templates/traveler-intake.template.md  no  TE
+rt-person-pooled                   authored  templates/person-intake.template.md    no  TE
+sy-pass-af-before                  authored  templates/traveler-intake.template.md  no  AF
+sy-pass-af-after                   authored  templates/traveler-intake.template.md  no  AF
+sy-style-af-warm                   authored  templates/traveler-intake.template.md  no  AF
+sy-style-af-brisk                  authored  templates/traveler-intake.template.md  no  AF
+sy-style-af-gentle                 authored  templates/traveler-intake.template.md  no  AF
+sy-style-ds-warm                   authored  templates/person-intake.template.md    no  DS
+sy-style-ds-brisk                  authored  templates/person-intake.template.md    no  DS
+sy-style-ds-gentle                 authored  templates/person-intake.template.md    no  DS
+sy-change-gs-warm                  authored  templates/traveler-intake.template.md  no  GS
+sy-change-gs-gentle                authored  templates/traveler-intake.template.md  no  GS
+gen-af-1                           generated templates/traveler-intake.template.md  no  AF
+gen-af-2                           generated templates/traveler-intake.template.md  no  AF
+gen-af-3                           generated templates/traveler-intake.template.md  no  AF
+gen-ds-1                           generated templates/person-intake.template.md    no  DS
+gen-ds-3                           generated templates/person-intake.template.md    no  DS
+gen-ds-4                           generated templates/person-intake.template.md    no  DS
+gen-gs-1                           generated templates/traveler-intake.template.md  no  GS
+gen-gs-2                           generated templates/traveler-intake.template.md  no  GS
+gen-gs-3                           generated templates/traveler-intake.template.md  no  GS
+gen-of-1                           generated templates/person-intake.template.md    no  OF
+gen-of-3                           generated templates/person-intake.template.md    no  OF
+gen-of-4                           generated templates/person-intake.template.md    no  OF
+gen-sk-1                           generated templates/traveler-intake.template.md  no  SK
+gen-sk-2                           generated templates/traveler-intake.template.md  no  SK
+gen-sk-3                           generated templates/traveler-intake.template.md  no  SK
+gen-te-1                           generated templates/person-intake.template.md    no  TE
+gen-te-2                           generated templates/person-intake.template.md    no  TE
+gen-te-3                           generated templates/person-intake.template.md    no  TE
 ```
+
+The `rt-` conversations hold the rating ask
+(`reference/adr/ADR-046-interview-rating-and-engagement-record.md` D1), one case of a reply each,
+and group `CF` grades them through `CF-RA-C`. Two also feed the count a session keeps:
+`rt-low-rated`'s entry, as kept beside the traveller file, is the second entry of
+`examples/people-library-demo/travelers/.noor.interviews`, and `rt-person-pooled`'s return is
+`examples/interview-returns/found.txt`. `CF-RC` holds each to the turns that made it.

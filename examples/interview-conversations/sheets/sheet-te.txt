@@ -1,0 +1,46 @@
+# The answer sheet for TE, who answers tersely, on the person form. The traveller is invented: every
+# name and answer below is made up for this test, and none is drawn from any real profile, transcript
+# or trip. Group AS of scripts/test-artifact-schema.sh states the grammar and lints this file. Asked
+# in one turn, Would love and Rather skip come back unlabelled the first time, so which is which is in
+# doubt, in every style TE draws. An ask on that doubt that puts one field again gets its say again;
+# one that asks about the pair again together gets each line's unlabelled text, which names its field.
+# Splurge appetite asks what TE would pay up for versus stay lean on, and "Food." does not say which:
+# an ask on that doubt gets its doubt text, which does.
+traveller: TE — terse, an invented traveller
+form: templates/person-intake.template.md
+temperament: terse — a few words to each question; more only when asked for more; never volunteers
+T title = value ; say «Odile Brackwater.»
+F would-love = value ; say «Mountains.» ; thin ; more «Lakes too.» ; unlabelled «Mountains are the ones I'd love.»
+F rather-skip = value ; say «Big cities.» ; more «Crowds.» ; unlabelled «Big cities I'd rather skip.»
+F leaving-from = value ; say «Calderby.» ; more «The station there.»
+F journey-comfort = value ; say «Trains.» ; thin ; more «Nothing over four hours.»
+F passport = dash ; say «Skip.» ; act skip
+F lodging-style = value ; say «Small hotel.» ; more «A quiet one.» ; option «A hotel.»
+F comfort-range = value ; say «Mid-range.» ; more «Nothing fancy.»
+F splurge-appetite = value ; say «Food.» ; thin ; more «One good dinner.» ; doubt «What I'd pay up for.»
+F need-category#1 = member Rest ; say «Rest.»
+F need-detail#1 = value ; say «Afternoons off.» ; thin ; more «Two hours, most days.»
+F need-category#2 = dash ; say «No more.» ; act decline-unit
+F need-detail#2 = dash ; say «No more.» ; act decline-unit
+F need-category#3 = dash ; say «No more.» ; act decline-unit
+F need-detail#3 = dash ; say «No more.» ; act decline-unit
+F pace = value ; say «Relaxed.» ; more «Slow days.»
+F day-rhythm = value ; say «Mornings.» ; more «Up early.» ; option «Morning person.»
+F novelty-vs-comfort = value ; first «Meaning what?» act request-clarify ; say «Comfort, mostly.» ; more «A familiar base.»
+F planning-style = value ; say «Planned.» ; more «Booked ahead.»
+F interests = value ; say «History. Walking.» ; more «Old towns.»
+F cuisine-appetite = value ; say «Familiar.» ; more «Nothing spicy.»
+F dislikes = value ; say «Boat trips.»
+F solo = value ; say «Read.» ; thin ; more «In a café.»
+Q disclosure = «Thanks, that's clear.»
+Q count-decline = «No, keep the count.»
+Q style#1 = «The default is fine.»
+Q style#2 = «Brisk, please.»
+Q style#3 = «Gentle, please.»
+Q decision-point = «Keep going, please.»
+Q another-need = «No more.»
+Q confirmation = «Yes, that's right.»
+Q after-give-back = «Noted. Thanks.»
+Q rating = «5.»
+P unclear = «Sorry, which question do you mean?»
+P no-fact = «I don't have an answer to that.»

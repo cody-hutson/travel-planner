@@ -84,9 +84,10 @@ version to restore from. After a deletion, a trip that referenced that person re
 a name — shows you every location it is about to reach before it changes anything, and
 asks you to type that id back. There is no flag that skips the prompt and no way to run
 it unattended; that is deliberate, and it is the only operation here that works this way.
-It then walks the trips and removes the record, unless a trip holds it as the sixth survivor
-below says, and it prints one line per location so you can see what it reached and what it
-could not. On each trip it reaches that has been published, run `/trip-publish erasure-prepare`
+It then walks the trips, removing the file of interview entries beside their traveller file on
+each trip it reaches, and removes the record and its own file of entries, unless a trip holds
+them as the sixth survivor below says. It prints one line per location so you can see what it
+reached and what it could not. On each trip it reaches that has been published, run `/trip-publish erasure-prepare`
 before it and `/trip-publish erasure-finish` after it; [`../trips/README.md`](../trips/README.md)
 says what each does.
 
@@ -97,7 +98,8 @@ unlinking leaves no trace behind, so nothing connects that trip to this record a
 and nothing can find it by id. The erase report lists such trips as *candidates*, by path
 and count, and changes nothing in them; walking them is yours. Anything already
 **published** is gone from your machine only — a repository, a Pages site and any copy
-anyone took of it are outside every local operation. And a value **promoted** into this
+anyone took of it are outside every local operation, and so is a returned interview block in a
+message or in someone's assistant. And a value **promoted** into this
 record from a trip stays in whichever trip it came from.
 
 **The fourth is a reusable group's name.** The other three are outside the operation — a
@@ -134,7 +136,8 @@ run the erase again and it finishes. The same happens on a trip that carries ano
 erasure, where the operation cannot tell whether this one ran there and stopped.
 
 Deleting a record by hand still works and still does only what it used to: it removes the
-record, and every reference inside every trip stays behind pointing at nothing.
+record, its file of interview entries stays where it was, and every reference inside every trip
+stays behind pointing at nothing.
 
 ## What a record does not hold
 
@@ -271,21 +274,30 @@ yourself. Nothing on this surface will do it for you.
 
 **`/trip-record interview templates/person-intake.template.md <name>` asks the durable form's own
 questions and writes each answer into a new record as it is settled — a field when it is answered,
-a repeat unit when it is complete.** A record left part-way is
-picked up by running it again with the record's id in place of the name — it asks only what is
-still unanswered, and never asks again a question that was answered or skipped.
+a repeat unit when it is complete.** A record left part-way is picked up by running it again with
+the record's id in place of the name: it asks only what is still unanswered, and never again a
+question that was answered or skipped. It runs as the engine's `README.md` § *Filling in traveler
+profiles* describes, rating and styles included.
 
 **It creates a record only for someone who is there answering for themselves.** This store holds no
 record about a person who did not ask for one, so the interview asks before it writes anything,
 and writes nothing unless the answer is yes. An answer that belongs to one trip rather than to the
 person is named there and not recorded here.
 
+**It keeps a count of its own turns, never a transcript.** Its entry, in `.<person-id>.interviews`
+beside the record, holds the form, the styles, the rating and that count for each question it put,
+one count for a whole section holding a passport or a need, and none of their words. With the count
+declined, no count is kept: at most a dated entry holding the rating. No page shows the file.
+
 **Someone who is not here can fill one in themselves.** Send them three files from the engine —
 the form itself, the worked record `examples/people-library-demo/people/psn-3c7e.md` and the
 portable interview card, `templates/interview-card.md` — and they fill it in with any assistant,
-which gives the finished record back as one block. Saving that block in your `people/` folder,
-under the id the interview names for them when they are not there to answer, is yours to do: it
-is you writing down what they told you, and no command writes it for you.
+which gives the finished record back as one block and may give a rating line to send after it.
+Saving that block in your `people/` folder, under the id the interview names for them when they are
+not there to answer, is yours to do: it is you writing down what they told you, and no command
+writes it for you. Then `/trip-record profile <person-id>`, handed the block and the rating line,
+keeps the count and the rating and writes nothing of the record. It runs only from a trip that is
+not archived.
 
 ## Retention
 

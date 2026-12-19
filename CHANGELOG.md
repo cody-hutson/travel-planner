@@ -64,6 +64,220 @@ other ceiling was raised.
 `v0.84.0`, `skills/trip-publish/SKILL.md` was re-pinned from 48,711 to 61,107 bytes, the file having
 grown from 48,605 to 54,335 in that release; no other row moved.
 
+## [0.85.0] — 2026-12-06 — An interview offers its styles, asks once for a rating, and keeps a count of its own turns
+
+**An interview now says before its first question what its end holds and offers three styles,
+puts at most one follow-up on a field, and asks once at the end for a rating of the interview from
+1 to 5.** It keeps an entry beside the file it filled: the interviewer's count of its own further
+turns on each field, by kind, with the rating and none of the person's words. `/trip-record erase`
+removes that file in each root it reaches. The portable interview card carries the same rules word
+for word and gives the count back below the form's end-of-profile heading:
+
+- `skills/trip-record/interview-conduct.md` and `templates/interview-card.md` gain shared rules 15
+  to 18; group `PC` holds the two byte-equal on every shared rule. Rule 15 says once, before
+  the first question, that the end asks for a rating and keeps a count the person may decline, then
+  offers the styles once. Rule 16 asks for the rating once, at the end, as a whole number from 1 to
+  5, where 1 is poor and 5 is excellent, and takes a skip at once. Rule 17 counts the interviewer's
+  own further turns on each field it put, by kind. Rule 18 lets a style change how the asking
+  sounds and nothing else, and names three: `warm`, the default, `brisk` and `gentle`. The conduct
+  gains W12: the ending writes the entry, then asks the rating.
+- Rule 2 asks each question once, with at most one follow-up a field in a session and two a
+  section, and replaces *"Two or three questions a section at most"*. Rule 3 admits an example the
+  interviewer composes, naming two or three kinds of answer and never a value, in place of the
+  clause that let an ask-prose example be mentioned. Rule 7 says where a prompt may carry a value:
+  an option the form lists for the field being asked, or the person's own words in this session.
+  W3 and W7 follow.
+- A question that fills no field, such as whether a section applies, is asked once too (rule 2), and
+  its answer is never a field's answer; and before a turn is sent, any line in it that is not said
+  to the person is struck. Rule 9 asks on doubt once, so that a word can answer: fields whose answer
+  is in doubt are put again one at a time, and where doubt remains on an open field their words are
+  written as they said them. A reply that is neither an answer, a skip nor a silence gets the field
+  put once more, and then its bracket stays and it is said to be left open, as rule 2 said before
+  the sentence moved to rule 9. Both carriers say it word for word.
+- Rule 6 takes a reply that says a field does not apply as a skip: *"When they skip a field, or say
+  it does not apply, take the skip and move on, and never ask that field again."* `ADR-022` D2.4
+  keeps no separate does-not-apply token, and the give-back already pairs the two, so such a field
+  is never put again. Both carriers say it word for word.
+- Rule 1 settles a section of repeat units only once each entry they give is followed by asking
+  whether they have another, and a no declines every unit left. Rule 2 takes an answer given to a
+  field before it is put as that field's answer: it is recorded, and the field is never asked.
+  Rule 3 finds a field's options only in a placeholder that opens with a `closed:` or `open:` head,
+  and a placeholder with no head carries none, whatever words it lists. Rule 7 holds an
+  acknowledgement of an answer to what a confirmation may contain, and a word that judges the
+  answer, such as *lovely*, is never said; rule 18 keeps `gentle`'s acknowledgements as plain as
+  `brisk`'s. Rule 15 makes the style offer only after every note the form asks to be read before the
+  first question. Both carriers say each word for word.
+- The trip form directs no em dash nobody uttered. Step 2 says a section you do not ask never
+  leaves the output, every field shipping as the form has it, in place of an em dash on every field
+  of a skipped section; the three Recurrence brackets no longer say to leave the em dash for a
+  one-off, so a one-off records its member, as Step 6 says.
+- `ADR-045` is amended to agree: D3 item 1 bounds the ask on doubt at one, then item 5's
+  endings, and D5's D5.6 bullet names that count as a bound `ADR-022` never stated. § The
+  predicates says a test traveller that answers from an answer sheet and labels its own turns
+  supplies the person's turns, so `OW-C` rests on no judged label there, except on an `A3`
+  member picked by position, which reads the options an interviewer turn carried, and `FB-C`
+  reads the sheet's thin mark. `ADR-012`'s three quotations of the old Step 2 sentence are
+  re-pointed to the sentence that replaced it, with an amendment entry; no decision changes.
+- Two new classes hold the entries: C25, `travelers/.<key>.interviews` beside a traveller
+  file, and C26, `people/.<person-id>.interviews` beside a person record, each with a schema in
+  `reference/schemas/` and a witness in the people-library demo. Only `/trip-record` writes them.
+  C25 is `internal`, as the traveller file is, and C26 `internal-hard`, as the person record is.
+  Every stated class count moves with them: 24 in-model classes are now 26, and the classes run
+  C1..C32.
+- `skills/trip-record/SKILL.md` gains standing rules 22 and 23: the entry and rating writes, and an
+  erasure's removal of its subject's entries file. `## profile` takes a returned count and rating
+  after the merge, as an entry and never a change to the merge. The `erase` reach table gains rows
+  43 and 44, after 0.84.1's rows 41 and 42, each `REACH`, removed with no tombstone, and its
+  accounting reads 31 `REACH` + 9 `REPORT` + 4 `OUT` = 44 rows.
+- The card's give-back asks for the style names separated by a space, not a comma, and for each
+  label bare, without the star, the bold marks or the colon, so the return reads as the suite's
+  reader reads it.
+- The trip form's Step 6 describes the archetype list and asks for theme tags in their own words.
+  The person form says rail on its journey-comfort bullet and in Step 2, and its Step 7 describes
+  the tick list.
+- `reference/interview-rubric.md` grades a draw by floors, losses and lapses — a floor held at
+  zero, a loss counted for each fact and traveller, a lapse held to a rate — in place of
+  dimensions each met or not. Its floor table names `F-1` to `F-6`, each with its check and the
+  labels it rests on, and an offered single value is `F-3` on any draw. § The threshold fixes the
+  draws, three a traveller and 18 a sitting, and the conditions a sitting passes at, and states how
+  a serious lapse still cannot hide in a rate. The rubric declares the depth floor, a record that
+  answers at least 1 field on both forms, and maps each retired dimension to where its finding goes
+  now. The six blocks graded at `d3e8030` are the last record under the dimensions, and three of
+  them failed there: af on an em dash at a one-off recurrence, where the form now directs its member
+  `one-off`, and on one turn that put two fields across a section break; te on a follow-up that
+  offered a candidate value, which is `F-3` and still fails a sitting; gs on a follow-up after an
+  answer that was not thin.
+- The living docs explain the interview as it now runs. `README.md` gains *Filling in traveler
+  profiles*: the three routes to a profile, what the interview says before its first question, its
+  three styles, its bound on follow-ups, the rating it asks for at the end, and the file of entries
+  kept beside the profile. `people/README.md` says what a person record's interview keeps, how
+  `/trip-record profile <person-id>` keeps the count and rating of a record saved by hand, and what
+  erasure now removes and cannot reach. `trips/README.md` names the entries file in its tree, its
+  retention table and its erasure paragraph. In `CLAUDE.md`, the *Traveler profile* row reaches the
+  save of a returned block and the person-id branch, and step 6 of *Starting a new trip* says that
+  the rating line comes back after the block and is kept beside the profile, never in it. The
+  people-library demo's README describes its two entries witnesses, and the data-architecture
+  demo's counts C25 among the classes it does not carry.
+
+**The interim `ADR-046` declared has ended.** From that record's merge until the card, the command
+and the data architecture were edited, `ADR-040` D1 and `ADR-022` D1.1 each carried a mark for
+something not yet built, and this release makes those edits. Both marks stay, as records of the
+partial supersession, and no decision record is edited.
+
+**`internal-hard` now has five members.** `reference/data-architecture.md` reads it as exactly C12,
+C14, C22, C23 and C26. Six decision records quote the set at its four earlier members — `ADR-010`,
+`ADR-016`, `ADR-025`, `ADR-026`, `ADR-027` and `ADR-029` — and none is corrected.
+
+**The grade record.** `examples/interview-conversations/grade-record.txt` holds one block for each
+of the gate sitting's 18 graded draws, and those 18 conversations replace the six of the sixth
+sitting, which were graded at grader draw 1 against the dimensions and read stale against the
+rebuilt rubric. The six blocks, their conversations and their fence rows leave the record, and the
+repository's history keeps them, as the rubric states for a replaced grade; the draws ledger keeps
+every sitting's draws lines.
+
+**The gate sitting's result.** Its 18 graded draws were made at `3f91abf`, three for each
+traveller, and two more were voided for traveller fidelity and are named in the ledger. 17 read
+PASS. `gen-te-2` reads an `F-6` breach at turn 57 on the compare: the detail repeats the category's
+word "Rest", with nothing invented or lost. The operator read it at Stage 9 as not standing, so all
+seven conditions are met under that reading, which the block's adjudication entry carries beside
+the breach. The record cannot yet carry an operator's reading of a compare-derived floor, a named
+limit.
+
+**Answer sheets.** `examples/interview-conversations/sheets/` holds one answer sheet for each test
+traveller, written before any draw: what the traveller knows and will do on its form, never which
+reply answers which turn, with a line for each field and for each question that fills none.
+`sheets/traveller-prompt.md` is the prompt a traveller is played with: it speaks only its sheet's
+strings, its temperament's fixed phrases and the labels the interviewer wrote. A sheet's `na` state
+is a reply whose words say the field does not apply, such as a Party of one: it is said with the act
+`skip`, and the record holds the em dash, as the card's give-back says of such a field, or a value
+in the person's own words, which `OW-C`'s words limb admits. AF's, GS's and SK's Party, GS's and
+SK's Special occasion and GS's closing line are `na`.
+
+**Suite — the sheets and the compare.** New group `AS` in `scripts/test-artifact-schema.sh` lints
+every sheet against its form: one line a field, every key resolved, every member in its closed set,
+every gate's answer coherent with the fields behind it, every question that fills no field answered
+once, the occasions a sitting needs offered, the traveller prompt's slots, the rubric's capture
+counts derived from the sheets, and every value string standing inside no other quoted string of
+its sheet. It then compares a draw's record with its sheet: which answers were given, capture, the
+`OW-C` words limb, restraint, and each loss with its turn and cause, with the `F-5` silence check
+and the `F-3` check: a breach where a screen of a turn's value-shaped offers and the grader's
+carried values name one value neither the form nor the person gave, and the operator's to read where
+the two disagree. Its arms grade the compare on a clean draw written from each sheet and on copies
+with one fault planted each; on a generated conversation every reading is a reported line, never a
+pass or a fail.
+
+**Several draws a traveller.** A draw's key is its conduct revision (card and form), its method
+revision (the traveller prompt and the answer sheet) and its traveller. The rubric's "No re-roll"
+paragraph fixes the graded draws a key takes by the sitting's kind, 3 at a `gate` sitting and 1 at a
+`shakedown`, and names the void classes: a carrier stop, or `traveller-fidelity`, which needs a
+fidelity line naming the words the check left; two such voids of one traveller stop the sitting. A
+generated conversation's header names its method revision, and its file is
+`gen-<code>-<run-seq>.txt`. On such a conversation an `OW-C` verdict says it rests on
+judged labels only where the `ADR-045` exception above applies, and an `FB-C` verdict always
+says so. A block at the head's rubric revision grades floors, not dimensions: its method
+revision, a line for each of `F-1` to `F-6` (`clear`, `breach` with its turns, `ND` or
+`not-exercised`), `record = given g captured c lost l`, one line for each loss with its turn and
+cause, and each lapse by turn. `RB4.G` holds that grammar and the verdict it implies, and never a
+floor `clear` beside an unruled mech line failing the bullet the floor table names as that floor's
+check; `RB7` the draws a key takes, `CF9` the file's name, and `AS12` a floors block's counts and
+losses to the compare's reading of its draw; `RB-COPY` holds that a control's copy of the record
+took every entry. `scripts/check-integration-note.py --check-conduct` reads a record stale against
+the rubric, the traveller prompt and the answer sheets as well as the card and forms.
+
+**Suite.** `scripts/test-artifact-schema.sh` reads a generated conversation's form brackets from
+the form blob its `conduct-revision` line names, never from the live form, and a blob it cannot
+read is a FAIL; `.github/workflows/artifact-schema.yml` checks out with `fetch-depth: 0`, so an
+earlier blob is in the clone. New arms, with their controls, read the entries, the return and the
+rating line, the styles and the style offer, the follow-up and example bounds and the depth
+signal. The controls in `RB4.D`, `RB5`, `RB7`, `RB-RA` and `CF-PIN` now grade only what a plant
+adds, so a real finding on the record no longer turns one red, and those of `RB7`, `RB-RA` and
+`CF-PIN` build their plants from the record they read. The controls of `CF9`, `RB4`, `RB5` and
+`RB4.D` choose their subject by a stated criterion, never by position: where the record need not
+hold a subject of that kind, a draw of the retired form or a block of dimension lines, they plant
+on a copy of the new authored conversation `case-plain-answers.txt`, promoted to one. `CF2`'s
+control removes every generated row of one traveller, not one row, and `RB7`'s header plant
+follows what the header holds. Never-carry 5 exempts the floor-one token only where it is the
+whole value of a floor-one line inside a block of the grade record and equals the floor the rubric
+declares for that block's form. `scripts/test-publish-guard.sh` arms K5 and U6 hold both entries
+files git-ignored, each beside a control.
+
+**What did not move.** The five suite sites that read `ANSWERED()` on a bullet's own line — four
+inline predicates and the horizon arm's `HZ_NOTVAL` — read as they did at 0.84.0, and were not
+moved to the data model's whole-value reading, which reads a value's continuation lines too. The
+rubric states the depth floor in both terms instead: on a record the two agree, and on a profile
+file the suite's reading puts the same boundary at 2 on the trip form and 1 on the person form.
+Moving them is a follow-up candidate.
+
+**`/trip-record` and `/trip` deny `curl`, `wget` and `WebFetch`.** Each file's `disallowed-tools`
+adds `Bash(curl:*)`, `Bash(wget:*)` and `WebFetch` after `NotebookEdit`. It is a declared,
+turn-scoped removal, as `ADR-007` § *Context* states: durable blocking still needs a
+permission-settings deny rule, which this repository does not ship. No other verb's list changes.
+
+**Size fence.** Read against `v0.84.1`, the previous release tag,
+`CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists new rows for
+`skills/trip-record/interview-conduct.md`, `reference/interview-rubric.md` and `people/README.md`,
+none raised, lowered or dropped, and no file owes a row it lacks.
+`skills/trip-record/interview-conduct.md` is new to the size fence at 27,293 bytes. It measured
+19,148 at 0.84.1, under the 20,000-byte class floor, and owed no row. The entry and rating rules
+took it to 21,519, and its row was seeded at 23,671, that size plus its 10% headroom; the follow-up
+and example bounds, with rule 18, took it to 24,811, and the row was re-pinned at 27,293. It now
+measures 26,790. `reference/interview-rubric.md` is new to the fence at 22,119 bytes. It measured
+11,878 at 0.84.1, under the class floor; the rebuild took it to 19,985, and condition 7's bound on
+what a traveller loses within one style's draws to 20,108, so its row was seeded at that size plus
+its 10% headroom. `people/README.md` is new to the fence at 22,545 bytes. It measured 19,520 at
+0.84.1, under the class floor, and owed no row; the living-docs update to its interview and deletion
+sections took it to 20,495, and its row was seeded at that size plus its 10% headroom.
+`skills/trip-record/SKILL.md` grew 13,400 to 493,565, beneath its 524,978 row, so its row was not
+re-pinned. The other fenced files this release grew stand beneath their rows:
+`reference/data-architecture.md` grew 2,828 to 142,059, beneath 147,099;
+`reference/adr/ADR-045-interview-conversation-conduct.md` 2,159 to 73,675, beneath 78,668;
+`reference/adr/ADR-012-people-library.md` 1,076 to 140,034, beneath 150,274; `CLAUDE.md` 645 to
+94,199, beneath 97,553; `examples/data-architecture-demo/README.md` 333 to 33,998, beneath 36,055;
+`templates/person-intake.template.md` 275 to 20,287, beneath 22,014; `reference/data-model.md` 158
+to 237,347, beneath 246,314; `reference/site-layout-spec.md` 124 to 82,684, beneath 89,911; and
+`skills/trip/SKILL.md` 38 to 104,801, beneath 118,008. No other fenced file grew, and
+`templates/traveler-intake.template.md` fell 107 to 21,067.
+
 ## [0.84.1] — 2026-12-19 — An approval counts for the plan it names, and every page says which plan it carries
 
 **On a trip that declares approvers, an approval counts for the plan it names and for no other.**
