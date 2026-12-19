@@ -26,9 +26,9 @@ waiting was given up.**
   A return to an earlier plan, shown as waiting and then given up, reads "The proposed change was
   not made", and a revert that publishes reads "updated". A change the site never showed as waiting
   announces nothing when it is dropped, and no date is rewritten.
-- When a push cannot stage a file it writes, it names the cause it met and the act that clears it.
-  `reference/publishing-runbook.md` cautions that a sync client, such as iCloud Drive, Dropbox or
-  OneDrive, can change a trip's files while a push runs.
+- When a push cannot stage the publish record it leaves, it names the cause it met and the act that
+  clears it, and pushes nothing. `reference/publishing-runbook.md` cautions that a sync client, such
+  as iCloud Drive, Dropbox or OneDrive, can change a trip's files while a push runs.
 - `CLAUDE.md` states what `confirm`'s terminal check does: it records an approval only from a
   terminal, refuses a command run without one, and is no barrier against software on the
   operator's own machine.
