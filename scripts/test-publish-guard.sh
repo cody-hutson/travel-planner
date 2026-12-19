@@ -13815,7 +13815,8 @@ unset -f gh npx
 #   K14a/b   a trip path that is not a readable directory, and a trip with no keyed file, are undetermined
 #   P        a person's own choice — travelers/*, traveler-model.md, traveler-presence.md — holds it
 #   IU       IDEATION × UNDECIDED: only trip-context.md is keyed, and a shortlist byte holds it
-#   PK       any byte of the page moves the page key, which version.read reports and the old digest is not
+#   PK       any byte of the page moves the page key, a letter inside a comment that is not a tp: marker included,
+#            and version.read reports it and the old digest is not
 #   DS       the manifest's own bytes, as a page, do not key to the itinerary key (domain separation)
 #
 # ARMED-RED: each row is re-run under the mutation its s33_mut line names and must report pass=0 fail=1.
@@ -13922,22 +13923,24 @@ s35_iu() { # one verdict
   fi
 }
 
-# PK — the page key: the first, a middle and the last byte each move it; version.read reports it for the trip's
-# newest site file; and it is not the older itinerary_digest of the same page.
+# PK — the page key: the first, a middle and the last byte each move it, and so does the text inside an HTML comment
+# that is not a tp: marker; version.read reports it for the trip's newest site file; and it is not the older
+# itinerary_digest of the same page. The comment's change is one letter inside it, the same length, with no line added.
 s35_pk() { # one verdict
-  local t p k0 k1 k2 k3 kr old
+  local t p k0 k1 k2 k3 k4 kr old
   t="$(s35_trip S35-PK "$S35_DA")"; p="$t/outputs/s35-travel-site.html"
-  printf '<!doctype html><html><body><h1>Day 1</h1><p>15:00 Livraria Lello, timed entry, booked</p></body></html>\n' > "$p"
+  printf '<!doctype html><html><body><h1>Day 1</h1><p>15:00 Livraria Lello, timed entry, booked</p><!-- build: a --></body></html>\n' > "$p"
   k0="$(page_key_of "$p")"
   perl -0777 -pi -e 's/\A</[/' "$p"; k1="$(page_key_of "$p")"
   perl -0777 -pi -e 's/15:00/15:01/' "$p"; k2="$(page_key_of "$p")"
   perl -0777 -pi -e 's/\n\z/\r/' "$p"; k3="$(page_key_of "$p")"
+  perl -0777 -pi -e 's/<!-- build: a -->/<!-- build: b -->/' "$p"; k4="$(page_key_of "$p")"
   kr="$(itinerary_version_read "$t" | awk '$1 == "page" { print $2 }')"
   old="$(itinerary_digest "$p")"
-  if [[ "$k0" =~ ^[0-9a-f]{64}$ ]] && [[ "$k1" =~ ^[0-9a-f]{64}$ ]] && [[ "$k2" =~ ^[0-9a-f]{64}$ ]] && [[ "$k3" =~ ^[0-9a-f]{64}$ ]] && [ "$k0" != "$k1" ] && [ "$k1" != "$k2" ] && [ "$k2" != "$k3" ] && [ "$kr" = "$k3" ] && [ "$old" != "$k3" ]; then
-    PASS "S35-PK: the first, a middle and the last byte of the page each move the page key; version.read reports it; it is not the older digest of the same page"
+  if [[ "$k0" =~ ^[0-9a-f]{64}$ ]] && [[ "$k1" =~ ^[0-9a-f]{64}$ ]] && [[ "$k2" =~ ^[0-9a-f]{64}$ ]] && [[ "$k3" =~ ^[0-9a-f]{64}$ ]] && [[ "$k4" =~ ^[0-9a-f]{64}$ ]] && [ "$k0" != "$k1" ] && [ "$k1" != "$k2" ] && [ "$k2" != "$k3" ] && [ "$k3" != "$k4" ] && [ "$kr" = "$k4" ] && [ "$old" != "$k4" ]; then
+    PASS "S35-PK: the first, a middle and the last byte of the page each move the page key, and so does one letter inside an HTML comment that is not a tp: marker; version.read reports it; it is not the older digest of the same page"
   else
-    FAIL "S35-PK: keys [$k0] [$k1] [$k2] [$k3] (want four distinct hex keys), version.read page [$kr], older digest [$old]"
+    FAIL "S35-PK: keys [$k0] [$k1] [$k2] [$k3] [$k4] (want five hex keys, each differing from the one before, the last after a change inside a comment alone), version.read page [$kr], older digest [$old]"
   fi
 }
 
@@ -14027,6 +14030,7 @@ s33_mut "S35-K14b-mut" "the no-keyed-file guard off" 's33_rewrite itinerary_vers
 s33_mut "S35-P-mut"   "the bound set widened by the three personal-choice files" 's35_m_rows "trip-context.md outputs/final-itinerary.md outputs/links-reference.md outputs/venue-matrix.md outputs/event-status.md outputs/destination-shortlist.md travelers/alex.md outputs/traveler-model.md outputs/traveler-presence.md"' s35_p
 s33_mut "S35-IU-mut"  "the group-only rule off (no group-only component read)" '_group_only_rows() { :; }' s35_iu
 s33_mut "S35-PK-mut"  "the page key taken over the first 64 bytes only" 's35_m_prog "my \$s = slurp(\$ARGV[0]); print" "my \$s = substr(slurp(\$ARGV[0]), 0, 64); print"' s35_pk
+s33_mut "S35-PK-cm-mut" "the page key blind to the text of an HTML comment that is not a tp: marker" 's35_m_prog "my \$s = slurp(\$ARGV[0]); print" "my \$s = slurp(\$ARGV[0]); \$s =~ s/<!--(?!tp:).*?-->//gs; print"' s35_pk
 s33_mut "S35-DS-mut"  "the page domain line dropped" 's35_m_prog "\$ENV{PAGE_DOMAIN} . \"\\n\" . \$s" "\$s"' s35_ds
 
 # ═════════════════════════════════════════════════════════════════════════════════
@@ -14572,7 +14576,8 @@ fi
 #            migrated first and built at 4c; this row grades that property, not a verdict
 #   D16*     a declared trip with no published record: short, stale, approved without and with the confirmed pair;
 #            D16u is a first publish on a trip that declares no approvers, the organizer's own act
-#   D1-D10   rows 1 to 10, one row each, each confirmed and not-confirmed split its own row
+#   D1-D10   rows 1 to 10, one row each, each confirmed and not-confirmed split its own row; D3c, the pair confirmed
+#            for the page as built and the page then changed only inside a comment that is not a tp: marker
 #   DP13-15  the pre-plan rows, through the key: unchanged; a shortlist edit and a rebuilt page; a roster edit
 #   AD       the new page goes out only where the token proceeds and the pair is confirmed or the publish is the
 #            first, over every row fixture: rows that proceed on their token still hold the page
@@ -14719,6 +14724,9 @@ s37_fx() { # <fixture> <trip>
     r2)       s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2"; s37_pair "$t" "$i" "$p" ;;
     r3)       s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2" ;;
     r3o)      s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2"; s37_pair "$t" "$i" "$S37_K3" ;;
+    r3c)      perl -0777 -pi -e 's/<\/h1>/<\/h1><!-- build: a -->/' "$pg"; read -r i p <<<"$(s37_ip "$t")"
+              s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2"; s37_pair "$t" "$i" "$p"
+              perl -0777 -pi -e 's/<!-- build: a -->/<!-- build: b -->/' "$pg" ;;
     r3r)      s37_decl "$t" 1 a; s37_pub "$t" "$i" "$S37_K2"
               printf 'digest=%s\nconfirmed=%s\nreading=1\n' "$i" "$S37_T2" > "$t/.change-confirmed" ;;
     r4)       s37_decl "$t" 2 a b; s37_pub "$t" "$S37_K1" "$p"; s37_led "$t" a approve "$i"; s37_led "$t" b approve "$S37_K1" ;;
@@ -14758,6 +14766,7 @@ D16u|n16u|none-pending 16u first-publish|no approvers declared and no published 
 D1|r1u r1d|none-pending 1 unchanged|the itinerary and the page as published, on a trip with no approvers and on a declared one
 D2|r2|none-pending 2 page-confirmed|declared, the itinerary as published, the page moved and the pair confirmed
 D3|r3 r3o r3r|none-pending 3 page-unconfirmed|declared, the itinerary as published, the page moved, with no pair, a pair naming another page, and a released record
+D3c|r3c|none-pending 3 page-unconfirmed|declared, the itinerary as published, the pair confirmed for the page as built, and the page then changed only inside an HTML comment that is not a tp: marker
 D4|r4z|unconfirmed 4 approvals-short|declared, the itinerary moved, no approval on file, k=0 s=0
 D4k|r4|stale 4 approvals-short|declared, the itinerary moved, one approval for this version and one naming another, k=1 t=2 s=1: stale whatever k, as the released gate reads it (c9030ac line 4341)
 D4s|r4s|stale 4 approvals-short|declared, the itinerary moved, its only approval naming the published version, k=0 s=1
@@ -14775,7 +14784,7 @@ DP13|p13|none-pending 1 unchanged|pre-plan, IDEATION and UNDECIDED, as published
 DP14|p14|none-pending 3 page-unconfirmed|pre-plan, declared: a shortlist edit and a rebuilt page hold the key and move the page, so row 3
 DP15|p15|unconfirmed 4 approvals-short|pre-plan, declared: a total-travelers edit moves the key, so row 4'
 # The new-page column, row by row: yes where the new page may go out.
-S37_ADMIT='D12k:no D12n:no D12p:no D12s:no D12o:no D12r:no D12c:no D12g:no D12x:no D16a:no D16s:no D16b:no D16c:yes D16u:yes D1:no D2:yes D3:no D4:no D4k:no D4s:no D5:no D5c:yes D6:no D7:yes D8c:yes D8u:no D9c:yes D9u:no D10c:yes D10u:no DP13:no DP14:no DP15:no'
+S37_ADMIT='D12k:no D12n:no D12p:no D12s:no D12o:no D12r:no D12c:no D12g:no D12x:no D16a:no D16s:no D16b:no D16c:yes D16u:yes D1:no D2:yes D3:no D3c:no D4:no D4k:no D4s:no D5:no D5c:yes D6:no D7:yes D8c:yes D8u:no D9c:yes D9u:no D10c:yes D10u:no DP13:no DP14:no DP15:no'
 
 s37_dline() { # <id> -> its S37_DTAB line, or nothing
   local l
@@ -15418,7 +15427,7 @@ s37_rf() { # one verdict
   fi
 }
 
-S37_DROWS='D12k D12n D12p D12s D12o D12r D12c D12g D12x D16a D16s D16b D16c D16u D1 D2 D3 D4 D4k D4s D5 D5c D6 D7 D8c D8u D9c D9u D10c D10u DP13 DP14 DP15'
+S37_DROWS='D12k D12n D12p D12s D12o D12r D12c D12g D12x D16a D16s D16b D16c D16u D1 D2 D3 D3c D4 D4k D4s D5 D5c D6 D7 D8c D8u D9c D9u D10c D10u DP13 DP14 DP15'
 for s37id in $S37_DROWS; do s37_drow "$s37id"; done
 rm -rf "$S37W/seen-main"; cp -R "$S37W/seen" "$S37W/seen-main" 2>/dev/null
 S37_ROWS='s37_d12a s37_d11 s37_ad s37_rg s37_ro s37_rn s37_rc s37_rd s37_rs s37_rv s37_pw s37_px s37_pr s37_pc s37_pg s37_pgr s37_ar s37_arr s37_sd s37_sp s37_rf'
@@ -15458,6 +15467,7 @@ s37_m_d9c()      { s33_rewrite publish_check 'if [ "$p" != "$page" ]; then' 'if 
 s37_m_d9u()      { s33_rewrite publish_check "printf 'unconfirmed %s page-unconfirmed" "printf 'confirmed %s page-unconfirmed"; }
 s37_m_d10()      { s33_rewrite publish_check 'if [ "$p" != "$page" ]; then' 'if false; then'; }
 s37_m_preplan()  { s39_srcrw publish_check 'i="$(_iv_field "$v" itinerary)";' 'case "$v" in *"pre-plan"*) printf "undetermined 12 keys\n"; return 0 ;; esac; i="$(_iv_field "$v" itinerary)";'; }
+s37_m_cmt()      { s35_m_prog 'my $s = slurp($ARGV[0]); print' 'my $s = slurp($ARGV[0]); $s =~ s/<!--(?!tp:).*?-->//gs; print'; }
 s37_m_ad()       { s33_rewrite publish_check_admits_page 'page-confirmed | first-publish)' 'page-confirmed | first-publish | page-unconfirmed | unchanged)'; }
 s37_m_rg()       { s33_rewrite _proposals_grammar 'if [ "$b" != "$want" ]; then' 'if false; then'; }
 s37_m_ro()       { s39_srcrw proposal_open 'e="$(_proposal_find "$t" key "$i")"' 'e=""'; }
@@ -15501,6 +15511,7 @@ S37-D16u-mut|a first publish on a trip with no approvers read as a declared one|
 S37-D1-mut|the unchanged row removed|s37_m_d1|s37_drow D1
 S37-D2-mut|the pair matched against the published page key, not the working one|s37_m_pubpage|s37_drow D2
 S37-D3-mut|the pair matched on its itinerary key alone|s37_m_planonly|s37_drow D3
+S37-D3c-mut|the page key blind to the text of an HTML comment that is not a tp: marker|s37_m_cmt|s37_drow D3c
 S37-D4-mut|stale read wherever the count is short, with no approval naming another version|s37_m_anyshort|s37_drow D4
 S37-D4k-mut|the narrow reading, stale only where k = 0|s37_m_narrow|s37_drow D4k
 S37-D4s-mut|the stale reading removed|s37_m_nostale|s37_drow D4s
@@ -18564,12 +18575,13 @@ s39_mut_limb "S33a-walk-met-mut" "a call to the row's writer of a reading= line 
   's40_m_src s33aw-met' s33aw_assert 'cmd_publish:zzq_s33aw_writer' </dev/null
 
 # ═════════════════════════════════════════════════════════════════════════════════
-# Group T, #719 — THE APPROVAL PAIR ON THE RENDER: the schema's two fields, the band's statement,
-# the site verb's name-free read, the band's excision with the pair inside it, and the two
-# placeholders the site verb writes for the engine to fill.
+# Group T, #719 — WHAT A RENDER CARRIES OF THE PUBLISH GATE: the schema's per-class fields, the band's
+# statement, the site verb's name-free read, the band's excision with the count and the code inside it,
+# and the two placeholders the site verb writes for the engine to fill.
 #
-#   T9   INT-6   C19 declares exactly the pair — typed, optional, no threshold — and the band's
-#                static statement names the organizer and never says that travellers approved
+#   T9   INT-6   C19 declares the coordination pair and the approval pair, the count and the code —
+#                typed, optional, no threshold — and the band's static statement names the organizer
+#                and never says that travellers approved
 #   T10  INT-7   the site verb reads no record of the publish gate, and two trips differing
 #                only in who approved render byte-identically
 #   T11  INT-9   the widest band the contract admits is still excised from the digest
@@ -24885,6 +24897,11 @@ s39_mut_limb "S40-PU4u-open-mut" "stamp_data reading a proposal as open wherever
 #        change 1 and that return announced, then back on change 2. The next push leaves notice=dropped 1 dated
 #        itself, published= and replaces= byte for byte, and serves the page stamped dropped on change 2's dates
 #        (CONTROL: the gate reads the return as short of approvals, and its push served is-pending)
+#   ND8  change 2 announced as pending, then the itinerary edited again and never proposed: the working copy is not
+#        the plan the push leaves, so update and rotate each leave the record refreshed with no notice line, the
+#        published pair and its publish date kept (CONTROL: the edit's key is neither the published plan's nor change
+#        2's, the register holds no entry for it, and the gate reads it short of approvals). Its red, S40-ND8-mut,
+#        removes Decision 9's working-copy test alone
 S40ND_T2='2027-06-11T09:00:00Z'; S40ND_T3='2027-06-12T09:00:00Z'; S40ND_T4='2027-06-15T09:00:00Z'; S40ND_T5='2027-06-18T09:00:00Z'
 s40nd_trip() { # <name> -> S40ND_TRIP the trip, S40ND_I and S40ND_P its keys; S40ND_TRIP empty where it could not be made
   local t
@@ -25234,6 +25251,181 @@ s39nd_assert </dev/null
 s39_mut_limb "S39-ND-mut" "the same plan read as key equality, with no carried alias followed" s40nd_m_alias s39nd_assert 'the-alias:the-line-staged' </dev/null
 s40nd7_assert </dev/null
 s39_mut_limb "S40-ND7-mut" "a drop staged only for a change raised against the plan in place" s40nd_m_d4 s40nd7_assert 'the-drop:the-record-left' </dev/null
+s40nd8_cell() { # <update | rotate> -> S40ND_WHY, empty where it holds
+  local vb="$1" t i3 g gw='unconfirmed 4 approvals-short'
+  S40ND_WHY=""
+  s40nd_trip "nd8-$vb"; t="$S40ND_TRIP"; [ -n "$t" ] || { S40ND_WHY=" $vb:the-fixture-could-not-be-made"; return 0; }
+  s40nd_raise "$t"
+  s40nd_push "$t" update "$S37_NOW"
+  S40ND_WHY="$(s40nd_landed "$vb:CONTROL:announce" "$(s40nd_rec "$S37_NOW" "pending 2 $S37_NOW")")"
+  [ -n "$S40ND_WHY" ] && return 0
+  printf '\nA further edit, never proposed.\n' >> "$t/outputs/final-itinerary.md"
+  read -r i3 _ <<<"$(s37_ip "$t")"
+  g="$(publish_check "$t" 2>/dev/null)"
+  if [ "${#i3}" -ne 64 ] || [ "$i3" = "$S40ND_I" ] || [ "$i3" = "$S40ND_I2" ]; then
+    S40ND_WHY=" $vb:CONTROL:the-further-edit-is-not-a-third-plan[$i3]"; return 0
+  elif [ -n "$(_proposal_find "$t" key "$i3")" ]; then
+    S40ND_WHY=" $vb:CONTROL:the-register-holds-the-further-edit"; return 0
+  elif [ "$g" != "$gw" ]; then
+    S40ND_WHY=" $vb:CONTROL:gate-read[$g](want [$gw])"; return 0
+  fi
+  s40nd_push "$t" "$vb" "$S40ND_T2"
+  S40ND_WHY="$(s40nd_landed "$vb:the-push" "$(s40nd_rec "$S40ND_T2")")"
+}
+s40nd8_assert() { # one verdict
+  local vb why=""
+  s37_def S40-ND8 notice_next cmd_update cmd_rotate proposal_open _proposal_find || return 0
+  for vb in update rotate; do s40nd8_cell "$vb"; why="$why$S40ND_WHY"; done
+  if [ -z "$why" ]; then
+    PASS "S40-ND8: change 2 announced as pending, then the itinerary edited again and never proposed: update and rotate each leave the record refreshed with no notice line, the published pair and its publish date kept"
+  else
+    FAIL "S40-ND8:$why"
+  fi
+}
+s40nd_m_wc()    { s39_srcrw notice_next 'if [ "$cs" = pending ] && [ "$same" = yes ] && [ "$i" = "$p" ]; then' 'if [ "$cs" = pending ] && [ "$same" = yes ]; then'; }
+s40nd8_assert </dev/null
+s39_mut_limb "S40-ND8-mut" "Decision 9's working-copy test removed, so a drop is staged while the working copy holds a further change" s40nd_m_wc s40nd8_assert 'the-push:the-record-left' </dev/null
+# S40-PP1 to -PP4 — THE PRE-PLAN TRIP THROUGH THE VERBS. A pre-plan trip — ideation-demo with the template
+# trip-context.md in IDEATION, no destination chosen — keys its plan on trip-context.md alone and leaves the shortlist out
+# (S35-IU). These rows grade that through publish, update, rotate and confirm, where S37's DP rows grade it through the
+# decision function alone. Each trip declares one approver and holds the key of record; a published one also holds its
+# record, its register's change 1 and a bare remote whose root page opens under that key, as S40-ND's trips do. Two
+# edits: same, a line added to the shortlist, which holds the plan's key; moved, the roster's total set, which moves it.
+#   PP1  publish, on a trip never published whose plan is approved and whose pair is confirmed, its register opened as
+#        confirm opens it (row 16): with no edit and after the same edit, publish lands and records the pair, published
+#        now; after the moved edit the approval names another plan, so publish holds on row 16, naming it, and leaves no
+#        record and no clone
+#   PP2  update on a published trip: after the same edit the gate reads row 1, and after the moved edit row 4; each
+#        push lands and refreshes the record, the published pair and its publish date kept, with no notice line
+#   PP3  the same, by rotate
+#   PP4  confirm on a published trip after the same edit and a page rebuilt with a visible change, which reads row 3:
+#        Enter at the approver prompt and CONFIRM at the page prompt write the organizer's confirmation of the plan with
+#        the rebuilt page and add no ledger line; the gate then reads row 2, which admits the page, and update pushes
+#        it, the plan and its publish date kept
+# Reds: S40-PP<n>-pre-mut reads IDEATION as no class version.read knows (the pre-plan class turned off in its
+# program), so the shortlist is keyed; S40-PP<n>-key-mut leaves ## Group out of the key.
+s40pp_trip() { # <name> [published] -> S40PP_TRIP the trip, S40PP_I and S40PP_P its keys; S40PP_TRIP empty where it could
+               # not be made. Unpublished: the register opened as confirm opens it, approver a's approval of the plan and
+               # the pair confirmed. Published: the record, the register's change 1 and the bare remote
+  local t
+  S40PP_TRIP=""; S40PP_I=""; S40PP_P=""
+  t="$(s37_trip "s40pp-$1-$RANDOM" id)"
+  [ -n "$t" ] || return 0
+  read -r S40PP_I S40PP_P <<<"$(s37_ip "$t")"
+  [ "${#S40PP_I}" -eq 64 ] && [ "${#S40PP_P}" -eq 64 ] || return 0
+  s37_decl "$t" 1 a; s38_key "$t" "$S38_PHRASE"
+  if [ "${2:-}" = published ]; then
+    s37_pub "$t" "$S40PP_I" "$S40PP_P"
+    { printf 'proposal 1 %s none %s none\n' "$S40PP_I" "$S37_T1"; s37_files "$t"; } > "$t/.proposals"
+    s38_repo "$t" "$S38_PHRASE" || return 0
+  else
+    ( s37_now; proposal_open "$t" ) >/dev/null 2>&1
+    s37_led "$t" a approve "$S40PP_I"; s37_pair "$t" "$S40PP_I" "$S40PP_P"
+  fi
+  S40PP_TRIP="$t"
+}
+s40pp_edit() { # <trip> <none | same | moved> -> the edit: none; a shortlist line; the roster's total set
+  case "$2" in
+    same)  printf '\n- one more candidate\n' >> "$1/outputs/destination-shortlist.md" ;;
+    moved) s37_line "$1/trip-context.md" '- **Total travelers:** [N]' '- **Total travelers:** 4' ;;
+  esac
+}
+s40pp_rec() { # <page> <published> <refreshed> -> the record a push leaves on the trip's own plan, replacing none
+  printf 'plan=%s\npage=%s\npublished=%s\nrefreshed=%s\nreplaces=none' "$S40PP_I" "$1" "$2" "$3"
+}
+s40pp1_cell() { # <none | same | moved> -> S40PP_WHY, empty where it holds
+  local c="$1" t g gw='confirmed 16 page-confirmed'
+  S40PP_WHY=""
+  s40pp_trip "pp1-$c"; t="$S40PP_TRIP"; [ -n "$t" ] || { S40PP_WHY=" $c:the-fixture-could-not-be-made"; return 0; }
+  s40pp_edit "$t" "$c"
+  [ "$c" != moved ] || gw='stale 16 approvals-short'
+  g="$(publish_check "$t" 2>/dev/null)"
+  [ "$g" = "$gw" ] || { S40PP_WHY=" $c:gate-read[$g](want [$gw])"; return 0; }
+  s40nd_push "$t" publish "$S37_NOW"
+  if [ "$c" != moved ]; then
+    S40PP_WHY="$(s40nd_landed "$c:the-publish" "$(s40pp_rec "$S40PP_P" "$S37_NOW" "$S37_NOW")")"
+  elif [ "$S40ND_RC" -eq 0 ]; then S40PP_WHY=" $c:the-publish-was-not-held"
+  elif ! s36_has "$S40ND_OUT" 'publish.check: stale, row 16'; then
+    S40PP_WHY=" $c:the-hold-does-not-name-row-16[$(printf '%s' "${S40ND_OUT##*ERROR:}" | cut -c1-200)]"
+  elif [ "$S40ND_REC" != '<absent>' ] || [ -e "$t/.publish" ]; then S40PP_WHY=" $c:the-held-publish-left-a-record-or-a-clone"
+  fi
+}
+s40pp1_assert() { # one verdict
+  local c why=""
+  s37_def S40-PP1 cmd_publish proposal_open publish_check || return 0
+  for c in none same moved; do s40pp1_cell "$c"; why="$why$S40PP_WHY"; done
+  if [ -z "$why" ]; then
+    PASS "S40-PP1: on a pre-plan trip never published, its plan approved and its pair confirmed, publish lands with no edit and after a shortlist edit, recording the pair as published now; after a roster edit the approval names another plan, and publish holds on row 16 with no record and no clone"
+  else
+    FAIL "S40-PP1:$why"
+  fi
+}
+s40pp_push_cell() { # <update | rotate> <same | moved> -> S40PP_WHY, empty where it holds
+  local vb="$1" c="$2" t g gw='none-pending 1 unchanged'
+  S40PP_WHY=""
+  s40pp_trip "$vb-$c" published; t="$S40PP_TRIP"; [ -n "$t" ] || { S40PP_WHY=" $c:the-fixture-could-not-be-made"; return 0; }
+  s40pp_edit "$t" "$c"
+  [ "$c" != moved ] || gw='unconfirmed 4 approvals-short'
+  g="$(publish_check "$t" 2>/dev/null)"
+  [ "$g" = "$gw" ] || { S40PP_WHY=" $c:gate-read[$g](want [$gw])"; return 0; }
+  s40nd_push "$t" "$vb" "$S40ND_T2"
+  S40PP_WHY="$(s40nd_landed "$c:the-$vb" "$(s40pp_rec "$S40PP_P" "$S37_T1" "$S40ND_T2")")"
+}
+s40pp_push_assert() { # <PP2 | PP3> <update | rotate> -> one verdict
+  local id="$1" vb="$2" c why=""
+  s37_def "S40-$id" "cmd_$vb" publish_check || return 0
+  for c in same moved; do s40pp_push_cell "$vb" "$c"; why="$why$S40PP_WHY"; done
+  if [ -z "$why" ]; then
+    PASS "S40-$id: on a published pre-plan trip, $vb after a shortlist edit reads row 1 and after a roster edit row 4, and each push lands, the record refreshed with the published pair and its publish date kept and no notice line"
+  else
+    FAIL "S40-$id:$why"
+  fi
+}
+s40pp2_assert() { s40pp_push_assert PP2 update; }
+s40pp3_assert() { s40pp_push_assert PP3 rotate; }
+s40pp4_assert() { # one verdict
+  local t i2 p2 g tok w r led rc why=""
+  s37_def S40-PP4 cmd_confirm cmd_update publish_check publish_check_admits_page || return 0
+  s40pp_trip pp4 published; t="$S40PP_TRIP"; [ -n "$t" ] || { FAIL "S40-PP4: the fixture could not be made"; return 0; }
+  s40pp_edit "$t" same
+  perl -0777 -pi -e 's/Shibuya Crossing/Shibuya Crossing at dusk/' "$t/outputs/zz-travel-site.html"
+  read -r i2 p2 <<<"$(s37_ip "$t")"
+  g="$(publish_check "$t" 2>/dev/null)"; led="$(s37_rec "$t" .approvals)"
+  if [ "$i2" != "$S40PP_I" ] || [ "${#p2}" -ne 64 ] || [ "$p2" = "$S40PP_P" ] || [ "$g" != 'none-pending 3 page-unconfirmed' ]; then
+    why=" before-confirm:gate-read[$g](want [none-pending 3 page-unconfirmed], the plan's key held and the page's moved)"
+  else
+    s21_confirm "$t" $'\nCONFIRM' "$S37_NOW"; rc=$?
+    r="$(s37_rec "$t" .change-confirmed)"; g="$(publish_check "$t" 2>/dev/null)"; read -r tok _ w <<<"$g"
+    if [ "$rc" -ne 0 ]; then why=" confirm:rc=${rc}[$(tail -n 1 "$WORK/s21_conf.err" | cut -c1-200)]"
+    elif [ "$r" != "$(printf 'plan=%s\npage=%s\nconfirmed=%s' "$S40PP_I" "$p2" "$S37_NOW")" ]; then
+      why=" confirm:the-pair-record[${r//$'\n'/ | }](want the plan with the rebuilt page, confirmed $S37_NOW)"
+    elif [ "$(s37_rec "$t" .approvals)" != "$led" ]; then why=" confirm:a-ledger-line-was-added"
+    elif [ "$g" != 'none-pending 2 page-confirmed' ]; then why=" after-confirm:gate-read[$g](want [none-pending 2 page-confirmed])"
+    elif ! publish_check_admits_page "$tok" "$w"; then why=" after-confirm:row-2-does-not-admit-the-page"
+    else
+      s40nd_push "$t" update "$S40ND_T2"
+      why="$(s40nd_landed the-update "$(s40pp_rec "$p2" "$S37_T1" "$S40ND_T2")")"
+    fi
+  fi
+  if [ -z "$why" ]; then
+    PASS "S40-PP4: on a published pre-plan trip, a shortlist edit with a rebuilt page reads row 3; confirm at a terminal records the organizer's confirmation of the plan with the rebuilt page and no ledger line, the gate reads row 2, which admits the page, and update pushes it, the plan and its publish date kept"
+  else
+    FAIL "S40-PP4:$why"
+  fi
+}
+s40pp_m_pre() { s35_m_prog '"IDEATION" ? "pre-plan" :' '"IDEATION" ? q() :'; }
+s40pp_m_key() { s35_m_lo_add '## Group'; }
+s40pp1_assert </dev/null
+s39_mut_limb "S40-PP1-pre-mut" "IDEATION read as no class version.read knows, so the shortlist is keyed" s40pp_m_pre s40pp1_assert ' same:gate-read' </dev/null
+s39_mut_limb "S40-PP1-key-mut" "## Group left out of the key" s40pp_m_key s40pp1_assert ' moved:gate-read' </dev/null
+s40pp2_assert </dev/null
+s39_mut_limb "S40-PP2-pre-mut" "IDEATION read as no class version.read knows, so the shortlist is keyed" s40pp_m_pre s40pp2_assert ' same:gate-read' </dev/null
+s39_mut_limb "S40-PP2-key-mut" "## Group left out of the key" s40pp_m_key s40pp2_assert ' moved:gate-read' </dev/null
+s40pp3_assert </dev/null
+s39_mut_limb "S40-PP3-pre-mut" "IDEATION read as no class version.read knows, so the shortlist is keyed" s40pp_m_pre s40pp3_assert ' same:gate-read' </dev/null
+s39_mut_limb "S40-PP3-key-mut" "## Group left out of the key" s40pp_m_key s40pp3_assert ' moved:gate-read' </dev/null
+s40pp4_assert </dev/null
+s39_mut_limb "S40-PP4-pre-mut" "IDEATION read as no class version.read knows, so the shortlist is keyed" s40pp_m_pre s40pp4_assert ' before-confirm:gate-read' </dev/null
 # RV54-list — list takes no lock: it reports while a command holds the trip.
 rv54l_assert() { # <id>
   local id="$1" name d root out rc reached=0 listed=0 arc
