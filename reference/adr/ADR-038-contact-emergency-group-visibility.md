@@ -1,6 +1,9 @@
 # ADR-038: Contact and emergency information on the private site — what the group sees, the emergency contact as a third party, and the carrier
 
-- **Status:** Accepted (2026-09-27)
+- **Status:** Accepted (2026-09-27). **Superseded in part (2026-12-19, Saturday)** — § 4, as far as
+  its "for no other change" bounds the changes never held for the declared approvers, by
+  [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): no change that leaves the plan's
+  sources as published is held for them. The rest of § 4, and every other part of this record, stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #1545, one of the records of the *The site serves every phase: the founding
   decision* milestone, beside [the private-site record](ADR-030-what-the-private-site-may-show.md)
@@ -23,6 +26,8 @@
   the carrier slice — not in this release (§ 5). This record also supersedes
   [ADR-029](ADR-029-group-approval-return-and-threshold.md) **in part**: the gate step of its § *Decision* 3,
   step 6, and only for a change that only removes or narrows what the group sees about a person (§ 4).
+  *(Superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md), as far as
+  that "only" bounds what is never held for the approvers; § 4's marker says how.)*
   Everything else in `ADR-029` stays in force. `ADR-029` is never marked superseded either, its index
   cell stays `Accepted`, and its record of this supersession lands in the Wave-1 change that ships the
   replacement gate (§ 7) — the operator's R1, recorded on #1369, timed by the operator's T1, recorded
@@ -377,7 +382,10 @@ the carrier's lines. The notice carries no other new text.
   *"`update` proceeds only on `confirmed`: distinct declared approvers, each counted by their latest
   record for the outgoing digest, reach the threshold"*. For a change that only removes or narrows what the group sees about a person, and for
   no other change, this record supersedes that step once it is accepted: such a change is never held
-  for the declared approvers, and the organizer's confirmation remains its only gate. The rest of
+  for the declared approvers, and the organizer's confirmation remains its only gate. *(Superseded in
+  part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md), as far as
+  "for no other change": no change that leaves the plan's sources as published is held for the
+  declared approvers, whatever it changes on the page; the rest of this bullet stands.)* The rest of
   `ADR-029` § *Decision* 3, and every other decision of that record, stands. The form is
   `reference/adr/README.md` § *Convention*'s partial one, the form `ADR-029` § *Decision* 7 itself uses
   for `ADR-003` § *Decision 2*: `ADR-029` is never marked `Superseded` and its index cell stays
@@ -803,3 +811,13 @@ Wave-1 working notes on its Stage-6 sub-task, #1547:
 - Provenance: the card, #1545; its design sub-task, #1546, carrying the design, the operator's D1 to
   D3, the carrier and its decisions K, S, P and MG-C1; the fit review, CR-2, R1 and T1 on #1369; decision Q
   on #1385; and the Wave-1 working notes this record's build detail moved to, on #1547.
+
+## Amendment history
+
+**Amendment (2026-12-19, Saturday) — the `Status:` line, the opening's supersession bullet and § 4: the partial
+supersession by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) recorded; no decision
+changes here.** ADR-059 holds no change that leaves the plan's sources as published for the declared
+approvers, which widens the "for no other change" this record set on its own supersession of
+`ADR-029`'s step 6. That supersession takes effect with ADR-059's and is recorded on `ADR-029`'s
+`Status:` line, as § 4 and § 7 ask. This amendment records the decision and takes none: the
+superseded text is retained as decided, with an inline marker at each site.

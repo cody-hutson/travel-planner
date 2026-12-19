@@ -1,6 +1,9 @@
 # ADR-031: The site's phase model — the resolved state drives its shape through one render table, and what each state's build renders
 
-- **Status:** Accepted (2026-09-27)
+- **Status:** Accepted (2026-09-27). **Superseded in part (2026-12-19, Saturday)** — § 2's render-table row for
+  IDEATION, as far as it excludes `<coordination-notice>`, by
+  [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): IDEATION renders the notice.
+  The rest of that row, and every other part of this record, stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #1296, the milestone-head design gate for the epic *The site serves every phase*
   (#1241). The epic's build slices are cut only after the card's records are accepted. The card's
@@ -279,7 +282,7 @@ second declaring site.
 | `outputs/group-contacts.md` | IDEATION | UNDECIDED, DECIDED | rendered | `elements:round-trip-contract-elements-group-contacts` → `group-contacts` |
 | `outputs/group-contacts.md` | the plan modes | DECIDED | rendered | the same |
 | `<sticky-navigation>` · `<coordination-notice>` · `<reference-matter>` | the plan modes | DECIDED | rendered | their § 3 components |
-| `<sticky-navigation>` · `<coordination-notice>` · `<reference-matter>` | IDEATION | UNDECIDED, DECIDED | excluded | IDEATION renders no plan: no Day sections to navigate, no plan change to announce, no front or back matter |
+| `<sticky-navigation>` · `<coordination-notice>` · `<reference-matter>` | IDEATION | UNDECIDED, DECIDED | excluded | IDEATION renders no plan: no Day sections to navigate, no plan change to announce, no front or back matter *(superseded in part (2026-12-19, Saturday) by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md), as far as `<coordination-notice>`: IDEATION renders it, since a pre-plan change is proposed, approved and announced as a plan change is)* |
 
 - The proposed tokens — `group-shortlist`, `group-snapshot`, `group-contacts`, `is-concealed` and
   the new fence names — stay proposed, and Wave 1 re-measures them at its own base.
@@ -427,7 +430,9 @@ page only through a `bound` artifact that carries it:
 trip's destination state and flip the mode between IDEATION and any plan mode, and the section and
 navigation sets differ by exactly the table's difference — IDEATION × UNDECIDED shows the hero, the
 shortlist section, the group snapshot section and the group contacts section; IDEATION × DECIDED shows
-the hero, the group snapshot section and the group contacts section; a plan mode shows the hero, the
+the hero, the group snapshot section and the group contacts section *(superseded in part (2026-12-19, Saturday)
+by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): each IDEATION set also shows
+the Coordination Notice when its state is stated)*; a plan mode shows the hero, the
 overview, sticky navigation, the Day sections, the Booking Checklist, reference matter, the Coordination
 Notice when its state is stated, and the group contacts section. Among the four plan modes the sets are
 equal by decision, so the universal reading — every pair must differ — fails by design, and this record
@@ -595,3 +600,12 @@ Wave-1 working notes on its Stage-6 sub-task, #1392:
 **Amendment (2026-11-21, Saturday) — *References*: the site's build guidance re-pointed to its new home; no decision changes.** The list cited `CLAUDE.md` § *Travel Site Generation* beside `reference/site-layout-spec.md` § 3, § 7 and § 8. The design principles, the contents a good site carries, the build procedure and the reference sites moved out of the charter into `reference/site-layout-spec.md` § 10, so the specification's item now names § 10 and the charter's item no longer names that section. The wording replaced was "§ 3's catalog, § 7 and § 8" and "*What the contract returns*) and § *Travel Site Generation*".
 
 **Amendment (2026-11-22, Sunday) — § *References*: the resolution ladder's citation re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the `CLAUDE.md` item is split so the ladder's gates are listed under that file and the item keeps § *Modes*. It replaces "§ *Modes*, § *Resolving a trip* (`G5` and `G6`, *What the contract returns*)".
+
+**Amendment (2026-12-19, Saturday) — the `Status:` line and § 2 (the IDEATION scaffolding row, and the IDEATION
+sets the acceptance paragraph lists): the partial supersession by
+[ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) recorded; no decision changes here.**
+v0.84.1 renders the Coordination Notice on a pre-plan page, as on a plan page, and the render fence
+of `reference/site-layout-spec.md` § 9.2 reads `rendered` for it in IDEATION. Sticky navigation and
+reference matter stay excluded there. This amendment records the decision and takes none: the
+`Status:` line carries it, and an inline marker stands at each superseded text, which is retained as
+decided.
