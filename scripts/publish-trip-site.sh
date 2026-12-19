@@ -5910,14 +5910,16 @@ published_record_notice() { # <record file> -> none | pending <n> <time> | dropp
 #   pending <n> <time>  change n is open against the plan this push leaves (stamp_data's open test); the time is carried
 #                       from the record in place where it says n is pending on the same plan, and is now otherwise
 #   dropped <n> <time>  none is open, the working copy is the plan this push leaves, the record in place says n is
-#                       pending on the same plan, and n was raised against that record's plan and is not the plan pushed:
-#                       the time is now, and the band's 7 days run from its date. Once staged it is carried byte for
-#                       byte while the record in place says so on the same plan and n is not the plan pushed.
-#   nothing             otherwise: a first publish, another plan published, or a record in place that says neither.
+#                       pending on the same plan, and n is not the plan pushed, whatever plan n was raised against: a
+#                       return to an earlier plan, announced and then given up, is dropped like any other change. The
+#                       time is now, and the band's 7 days run from its date. Once staged it is carried byte for byte
+#                       while the record in place says so on the same plan and n is not the plan pushed.
+#   nothing             otherwise: a first publish, another plan published, change n itself published, or a record in
+#                       place that says neither.
 # The same plan is the record's own plan, or a key carried over into the plan pushed (_carried_set). A pure read: it
 # prints nothing where an input does not read, takes no lock and writes nothing.
 notice_next() { # <trip_dir> <the plan this push leaves> -> pending|dropped <n> <time>, or nothing
-  local t="$1" p="$2" v i e cur cp="" cs="" cn="" ct="" ce k r same=no
+  local t="$1" p="$2" v i e cur cp="" cs="" cn="" ct="" ce k same=no
   v="$(itinerary_version_read "$t")"
   case "$v" in undetermined*) return 0 ;; esac
   i="$(_iv_field "$v" itinerary)"
@@ -5937,9 +5939,9 @@ notice_next() { # <trip_dir> <the plan this push leaves> -> pending|dropped <n> 
   case "$cs" in pending|dropped) ;; *) return 0 ;; esac
   ce="$(_proposal_find "$t" n "$cn")"
   [ -n "$ce" ] || return 0
-  read -r _ k r _ <<< "$ce"
+  read -r _ k _ <<< "$ce"
   [ "$k" != "$p" ] || return 0
-  if [ "$cs" = pending ] && [ "$same" = yes ] && [ "$i" = "$p" ] && [ "$r" = "$cp" ]; then
+  if [ "$cs" = pending ] && [ "$same" = yes ] && [ "$i" = "$p" ]; then
     printf 'dropped %s %s' "$cn" "$(_iso_now)"
   elif [ "$cs" = dropped ] && [ "$same" = yes ]; then
     printf 'dropped %s %s' "$cn" "$ct"
