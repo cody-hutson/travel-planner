@@ -2,8 +2,9 @@
 
 A worked run of the **Destination Ideation** agent (`agents/destination-ideation.md`)
 — the front of IDEATION, for a group that hasn't chosen *where* to go yet. It
-turns the destination leanings of the travelers who filled in their own form
-into one ranked group shortlist using **equity-weighted coverage**.
+turns the destination leanings of the travelers who filled in their own form,
+and did not ask to be left off the group's page, into one ranked group
+shortlist using **equity-weighted coverage**.
 
 ## Files
 - [`traveler-leanings.md`](traveler-leanings.md) — the input: each traveler's

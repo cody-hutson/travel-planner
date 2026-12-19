@@ -59,7 +59,11 @@ stop noticing.
 `/trip-record erase <person-id>` exists for the person who asks to be deleted. It deletes no trip
 folder: it substitutes that person's identifying values at every location its own reach table
 names, rewrites their `travelers/` profile as a tombstone, deletes their record in
-[`../people/`](../people/README.md), and removes the built site and the publish staging clone. The
+[`../people/`](../people/README.md), and removes the built site and the publish staging clone. On
+a trip that has been published, run `/trip-publish erasure-prepare` before it, which takes any
+hosted preview down and keeps a private copy of the plan, and `/trip-publish erasure-finish` after
+it, which carries the group's recorded approvals over where only the erased name changed and
+removes that copy. The
 roster row survives and the party size is unchanged — the person travelled. What the sweep cannot
 reach it names, rather than implying it was total. It is the operation the archive freeze still
 lets through, it runs only when you type the record's id at a terminal, and nothing it destroys can
