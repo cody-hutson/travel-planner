@@ -86,6 +86,17 @@ for word and gives the count back below the form's end-of-profile heading:
   `one-off`, and on one turn that put two fields across a section break; te on a follow-up that
   offered a candidate value, which is `F-3` and still fails a sitting; gs on a follow-up after an
   answer that was not thin.
+- The living docs explain the interview as it now runs. `README.md` gains *Filling in traveler
+  profiles*: the three routes to a profile, what the interview says before its first question, its
+  three styles, its bound on follow-ups, the rating it asks for at the end, and the file of entries
+  kept beside the profile. `people/README.md` says what a person record's interview keeps, how
+  `/trip-record profile <person-id>` keeps the count and rating of a record saved by hand, and what
+  erasure now removes and cannot reach. `trips/README.md` names the entries file in its tree, its
+  retention table and its erasure paragraph. In `CLAUDE.md`, the *Traveler profile* row reaches the
+  save of a returned block and the person-id branch, and step 6 of *Starting a new trip* says that
+  the rating line comes back after the block and is kept beside the profile, never in it. The
+  people-library demo's README describes its two entries witnesses, and the data-architecture
+  demo's counts C25 among the classes it does not carry.
 
 **The interim `ADR-046` declared has ended.** From that record's merge until the card, the command
 and the data architecture were edited, `ADR-040` D1 and `ADR-022` D1.1 each carried a mark for
@@ -181,25 +192,29 @@ adds `Bash(curl:*)`, `Bash(wget:*)` and `WebFetch` after `NotebookEdit`. It is a
 turn-scoped removal, as `ADR-007` § *Context* states: durable blocking still needs a
 permission-settings deny rule, which this repository does not ship. No other verb's list changes.
 
-**Size fence.** Read against `v0.84.0`, the previous release tag,
+**Size fence.** Read against `v0.84.1`, the previous release tag,
 `CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists new rows for
-`skills/trip-record/interview-conduct.md` and `reference/interview-rubric.md`, none raised, lowered
-or dropped, and no file owes a row it lacks. `skills/trip-record/interview-conduct.md` is new to the
-size fence at 27,293 bytes. It measured 19,148 at 0.84.0, under the 20,000-byte class floor, and
-owed no row. The entry and rating rules took it to 21,519, and its row was seeded at 23,671, that
-size plus its 10% headroom; the follow-up and example bounds, with rule 18, took it to 24,811, and
-the row was re-pinned at 27,293. It now measures 26,790. `reference/interview-rubric.md` is new to
-the fence at 22,119 bytes. It measured 11,878 at 0.84.0, under the class floor; the rebuild took it
-to 19,985, and condition 7's bound on what a traveller loses within one style's draws to 20,108, so
-its row was seeded at that size plus its 10% headroom. `skills/trip-record/SKILL.md` grew 13,400 to
-493,565, beneath its 524,978 row, so its row was not re-pinned. The other fenced files this
-release grew stand beneath their rows: `reference/data-architecture.md` grew 2,810 to 142,041,
-beneath 147,099; `reference/adr/ADR-045-interview-conversation-conduct.md` 2,159 to 73,675, beneath
-78,668; `reference/adr/ADR-012-people-library.md` 1,076 to 140,034, beneath 150,274;
-`templates/person-intake.template.md` 275 to 20,287, beneath 22,014; `CLAUDE.md` 246 to 93,800,
-beneath 97,553; `reference/data-model.md` 158 to 237,347, beneath 246,314;
-`reference/site-layout-spec.md` 124 to 82,684, beneath 89,911; and `skills/trip/SKILL.md` 38 to
-104,801, beneath 118,008. No other fenced file grew, and
+`skills/trip-record/interview-conduct.md`, `reference/interview-rubric.md` and `people/README.md`,
+none raised, lowered or dropped, and no file owes a row it lacks.
+`skills/trip-record/interview-conduct.md` is new to the size fence at 27,293 bytes. It measured
+19,148 at 0.84.1, under the 20,000-byte class floor, and owed no row. The entry and rating rules
+took it to 21,519, and its row was seeded at 23,671, that size plus its 10% headroom; the follow-up
+and example bounds, with rule 18, took it to 24,811, and the row was re-pinned at 27,293. It now
+measures 26,790. `reference/interview-rubric.md` is new to the fence at 22,119 bytes. It measured
+11,878 at 0.84.1, under the class floor; the rebuild took it to 19,985, and condition 7's bound on
+what a traveller loses within one style's draws to 20,108, so its row was seeded at that size plus
+its 10% headroom. `people/README.md` is new to the fence at 22,545 bytes. It measured 19,520 at
+0.84.1, under the class floor, and owed no row; the living-docs update to its interview and deletion
+sections took it to 20,495, and its row was seeded at that size plus its 10% headroom.
+`skills/trip-record/SKILL.md` grew 13,400 to 493,565, beneath its 524,978 row, so its row was not
+re-pinned. The other fenced files this release grew stand beneath their rows:
+`reference/data-architecture.md` grew 2,828 to 142,059, beneath 147,099;
+`reference/adr/ADR-045-interview-conversation-conduct.md` 2,159 to 73,675, beneath 78,668;
+`reference/adr/ADR-012-people-library.md` 1,076 to 140,034, beneath 150,274; `CLAUDE.md` 645 to
+94,199, beneath 97,553; `examples/data-architecture-demo/README.md` 333 to 33,998, beneath 36,055;
+`templates/person-intake.template.md` 275 to 20,287, beneath 22,014; `reference/data-model.md` 158
+to 237,347, beneath 246,314; `reference/site-layout-spec.md` 124 to 82,684, beneath 89,911; and
+`skills/trip/SKILL.md` 38 to 104,801, beneath 118,008. No other fenced file grew, and
 `templates/traveler-intake.template.md` fell 107 to 21,067.
 
 ## [0.84.1] — 2026-12-19 — An approval counts for the plan it names, and every page says which plan it carries

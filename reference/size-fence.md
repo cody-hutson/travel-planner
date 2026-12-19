@@ -72,6 +72,7 @@ same reader. Rows stand in byte order of the path.
 81304      agents/06-validator.md
 33103      agents/07-nightlife.md
 36055      examples/data-architecture-demo/README.md
+22545      people/README.md
 58860      reference/adr/ADR-007-command-entry-point.md
 83538      reference/adr/ADR-008-publish-content-guard.md
 71493      reference/adr/ADR-009-data-architecture.md

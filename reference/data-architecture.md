@@ -1558,8 +1558,9 @@ with no site carries no row.
 
 ```count-assertion-digest
 # sites  path
-41      CHANGELOG.md
+42      CHANGELOG.md
 2       CLAUDE.md
+1       README.md
 1       SECURITY.md
 3       agents/00-enrichment.md
 5       agents/01-activities.md
@@ -1593,7 +1594,7 @@ with no site carries no row.
 1       examples/evening-boundary-demo/outputs/activities-list.md
 1       examples/evening-boundary-demo/outputs/food-list.md
 1       examples/ideation-demo/traveler-leanings.md
-3       examples/people-library-demo/README.md
+4       examples/people-library-demo/README.md
 4       examples/people-library-demo/people/psn-3c7e.md
 6       examples/people-library-demo/travelers/noor.md
 1       examples/single-origin-demo/README.md
