@@ -9368,7 +9368,7 @@ t_spec_class() { # [<spec-file>]
 # hung off some OTHER class is not silently counted as one of this component's.
 t_spec_variants() { # <class-token> [<spec-file>]
   awk -v c="$1" '
-    /^- Two variants:/ {
+    /^- Three variants:/ {
       s = $0
       while (match(s, "`\\." c "\\.is-[a-z][-a-z0-9]*`")) {
         tok = substr(s, RSTART, RLENGTH)
@@ -9459,9 +9459,9 @@ else
   FAIL "T1: the component contract declares '.$T_CLASS' but the shipped projection does not excise it — marked $T_D_SPEC vs unmarked $T_D_NONE. SEAM S4 in publish-trip-site.sh binds a different token, and EVERY marker-only republish will abort until the two agree"
 fi
 
-# ── T2 — SPEC <-> SCHEMA. The component's two variants are exactly the schema enum's
-# two non-`none` members. Set-diffed in BOTH directions, because a one-way containment
-# check stays green on a schema that has quietly grown a fourth state nothing renders.
+# ── T2 — SPEC <-> SCHEMA. The component's three variants are exactly the schema enum's
+# three non-`none` members. Set-diffed in BOTH directions, because a one-way containment
+# check stays green on a schema that has quietly grown a fifth state nothing renders.
 #
 # THE CONTROL ARM IS A RUNTIME MUTATION, NOT A FABRICATED-TOKEN LOOKUP. Asking whether
 # an invented token appears in the extracted sets is a question whose answer is `no`
@@ -9483,7 +9483,7 @@ comm -13 "$T_DIR/var.txt" "$T_DIR/enum_active.txt" > "$T_DIR/only_schema.txt"
 # the SAME extractors over the mutated copies. Both must pick the injection up.
 T_SPEC_MUT="$T_DIR/spec_mut.md"; T_SCHEMA_MUT="$T_DIR/schema_mut.md"
 awk -v c="$T_CLASS" '
-  /^- Two variants:/ { printf "%s and `.%s.is-zzqfab`\n", $0, c; next }
+  /^- Three variants:/ { printf "%s and `.%s.is-zzqfab`\n", $0, c; next }
   { print }' "$T_SPEC" > "$T_SPEC_MUT"
 awk '/^field coordination-state:/ { sub(/\]$/, "|zzqfab]"); print; next } { print }' "$T_SCHEMA" > "$T_SCHEMA_MUT"
 T_CTL_VAR="$(t_spec_variants "$T_CLASS" "$T_SPEC_MUT")"
@@ -14042,6 +14042,7 @@ S36_NONE="none - 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1"
 S36_PEND="pending 2027-06-03 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1"
 S36_UPD="updated 2027-06-01 3 2027-06-01 2027-06-02 - - $S36_K1"
 S36_PREV="preview - 4 - 2027-06-05 - - $S36_K1"
+S36_DROP="dropped 2027-06-04 3 2027-06-01 2027-06-05 2 organizer-stated $S36_K1"
 
 s36_page() { # <file> [bytes before </body>] -> one of each placeholder, a CR, a NUL, a non-UTF-8 byte and near-variants
   printf '<!DOCTYPE html><html><body>\r\n<h1>Shibuya Hero</h1>\n<!--tp:notice-->\n<p>Day 1: Hokkaido Ramen\000\377</p><!-- tp:notice --><!--TP:VERSION-->\n<footer><!--tp:version--></footer>%s</body></html>\n' "${2:-}" > "$1"
@@ -14168,34 +14169,51 @@ s36_sk() { # one verdict
   fi
 }
 
+# The whole table, open/replaced/dropped in that order, each cell named where it reads otherwise; then the refusals.
 s36_st() { # one verdict
-  local got want='pending|pending|updated|none|:1|:1'
-  got="$(stamp_state_of yes yes 2>/dev/null)|$(stamp_state_of yes no 2>/dev/null)|$(stamp_state_of no yes 2>/dev/null)|$(stamp_state_of no no 2>/dev/null)|$(stamp_state_of maybe no 2>/dev/null; printf ':%s' "$?")|$(stamp_state_of no '' 2>/dev/null; printf ':%s' "$?")"
-  if [ "$got" = "$want" ]; then
-    PASS "S36-ST: an open proposal reads pending whether or not the published version was a change, a change with none open reads updated, neither reads none, and an input that is not yes or no derives nothing and returns 1"
+  local c o r d want got bad=""
+  for c in yes/yes/yes:pending yes/yes/no:pending yes/no/yes:pending yes/no/no:pending \
+           no/yes/yes:dropped no/no/yes:dropped no/yes/no:updated no/no/no:none; do
+    want="${c#*:}"; IFS=/ read -r o r d <<< "${c%%:*}"
+    got="$(stamp_state_of "$o" "$r" "$d" 2>/dev/null)"
+    [ "$got" = "$want" ] || bad="$bad ${c%%:*}[$got](want $want)"
+  done
+  got="$(stamp_state_of maybe no no 2>/dev/null; printf ':%s' "$?")"; [ "$got" = ':1' ] || bad="$bad refusal:open[$got]"
+  got="$(stamp_state_of no '' no 2>/dev/null; printf ':%s' "$?")"; [ "$got" = ':1' ] || bad="$bad refusal:replaced[$got]"
+  got="$(stamp_state_of no no 2>/dev/null; printf ':%s' "$?")"; [ "$got" = ':1' ] || bad="$bad refusal:two-facts[$got]"
+  got="$(stamp_state_of no no maybe 2>/dev/null; printf ':%s' "$?")"; [ "$got" = ':1' ] || bad="$bad refusal:dropped[$got]"
+  if [ -z "$bad" ]; then
+    PASS "S36-ST: an open proposal reads pending whatever else holds, a dropped change with none open reads dropped whether or not the published version was a change, a change with neither reads updated, nothing reads none, and an input that is not yes or no, or a fact left out, derives nothing and returns 1"
   else
-    FAIL "S36-ST: open×changed read [$got] (want [$want])"
+    FAIL "S36-ST: open/replaced/dropped read:$bad"
   fi
 }
 
 s36_ud() { # one verdict
-  local d="$S36W/ud" p st rec u pe pv no bad=""
+  local d="$S36W/ud" p st rec u pe pv no dr bad=""
   mkdir -p "$d"; p="$d/page.html"; s36_page "$p"
-  for st in NONE PEND UPD PREV; do eval "rec=\$S36_$st"; rm -f "$d/$st.html"; stamp_page "$p" "$d/$st.html" $rec >/dev/null 2>&1; done
+  for st in NONE PEND UPD PREV DROP; do eval "rec=\$S36_$st"; rm -f "$d/$st.html"; stamp_page "$p" "$d/$st.html" $rec >/dev/null 2>&1; done
   u="$(s36_block "$d/UPD.html" notice 2>/dev/null)"; pe="$(s36_block "$d/PEND.html" notice 2>/dev/null)"
+  dr="$(s36_block "$d/DROP.html" notice 2>/dev/null)"
   pv="$(s36_block "$d/PREV.html" notice 2>/dev/null)"; no="$(s36_block "$d/NONE.html" notice 2>/dev/null; printf ':%s' "$?")"
   s36_has "$u" 'class="coord-notice is-updated"' || bad="$bad updated:class"
   s36_has "$u" 'data-since="2027-06-01"' || bad="$bad updated:date"
   s36_has "$u" '<script>' || bad="$bad updated:script"
   s36_has "$u" 'Date.now()-t>=6048e5' || bad="$bad updated:window"
   s36_has "$u" 'removeChild(b)' || bad="$bad updated:removal"
+  s36_has "$dr" 'class="coord-notice is-dropped"' || bad="$bad dropped:class"
+  s36_has "$dr" 'data-since="2027-06-04"' || bad="$bad dropped:since"
+  s36_has "$dr" '<span>The proposed change was not made. The plan published on</span> <time datetime="2027-06-01">2027-06-01</time> <span>stands.</span>' \
+    || bad="$bad dropped:text"
+  ! s36_has "$dr" '>2027-06-04<' || bad="$bad dropped:since-shown"
+  s36_has "$dr" 'Date.now()-t>=6048e5' || bad="$bad dropped:script"
   s36_has "$pe" 'class="coord-notice is-pending"' || bad="$bad pending:class"
   ! s36_has "$pe" '<script' || bad="$bad pending:script"
   s36_has "$pv" 'class="coord-notice is-preview"' || bad="$bad preview:class"
   ! s36_has "$pv" '<script' || bad="$bad preview:script"
   [ "$no" = ':0' ] || bad="$bad none:[$no]"
   if [ "$((6048 * 100000))" -eq "$((7 * 24 * 3600 * 1000))" ] && [ -z "$bad" ]; then
-    PASS "S36-UD: the updated notice carries the date it states and a script that removes it at open once 6048e5 ms — 7 days — have passed; pending and preview carry no script, and none is an empty block between its markers"
+    PASS "S36-UD: the updated notice carries the date it states and a script that removes it at open once 6048e5 ms — 7 days — have passed; the dropped notice reads 'The proposed change was not made. The plan published on <the publish date> stands.', carries the date the drop was first said as data-since, not shown, and the same script; pending and preview carry no script, and none is an empty block between its markers"
   else
     FAIL "S36-UD:${bad:- the window constant is not 7 days}"
   fi
@@ -14228,12 +14246,13 @@ s36_pb() { # one verdict
 s36_pd() { # one verdict
   local r bad="" up
   up='ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789'
-  for r in "$S36_NONE" "$S36_PEND" "$S36_UPD" "$S36_PREV" "none - 1 2027-02-28 2027-12-31 0 organizer-stated $S36_K2"; do
+  for r in "$S36_NONE" "$S36_PEND" "$S36_UPD" "$S36_PREV" "$S36_DROP" "none - 1 2027-02-28 2027-12-31 0 organizer-stated $S36_K2"; do
     stamp_data_ok $r >/dev/null 2>&1 || bad="$bad refused[$r]"
   done
   for r in \
     "preview - 4 - 2027-06-05 2 organizer-stated $S36_K1" "preview - 4 - 2027-06-05 - organizer-stated $S36_K1" \
     "preview - 4 2027-06-01 2027-06-05 - - $S36_K1" "pending - 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" \
+    "dropped - 3 2027-06-01 2027-06-05 2 organizer-stated $S36_K1" "dropped 2027-6-4 3 2027-06-01 2027-06-05 2 organizer-stated $S36_K1" \
     "none 2027-06-03 3 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" "none - 0 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" \
     "none - 03 2027-06-01 2027-06-02 2 organizer-stated $S36_K1" "none - 3 2027-06-01 2027-13-01 2 organizer-stated $S36_K1" \
     "none - 3 2027-6-1 2027-06-02 2 organizer-stated $S36_K1" "none - 3 2027-06-01 2027-06-02 2 organizer-stated ${S36_K1%?}" \
@@ -14248,7 +14267,7 @@ s36_pd() { # one verdict
     ! stamp_data_ok $r >/dev/null 2>&1 || bad="$bad admitted[$r]"
   done
   if [ -z "$bad" ]; then
-    PASS "S36-PD: the four states' records and a zero-count one are admitted; a preview with a count, a source or a publish date is refused, and so is every field off its shape — a name, a time of day and markup among them — and a record of seven or nine fields"
+    PASS "S36-PD: the five states' records and a zero-count one are admitted; a dropped record without its date is refused; a preview with a count, a source or a publish date is refused, and so is every field off its shape — a name, a time of day and markup among them — and a record of seven or nine fields"
   else
     FAIL "S36-PD:$bad"
   fi
@@ -14262,7 +14281,8 @@ $_STAMP_LABELS"; stamp_page "$p" "$d/a.out" $S36_PEND >/dev/null 2>&1; printf '%
   r2="$( ( _STAMP_LABELS="version.code	Code <i>x</i>
 $_STAMP_LABELS"; stamp_page "$p" "$d/b.out" $S36_NONE >/dev/null 2>&1; printf '%s' "$?" ) )"
   stamp_page "$p" "$d/c.out" $S36_PEND >/dev/null 2>&1; r0=$?
-  for k in notice.pending notice.updated notice.preview.lead notice.preview.tail version.change version.proposed version.published \
+  for k in notice.pending notice.updated notice.dropped.lead notice.dropped.tail notice.preview.lead notice.preview.tail \
+           version.change version.proposed version.published \
            version.refreshed version.built version.awaiting version.approvals version.code source.organizer-stated; do
     _stamp_label "$k" >/dev/null 2>&1 || miss="$miss $k"
   done
@@ -14479,6 +14499,12 @@ s33_mut "S36-SP-mut" "the notice block written without its opening marker" 's36_
 s33_mut "S36-SK-mut" "the stamp written over the page instead of the outgoing copy" 's36_m_sk' s36_sk
 s33_mut "S36-ST-mut" "a recent update outranking an open proposal" 's36_m_st' s36_st
 s33_mut "S36-UD-mut" "the decay script dropped from the updated notice" '_STAMP_DECAY_SCRIPT=""' s36_ud
+s36_m_order() { s39_srcrw stamp_state_of "elif [ \"\$3\" = yes ]; then printf 'dropped'" "elif [ \"\$3\" = yes ] && [ \"\$2\" = no ]; then printf 'dropped'"; }
+s36_m_dsince() { s39_srcrw _stamp_notice_block '"$_COORD_NOTICE_CLASS" "$2" "$a" "$4" "$4" "$b"' '"$_COORD_NOTICE_CLASS" "$4" "$a" "$4" "$4" "$b"'; }
+s36_m_dscript() { s39_srcrw _stamp_notice_block '"$b" "$_STAMP_DECAY_SCRIPT"' '"$b" ""'; }
+s39_mut_limb "S36-ST-order-mut" "a recent update outranking a dropped change" s36_m_order s36_st 'no/yes/yes[updated](want dropped)'
+s39_mut_limb "S36-UD-since-mut" "the dropped notice given the publish date as the date its decay runs from" s36_m_dsince s36_ud 'dropped:since'
+s39_mut_limb "S36-UD-script-mut" "the decay script left off the dropped notice" s36_m_dscript s36_ud 'dropped:script'
 s33_mut "S36-PB-mut" "the preview given the site's version line" 's36_m_pb' s36_pb
 s33_mut "S36-PD-mut" "the code admitted by presence alone" 's36_m_pd' s36_pd
 s33_mut "S36-NF-mut" "the label charset check off" 's36_m_nf' s36_nf
@@ -18660,7 +18686,7 @@ s39_mut_limb "T12a-mut" "the site verb's section naming the confirmation record'
 # ── T12b — A PAGE BUILT TO THE VERB IS STAMPED, AND NEVER HELD. A page built from the placeholders the
 # verb's section names — the first after the hero and before the overview, the second immediately
 # before </body> — carries no class token, reads ok under the placeholder rule, and the engine stamps
-# it pending and updated, each with that state's notice where the first placeholder stood and no
+# it pending, updated and dropped, each with that state's notice where the first placeholder stood and no
 # placeholder left. CONTROL: a copy of the command file whose first placeholder is renamed builds its
 # page from the renamed one. Its red, T12b-mut below, builds the page with the band the engine alone
 # writes, which the rule holds.
@@ -18669,7 +18695,7 @@ t12_page() { # <file> <notice-slot> <version-slot> -> the page the site verb wri
   printf '<!DOCTYPE html><html><head><title>Porto 2027</title></head><body><section class="hero"><h1>Porto 2027</h1></section>\n%s%s\n<section class="overview"><p>Two days in Porto.</p></section>\n<section class="day"><p>Miradouro da Vitoria at 16:30.</p></section>\n%s</body></html>\n' "$T12_BAND" "$2" "$3" > "$1"
 }
 t12b_assert() { # one verdict
-  local s1="" s2="" cs1="" rule tok sp="" su="" pp="" pu="" left=0
+  local s1="" s2="" cs1="" rule tok sp="" su="" sd="" pp="" pu="" pd="" left=0
   { read -r s1; read -r s2; } <<<"$(t12_slots "$T_TRIPMD")"
   if [ -n "$s1" ]; then
     awk -v old="$s1" -v new='<!--tp:zzqfab-->' '{ while ((i = index($0, old)) > 0) $0 = substr($0, 1, i - 1) new substr($0, i + length(old)); print }' "$T_TRIPMD" > "$T_DIR/t12b_ctl.md"
@@ -18680,6 +18706,7 @@ t12b_assert() { # one verdict
   tok="$(t_count "$T_CLASS" "$T_DIR/t12b.html")"
   stamp_page "$T_DIR/t12b.html" "$T_DIR/t12b_p.html" $S36_PEND 2>/dev/null || sp=held
   stamp_page "$T_DIR/t12b.html" "$T_DIR/t12b_u.html" $S36_UPD 2>/dev/null || su=held
+  stamp_page "$T_DIR/t12b.html" "$T_DIR/t12b_d.html" $S36_DROP 2>/dev/null || sd=held
   if [ -z "$sp" ] && [ -n "$s1" ] && [ -n "$s2" ]; then
     case "$(cat "$T_DIR/t12b_p.html")" in *'</h1></section>'*"$T_CLASS is-pending"*'class="overview"'*) pp=1 ;; esac
     left=$((left + $(t_count "$s1" "$T_DIR/t12b_p.html") + $(t_count "$s2" "$T_DIR/t12b_p.html")))
@@ -18688,20 +18715,24 @@ t12b_assert() { # one verdict
     case "$(cat "$T_DIR/t12b_u.html")" in *'</h1></section>'*"$T_CLASS is-updated"*'class="overview"'*) pu=1 ;; esac
     left=$((left + $(t_count "$s1" "$T_DIR/t12b_u.html") + $(t_count "$s2" "$T_DIR/t12b_u.html")))
   fi
+  if [ -z "$sd" ] && [ -n "$s1" ] && [ -n "$s2" ]; then
+    case "$(cat "$T_DIR/t12b_d.html")" in *'</h1></section>'*"$T_CLASS is-dropped"*'class="overview"'*) pd=1 ;; esac
+    left=$((left + $(t_count "$s1" "$T_DIR/t12b_d.html") + $(t_count "$s2" "$T_DIR/t12b_d.html")))
+  fi
   if [ -z "$s1" ] || [ -z "$s2" ]; then
     FAIL "T12b: slots[$s1 $s2] — the site verb's section names fewer than two placeholders, so no page can be built to it"
   elif [ "$cs1" != '<!--tp:zzqfab-->' ]; then
     FAIL "T12b-CTL: a copy whose first placeholder is renamed read '$cs1' first (want <!--tp:zzqfab-->) — the page below is not built from what the verb's section names"
   elif [ "$rule" != ok ]; then
-    FAIL "T12b: rule[$rule](want ok) — the page the site verb writes is held at the push (pending stamp ${sp:-made}, updated stamp ${su:-made})"
+    FAIL "T12b: rule[$rule](want ok) — the page the site verb writes is held at the push (pending stamp ${sp:-made}, updated stamp ${su:-made}, dropped stamp ${sd:-made})"
   elif [ "$tok" != 0 ]; then
     FAIL "T12b: token[$tok](want 0) — the unstamped page carries the notice's class token $T_CLASS"
-  elif [ -n "$sp$su" ] || [ "$pp$pu" != 11 ]; then
-    FAIL "T12b: stamp[pending ${sp:-made} at-slot=${pp:-0}; updated ${su:-made} at-slot=${pu:-0}](want both made, each notice where the first placeholder stood)"
+  elif [ -n "$sp$su$sd" ] || [ "$pp$pu$pd" != 111 ]; then
+    FAIL "T12b: stamp[pending ${sp:-made} at-slot=${pp:-0}; updated ${su:-made} at-slot=${pu:-0}; dropped ${sd:-made} at-slot=${pd:-0}](want all three made, each notice where the first placeholder stood)"
   elif [ "$left" -ne 0 ]; then
     FAIL "T12b: left[$left](want 0) — a stamped copy still carries a placeholder"
   else
-    PASS "T12b: a page built from the two placeholders the site verb's section names carries no $T_CLASS token and reads ok under the placeholder rule, and the engine stamps it pending and updated with that state's notice ($T_CLASS is-pending, $T_CLASS is-updated) where the first placeholder stood, leaving neither placeholder; CONTROL — a copy whose first placeholder is renamed builds from the renamed one"
+    PASS "T12b: a page built from the two placeholders the site verb's section names carries no $T_CLASS token and reads ok under the placeholder rule, and the engine stamps it pending, updated and dropped with that state's notice ($T_CLASS is-pending, $T_CLASS is-updated, $T_CLASS is-dropped) where the first placeholder stood, leaving neither placeholder; CONTROL — a copy whose first placeholder is renamed builds from the renamed one"
   fi
 }
 t12b_assert </dev/null

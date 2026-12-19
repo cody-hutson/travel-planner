@@ -3417,7 +3417,7 @@ verify_ciphertext() { # <enc> <src> [boilerplate_html]
 # ═════════════════════════════════════════════════════════════════════════════
 
 # SEAM S4 — the coordination notice's class token. The engine's stamp writes the notice under
-# it, as `.coord-notice.is-pending`, `.is-updated` or `.is-preview`, into the copy of the page it
+# it, as `.coord-notice.is-pending`, `.is-dropped`, `.is-updated` or `.is-preview`, into the copy of the page it
 # pushes, and writes an empty notice block for `none`. stamp_placeholder_rule reads an unstamped
 # page carrying the token as `class-token-present`, which is never stamped, and
 # _itinerary_program excises a band carrying it. _STAMP_NOTICE_STYLE spells the token in its
@@ -5246,16 +5246,18 @@ state $st
 #
 # The stamped page is a pure function of the page's bytes and the stamp's data: no clock, no environment and
 # no file but the page is read. Replacing each marked block with its placeholder returns the page byte for
-# byte; in the `none` state the notice block is empty, so the bytes come back then too. The `updated` notice
-# carries its own 7-day decay, evaluated by the reader's browser at open against the date it states, so a page
-# stamped months ago does not still announce a recent update.
+# byte; in the `none` state the notice block is empty, so the bytes come back then too. The `updated` and `dropped`
+# notices carry their own 7-day decay, evaluated by the reader's browser at open against the date the state began,
+# so a page stamped months ago does not still announce a recent update or a change recently dropped.
 #
 # THE DATA IS AN ENUM, DATES, TWO NUMBERS, A SOURCE AND A CODE, and stamp_data_ok admits a record only where
 # every field has its shape, so the stamp has no slot that could carry a venue, a person or a time of day. Its
 # words come from _STAMP_LABELS alone, each checked against _STAMP_LABEL_RE before it is written. A record,
 # in this order:
-#   state      none | pending | updated | preview
-#   since      YYYY-MM-DD for pending and updated, the date the notice states; `-` for none and preview
+#   state      none | pending | dropped | updated | preview
+#   since      YYYY-MM-DD for pending, dropped and updated, the date the state began: the date pending and updated
+#              state, and for dropped the date a push first said the change was not made, which drives its decay
+#              and is not shown; `-` for none and preview
 #   change     the change number, a positive whole number with no leading zero
 #   published  YYYY-MM-DD, the publish date; `-` in preview
 #   refreshed  YYYY-MM-DD, the date the page was refreshed; in preview, the date the preview was built
@@ -5277,6 +5279,8 @@ _STAMP_LABEL_RE='^[A-Za-z0-9 .,:-]+$'
 # table, or a text outside _STAMP_LABEL_RE, stops the stamp.
 _STAMP_LABELS='notice.pending	A change to this plan is waiting for approval, proposed
 notice.updated	This plan was updated
+notice.dropped.lead	The proposed change was not made. The plan published on
+notice.dropped.tail	stands.
 notice.preview.lead	Preview of proposed change
 notice.preview.tail	Not approved. Not published.
 version.change	Change
@@ -5290,8 +5294,8 @@ version.code	Code
 source.organizer-stated	as stated by the organizer'
 _STAMP_NOTICE_STYLE='<style>.coord-notice{display:block;box-sizing:border-box;width:100%;margin:0;padding:.75rem 1rem;text-align:center;border-bottom:1px solid currentColor}.coord-notice.is-preview{font-weight:700;border-bottom-width:3px}</style>'
 _STAMP_VERSION_STYLE='<style>.tp-version{margin:1rem;font-size:.85em;opacity:.85}.tp-version code{word-break:break-all}</style>'
-# Removes the `updated` band at open once 7 days (6048e5 ms) have passed since the date it carries, or where
-# that date does not parse.
+# Removes the `updated` or `dropped` band at open once 7 days (6048e5 ms) have passed since the date it carries in
+# data-since, or where that date does not parse.
 _STAMP_DECAY_SCRIPT='<script>(function(){var s=document.currentScript,b=s&&s.previousElementSibling,t;if(!b)return;t=Date.parse(b.getAttribute("data-since")+"T00:00:00Z");if(!(t>0)||Date.now()-t>=6048e5)b.parentNode.removeChild(b);})();</script>'
 
 _stamp_label() { # <key> -> its text, rc 0; nothing, rc 1, where the key is absent or its text is off _STAMP_LABEL_RE
@@ -5310,7 +5314,7 @@ stamp_data_ok() { # <state> <since> <change> <published> <refreshed> <count> <so
   [ "$#" -eq 8 ] || return 1
   [[ "$3" =~ $n ]] && [[ "$5" =~ $d ]] && [[ "$8" =~ $h ]] || return 1
   case "$1" in
-    pending|updated) [[ "$2" =~ $d ]] || return 1 ;;
+    pending|updated|dropped) [[ "$2" =~ $d ]] || return 1 ;;
     none|preview)    [ "$2" = - ] || return 1 ;;
     *)               return 1 ;;
   esac
@@ -5330,19 +5334,22 @@ stamp_data_ok() { # <state> <since> <change> <published> <refreshed> <count> <so
   return 1
 }
 
-# The notice state of the site, from two facts the gate's records hold: whether a proposal is open, and whether
-# the published version replaced an earlier one. An open proposal outranks a recent update; an input that is
-# neither yes nor no prints nothing and returns 1. The preview state is never derived: only a preview takes it.
-stamp_state_of() { # <proposal open: yes|no> <the published version replaced an earlier one: yes|no> -> pending | updated | none
+# The notice state of the site, from three facts the gate's records hold: whether a proposal is open, whether the
+# published version replaced an earlier one, and whether the record says a proposed change was not made. An open
+# proposal outranks a dropped change, and a dropped change a recent update; an input that is neither yes nor no
+# prints nothing and returns 1. The preview state is never derived: only a preview takes it.
+stamp_state_of() { # <proposal open: yes|no> <the published version replaced an earlier one: yes|no> <a change was dropped: yes|no> -> pending | dropped | updated | none
   case "$1" in yes|no) ;; *) return 1 ;; esac
   case "$2" in yes|no) ;; *) return 1 ;; esac
+  case "${3:-}" in yes|no) ;; *) return 1 ;; esac
   if [ "$1" = yes ]; then printf 'pending'
+  elif [ "$3" = yes ]; then printf 'dropped'
   elif [ "$2" = yes ]; then printf 'updated'
   else printf 'none'
   fi
 }
 
-_stamp_notice_block() { # <state> <since> <change> -> the notice block, empty for none; rc 1 where a label fails
+_stamp_notice_block() { # <state> <since> <change> <published> -> the notice block, empty for none; rc 1 where a label fails
   local a b
   case "$1" in
     none) return 0 ;;
@@ -5354,6 +5361,10 @@ _stamp_notice_block() { # <state> <since> <change> -> the notice block, empty fo
       a="$(_stamp_label notice.updated)" || return 1
       printf '%s<div class="%s is-updated" role="status" data-since="%s"><span>%s</span> <time datetime="%s">%s</time></div>%s' \
         "$_STAMP_NOTICE_STYLE" "$_COORD_NOTICE_CLASS" "$2" "$a" "$2" "$2" "$_STAMP_DECAY_SCRIPT" ;;
+    dropped)
+      a="$(_stamp_label notice.dropped.lead)" && b="$(_stamp_label notice.dropped.tail)" || return 1
+      printf '%s<div class="%s is-dropped" role="status" data-since="%s"><span>%s</span> <time datetime="%s">%s</time> <span>%s</span></div>%s' \
+        "$_STAMP_NOTICE_STYLE" "$_COORD_NOTICE_CLASS" "$2" "$a" "$4" "$4" "$b" "$_STAMP_DECAY_SCRIPT" ;;
     preview)
       a="$(_stamp_label notice.preview.lead)" && b="$(_stamp_label notice.preview.tail)" || return 1
       printf '%s<div class="%s is-preview" role="status"><strong>%s %s. %s</strong></div>' \
@@ -5391,7 +5402,7 @@ stamp_page() { # <page> <out> <stamp data record: 8 fields, above> -> rc 0 with 
   stamp_data_ok "$@" || return 1
   rule="$(stamp_placeholder_rule "$page")" || return 1
   [ "$rule" = ok ] || return 1
-  nb="$(_stamp_notice_block "$1" "$2" "$3")" || return 1
+  nb="$(_stamp_notice_block "$1" "$2" "$3" "$4")" || return 1
   vb="$(_stamp_version_block "$1" "$3" "$4" "$5" "$6" "$7" "$8")" || return 1
   tmp="$(mktemp "$out.XXXXXX")" || return 1
   if _iv_perl stamp "$page" "$nb" "$vb" > "$tmp"; then
@@ -6208,7 +6219,7 @@ stamp_data() { # <trip_dir> <site | preview> [<record file>]
     n="${pe%% *}"
     if [ -n "$e" ] && [ "$i" != "$plan" ]; then open=yes; fi
     if [ "$rep" != none ]; then rp=yes; fi
-    st="$(stamp_state_of "$open" "$rp")" || { printf 'undetermined state\n'; return 0; }
+    st="$(stamp_state_of "$open" "$rp" no)" || { printf 'undetermined state\n'; return 0; }
     case "$st" in
       pending)
         read -r _ _ _ et ed <<< "$e"

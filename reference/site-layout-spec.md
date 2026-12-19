@@ -153,18 +153,18 @@ from. **The engine writes the band, and the build writes only its place.** The `
 class token nowhere in the page; at each push `scripts/publish-trip-site.sh` fills that
 placeholder, in the copy of the page it pushes, from the records it reads.
 
-- Written **only** where the state the engine stamps is `pending` or `updated`
+- Written **only** where the state the engine stamps is `pending`, `dropped` or `updated`
 - Placement: immediately after the Hero Section, before the Overview Dashboard — where the build puts `<!--tp:notice-->`
-- Two variants: `.coord-notice.is-pending` · `.coord-notice.is-updated`
-- Content: a static label string + the date the state began — the open change's date on `is-pending`, the publish date on `is-updated`. **Nothing else**: the change's number, the approval count and the code are on the version line the engine writes at `<!--tp:version-->`
+- Three variants: `.coord-notice.is-pending` · `.coord-notice.is-dropped` · `.coord-notice.is-updated`
+- Content: a static label string + the date the state began — the open change's date on `is-pending`, the publish date on `is-updated`. On `is-dropped`, the band says the proposed change was not made and shows the published plan's publish date; the date the state began, when a push first said so, is carried for the decay and not shown. **Nothing else**: the change's number, the approval count and the code are on the version line the engine writes at `<!--tp:version-->`
 - No link, no expander, no traveler control — the state is complete on open or it is not delivered
 
 **Placement is derived, not chosen.** The Hero is `100svh`, so a band *inside* it competes with
 the hero content; a band below the Overview Dashboard is below the fold on mobile. Directly after
 the Hero is the first position reached by the initial scroll gesture at every §4 breakpoint.
 
-**The `is-updated` variant decays, and the decay is evaluated at open rather than at build.**
-Window **W = 7 days** from the date the band states; past it the engine's script removes the band at open. Seven is the
+**The `is-updated` and `is-dropped` variants decay, and the decay is evaluated at open rather than at build.**
+Window **W = 7 days** from the date the state began — the date `is-updated` states, and on `is-dropped` the date a push first said the change was not made; past it the engine's script removes the band at open. Seven is the
 minimum that works rather than a round number: pull-based means a traveler learns of a change
 only by opening the site, so the notice must survive at least one full weekly open cycle or an
 async traveler misses it between opens. Comparing the stamped date against the
@@ -172,7 +172,7 @@ reader's own clock is **local computation over baked bytes, not a fetch**, so AD
 *Decision 2* — which governs fetches — is untouched. A window evaluated at build time would
 freeze: a site built six months ago would still announce itself as recently updated.
 
-**Absent a pending change or a recent update, NOTHING IS EMITTED.** Where the stamped state is
+**Absent a pending change, a change recently dropped or a recent update, NOTHING IS EMITTED.** Where the stamped state is
 `none`, the engine's notice block is empty: **no node, no CSS rule and no script branch** for this
 component. Not `display:none`, not an empty container, not a zero-height div — non-emission. On
 this artifact that is a byte-level property rather than a stylistic preference: the site is a
@@ -184,7 +184,7 @@ itinerary-content projection in `scripts/publish-trip-site.sh`, which excises th
 component existed.
 
 **The band carries no plan content, and that is a construction rather than a review finding.**
-On the site's page its entire data input is `{state, date}`. The version line adds the change's number,
+On the site's page its entire data input is `{state, date}`, and on `is-dropped` the publish date as well. The version line adds the change's number,
 the plan's code and, on a trip that declares approvers, the approval count, where the number and
 the count are numbers and the code is a digest from which no plan content can be read. There is no
 slot for a venue, a person, a time or a *what moved*, and the label strings are fixed words from one
