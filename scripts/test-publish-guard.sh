@@ -14554,6 +14554,8 @@ fi
 #   PG/PGR   page.confirm: recorded, and each refusal; a page changed between its two reads
 #   AR/ARR   approval.record: each result; a version changed between its two reads
 #   SD/SP    stamp.data on the site and on a preview; every stamp it prints is admitted by stamp_data_ok
+#   RF       a refusal of the group's page recorded through profile with its reconcile, on a declared and published
+#            trip: the itinerary key stands, so rows 3 then 2 — the page held, then admitted once the pair is confirmed
 #
 # Every row runs on a fresh copy under $WORK of a tracked example — data-architecture-demo, or ideation-demo with
 # the template trip-context.md in IDEATION — with a site page added, and never on the fixture in place. Keys, codes
@@ -15338,10 +15340,55 @@ s37_sp() { # one verdict
   fi
 }
 
+# S37-RF — a traveller's refusal of the group's page, recorded through /trip-record profile with the reconcile it runs,
+# on a trip that declares approvers and is published, is a page change and never a plan change. The fixture writes what
+# that verb and its reconcile write — the refusal line under the traveller file's `## About you`, the mark on the model
+# entry's heading, a re-derived presence file — and then rebuilds the page. The itinerary key must stand and the page key
+# move, so the gate reads row 3 with the page held until the organizer confirms the pair, and row 2 with it admitted
+# after. Each of the four files must have changed, or the row grades nothing.
+s37_rf() { # one verdict
+  local t i0="" p0="" i1="" p1="" g1="" g2="" tok row rsn a1=no a2=no f c0 c1 same="" ok=1
+  s37_def S37-RF publish_check publish_check_admits_page || return 0
+  t="$(s37_trip RF)"
+  if [ -z "$t" ]; then FAIL "S37-RF: the fixture trip was not built"; return 0; fi
+  read -r i0 p0 <<<"$(s37_ip "$t")"
+  s37_decl "$t" 1 a
+  s37_pub "$t" "$i0" "$p0"
+  c0="$(for f in travelers/alex.md outputs/traveler-model.md outputs/traveler-presence.md outputs/zz-travel-site.html; do cksum < "$t/$f"; done)"
+  awk '{ print } $0 == "## About you" && !d { print ""; print "- **On the group'"'"'s page:** leave me off"; d = 1 }' \
+    "$t/travelers/alex.md" > "$t/travelers/alex.md.s37" && mv -f "$t/travelers/alex.md.s37" "$t/travelers/alex.md"
+  s37_line "$t/outputs/traveler-model.md" '## Alex' '## Alex [OFF-PAGE]'
+  printf '\n<!-- re-derived by the reconcile -->\n' >> "$t/outputs/traveler-presence.md"
+  printf '<!-- rebuilt -->\n' >> "$t/outputs/zz-travel-site.html"
+  c1="$(for f in travelers/alex.md outputs/traveler-model.md outputs/traveler-presence.md outputs/zz-travel-site.html; do cksum < "$t/$f"; done)"
+  same="$(paste -d'|' <(printf '%s\n' "$c0") <(printf '%s\n' "$c1") | awk -F'|' '$1 == $2 { n++ } END { print n + 0 }')"
+  read -r i1 p1 <<<"$(s37_ip "$t")"
+  g1="$(publish_check "$t" 2>/dev/null)"
+  read -r tok row rsn <<<"$g1"
+  if publish_check_admits_page "$tok" "$rsn"; then a1=yes; fi
+  s37_pair "$t" "$i1" "$p1"
+  g2="$(publish_check "$t" 2>/dev/null)"
+  read -r tok row rsn <<<"$g2"
+  if publish_check_admits_page "$tok" "$rsn"; then a2=yes; fi
+  for f in "$i0" "$p0" "$i1" "$p1"; do [ -n "$f" ] || ok=0; done
+  [ "$same" = 0 ] || ok=0
+  [ "$i1" = "$i0" ] || ok=0
+  [ "$p1" != "$p0" ] || ok=0
+  [ "$g1" = 'none-pending 3 page-unconfirmed' ] || ok=0
+  [ "$a1" = no ] || ok=0
+  [ "$g2" = 'none-pending 2 page-confirmed' ] || ok=0
+  [ "$a2" = yes ] || ok=0
+  if [ "$ok" -eq 1 ]; then
+    PASS "S37-RF: a refusal recorded through profile with its reconcile, on a declared and published trip, changes the traveller file, the model, the presence file and the page and leaves the itinerary key as published: the gate reads '$g1' with the page held, and '$g2' with it admitted once the pair is confirmed"
+  else
+    FAIL "S37-RF: want the four files changed (unchanged: ${same:-?}), the itinerary key kept (${i0:0:12} -> ${i1:0:12}), the page key moved (${p0:0:12} -> ${p1:0:12}), 'none-pending 3 page-unconfirmed' held and then 'none-pending 2 page-confirmed' admitted; read [${g1:-<nothing>}, admitted $a1] then [${g2:-<nothing>}, admitted $a2]"
+  fi
+}
+
 S37_DROWS='D12k D12n D12p D12s D12o D12r D12c D12g D12x D16a D16s D16b D16c D16u D1 D2 D3 D4 D4k D4s D5 D5c D6 D7 D8c D8u D9c D9u D10c D10u DP13 DP14 DP15'
 for s37id in $S37_DROWS; do s37_drow "$s37id"; done
 rm -rf "$S37W/seen-main"; cp -R "$S37W/seen" "$S37W/seen-main" 2>/dev/null
-S37_ROWS='s37_d12a s37_d11 s37_ad s37_rg s37_ro s37_rn s37_rc s37_rd s37_rs s37_rv s37_pw s37_px s37_pr s37_pc s37_pg s37_pgr s37_ar s37_arr s37_sd s37_sp'
+S37_ROWS='s37_d12a s37_d11 s37_ad s37_rg s37_ro s37_rn s37_rc s37_rd s37_rs s37_rv s37_pw s37_px s37_pr s37_pc s37_pg s37_pgr s37_ar s37_arr s37_sd s37_sp s37_rf'
 for s37fn in $S37_ROWS; do "$s37fn"; done
 
 # ── ARMED-RED: each row re-run under one mutation of the primitive it grades must report pass=0 fail=1. Each mutation
@@ -15396,6 +15443,7 @@ s37_m_ar()       { s33_rewrite approval_record 'if [ "$latest" = "$verb" ]; then
 s37_m_arr()      { s39_srcrw approval_record 'v2="$(itinerary_version_read "$t")"' 'v2="$v"'; }
 s37_m_sd()       { s33_rewrite stamp_data 'if [ "$mode" = site ] && {' 'if false && {'; }
 s37_m_sp()       { s33_rewrite stamp_data 'out="preview - $n - ${today:0:10} - - $code";' 'out="preview - $n - ${today:0:10} - - $plan";'; }
+s37_m_rfkey()    { local r; r="$(_build_source_rows | tr '\n' ' ')"; s35_m_rows "$r travelers/alex.md outputs/traveler-model.md outputs/traveler-presence.md"; }
 s37_m_cp()       { # the count phrase as released, on the label and the line
   s33_rewrite _stamp_version_block 'l4="$sep$l4, $l5: $5"' 'l4="$sep$5 $l4, $l5"'
   _STAMP_LABELS="$(s33_sub "$_STAMP_LABELS" "version.approvals${S37_TAB}Approvals" "version.approvals${S37_TAB}approvals")"
@@ -15454,7 +15502,10 @@ S37-AR-mut|a repeat approval recorded again|s37_m_ar|s37_ar
 S37-ARR-mut|the read under the lock replaced by the first read, in approval.record|s37_m_arr|s37_arr
 S37-SD-mut|the site stamp read from the committed record with a staged one present|s37_m_sd|s37_sd
 S37-SP-mut|the preview stamped with the published key, not the working one|s37_m_sp|s37_sp
-S37-CP-mut|the stamp count phrase as released, 2 approvals, as stated by the organizer|s37_m_cp|s36_pb'
+S37-CP-mut|the stamp count phrase as released, 2 approvals, as stated by the organizer|s37_m_cp|s36_pb
+S37-RF-mut|the bound set widened by the three files a refusal and its reconcile write|s37_m_rfkey|s37_rf
+S37-RF-page-mut|a moved page read as unchanged|s37_m_pageonly|s37_rf
+S37-RF-pair-mut|the pair matched against the published page key, not the working one|s37_m_pubpage|s37_rf'
 s37_undefined() { # -> the first primitive this group mutates that is not defined, or nothing
   local f
   for f in publish_check publish_check_admits_page proposal_open proposal_status _proposals_grammar _proposal_changes \
