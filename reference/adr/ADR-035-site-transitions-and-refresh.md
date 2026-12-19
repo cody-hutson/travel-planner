@@ -119,7 +119,7 @@ whose derived side is what a traveller was shown.
 | **derived side** | what crossed the channel: the render as last pushed |
 | **source side** | the newest local render, the member publish itself takes |
 | **observation** | **content identity** |
-| **verdicts** | the shipped family, by exact token. `CURRENT` when they are equal; `BEHIND` when they differ, naming the local render as the leading source; `UNDETERMINED` when no push is recorded, naming the published side, or when the render cannot be projected, naming the render |
+| **verdicts** | the shipped family, by exact token. `CURRENT` when they are equal; `BEHIND` when they differ, naming the local render as the leading source; `UNDETERMINED` when no push is recorded, naming the published side, or when the render cannot be keyed (or, against a record an earlier version wrote, cannot be projected), naming the render |
 | **evaluated by** | `/trip-publish list`, in its own report, labelled as outside `trip.freshness` |
 | **gating** | none; report-only. The publish verb never branches on freshness |
 | **cannot observe** | a push made from another machine; the notice and the version line, which a push writes only into the copy it sends; materiality |
