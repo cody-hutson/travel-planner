@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-12-06 — An interview offers its styles, asks once for a rating, and keeps a count of its own turns
+## [0.85.0] — 2026-12-06 — An interview offers its styles, asks once for a rating, and keeps a count of its own turns
 
 **An interview now says before its first question what its end holds and offers three styles,
 puts at most one follow-up on a field, and asks once at the end for a rating of the interview from
