@@ -3789,7 +3789,7 @@ _itinerary_digest_pair() { # <html_file> -> "<sha256-token> <legacy-token>" from
 # still read by nothing: nothing ever moves it off `pending`, which is why
 # skills/trip/SKILL.md § site does not read it either.
 pending_change_path()     { printf '%s' "$1/outputs/change-summary.md"; }
-# The organizer's recorded approval, digest-bound to the itinerary it approves.
+# The pair record: the organizer's confirmation of one page for one version of the plan (ADR-059 § 3), not an approval.
 change_confirmation_path() { printf '%s' "$1/.change-confirmed"; }
 # The plan as of the last successful push. Put in place by published_record_commit, which _push_record calls
 # after a push from publish, update and rotate, from the staged twin staged_record_path names.

@@ -18549,7 +18549,7 @@ s39_mut_limb "S33a-walk-met-mut" "a call to the row's writer of a reading= line 
 # These arms follow S26a because T10b reads S25a's records. Offline; no legitimate skip.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
-echo "The approval pair on the render — #719 (INT-6, INT-7, INT-9):"
+echo "What a render carries of the publish gate — #719 (INT-6, INT-7, INT-9):"
 
 # The per-class fields C19's fence declares: every `field` line after its `# Per-class fields`
 # comment, as `name|type`, in document order.
