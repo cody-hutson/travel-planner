@@ -220,6 +220,18 @@
 #         Field Scope names, for `group-page` the traveller form's About you
 #     OF6 OF5's controls: each defect red on a copy, and a re-wrapped copy left green
 #
+#   SV  what trip setup declares, says and writes about a saved person   (group SV)
+#     SV0 the command file, its saved-people procedure and the traveller form read
+#     SV1 § Create not declaring the procedure, or a record read past its title line, or
+#         § Resume declaring a store
+#     SV2 a row of the match table that is not what the rule gives, or a named miss absent
+#     SV3 the question with nobody saved changed, the approval without its fields or choices, or
+#         a limit the decision record sets no longer standing in the text
+#     SV4 the command the procedure prints making a file other than the form with its two changes,
+#         changing a file already there, or leaving one the artifact validator refuses
+#     SV5 a record form with text below its title inside the lines setup reads together
+#     SV6 the controls: each arm red on a copy carrying its defect, for its own reason
+#
 #   TD a verb declaring the roster block as a read disposes of the count in it
 #                                                                          (group TD)
 #     TD0 population, region coverage, and BOTH matchers' sensitivity + specificity arms
@@ -5300,8 +5312,9 @@ CARRIER="$ROOT/SKILL.md"
 CONTRACT_EXTRA=(); [ "$ROOT/$CONTRACT_REL" = "$MD" ] || CONTRACT_EXTRA=( "$ROOT/$CONTRACT_REL" )
 
 # The Z-group watch set: every surface this guard READS — the command reference included,
-# since group H reads it, and the architecture document and each agent prompt, since group J
-# reads them — plus the workflow that runs it —
+# since group H reads it, the architecture document and each agent prompt, since group J
+# reads them, and the two intake forms, each example person and group record and the artifact
+# validator, since group SV reads them — plus the workflow that runs it —
 # that last one because a guard editing its own trigger is the one mutation a reader would
 # least expect this group to miss. The set is those inputs and NOT the whole tree; the Z1
 # line states that scope rather than claiming a tree-wide property this does not establish.
@@ -5314,6 +5327,10 @@ tree_state() {
   # watch is an unwatched write path.
   for p in "$CDIR"/*/*.md; do [ -e "$p" ] && { printf '%s/%s ' "$(verb_id "$p")" "${p##*/}"; cksum < "$p"; }; done
   for p in "$ROOT"/agents/*.md; do [ -e "$p" ] && { printf '%s ' "${p##*/}"; cksum < "$p"; }; done
+  for p in "$ROOT"/templates/{traveler,person}-intake.template.md "$ROOT/scripts/validate-artifacts.sh" \
+           "$ROOT"/examples/*/people/psn-*.md "$ROOT"/examples/*/groups/grp-*.md; do
+    [ -e "$p" ] && { printf '%s ' "${p##*/}"; cksum < "$p"; }
+  done
 }
 STATE_BEFORE="$(tree_state)"
 WATCHED="$(printf '%s\n' "$STATE_BEFORE" | grep -c .)"
@@ -6633,6 +6650,339 @@ elif [ "$OF_W6" != ok ]; then
   FAIL "OF6: MUST NOT FIRE — step 3 re-wrapped and the row's section cell re-padded read '${OF_W6:-nothing}', not ok: the grader reads layout, not the statements"
 else
   PASS "OF6: CONTROL — on copies, step 3 adding nothing, its condition dropped, rule 7's append sent to the end of the file, the row's section changed and the form's heading renamed each turn OF5 red for its own reason, and step 3 re-wrapped with the row's cell re-padded reads green"
+fi
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group SV — what trip setup declares, says and writes about a saved person.
+#
+# The procedure is a document a session follows, so this group grades what is written, and runs
+# the one command it prints. It runs no verb: that a session stops at a title line, or asks
+# before it connects, only a recorded session can show.
+#
+#   SV0  the three subjects read
+#   SV1  § Create declares the procedure file, and each record read as stopping at its title
+#        line; § Resume declares neither store
+#   SV2  every row of the procedure's match table is what its rule gives, worked out here
+#   SV3  the question with nobody saved is unchanged, the approval names fields and choices, and
+#        each limit the decision record sets still stands in the text
+#   SV4  the command the procedure prints, taken out of the file and run, makes the form with its
+#        two changes and no other, changes no file that is there, makes nothing without the form,
+#        and leaves files the artifact validator accepts
+#   SV5  no line below a title stands within the lines the procedure reads together
+#   SV6  the controls: each defect red on a copy, for its own reason
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "── Group SV — what trip setup declares, says and writes about a saved person."
+
+SV_CMD="$CDIR/trip-new/SKILL.md"
+SV_PROC="$CDIR/trip-new/saved-people.md"
+SV_FORM="$ROOT/templates/traveler-intake.template.md"
+SV_PFORM="$ROOT/templates/person-intake.template.md"
+SV_VAL="$ROOT/scripts/validate-artifacts.sh"
+
+# sv_scope <command file> -> ok, or the first thing the two read declarations lack. Each is the
+# region's first column-0 `**Reads:**` block, to the next blank line, with whitespace collapsed.
+sv_scope() {
+  LC_ALL=C awk '
+    /^## / { r = ($0 ~ /^## Create/) ? "c" : (($0 ~ /^## Resume/) ? "r" : ""); on = 0; next }
+    r != "" && !done[r] && index($0, "**Reads:**") == 1 { on = 1 }
+    on && /^[[:space:]]*$/ { on = 0; done[r] = 1 }
+    on { b[r] = b[r] " " $0 }
+    END {
+      gsub(/[[:space:]]+/, " ", b["c"])
+      if (b["c"] == "") print "no Create read declaration"
+      else if (b["r"] == "") print "no Resume read declaration"
+      else if (!index(b["c"], "**only where the first listing names a record**, `skills/trip-new/saved-people.md`")) print "Create does not open the procedure only where a record is listed"
+      else if (!index(b["c"], "**each from its first line to its title line and no further**")) print "Create does not stop a record read at its title line"
+      else if (index(b["r"], "<store-root>")) print "Resume declares a store"
+      else print "ok"
+    }' "$1"
+}
+
+# sv_table <procedure file> -> "<rows> <yes> <no> <group rows> <named misses present> <first wrong row, or ->"
+sv_table() {
+  LC_ALL=C awk -F'|' '
+    function key(s) { s = tolower(s); gsub(/[^a-z0-9]/, "", s); return s }
+    function trim(s) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); return s }
+    function first(a, b,   x, y, n, m, i, j, u) {   # the words of a are the first words of b
+      n = split(a, x, /[[:space:]]+/); m = split(b, y, /[[:space:]]+/); j = 0; u = 0
+      for (i = 1; i <= m; i++) if (key(y[i]) != "") y[++j] = key(y[i])
+      for (i = 1; i <= n; i++) if (key(x[i]) != "") { u++; if (u > j) return 0; if (key(x[i]) != y[u]) return 0 }
+      return u > 0
+    }
+    /^\| Typed \| Saved \| Match \|/ { t = 1; next }
+    t && /^\|[-|]+$/ { next }
+    t && !/^\|/ { t = 0 }
+    t {
+      a = trim($2); b = trim($3); w = trim($4); r++
+      if (b ~ / \(group\)$/) { g++; sub(/ \(group\)$/, "", b); c = a; sub(/^[Tt]he /, "", c); m = (key(a) != "" && (key(a) == key(b) || (key(c) != "" && key(c) == key(b)))) }
+      else m = (key(a) != "" && key(a) == key(b)) ? 1 : (first(a, b) ? 1 : first(b, a))
+      if (w == "yes") y1++; else if (w == "no") n1++
+      if (w != (m ? "yes" : "no") && bad == "") bad = trim($2) " / " trim($3)
+      if (w == "no" && b == "Sam Ortiz" && (a == "Sammy" || a == "Sm" || a == "Ortiz")) nm++
+    }
+    END { printf "%d %d %d %d %d %s\n", r, y1, n1, g, nm, (bad == "" ? "-" : bad) }' "$1"
+}
+sv_table_why() {
+  local r y n g m bad; read -r r y n g m bad <<< "$1"
+  if [ "${r:-0}" -lt 10 ]; then echo "only ${r:-0} row(s) in the match table"
+  elif [ "$bad" != "-" ]; then echo "the row $bad is not what the rule gives"
+  elif [ "$y" -lt 1 ] || [ "$n" -lt 1 ] || [ "$g" -lt 2 ]; then echo "yes=$y no=$n group=$g, so one side of the rule has no row"
+  elif [ "$m" -ne 3 ]; then echo "$m of the three named misses stand: a nickname, a last name, part of a word"
+  else echo ok; fi
+}
+
+# sv_said <command file> <procedure file> -> ok, or the first statement missing. Quoted lines are
+# read with their markers off and whitespace collapsed.
+sv_said() {
+  LC_ALL=C awk -v q="'" '
+    FNR == 1 { k++ }
+    k == 3 { if ($0 != "") lim[++nl] = $0; next }
+    { l = $0; sub(/^> ?/, "", l); t[k] = t[k] " " l }
+    END {
+      for (i = 1; i <= 2; i++) gsub(/[[:space:]]+/, " ", t[i])
+      if (!index(t[1], "*\"Who" q "s going? First names are fine. If you don" q "t know everyone yet, tell me how many there are in total.\"*")) print "the question with nobody saved has changed"
+      else if (!index(t[2], "say " q "list" q " to see who.")) print "the question does not say how to see the list"
+      else if (!index(t[2], "This trip will then read their passport details, needs and tastes from their record, where they have given them.")) print "the approval does not name the fields"
+      else if (!index(t[2], "which one, or none of these? Say yes to connect everyone, or name anyone to leave out.")) print "the approval does not offer none of these and leaving out"
+      else if (!index(t[2], "**A yes connects everyone settled.**")) print "a yes is not what connects"
+      else if (nl < 1) print "no limit was read, so none was graded"
+      else {
+        for (i = 1; i <= nl; i++) {
+          f = substr(lim[i], 1, 1); s = substr(lim[i], 3)
+          if (!index(t[f], s)) { print "a limit no longer stands: " s; exit }
+        }
+        print "ok"
+      }
+    }' "$1" "$2" "$SV_LIMITS"
+}
+
+# The limits the decision record sets on setup, one a line: 1 for the command file, 2 for the
+# procedure, then the words. SV3 holds each to its place in the text. It reads the words and
+# not what they mean, so a sentence added beside one to undo it is not seen here.
+SV_LIMITS="$WORK/sv-limits"
+cat > "$SV_LIMITS" <<'SVLIM'
+1 reads `skills/trip-new/saved-people.md` whole and follows it
+1 That is never reported as nobody saved
+2 **Setup shows the names of people and groups, and nothing else a record holds.**
+2 it is **never opened whole**
+2 | after the closing `---` | one line at a time,
+2 Each bullet is one id. Read that person's title line as above.
+2 read lines 3 to 10 together
+2 the record stopped there.**
+2 **A record with a `merged-into:` line is not listed**
+2 **A title line is read only once the person has given a name or asked to see who is saved.**
+2 but only where no person and no group is saved under the whole typed name.
+2 as typed or with a leading *the* dropped from what was typed.
+2 **Nothing else is a match**
+2 **What it says about who somebody is, or is not, stays settled,**
+2 setup stops at this message and makes no trip.**
+2 so it comes once the trip's files are written
+2 Never say who has given which, and never show a value.
+2 To connect them I copy the blank trip form once for each of them, and this session may ask you to allow it.
+2 They stand in the first message that asks about a connection
+2 **Several matches:** name every one in full, ask which, and offer *none of these*.
+2 **A match is always shown by its full saved name**
+2 **The trip carries the name the person gave**
+2 Is that the same person? If not, say 'somebody else'.
+2 ask which of them it is. The other is not connected to it.
+2 Never say that a close name is saved.
+2 and a no connects nobody
+2 is the yes for that one and for nobody else.**
+2 A bare name that answers no such question is somebody to leave out
+2 A number is never read against the longer list of everyone saved.
+2 setup stops at this offer.**
+2 **Setup opens neither past its title line, even when asked to.**
+2 The id is that of the record whose title line was used
+2 **No answer to this message is a yes to connect anybody.**
+2 each yes gets its own,** naming only the people that yes approved.
+2 **`set -o noclobber` stays first.**
+2 **Somebody is connected once `made` and their filename come back, and not before.**
+2 **Try no other way.**
+1 `skills/trip-new/saved-people.md`, runs no file of code.
+SVLIM
+
+# sv_title <file ...> -> "<files> <files whose title line stands> <first file with text below its
+# title within line 10, or ->". Line 10 is the last line the procedure reads without looking.
+sv_title() {
+  LC_ALL=C awk '
+    FNR == 1 { f++; fence = 0; title = 0; if ($0 == "---") { fence = 1; next } }
+    fence == 1 { if ($0 == "---") fence = 2; next }
+    /^[[:space:]]*$/ { next }
+    !title { title = FNR; if ($0 ~ /^# /) ok++; next }
+    FNR <= 10 && bad == "" { bad = FILENAME }
+    END { printf "%d %d %s\n", f, ok, (bad == "" ? "-" : bad) }' "$@"
+}
+
+# sv_cmd <procedure file> <engine root> <data root> — the one fenced command of § What is written,
+# as printed, with its placeholders filled. The people in it are the ones the file prints.
+sv_cmd() {
+  LC_ALL=C e="$2" d="$3" awk '
+    function fill(l, p, v,   i, o) {
+      o = ""
+      while ((i = index(l, p)) > 0) { o = o substr(l, 1, i - 1) v; l = substr(l, i + length(p)) }
+      return o l
+    }
+    /^## / { on = ($0 == "## What is written") }
+    on && $0 == "```bash" { c = 1; next }
+    c && $0 == "```" { exit }
+    c { print fill(fill(fill($0, "<engine-root>", ENVIRON["e"]), "<data-root>", ENVIRON["d"]), "<slug>", "lisbon-2027") }' "$1"
+}
+
+# sv_made <procedure file> <data root> -> ok, or the first thing the printed command gets wrong.
+# It runs in a shell of its own, so its noclobber never reaches this one. The files stay behind.
+sv_made() {
+  local t="$2/trips/lisbon-2027/travelers" c n o p f
+  mkdir -p "$t"
+  c="$(sv_cmd "$1" "$ROOT" "$2")"; n="$(sv_cmd "$1" "$2/no-engine" "$2")"
+  if [ -z "$c" ]; then echo "the procedure prints no command"; return 0; fi
+  o="$(bash -c "$n" 2>/dev/null)" || true
+  if [ -n "$o$(ls -A "$t")" ]; then echo "with no form to copy, a file was made"; return 0; fi
+  o="$(bash -c "$(printf '%s\n' "$c" | sed 's/ psn-.*//')" 2>/dev/null)" || true
+  if [ -n "$o$(ls -A "$t")" ]; then echo "a line with no id made a file"; return 0; fi
+  o="$(bash -c "$c" 2>/dev/null | tr '\n' '|')" || true
+  if [ "$o" != 'made sam.md|made theo-lund.md|' ]; then echo "the command does not say that it made both files: ${o:-nothing}"; return 0; fi
+  for p in sam:psn-0a11 theo-lund:psn-0e55; do
+    f="$t/${p%%:*}.md"
+    o="$(diff "$SV_FORM" "$f" | grep '^[<>]' | tr '\n' '|')" || true
+    if [ "$o" != "< trip: <trip-slug>|> trip: lisbon-2027|> person: ${p#*:}|" ]; then echo "a file differs from the form by other than the slug and the link: ${o:-nothing}"; return 0; fi
+    if [ "$(awk '$0 == "---" && ++n == 2 { print b; exit } { b = $0 }' "$f")" != "person: ${p#*:}" ]; then echo "the link is not the last line of the frontmatter"; return 0; fi
+  done
+  printf 'A line added by hand.\n' >> "$t/sam.md"
+  cp "$t/sam.md" "$2/sam.was"
+  o="$(bash -c "$c" 2>/dev/null)" || true
+  if [ -n "$o" ] || ! cmp -s "$t/sam.md" "$2/sam.was"; then echo "a second run changed a file that was there"; return 0; fi
+  echo ok
+}
+
+# sv_mut <file> <old> <new> <copy> — copies the file with the first <old> replaced, and prints the edits made.
+sv_mut() {
+  LC_ALL=C o="$2" n="$3" awk -v dst="$4" '
+    BEGIN { o = ENVIRON["o"]; n = ENVIRON["n"] }
+    !d { i = index($0, o); if (i > 0) { $0 = substr($0, 1, i - 1) n substr($0, i + length(o)); d = 1 } }
+    { print > dst }
+    END { print d + 0 }' "$1"
+}
+
+SV_OK=1
+if [ ! -r "$SV_CMD" ]; then
+  SV_OK=0; FAIL "SV0: skills/trip-new/SKILL.md does not read — there is no declaration to grade"
+elif [ ! -r "$SV_PROC" ]; then
+  SV_OK=0; FAIL "SV0: skills/trip-new/saved-people.md does not read — there is no procedure to grade"
+elif [ ! -r "$SV_FORM" ]; then
+  SV_OK=0; FAIL "SV0: templates/traveler-intake.template.md does not read — there is no form to connect"
+else
+  PASS "SV0: the three subjects read — the command file, its saved-people procedure and the traveller form"
+fi
+
+SV1_WHY="$(sv_scope "$SV_CMD")"
+SV2_GOT="$(sv_table "$SV_PROC")"; SV2_WHY="$(sv_table_why "$SV2_GOT")"
+SV3_WHY="$(sv_said "$SV_CMD" "$SV_PROC")"
+if [ "$SV_OK" -eq 0 ]; then
+  FAIL "SV1: VERDICT WITHHELD — SV0 did not pass"
+elif [ "$SV1_WHY" != ok ]; then
+  FAIL "SV1: skills/trip-new/SKILL.md — ${SV1_WHY:-the grader printed nothing}"
+else
+  PASS "SV1: § Create opens the saved-people procedure only where its listing names a record and stops each record at its title line, and § Resume declares neither store. A declaration, not a measured read"
+fi
+if [ "$SV_OK" -eq 0 ]; then
+  FAIL "SV2: VERDICT WITHHELD — SV0 did not pass"
+elif [ "$SV2_WHY" != ok ]; then
+  FAIL "SV2: skills/trip-new/saved-people.md — ${SV2_WHY:-the grader printed nothing}"
+else
+  PASS "SV2: every row of the match table is what the rule gives when it is worked out here (rows, yes, no, group rows, named misses: ${SV2_GOT% -})"
+fi
+if [ "$SV_OK" -eq 0 ]; then
+  FAIL "SV3: VERDICT WITHHELD — SV0 did not pass"
+elif [ "$SV3_WHY" != ok ]; then
+  FAIL "SV3: ${SV3_WHY:-the grader printed nothing} (the words are held exactly: where only the wording changed, change it here too)"
+else
+  PASS "SV3: with nobody saved the question is word for word the one it was, and with somebody saved it names the list; the approval names passport details, needs and tastes, offers none of these and leaving out, and a yes is what connects; and each limit the decision record sets on setup stands in its words (limits: $(grep -c . "$SV_LIMITS"))"
+fi
+
+SV_D="$WORK/sv-data"; SV_B="$WORK/sv-bad"
+mkdir -p "$SV_D" "$SV_B/trips/lisbon-2027/travelers"
+SV4_WHY=""; SV4_RC=9; SV4_OUT=""; SV4_BE=0; SV4_BRC=9; SV4_BOUT=""; SV4_SAYS=0
+if [ "$SV_OK" -eq 1 ]; then
+  SV4_WHY="$(sv_made "$SV_PROC" "$SV_D")"
+  SV4_RC=0; SV4_OUT="$("$SV_VAL" --root "$ROOT" --data-root "$SV_D" --scope dir trips/lisbon-2027 2>&1)" || SV4_RC=$?
+  SV4_BE="$(sv_mut "$SV_PROC" 'sam.md psn-0a11' 'sam.md psn-SamO' "$WORK/sv-name.md")"
+  bash -c "$(sv_cmd "$WORK/sv-name.md" "$ROOT" "$SV_B")" > /dev/null 2>&1 || true
+  SV4_BRC=0; SV4_BOUT="$("$SV_VAL" --root "$ROOT" --data-root "$SV_B" --scope dir trips/lisbon-2027 2>&1)" || SV4_BRC=$?
+  SV4_SAYS="$(grep -c -e '^- `<trip-slug>` in the frontmatter becomes ' -e '^- `person: psn-<token>` is added as the last line of the frontmatter' "$SV_PROC")" || true
+fi
+SV4_TWO=0; case "$SV4_OUT" in *'validated=2'*) SV4_TWO=1 ;; esac
+SV4_A4=0; case "$SV4_BOUT" in *'FINDING A4 '*' field person '*) SV4_A4=1 ;; esac
+if [ "$SV_OK" -eq 0 ]; then
+  FAIL "SV4: VERDICT WITHHELD — SV0 did not pass"
+elif [ "${SV4_SAYS:-0}" -ne 2 ]; then
+  FAIL "SV4: the procedure states ${SV4_SAYS:-0} of the two changes it makes to the form, so its command is not held to what it says"
+elif [ "$SV4_WHY" != ok ]; then
+  FAIL "SV4: the command skills/trip-new/saved-people.md prints — ${SV4_WHY:-the grader printed nothing}"
+elif [ "$SV4_RC" -ne 0 ]; then
+  FAIL "SV4: the validator refused a connected file (rc $SV4_RC): $SV4_OUT"
+elif [ "$SV4_TWO" -ne 1 ]; then
+  FAIL "SV4: the validator did not grade both connected files, so its silence says nothing: $SV4_OUT"
+elif [ "$SV4_BE" != 1 ] || [ "$SV4_BRC" -eq 0 ]; then
+  FAIL "SV4: MUST FIRE — a file linked to a name in place of an id was accepted, or was never made (edits $SV4_BE)"
+elif [ "$SV4_A4" -ne 1 ]; then
+  FAIL "SV4: MUST FIRE — the file linked to a name was refused, but not for its person field: $SV4_BOUT"
+else
+  PASS "SV4: the command the procedure prints, run as printed, makes the traveller form with its slug filled in and a person line last in its frontmatter and no other change, changes no file that is there, and makes nothing without the form; both files are validated and accepted, and one linked to a name is refused for that field"
+fi
+
+SV_RECS=( "$SV_PFORM" )
+for svf in "$ROOT"/examples/*/people/psn-*.md "$ROOT"/examples/*/groups/grp-*.md; do
+  [ -r "$svf" ] && SV_RECS+=( "$svf" )
+done
+read -r SV5_N SV5_T SV5_BAD <<< "$(sv_title "${SV_RECS[@]}")"
+if [ "${SV5_N:-0}" -lt 3 ]; then
+  FAIL "SV5: ${SV5_N:-0} record(s) read — the person form, a person record and a group record were expected at least"
+elif [ "$SV5_N" -ne "$SV5_T" ]; then
+  FAIL "SV5: $((SV5_N - SV5_T)) of $SV5_N record(s) have no title line first after the frontmatter"
+elif [ "$SV5_BAD" != "-" ]; then
+  FAIL "SV5: ${SV5_BAD#"$ROOT"/} holds text below its title within its first ten lines, which setup reads together"
+else
+  PASS "SV5: in the person form and every tracked person and group record ($SV5_N), the title is the first text after the frontmatter and nothing below it stands within the first ten lines"
+fi
+
+SV_E1="$(sv_mut "$SV_CMD" 'line to its title line and no further**' 'line to its last**' "$WORK/sv-m1.md")"
+SV_E2="$(sv_mut "$SV_PROC" '| Sammy | Sam Ortiz | no |' '| Sammy | Sam Ortiz | yes |' "$WORK/sv-m2.md")"
+SV_E3="$(sv_mut "$SV_PROC" '| Ortiz | Sam Ortiz | no |' '| Dana | Sam Ortiz | no |' "$WORK/sv-m3.md")"
+SV_E4="$(sv_mut "$SV_PROC" 'then read their passport details, needs and tastes from their record' 'then read their record' "$WORK/sv-m4.md")"
+SV_E5="$(sv_mut "$SV_CMD" 'First names are fine. If' 'If' "$WORK/sv-m5.md")"
+SV_E6="$(sv_mut "$SV_PFORM" '---' '# Sam' "$WORK/sv-m6.md")"
+SV_E7="$(sv_mut "$SV_PROC" 'and a no connects nobody' 'and a no connects the rest' "$WORK/sv-m7.md")"
+SV_E8="$(sv_mut "$SV_PROC" 'set -o noclobber' ':' "$WORK/sv-m8.md")"
+SV_E9="$(sv_mut "$SV_PROC" '($0 = "person: " id "\n" $0)' '1' "$WORK/sv-m9.md")"
+SV_E10="$(sv_mut "$SV_PROC" 'test -s "$form" && ' '' "$WORK/sv-m10.md")"
+SV_W7="$(sv_said "$SV_CMD" "$WORK/sv-m7.md")"
+SV_W8="$(sv_made "$WORK/sv-m8.md" "$WORK/sv-d8")"
+SV_W9="$(sv_made "$WORK/sv-m9.md" "$WORK/sv-d9")"
+SV_W10="$(sv_made "$WORK/sv-m10.md" "$WORK/sv-d10")"
+SV_W1="$(sv_scope "$WORK/sv-m1.md")"
+SV_W2="$(sv_table_why "$(sv_table "$WORK/sv-m2.md")")"
+SV_W3="$(sv_table_why "$(sv_table "$WORK/sv-m3.md")")"
+SV_W4="$(sv_said "$SV_CMD" "$WORK/sv-m4.md")"
+SV_W5="$(sv_said "$WORK/sv-m5.md" "$SV_PROC")"
+read -r SV_XN SV_XT SV_W6 <<< "$(sv_title "$WORK/sv-m6.md")"
+SV_G=0
+case "$SV_W1" in 'Create does not stop a record read at its title line') SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W2" in 'the row Sammy / Sam Ortiz is not what the rule gives') SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W3" in '2 of the three named misses'*) SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W4" in 'the approval does not name the fields') SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W5" in 'the question with nobody saved has changed') SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W6" in *'/sv-m6.md') SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W7" in 'a limit no longer stands: and a no connects nobody') SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W8" in 'a second run changed a file that was there') SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W9" in 'a file differs from the form by other than the slug and the link: < trip: <trip-slug>|> trip: lisbon-2027|') SV_G=$((SV_G + 1)) ;; esac
+case "$SV_W10" in 'with no form to copy, a file was made') SV_G=$((SV_G + 1)) ;; esac
+if [ "$SV_E1$SV_E2$SV_E3$SV_E4$SV_E5$SV_E6$SV_E7$SV_E8$SV_E9$SV_E10" != 1111111111 ]; then
+  FAIL "SV6: a defect was not planted in its copy (edits: $SV_E1 $SV_E2 $SV_E3 $SV_E4 $SV_E5 $SV_E6 $SV_E7 $SV_E8 $SV_E9 $SV_E10, each expected 1), so the controls have nothing to grade"
+elif [ "$SV_G" -ne 10 ]; then
+  FAIL "SV6: MUST FIRE — $SV_G of 10 defects read for their own reason: '${SV_W1:-nothing}' · '${SV_W2:-nothing}' · '${SV_W3:-nothing}' · '${SV_W4:-nothing}' · '${SV_W5:-nothing}' · '${SV_W6:-nothing}' · '${SV_W7:-nothing}' · '${SV_W8:-nothing}' · '${SV_W9:-nothing}' · '${SV_W10:-nothing}' (files $SV_XN, titles $SV_XT)"
+else
+  PASS "SV6: CONTROL — on copies, a record read to its last line, a nickname marked as a match, the last-name row taken out, the approval without its fields, the changed question, a no that connects somebody, a record with text under a first-line title, the command without its noclobber line, without its person line and without its look for the form each turn their own arm red for its own reason"
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
@@ -9759,7 +10109,7 @@ echo
 echo "── Group Z — non-mutation over the watched surfaces."
 STATE_AFTER="$(tree_state)"
 if [ "$STATE_BEFORE" = "$STATE_AFTER" ]; then
-  PASS "Z1: the ${WATCHED} watched surfaces are byte-identical before and after this run — the charter${CONTRACT_EXTRA:+ and the contract at $CONTRACT_REL}, ADR-007, the publish script, this guard, this slice's workflow, the command reference, the guided-entry carrier at the engine root, each verb file and each file bundled beside one, the architecture document and each agent prompt — so every fixture was built under the temporary directory. SCOPE: the watch set is the surfaces this guard reads plus its own workflow, derived from the paths above; it is not the whole tree, and a write outside it is not observed here"
+  PASS "Z1: the ${WATCHED} watched surfaces are byte-identical before and after this run — the charter${CONTRACT_EXTRA:+ and the contract at $CONTRACT_REL}, ADR-007, the publish script, this guard, this slice's workflow, the command reference, the guided-entry carrier at the engine root, each verb file and each file bundled beside one, the architecture document, each agent prompt, the two intake forms, the artifact validator and each example person and group record — so every fixture was built under the temporary directory. SCOPE: the watch set is the surfaces this guard reads plus its own workflow, derived from the paths above; it is not the whole tree, and a write outside it is not observed here"
 else
   FAIL "Z1: the working tree changed during this run; a guard that mutates what it grades is not a guard"
 fi
