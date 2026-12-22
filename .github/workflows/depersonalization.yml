@@ -31,6 +31,10 @@ name: Depersonalization
 # A REFUSAL IS CLEARED BY REWRITING THE COMMIT, never by a later one that takes the value
 # out: that later commit leaves the first in the branch, and the merge publishes both.
 #
+# A REFUSAL PRINTS WHAT IT REFUSED. The run's log holds the value matched, beside the id of
+# its commit, and the log of a public repository is public. Check 4 prints `?` for each
+# character of an address that it will not put in a log.
+#
 # WHAT CHECKS 1 TO 3 CANNOT SEE.
 #   - An address written so that no pattern here takes it for one: split by markup, by an
 #     invisible character or over two lines; with spaces around its at sign, or with its
@@ -44,11 +48,13 @@ name: Depersonalization
 #     before that character reads as a domain by itself.
 #   - A home path that is not the plain one: with nothing after the name; with a character
 #     in the name other than a letter a to z, a digit, `.`, `_` or `-`, such as a space, a
-#     letter outside a to z, or one of `+ , ' @ ~`; with two slashes before it; with its
-#     slashes doubled backwards, escaped or percent-encoded; in capitals; as a tilde and a
-#     name; as the root user's home; as a system's temporary folder; or with its slashes
-#     turned into dashes, as some tools name a project's folder.
-#   - Text that is not stored as plain bytes: a file or a commit message in UTF-16 or UTF-7,
+#     letter outside a to z, or one of `+ , ' @ ~`; with two slashes before it; with a
+#     backslash in place of any of its slashes, single as Windows writes a path or doubled
+#     as code writes it; with its slashes escaped or percent-encoded; in capitals; as a
+#     tilde and a name; as the root user's home; as a system's temporary folder; or with its
+#     slashes turned into dashes, as some tools name a project's folder.
+#   - Text that is not stored as plain bytes: a file or a commit message in UTF-16 or UTF-7;
+#     a value written in base64, in hexadecimal or in any other encoding of the whole of it;
 #     and whatever an archive, a PDF, an image or a video compresses. A binary file is read,
 #     as the bytes it holds.
 #   - What follows a NUL byte in a commit message.
@@ -572,10 +578,10 @@ jobs:
           # SHAPES — one line for each form an address is refused in, and nothing else on it,
           # so that a form the rule stopped taking is one line short. The domain nobody lists
           # stands under a top-level name that does not exist, and so do one of two letters and
-          # one with a digit in its name. Five lines stand just outside an exception or a list of
+          # one with a digit in its name. Seven lines stand just outside an exception or a list of
           # one: a domain that ends in a reserved name after a hyphen, a person's name at the
-          # host's own domain and at the assistant's, the host's support name at another domain,
-          # and a second provider spelled with words. NEAR — lines that come close
+          # host's own domain and at the assistant's, the three names the services go by, each at
+          # another domain, and a second provider spelled with words. NEAR — lines that come close
           # and must pass: a reserved domain, the no-reply form and the four services, and an
           # at sign that belongs to no address.
           who='gate.selftest'
@@ -591,6 +597,7 @@ jobs:
             "${who}＠${unlisted}" "${who}﹫${unlisted}" "${who} (at) gmail (dot) com" "${who}[at]gmail.com" "${who} at gmail dot com" "${who} AT GMAIL DOT COM" \
             "${who}${at}gate--selftest.zz" "${who}${at}gate--selftest-example.org" "${who}${at}github.com" "${who} (at) yahoo (dot) com" \
             "${who}${at}anthropic.com" "support${at}${unlisted}" "${who}${at}gate2.nonesuch" \
+            "git${at}${unlisted}" "noreply${at}${unlisted}" \
             > "$work/shapes.diff"
           as_diff \
             "${who}${at}Example.org" "${who}${at}mail.example.com" "${who}${at}gate.invalid" "${who}%40example.net" \
@@ -735,7 +742,7 @@ jobs:
 
           grep_version="$(grep --version | sed -n 1p)"
           measured="FIRE added=$(lines_in "$work/fire.diff.path.added") email=$(lines_in "$work/fire.diff.email") path=$(lines_in "$work/fire.diff.path"); QUIET added=$(lines_in "$work/quiet.diff.path.added") email=$(lines_in "$work/quiet.diff.email") path=$(lines_in "$work/quiet.diff.path"); $shapes; $near; $read; $count; $id_fire; $id_quiet"
-          wanted='FIRE added=7 email=2 path=5; QUIET added=2 email=0 path=0; SHAPES lines=29 refused=29; NEAR lines=18 refused=0; READ commits=14 email=7 path=2 names=2 named-email=1 paths=agrees three=1; COUNT whole=agrees less-commit=differs less-file=differs moved-line=differs unread-file=differs; ID-FIRE commits=17 refused=17 own-field=17 printed=17; ID-QUIET commits=8 refused=0 host=3 host-merges=1'
+          wanted='FIRE added=7 email=2 path=5; QUIET added=2 email=0 path=0; SHAPES lines=31 refused=31; NEAR lines=18 refused=0; READ commits=14 email=7 path=2 names=2 named-email=1 paths=agrees three=1; COUNT whole=agrees less-commit=differs less-file=differs moved-line=differs unread-file=differs; ID-FIRE commits=17 refused=17 own-field=17 printed=17; ID-QUIET commits=8 refused=0 host=3 host-merges=1'
           if [ "$measured" != "$wanted" ]; then
             echo "::error::control failed on ${grep_version} — measured ${measured}; wanted ${wanted}. Checks 1 to 4 cannot be trusted to read what they are given, so nothing was scanned."
             exit 1
