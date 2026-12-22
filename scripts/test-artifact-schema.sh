@@ -16161,33 +16161,52 @@ fi
 
 # ── ER34 — WHAT A REBUILD KEEPS OF AN ERASURE, WHERE A RELAYED NEED MAY STAND, AND THE NEXT STEP OF
 # RULE 19'S TWO REFUSALS (#2558). Five files' instructions, held as phrases: E the reconciler, R the
-# verb file, V the trip verbs, S the site spec, T the trip template. Each phrase exactly once in its
-# file, whitespace folded; MUST-FIRE: each stripped from a copy drops its count by exactly 1. Three
+# verb file, V the trip verbs, S the site spec, T the trip template. Each phrase is the clause that
+# carries its promise, not the words that open it, and stands exactly once in its file, whitespace
+# folded (T's `>` marks stay); MUST-FIRE: each stripped from a copy drops its count by exactly 1. The
 # superseded phrases owe 0, and each planted into a copy reads 1. And the rule's own shape over the
 # tracked example trips: every model entry whose name, marks set aside, is a token carries
 # `[ERASED]`, and no other entry does; MUST-FIRE: one mark stripped, and one put on a name, each
 # read 1 violation. No arm runs a reconcile, so what an agent does with the sentences is not read.
 ER34_PINS=(
-  'E|**An erasure'"'"'s mark is re-derived too.**'
-  'E|`per-` followed by four lowercase hex digits, write `[ERASED]` on its heading beside any other mark'
-  'E|Any other name takes none. The cell decides, never a file'"'"'s stem'
-  'E|A need written under `## Group` is a stand-in too'
-  'E|by its place and never quoting it'
-  'R|**A need stated with it is written neither there nor in `- **Subgroup notes:**`**'
+  'E|Where an entry'"'"'s roster cell reads, whole and trimmed, `per-` followed by four lowercase hex digits, write `[ERASED]` on its heading beside any other mark, whether a filed profile, a stand-in or a gap fills it, even where the outgoing model lacks it.'
+  'E|A carried entry no row names goes by its heading, the same way. Any other name takes none. The cell decides, never a file'"'"'s stem'
+  'E|A need written under `## Group` is a stand-in too, so the plan keeps it.'
+  'E|say in your reply which row or line holds one, whoever'"'"'s it is, by its place and never quoting it'
+  'R|Each refusal says its next step (§ *A subject who holds no record*, item 1).'
+  'R|Each of the two says its next step, below this list.'
+  'R|**A need the user states is written nowhere in this block**, whether this verb adds a row, edits one or writes the lines below the table, because the trip'"'"'s site is built from this file: say so, and name `/trip-record travelers`'
+  'R|the site renders each name its `## Group` holds'
   'R|the whole heading, its marks set aside, `per-` and four lowercase hex digits'
-  'R|each row or line of `## Group` it says holds a need'
-  'R|no step of it edits a roster cell that reads `per-` and four hex digits'
+  'R|each row or line of `## Group` it says holds a need, by its place: render those'
+  'R|That is not for a trip whose roster carries a `per-[0-9a-f]{4}` row the file could belong to: no step puts a name in a cell that holds a token'
+  'R|no step of it edits a roster cell that reads `per-` and four hex digits. Every verb a step names but `erase` needs an active trip: on an archived one `/trip-decommission reopen` comes first. Deleting a file is the operator'"'"'s act and is final, so before one that holds answers goes, say that it may be their only copy on the trip.'
+  'R|take the first line that fits it'
+  'R|**Nobody has filled it in, and it carries no `person:` line** — delete it: it holds no answer. A blank form that does carry one is for the person whose record that line names: read on.'
   'R|never judge this by the file'"'"'s name, which an ordinary name can share'
-  'R|Add no row for them: they may already have one, under a token.'
+  'R|**The operator has run an earlier erasure for its person on this trip** — run it again and do what its receipt says about the file; where it finds nothing left to erase, delete the file. Add no row for them: they may already have one, under a token.'
+  'R|**Its person travels or is the one being erased, no token on the roster can be theirs, and no row names a filled-in file of theirs yet**'
+  'R|they hold a profile or a saved record, so this path is not theirs: `/trip-record erase <person-id>` is'
+  'R|a second copy only once the operator has compared it with the one that stays'
   'R|the row of the person being erased stays exactly as it is until this erasure has run'
-  'V|each row or line of `## Group` it says holds a need'
-  'S|each person'"'"'s name and `- **Total travelers:**`, and nothing else'
-  'T|**Write no need here, in a cell or in the notes below:**'
+  'R|a profile of theirs, with the row'"'"'s path cell, is renamed to match, because under its old name it would join the row of the person being erased; and their old name is replaced wherever the trip'"'"'s files hold it'
+  'R|only the operator can say which mention is whose, so the old name is replaced mention by mention, never everywhere'
+  'R|or names a party member recorded only through `/trip-record person <name>`** — it comes off'
+  'R|change neither row, and say that this command cannot tell the two apart on this trip'
+  'V|each row or line of `## Group` it says holds a need, by its place: render those'
+  'V|the names and total of `## Group`, the dates and the trip-level constraints the hero and overview render, and no other block'
+  'V|the names and total of `## Group` and the trip'"'"'s own dates, which the hero'"'"'s pre-plan variant renders, and no other block'
+  'S|**What a build takes from `## Group`, in every state:** each person'"'"'s name and `- **Total travelers:**`, and nothing else — no relationship, no other column, no travel mode, no subgroup note.'
+  'S|`trip-context.md` (names and total from `## Group`, dates, constraints for the hero)'
+  'T|**Write no need here, in a cell or in the notes below:** the trip'"'"'s site is built > from this file. Where a traveler has not filed a profile yet, tell > `/trip-record travelers` what they need'
 )
 ER34_GONE=(
   'E|or as roster notes'
   'R|**Only this verb writes the second conjunct.**'
   'R|a mark that no other operation writes'
+  'R|**Nobody has filled it in** — delete it'
+  'R|A need stated with it is written neither there'
+  'V|the `## Group` block and the trip'"'"'s own dates'
 )
 er34_text() { # <file letter> -> that file's text, folded
   local f=""

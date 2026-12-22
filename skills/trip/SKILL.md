@@ -1184,11 +1184,11 @@ the dates and the trip-level constraints the hero and overview render, and no ot
 `trips/<slug>/outputs/event-status.md` — the authoritative source
 `reference/site-layout-spec.md` § 9.1 names for booking status, *needs booking* flags,
 checklist membership and the per-card booking tiers, read because § 3 makes the site a read
-surface for status; in IDEATION, `trips/<slug>/trip-context.md` — the `## Group` block and the
-trip's own dates, which the hero's pre-plan variant renders, and no other block — and, while no
-destination is recorded, `trips/<slug>/outputs/destination-shortlist.md`, the whole file, which the
-render table renders in that state alone; and none of the plan artifacts, which the render table
-excludes there; `reference/site-layout-spec.md` — the responsive architecture, the card
+surface for status; in IDEATION, `trips/<slug>/trip-context.md` — the names and total of
+`## Group` and the trip's own dates, which the hero's pre-plan variant renders, and no other
+block — and, while no destination is recorded, `trips/<slug>/outputs/destination-shortlist.md`,
+the whole file, which the render table renders in that state alone; and none of the plan artifacts,
+which the render table excludes there; `reference/site-layout-spec.md` — the responsive architecture, the card
 system, the booking indicators and the § 9 round-trip rules; that same document's § 9.2
 round-trip fences, § 9.3 and § 3 component catalog, together with
 `agents/05-hub-planner.md`'s itinerary grammar and `agents/destination-ideation.md`'s output template, `reference/data-architecture.md` § 1.1,
