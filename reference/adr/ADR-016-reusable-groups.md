@@ -275,13 +275,14 @@ claim.
 
 **A `NEW` member's file is created from `## profile <name>`'s route 2, and the delegation is decided
 here rather than left to be inferred.** `NEW` means *no traveller file exists for that member*, and on
-a freshly scaffolded trip — where `travelers/` ships empty — it is **every** member, so this is the
+a new trip whose setup connected nobody it is **every** member, so this is the
 primary path of the whole capability rather than an edge. Two candidates were weighed. **Narrowing
 `NEW` to refuse and route to `profile`, the way `link` does, was rejected**: it makes the verb refuse
 on every member of exactly the trip it exists to set up, leaving *expands to its members*
 unsatisfiable on the only branch a new trip reaches. **Declaring the source was taken instead** —
-`Read` `templates/traveler-intake.template.md`, `Write` it to the path unmodified, which is the one
-create path this class has. `link`'s refusal is honoured by that choice rather than overridden: its
+`Read` `templates/traveler-intake.template.md`, `Write` it to the path unmodified, which is the create
+path this class has on a trip that exists.
+`link`'s refusal is honoured by that choice rather than overridden: its
 stated ground is that a `link` minting a file *would author a second shape of this class that no
 schema check has seen, and would duplicate a write that is already someone's*, and copying the
 shipped template mints no shape and opens no second home. `profile`'s create-side **collision check**
@@ -475,3 +476,13 @@ set stands beside one.
   reach table § 5 above extends.
 - `.gitignore` — the three shipped store-guard pairs and the comment stating why a signpost under an
   excluded parent cannot be re-included.
+
+## Amendment history
+
+**Amendment (2026-12-22, Tuesday) — trip setup can make a linked traveller file, so two statements in
+§ 4 no longer held.** They said that on a freshly scaffolded trip `travelers/` ships empty, so that
+every member of a group is `NEW`, and that `profile`'s route 2 is the one create path this class has.
+Trip setup now makes the file of each saved person the operator agrees to connect, as
+`skills/trip-new/saved-people.md` § *What is written* states. Both sentences now say where they hold.
+That file is the shipped form with its `person:` line, which is what § 4 already decides for an
+expansion, so no decision changes.
