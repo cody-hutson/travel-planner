@@ -3,6 +3,33 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased] — 2026-12-21 — A planning agent that writes the group's page cannot come to hold a passport value: the decision
+
+**This release lands one decision record and builds nothing.** No command, agent or install step
+changes: planning runs after this release as it ran before it.
+
+- `reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md` decides how a planning agent that
+  writes a file the site is built from is kept from ever holding a traveller's passport answer or the
+  documents line worked out from it. It lands `Proposed`.
+- Once built, neither will be in the shared traveller model. One step will read the passport answers
+  and write one file that is the organizer's alone. The step that writes the model will be handed the
+  travellers' other answers, and an answered line that cannot be placed will be held back and named, so
+  a need is not lost in silence.
+- Once built, a step that writes the group's page, or whose work such a step reads, will be able to
+  open only the files and tools it is named. Installing will gain one line. A run will stop and say what
+  to do wherever that limit is missing, out of date, switched off or failing. The record asks for a live
+  test of the limit before it ships.
+- Once built, the files such a step will read, the trip log among them, will be checked for these
+  values before it runs. A stop will name the file and the line, never the value.
+- The record says plainly what stays open. A country written in ordinary words in the answer to
+  another question cannot be told from the plan's own places, and no option it weighed closes that.
+- Until a later change builds this, what 0.70.0 said still holds: that a planning agent opens none of
+  the traveller files is a rule it follows, which nothing enforces.
+
+**Size fence.** Read against `v0.86.0`, the previous release tag, one row is new:
+`reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md`, at 20921 bytes, takes 23014. No row is
+raised, lowered or dropped.
+
 ## [Unreleased] — 2026-12-21 — Each trip's own look has a decided home
 
 **This release decides where a trip's own look is made, and builds nothing.** Today the look is
