@@ -1234,7 +1234,7 @@ When the user says "build the site" or "create the travel site":
 
 ### The trip's look
 
-`ADR-060` decides that a trip's own look is made in a step of its own, which the build does not run. That step does not exist and no file holds a look, so the build still designs one. In IDEATION the page takes the neutral default § 7 declares. In a plan mode, design the destination aesthetic:
+`ADR-060` decides that a trip's own look is made in a step of its own, which the build does not run. That step does not exist and no file of its own holds a look, so the build still designs one. In IDEATION the page takes the neutral default § 7 declares. In a plan mode, design the destination aesthetic:
 
 - Choose a color palette that evokes the destination
 - Design CSS-art landmark visuals specific to the location

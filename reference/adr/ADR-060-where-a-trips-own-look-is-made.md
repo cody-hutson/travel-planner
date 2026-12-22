@@ -165,6 +165,11 @@ whatever path the patch is made.
 This binds what is built, not what is pushed. A page already built can still be pushed again: a
 changed passphrase pushes one, and that may not wait for a design.
 
+Nor does it hold taking a person's details off the page. Where a refusal, a removal or a withdrawal is
+waiting for the next update (`ADR-030` § 6), or an erasure has run, the page last published may be
+made again without those details and with nothing else on it changed, in the look it already has. It
+stays the page of the place it was made for, and § 8 records its look for no other.
+
 **This supersedes `ADR-034` § 1 and `ADR-031` §§ 1 and 2 in part.** Both have the build run in every
 plan mode with a destination; it runs there only where the trip has a look for that destination. And
 where `ADR-031` § 1 has a build go on, degraded, without an admitted file, a missing look stops it.
@@ -210,10 +215,10 @@ here.
 
 ## Consequences
 
-- **A build that runs today acquires a stop.** A trip with a destination and no look of its own cannot
-  be built, unattended runs included, until the organizer has picked one or the step has recorded the
-  one its page carries. Where the roster names nobody and no page carries a look, a person is named
-  first. That is the price of the ruling, and it is paid once for each destination.
+- **A build that runs today acquires a stop.** In a plan mode, a trip with a destination and no look
+  of its own cannot be built, unattended runs included, until the organizer has picked one or the step
+  has recorded the one its page carries. Where the roster names nobody and no page carries a look, a
+  person is named first. That is the price of the ruling, and it is paid once for each destination.
 - **The published page stays up until the new look is on it.** After a destination is chosen or changed,
   the neutral page or the old place's page stays as last published, and can be pushed again, until a
   look is picked and the page is rebuilt and republished. `itinerary-to-build` reads the built page as
@@ -232,11 +237,13 @@ here.
     into no component, and the walk that reads the table; and there, the account of the one state in
     which the verb stops;
   - that document's § 7, whose table names one face and no icon family;
+  - a contrast floor, which no file states today, before a direction can be held to one;
   - the reading of the plan's version in `scripts/publish-trip-site.sh`, landed with the file, because
     the file would otherwise count as a source of the plan;
   - the stop and the Reads line in `skills/trip/SKILL.md` § *site*, and the naming of the step by the
-    acts § 2 describes. The stop may not go live before the step does, because until then nothing could
-    clear it;
+    acts § 2 describes. The stop may not go live before the step does, because until then nothing
+    could clear it, nor before there is a way to take a person's details off the page last published
+    (§ 7);
   - `reference/site-layout-spec.md` § 10, where the build stops designing;
   - `CLAUDE.md`'s *Site tweak* row and § *Updating the site*, and § 10's step for iterating with the
     user, which patch the page directly. A change to the look goes to the step instead, and no patch
@@ -258,5 +265,5 @@ here.
 - `ADR-059` — § 1, the one fence; § 2, the version of the plan; § 3, the organizer's confirmation.
 - `reference/site-layout-spec.md` — §§ 1–7, 9.1, 9.2 and 10.
 - `reference/data-architecture.md` — § 1.1 and § 5.1, the classes.
-- The operator's direction of 2026-11-21, on #2405, and the rulings of 2026-12-12 and 2026-12-21, on
-  #2747.
+- The operator's direction of 2026-11-21, on #2405; the rulings of 2026-12-12, in the description of the
+  milestone named above; and the rulings of 2026-12-21, on #2747.
