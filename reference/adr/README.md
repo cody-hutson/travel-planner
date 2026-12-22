@@ -203,6 +203,7 @@ record until the change that lands the held one.
 058       ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md
 059       ADR-059-the-declared-approvers-approve-the-plan-only.md
 060       ADR-060-where-a-trips-own-look-is-made.md
+061       ADR-061-what-a-page-writer-can-come-to-hold.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
