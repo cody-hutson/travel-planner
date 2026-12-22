@@ -1,6 +1,6 @@
 # ADR-061: What a page writer can come to hold — the passport and documents values leave the traveller model, a step that writes or feeds a file the site build reads opens only what it is named, and a step whose limit is not in force stops, superseding ADR-015 Decision 5 in part
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-22)
 - **Deciders:** repo maintainer
 - **Driving work:** #2289, in the *A planning agent that writes a group page cannot come to hold a
   passport value: the decision* milestone. On 2026-12-21 the operator ruled that a mechanical read
