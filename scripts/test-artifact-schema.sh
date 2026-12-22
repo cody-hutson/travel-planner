@@ -41952,8 +41952,8 @@ fi
 # MS4 — each page the script cannot fill is refused in words that name the repair, and left alone.
 ms_refuses() { # <id> <expected rc> <words> <page> [script]
   local id="$1" want="$2" words="$3" p="$4" run="${5:-$MS_RUN}" out rc
-  cp "$p" "$p.before"; out="$("$run" "$p" 2>&1)"; rc=$?
-  if [ "$rc" -eq "$want" ] && [[ "$out" == *"$words"* ]] && cmp -s "$p" "$p.before"; then
+  cp "$p" "$MS_D/$id.before"; out="$("$run" "$p" 2>&1)"; rc=$?
+  if [ "$rc" -eq "$want" ] && [[ "$out" == *"$words"* ]] && cmp -s "$p" "$MS_D/$id.before"; then
     PASS "$id: refused with exit $rc, naming \"$words\", and the page is unchanged"
   else
     FAIL "$id: expected exit $want naming \"$words\" and an unchanged page; exit $rc: $out"
@@ -41970,6 +41970,14 @@ ms_refuses MS4h 1 'tiles of its own'      "$(ms_page cdn "<script src=\"https://
 mkdir -p "$MS_D/engine/scripts" "$MS_D/engine/assets"; cp "$MS_RUN" "$MS_D/engine/scripts/"; cp -R "$ROOT/assets/site-map" "$MS_D/engine/assets/"
 printf '\n' >> "$MS_D/engine/assets/site-map/maplibre-gl.js"
 ms_refuses MS4i 2 'not the pinned file'   "$(ms_page tampered "$MS_MAP" '<!--tp:map-->')" "$MS_D/engine/scripts/inline-site-map.sh"
+# A browser ends the data block at </script in any case, so a name holding one would spill onto the page.
+ms_refuses MS4j 1 'is written \u003c'     "$(ms_page endtag "${MS_MAP/\"A\"/\"A</SCRIPT >\"}" '<!--tp:map-->')"
+ms_refuses MS4k 1 'class map-canvas'      "$(ms_page nocanvas "${MS_MAP/map-canvas/map-box}" '<!--tp:map-->')"
+perl -0pe 's/<!--\/tp:map-->//' "$MS_P" > "$MS_D/noend-travel-site.html"
+ms_refuses MS4l 1 'put <!--/tp:map--> back' "$MS_D/noend-travel-site.html"
+mkdir -p "$MS_D/shut"; cp "$(ms_page shut "$MS_MAP" '<!--tp:map-->')" "$MS_D/shut/shut-travel-site.html"; chmod 555 "$MS_D/shut"
+ms_refuses MS4m 2 'cannot write in'       "$MS_D/shut/shut-travel-site.html"
+chmod 755 "$MS_D/shut"
 
 # MS5 — the tile source has one home, and it names no dated tile path.
 MS_HOST='tiles.openfreemap'; MS_HOST="$MS_HOST.org"

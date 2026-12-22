@@ -11,7 +11,8 @@
   var COLOURS = { star: '#BC002D', food: '#C5973A', hotel: '#0F1117', night: '#6A1B9A', other: '#8A8078' };
   var ALTERNATIVE = '#0EA5E9';
   var LIVE_MAX = 6;       // a browser drops the oldest drawing surface past its own limit
-  var WAIT_MS = 12000;    // how long a map waits for its background before it says so
+  var WAIT_MS = 12000;    // when a map says its background is missing, and how often it asks again
+  var STYLE_MS = 60000;   // how long one request for the style may take; a late answer is still used
   var NO_BACKGROUND = 'The map background did not load. Each stop\'s Map link still works.';
   var NO_MAP = 'The map could not be drawn here. Each stop\'s Map link still works.';
   var PLAIN = { version: 8, sources: {}, layers: [
@@ -48,9 +49,10 @@
       }));
   }
 
-  // null where the style cannot be read or is not a style; draw asks again.
+  // One request at a time, shared by every map. null where the style cannot be read or is not a
+  // style, and then the next call asks again.
   function style() {
-    return styleOnce || (styleOnce = fetch(STYLE, { signal: AbortSignal.timeout(WAIT_MS) })
+    return styleOnce || (styleOnce = fetch(STYLE, { signal: AbortSignal.timeout(STYLE_MS) })
       .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
       .then(function (s) {
         if (s.version !== 8 || !s.sources || !s.layers) throw new Error('not a style');
@@ -60,6 +62,8 @@
       })
       .catch(function () { styleOnce = null; return null; }));
   }
+
+  function wait() { return new Promise(function (done) { setTimeout(done, WAIT_MS, null); }); }
 
   function points(list) {
     return { type: 'FeatureCollection', features: list.map(function (p) {
@@ -91,12 +95,30 @@
   }
 
   // The background counts as loaded only when something of it is drawn, so an answer that is not a
-  // tile, however it is labelled, is caught here with the unreachable ones.
+  // tile, however it is labelled, is caught here with the unreachable ones. Until then the map that
+  // stands asks again, so the reader keeps their place and any stop's name they have open.
   function watchBackground(zone, map, sources) {
+    var next = 0;
     function drawn() {
-      return map.queryRenderedFeatures().some(function (f) { return sources.indexOf(f.source) >= 0; });
+      return map.queryRenderedFeatures().some(function (f) { return f.source in sources; });
     }
-    function check() { if (zone.tpMap === map) say(zone, drawn() ? '' : NO_BACKGROUND); }
+    function check() {
+      if (zone.tpMap !== map) return;
+      var ok = drawn();
+      say(zone, ok ? '' : NO_BACKGROUND);
+      if (!ok && !next) next = setTimeout(ask, WAIT_MS);
+    }
+    function ask() {
+      next = 0;
+      // areTilesLoaded is false while an answer is still on its way, and a late one is still used.
+      if (zone.tpMap === map && zone.tpSeen && map.areTilesLoaded() && !drawn()) {
+        Object.keys(sources).forEach(function (k) {
+          var source = map.getSource(k), from = sources[k];
+          if (source && from.url) source.setUrl(from.url); else if (source && from.tiles) source.setTiles(from.tiles);
+        });
+      }
+      check();
+    }
     map.on('idle', check);
     setTimeout(check, WAIT_MS);
   }
@@ -113,10 +135,12 @@
       var data = JSON.parse(zone.querySelector('.map-data').textContent);
       var stops = data.stops || [], others = data.others || [], all = stops.concat(others);
       if (!all.length) throw new Error('no points');
-      var ready = await Promise.all([library(), style()]), gl = ready[0], base = ready[1];
-      // On a plain background, ask for the style again while in view, and draw afresh when it answers.
+      var ready = await Promise.all([library(), Promise.race([style(), wait()])]), gl = ready[0], base = ready[1];
+      if (!zone.tpSeen) return;   // it left the screen meanwhile, and is drawn when it returns
+      // On a plain background, keep waiting for a style still on its way, or ask again for one that
+      // failed, and draw afresh when it answers.
       if (!base && !zone.tpRetry) {
-        zone.tpRetry = setTimeout(function () { zone.tpRetry = 0; if (zone.tpSeen) draw(zone); }, WAIT_MS);
+        zone.tpRetry = setTimeout(function () { zone.tpRetry = 0; if (zone.tpSeen) draw(zone); }, styleOnce ? 0 : WAIT_MS);
       }
       if (zone.tpMap) { if (!base) return; putAway(zone); }
       var bounds = new gl.LngLatBounds();
@@ -133,7 +157,7 @@
       map.getCanvas().setAttribute('aria-label', data.label || 'Map');
       map.on('error', function () { /* read by watchBackground, so one bad tile says nothing */ });
       map.on('style.load', function () { addPlan(gl, map, stops, others); });
-      if (base) { say(zone, ''); watchBackground(zone, map, Object.keys(base.sources)); } else say(zone, NO_BACKGROUND);
+      if (base) { say(zone, ''); watchBackground(zone, map, base.sources); } else say(zone, NO_BACKGROUND);
     } catch (e) {
       putAway(zone);
       say(zone, NO_MAP);
@@ -143,7 +167,8 @@
   var seen = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       e.target.tpSeen = e.isIntersecting;
-      if (e.isIntersecting) draw(e.target);
+      // A map on a phone is hidden until its button is pressed, and has no size while hidden.
+      if (e.isIntersecting) { if (e.target.tpMap) e.target.tpMap.resize(); draw(e.target); }
     });
   }, { rootMargin: '200px' });
   document.querySelectorAll('.map-zone').forEach(function (zone) {

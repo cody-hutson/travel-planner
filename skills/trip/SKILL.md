@@ -1268,7 +1268,8 @@ ${CLAUDE_SKILL_DIR}/../../scripts/inline-site-map.sh "<trip.data_root>/trips/<sl
 It fills the slot with the engine's map library, in `<page>` and in no other file, and changes no
 other byte of it. **On exit 1 the page needs the repair the message names**: make it and run the
 script again. A page built before this step existed is one such page: move each of its maps into a
-data block, take its old map script, stylesheet and tile address out, and change nothing else.
+data block, add `<!--tp:map-->` where this section puts it, take out the old map script, stylesheet
+and tile address with every call the page makes to that script, and change nothing else.
 **On exit 2 nothing was filled**: report the message, and do not present the site as current.
 
 **The filled slot is about 0.4 MB, so it is never read.** On the patch route, find its line with a

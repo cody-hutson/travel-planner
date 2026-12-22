@@ -455,6 +455,7 @@ style, drawn by MapLibre GL; it needs no key and no account. A map is one block:
   by its `type`: `star` red, `food` gold, `hotel` navy, `night` purple, `other` gray.
 - `others`: side items and alternatives. Each is a separate blue circle (`#0EA5E9`), off the line.
 - `at`: latitude, then longitude, in decimal degrees. `label` names the map for a screen reader.
+- A `<` in a name or a label is written `\u003c`, because a browser can end the block at one.
 
 **The slot.** The page carries `<!--tp:map-->` exactly once, after its last map and before
 `<!--tp:version-->`. After every build and every patch, run `scripts/inline-site-map.sh <page>`. It
@@ -471,7 +472,7 @@ works:
 
 | What failed | What the map shows |
 |---|---|
-| The style or the tile description cannot be reached or read | The stops and the line on a plain background, and "The map background did not load. Each stop's Map link still works." The map asks for the style again every 12 seconds while it is on screen |
+| The style or the tile description cannot be reached or read | The stops and the line on a plain background, and "The map background did not load. Each stop's Map link still works." The map asks again every 12 seconds while it is on screen, and uses an answer however late it comes |
 | The tile host answers, but not with a map tile | The same |
 | The browser has no WebGL, or is too old to unpack the library (before Safari 16.4, Chrome 103 or Firefox 113) | "The map could not be drawn here. Each stop's Map link still works." |
 

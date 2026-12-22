@@ -30,9 +30,10 @@ case "$page" in *-travel-site.html) ;; *) echo "inline-site-map: not a trip page
 { [ -f "$page" ] && [ ! -L "$page" ] && [ -r "$page" ] && [ -w "$page" ]; } \
   || { echo "inline-site-map: the page is not a regular file this can read and write: $page" >&2; exit 2; }
 
-out="$(mktemp "$page.XXXXXX")"
+cannot_write() { echo "inline-site-map: cannot write in the page's folder: $(dirname "$page")" >&2; exit 2; }
+out="$(mktemp "$page.XXXXXX" 2>/dev/null)" || cannot_write
 trap 'rm -f "$out"' EXIT
-cp -p "$page" "$out"   # the page's mode, which mktemp does not take
+cp -p "$page" "$out" || cannot_write   # the page's mode, which mktemp does not take
 
 rc=0
 perl -MDigest::SHA=sha256_hex -MIO::Compress::Gzip=gzip -MMIME::Base64=encode_base64 -MJSON::PP=decode_json -e '
@@ -54,19 +55,26 @@ perl -MDigest::SHA=sha256_hex -MIO::Compress::Gzip=gzip -MMIME::Base64=encode_ba
   my ($open, $close) = ("<!--tp:map-->", "<!--/tp:map-->");
   my $slots = () = $html =~ /\Q$open\E/g; my $ends = () = $html =~ /\Q$close\E/g;
   (my $own = $html) =~ s/\Q$open\E.*?\Q$close\E//s;
-  my @data = $own =~ m{<script\b[^>]*\bclass="map-data"[^>]*>(.*?)</script>}gs;
+  # A browser ends a script at </script in any case, whatever follows the name, so this does too.
+  my @data = $own =~ m{<script\b[^>]*\bclass="map-data"[^>]*>(.*?)</script[\s/>]}gis;
   stop(1, "the page loads a map library or tiles of its own (Leaflet, CARTO or a CDN copy); move each map to the form in reference/site-layout-spec.md, Maps, and take the old script, stylesheet and tile address out")
     if $own =~ /cartocdn\.com|\bL\.(?:map|tileLayer)\(|<(?:script|link)\b[^>]*(?:leaflet|maplibre|mapbox)/i;
-  my $zones = grep { grep { $_ eq "map-zone" } split } $own =~ /\bclass="([^"]*)"/g;
+  stop(1, "the page holds the map library but not $close after it, so its end cannot be found; put $close back after the last script the library brought, or take those scripts out and leave $open")
+    if $own =~ /\bid="tp-map-(?:css|js)"/;
+  my @class = map { split } $own =~ /\bclass="([^"]*)"/g;
+  my $zones = grep { $_ eq "map-zone" } @class; my $canvases = grep { $_ eq "map-canvas" } @class;
   if (!@data && !$zones && !$slots) { print "inline-site-map: the page has no map\n"; exit 3 }
   stop(1, "the page must hold $open exactly once, before <!--tp:version-->; it holds it $slots times") if $slots != 1;
   stop(1, "the page holds $close $ends times; it is written by this script, once") if $ends > 1;
   stop(1, "the page has $zones map zones and " . @data . " map-data blocks; each map holds one, in the form in reference/site-layout-spec.md, Maps") if $zones != @data;
+  stop(1, "the page has $zones map zones and $canvases elements of class map-canvas; each map holds one, in the form in reference/site-layout-spec.md, Maps") if $zones != $canvases;
   stop(1, "$open must come after every map") if rindex($html, "class=\"map-data\"") > index($html, $open);
   my $n = 0;
   for (@data) {
-    $n++; my $d = eval { decode_json($_) };
-    ref $d eq "HASH" or stop(1, "map $n: its map-data is not a JSON object");
+    $n++;
+    stop(1, "map $n: its map-data holds a <, which can end the data early in a browser; write it \\u003c") if /</;
+    my $d = eval { decode_json($_) };
+    ref $d eq "HASH" or stop(1, "map $n: its map-data is not a JSON object; a < in a name is written \\u003c");
     my @p = map { ref $_ eq "ARRAY" ? @$_ : () } @$d{qw(stops others)};
     @p or stop(1, "map $n: it has no stop to draw");
     for my $p (@p) {
@@ -79,7 +87,7 @@ perl -MDigest::SHA=sha256_hex -MIO::Compress::Gzip=gzip -MMIME::Base64=encode_ba
 
   sub pack_b64 { my $z; gzip(\$_[0], \$z, -Level => 9, -Minimal => 1) or stop(2, "could not compress the library"); return encode_base64($z, "") }
   my $fill = join "\n", $open,
-    "<style>.map-zone{position:relative;min-height:260px}.map-zone>.map-canvas{position:absolute;inset:0}.map-zone>.map-note{position:absolute;left:8px;top:8px;right:56px;margin:0;padding:6px 10px;background:#fff;color:#1a1a2e;font-size:13px;line-height:1.35;border-radius:4px;z-index:2}.map-zone>.map-note[hidden]{display:none}</style>",
+    "<style>:where(.map-zone){position:relative;min-height:260px}.map-zone{isolation:isolate}.map-zone>.map-canvas{position:absolute;inset:0}.map-zone>.map-note{position:absolute;left:8px;top:8px;right:56px;margin:0;padding:6px 10px;background:#fff;color:#1a1a2e;font-size:13px;line-height:1.35;border-radius:4px;z-index:2}.map-zone>.map-note[hidden]{display:none}</style>",
     "<script type=\"application/octet-stream\" id=\"tp-map-css\">" . pack_b64($file{"maplibre-gl.css"}) . "</script>",
     "<script type=\"application/octet-stream\" id=\"tp-map-js\">" . pack_b64($library) . "</script>",
     "<script>\n" . slurp("$assets/site-map.js") . "</script>", $close;
@@ -89,5 +97,5 @@ perl -MDigest::SHA=sha256_hex -MIO::Compress::Gzip=gzip -MMIME::Base64=encode_ba
 case "$rc" in 0) ;; 3) exit 0 ;; 1) exit 1 ;; *) exit 2 ;; esac
 
 if cmp -s "$page" "$out"; then echo "inline-site-map: already current"; exit 0; fi
-touch "$out"; mv -f "$out" "$page"
+{ touch "$out" && mv -f "$out" "$page"; } || cannot_write
 echo "inline-site-map: filled ($(wc -c < "$page" | tr -d ' ') bytes)"
