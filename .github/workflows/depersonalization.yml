@@ -22,9 +22,11 @@ name: Depersonalization
 # graded when they landed, and are read again without harm.
 #
 # AN ADDRESS IS REFUSED ON ANY DOMAIN, not on a list of mail providers, because a list
-# misses every provider nobody thought of, and a person's own domain. Four kinds pass: the
-# domains reserved for examples, the no-reply form, four service addresses named in
-# address_admitted below, and, for check 1 alone, whatever LICENSE and SECURITY.md hold.
+# misses every provider nobody thought of, and a person's own domain. A domain here is two
+# or more names joined by dots, each of letters a to z, digits and hyphens, the last of two
+# letters or more. Four kinds pass: the domains reserved for examples, the no-reply form,
+# four service addresses named in address_admitted below, and, for check 1 alone, whatever
+# LICENSE and SECURITY.md hold.
 #
 # A REFUSAL IS CLEARED BY REWRITING THE COMMIT, never by a later one that takes the value
 # out: that later commit leaves the first in the branch, and the merge publishes both.
@@ -32,16 +34,24 @@ name: Depersonalization
 # WHAT CHECKS 1 TO 3 CANNOT SEE.
 #   - An address written so that no pattern here takes it for one: split by markup, by an
 #     invisible character or over two lines; with spaces around its at sign, or with its
-#     dot encoded; with the at sign as a bare word before a domain whose dots are dots, or
-#     before a domain that is not a named provider's; with a quoted local part, or one that
-#     ends in a letter outside a to z; on a host with no top-level domain, or on a bare IP
-#     address.
-#   - A home path that is not the plain one: with nothing after the name, with a space in
-#     the name, with its slashes doubled backwards, escaped or percent-encoded, in capitals,
-#     as a tilde and a name, as the root user's home, as a system's temporary folder, or
-#     with its slashes turned into dashes, as some tools name a project's folder.
-#   - Text that is not stored as plain bytes: UTF-16, and whatever an archive, a PDF, an
-#     image or a video compresses. A binary file is read, as the bytes it holds.
+#     dot encoded; with its at sign as an HTML entity that lacks its semicolon, as `=40`, as
+#     an octal escape or as `\u{40}`; with the at sign as a bare word before a domain whose
+#     dots are dots, or before a domain that is not a named provider's; with a quoted local
+#     part, or one that ends in a letter outside a to z or in punctuation other than
+#     `. _ % + -`; on a host with no top-level domain, or on a bare IP address; or on a
+#     domain that holds any other character, such as a low line or a letter outside a to z,
+#     the Kelvin sign U+212A for a `k` among them, unless what stands before that character
+#     reads as a domain by itself.
+#   - A home path that is not the plain one: with nothing after the name; with a character
+#     in the name other than a letter a to z, a digit, `.`, `_` or `-`, such as a space, a
+#     letter outside a to z, or one of `+ , ' @ ~`; with two slashes before it; with its
+#     slashes doubled backwards, escaped or percent-encoded; in capitals; as a tilde and a
+#     name; as the root user's home; as a system's temporary folder; or with its slashes
+#     turned into dashes, as some tools name a project's folder.
+#   - Text that is not stored as plain bytes: UTF-16, a commit message in UTF-16 or UTF-7,
+#     and whatever an archive, a PDF, an image or a video compresses. A binary file is read,
+#     as the bytes it holds.
+#   - What follows a NUL byte in a commit message.
 #   - A look-alike at sign in a file's path, because git writes such a character there as an
 #     escape.
 #   - An address in LICENSE or SECURITY.md at the top of the tree, which check 1 leaves out
@@ -116,6 +126,8 @@ jobs:
   depersonalization:
     name: Personal-data gate
     runs-on: ubuntu-latest
+    # One freak line can take hours to read. A run this limit ends is not a pass.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -376,6 +388,13 @@ jobs:
             fi
           }
 
+          # The added paths of <names>, written to <out>, and those of them each rule refuses.
+          paths_scan() {  # paths_scan <names> <out> — writes <out>, <out>.email and <out>.path
+            paths_stage "$1" "$2"
+            addresses "$2" "$2.email"
+            home_paths "$2" "$2.path"
+          }
+
           # ── The count, commit by commit ─────────────────────────────────────────────
           # `<id> <n>` for each commit of <in>, n being its lines that match <pattern>.
           per_commit() {  # per_commit <in> <out> <pattern>
@@ -439,6 +458,14 @@ jobs:
             identity_in_form "$1"
           }
 
+          # What check 4 prints of an address it refuses: letters, digits and `@ . _ % + -`, and
+          # `?` for each byte of anything else. The field is whatever a commit's author wrote,
+          # and a runner takes some text in a log as a command to itself.
+          printable() {  # printable <address>
+            local LC_ALL=C
+            if [ -z "$1" ]; then printf '(empty)'; else printf '%s' "${1//[!A-Za-z0-9@._%+-]/?}"; fi
+          }
+
           # Grades <records>, four lines to a commit — its id, its parents, its author's
           # address, its committer's — and writes one `<id> <field> <address>` line to <hits>
           # for each address refused. Four lines rather than four fields of one, because an
@@ -459,13 +486,13 @@ jobs:
               fi
               id_commits=$((id_commits + 1))
               if ! identity_in_form "$author"; then
-                printf '%s author %s\n' "${id:0:12}" "${author:-(empty)}" >> "$2"
+                printf '%s author %s\n' "${id:0:12}" "$(printable "$author")" >> "$2"
               fi
               if [ "$committer" = "$host_committer" ]; then
                 id_host=$((id_host + 1))
                 case "$parents" in *' '*) id_host_merges=$((id_host_merges + 1)) ;; esac
               elif ! identity_in_form "$committer"; then
-                printf '%s committer %s\n' "${id:0:12}" "${committer:-(empty)}" >> "$2"
+                printf '%s committer %s\n' "${id:0:12}" "$(printable "$committer")" >> "$2"
               fi
             done < "$1"
           }
@@ -482,28 +509,31 @@ jobs:
           home_seg='home'
           planted_email="gate.selftest${at}gmail.com"
           planted_path="/${home_seg}/gate-selftest/notes"
+          mac_seg='Users'
 
-          # FIRE — a new SVG adding five lines, each carrying a planted value where a
+          # FIRE — a new SVG adding six lines, each carrying a planted value where a
           # chain that reads less than every byte of every added line would lose it:
           # after a NUL byte, plainly, in a line whose own text begins `++` (so that in
           # the diff it has exactly the shape of a `+++ b/<path>` file header), and after
-          # a byte that is invalid in UTF-8. A text file's NUL can reach a diff, because
+          # a byte that is invalid in UTF-8; and a home path under the other of the two folders
+          # the rule names. A text file's NUL can reach a diff, because
           # git looks for one only in a file's first 8,000 bytes. printf's format string
           # writes the NUL and the invalid byte (octal 351), since a shell variable
-          # cannot hold a NUL. Five added content lines; the email check reports two of
-          # them and the path check three.
+          # cannot hold a NUL. Six added content lines; the email check reports two of
+          # them and the path check four.
           {
             printf '%s\n' \
               'diff --git a/fig.svg b/fig.svg' \
               'new file mode 100644' \
               '--- /dev/null' \
               '+++ b/fig.svg' \
-              '@@ -0,0 +1,5 @@'
+              '@@ -0,0 +1,6 @@'
             printf '+<desc>\000 kept for %s</desc>\n' "$planted_email"
             printf '%s\n' \
               "+<text x=\"8\" y=\"16\">write to ${planted_email}</text>" \
               "+<text x=\"8\" y=\"32\">notes kept in ${planted_path}</text>" \
-              "+++ b${planted_path}"
+              "+++ b${planted_path}" \
+              "+<text x=\"8\" y=\"48\">notes kept in /${mac_seg}/gate-selftest/notes</text>"
             printf '+<desc>\351 %s</desc>\n' "$planted_path"
           } > "$work/fire.diff"
 
@@ -537,7 +567,10 @@ jobs:
 
           # SHAPES — one line for each form an address is refused in, and nothing else on it,
           # so that a form the rule stopped taking is one line short. The domain nobody lists
-          # stands under a top-level name that does not exist. NEAR — lines that come close
+          # stands under a top-level name that does not exist, and so does one of two letters.
+          # Three lines stand just outside an exception or a list of one: a domain that ends in
+          # a reserved name after a hyphen, a person's name at the host's own domain, and a
+          # second provider spelled with words. NEAR — lines that come close
           # and must pass: a reserved domain, the no-reply form and the four services, and an
           # at sign that belongs to no address.
           who='gate.selftest'
@@ -551,6 +584,7 @@ jobs:
             "${who}\\${at}${unlisted}" "${who}%40${unlisted}" "${who}%2540${unlisted}" "${who}&#64;${unlisted}" \
             "${who}&#x40;${unlisted}" "${who}&commat;${unlisted}" "${who}\\u0040${unlisted}" "${who}\\x40${unlisted}" \
             "${who}＠${unlisted}" "${who}﹫${unlisted}" "${who} (at) gmail (dot) com" "${who}[at]gmail.com" "${who} at gmail dot com" "${who} AT GMAIL DOT COM" \
+            "${who}${at}gate--selftest.zz" "${who}${at}gate--selftest-example.org" "${who}${at}github.com" "${who} (at) yahoo (dot) com" \
             > "$work/shapes.diff"
           as_diff \
             "${who}${at}Example.org" "${who}${at}mail.example.com" "${who}${at}gate.invalid" "${who}%40example.net" \
@@ -569,7 +603,8 @@ jobs:
           #   - a line added, and a commit that removes it again;
           #   - a file the repository's own attributes hide, and a binary file;
           #   - an address in LICENSE, which check 1 leaves out, on a commit that changes
-          #     nothing else, and one under a folder named SECURITY.md, which it does not;
+          #     nothing else; and three it does not leave out: under a folder named SECURITY.md,
+          #     in a SECURITY.md that is not at the top of the tree, and in a file's name;
           #   - a file renamed into a planted path, a file turned into a symbolic link to one,
           #     and a submodule at one that .gitmodules hides;
           #   - a conflict resolved with a line neither side had, beside a file the other side
@@ -594,7 +629,7 @@ jobs:
             commit main 4 'from :3';                file 100644 .gitattributes '*.md -diff'; file 100644 hidden.md "$own"
             commit main 5 'from :4' 'M 100644 inline figure.bin' 'data <<END'; printf 'a\000b %s\n' "$planted_path"; echo END
             commit main 6 'from :5';                file 100644 LICENSE "$own"
-            commit main 16 'from :6';               file 100644 SECURITY.md/note.txt "$own"
+            commit main 16 'from :6';               file 100644 SECURITY.md/note.txt "$own"; file 100644 docs/SECURITY.md "$own"; file 100644 "$own.txt" named
             commit main 7 'from :16' "R keep.txt ${planted_path#/}.txt"
             commit main 8 'from :7';                file 120000 turned "$planted_path"
             commit main 9 'from :8';                file 100644 .gitmodules '[submodule "s"]' "path = ${planted_path#/}" 'url = ./s' 'ignore = all'
@@ -615,12 +650,11 @@ jobs:
           read_commits "$repo" start..main "$work/fix"
           content_scan "$work/fix.patch" email addresses "$contact_homes"
           content_scan "$work/fix.patch" path home_paths
-          paths_stage "$work/fix.names" "$work/fix.paths"
-          home_paths "$work/fix.paths" "$work/fix.paths.path"
+          paths_scan "$work/fix.names" "$work/fix.paths"
           per_commit "$work/fix.paths" "$work/fix.paths.got" '^/'
           per_commit "$work/fix.patch" "$work/fix.paths.want" '^new file mode '
           if same_counts "$work/fix.ids" "$work/fix.paths.got" "$work/fix.paths.want"; then paths=agrees; else paths=differs; fi
-          read="READ commits=$(lines_in "$work/fix.ids") email=$(lines_in "$work/fix.patch.email") path=$(lines_in "$work/fix.patch.path") names=$(lines_in "$work/fix.paths.path") paths=$paths three=$(many_parents "$repo" start..three)"
+          read="READ commits=$(lines_in "$work/fix.ids") email=$(lines_in "$work/fix.patch.email") path=$(lines_in "$work/fix.patch.path") names=$(lines_in "$work/fix.paths.path") named-email=$(lines_in "$work/fix.paths.email") paths=$paths three=$(many_parents "$repo" start..three)"
 
           # COUNT — the count agrees on that read. It does not once a commit is taken out of
           # both what was read and git's own count, so that only the list of commits can tell; nor
@@ -642,13 +676,16 @@ jobs:
           counted="$work/fix.numstat"
           count="COUNT whole=$(count_of "$whole" "$counted") less-commit=$(count_of "$work/less-commit" "$work/less-commit.numstat") less-file=$(count_of "$work/less-file" "$counted") moved-line=$(count_of "$work/moved-line" "$counted") unread-file=$(count_of "$work/less-file" "$work/unread.numstat")"
 
-          # ID-FIRE — fifteen commits, each carrying exactly one address check 4 must refuse.
+          # ID-FIRE — seventeen commits, each carrying exactly one address check 4 must refuse.
           # Each commit's id opens with the field that must be refused, so the count below
           # holds an arm to its own field: a rule that refused the wrong one, or refused one
           # address twice while passing another, cannot reach the wanted count. The ids and the
           # no-reply values are not real: GitHub issues no account the id 0 and no login a
           # doubled hyphen. An address the rule must take beside the one it must refuse is
           # the in-form value, and the host's address is written only where it is the subject.
+          # Two of them hold text a runner would take as a command, one of those after a carriage
+          # return; `printed` counts the lines that hold nothing but what check 4 may print.
+          mark='#'
           id_record() { printf '%s\n' "$1" "$2" "$3" "$4"; }  # <id> <parents> <author> <committer>
           {
             id_record author-01 p "outside${at}example.org" "$in_form"
@@ -659,6 +696,7 @@ jobs:
             id_record author-06 p "0+gate--selftest${at}USERS.NOREPLY.GITHUB.COM" "$in_form"
             id_record author-07 p "${planted_email}${at}${form}" "$in_form"
             id_record author-08 p "" "$in_form"
+            id_record author-09 p "${mark}${mark}[error]outside${at}example.org" "$in_form"
             id_record committer-01 p "$in_form" "outside${at}example.org"
             id_record committer-02 p "$in_form" "${host_committer}.example.org"
             id_record committer-03 p "$in_form" "x-${host_committer}"
@@ -666,10 +704,12 @@ jobs:
             id_record committer-05 p "$in_form" "0+gate--selftest${at}${form}.example.org"
             id_record committer-06 p "$in_form" "0+gate--selftest${at}noreply.github.com"
             id_record committer-07 p "$in_form" ""
+            id_record committer-08 p "$in_form" "outside${at}example.org"$'\r''::error::x'
           } > "$work/id-fire"
           identity_scan "$work/id-fire" "$work/id-fire.hits"
           id_fire_own="$(awk 'index($1, $2) == 1 && !seen[$1]++ { n++ } END { print n + 0 }' < "$work/id-fire.hits")"
-          id_fire="ID-FIRE commits=$id_commits refused=$(lines_in "$work/id-fire.hits") own-field=$id_fire_own"
+          id_fire_printed="$(LC_ALL=C awk '/^[a-z]+-[0-9]+ [a-z]+ ([A-Za-z0-9@._%+?-]+|[(]empty[)])$/ { n++ } END { print n + 0 }' < "$work/id-fire.hits")"
+          id_fire="ID-FIRE commits=$id_commits refused=$(lines_in "$work/id-fire.hits") own-field=$id_fire_own printed=$id_fire_printed"
 
           # ID-QUIET — eight commits it must pass: the form with and without an id, a bot in
           # both, the host committer on a merge and on single-parent commits, a root commit
@@ -689,7 +729,7 @@ jobs:
 
           grep_version="$(grep --version | sed -n 1p)"
           measured="FIRE added=$(lines_in "$work/fire.diff.path.added") email=$(lines_in "$work/fire.diff.email") path=$(lines_in "$work/fire.diff.path"); QUIET added=$(lines_in "$work/quiet.diff.path.added") email=$(lines_in "$work/quiet.diff.email") path=$(lines_in "$work/quiet.diff.path"); $shapes; $near; $read; $count; $id_fire; $id_quiet"
-          wanted='FIRE added=5 email=2 path=3; QUIET added=2 email=0 path=0; SHAPES lines=22 refused=22; NEAR lines=18 refused=0; READ commits=14 email=6 path=2 names=2 paths=agrees three=1; COUNT whole=agrees less-commit=differs less-file=differs moved-line=differs unread-file=differs; ID-FIRE commits=15 refused=15 own-field=15; ID-QUIET commits=8 refused=0 host=3 host-merges=1'
+          wanted='FIRE added=6 email=2 path=4; QUIET added=2 email=0 path=0; SHAPES lines=26 refused=26; NEAR lines=18 refused=0; READ commits=14 email=7 path=2 names=2 named-email=1 paths=agrees three=1; COUNT whole=agrees less-commit=differs less-file=differs moved-line=differs unread-file=differs; ID-FIRE commits=17 refused=17 own-field=17 printed=17; ID-QUIET commits=8 refused=0 host=3 host-merges=1'
           if [ "$measured" != "$wanted" ]; then
             echo "::error::control failed on ${grep_version} — measured ${measured}; wanted ${wanted}. Checks 1 to 4 cannot be trusted to read what they are given, so nothing was scanned."
             exit 1
@@ -725,7 +765,7 @@ jobs:
           # The paths this range adds, for checks 1 and 2 both, held to the count of new files
           # git's patch shows: `T` is a path that turned into another kind of file, which the
           # patch shows as a new file too.
-          paths_stage "$work/range.names" "$work/range.paths"
+          paths_scan "$work/range.names" "$work/range.paths"
           per_commit "$work/range.paths" "$work/range.paths.got" '^/'
           per_commit "$work/range.patch" "$work/range.paths.want" '^new file mode '
           counts_agree "$work/range.paths.got" "$work/range.paths.want" "checks 1 and 2, on added paths,"
@@ -737,7 +777,6 @@ jobs:
           per_commit "$work/range.patch.email.added" "$work/email.got" '^[+]'
           git_counts "$work/range.numstat" "$work/email.want" "$contact_homes"
           counts_agree "$work/email.got" "$work/email.want" "check 1"
-          addresses "$work/range.paths" "$work/range.paths.email"
           if [ -s "$work/range.patch.email" ] || [ -s "$work/range.paths.email" ]; then
             echo "::error::personal email address found in a line or a file path a commit adds (allowed only in LICENSE / SECURITY.md)"
             show_hits "$work/range.patch.email.added" "$work/range.patch.email"
@@ -752,7 +791,6 @@ jobs:
           per_commit "$work/range.patch.path.added" "$work/path.got" '^[+]'
           git_counts "$work/range.numstat" "$work/path.want"
           counts_agree "$work/path.got" "$work/path.want" "check 2"
-          home_paths "$work/range.paths" "$work/range.paths.path"
           if [ -s "$work/range.patch.path" ] || [ -s "$work/range.paths.path" ]; then
             echo "::error::OS user-home path (/Users/<name>/ or /home/<name>/) found in a line or a file path a commit adds"
             show_hits "$work/range.patch.path.added" "$work/range.patch.path"
