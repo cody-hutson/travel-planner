@@ -1395,12 +1395,13 @@ _GUARD_BLOCK='zzguardblockzz'
 _GUARD_BLOCK_TAGS='p|div|h[1-6]|li|tr|td|th|dt|dd|section|article|header|footer|aside|nav|main|ul|ol|dl|table|blockquote|figure|figcaption|br|hr|form|fieldset|pre'
 
 # The two classes of character the build-source check and the added readings drop, as their UTF-8 bytes in
-# octal, generated from the Unicode 17.0 database (the code points are listed in the FOLDING comment inside
-# _build_source_hits): category Cf, and property Default_Ignorable_Code_Point less Cf, so the two are disjoint
+# octal, generated from the Unicode 17.0 database (the code points are listed in the comment above
+# _GUARD_LABEL_AWK): category Cf, and property Default_Ignorable_Code_Point less Cf, so the two are disjoint
 # and together are the union of the two properties at that version. A code point a later Unicode version adds
 # to either property is outside them.
-# ONE definition: _build_source_hits drops both before it compares, and the guard's added readings drop both,
-# raw or written as a reference (_guard_fold_invisible). Octal, so the text names the same bytes to awk
+# ONE definition: fold(), in _GUARD_LABEL_AWK, drops both from every line a label is read on and from everything
+# the build-source check compares, and the guard's added readings drop both, raw or written as a reference
+# (_guard_fold_invisible). Octal, so the text names the same bytes to awk
 # and to perl on every host (M10h).
 _GUARD_CF_OCTAL='\302\255|\330[\200-\205\234]|\333\235|\334\217|\340\242[\220\221]|\340\243\242|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\244\246-\257]|\357\273\277|\357\277[\271-\273]|\360\221\202\275|\360\221\203\215|\360\223\220[\260-\277]|\360\233\262[\240-\243]|\360\235\205[\263-\272]|\363\240\200[\201\240-\277]|\363\240\201[\200-\277]'
 _GUARD_DI_OCTAL='\315\217|\341\205[\237\240]|\341\236[\264\265]|\341\240[\213-\215\217]|\342\201\245|\343\205\244|\357\270[\200-\217]|\357\276\240|\357\277[\260-\270]|\363\240\200[\200\202-\237]|\363\240[\202-\277][\200-\277]'
@@ -2448,6 +2449,7 @@ _guard_limb_rules() { # <limb> <artifact-scope>
 #      key is corpus text and must not silently become a pattern. It also makes the match
 #      exact rather than prefixed — `person:` does not match a `personal:` line.
 #   4. An explicit `return 0`, the same `set -e` adaptation fence_block documents above.
+# Both checks reach it through _guard_source_key (below), which first rules out a file whose key it would not see.
 _guard_frontmatter_key() { # <file> <key> -> one line per occurrence
   awk -v K="$2" '
     NR == 1  { if ($0 != "---") exit 0; inb = 1; next }
@@ -2459,11 +2461,153 @@ _guard_frontmatter_key() { # <file> <key> -> one line per occurrence
   return 0
 }
 
+# ── ONE READ OF A VALUE SOURCE (#2408) ───────────────────────────────────────
+# The page guard (nonpublishable_values) and the source check (_field_class_values, _build_source_hits) take the
+# class from the same files: the derived model, the traveller files and the person records those name. What they
+# share of that read is defined here, once, so a shape one of them reads the other reads too.
+#
+# _GUARD_LABEL_AWK — how a line is read as a label. Run under LC_ALL=C: every multibyte character is named by its
+# UTF-8 bytes in octal, so the read is byte-exact on every host and awk.
+#   fold(s)         the folding the source check states. Each class is generated from the Unicode 17.0 database
+#                   and grouped by leading bytes: category Cf (U+00AD, U+0600–U+0605, U+061C, U+06DD, U+070F,
+#                   U+0890–U+0891, U+08E2, U+180E, U+200B–U+200F, U+202A–U+202E, U+2060–U+2064, U+2066–U+206F,
+#                   U+FEFF, U+FFF9–U+FFFB, U+110BD, U+110CD, U+13430–U+1343F, U+1BCA0–U+1BCA3,
+#                   U+1D173–U+1D17A, U+E0001, U+E0020–U+E007F) and property Default_Ignorable_Code_Point less Cf
+#                   (U+034F, U+115F–U+1160, U+17B4–U+17B5, U+180B–U+180D, U+180F, U+2065, U+3164, U+FE00–U+FE0F,
+#                   U+FFA0, U+FFF0–U+FFF8, U+E0000, U+E0002–U+E001F, U+E0080–U+E0FFF) dropped, a code point a
+#                   later version adds to either being outside them; category Zs bar U+0020 (U+00A0, U+1680,
+#                   U+2000–U+200A, U+202F, U+205F, U+3000) read as a space; the colon set read as `:`; a
+#                   backslash before a colon stripped; full-width and Arabic-Indic digits read as ASCII digits.
+#   label_of(s)     the folded line with every leading list marker, task box, blockquote marker and heading
+#                   marker taken off, in any order, and all emphasis: how a bound line and a value-source line
+#                   are both read for a label.
+#   narrow_label(s) the line as the four value parses strip it: one `-`, `*` or `+` bullet, and every `**`.
+#   after_colon(s)  what follows the first colon of the line as written, the emphasis around it taken off.
+_GUARD_LABEL_AWK='
+    function fold(s,   k) {
+      if (!(10 in FWD)) {
+        split("\357\274\220 \357\274\221 \357\274\222 \357\274\223 \357\274\224 \357\274\225 \357\274\226 \357\274\227 \357\274\230 \357\274\231", FWD, " ")
+        split("\331\240 \331\241 \331\242 \331\243 \331\244 \331\245 \331\246 \331\247 \331\250 \331\251", AID, " ")
+      }
+      gsub(/'"$_GUARD_CF_OCTAL"'/, "", s)
+      gsub(/'"$_GUARD_DI_OCTAL"'/, "", s)
+      gsub(/\302\240|\341\232\200|\342\200[\200-\212\257]|\342\201\237|\343\200\200/, " ", s)
+      gsub(/\313\220|\326\211|\327\203|\342\210\266|\352\236\211|\357\270\223|\357\271\225|\357\274\232/, ":", s)
+      gsub(/\\:/, ":", s)
+      for (k = 1; k <= 10; k++) { gsub(FWD[k], k - 1, s); gsub(AID[k], k - 1, s) }
+      return s
+    }
+    function label_of(s,   was) {
+      s = fold(s)
+      do {
+        was = s
+        sub(/^[ \t]*(>[ \t]*)*/, "", s)
+        sub(/^#+[ \t]+/, "", s)
+        sub(/^([-*+]|[0-9]+[.)])[ \t]+/, "", s)
+        sub(/^\[[ xX]\][ \t]+/, "", s)
+      } while (s != was)
+      gsub(/[*_]/, "", s)
+      sub(/^[ \t]+/, "", s)
+      return s
+    }
+    function narrow_label(s) {
+      sub(/^[ \t]*[-*+][ \t]+/, "", s); gsub(/\*\*/, "", s); sub(/^[ \t]+/, "", s)
+      return s
+    }
+    function after_colon(s) {
+      if (!match(s, /:|\313\220|\326\211|\327\203|\342\210\266|\352\236\211|\357\270\223|\357\271\225|\357\274\232/)) return ""
+      s = substr(s, RSTART + RLENGTH)
+      sub(/^[ \t]*[*_]+/, "", s); sub(/[*_]+[ \t]*$/, "", s)
+      return s
+    }
+'
+
+# _guard_label_lines <file> <selectors, space-joined> -> the file as its value parses read it: a leading UTF-8
+# byte-order mark and trailing carriage returns removed, and, beside each line that is a declared label to
+# label_of and not to narrow_label, that field again in the parses' own form, `- <selector>: <value>`. So the
+# parses and field_hit read the wide grammar unchanged. The line itself is kept, so no record it already gave is
+# lost; the added line follows it, so a wrapped value still continues, save at a heading, which it goes ahead of,
+# because a `#` heading ends the model entry the field belongs to.
+_guard_label_lines() { # <file> <selectors, space-joined>
+  LC_ALL=C awk -v SELS="$2" "$_GUARD_AWK_HELPERS$_GUARD_LABEL_AWK"'
+    BEGIN { n = split(SELS, S, " ") }
+    {
+      if (NR == 1) sub(/^\357\273\277/, "")
+      sub(/\r+$/, "")
+      plain = narrow_label($0); lab = label_of($0); added = ""
+      for (i = 1; i <= n; i++) {
+        if (field_hit(plain, S[i])) break
+        if (field_hit(lab, S[i])) { added = "- " S[i] ":" after_colon($0); break }
+      }
+      if (added != "" && /^#/) print added
+      print
+      if (added != "" && !/^#/) print added
+    }' "$1"
+}
+
+# _guard_source_bytes <file> — 0 when a file's lines can be read as text; 1 when it cannot be opened, opens with a
+# UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed, which
+# every reader here would take for part of one line though a Markdown renderer ends a line there. Decided by the
+# bytes, so no host's awk moves it. Applied to every bound file and to every value source the source check reads,
+# and to every file either check reads a reference from.
+_guard_source_bytes() { # <file>
+  LC_ALL=C perl -e 'open(my $f, "<:raw", $ARGV[0]) or exit 1; local $/; my $t = <$f>; defined $t or $t = "";
+    exit(($t =~ /\A(?:\xFF\xFE|\xFE\xFF|\x00\x00\xFE\xFF)/ or index($t, "\0") >= 0 or $t =~ /\r(?!\n)/) ? 1 : 0)' "$1"
+}
+
+# _guard_source_key <file> <key> -> every value of a reference key, one per line, as _guard_frontmatter_key reads
+# them, once the file is known to hide none.
+#   0  read; an empty output is a file that carries no such key
+#   1  the file fails _guard_source_bytes, or could not be read
+#   2  the front-matter check failed: the key might be written where the reader does not see it. The number of the
+#      first line that failed is printed in place of a value.
+# The file is read with a leading UTF-8 byte-order mark and trailing carriage returns removed, and a line that is
+# `---` followed only by spaces or tabs read as `---`, so a file saved with any of these resolves as its plain
+# twin does. THE FRONT-MATTER CHECK. Front matter opening on the first line passes when every line up to the next
+# `---`, or to the end where none closes it, is blank (spaces or tabs only), a comment (spaces or tabs, then `#`),
+# or a plain key line — at column 0 a letter, digit or `_`, then letters, digits, `_`, `.` or `-`, then a colon
+# followed by a space, a tab or the line's end — and none holds U+0085, U+2028 or U+2029, which a YAML 1.1 reader
+# takes as line breaks. On such lines the top-level keys are exactly the literal keys, and the reader reads every
+# one. A `...` line is not a closer, so it fails; the body, after the closer, is not read. Any other file has no
+# front matter on its first line, a version-0 file (reference/data-architecture.md § 7.2), and is read whole: a
+# line fails when it holds a minted person id — P, the shape _GUARD_PERSON_KEY_GLOB names, read as a pattern,
+# every character of which is a literal or a bracket expression — or when it opens with the key, indented or
+# quoted, and carries a value on it (rule (b)); and where that value is empty, the next line that is neither blank
+# nor a comment fails if it is indented or a sequence entry. The key is matched by index(), never as a pattern.
+_guard_source_key() { # <file> <key>
+  local sk_out sk_rc
+  _guard_source_bytes "$1" || return 1
+  sk_out="$(LC_ALL=C awk -v K="$2" -v P="$_GUARD_PERSON_KEY_GLOB" '
+    function keyed(s,  r) {
+      sub(/^[ \t]+/, "", s); sub(/^["\047]/, "", s)
+      if (index(s, K) != 1) return 0
+      r = substr(s, length(K) + 1); sub(/^["\047]/, "", r); sub(/^[ \t]+/, "", r)
+      return (substr(r, 1, 1) == ":")
+    }
+    function fail() { if (!bad) bad = NR }
+    { if (NR == 1) sub(/^\357\273\277/, ""); sub(/\r+$/, ""); sub(/^---[ \t]+$/, "---"); L[NR] = $0 }
+    NR == 1 { if ($0 == "---") { fm = 1; next }; v0 = 1 }
+    fm && $0 == "---" { fm = 0; next }
+    fm && /\302\205|\342\200\250|\342\200\251/ { fail() }
+    fm && !(/^[ \t]*$/ || /^[ \t]*#/ || /^[A-Za-z0-9_][A-Za-z0-9_.-]*:([ \t]|$)/) { fail() }
+    v0 && $0 ~ P { fail() }
+    /^[ \t]*$/ || /^[ \t]*#/ { next }
+    pend { if (/^[ \t]/ || /^-[ \t]/ || $0 == "-") fail(); pend = 0 }
+    v0 && keyed($0) { if (substr($0, index($0, ":") + 1) ~ /^[ \t]*$/) pend = 1; else fail() }
+    END { if (bad) { print bad; exit 3 }; for (i = 1; i <= NR; i++) print L[i] }' "$1")" && sk_rc=0 || sk_rc=$?
+  case "$sk_rc" in
+    0) _guard_frontmatter_key - "$2" <<<"$sk_out" ;;
+    3) printf '%s' "$sk_out"; return 2 ;;
+    *) return 1 ;;
+  esac
+}
+
 nonpublishable_values() { # <trip_dir> [site_html]
   local trip_dir="${1:-}" site_html="${2:-}" model out rc zprobe zout zn
   local model_epoch profile_epoch render_epoch pf pout prc had_profiles=0
   local decl_rows decl_n decl_cand decl_eval esel erule mfields mrules pfields prules
-  local rfields rrules rout rrc recs="" rtab refs rkey rstore rfile rmerge rtarget record_epoch
+  local rfields rrules rout rrc recs="" rtab refs rkey rstore rfile rmerge rtarget rhop krc record_epoch
+  local mtext ptext rtext pidx=0
   local zprobe zout zn
   if [ -z "$trip_dir" ]; then
     warn "guard: the non-publishable class needs a trip dir and none was given"; return 2
@@ -2538,7 +2682,7 @@ nonpublishable_values() { # <trip_dir> [site_html]
   if [ -d "$trip_dir/travelers" ]; then
     for pf in "$trip_dir"/travelers/*.md; do
       [ -e "$pf" ] || continue
-      had_profiles=1
+      had_profiles=1; pidx=$((pidx + 1))
       if [ ! -f "$pf" ] || [ ! -r "$pf" ]; then
         warn "guard: a per-traveler profile is not a readable regular file — the class cannot be determined"; return 2
       fi
@@ -2569,7 +2713,14 @@ nonpublishable_values() { # <trip_dir> [site_html]
       #   • every branch either continues the loop or returns 2. No branch here returns 0,
       #     which is the one-line proof that no ordering of the source set can turn an
       #     UNDETERMINED verdict into a clean one.
-      refs="$(_guard_frontmatter_key "$pf" "$_GUARD_REF_KEY")"
+      #   • THE READ IS THE SOURCE CHECK'S (_guard_source_key), so a profile whose reference
+      #     might go unread is UNDETERMINED here as it is there, never a profile with none.
+      refs="$(_guard_source_key "$pf" "$_GUARD_REF_KEY")" && krc=0 || krc=$?
+      case "$krc" in
+        0) ;;
+        2) warn "guard: per-traveler profile $pidx, in name order, might hold a '$_GUARD_REF_KEY:' reference this guard cannot read (line ${refs:-?}) — it cannot be ruled out, so the class is UNDETERMINED, not empty"; return 2 ;;
+        *) warn "guard: per-traveler profile $pidx, in name order, cannot be read as UTF-8 text with LF or CRLF line endings — the class is UNDETERMINED, not empty"; return 2 ;;
+      esac
       # NOT-REFERENCING / TOMBSTONED: NO STORE READ IS ATTEMPTED. This `continue` is what
       # keeps an absent store from degrading a trip that references nothing — with no
       # reference, no read is attempted, so there is nothing to fail. That is the rule in
@@ -2613,7 +2764,12 @@ nonpublishable_values() { # <trip_dir> [site_html]
       # THE STUB IS A SOURCE, NOT A POINTER. A merge stub's own bytes decide which record
       # answers, so an edit to the stub changes the class; stat-ing only the target would
       # leave a re-point invisible. Both join the source set.
-      rmerge="$(_guard_frontmatter_key "$rfile" "$_GUARD_MERGE_KEY")"
+      rmerge="$(_guard_source_key "$rfile" "$_GUARD_MERGE_KEY")" && krc=0 || krc=$?
+      case "$krc" in
+        0) ;;
+        2) warn "guard: person record $rkey might hold a '$_GUARD_MERGE_KEY:' key this guard cannot read (line ${rmerge:-?}) — a redirect cannot be ruled out, so the class is UNDETERMINED, not empty"; return 2 ;;
+        *) warn "guard: person record $rkey cannot be read as UTF-8 text with LF or CRLF line endings — the class is UNDETERMINED, not empty"; return 2 ;;
+      esac
       if [ -n "$rmerge" ]; then
         if [ "$(awk 'NF { c++ } END { print c + 0 }' <<<"$rmerge")" -ne 1 ]; then
           warn "guard: person record $rkey carries more than one '$_GUARD_MERGE_KEY:' key — the chain is MALFORMED, so the class is UNDETERMINED, not empty"; return 2
@@ -2630,7 +2786,11 @@ nonpublishable_values() { # <trip_dir> [site_html]
         # The THIRD EDGE. The chain grammar stops at depth 1, so a target that itself
         # redirects is MALFORMED rather than a hop to follow. This branch is also what
         # refuses a cycle, which is why no visited-set appears above.
-        if [ -n "$(_guard_frontmatter_key "$rtarget" "$_GUARD_MERGE_KEY")" ]; then
+        rhop="$(_guard_source_key "$rtarget" "$_GUARD_MERGE_KEY")" && krc=0 || krc=$?
+        if [ "$krc" -ne 0 ]; then
+          warn "guard: person record $rmerge might hold a second '$_GUARD_MERGE_KEY:' hop this guard cannot read — it cannot be ruled out, so the class is UNDETERMINED, not empty"; return 2
+        fi
+        if [ -n "$rhop" ]; then
           warn "guard: person record $rmerge is itself a redirect — a second '$_GUARD_MERGE_KEY:' hop is MALFORMED, so the class is UNDETERMINED, not empty"; return 2
         fi
         recs="$recs
@@ -2659,9 +2819,10 @@ $rmerge	$rtarget"
     fi
   fi
 
-  out="$(awk -v F="$GUARD_NGRAM" -v ENUM="$_GUARD_NEED_ENUM" -v RESERVED="$_GUARD_RESERVED_KEYS" \
+  mtext="$(_guard_label_lines "$model" "$mfields" 2>/dev/null)" \
+    && out="$(awk -v F="$GUARD_NGRAM" -v ENUM="$_GUARD_NEED_ENUM" -v RESERVED="$_GUARD_RESERVED_KEYS" \
             -v ESEL="$esel" -v ERULE="$erule" -v EFIELDS="$mfields" -v EFRULES="$mrules" \
-            "$_GUARD_AWK_HELPERS$_GUARD_MODEL_AWK" "$model" 2>/dev/null)" && rc=0 || rc=$?
+            "$_GUARD_AWK_HELPERS$_GUARD_MODEL_AWK" <<<"$mtext" 2>/dev/null)" && rc=0 || rc=$?
   case "$rc" in
     0) ;;
     3) warn "guard: no '## <Name>' entry was recognized in $model — the derived-model format has drifted, so the class is UNDETERMINED, not empty"; return 2 ;;
@@ -2689,7 +2850,8 @@ $rmerge	$rtarget"
   # the projection of them — the rows whose declared artifact-scope is the profile class.
   # The label shape is the same one the model parse binds to — the intake template writes
   # each field as a bulleted, bold-emphasised label followed by a colon and the value — so
-  # the same two lines of label handling serve both, and the placeholder brackets of an
+  # the same two lines of label handling serve both, on the lines _guard_label_lines gives,
+  # and the placeholder brackets of an
   # unfilled form are
   # removed by clean() and rejected by stated(). The locator is "profile N", never the
   # file name: a file under travelers/ is named for the traveler, and naming them would
@@ -2700,29 +2862,33 @@ $rmerge	$rtarget"
   # than of this code: an entry-limb subject has no profile file anywhere by
   # construction, so no row scopes that limb to this artifact class.
   if [ "$had_profiles" -eq 1 ]; then
-    pout="$(awk -v F="$GUARD_NGRAM" -v ENUM="$_GUARD_NEED_ENUM" \
-                -v PFIELDS="$pfields" -v PFRULES="$prules" "$_GUARD_AWK_HELPERS"'
-      BEGIN { pfn = split(PFIELDS, pf, " "); pfr = split(PFRULES, pr, " ") }
-      FNR == 1 { idx++ }
-      {
-        lab = $0
-        sub(/^[ \t]*[-*+][ \t]+/, "", lab)
-        gsub(/\*\*/, "", lab)
-        sub(/^[ \t]+/, "", lab)
-        for (i = 1; i <= pfn; i++) {
-          if (field_hit(lab, pf[i])) {
-            val = lab; sub(/^[^:]*:[ \t]*/, "", val); val = clean(val)
-            if (stated(val)) printf "field\tprofile %d / %s\t%s\t%s\n", idx, pf[i], rule_for(pr[i], val), val
-            break
+    pidx=0
+    for pf in "$trip_dir"/travelers/*.md; do
+      pidx=$((pidx + 1))
+      ptext="$(_guard_label_lines "$pf" "$pfields" 2>/dev/null)" \
+        && pout="$(awk -v F="$GUARD_NGRAM" -v ENUM="$_GUARD_NEED_ENUM" -v idx="$pidx" \
+                  -v PFIELDS="$pfields" -v PFRULES="$prules" "$_GUARD_AWK_HELPERS"'
+        BEGIN { pfn = split(PFIELDS, pf, " "); pfr = split(PFRULES, pr, " ") }
+        {
+          lab = $0
+          sub(/^[ \t]*[-*+][ \t]+/, "", lab)
+          gsub(/\*\*/, "", lab)
+          sub(/^[ \t]+/, "", lab)
+          for (i = 1; i <= pfn; i++) {
+            if (field_hit(lab, pf[i])) {
+              val = lab; sub(/^[^:]*:[ \t]*/, "", val); val = clean(val)
+              if (stated(val)) printf "field\tprofile %d / %s\t%s\t%s\n", idx, pf[i], rule_for(pr[i], val), val
+              break
+            }
           }
         }
-      }
-    ' "$trip_dir"/travelers/*.md 2>/dev/null)" && prc=0 || prc=$?
-    if [ "${prc:-0}" -ne 0 ]; then
-      warn "guard: the per-traveler profiles under $trip_dir/travelers could not be parsed (exit $prc) — the class is undetermined"; return 2
-    fi
-    [ -z "$pout" ] || out="${out:+$out
+      ' <<<"$ptext" 2>/dev/null)" && prc=0 || prc=$?
+      if [ "${prc:-0}" -ne 0 ]; then
+        warn "guard: the per-traveler profiles under $trip_dir/travelers could not be parsed (exit $prc) — the class is undetermined"; return 2
+      fi
+      [ -z "$pout" ] || out="${out:+$out
 }$pout"
+    done
   fi
 
   # ── durable sources (CD-4) ─────────────────────────────────────────────────
@@ -2748,7 +2914,8 @@ $rmerge	$rtarget"
     rtab="$(printf '\t')"
     while IFS="$rtab" read -r rkey rfile; do
       [ -n "$rfile" ] || continue
-      rout="$(awk -v F="$GUARD_NGRAM" -v ENUM="$_GUARD_NEED_ENUM" -v RKEY="$rkey" \
+      rtext="$(_guard_label_lines "$rfile" "$rfields" 2>/dev/null)" \
+        && rout="$(awk -v F="$GUARD_NGRAM" -v ENUM="$_GUARD_NEED_ENUM" -v RKEY="$rkey" \
                   -v RFIELDS="$rfields" -v RFRULES="$rrules" "$_GUARD_AWK_HELPERS"'
         BEGIN { rfn = split(RFIELDS, rf, " "); rfr = split(RFRULES, rr, " ") }
         {
@@ -2764,7 +2931,7 @@ $rmerge	$rtarget"
             }
           }
         }
-      ' "$rfile" 2>/dev/null)" && rrc=0 || rrc=$?
+      ' <<<"$rtext" 2>/dev/null)" && rrc=0 || rrc=$?
       if [ "${rrc:-0}" -ne 0 ]; then
         warn "guard: person record $rkey could not be parsed (exit $rrc) — the class is undetermined"; return 2
       fi
@@ -4555,8 +4722,10 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
 #     brackets escaped in any of those forms, is seen; what either reading finds is refused.
 #   • A NESTED DOCUMENT IS UNDETERMINED (S7-01, S7P2-01). A `srcdoc` attribute on any start tag, empty or not;
 #     a `src` or `data` on an iframe, frame, object or embed, or a meta refresh URL, whose scheme is not http or
-#     https; or an `href`, `xlink:href`, `action` or `formaction` on an a, area, form, button or input whose
-#     scheme is not http, https, mailto or tel. Each holds or opens a document this scan does not read — a link,
+#     https; an `href`, `xlink:href`, `action` or `formaction` on an a, area, form, button or input whose
+#     scheme is not http, https, mailto or tel; or an SVG `animate` or `set` whose `attributeName` is `href` or
+#     `xlink:href` and whose `values`, `to`, `from` or `by` holds such a URL, each piece of `values` between
+#     semicolons read as one (#2408): the browser sets it on the link the element animates. Each holds or opens a document this scan does not read — a link,
 #     image-map area, form or button opens it on a reader's action, into the page or into a frame the page
 #     carries by a target, a formtarget or a <base target> — so the render is refused as undetermined (status
 #     5). The value is read as a browser's URL parser reads it: character references decoded (`&colon;`,
@@ -4570,7 +4739,7 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
 #     these but its http, https, mailto and tel links. The test that needs a tag name is applied after each
 #     candidate's walk, from tag-independent flags remembered beside the class mask, so a tail an earlier
 #     candidate walked first cannot hide a later iframe's `src`, a meta's refresh or a link's `href`; the tag
-#     name is read only when it is six bytes or fewer, so a candidate inside a long shared name costs nothing
+#     name is read only when it is seven bytes or fewer, so a candidate inside a long shared name costs nothing
 #     (case L18m-run).
 #   • A RENDER OPENING WITH A UTF-16 OR UTF-32 BYTE-ORDER MARK IS UNDETERMINED (S7-08). A browser decodes it by
 #     the mark, and this scan reads bytes as ASCII-compatible text, so it is refused (status 6), never read
@@ -4580,8 +4749,8 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
 # COVERAGE, worded identically in § 3, the CHANGELOG and the PR body: The refusal reads the page's start tags.
 # It refuses a start tag carrying a listed token as a class; a srcdoc attribute; a src or data on an iframe,
 # frame, object or embed, or a meta refresh URL, whose scheme is not http or https; an href, xlink:href, action
-# or formaction on an a, area, form, button or input whose scheme is not http, https, mailto or tel; and a page
-# it cannot read in full, one opening with a UTF-16 or UTF-32 byte-order mark included. Anything else is not
+# or formaction on an a, area, form, button or input whose scheme is not http, https, mailto or tel; an animate or
+# set that sets an href or xlink:href to such a URL; and a page it cannot read in full, one opening with a UTF-16 or UTF-32 byte-order mark included. Anything else is not
 # read: a script building markup at run time, an image (an SVG data: image included), group content rendered
 # without its token, or any other URL.
 # DECLARED RESIDUALS, that "anything else", each asserted by an arm so a change that closes or moves one updates
@@ -4590,8 +4759,7 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
 #   R-b    an image, an SVG data: image included, and group content rendered without its token — a
 #          non-conformant build, which the § 3 render contract binds and this check cannot see, because it
 #          reads structure and never content (cases L18g-svg-img, L18g-svg-css, L18g-svg-use);
-#   R-url  any other URL, the coverage's own boundary (cases L18g-poster, L18g-link-href, L18g-svg-animate,
-#          L18g-svg-set).
+#   R-url  any other URL, the coverage's own boundary (cases L18g-poster, L18g-link-href).
 # A `<` and a letter in script text can open a bogus tag that picks up a class; that over-refuses the
 # plaintext limb only, and the encrypted limb is the remedy.
 #
@@ -4629,6 +4797,8 @@ sub classmask {
 my %nref = (Tab => "\t", NewLine => "\n", colon => ":", semi => ";", comma => ",", equals => "=", quot => "\"", QUOT => "\"", apos => "\x27", period => ".", plus => "+", amp => "&", AMP => "&");
 sub refs { my $v = shift; $v =~ s/&(?:#[xX]0*([0-9a-fA-F]{1,8})(?![0-9a-fA-F]);?|#0*([0-9]{1,9})(?![0-9]);?|(Tab|NewLine|colon|semi|comma|equals|quot|QUOT|apos|period|plus|amp|AMP);|(quot|QUOT|amp|AMP)(?![A-Za-z0-9=]))/defined $1 ? cp(hex $1) : defined $2 ? cp($2) : $nref{defined $3 ? $3 : $4}/ge; return $v }
 sub scheme { my ($v, $link) = @_; $v =~ s/[\t\n\r]//g; $v =~ s/\A[\x00-\x20]+//; return 0 unless $v =~ /\A([a-z][a-z0-9+.\-]*):/i; my $s = lc $1; return ($s eq "http" || $s eq "https" || ($link && ($s eq "mailto" || $s eq "tel"))) ? 0 : 1 }
+sub hrefname { my $v = refs(shift); return ($v =~ /\A[\t\n\f\r ]*(?:xlink:)?href[\t\n\f\r ]*\z/i) ? 1 : 0 }
+sub animurl { for my $u (split /;/, refs(shift)) { return 1 if scheme($u, 1) } return 0 }
 sub refresh { my $v = refs(shift); return ($v =~ /\A[\t\n\f\r ]*refresh[\t\n\f\r ]*\z/i) ? 1 : 0 }
 sub refreshurl { my $v = refs(shift); $v =~ s/\A[\t\n\f\r ]*[0-9.]*[\t\n\f\r ]*[;,]?[\t\n\f\r ]*//; $v =~ s/\A[Uu][Rr][Ll][\t\n\f\r ]*=[\t\n\f\r ]*//; if ($v =~ /\A(["\x27])/) { my $c = $1; $v = substr($v, 1); my $i = index($v, $c); $v = substr($v, 0, $i) if $i >= 0 } return $v }
 my $over = 0; my $nested = 0;
@@ -4639,7 +4809,7 @@ sub scan {
   for my $p (@cand) {
     my $e;
     if ($tn > $p + 1) { $e = $tn } else { pos($s) = $p + 1; $s =~ /\G[A-Za-z][^\t\n\f\r \/>]*/gc; $e = pos($s); $spent += $e - $p; $tn = $e }
-    my $tl = $e - $p - 1; my $tag = $tl <= 6 ? lc substr($s, $p + 1, $tl) : "";
+    my $tl = $e - $p - 1; my $tag = $tl <= 7 ? lc substr($s, $p + 1, $tl) : "";
     my $q = $e; my @path; my $m = 0; my $d = 0;
     while (1) {
       if (exists $memo{$q}) { $m = $memo{$q}; $d = $dmemo{$q}; last }
@@ -4657,14 +4827,14 @@ sub scan {
       }
       my $ln = lc $name;
       $nested = 1 if $ln eq "srcdoc";
-      push @path, [$q, ($ln eq "class" && defined $val) ? classmask($val) : 0, !defined $val ? 0 : ($ln eq "src" || $ln eq "data") ? scheme(refs($val)) : $ln eq "http-equiv" ? 2 * refresh($val) : $ln eq "content" ? 4 * scheme(refreshurl($val)) : ($ln eq "href" || $ln eq "xlink:href" || $ln eq "action" || $ln eq "formaction") ? 8 * scheme(refs($val), 1) : 0];
+      push @path, [$q, ($ln eq "class" && defined $val) ? classmask($val) : 0, !defined $val ? 0 : ($ln eq "src" || $ln eq "data") ? scheme(refs($val)) : $ln eq "http-equiv" ? 2 * refresh($val) : $ln eq "content" ? 4 * scheme(refreshurl($val)) : ($ln eq "href" || $ln eq "xlink:href" || $ln eq "action" || $ln eq "formaction") ? 8 * scheme(refs($val), 1) : $ln eq "attributename" ? 16 * hrefname($val) : ($ln eq "values" || $ln eq "to" || $ln eq "from" || $ln eq "by") ? 32 * animurl($val) : 0];
       $spent += pos($s) - $q + 1;
       if ($spent > $budget) { $over = 1; return 0 }
       $q = pos($s);
     }
     for my $pe (reverse @path) { $m |= $pe->[1]; $d |= $pe->[2]; $memo{$pe->[0]} = $m; $dmemo{$pe->[0]} = $d }
     $mask |= $m;
-    $nested = 1 if (($d & 1) && $tag =~ /\A(?:iframe|frame|object|embed)\z/) || (($d & 6) == 6 && $tag eq "meta") || (($d & 8) && $tag =~ /\A(?:a|area|form|button|input)\z/);
+    $nested = 1 if (($d & 1) && $tag =~ /\A(?:iframe|frame|object|embed)\z/) || (($d & 6) == 6 && $tag eq "meta") || (($d & 8) && $tag =~ /\A(?:a|area|form|button|input)\z/) || (($d & 48) == 48 && $tag =~ /\A(?:animate|set)\z/);
   }
   return $mask;
 }
@@ -4727,7 +4897,7 @@ group_only_sections() { # <html_file>
   if [ "$go_rc" -ne 0 ]; then
     case "$go_rc" in
       4) go_why="reading it would pass the scan's byte budget" ;;
-      5) go_why="it carries a nested document — a srcdoc attribute; a src or data on an iframe, frame, object or embed, or a meta refresh URL, whose scheme is not http or https; or an href, xlink:href, action or formaction on an a, area, form, button or input whose scheme is not http, https, mailto or tel — whose markup the scan does not read" ;;
+      5) go_why="it carries a nested document — a srcdoc attribute; a src or data on an iframe, frame, object or embed, or a meta refresh URL, whose scheme is not http or https; an href, xlink:href, action or formaction on an a, area, form, button or input whose scheme is not http, https, mailto or tel; or an animate or set that sets an href or xlink:href to such a URL — whose markup the scan does not read" ;;
       6) go_why="it opens with a UTF-16 or UTF-32 byte-order mark, so a browser reads its bytes in an encoding the scan does not" ;;
       *) go_why="the start-tag scan of it did not complete" ;;
     esac
@@ -4775,15 +4945,16 @@ refuse_group_only_render() {
 #     the files the rows scope — every scope a trip-relative path except the person store, whose records are
 #     reached through the `person:` references the traveller files carry (trip root first, then the data root,
 #     one merge hop; a longer chain is named, not followed), each read only from front matter that opens on its
-#     file's first line and holds nothing but blank lines, comments and plain `key: value` lines (the shape gate,
-#     in _field_class_values). A `field` row added there joins both halves below with no edit here, wherever its
+#     file's first line and holds nothing but blank lines, comments and plain `key: value` lines (the front-matter
+#     check, in _guard_source_key, which the page guard reads a reference through too). A `field` row added there joins both halves below with no edit here, wherever its
 #     scope is a trip-relative path or the person store.
 # A value is the text after a label's colon on the label's own line, after clean(), admitted by stated() —
-# the guard's profile parse, through the same shared helpers, on a line read with a leading UTF-8 byte-order
-# mark and its trailing carriage returns removed.
+# the guard's profile parse, through the same shared helpers. The page guard and this check read a value source
+# through one function, _guard_label_lines: a leading UTF-8 byte-order mark and trailing carriage returns are
+# removed, and a line is read for its label as a bound line is.
 #
 # FOLDING (S7P2-02, S7P2-06), worded identically in § 5.6: The check reads a bound
-# file's lines as UTF-8. Before matching, it reads every Unicode space separator as a space and the colons
+# file's lines, and a value source's, as UTF-8. Before matching, it reads every Unicode space separator as a space and the colons
 # U+FF1A, U+FE55, U+FE13, U+2236, U+A789, U+02D0, U+0589 and U+05C3 as a colon, drops every format character and
 # default-ignorable character (Unicode 17.0 category Cf and property Default_Ignorable_Code_Point; a code point a
 # later version adds to either is not dropped), strips a backslash before a colon, and folds full-width and
@@ -4792,8 +4963,8 @@ refuse_group_only_render() {
 # unreadable. Anything else is not folded: other scripts' letters and digits, full-width letters, other
 # look-alikes, a dash in place of the colon, a label behind a marker the strip does not name, and the declared
 # separators.
-# The folds are fold() in the program below, applied alike to every bound line and to every stated value; the
-# colon set is a set, not a class, and each class's byte sequences are generated from the Unicode 17.0 database.
+# The folds are fold() in _GUARD_LABEL_AWK, applied alike to every bound line, to every value-source line read for
+# its label, and to every stated value; the colon set is a set, not a class, and each class's byte sequences are generated from the Unicode 17.0 database.
 #
 # THE TWO HALVES (D-2156-MATCH, with D-NEW-1). A bound line, folded, stops the publish when:
 #   1. LABEL. Stripped of every leading list marker (bulleted or numbered), task box (`[ ]`, `[x]`), blockquote
@@ -4840,7 +5011,9 @@ refuse_group_only_render() {
 # has no front matter on its first line and holds a minted person id, or a line opening with its key, indented or
 # quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a
 # sequence entry (rule (b)), which is named after the scope by what was found; and so does a person record
-# that fails the same way, named as the record by what was found. A traveller file or record with no front matter
+# that fails the same way, named as the record by what was found. The message names the first line of each file
+# that failed the front-matter check, by the file's place in name order or the record's id (#2408); a file that
+# fails on its bytes is read for no line, so none is named. A traveller file or record with no front matter
 # on its first line that fails neither is a version-0 file (reference/data-architecture.md § 7.2): it is read as
 # carrying no reference, and its values are harvested. Nothing it prints is a value.
 #
@@ -4855,13 +5028,11 @@ refuse_group_only_render() {
 #   • a number whose groups are joined otherwise than by one or two of a space, `.`, `/`, `(`, `)`, `+` and
 #     `-`, such as by a comma or by three characters like ` - `;
 #   • a value written in characters the folding does not fold;
-#   • a value held only in a value source that is absent or unresolved, or on a value-source line the source
-#     check's harvest does not read as a label — it reads one only by § 5.6's field grammar, as the selector,
-#     case-insensitively, at the start of the line, followed by a colon with nothing but spaces or tabs between
-#     them, once leading spaces or tabs, one `-`, `*` or `+` bullet followed by a space or tab and every `**` are
-#     stripped, so it does not read, for example, a label behind a task box or a numbered, blockquote or heading
-#     marker, or with a look-alike space before its colon, a look-alike colon or an invisible character in it —
-#     which contributes no value, so the label half alone covers it;
+#   • a value held only in a value source that is absent or unresolved, or on a value-source line the check does
+#     not read as a label — it reads one as it reads a bound file's, by the same folding and the same strip, so
+#     it does not read, for example, a label mid-line, in a table cell, in a code span, with a word between the
+#     selector and its colon, or with a dash in place of the colon — which contributes no value, so the label
+#     half alone covers it;
 #   • a person reference whose merge chain runs past one hop, which is named in a note and whose second hop
 #     is not read;
 #   • a trip with no bound file present, which passes with every one named as absent;
@@ -6901,69 +7072,26 @@ erasure_preview_sweep() { # <trip_dir>
 # _field_class_values <trip_dir> -> records on stdout, tab-separated:
 #   V  <selector> <value>   a stated value of a declared field, from a value source on file
 #   NOTE <what>             a value source not on file, or a person reference that does not resolve
-#   UNREAD <what>           a value source, or a traveller file read for its person reference, present but not
-#                           a readable regular file, or that opens with a UTF-16 or UTF-32 byte-order mark, or
-#                           holds a NUL byte or a carriage return not followed by a line feed; or a traveller
-#                           file or person record that fails the front-matter check (below) — the caller stops
+#   UNREAD <what> <line>    a value source, or a traveller file read for its person reference, present but not a
+#                           readable regular file, or that fails _guard_source_bytes; or a traveller file or
+#                           person record that fails the front-matter check — the caller stops. <line> is
+#                           there only for that check: the first line that failed, and which file it is on
 # <what> is a scope as the declaration writes it, or `person record <id>` for a minted id; never a file name. A
-# file failing the front-matter check is named after its scope, in parentheses, by what was found.
-# A file is read only after the byte test require_clean_build_sources applies to a bound file, at each of the
-# four places one is read (a scope's file, a traveller file read for its person reference, a person record, its
-# merge target), so its bytes and not the host's awk decide whether it is read: the one awk the test runs reads
-# od's hex, never the file. A carriage return not followed by a line feed fails it, because every reader here
-# would take the file for one line, though a Markdown renderer ends a line there. Each reference — a traveller
-# file's person key, a record's merge key and its target's — and each value-source line is read with a leading
-# UTF-8 byte-order mark and trailing carriage returns removed, and a front-matter marker line followed by spaces
-# or tabs is read as the marker, so a file saved with any of these resolves and harvests as its plain twin does.
-# Each file a reference is read from — a traveller file, a person record, its merge target — must first pass the
-# front-matter check (fc_shape), whether or not the reader returns a value. Front matter opening on the file's
-# first line passes the shape gate when every line of it up to the closer is a blank line, a comment or a plain key
-# line: on such lines the top-level keys are exactly the literal keys, and the reader reads every one, so no
-# reference a YAML reader resolves goes unread. A file with no front matter on its first line is a version-0 file
-# (reference/data-architecture.md § 7.2): it is read as carrying no reference, as the reader reads it, and its
-# values are harvested as any file's are, unless a line holds a minted person id, or a line opening with the key,
-# indented or quoted, carries a value on it or on the next line that is neither blank nor a comment, indented or
-# as a sequence entry (rule (b)), either of which may be a reference the reader does not
-# read. A traveller file or person record that fails stops, named after its scope by what was found, rather than
+# file failing the front-matter check is named after its scope, in parentheses, by what was found, and a
+# traveller file by its place in name order.
+# Each value source is read through the functions the page guard reads it through (ONE READ OF A VALUE SOURCE,
+# above nonpublishable_values): its bytes tested by _guard_source_bytes, at each of the four places one is read (a
+# scope's file, a traveller file read for its person reference, a person record, its merge target); each
+# reference by _guard_source_key, whose comment states the front-matter check; and its lines by
+# _guard_label_lines. A traveller file or person record that fails the front-matter check stops, rather than
 # passing as one with no reference; a merge target, whose key is never followed, is named as a longer chain, as
-# one carrying a key the reader reads is.
+# one carrying a key the reader reads is. A version-0 file that passes it is read as carrying no reference, and
+# its values are harvested as any file's are.
 # Returns 2 when the declaration yields no `field` row, or reads in part.
 _field_class_values() { # <trip_dir>
   local trip_dir="$1" fc_rows fc_n fc_all fc_cand fc_scope fc_glob fc_f fc_any fc_pf fc_refs fc_key fc_store
-  local fc_rec fc_merge fc_tgt fc_srcs="" fc_sels fc_enc fc_bare fc_shape tab
+  local fc_rec fc_merge fc_tgt fc_srcs="" fc_sels fc_rc fc_at fc_text tab
   tab="$(printf '\t')"
-  # The stream a reference is read from: the file with a leading UTF-8 byte-order mark and trailing carriage
-  # returns removed, and a marker line that is `---` followed only by spaces or tabs read as `---`, handed to the
-  # unchanged _guard_frontmatter_key as its standard input.
-  fc_bare='NR == 1 { sub(/^\357\273\277/, "") } { sub(/\r+$/, ""); sub(/^---[ \t]+$/, "---"); print }'
-  # The front-matter check, over that stream, for the key K: 0 when the file may be read for K, 1 otherwise. A
-  # stream opening with `---` meets the shape gate: 0 when every line up to the next `---`, or to the end where none
-  # closes it, is blank (spaces or tabs only), a comment (spaces or tabs, then `#`), or a plain key line — at column
-  # 0 a letter, digit or `_`, then letters, digits, `_`, `.` or `-`, then a colon followed by a space, a tab or the
-  # line's end — and none holds U+0085, U+2028 or U+2029, which a YAML 1.1 reader takes as line breaks. A `...`
-  # line is not a closer, so it fails. The body, after the closer, is not read. Any other stream has no front
-  # matter on its first line, and is read whole (rule (b) and the id clause): 1 when a line holds a minted person
-  # id — P, the shape _GUARD_PERSON_KEY_GLOB names, read as a pattern, every character of which is a literal or a
-  # bracket expression — or holds K at its start, after spaces or tabs and an optional quote, with an optional
-  # quote and spaces or tabs before its colon (keyed), with a value, or with an empty value continued on the next
-  # line that is neither blank nor a comment, indented or as a sequence entry. K is matched by index(), never as a
-  # pattern. No `exit`: it reads its input to the end.
-  fc_shape='
-    function keyed(s,  r) {
-      sub(/^[ \t]+/, "", s); sub(/^["\047]/, "", s)
-      if (index(s, K) != 1) return 0
-      r = substr(s, length(K) + 1); sub(/^["\047]/, "", r); sub(/^[ \t]+/, "", r)
-      return (substr(r, 1, 1) == ":")
-    }
-    NR == 1 { ok = 1; if ($0 == "---") { fm = 1; next }; v0 = 1 }
-    fm && $0 == "---" { fm = 0; next }
-    fm && /\302\205|\342\200\250|\342\200\251/ { ok = 0 }
-    fm && !(/^[ \t]*$/ || /^[ \t]*#/ || /^[A-Za-z0-9_][A-Za-z0-9_.-]*:([ \t]|$)/) { ok = 0 }
-    v0 && $0 ~ P { ok = 0 }
-    /^[ \t]*$/ || /^[ \t]*#/ { next }
-    pend { if (/^[ \t]/ || /^-[ \t]/ || $0 == "-") ok = 0; pend = 0 }
-    v0 && keyed($0) { if (substr($0, index($0, ":") + 1) ~ /^[ \t]*$/) pend = 1; else ok = 0 }
-    END { print ok ? 0 : 1 }'
   fc_all="$(_guard_declared_rows)"
   fc_cand="$(_guard_declared_candidates)"
   if [ "${fc_cand:-0}" -ne "$(printf '%s' "$fc_all" | awk 'NF { c++ } END { print c + 0 }')" ]; then return 2; fi
@@ -6974,20 +7102,20 @@ _field_class_values() { # <trip_dir>
   while IFS= read -r fc_scope; do
     [ -n "$fc_scope" ] || continue
     if [ "$fc_scope" = "$_GUARD_DECL_ARTIFACT_PERSON" ]; then
+      fc_at=0
       # shellcheck disable=SC2086  # the scope's `<token>` is a glob by the declaration's own column grammar
       for fc_pf in "$trip_dir"/$(printf '%s' "$_GUARD_DECL_ARTIFACT_PROFILE" | sed 's/<[^>]*>/*/g'); do
         [ -e "$fc_pf" ] || [ -L "$fc_pf" ] || continue
+        fc_at=$((fc_at + 1))
         if [ ! -f "$fc_pf" ] || [ ! -r "$fc_pf" ]; then printf 'UNREAD\t%s\n' "$_GUARD_DECL_ARTIFACT_PROFILE"; continue; fi
-        # A traveller file is read for its reference only after the same byte test, so its bytes decide.
-        fc_enc=0
-        case "$(LC_ALL=C od -An -tx1 -N4 "$fc_pf" | tr -d ' \n')" in fffe*|feff*|0000feff) fc_enc=1 ;; esac
-        if [ "$fc_enc" -eq 0 ] && [ "$(($(wc -c < "$fc_pf")))" -ne "$(($(LC_ALL=C tr -d '\000' < "$fc_pf" | wc -c)))" ]; then fc_enc=1; fi
-        if [ "$fc_enc" -eq 0 ] && [ "$(LC_ALL=C od -An -v -tx1 "$fc_pf" | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) { if (p == "0d" && $i != "0a") n++; p = $i } } END { print n + (p == "0d") }')" != 0 ]; then fc_enc=1; fi
-        if [ "$fc_enc" -ne 0 ]; then printf 'UNREAD\t%s\n' "$_GUARD_DECL_ARTIFACT_PROFILE"; continue; fi
-        if [ "$(LC_ALL=C awk -v K="$_GUARD_REF_KEY" -v P="$_GUARD_PERSON_KEY_GLOB" "$fc_shape" <<<"$(LC_ALL=C awk "$fc_bare" "$fc_pf")")" != 0 ]; then
-          printf 'UNREAD\t%s (a person reference the check could not read from front matter opening on the first line)\n' "$_GUARD_DECL_ARTIFACT_PROFILE"; continue
-        fi
-        fc_refs="$(_guard_frontmatter_key - "$_GUARD_REF_KEY" <<<"$(LC_ALL=C awk "$fc_bare" "$fc_pf")")"
+        # The reference is read by the shared reader (_guard_source_key). A file that fails its byte test or its
+        # front-matter check stops the publish; the check's failing line is the record's third field.
+        fc_refs="$(_guard_source_key "$fc_pf" "$_GUARD_REF_KEY")" && fc_rc=0 || fc_rc=$?
+        case "$fc_rc" in
+          0) ;;
+          2) printf 'UNREAD\t%s (a person reference the check could not read from front matter opening on the first line)\tline %s of traveler file %s in name order\n' "$_GUARD_DECL_ARTIFACT_PROFILE" "${fc_refs:-?}" "$fc_at"; continue ;;
+          *) printf 'UNREAD\t%s\n' "$_GUARD_DECL_ARTIFACT_PROFILE"; continue ;;
+        esac
         [ -n "$fc_refs" ] || continue
         if [ "$(printf '%s\n' "$fc_refs" | awk 'NF { c++ } END { print c + 0 }')" -ne 1 ]; then
           printf 'NOTE\ta person reference that is not single-valued\n'; continue
@@ -6999,34 +7127,25 @@ _field_class_values() { # <trip_dir>
         fc_rec="$fc_store/$fc_key.md"
         if [ ! -e "$fc_rec" ] && [ ! -L "$fc_rec" ]; then printf 'NOTE\tperson record %s\n' "$fc_key"; continue; fi
         if [ ! -f "$fc_rec" ] || [ ! -r "$fc_rec" ]; then printf 'UNREAD\tperson record %s\n' "$fc_key"; continue; fi
-        # Read as UTF-8 or not at all: a UTF-16 or UTF-32 byte-order mark, or a NUL byte or a carriage return not
-        # followed by a line feed anywhere.
-        fc_enc=0
-        case "$(LC_ALL=C od -An -tx1 -N4 "$fc_rec" | tr -d ' \n')" in fffe*|feff*|0000feff) fc_enc=1 ;; esac
-        if [ "$fc_enc" -eq 0 ] && [ "$(($(wc -c < "$fc_rec")))" -ne "$(($(LC_ALL=C tr -d '\000' < "$fc_rec" | wc -c)))" ]; then fc_enc=1; fi
-        if [ "$fc_enc" -eq 0 ] && [ "$(LC_ALL=C od -An -v -tx1 "$fc_rec" | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) { if (p == "0d" && $i != "0a") n++; p = $i } } END { print n + (p == "0d") }')" != 0 ]; then fc_enc=1; fi
-        if [ "$fc_enc" -ne 0 ]; then printf 'UNREAD\tperson record %s\n' "$fc_key"; continue; fi
+        # A record is a value source even when it redirects, so it is read whichever way its merge key comes back.
+        fc_merge="$(_guard_source_key "$fc_rec" "$_GUARD_MERGE_KEY")" && fc_rc=0 || fc_rc=$?
+        case "$fc_rc" in
+          0) ;;
+          2) printf 'UNREAD\tperson record %s (a merge key the check could not read from front matter opening on the first line)\tline %s of person record %s\n' "$fc_key" "${fc_merge:-?}" "$fc_key"; continue ;;
+          *) printf 'UNREAD\tperson record %s\n' "$fc_key"; continue ;;
+        esac
         fc_srcs="$fc_srcs$fc_rec$tab"
-        if [ "$(LC_ALL=C awk -v K="$_GUARD_MERGE_KEY" -v P="$_GUARD_PERSON_KEY_GLOB" "$fc_shape" <<<"$(LC_ALL=C awk "$fc_bare" "$fc_rec")")" != 0 ]; then
-          printf 'UNREAD\tperson record %s (a merge key the check could not read from front matter opening on the first line)\n' "$fc_key"; continue
-        fi
-        fc_merge="$(_guard_frontmatter_key - "$_GUARD_MERGE_KEY" <<<"$(LC_ALL=C awk "$fc_bare" "$fc_rec")")"
         [ -n "$fc_merge" ] || continue
         # shellcheck disable=SC2254  # the person-key glob is a pattern held in a variable; quoted, it would match only its own text
         case "$fc_merge" in $_GUARD_PERSON_KEY_GLOB) ;; *) printf 'NOTE\ta merge target that is not a minted id\n'; continue ;; esac
         fc_tgt="$fc_store/$fc_merge.md"
         if [ ! -e "$fc_tgt" ] && [ ! -L "$fc_tgt" ]; then printf 'NOTE\tperson record %s\n' "$fc_merge"; continue; fi
         if [ ! -f "$fc_tgt" ] || [ ! -r "$fc_tgt" ]; then printf 'UNREAD\tperson record %s\n' "$fc_merge"; continue; fi
-        fc_enc=0
-        case "$(LC_ALL=C od -An -tx1 -N4 "$fc_tgt" | tr -d ' \n')" in fffe*|feff*|0000feff) fc_enc=1 ;; esac
-        if [ "$fc_enc" -eq 0 ] && [ "$(($(wc -c < "$fc_tgt")))" -ne "$(($(LC_ALL=C tr -d '\000' < "$fc_tgt" | wc -c)))" ]; then fc_enc=1; fi
-        if [ "$fc_enc" -eq 0 ] && [ "$(LC_ALL=C od -An -v -tx1 "$fc_tgt" | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) { if (p == "0d" && $i != "0a") n++; p = $i } } END { print n + (p == "0d") }')" != 0 ]; then fc_enc=1; fi
-        if [ "$fc_enc" -ne 0 ]; then printf 'UNREAD\tperson record %s\n' "$fc_merge"; continue; fi
+        # A target's own merge key is never followed, so one that is there, or might be, is named in a note.
+        fc_refs="$(_guard_source_key "$fc_tgt" "$_GUARD_MERGE_KEY")" && fc_rc=0 || fc_rc=$?
+        if [ "$fc_rc" -eq 1 ]; then printf 'UNREAD\tperson record %s\n' "$fc_merge"; continue; fi
         fc_srcs="$fc_srcs$fc_tgt$tab"
-        if [ -n "$(_guard_frontmatter_key - "$_GUARD_MERGE_KEY" <<<"$(LC_ALL=C awk "$fc_bare" "$fc_tgt")")" ] \
-          || [ "$(LC_ALL=C awk -v K="$_GUARD_MERGE_KEY" -v P="$_GUARD_PERSON_KEY_GLOB" "$fc_shape" <<<"$(LC_ALL=C awk "$fc_bare" "$fc_tgt")")" != 0 ]; then
-          printf 'NOTE\ta merge chain longer than one hop\n'
-        fi
+        if [ "$fc_rc" -ne 0 ] || [ -n "$fc_refs" ]; then printf 'NOTE\ta merge chain longer than one hop\n'; fi
       done
       continue
     fi
@@ -7036,12 +7155,7 @@ _field_class_values() { # <trip_dir>
     for fc_f in "$trip_dir"/$fc_glob; do
       [ -e "$fc_f" ] || [ -L "$fc_f" ] || continue
       fc_any=1
-      if [ ! -f "$fc_f" ] || [ ! -r "$fc_f" ]; then printf 'UNREAD\t%s\n' "$fc_scope"; continue; fi
-      fc_enc=0
-      case "$(LC_ALL=C od -An -tx1 -N4 "$fc_f" | tr -d ' \n')" in fffe*|feff*|0000feff) fc_enc=1 ;; esac
-      if [ "$fc_enc" -eq 0 ] && [ "$(($(wc -c < "$fc_f")))" -ne "$(($(LC_ALL=C tr -d '\000' < "$fc_f" | wc -c)))" ]; then fc_enc=1; fi
-      if [ "$fc_enc" -eq 0 ] && [ "$(LC_ALL=C od -An -v -tx1 "$fc_f" | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) { if (p == "0d" && $i != "0a") n++; p = $i } } END { print n + (p == "0d") }')" != 0 ]; then fc_enc=1; fi
-      if [ "$fc_enc" -ne 0 ]; then printf 'UNREAD\t%s\n' "$fc_scope"; continue; fi
+      if [ ! -f "$fc_f" ] || [ ! -r "$fc_f" ] || ! _guard_source_bytes "$fc_f"; then printf 'UNREAD\t%s\n' "$fc_scope"; continue; fi
       fc_srcs="$fc_srcs$fc_f$tab"
     done
     [ "$fc_any" -eq 1 ] || printf 'NOTE\t%s\n' "$fc_scope"
@@ -7050,15 +7164,11 @@ $(printf '%s\n' "$fc_rows" | awk '!seen[$3]++ { print $3 }')
 EOF
   [ -n "$fc_srcs" ] || return 0
   printf '%s' "$fc_srcs" | tr '\t' '\n' | awk 'NF && !seen[$0]++' | while IFS= read -r fc_f; do
-    LC_ALL=C awk -v SELS="$fc_sels" "$_GUARD_AWK_HELPERS"'
+    fc_text="$(_guard_label_lines "$fc_f" "$fc_sels")" \
+      && LC_ALL=C awk -v SELS="$fc_sels" "$_GUARD_AWK_HELPERS$_GUARD_LABEL_AWK"'
       BEGIN { n = split(SELS, S, " ") }
       {
-        lab = $0
-        if (NR == 1) sub(/^\357\273\277/, "", lab)
-        sub(/\r+$/, "", lab)
-        sub(/^[ \t]*[-*+][ \t]+/, "", lab)
-        gsub(/\*\*/, "", lab)
-        sub(/^[ \t]+/, "", lab)
+        lab = narrow_label($0)
         for (i = 1; i <= n; i++) {
           if (field_hit(lab, S[i])) {
             val = lab; sub(/^[^:]*:[ \t]*/, "", val); val = clean(val)
@@ -7066,7 +7176,7 @@ EOF
             break
           }
         }
-      }' "$fc_f" || printf 'UNREAD\ta value source that could not be parsed\n'
+      }' <<<"$fc_text" || printf 'UNREAD\ta value source that could not be parsed\n'
   done
   return 0
 }
@@ -7074,28 +7184,11 @@ EOF
 # _build_source_hits <file> -> the first line of a bound file that stops the publish, as
 # "<line>\t<selector>\t<label|exact>", or nothing. The selectors arrive in BS_SELS, space-joined, and the stated
 # values in BS_VALS as "<selector>\t<value>" lines, both through the environment and compared with index(),
-# never as a pattern. One program, run under LC_ALL=C: every multibyte character it folds or splits at is
+# never as a pattern. A line's label and its folding are _GUARD_LABEL_AWK's, which a value source is read by too.
+# One program, run under LC_ALL=C: every multibyte character it folds or splits at is
 # named by its exact bytes, in octal, so the split and the folding are byte-exact on every host and awk.
 _build_source_hits() { # <file>
-  LC_ALL=C awk "$_GUARD_AWK_HELPERS"'
-    # FOLDING (the function comment states it). Each class is named by its UTF-8 bytes in octal, generated from
-    # the Unicode 17.0 database and grouped by leading bytes: category Cf (U+00AD, U+0600–U+0605, U+061C, U+06DD,
-    # U+070F, U+0890–U+0891, U+08E2, U+180E, U+200B–U+200F, U+202A–U+202E, U+2060–U+2064, U+2066–U+206F, U+FEFF,
-    # U+FFF9–U+FFFB, U+110BD, U+110CD, U+13430–U+1343F, U+1BCA0–U+1BCA3, U+1D173–U+1D17A, U+E0001, U+E0020–U+E007F)
-    # and property Default_Ignorable_Code_Point less Cf (U+034F, U+115F–U+1160, U+17B4–U+17B5, U+180B–U+180D,
-    # U+180F, U+2065, U+3164, U+FE00–U+FE0F, U+FFA0, U+FFF0–U+FFF8, U+E0000, U+E0002–U+E001F, U+E0080–U+E0FFF)
-    # dropped, a code point a later version adds to either property being outside them; category Zs bar U+0020
-    # (U+00A0, U+1680, U+2000–U+200A, U+202F, U+205F, U+3000) read as a space; the colon set read as `:`; a
-    # backslash before a colon stripped; full-width and Arabic-Indic digits read as ASCII digits.
-    function fold(s,   k) {
-      gsub(/'"$_GUARD_CF_OCTAL"'/, "", s)
-      gsub(/'"$_GUARD_DI_OCTAL"'/, "", s)
-      gsub(/\302\240|\341\232\200|\342\200[\200-\212\257]|\342\201\237|\343\200\200/, " ", s)
-      gsub(/\313\220|\326\211|\327\203|\342\210\266|\352\236\211|\357\270\223|\357\271\225|\357\274\232/, ":", s)
-      gsub(/\\:/, ":", s)
-      for (k = 1; k <= 10; k++) { gsub(FWD[k], k - 1, s); gsub(AID[k], k - 1, s) }
-      return s
-    }
+  LC_ALL=C awk "$_GUARD_AWK_HELPERS$_GUARD_LABEL_AWK"'
     function norm(s) {
       s = fold(tolower(s))
       gsub(/[*_`]/, " ", s)
@@ -7145,8 +7238,6 @@ _build_source_hits() { # <file>
       return 0
     }
     BEGIN {
-      split("\357\274\220 \357\274\221 \357\274\222 \357\274\223 \357\274\224 \357\274\225 \357\274\226 \357\274\227 \357\274\230 \357\274\231", FWD, " ")
-      split("\331\240 \331\241 \331\242 \331\243 \331\244 \331\245 \331\246 \331\247 \331\250 \331\251", AID, " ")
       ns = split(ENVIRON["BS_SELS"], S, " ")
       nv = split(ENVIRON["BS_VALS"], VL, "\n")
       for (i = 1; i <= nv; i++) {
@@ -7160,16 +7251,7 @@ _build_source_hits() { # <file>
       }
     }
     {
-      lab = fold($0)
-      do {
-        was = lab
-        sub(/^[ \t]*(>[ \t]*)*/, "", lab)
-        sub(/^#+[ \t]+/, "", lab)
-        sub(/^([-*+]|[0-9]+[.)])[ \t]+/, "", lab)
-        sub(/^\[[ xX]\][ \t]+/, "", lab)
-      } while (lab != was)
-      gsub(/[*_]/, "", lab)
-      sub(/^[ \t]+/, "", lab)
+      lab = label_of($0)
       for (i = 1; i <= ns; i++) {
         if (label_hit(lab, S[i])) { printf "%d\t%s\tlabel\n", FNR, S[i]; exit }
       }
@@ -7196,8 +7278,8 @@ _build_source_hits() { # <file>
 
 # require_clean_build_sources <trip_dir> — returns 0 on a clean read, printing one pass line; dies otherwise.
 require_clean_build_sources() { # <trip_dir>
-  local trip_dir="$1" bs_rows bs_n bs_cand bs_wf bs_vals bs_vrc bs_unread bs_sels bs_v bs_p bs_g bs_f bs_rel bs_any
-  local bs_hit bs_hrc bs_read=0 bs_absent="" bs_notes bs_line bs_sel bs_kind bs_enc
+  local trip_dir="$1" bs_rows bs_n bs_cand bs_wf bs_vals bs_vrc bs_unread bs_at bs_sels bs_v bs_p bs_g bs_f bs_rel bs_any
+  local bs_hit bs_hrc bs_read=0 bs_absent="" bs_notes bs_line bs_sel bs_kind
   bs_rows="$(_build_source_rows)"
   bs_n="$(printf '%s' "$bs_rows" | awk 'NF { c++ } END { print c + 0 }')"
   if [ "$bs_n" -eq 0 ]; then
@@ -7213,7 +7295,8 @@ require_clean_build_sources() { # <trip_dir>
   fi
   bs_unread="$(awk -F'\t' '$1 == "UNREAD" && !seen[$2]++ { printf "%s%s", (n++ ? ", " : ""), $2 }' <<<"$bs_vals")"
   if [ -n "$bs_unread" ]; then
-    die "SOURCE CHECK STOPPED — the value source $bs_unread is present but cannot be read as UTF-8 text, or carries a reference the check cannot read: it is not a readable regular file; it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed; or, as named beside it, its front matter opens on its first line but holds a line other than a blank line, a comment or a plain key: value line, or it has no front matter on its first line and holds a person id, or a line opening with the key it is read for, indented or quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a sequence entry, so a person reference or a merge key in it might not be read. So the values to check for are not known. Nothing was published. Save it as readable UTF-8 text with LF or CRLF line endings, with any person reference, merge key or person id in front matter that opens on its first line and is written as plain key: value lines, or remove it, and re-run."
+    bs_at="$(awk -F'\t' '$1 == "UNREAD" && $3 != "" && !seen[$3]++ { printf "%s%s", (n++ ? "; " : ""), $3 }' <<<"$bs_vals")"
+    die "SOURCE CHECK STOPPED — the value source $bs_unread is present but cannot be read as UTF-8 text, or carries a reference the check cannot read: it is not a readable regular file; it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed; or, as named beside it, its front matter opens on its first line but holds a line other than a blank line, a comment or a plain key: value line, or it has no front matter on its first line and holds a person id, or a line opening with the key it is read for, indented or quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a sequence entry, so a person reference or a merge key in it might not be read. So the values to check for are not known. Nothing was published.${bs_at:+ The first line the check could not read: $bs_at.} Save it as readable UTF-8 text with LF or CRLF line endings, with any person reference, merge key or person id in front matter that opens on its first line and is written as plain key: value lines, or remove it, and re-run."
   fi
   bs_sels="$(_guard_declared_rows | awk '$1 == "field" && !seen[$2]++ { printf "%s%s", (n++ ? " " : ""), $2 }')"
   bs_v="$(awk -F'\t' '$1 == "V" { print $2 "\t" $3 }' <<<"$bs_vals")"
@@ -7230,11 +7313,7 @@ require_clean_build_sources() { # <trip_dir>
       fi
       # Read as UTF-8 or not at all (S7P2-06): a UTF-16 or UTF-32 byte-order mark, or a NUL byte or a carriage
       # return not followed by a line feed anywhere.
-      bs_enc=0
-      case "$(LC_ALL=C od -An -tx1 -N4 "$bs_f" | tr -d ' \n')" in fffe*|feff*|0000feff) bs_enc=1 ;; esac
-      if [ "$bs_enc" -eq 0 ] && [ "$(($(wc -c < "$bs_f")))" -ne "$(($(LC_ALL=C tr -d '\000' < "$bs_f" | wc -c)))" ]; then bs_enc=1; fi
-      if [ "$bs_enc" -eq 0 ] && [ "$(LC_ALL=C od -An -v -tx1 "$bs_f" | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) { if (p == "0d" && $i != "0a") n++; p = $i } } END { print n + (p == "0d") }')" != 0 ]; then bs_enc=1; fi
-      if [ "$bs_enc" -ne 0 ]; then
+      if ! _guard_source_bytes "$bs_f"; then
         die "SOURCE CHECK STOPPED — $bs_rel is present but cannot be read as UTF-8 text: it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed, so whether it carries a value of the non-publishable field class cannot be checked. Nothing was published. Save it as UTF-8 text with LF or CRLF line endings, or remove it, and re-run."
       fi
       bs_hit="$(BS_SELS="$bs_sels" BS_VALS="$bs_v" _build_source_hits "$bs_f")" && bs_hrc=0 || bs_hrc=$?
