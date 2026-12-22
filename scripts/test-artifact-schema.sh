@@ -5776,7 +5776,7 @@ ft13_assert() {   # ft13_assert <current|former> <data-model> <data-architecture
       $1 == "U" && $7 == "row" { printf "      %s: its current label `%s` has its row at %s, so what is missing is the declaration of its old one, `%s | %s` under § Former labels; line %s looks for that spelling%s\n", $5, $6, $4, $5, $3, $2, held; next }
       $1 == "U" && $7 == "note" { printf "      line %s: `%s` at %s is the label the data model calls derived, in words this group does not read. Open that note, on one line, with: > **`%s:` on `%s` is derived content\n", $2, $3, $4, $3, $4; next }
       $1 == "U" && $5 != "-" { printf "      %s: its current label `%s` is no selector at %s, where line %s still looks for `%s`, a spelling no former-label row of this field declares%s\n", $5, $6, $4, $2, $3, held; next }
-      $1 == "U" { printf "      line %s: `%s` at %s is no current or former label of a field. It may be a reworded label: look for its field before anything else. Where it is the old label, a row for the new one and the former-label row are owed; where it is the new one, what is left, in this same change, is the reword itself, the old label\047s row there, kept or put back, and its declaration under § Former labels\n", $2, $3, $4 }' <<<"$rep"
+      $1 == "U" { printf "      line %s: `%s` at %s is no current or former label of a field. It may be a reworded label: look for its field before anything else. Where it is the old label, a row for the new one and the former-label row are owed; where it is the new one, what is left, in this same change, is the reword itself, the old label\047s row there, kept or put back, and its declaration under § Former labels. Where no field ever carried it, it may be a derived label whose derived-content note in reference/data-model.md was taken out, or no longer says so for that artifact: put that note\047s words back\n", $2, $3, $4 }' <<<"$rep"
   else
     PASS "FT13: all $n \`field\` row(s) of § 5.6 name a label in force — $k field(s) of the table, each looked for under its current label at every artifact a row names it at, and $d derived label(s) the data model declares for the row's artifact — read from both documents on this run. CTL-FT13-REWORD, -SECOND-REWORD, -UNDECLARED, -TAKEN, -SWAPPED, -MISDECLARED, -DERIVED-KEY, -DECLARE-LEFT, -ROWS-FIRST, -ONE-ARTIFACT, -SPACE, -NOTHING, -NOTE, -DERIVED-ELSEWHERE, -NOROWS, -MALFORMED and -TWICE show it failing"
   fi
@@ -6768,7 +6768,7 @@ if [ "$FT_OK" -eq 1 ]; then
   ft13_x='\n> **`%s:` on `%s` is derived content, not a field.** Planted.\n'
   # shellcheck disable=SC2059  # the block's shape is the format, and its two values are the arguments
   { cat "$ft13_w/dm-base.md"; printf "$ft13_x" "$ft13_new" "$ft13_at1"; } > "$ft13_w/dm-derived.md"
-  # shellcheck disable=SC2059  # the same shape, for an artifact no row guards, beside a note that calls nothing derived
+  # shellcheck disable=SC2059  # the same shape, for an artifact no row guards, beside a note on the guarded one that no longer calls the label derived
   { cat "$ft13_w/dm-base.md"; printf "$ft13_x" "$ft13_new" 'outputs/zq-elsewhere.md'; printf '\nThe `%s:` on `%s` is asked of everyone.\n' "$ft13_new" "$ft13_at1"; } > "$ft13_w/dm-elsewhere.md"
   # The note still calls the label derived, in words the arm does not read.
   { cat "$ft13_w/dm-base.md"; printf '\nThe `%s:` on `%s`\nis a derived value. Planted.\n' "$ft13_new" "$ft13_at1"; } > "$ft13_w/dm-noted.md"
@@ -6808,7 +6808,7 @@ if [ "$FT_OK" -eq 1 ]; then
   ft13_case MISDECLARED current misdeclared key F "$ft13_n" "$ft13_c" "declared for \`$ft13_o\`"
   ft13_case DERIVED-KEY current derivedkey key F "$ft13_n" "$ft13_c"
   ft13_case DECLARE-LEFT current undeclared keydone F "$ft13_n" "      $ft13_k: its current label \`$ft13_new\` has its row at $ft13_at1" "\`$ft13_k | $ft13_k\`" '!is no selector'
-  ft13_case ROWS-FIRST current base 'done' F "$ft13_n" "$ft13_u" 'look for its field before anything else' "is the reword itself, the old label's row there, kept or put back, and its declaration under § Former labels" '!is derived content'
+  ft13_case ROWS-FIRST current base 'done' F "$ft13_n" "$ft13_u" 'look for its field before anything else' "is the reword itself, the old label's row there, kept or put back, and its declaration under § Former labels. Where no field ever carried it," '!is derived content'
   ft13_case DONE current reworded 'done' P 0
   ft13_case DONE-FORMER former reworded 'done' P 0
   ft13_case ONE-ARTIFACT current reworded one F 1 "$ft13_c"
@@ -6818,7 +6818,7 @@ if [ "$FT_OK" -eq 1 ]; then
   ft13_case NOTHING current base nothing F 1 "$ft13_u" '!is derived content'
   ft13_case NOTE current noted nothing F 1 "> **\`$ft13_new:\` on \`$ft13_at1\` is derived content"
   ft13_case DERIVED current derived nothing P 0
-  ft13_case DERIVED-ELSEWHERE current elsewhere nothing F 1 "$ft13_u" '!Open that note'
+  ft13_case DERIVED-ELSEWHERE current elsewhere nothing F 1 "$ft13_u" "it may be a derived label whose derived-content note in reference/data-model.md was taken out, or no longer says so for that artifact: put that note's words back" '!Open that note'
   ft13_case CASE current base capitals P 0
   ft13_case NOROWS current base norows F 0 'NOT EVALUATED' 'holding 0 `field` row(s)'
   ft13_case NOROWS-FORMER former base norows F 0 'NOT EVALUATED'

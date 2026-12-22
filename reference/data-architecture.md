@@ -806,10 +806,10 @@ A field is `publishable` (the default) or `non-publishable`. **The schema half i
 the token `non-publishable` occurs zero times across the twenty-seven files in `reference/schemas/`, that
 directory's fence grammar is explicitly closed so a schema cannot express the marking, and no
 enforcement file reads it. What shipped is the repo-side fence at § 5.6, and it does **not**
-inherit — it carries one row per field *per artifact scope*, so a passport value is non-publishable
-in C3 **and** in C12 by **two rows**, not from a single declaration carried into both. Expressing
-the class **in the artifacts** is the residue, and it needs a schema grammar that can carry the
-marking; § 5.6 is the half that did ship, and it says so in its own terms.
+inherit — it carries one row per spelling of a label *per artifact scope*, so a passport value is
+non-publishable in C3 **and** in C12 by **rows of its own in each**, not from a single declaration
+carried into both. Expressing the class **in the artifacts** is the residue, and it needs a schema
+grammar that can carry the marking; § 5.6 is the half that did ship, and it says so in its own terms.
 
 ### 5.3 The class source — computed, never enumerated
 
@@ -957,8 +957,9 @@ no row is then read past:
   label on the row's artifact, or once another field has it: as its label, or as a former label with a
   row of its own here.
 
-For `Passport`, `scripts/test-publish-guard.sh` turns red where its rows are replaced or one is taken
-out. Beyond that, count on no check.
+A field that belongs in the non-publishable class and has no row here at all is not reported either,
+because the check starts from the rows. For `Passport`, `scripts/test-publish-guard.sh` turns red where
+its rows are replaced or one is taken out. Beyond that, count on no check.
 
 **The declaration is itself fail-closed, and this is a sixth UNDETERMINED path added to § 5.4's
 five.** If this file is absent or unreadable, or the fence yields zero rows, `nonpublishable_values`
