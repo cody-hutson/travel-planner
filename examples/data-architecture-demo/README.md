@@ -320,47 +320,23 @@ nothing regenerates it.
 
 The obvious artifact for *"show what the engine produces"* is a screenshot. **It is
 the wrong one here, for a measured reason rather than a stylistic one: this
-repository's only personal-data control cannot see inside a binary.**
+repository's only personal-data control cannot read what an image shows.**
 
-`.github/workflows/depersonalization.yml` scans **added diff lines**. Both of its
-content checks read `git diff --unified=0 <base>..<head> …` and pass it through the
-same two stages, each run on its own so that an error in either fails the gate:
+`.github/workflows/depersonalization.yml` reads every commit a pull request brings:
+the lines and the file paths it adds, its message and its identities. It reads a
+binary file as well, as the bytes it holds. That is enough for an address stored there
+as plain text, such as one in a PNG's text chunk. It is not enough for an address that
+is only drawn: a screenshot's pixels are compressed, and no pattern over bytes finds an
+address in them.
 
-```
-LC_ALL=C sed -n '/^@@/,/^diff --git /{/^[+]/p;}'   # keep the added lines inside each hunk
-grep -aE "<pattern>"                              # match the personal-data pattern
-```
-
-and that chain is blind to a binary file, for a reason no flag on either stage can
-change. `git diff` emits **no content lines** for a binary file — only `Binary files
-a/x and b/x differ`, and no hunk — so there is nothing inside a hunk for the first
-stage to keep. The second stage reads everything it is given as text, so nothing that
-reaches it is lost to a byte `grep` takes for binary; a screenshot's pixels never
-reach it.
-
-Measured through those stages on a purpose-built repository, on macOS under BSD sed
-and BSD grep, in which a PNG and an SVG carried the **identical** leak tokens — an
-address at a personal-mail domain and an OS user-home path. Each check reported the
-SVG's added line; the PNG produced no added line at all, so neither check had anything
-to read. The PNG half is a property of `git diff` rather than of the stages, so it
-holds on any runner. The SVG half depends on the tools doing the reading, so the gate
-re-measures it on the Linux runner every time it runs: before scanning anything, it
-passes planted SVG lines through the same stages and fails unless each check reports
-its own.
-
-**This paragraph once said the SVG was caught, and on the runner it was not.** The
-header filter was then the *basic* regex `grep -v '^\+\+\+'`. GNU grep, which the
-runner uses, gives `\+` in a basic regex its "one or more" meaning, so the filter
-matched any line beginning with `+` and removed every added line before either check
-saw it; the BSD grep and ugrep builds measured on macOS reject the same pattern
-instead, and the `|| true` that followed turned the error into an empty result.
-Either way the gate read no added text at all, so a leak in the SVG would have passed
-as surely as one in the PNG. The argument below survives the correction because it
-rests on the PNG half, which never depended on `grep`.
+The gate proves the first half on the runner each time it runs. Before it scans
+anything it plants a home path behind a NUL byte in a binary file, and an address and a
+home path in the lines of an SVG, and fails unless each is reported. The second half is
+a property of the image, and nothing in the gate can change it.
 
 So a leaked email address, an OS user-home path, or a real traveller's name baked into
 the pixels of a committed screenshot **passes the gate green**. Committing this
-repository's first binary would open a permanent blind spot in the one control
+repository's first screenshot would open a permanent blind spot in the one control
 standing between a public repo and a personal-data leak — and it would do it in the
 artifact class whose whole subject is image content.
 
@@ -377,7 +353,7 @@ has no upstream to drift from: it *is* its own source.
 
 **If you are about to add a screenshot, the answer is no.** Extend or replace this
 figure instead, or open an issue proposing that the personal-data gate learn to read
-binaries first.
+what an image shows first.
 
 ### To regenerate, and when to revisit
 

@@ -1,17 +1,66 @@
 name: Depersonalization
 
 # Blocks personal data (personal-email addresses, OS user-home paths) from entering
-# the repo — in added file content, in commit messages, and in commit
-# author/committer identity — and holds every commit's author and committer to the
-# no-reply form CONTRIBUTING.md's ground rules ask for. It runs on every pull request
+# the repo — in added file content, in added file paths, in commit messages, and in
+# commit author/committer identity — and holds every commit's author and committer to
+# the no-reply form CONTRIBUTING.md's ground rules ask for. It runs on every pull request
 # into `main` and on every push that lands on `main`, so a commit that reaches `main`
 # without a pull request is still scanned. Patterns are generic on purpose: this
 # workflow ships in a public repo, so it must not itself encode any specific person's
 # tokens. An operator-side local scan (kept outside the repo) covers project-specific
 # tokens.
 #
-# CHECK 4, THE NO-REPLY FORM. Check 3 refuses a list of personal mail providers, so an
-# address on any other domain passes it. Check 4 refuses every author and committer
+# EVERY COMMIT IS READ, NOT THE NET CHANGE. A merge publishes each commit it brings, so
+# a value one commit adds and the next removes is in the history for good, and a net
+# change does not show it. Checks 1 and 2 read the lines and the file paths each commit
+# adds, check 3 its message and its identity. A merge commit is read as what its author
+# changed from the merge git makes by itself. What was read is held, commit by commit, to
+# git's own count of the same range, and any difference stops the gate. The repository's
+# own .gitattributes and .gitmodules have no say in what is read, because a pull request
+# can edit both. A branch that merged `main` into itself brings none of `main`'s commits
+# into the range, unless `main` moved on after the event named its base; those were
+# graded when they landed, and are read again without harm.
+#
+# AN ADDRESS IS REFUSED ON ANY DOMAIN, not on a list of mail providers, because a list
+# misses every provider nobody thought of, and a person's own domain. Four kinds pass: the
+# domains reserved for examples, the no-reply form, four service addresses named in
+# address_admitted below, and, for check 1 alone, whatever LICENSE and SECURITY.md hold.
+#
+# A REFUSAL IS CLEARED BY REWRITING THE COMMIT, never by a later one that takes the value
+# out: that later commit leaves the first in the branch, and the merge publishes both.
+#
+# WHAT CHECKS 1 TO 3 CANNOT SEE.
+#   - An address written so that no pattern here takes it for one: split by markup, by an
+#     invisible character or over two lines; with spaces around its at sign, or with its
+#     dot encoded; with the at sign as a bare word before a domain whose dots are dots, or
+#     before a domain that is not a named provider's; with a quoted local part, or one that
+#     ends in a letter outside a to z; on a host with no top-level domain, or on a bare IP
+#     address.
+#   - A home path that is not the plain one: with nothing after the name, with a space in
+#     the name, with its slashes doubled backwards, escaped or percent-encoded, in capitals,
+#     as a tilde and a name, as the root user's home, as a system's temporary folder, or
+#     with its slashes turned into dashes, as some tools name a project's folder.
+#   - Text that is not stored as plain bytes: UTF-16, and whatever an archive, a PDF, an
+#     image or a video compresses. A binary file is read, as the bytes it holds.
+#   - A look-alike at sign in a file's path, because git writes such a character there as an
+#     escape.
+#   - An address in LICENSE or SECURITY.md at the top of the tree, which check 1 leaves out
+#     for the owner's published contact address. Check 2 reads both.
+#   - Any other kind of personal data: a name, a street, a telephone number, a key.
+#   - What a commit takes out, and the path of a file it only changes. Both were published
+#     by an earlier commit, and a commit already on `main` sits below every range read here.
+#   - The parts of a commit that are neither its content, its message nor its two
+#     identities, such as the header of a signed tag that was merged. Nor a tag, a branch
+#     name, a git note, or what a submodule points at.
+#   - A commit that merges three branches or more at once. git shows nothing of one read
+#     this way, so the gate refuses the range instead of reading it.
+# Four entries of check 4's list below hold for these three checks as well: a pull request
+# that edits the rule, a pushed branch, a commit that reaches neither event, and a merge
+# the host makes.
+#
+# CHECK 4, THE NO-REPLY FORM. Check 3 refuses a person's address wherever it stands in a
+# commit's text, but it passes a reserved domain, an empty field and a service's address,
+# and none of those is an identity. Check 4 refuses every author and committer
 # address outside the form, read field by field over every commit in the range. It is a
 # check inside the one step below rather than a step or a job of its own for the reason
 # the filter chain is: it reads the range this step resolved and goes through this
@@ -48,8 +97,8 @@ name: Depersonalization
 #     pushed to this repository, so a refusal here, and the re-commit its hint asks for,
 #     come after that commit was published, and neither unpublishes it.
 #   - An identity outside the author and committer fields: a Co-authored-by or
-#     Signed-off-by trailer, or a name. No check reads those but check 3, which holds
-#     the commit message they sit in to its list of personal mail providers.
+#     Signed-off-by trailer, or a name. No check reads those but check 3, which refuses
+#     an address in the commit message they sit in, unless it is of a kind that passes.
 #   - The identity a commit's signing key is bound to, which only a verifier's own
 #     mapping supplies.
 
@@ -79,10 +128,12 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           PUSH_AFTER_SHA: ${{ github.event.after }}
+          GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          GROUP_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
         run: |
           set -uo pipefail
 
-          # Resolve the diff range from the triggering event. `github.event.pull_request`
+          # Resolve the commit range from the triggering event. `github.event.pull_request`
           # is null on a push, so the PR fields cannot be read unconditionally: they would
           # resolve to empty strings and the range would collapse to "..", which git
           # rejects as a path outside the repository instead of reading it as a range.
@@ -92,6 +143,9 @@ jobs:
           case "$EVENT_NAME" in
             pull_request) BASE_SHA="$PR_BASE_SHA";     HEAD_SHA="$PR_HEAD_SHA" ;;
             push)         BASE_SHA="$PUSH_BEFORE_SHA"; HEAD_SHA="$PUSH_AFTER_SHA" ;;
+            # Ready for a merge queue, which this repository does not have: nothing under
+            # `on:` raises this event until a queue is adopted and `merge_group:` is added.
+            merge_group)  BASE_SHA="$GROUP_BASE_SHA";  HEAD_SHA="$GROUP_HEAD_SHA" ;;
             *)
               echo "::error::unsupported trigger '$EVENT_NAME' — this job defines no diff range for it."
               exit 1
@@ -114,26 +168,56 @@ jobs:
             fi
           done
           if [ "$EVENT_NAME" = "push" ] && ! git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA"; then
-            echo "::warning::$BASE_SHA is not an ancestor of $HEAD_SHA — history was rewritten. The content scan still compares both trees in full; the commit-metadata scan covers only commits reachable from the new tip."
+            echo "::warning::$BASE_SHA is not an ancestor of $HEAD_SHA — history was rewritten. Every check reads the commits reachable from the new tip and not from the old one, and no others."
           fi
 
           # Say what is being scanned, so a green run is self-evidencing.
-          commits="$(git rev-list --count "$BASE_SHA".."$HEAD_SHA")"
-          files="$(git diff --name-only "$BASE_SHA".."$HEAD_SHA" | wc -l | tr -d ' ')"
-          echo "Depersonalization gate: event=$EVENT_NAME range=$BASE_SHA..$HEAD_SHA commits=$commits files_changed=$files"
-          if [ "$commits" -eq 0 ] && [ "$files" -eq 0 ]; then
-            echo "::notice::range is empty — this event introduced no new commits and no file changes."
+          range="$BASE_SHA..$HEAD_SHA"
+          if ! commits="$(git rev-list --count "$range")"; then
+            echo "::error::git could not list the commits of $range. Nothing was scanned."
+            exit 1
+          fi
+          files="$(git diff --name-only "$range" | wc -l | tr -d ' ')"
+          echo "Depersonalization gate: event=$EVENT_NAME range=$range commits=$commits files_changed=$files"
+          if [ "$commits" -eq 0 ]; then
+            echo "::notice::range is empty — this event introduced no new commits, so no check had anything to read."
           fi
 
           # Generic personal-data patterns — NO project- or person-specific tokens.
+          #
+          # An address is refused by any one of three patterns, read without regard to case.
+          #   EMAIL    names ten mail providers, whatever follows their name.
+          #   ADDRESS  takes an address on ANY domain, with its at sign written as itself or
+          #            in one of the ways AT lists: escaped, as a URL or an HTML entity
+          #            writes it, or as one of two look-alike characters. It is what reaches
+          #            a provider nobody listed, a country's own domain and a person's own.
+          #            Its first character is a letter, a digit or a low line, so that the
+          #            `+` a diff puts before a line is not taken for part of an address.
+          #            RESERVED then drops the domains set aside for examples, which belong
+          #            to nobody, and an image's `@2x` size suffix, which is no address; and
+          #            address_admitted, below, drops the addresses of services.
+          #   SPELLED  takes an address with its at sign written as a word, on a named
+          #            provider alone: on any domain, ordinary prose would match it.
+          # EMAIL is kept beside ADDRESS because the two disagree on an odd shape, such as a
+          # second at sign after a reserved domain, and this gate may widen but not narrow.
           EMAIL='[A-Za-z0-9._%+-]+@(gmail|ymail|yahoo|hotmail|outlook|proton|icloud|live|aol|me)\.[A-Za-z]'
+          AT='([\]*@|%(25)*40|&#0*64;|&#x0*40;|&commat;|[\]+(u00|x)40|＠|﹫)'
+          ADDRESS="[a-z0-9_][a-z0-9._%+-]*${AT}([a-z0-9-]+[.])+[a-z]{2,}"
+          RESERVED="${AT}(([a-z0-9-]+[.])*(example[.](com|net|org)|example|invalid|test|localhost)|[0-9]+x[.](png|jpe?g|gif|webp|svg|avif))\$"
+          providers='(gmail|googlemail|ymail|yahoo|hotmail|outlook|proton|protonmail|icloud|live|aol|me)'
+          at_word='[[({] *at *[])}]'
+          dot_word='[[({] *dot *[])}]'
+          SPELLED="[a-z0-9]( *${at_word} *| +at +)${providers}( *${dot_word} *| +dot +)[a-z]|[a-z0-9] *${at_word} *${providers}[.][a-z]"
           USERPATH='/(Users|home)/[A-Za-z0-9._-]+/'
+          # Check 1 leaves out these two files, whole names from the top of the tree, because
+          # each carries the owner's published contact address. A folder of either name, or a
+          # file so named anywhere else, is read like any other.
+          contact_homes='(LICENSE|SECURITY[.]md)'
 
           # ── The content checks' filter chain, defined ONCE ──────────────────────────
-          # The control below and checks 1 and 2 after it call these same functions, and
-          # check 3 matches through the chain's last stage, so the chain the control
-          # proves is, by construction, the chain that gates. That is why the control is
-          # a stage of this step rather than a step of its own: steps share no shell
+          # The control below and checks 1 to 3 after it call these same functions, so the
+          # chain the control proves is, by construction, the chain that gates. That is why
+          # the control is a stage of this step rather than a step of its own: steps share no shell
           # state, so a separate step would need a second copy of the chain, and a copy
           # is what drifts.
           work="$(mktemp -d)"
@@ -155,48 +239,180 @@ jobs:
             fi
           }
 
-          # The added CONTENT lines of the unified diff in <in>, written to <out>. A `+`
-          # line is added content only inside a hunk, so the filter follows the diff's
-          # structure rather than a line's prefix: each sed range opens on a hunk header
-          # and closes on the next file's `diff --git` line, and the `---`/`+++` file
-          # headers after that line lie outside every range. An added line whose own
-          # text begins with `++` reads `+++…` in the diff, the very shape of a file
-          # header, and it is still read, because it sits inside a hunk. `[+]` is a
-          # literal plus in every sed's basic regex, where `\+` is not: GNU reads a BRE
-          # `\+` as "one or more", and a header filter written that way once removed
-          # every added line before either check saw it. sed rather than awk, because
-          # macOS awk ends a line at its first NUL byte and would hide what follows it;
-          # GNU sed and BSD sed both keep the whole line. `LC_ALL=C` makes sed read
-          # bytes rather than characters: in a UTF-8 locale BSD sed stops with "illegal
-          # byte sequence" at a byte that is invalid there, and the filter's patterns are
-          # plain ASCII, so the C locale changes nothing they match. Any status but 0
-          # means the filter did not run.
-          added_stage() {  # added_stage <in> <out>
-            if ! LC_ALL=C sed -n '/^@@/,/^diff --git /{/^[+]/p;}' < "$1" > "$2"; then
+          # The added CONTENT lines of the unified diff in <in>, written to <out>, each
+          # commit's under a line holding its id. A `+` line is added content only inside a
+          # hunk, so the filter follows the diff's structure rather than a line's prefix:
+          # each sed range opens on a hunk header and closes on the next file's `diff --git`
+          # line, and the `---`/`+++` file headers after that line lie outside every range.
+          # An added line whose own text begins with `++` reads `+++…` in the diff, the very
+          # shape of a file header, and it is still read, because it sits inside a hunk. An
+          # id line is 40 hex digits and nothing else, which no line of a file can imitate,
+          # because each of those carries a `+`, `-`, `\` or space before it. The last file
+          # header is held as the lines go by, and a line under a header matching <left out>
+          # is dropped: the header names one file whole, where a git pathspec naming
+          # SECURITY.md would leave out a folder of that name and all it holds. `[+]` is a
+          # literal plus in every sed. sed rather than awk, because macOS awk ends a line at
+          # its first NUL byte and would hide what follows it; GNU sed and BSD sed both keep
+          # the whole line. `LC_ALL=C` makes sed read bytes rather than characters: in a
+          # UTF-8 locale BSD sed stops with "illegal byte sequence" at a byte that is invalid
+          # there, and the filter's patterns are plain ASCII, so the C locale changes nothing
+          # they match. Any status but 0 means the filter did not run.
+          added_stage() {  # added_stage <in> <out> [<file left out>]
+            local left_out='^$'  # matches no file header
+            if [ -n "${3:-}" ]; then left_out="^diff --git a/$3 b/$3\$"; fi
+            if ! LC_ALL=C sed -nE "/^[0-9a-f]{40}\$/p; /^diff --git /h; /^@@/,/^diff --git /{ /^[+]/{ x; \\#${left_out}#{ x; d; }; x; p; }; }" < "$1" > "$2"; then
               echo "::error::sed exited non-zero on this runner — the added-line filter could not run, so nothing was scanned."
               exit 1
             fi
           }
 
-          # The lines of <in> matching <pattern>, written to <out>. `-a` reads every
-          # line as text. Without it GNU grep treats input holding a NUL byte as binary
-          # and stops printing matches once it meets one, and it drops, one at a time,
-          # the lines that are invalid in the runner's locale; `-I` goes further and
-          # takes everything after a NUL as a non-match. Every line in a diff comes
-          # from a file git judged to be text — a binary file yields no added line at
-          # all — so neither behaviour may apply here: each would hide a leak on a line
-          # it skipped.
-          match_stage() {  # match_stage <in> <out> <pattern>
-            grep_stage "$1" "$2" -aE "$3"
+          # Each match of <pattern> in <in>, written to <out> as `<line number>:<match>`. `-a`
+          # reads every line as text. Without it GNU grep treats input holding a NUL byte as
+          # binary and stops printing matches once it meets one, and it drops, one at a time,
+          # the lines that are invalid in the runner's locale; `-I` goes further and takes
+          # everything after a NUL as a non-match. A binary file is read here as text, so
+          # both bytes are ordinary, and each behaviour would hide a leak on a line it
+          # skipped. Only the match is kept, because a line of a binary file is noise.
+          match_stage() {  # match_stage <in> <out> <pattern> [<grep option>]
+            grep_stage "$1" "$2" -naoE ${4:+"$4"} "$3"
           }
 
-          # Writes <diff>.added — the added content lines of the unified diff in <diff> —
-          # and <diff>.<label>, those of them matching <pattern>.
-          content_scan() {  # content_scan <diff> <label> <pattern>
-            added_stage "$1" "$1.added"
-            match_stage "$1.added" "$1.$2" "$3"
+          # One line to a line number, in order, so that a count of hits is a count of lines.
+          by_line() {  # by_line <out> <in…>
+            local out="$1"
+            shift
+            if ! LC_ALL=C sort -t: -k1,1n -u "$@" > "$out"; then
+              echo "::error::sort exited non-zero on this runner — the matches could not be put in order, so nothing was scanned."
+              exit 1
+            fi
+          }
+
+          # The two rules. Each writes to <out> one `<line number>:<match>` for each line of
+          # <in> it refuses.
+          home_paths() {  # home_paths <in> <out>
+            match_stage "$1" "$2.all" "$USERPATH"
+            by_line "$2" "$2.all"
+          }
+          addresses() {  # addresses <in> <out>
+            local address
+            match_stage "$1" "$2.named" "$EMAIL|$SPELLED" -i
+            match_stage "$1" "$2.any" "$ADDRESS" -i
+            grep_stage "$2.any" "$2.open" -viE "$RESERVED"
+            # Each address once, because the form is a command and a range repeats a few.
+            if ! LC_ALL=C sed 's/^[0-9]*://' < "$2.open" > "$2.each" || ! LC_ALL=C sort -u "$2.each" > "$2.once"; then
+              echo "::error::the addresses found could not be listed on this runner, so nothing was scanned."
+              exit 1
+            fi
+            : > "$2.refused"
+            while IFS= read -r address; do
+              address_admitted "$address" || printf '%s\n' "$address" >> "$2.refused"
+            done < "$2.once"
+            if ! LC_ALL=C awk 'FILENAME == ARGV[1] { refused[$0] = 1; next } { a = $0; sub(/^[0-9]*:/, "", a) } a in refused' "$2.refused" "$2.open" > "$2.other"; then
+              echo "::error::awk exited non-zero on this runner — the addresses refused could not be placed, so nothing was scanned."
+              exit 1
+            fi
+            by_line "$2" "$2.named" "$2.other"
+          }
+
+          # Writes <diff>.<label>.added — the added content lines of the unified diff in
+          # <diff> — and <diff>.<label>, those of them that <rule> refuses.
+          content_scan() {  # content_scan <diff> <label> <rule> [<file left out>]
+            added_stage "$1" "$1.$2.added" "${4:-}"
+            "$3" "$1.$2.added" "$1.$2"
           }
           lines_in() { wc -l < "$1" | tr -d ' '; }
+
+          # ── The read of the commits, defined ONCE ───────────────────────────────────
+          # Every commit of <range> in <repository>, read one by one, because a merge
+          # publishes each of them: a line one commit adds and a later one removes is in the
+          # history for good, and a net change does not show it. Four files come back:
+          #   <out>.ids      git's own list of the range's commits
+          #   <out>.patch    each commit's id, then what that commit changed
+          #   <out>.numstat  each commit's id, then git's count of lines per file
+          #   <out>.names    each commit's id, then each path and what happened to it
+          # The last three are one command with one word changed, so that they read the same
+          # commits the same way by construction. What each option is for:
+          #   --remerge-diff  shows a merge commit as what its author changed from the merge
+          #       git makes of the same parents. A line a conflict was resolved with, or one
+          #       slipped into a clean merge, shows; what the other side brought does not,
+          #       having been read on its own commits, or being on `main` already.
+          #   --attr-source, core.attributesFile  put one rule, "read every file as text", in
+          #       place of the repository's own .gitattributes, which a pull request can edit:
+          #       a `-diff` or `binary` line there would otherwise empty the read of any file
+          #       it names. It is also what reads a binary file. `--text` would do for the
+          #       patch alone, and leave numstat without a count to hold it to.
+          #   --ignore-submodules=none  does the same for a .gitmodules that hides one.
+          #   --no-renames  shows a renamed file as an added path, so that its name is read.
+          # There is no pathspec here: with one, git log leaves out commits, and whole side
+          # branches, that it finds make no difference to the files named.
+          empty_tree="$(git hash-object -t tree /dev/null)"
+          printf '* diff\n' > "$work/attributes"
+          commit_log() {  # commit_log <repository> <range> <what to show>
+            git -C "$1" --attr-source="$empty_tree" -c core.attributesFile="$work/attributes" \
+              log --format=%H --remerge-diff --no-renames --ignore-submodules=none "$3" "$2" --
+          }
+          read_commits() {  # read_commits <repository> <range> <out>
+            if ! git -C "$1" rev-list "$2" > "$3.ids" \
+              || ! commit_log "$1" "$2" --patch > "$3.patch" \
+              || ! commit_log "$1" "$2" --numstat > "$3.numstat" \
+              || ! commit_log "$1" "$2" --name-status > "$3.names"; then
+              echo "::error::git could not read the commits of $2, so nothing was scanned."
+              exit 1
+            fi
+          }
+          # git shows nothing at all for a merge of three or more branches read this way, in
+          # the patch and in the count alike, so no count can notice. Such a merge is refused.
+          many_parents() { git -C "$1" rev-list --count --min-parents=3 "$2"; }  # many_parents <repository> <range>
+
+          # The paths a commit added, one to a line under its id, each from a leading slash so
+          # that a folder at the top of the tree reads as one. A renamed or copied file's new
+          # name is an added path; a changed file's name was published before.
+          paths_stage() {  # paths_stage <names> <out>
+            local tab
+            tab="$(printf '\t')"
+            if ! LC_ALL=C sed -nE "/^[0-9a-f]{40}\$/p; s#^[AT]${tab}\"?#/#p" < "$1" > "$2"; then
+              echo "::error::sed exited non-zero on this runner — the added paths could not be listed, so nothing was scanned."
+              exit 1
+            fi
+          }
+
+          # ── The count, commit by commit ─────────────────────────────────────────────
+          # `<id> <n>` for each commit of <in>, n being its lines that match <pattern>.
+          per_commit() {  # per_commit <in> <out> <pattern>
+            if ! LC_ALL=C awk -v want="$3" '
+              length($0) == 40 && /^[0-9a-f]+$/ { if (id != "") print id, n + 0; id = $0; n = 0; next }
+              $0 ~ want { n++ }
+              END { if (id != "") print id, n + 0 }' < "$1" > "$2"; then
+              echo "::error::awk exited non-zero on this runner — the lines read could not be counted, so nothing was scanned."
+              exit 1
+            fi
+          }
+          # The same list from git's numstat: the lines each commit adds, less those of <file
+          # left out>. A row with no number is a file git would not read as text; it is
+          # written as a word no count equals, so that it stops the gate.
+          git_counts() {  # git_counts <numstat> <out> [<file left out>]
+            if ! LC_ALL=C awk -F '\t' -v out="^${3:-}\$" '
+              NF == 1 && length($0) == 40 { if (id != "") print id, n; id = $0; n = 0; next }
+              NF < 3 || $3 ~ out { next }
+              $1 !~ /^[0-9]+$/ { n = "unread"; next }
+              n != "unread" { n += $1 }
+              END { if (id != "") print id, n }' < "$1" > "$2"; then
+              echo "::error::awk exited non-zero on this runner — git's own count could not be totalled, so nothing was scanned."
+              exit 1
+            fi
+          }
+          # 0 when <got> and <want> name exactly the commits of <ids>, in order, with the same
+          # number beside each. Two losses that cancel in a total cannot cancel here.
+          same_counts() {  # same_counts <ids> <got> <want>
+            cut -d ' ' -f 1 < "$2" > "$2.ids" && cmp -s "$2.ids" "$1" && cmp -s "$2" "$3"
+          }
+
+          # The refused lines of <hits>, each as `<commit> <match>`; <lines> holds the ids.
+          show_hits() {  # show_hits <lines> <hits>
+            LC_ALL=C awk 'FILENAME == ARGV[1] { n = $0; sub(/:.*/, "", n); m = $0; sub(/^[0-9]*:/, "", m); hit[n + 0] = m; next }
+              length($0) == 40 && /^[0-9a-f]+$/ { id = substr($0, 1, 12) }
+              FNR in hit { print id " " hit[FNR] }' "$2" "$1"
+          }
 
           # ── Check 4's reader, defined ONCE ──────────────────────────────────────────
           # The form itself is scripts/check-identity-form.sh's, run as a command once per
@@ -212,6 +428,16 @@ jobs:
           identity_in_form() { ./scripts/check-identity-form.sh "$1"; }  # identity_in_form <address> — 0 when it is in the form
           # The exception compares a whole string, so nothing longer or shorter is the host.
           host_committer='noreply@github.com'
+          # An address in a file or a message is admitted when it is in the no-reply form, or is
+          # one of these four, whole: the host's committer, the name it gives an SSH remote, the
+          # one Dependabot signs its commits with, and the co-author line of the assistant this
+          # repository is written with. None is a person's.
+          address_admitted() {  # address_admitted <address> — 0 when nobody's private address
+            case "$1" in
+              "$host_committer" | git@github.com | support@github.com | noreply@anthropic.com) return 0 ;;
+            esac
+            identity_in_form "$1"
+          }
 
           # Grades <records>, four lines to a commit — its id, its parents, its author's
           # address, its committer's — and writes one `<id> <field> <address>` line to <hits>
@@ -245,13 +471,13 @@ jobs:
           }
 
           # ── Control: every check catches a planted leak, and only where it looks ─────
-          # Runs before anything is scanned, through content_scan and identity_scan
-          # themselves, on this runner's tools. It proves the rules and the scans, not the
-          # reads or the verdict: check 4's git log line, its count guard and fail=1 sit
-          # outside it, as checks 1 to 3's reads of the range do. The planted values are ASSEMBLED here
-          # rather than written out: this job scans its own source whenever this file is in
-          # the range, and a committed literal would be refused by the very checks it exists
-          # to prove.
+          # Runs before anything is scanned, through content_scan, read_commits and
+          # identity_scan themselves, on this runner's tools. It proves the rules, the scans,
+          # the read of the commits and the count it is held to. It does not prove the
+          # verdict, or the git log lines of checks 3 and 4: fail=1 and those two sit outside
+          # it. The planted values are ASSEMBLED here rather than written out: this job scans
+          # its own source whenever this file is in the range, and a committed literal would be
+          # refused by the very checks it exists to prove.
           at='@'
           home_seg='home'
           planted_email="gate.selftest${at}gmail.com"
@@ -305,9 +531,116 @@ jobs:
             > "$work/quiet.diff"
 
           for arm in fire quiet; do
-            content_scan "$work/$arm.diff" email "$EMAIL"
-            content_scan "$work/$arm.diff" path "$USERPATH"
+            content_scan "$work/$arm.diff" email addresses
+            content_scan "$work/$arm.diff" path home_paths
           done
+
+          # SHAPES — one line for each form an address is refused in, and nothing else on it,
+          # so that a form the rule stopped taking is one line short. The domain nobody lists
+          # stands under a top-level name that does not exist. NEAR — lines that come close
+          # and must pass: a reserved domain, the no-reply form and the four services, and an
+          # at sign that belongs to no address.
+          who='gate.selftest'
+          unlisted='gate--selftest.nonesuch'
+          form='users.noreply.github.com'
+          in_form="0+gate--selftest${at}${form}"
+          as_diff() { printf '%s\n' 'diff --git a/x b/x' '--- /dev/null' '+++ b/x' '@@ -0,0 +1 @@'; printf '+%s\n' "$@"; }  # as_diff <added line…>
+          as_diff \
+            "${who}${at}GATE--SELFTEST.NONESUCH" "${who}${at}yahoo.co.uk" "${who}${at}mail.gmail.com" "${who}${at}${unlisted}" \
+            "mailto:${who}${at}${unlisted}" "${who}${at}example.org.nonesuch" "x${at}example.org${at}gmail.com" "0+x${at}${form}.nonesuch" \
+            "${who}\\${at}${unlisted}" "${who}%40${unlisted}" "${who}%2540${unlisted}" "${who}&#64;${unlisted}" \
+            "${who}&#x40;${unlisted}" "${who}&commat;${unlisted}" "${who}\\u0040${unlisted}" "${who}\\x40${unlisted}" \
+            "${who}＠${unlisted}" "${who}﹫${unlisted}" "${who} (at) gmail (dot) com" "${who}[at]gmail.com" "${who} at gmail dot com" "${who} AT GMAIL DOT COM" \
+            > "$work/shapes.diff"
+          as_diff \
+            "${who}${at}Example.org" "${who}${at}mail.example.com" "${who}${at}gate.invalid" "${who}%40example.net" \
+            "$in_form" "$host_committer" "git${at}github.com:owner/repository.git" "support${at}github.com" "noreply${at}anthropic.com" \
+            "logo${at}2x.png" "actions/checkout${at}v4.2" "leaflet${at}1.9.4/dist/leaflet.css" "wght${at}200..900" \
+            "look at gmail.com" "meet at live music" "${at}media screen" "follow ${at}chef.maria" "arr[at].com" \
+            > "$work/near.diff"
+          content_scan "$work/shapes.diff" email addresses
+          content_scan "$work/near.diff" email addresses
+          shapes="SHAPES lines=$(lines_in "$work/shapes.diff.email.added") refused=$(lines_in "$work/shapes.diff.email")"
+          near="NEAR lines=$(lines_in "$work/near.diff.email.added") refused=$(lines_in "$work/near.diff.email")"
+
+          # READ — a small repository, made here, read by read_commits as the range is. Each
+          # commit holds what one way of reading would lose, and the counts below fall short,
+          # or run over, for the one that does:
+          #   - a line added, and a commit that removes it again;
+          #   - a file the repository's own attributes hide, and a binary file;
+          #   - an address in LICENSE, which check 1 leaves out, on a commit that changes
+          #     nothing else, and one under a folder named SECURITY.md, which it does not;
+          #   - a file renamed into a planted path, a file turned into a symbolic link to one,
+          #     and a submodule at one that .gitmodules hides;
+          #   - a conflict resolved with a line neither side had, beside a file the other side
+          #     brought, which must not be read twice;
+          #   - a second root commit, merged in.
+          # `three` merges three branches at once, the shape that must be refused. fast-import
+          # makes it in one command, with no signing, no hook and nobody's git settings.
+          repo="$work/repo"
+          clock=0
+          commit() {  # commit <branch> <mark> [<line>…] — opens a commit; its parents and files follow
+            clock=$((clock + 1))
+            printf 'commit refs/heads/%s\nmark :%s\ncommitter gate <%s> %s +0000\ndata 1\nx\n' "$1" "$2" "$in_form" "$clock"
+            shift 2
+            if [ "$#" -gt 0 ]; then printf '%s\n' "$@"; fi
+          }
+          file() { printf 'M %s inline %s\ndata <<END\n' "$1" "$2"; shift 2; printf '%s\n' "$@" END; }  # file <mode> <path> <line>…
+          own="${who}${at}${unlisted}"
+          {
+            commit main 1;                          file 100644 keep.txt keep; file 100644 both.txt start; file 100644 turned file
+            commit main 2 'from :1';                file 100644 gone.txt "$planted_email"
+            commit main 3 'from :2' 'D gone.txt'
+            commit main 4 'from :3';                file 100644 .gitattributes '*.md -diff'; file 100644 hidden.md "$own"
+            commit main 5 'from :4' 'M 100644 inline figure.bin' 'data <<END'; printf 'a\000b %s\n' "$planted_path"; echo END
+            commit main 6 'from :5';                file 100644 LICENSE "$own"
+            commit main 16 'from :6';               file 100644 SECURITY.md/note.txt "$own"
+            commit main 7 'from :16' "R keep.txt ${planted_path#/}.txt"
+            commit main 8 'from :7';                file 120000 turned "$planted_path"
+            commit main 9 'from :8';                file 100644 .gitmodules '[submodule "s"]' "path = ${planted_path#/}" 'url = ./s' 'ignore = all'
+            echo "M 160000 1111111111111111111111111111111111111111 ${planted_path#/}"
+            commit side 10 'from :9';               file 100644 both.txt side; file 100644 side.txt "$own"
+            commit main 11 'from :9';               file 100644 both.txt main
+            commit main 12 'from :11' 'merge :10';  file 100644 both.txt main side "$planted_email"; file 100644 side.txt "$own"
+            commit root 13;                         file 100644 root.txt "$own"
+            commit main 14 'from :12' 'merge :13';  file 100644 root.txt "$own"
+            commit three 15 'from :9' 'merge :10' 'merge :13'
+            printf 'reset refs/tags/%s\nfrom :%s\n' start 1 removal 3
+          } > "$work/repo.stream"
+          if ! git init -q -b main "$repo" || ! git -C "$repo" fast-import --quiet < "$work/repo.stream" \
+            || ! git -C "$repo" reset -q --hard main; then
+            echo "::error::the control's own repository could not be made on this runner, so the read of the commits cannot be proved and nothing was scanned."
+            exit 1
+          fi
+          read_commits "$repo" start..main "$work/fix"
+          content_scan "$work/fix.patch" email addresses "$contact_homes"
+          content_scan "$work/fix.patch" path home_paths
+          paths_stage "$work/fix.names" "$work/fix.paths"
+          home_paths "$work/fix.paths" "$work/fix.paths.path"
+          per_commit "$work/fix.paths" "$work/fix.paths.got" '^/'
+          per_commit "$work/fix.patch" "$work/fix.paths.want" '^new file mode '
+          if same_counts "$work/fix.ids" "$work/fix.paths.got" "$work/fix.paths.want"; then paths=agrees; else paths=differs; fi
+          read="READ commits=$(lines_in "$work/fix.ids") email=$(lines_in "$work/fix.patch.email") path=$(lines_in "$work/fix.patch.path") names=$(lines_in "$work/fix.paths.path") paths=$paths three=$(many_parents "$repo" start..three)"
+
+          # COUNT — the count agrees on that read. It does not once a commit is taken out of
+          # both what was read and git's own count, so that only the list of commits can tell; nor
+          # once one file of a commit is; nor once that file's line is counted to another
+          # commit, which a total would not show; nor once that file is missing and git's row
+          # for it holds no number, the way a file git takes for binary reads.
+          count_of() {  # count_of <added lines> <numstat> — says whether the count takes them
+            per_commit "$1" "$1.got" '^[+]'
+            git_counts "$2" "$1.want"
+            if same_counts "$work/fix.ids" "$1.got" "$1.want"; then echo agrees; else echo differs; fi
+          }
+          whole="$work/fix.patch.path.added"
+          lost="$(git -C "$repo" rev-parse removal)"
+          grep_stage "$whole" "$work/less-commit" -avxF "$lost"
+          grep_stage "$work/fix.numstat" "$work/less-commit.numstat" -avxF "$lost"
+          grep_stage "$whole" "$work/less-file" -avxF '+*.md -diff'
+          { cat "$work/less-file"; echo '+*.md -diff'; } > "$work/moved-line"
+          awk -F '\t' 'BEGIN { OFS = FS } $3 == ".gitattributes" { $1 = "-"; $2 = "-" } { print }' < "$work/fix.numstat" > "$work/unread.numstat"
+          counted="$work/fix.numstat"
+          count="COUNT whole=$(count_of "$whole" "$counted") less-commit=$(count_of "$work/less-commit" "$work/less-commit.numstat") less-file=$(count_of "$work/less-file" "$counted") moved-line=$(count_of "$work/moved-line" "$counted") unread-file=$(count_of "$work/less-file" "$work/unread.numstat")"
 
           # ID-FIRE — fifteen commits, each carrying exactly one address check 4 must refuse.
           # Each commit's id opens with the field that must be refused, so the count below
@@ -316,8 +649,6 @@ jobs:
           # no-reply values are not real: GitHub issues no account the id 0 and no login a
           # doubled hyphen. An address the rule must take beside the one it must refuse is
           # the in-form value, and the host's address is written only where it is the subject.
-          form="users.noreply.github.com"
-          in_form="0+gate--selftest${at}${form}"
           id_record() { printf '%s\n' "$1" "$2" "$3" "$4"; }  # <id> <parents> <author> <committer>
           {
             id_record author-01 p "outside${at}example.org" "$in_form"
@@ -357,107 +688,116 @@ jobs:
           id_quiet="ID-QUIET commits=$id_commits refused=$(lines_in "$work/id-quiet.hits") host=$id_host host-merges=$id_host_merges"
 
           grep_version="$(grep --version | sed -n 1p)"
-          measured="FIRE added=$(lines_in "$work/fire.diff.added") email=$(lines_in "$work/fire.diff.email") path=$(lines_in "$work/fire.diff.path"); QUIET added=$(lines_in "$work/quiet.diff.added") email=$(lines_in "$work/quiet.diff.email") path=$(lines_in "$work/quiet.diff.path"); $id_fire; $id_quiet"
-          wanted='FIRE added=5 email=2 path=3; QUIET added=2 email=0 path=0; ID-FIRE commits=15 refused=15 own-field=15; ID-QUIET commits=8 refused=0 host=3 host-merges=1'
+          measured="FIRE added=$(lines_in "$work/fire.diff.path.added") email=$(lines_in "$work/fire.diff.email") path=$(lines_in "$work/fire.diff.path"); QUIET added=$(lines_in "$work/quiet.diff.path.added") email=$(lines_in "$work/quiet.diff.email") path=$(lines_in "$work/quiet.diff.path"); $shapes; $near; $read; $count; $id_fire; $id_quiet"
+          wanted='FIRE added=5 email=2 path=3; QUIET added=2 email=0 path=0; SHAPES lines=22 refused=22; NEAR lines=18 refused=0; READ commits=14 email=6 path=2 names=2 paths=agrees three=1; COUNT whole=agrees less-commit=differs less-file=differs moved-line=differs unread-file=differs; ID-FIRE commits=15 refused=15 own-field=15; ID-QUIET commits=8 refused=0 host=3 host-merges=1'
           if [ "$measured" != "$wanted" ]; then
             echo "::error::control failed on ${grep_version} — measured ${measured}; wanted ${wanted}. Checks 1 to 4 cannot be trusted to read what they are given, so nothing was scanned."
             exit 1
           fi
           echo "Control passed on ${grep_version} — ${measured}."
 
-          # Writes <diff>, the range's unified diff limited to <pathspec…>, and
-          # <diff>.numstat, git's own per-file count of the lines that range adds and
-          # removes under the same pathspec, so that "the same range and pathspec" is
-          # true by construction rather than by two copies agreeing. Both are taken at
-          # ZERO lines of context. git's count of added lines can depend on the context
-          # length: on a clean commit in this repository's history, one unchanged line
-          # is removed and re-added at zero context and left alone at three, so a
-          # numstat at its default context can disagree with the patch the checks
-          # read. `diff.context` sets numstat's context without asking for a patch,
-          # where `--unified` would add one to its output.
-          read_range() {  # read_range <diff> <check> <pathspec…>
-            local diff="$1" check="$2"
-            shift 2
-            if ! git diff --unified=0 "$BASE_SHA".."$HEAD_SHA" -- "$@" > "$diff"; then
-              echo "::error::git diff could not read the range for check $check, so nothing was scanned."
-              exit 1
-            fi
-            if ! git -c diff.context=0 diff --numstat "$BASE_SHA".."$HEAD_SHA" -- "$@" > "$diff.numstat"; then
-              echo "::error::git diff --numstat could not count the range for check $check, so nothing was scanned."
-              exit 1
-            fi
-          }
+          # The range itself, read once, by the function the control has just proved.
+          octopus="$(many_parents . "$range")" \
+            || { echo "::error::git could not count the merges of $range, so nothing was scanned."; exit 1; }
+          if [ "$octopus" != 0 ]; then
+            echo "::error::$octopus commit(s) in this range merge three or more branches at once, which git shows nothing of when read as these checks read a merge, so nothing was scanned. Merge the branches one at a time instead."
+            git rev-list --min-parents=3 "$range"
+            exit 1
+          fi
+          read_commits . "$range" "$work/range"
 
-          # Stops the gate unless the added content lines content_scan read from <diff>
-          # number exactly what git counts for the same range. A line the chain loses
-          # without an error — to a byte some tool takes for binary, or to a diff shape
-          # no filter anticipated — would otherwise pass as a clean line, and nothing
-          # else compares the two. A binary file's numstat row reads `-` and adds
-          # nothing, because git emits no content line for it either. The counts are
-          # compared as strings: `[ -ne ]` on an empty operand exits 2, which an `if`
-          # reads as "not different".
-          added_agrees() {  # added_agrees <diff> <check>
-            local got want
-            got="$(lines_in "$1.added")" \
-              || { echo "::error::could not count the added lines check $2 read, so its result cannot be trusted."; exit 1; }
-            want="$(awk '$1 != "-" { n += $1 } END { print n + 0 }' < "$1.numstat")" \
-              || { echo "::error::could not total git's own added-line count for check $2, so its result cannot be trusted."; exit 1; }
-            if [ "$got" != "$want" ]; then
-              echo "::error::check $2 read $got added line(s) where git counts $want for the same range — lines were lost or invented between git and the match, so nothing check $2 reported can be trusted."
+          # Stops the gate unless <got> counts, commit by commit, what <want> does. A line the
+          # chain loses without an error — to a byte some tool takes for binary, to a diff
+          # shape no filter anticipated — or a commit the read never reached would otherwise
+          # pass as clean, and nothing else compares the two.
+          counts_agree() {  # counts_agree <got> <want> <what was read>
+            if ! same_counts "$work/range.ids" "$1" "$2"; then
+              echo "::error::$3 did not read what git counts, commit by commit, for the same range — a commit, or lines of one, were lost or invented between git and the match, so nothing reported there can be trusted. The first difference, as the commit, what was read and what git counts:"
+              LC_ALL=C awk 'FILENAME == ARGV[1] { got[$1] = $2; next } FILENAME == ARGV[2] { want[$1] = $2; next }
+                !($1 in got) || !($1 in want) || got[$1] != want[$1] { print $1, (($1 in got) ? got[$1] : "absent"), (($1 in want) ? want[$1] : "absent"); exit }' "$1" "$2" "$work/range.ids"
               exit 1
             fi
           }
+          still_there="Hint: every commit is read, so a later commit that takes the value out does not clear this: the commit named above still holds it and would still be merged. Rewrite that commit on your branch, and treat the value as published, because the branch was pushed."
 
           fail=0
 
-          # 1. Personal email in ADDED lines — every file EXCEPT the intentional
-          #    contact homes (LICENSE, SECURITY.md) where an owner email is allowed.
-          read_range "$work/email.diff" 1 . ':(exclude)LICENSE' ':(exclude)SECURITY.md'
-          content_scan "$work/email.diff" hits "$EMAIL"
-          added_agrees "$work/email.diff" 1
-          if [ -s "$work/email.diff.hits" ]; then
-            echo "::error::personal email address found in added lines (allowed only in LICENSE / SECURITY.md)"
-            cat "$work/email.diff.hits"
+          # The paths this range adds, for checks 1 and 2 both, held to the count of new files
+          # git's patch shows: `T` is a path that turned into another kind of file, which the
+          # patch shows as a new file too.
+          paths_stage "$work/range.names" "$work/range.paths"
+          per_commit "$work/range.paths" "$work/range.paths.got" '^/'
+          per_commit "$work/range.patch" "$work/range.paths.want" '^new file mode '
+          counts_agree "$work/range.paths.got" "$work/range.paths.want" "checks 1 and 2, on added paths,"
+
+          # 1. Personal email in the lines each commit ADDS — every file EXCEPT the
+          #    intentional contact homes (LICENSE, SECURITY.md) where an owner email is
+          #    allowed — and in the path of each file it adds.
+          content_scan "$work/range.patch" email addresses "$contact_homes"
+          per_commit "$work/range.patch.email.added" "$work/email.got" '^[+]'
+          git_counts "$work/range.numstat" "$work/email.want" "$contact_homes"
+          counts_agree "$work/email.got" "$work/email.want" "check 1"
+          addresses "$work/range.paths" "$work/range.paths.email"
+          if [ -s "$work/range.patch.email" ] || [ -s "$work/range.paths.email" ]; then
+            echo "::error::personal email address found in a line or a file path a commit adds (allowed only in LICENSE / SECURITY.md)"
+            show_hits "$work/range.patch.email.added" "$work/range.patch.email"
+            show_hits "$work/range.paths" "$work/range.paths.email"
+            echo "$still_there An address in an example belongs on a reserved domain, such as example.org."
             fail=1
           fi
 
-          # 2. OS user-home path in ADDED lines — never allowed.
-          read_range "$work/path.diff" 2 .
-          content_scan "$work/path.diff" hits "$USERPATH"
-          added_agrees "$work/path.diff" 2
-          if [ -s "$work/path.diff.hits" ]; then
-            echo "::error::OS user-home path (/Users/<name>/ or /home/<name>/) found in added lines"
-            cat "$work/path.diff.hits"
+          # 2. OS user-home path in the lines, and the file paths, each commit ADDS — never
+          #    allowed, in any file.
+          content_scan "$work/range.patch" path home_paths
+          per_commit "$work/range.patch.path.added" "$work/path.got" '^[+]'
+          git_counts "$work/range.numstat" "$work/path.want"
+          counts_agree "$work/path.got" "$work/path.want" "check 2"
+          home_paths "$work/range.paths" "$work/range.paths.path"
+          if [ -s "$work/range.patch.path" ] || [ -s "$work/range.paths.path" ]; then
+            echo "::error::OS user-home path (/Users/<name>/ or /home/<name>/) found in a line or a file path a commit adds"
+            show_hits "$work/range.patch.path.added" "$work/range.patch.path"
+            show_hits "$work/range.paths" "$work/range.paths.path"
+            echo "$still_there"
             fail=1
           fi
 
-          # Say how many added lines each check read, so a green over zero added lines
-          # reads differently from a clean one.
-          echo "Added lines scanned: $(lines_in "$work/email.diff.added") by check 1 (LICENSE and SECURITY.md excluded), $(lines_in "$work/path.diff.added") by check 2, each equal to git's own count."
-          if [ "$(lines_in "$work/path.diff.added")" -eq 0 ]; then
+          # Say how much each check read, so a green over nothing reads differently from a
+          # clean one.
+          total() { awk '{ n += $2 } END { print n + 0 }' < "$1"; }  # total <counts>
+          echo "Commits read: $(lines_in "$work/range.ids"), one by one. Added lines scanned: $(total "$work/email.got") by check 1 (LICENSE and SECURITY.md excluded), $(total "$work/path.got") by check 2, and $(total "$work/range.paths.got") added path(s) by both, each equal to git's own count for every commit."
+          if [ "$(total "$work/path.got")" -eq 0 ]; then
             echo "::notice::this range adds no content lines — checks 1 and 2 had nothing to read."
           fi
 
-          # 3. Commit messages + author/committer identity across the PR's commits.
-          #    Catches a personal-email author identity re-entering history. Read and
-          #    matched as checks 1 and 2 are: a range git log cannot read stops the gate
-          #    rather than scanning as clean, and the match is the chain's own last stage.
-          if ! git log --format='%B%n%an <%ae>%n%cn <%ce>' "$BASE_SHA".."$HEAD_SHA" > "$work/meta"; then
+          # 3. Commit messages + author/committer identity across the range's commits.
+          #    Catches a personal-email author identity re-entering history. Read by the same
+          #    two rules as checks 1 and 2: a range git log cannot read stops the gate rather
+          #    than scanning as clean, and so does one whose commits it does not all return.
+          #    The message is set one space in, so that no line of it can pass for the id line
+          #    the hits are placed by.
+          if ! git log --format='%H%n%w(0,1,1)%B%w(0,0,0)%n%an <%ae>%n%cn <%ce>' "$range" -- > "$work/meta"; then
             echo "::error::git log could not read the range for check 3, so no commit message or identity was scanned."
             exit 1
           fi
-          match_stage "$work/meta" "$work/meta.hits" "$EMAIL|$USERPATH"
-          if [ -s "$work/meta.hits" ]; then
+          per_commit "$work/meta" "$work/meta.got" '^$'
+          if ! same_counts "$work/range.ids" "$work/meta.got" "$work/meta.got"; then
+            echo "::error::check 3 did not read every commit git lists for the same range, so nothing it reported can be trusted."
+            exit 1
+          fi
+          addresses "$work/meta" "$work/meta.email"
+          home_paths "$work/meta" "$work/meta.path"
+          if [ -s "$work/meta.email" ] || [ -s "$work/meta.path" ]; then
             echo "::error::personal data in a commit message or author/committer identity"
-            cat "$work/meta.hits"
-            echo "Hint: commit with a GitHub noreply email (Settings - Emails - keep my email private)."
+            show_hits "$work/meta" "$work/meta.email"
+            show_hits "$work/meta" "$work/meta.path"
+            echo "Hint: commit with a GitHub noreply email (Settings - Emails - keep my email private). A message that holds the value is rewritten on your branch, as a commit is."
             fail=1
           fi
 
           # 4. The no-reply form, on the author and committer of every commit in the range.
           #    Read as check 3 is, and held to git's own count as checks 1 and 2 are: a record
           #    this check lost would otherwise pass as a commit with nothing wrong with it.
-          if ! git log --format='%H%n%P%n%ae%n%ce' "$BASE_SHA".."$HEAD_SHA" > "$work/ids"; then
+          if ! git log --format='%H%n%P%n%ae%n%ce' "$range" > "$work/ids"; then
             echo "::error::git log could not read the range for check 4, so no identity was graded."
             exit 1
           fi
