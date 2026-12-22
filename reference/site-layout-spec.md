@@ -629,8 +629,8 @@ member outranks another, because each resolves to the same refusal.
 The refusal reads the page's start tags. It refuses a start tag carrying a listed token as a class; a
 srcdoc attribute; a src or data on an iframe, frame, object or embed, or a meta refresh URL, whose scheme
 is not http or https; an href, xlink:href, action or formaction on an a, area, form, button or input whose
-scheme is not http, https, mailto or tel; and a page it cannot read in full, one opening with a UTF-16 or
-UTF-32 byte-order mark included. Anything else is not read: a script building markup at run time, an
+scheme is not http, https, mailto or tel; an animate or set that sets an href or xlink:href to such a
+URL; and a page it cannot read in full, one opening with a UTF-16 or UTF-32 byte-order mark included. Anything else is not read: a script building markup at run time, an
 image (an SVG data: image included), group content rendered without its token, or any other URL. It reads
 start tags as a browser's tokenizer does, through comments, scripts and templates alike: each class
 attribute with its character references decoded, and again after JavaScript string escapes, octal ones

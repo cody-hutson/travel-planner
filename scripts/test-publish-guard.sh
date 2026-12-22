@@ -26533,9 +26533,11 @@ l18m_budget_assert "L18m-budget" "$L18W/cap-budget.html"
 # R-b    — declared: an image whose content shows group material, an SVG data: image included; the refusal
 #          reads markup, not images.
 # R-url  — declared, the coverage's own boundary: any other URL, such as a video's poster or a stylesheet link's href.
-#          An SVG <a target> whose href a declarative <animate> or <set> sets to a data: document, with the frame
-#          it names present on an https URL, is one (L18g-svg-animate, L18g-svg-set; Stage 7 pass 3, P14 and P15):
-#          the URL sits in that element's values or to, which the coverage does not name.
+# An SVG <animate> or <set> that sets an href or xlink:href — its attributeName, read with its character references
+# decoded — to a URL whose scheme is not http, https, mailto or tel is a nested document too (#2408): the browser
+# applies it to the link it animates, so a reader's click opens the document it names. Each piece of values, and to,
+# from and by, is read as a URL (L18g-svg-animate and L18g-svg-set, whose ids are kept from when they were declared
+# R-url, and the L18f-svg-* rows). An allowed scheme, no scheme, or any other attribute passes (L18c-svg-*).
 L18_FIX7="$L18W/fixtures-s7.tsv"
 cat > "$L18_FIX7" <<'L18FIX7'
 L18f-srcdoc	nested	<iframe srcdoc="&lt;section class=&quot;@T@&quot;&gt;&lt;h2&gt;Picks&lt;/h2&gt;&lt;/section&gt;"></iframe>
@@ -26613,8 +26615,20 @@ L18c-link-tel	pass	<a href="tel:+15550100">Call the host</a>
 L18c-link-case	pass	<a href=" HTTPS://example.org/">x</a><a href="MailTo:host@example.org">m</a><a href="TEL:+15550100">t</a>
 L18g-poster	R-url	<video poster="data:image/svg+xml;base64,@SVG@"></video>
 L18g-link-href	R-url	<link rel="stylesheet" href="data:text/css,section%7Bdisplay:block%7D">
-L18g-svg-animate	R-url	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" values="data:text/html,@PCT@"/><text>open</text></a></svg>
-L18g-svg-set	R-url	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><set attributeName="href" to="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18g-svg-animate	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" values="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18g-svg-set	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><set attributeName="href" to="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-animate-list	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" values="https://example.org/;data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-animate-to	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" to="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-animate-from	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" from="data:text/html,@PCT@" to="https://example.org/"/><text>open</text></a></svg>
+L18f-svg-animate-by	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" by="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-animate-xlink	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="xlink:href" values="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-set-aside	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a id="t" target="f"><text>open</text></a><set href="#t" attributeName="href" to="data:text/html,@PCT@"/></svg>
+L18f-svg-set-entity	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><set attributeName="hr&#101;f" to="data&colon;text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-set-case	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><SET ATTRIBUTENAME="href" TO="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-set-js	nested	<svg><a><set attributeName="href" to="javascript:'@JSP@'"/><text>open</text></a></svg>
+L18f-svg-set-memo	nested	<script>var s = '<b c="';</script><svg><a><set a="1" b="2" attributeName="href" to="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18c-svg-set-https	pass	<svg><a><set attributeName="href" to="https://example.org/"/><animate attributeName="href" values="#a;day2.html;//example.org/x;mailto:host@example.org"/><text>open</text></a></svg>
+L18c-svg-animate-paint	pass	<svg><rect width="9" height="9"><animate attributeName="fill" values="data:x;red" dur="2s"/><animateTransform attributeName="transform" type="rotate" from="0 5 5" to="360 5 5" dur="2s"/><set attributeName="visibility" to="hidden" begin="1s"/></rect></svg>
 L18f-link-memo	nested	<script>var s = '<b c="';</script><a a="1" b="2" href="data:text/html;base64,@B64@">open</a>
 L18f-iframe-mailto	nested	<iframe src="mailto:host@example.org"></iframe>
 L18f-meta-tel	nested	<meta http-equiv="refresh" content="0;url=tel:+15550100">
@@ -26946,6 +26960,10 @@ s39_mut_limb "L18e-mut" "the zero-row branch returning an empty token set as a c
   "must refuse like a found section" </dev/null
 l18_mut_assert "L18f-A02-mut" "the scan made non-overlapping (the quote-aware idiom over whole tags)" "$L18_M_NONOVERLAP" l18_scan_assert "L18f-A02" refuse
 l18_mut_assert "L18f-K-mut" "the character-reference decode removed" "$L18_M_NODECODE" l18_scan_assert "L18f-K" refuse
+l18_m_noanim() { _GROUP_ONLY_SCAN="$(l18_sub "${_GROUP_ONLY_SCAN:-}" '($d & 48) == 48' '0')"; }
+l18_m_tag6()   { _GROUP_ONLY_SCAN="$(l18_sub "${_GROUP_ONLY_SCAN:-}" '$tl <= 7 ?' '$tl <= 6 ?')"; }
+l18_mut_assert "L18g-svg-mut-set" "the animate and set test removed from the scan" l18_m_noanim l18n_scan_assert "L18g-svg-set" nested
+l18_mut_assert "L18g-svg-mut-animate" "the tag name read only to six bytes, which leaves animate unread" l18_m_tag6 l18n_scan_assert "L18g-svg-animate" nested
 l18h_mut_row() { l18h_assert "L18h-mut"; }
 s39_mut_limb "L18h-mut" "the plaintext condition removed from the refusal's call" "$L18_M_LIMB" l18h_mut_row \
   "the refusal reached the encrypted limb" </dev/null

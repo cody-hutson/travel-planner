@@ -4722,8 +4722,10 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
 #     brackets escaped in any of those forms, is seen; what either reading finds is refused.
 #   • A NESTED DOCUMENT IS UNDETERMINED (S7-01, S7P2-01). A `srcdoc` attribute on any start tag, empty or not;
 #     a `src` or `data` on an iframe, frame, object or embed, or a meta refresh URL, whose scheme is not http or
-#     https; or an `href`, `xlink:href`, `action` or `formaction` on an a, area, form, button or input whose
-#     scheme is not http, https, mailto or tel. Each holds or opens a document this scan does not read — a link,
+#     https; an `href`, `xlink:href`, `action` or `formaction` on an a, area, form, button or input whose
+#     scheme is not http, https, mailto or tel; or an SVG `animate` or `set` whose `attributeName` is `href` or
+#     `xlink:href` and whose `values`, `to`, `from` or `by` holds such a URL, each piece of `values` between
+#     semicolons read as one (#2408): the browser sets it on the link the element animates. Each holds or opens a document this scan does not read — a link,
 #     image-map area, form or button opens it on a reader's action, into the page or into a frame the page
 #     carries by a target, a formtarget or a <base target> — so the render is refused as undetermined (status
 #     5). The value is read as a browser's URL parser reads it: character references decoded (`&colon;`,
@@ -4737,7 +4739,7 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
 #     these but its http, https, mailto and tel links. The test that needs a tag name is applied after each
 #     candidate's walk, from tag-independent flags remembered beside the class mask, so a tail an earlier
 #     candidate walked first cannot hide a later iframe's `src`, a meta's refresh or a link's `href`; the tag
-#     name is read only when it is six bytes or fewer, so a candidate inside a long shared name costs nothing
+#     name is read only when it is seven bytes or fewer, so a candidate inside a long shared name costs nothing
 #     (case L18m-run).
 #   • A RENDER OPENING WITH A UTF-16 OR UTF-32 BYTE-ORDER MARK IS UNDETERMINED (S7-08). A browser decodes it by
 #     the mark, and this scan reads bytes as ASCII-compatible text, so it is refused (status 6), never read
@@ -4747,8 +4749,8 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
 # COVERAGE, worded identically in § 3, the CHANGELOG and the PR body: The refusal reads the page's start tags.
 # It refuses a start tag carrying a listed token as a class; a srcdoc attribute; a src or data on an iframe,
 # frame, object or embed, or a meta refresh URL, whose scheme is not http or https; an href, xlink:href, action
-# or formaction on an a, area, form, button or input whose scheme is not http, https, mailto or tel; and a page
-# it cannot read in full, one opening with a UTF-16 or UTF-32 byte-order mark included. Anything else is not
+# or formaction on an a, area, form, button or input whose scheme is not http, https, mailto or tel; an animate or
+# set that sets an href or xlink:href to such a URL; and a page it cannot read in full, one opening with a UTF-16 or UTF-32 byte-order mark included. Anything else is not
 # read: a script building markup at run time, an image (an SVG data: image included), group content rendered
 # without its token, or any other URL.
 # DECLARED RESIDUALS, that "anything else", each asserted by an arm so a change that closes or moves one updates
@@ -4757,8 +4759,7 @@ _undeclared_band() { # <trip_dir> -> held | clear | unusable
 #   R-b    an image, an SVG data: image included, and group content rendered without its token — a
 #          non-conformant build, which the § 3 render contract binds and this check cannot see, because it
 #          reads structure and never content (cases L18g-svg-img, L18g-svg-css, L18g-svg-use);
-#   R-url  any other URL, the coverage's own boundary (cases L18g-poster, L18g-link-href, L18g-svg-animate,
-#          L18g-svg-set).
+#   R-url  any other URL, the coverage's own boundary (cases L18g-poster, L18g-link-href).
 # A `<` and a letter in script text can open a bogus tag that picks up a class; that over-refuses the
 # plaintext limb only, and the encrypted limb is the remedy.
 #
@@ -4796,6 +4797,8 @@ sub classmask {
 my %nref = (Tab => "\t", NewLine => "\n", colon => ":", semi => ";", comma => ",", equals => "=", quot => "\"", QUOT => "\"", apos => "\x27", period => ".", plus => "+", amp => "&", AMP => "&");
 sub refs { my $v = shift; $v =~ s/&(?:#[xX]0*([0-9a-fA-F]{1,8})(?![0-9a-fA-F]);?|#0*([0-9]{1,9})(?![0-9]);?|(Tab|NewLine|colon|semi|comma|equals|quot|QUOT|apos|period|plus|amp|AMP);|(quot|QUOT|amp|AMP)(?![A-Za-z0-9=]))/defined $1 ? cp(hex $1) : defined $2 ? cp($2) : $nref{defined $3 ? $3 : $4}/ge; return $v }
 sub scheme { my ($v, $link) = @_; $v =~ s/[\t\n\r]//g; $v =~ s/\A[\x00-\x20]+//; return 0 unless $v =~ /\A([a-z][a-z0-9+.\-]*):/i; my $s = lc $1; return ($s eq "http" || $s eq "https" || ($link && ($s eq "mailto" || $s eq "tel"))) ? 0 : 1 }
+sub hrefname { my $v = refs(shift); return ($v =~ /\A[\t\n\f\r ]*(?:xlink:)?href[\t\n\f\r ]*\z/i) ? 1 : 0 }
+sub animurl { for my $u (split /;/, refs(shift)) { return 1 if scheme($u, 1) } return 0 }
 sub refresh { my $v = refs(shift); return ($v =~ /\A[\t\n\f\r ]*refresh[\t\n\f\r ]*\z/i) ? 1 : 0 }
 sub refreshurl { my $v = refs(shift); $v =~ s/\A[\t\n\f\r ]*[0-9.]*[\t\n\f\r ]*[;,]?[\t\n\f\r ]*//; $v =~ s/\A[Uu][Rr][Ll][\t\n\f\r ]*=[\t\n\f\r ]*//; if ($v =~ /\A(["\x27])/) { my $c = $1; $v = substr($v, 1); my $i = index($v, $c); $v = substr($v, 0, $i) if $i >= 0 } return $v }
 my $over = 0; my $nested = 0;
@@ -4806,7 +4809,7 @@ sub scan {
   for my $p (@cand) {
     my $e;
     if ($tn > $p + 1) { $e = $tn } else { pos($s) = $p + 1; $s =~ /\G[A-Za-z][^\t\n\f\r \/>]*/gc; $e = pos($s); $spent += $e - $p; $tn = $e }
-    my $tl = $e - $p - 1; my $tag = $tl <= 6 ? lc substr($s, $p + 1, $tl) : "";
+    my $tl = $e - $p - 1; my $tag = $tl <= 7 ? lc substr($s, $p + 1, $tl) : "";
     my $q = $e; my @path; my $m = 0; my $d = 0;
     while (1) {
       if (exists $memo{$q}) { $m = $memo{$q}; $d = $dmemo{$q}; last }
@@ -4824,14 +4827,14 @@ sub scan {
       }
       my $ln = lc $name;
       $nested = 1 if $ln eq "srcdoc";
-      push @path, [$q, ($ln eq "class" && defined $val) ? classmask($val) : 0, !defined $val ? 0 : ($ln eq "src" || $ln eq "data") ? scheme(refs($val)) : $ln eq "http-equiv" ? 2 * refresh($val) : $ln eq "content" ? 4 * scheme(refreshurl($val)) : ($ln eq "href" || $ln eq "xlink:href" || $ln eq "action" || $ln eq "formaction") ? 8 * scheme(refs($val), 1) : 0];
+      push @path, [$q, ($ln eq "class" && defined $val) ? classmask($val) : 0, !defined $val ? 0 : ($ln eq "src" || $ln eq "data") ? scheme(refs($val)) : $ln eq "http-equiv" ? 2 * refresh($val) : $ln eq "content" ? 4 * scheme(refreshurl($val)) : ($ln eq "href" || $ln eq "xlink:href" || $ln eq "action" || $ln eq "formaction") ? 8 * scheme(refs($val), 1) : $ln eq "attributename" ? 16 * hrefname($val) : ($ln eq "values" || $ln eq "to" || $ln eq "from" || $ln eq "by") ? 32 * animurl($val) : 0];
       $spent += pos($s) - $q + 1;
       if ($spent > $budget) { $over = 1; return 0 }
       $q = pos($s);
     }
     for my $pe (reverse @path) { $m |= $pe->[1]; $d |= $pe->[2]; $memo{$pe->[0]} = $m; $dmemo{$pe->[0]} = $d }
     $mask |= $m;
-    $nested = 1 if (($d & 1) && $tag =~ /\A(?:iframe|frame|object|embed)\z/) || (($d & 6) == 6 && $tag eq "meta") || (($d & 8) && $tag =~ /\A(?:a|area|form|button|input)\z/);
+    $nested = 1 if (($d & 1) && $tag =~ /\A(?:iframe|frame|object|embed)\z/) || (($d & 6) == 6 && $tag eq "meta") || (($d & 8) && $tag =~ /\A(?:a|area|form|button|input)\z/) || (($d & 48) == 48 && $tag =~ /\A(?:animate|set)\z/);
   }
   return $mask;
 }
@@ -4894,7 +4897,7 @@ group_only_sections() { # <html_file>
   if [ "$go_rc" -ne 0 ]; then
     case "$go_rc" in
       4) go_why="reading it would pass the scan's byte budget" ;;
-      5) go_why="it carries a nested document — a srcdoc attribute; a src or data on an iframe, frame, object or embed, or a meta refresh URL, whose scheme is not http or https; or an href, xlink:href, action or formaction on an a, area, form, button or input whose scheme is not http, https, mailto or tel — whose markup the scan does not read" ;;
+      5) go_why="it carries a nested document — a srcdoc attribute; a src or data on an iframe, frame, object or embed, or a meta refresh URL, whose scheme is not http or https; an href, xlink:href, action or formaction on an a, area, form, button or input whose scheme is not http, https, mailto or tel; or an animate or set that sets an href or xlink:href to such a URL — whose markup the scan does not read" ;;
       6) go_why="it opens with a UTF-16 or UTF-32 byte-order mark, so a browser reads its bytes in an encoding the scan does not" ;;
       *) go_why="the start-tag scan of it did not complete" ;;
     esac
