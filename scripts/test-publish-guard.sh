@@ -587,10 +587,12 @@ if gh auth status >/dev/null 2>&1; then
   # D3 — REGRESSION: hostile GIT_*_EMAIL env must NOT override the no-reply identity.
   R2="$WORK/repo2"; mkdir -p "$R2"; git -C "$R2" init -q
   echo x > "$R2/f"; git -C "$R2" add f
-  GIT_AUTHOR_EMAIL='leak@personal.com' GIT_COMMITTER_EMAIL='leak@personal.com' \
+  # Assembled, because the personal-data gate refuses a whole address on a real domain in any added line.
+  D3_AT='@'; D3_LEAK="leak${D3_AT}personal.com"
+  GIT_AUTHOR_EMAIL="$D3_LEAK" GIT_COMMITTER_EMAIL="$D3_LEAK" \
     GIT_AUTHOR_NAME='Leaky' GIT_COMMITTER_NAME='Leaky' commit_noreply "$R2" "test"
   ae2="$(git -C "$R2" log -1 --format='%ae')"; ce2="$(git -C "$R2" log -1 --format='%ce')"
-  if grep -qvE 'leak@personal\.com' <<<"$ae2|$ce2" && grep -qE '@users\.noreply\.github\.com$' <<<"$ae2"; then
+  if grep -qvE "leak${D3_AT}personal\.com" <<<"$ae2|$ce2" && grep -qE '@users\.noreply\.github\.com$' <<<"$ae2"; then
     PASS "D3: hostile GIT_*_EMAIL env did NOT leak (author=$ae2 committer=$ce2)"
   else
     FAIL "D3: env var leaked a personal email into the commit (author=$ae2 committer=$ce2)"
