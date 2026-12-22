@@ -2604,6 +2604,14 @@ _guard_source_key() { # <file> <key>
   esac
 }
 
+# _guard_closer_steps -> what to do about a closing `---` that spaces or tabs follow, for the two messages that may
+# be about one. _guard_source_key stops at the first line that fails, so a reference below that line is not named.
+# With the spaces taken off, nothing below the `---` is read, and that reference would go unread by both checks. So
+# the move comes first, and the spaces come off only for a line that is plain text.
+_guard_closer_steps() {
+  printf '%s' "do these two things in this order. First, look through everything below that --- for a $_GUARD_REF_KEY: or $_GUARD_MERGE_KEY: line that points at a person record, however it is written, and move each one above that ---, with its value if that is on the next line; keep one such line in a file. Second, and only if the line named here is plain text, take the space or the tab off that ---."
+}
+
 nonpublishable_values() { # <trip_dir> [site_html]
   local trip_dir="${1:-}" site_html="${2:-}" model out rc zprobe zout zn
   local model_epoch profile_epoch render_epoch pf pout prc had_profiles=0
@@ -2791,7 +2799,7 @@ nonpublishable_values() { # <trip_dir> [site_html]
         rhop="$(_guard_source_key "$rtarget" "$_GUARD_MERGE_KEY")" && krc=0 || krc=$?
         case "$krc" in
           0) ;;
-          2) warn "guard: person record $rmerge might hold a second '$_GUARD_MERGE_KEY:' hop this guard cannot read (line ${rhop:-?}) — it cannot be ruled out, so the class is UNDETERMINED, not empty"; return 2 ;;
+          2) warn "guard: person record $rmerge might hold a second '$_GUARD_MERGE_KEY:' hop this guard cannot read (line ${rhop:-?}) — it cannot be ruled out, so the class is UNDETERMINED, not empty. One cause is a space or a tab after the record's second --- line, the one that ends its front matter. If it has one, $(_guard_closer_steps)"; return 2 ;;
           *) warn "guard: person record $rmerge cannot be read as UTF-8 text with LF or CRLF line endings — the class is UNDETERMINED, not empty"; return 2 ;;
         esac
         if [ -n "$rhop" ]; then
@@ -7304,7 +7312,7 @@ _build_source_hits() { # <file>
 
 # require_clean_build_sources <trip_dir> — returns 0 on a clean read, printing one pass line; dies otherwise.
 require_clean_build_sources() { # <trip_dir>
-  local trip_dir="$1" bs_rows bs_n bs_cand bs_wf bs_vals bs_vrc bs_unread bs_at bs_sels bs_v bs_p bs_g bs_f bs_rel bs_any
+  local trip_dir="$1" bs_rows bs_n bs_cand bs_wf bs_vals bs_vrc bs_unread bs_at bs_steps bs_sels bs_v bs_p bs_g bs_f bs_rel bs_any
   local bs_hit bs_hrc bs_read=0 bs_absent="" bs_notes bs_line bs_sel bs_kind
   bs_rows="$(_build_source_rows)"
   bs_n="$(printf '%s' "$bs_rows" | awk 'NF { c++ } END { print c + 0 }')"
@@ -7322,7 +7330,9 @@ require_clean_build_sources() { # <trip_dir>
   bs_unread="$(awk -F'\t' '$1 == "UNREAD" && !seen[$2]++ { printf "%s%s", (n++ ? ", " : ""), $2 }' <<<"$bs_vals")"
   if [ -n "$bs_unread" ]; then
     bs_at="$(awk -F'\t' '$1 == "UNREAD" && $3 != "" && !seen[$3]++ { printf "%s%s", (n++ ? "; " : ""), $3 }' <<<"$bs_vals")"
-    die "SOURCE CHECK STOPPED — the value source $bs_unread is present but cannot be read as UTF-8 text, or carries a reference the check cannot read: it is not a readable regular file; it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed; or, as named beside it, its front matter opens on its first line but holds a line other than a blank line, a comment or a plain key: value line, or it has no front matter on its first line, or has a space or a tab after the --- that closes its front matter, and from there on holds a person id, or a line opening with the key it is read for, indented or quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a sequence entry, so a person reference or a merge key in it might not be read. So the values to check for are not known. Nothing was published.${bs_at:+ The first line the check could not read: $bs_at.} Save it as readable UTF-8 text with LF or CRLF line endings, with any person reference, merge key or person id in front matter that opens on its first line and is written as plain key: value lines, or remove it, and re-run.${bs_at:+ Where a line named here is below a --- with a space or a tab after it, move the reference above that ---, or, where the line is only text, take the space or tab off it.}"
+    bs_steps=""
+    [ -z "$bs_at" ] || bs_steps=" A line named here may stand below the second --- line of its file, the one that ends its front matter, and that --- may have a space or a tab after it. If both are so, $(_guard_closer_steps)"
+    die "SOURCE CHECK STOPPED — the value source $bs_unread is present but cannot be read as UTF-8 text, or carries a reference the check cannot read: it is not a readable regular file; it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed; or, as named beside it, its front matter opens on its first line but holds a line other than a blank line, a comment or a plain key: value line, or it has no front matter on its first line, or has a space or a tab after the --- that closes its front matter, and from there on holds a person id, or a line opening with the key it is read for, indented or quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a sequence entry, so a person reference or a merge key in it might not be read. So the values to check for are not known. Nothing was published.${bs_at:+ The first line the check could not read: $bs_at.} Save it as readable UTF-8 text with LF or CRLF line endings, with any person reference, merge key or person id in front matter that opens on its first line and is written as plain key: value lines, or remove it, and re-run.$bs_steps"
   fi
   bs_sels="$(_guard_declared_rows | awk '$1 == "field" && !seen[$2]++ { printf "%s%s", (n++ ? " " : ""), $2 }')"
   bs_v="$(awk -F'\t' '$1 == "V" { print $2 "\t" $3 }' <<<"$bs_vals")"
