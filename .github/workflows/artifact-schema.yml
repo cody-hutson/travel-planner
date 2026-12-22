@@ -67,7 +67,9 @@ name: Artifact schema
 #        vocabulary per axis; every labelled row reached by a form's bullet unless declared
 #        bullet-less; the heading-to-section rule stated in the data model and the skill; and
 #        the update-signal route — what each section of the guided forms holds, declared in a
-#        fence in the data model — held to the table and the forms in both directions
+#        fence in the data model — held to the table and the forms in both directions; and
+#        each label the publish checks look for, read from reference/data-architecture.md
+#        § 5.6, held to the current and former labels of the field it names
 #   ST   the starred-field set in EACH intake form, and the form contract, on THREE
 #        propositions. AGREEMENT: in each form of the starred pass — the per-trip
 #        templates/traveler-intake.template.md and the durable

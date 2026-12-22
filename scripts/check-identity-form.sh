@@ -8,8 +8,10 @@
 # CONTRIBUTING.md, Ground rules asks every identity that reaches this public repository to be a
 # GitHub no-reply address. Two checks hold it to that, and both read this file rather than a copy:
 # check 4 of .github/workflows/depersonalization.yml on a commit's author and committer, and the
-# tagger limb of scripts/check-release-tag.sh on a release tag. The host's own committer address
-# is an exception check 4 states for commits. It is no part of this form and a tag never takes it.
+# tagger limb of scripts/check-release-tag.sh on a release tag. Checks 1 to 3 of that workflow ask
+# it as well, to let a no-reply address stand in a line, a file's path or a commit message, so a
+# shape added here is admitted there too. The host's own committer address is an exception check 4
+# states for commits. It is no part of this form and a tag never takes it.
 #
 # ── THE RULE ──────────────────────────────────────────────────────────────────────────
 # An address is in the form when the whole of it, byte for byte, reads

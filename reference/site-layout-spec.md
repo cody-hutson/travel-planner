@@ -668,8 +668,8 @@ member outranks another, because each resolves to the same refusal.
 The refusal reads the page's start tags. It refuses a start tag carrying a listed token as a class; a
 srcdoc attribute; a src or data on an iframe, frame, object or embed, or a meta refresh URL, whose scheme
 is not http or https; an href, xlink:href, action or formaction on an a, area, form, button or input whose
-scheme is not http, https, mailto or tel; and a page it cannot read in full, one opening with a UTF-16 or
-UTF-32 byte-order mark included. Anything else is not read: a script building markup at run time, an
+scheme is not http, https, mailto or tel; an animate or set that sets an href or xlink:href to such a
+URL; and a page it cannot read in full, one opening with a UTF-16 or UTF-32 byte-order mark included. Anything else is not read: a script building markup at run time, an
 image (an SVG data: image included), group content rendered without its token, or any other URL. It reads
 start tags as a browser's tokenizer does, through comments, scripts and templates alike: each class
 attribute with its character references decoded, and again after JavaScript string escapes, octal ones
@@ -865,8 +865,15 @@ fact).
 | Every venue link — each `.map-link` href, plus website / tickets / booking links | `links-reference.md` | One URL per venue, everywhere it appears — resolved by venue key (§3) |
 | Day assignment + deduplication — which venue sits on which day, the appears-at-most-twice rule, anchor vs. alternative/bailout placement | `venue-matrix.md` | Placing a venue on the right day, not double-showing it |
 | Booking status, "needs booking" flags, checklist membership, per-card booking-tier pills | `event-status.md` | Whether an event is booked / to-book / settled (per §3's read-surface rule) |
-| Group, dates, home base, trip-level hard constraints — hero + overview facts | `trip-context.md` | Trip-level header and constraint framing |
+| Group (names and total only, below), dates, home base, trip-level hard constraints — hero + overview facts | `trip-context.md` | Trip-level header and constraint framing |
 | The destination shortlist — ranked candidates, vetoes, conflicts and coverage, in IDEATION with no destination recorded | `destination-shortlist.md` | The pre-plan shortlist section, rendered as its writer leaves it |
+
+**What a build takes from `## Group`, in every state:** each person's name and
+`- **Total travelers:**`, and nothing else — no relationship, no other column, no travel mode, no
+subgroup note. A relationship shows only for a traveller who filed their own form, which a build
+cannot read from this file (`ADR-031` § 2). A need, or who splits off with whom, shows for nobody
+(`ADR-030` § 2), whichever cell or line it was written in. A day the group splits is read from
+`final-itinerary.md`.
 
 Two artifacts are **authoritative internally but not reader-facing site content:**
 `traveler-model.md` and `satisfaction-metrics.md` hold per-traveler needs, desires, and coverage.
@@ -923,8 +930,9 @@ why this paragraph names the property those rows share instead of naming the one
 
 **The artifact-schema gate and the source check both read this fence.** The gate, in group `PB`,
 asserts it against § 1.1 in both directions; and the source check that `scripts/publish-trip-site.sh` runs before every
-`publish`, `update` and `rotate` reads its `bound` rows as the set of files the site build reads, and
-stops where one carries a value of the field class `reference/data-architecture.md` § 5.6 declares. A
+`publish`, `update` and `rotate`, and before every `preview` that puts a page up, reads its `bound`
+rows as the set of files the site build reads, and stops where one carries a value of the field class
+`reference/data-architecture.md` § 5.6 declares. A
 `bound` artifact absent from a trip is skipped and named; a fence that yields no `bound` row stops the
 publish. The content guard reads § 5.6 alone, not this fence. A third intended consumer does not read
 it: `agents/06-validator.md` still restates the six `bound` artifact names inline, in the same file
@@ -1246,9 +1254,9 @@ When the user says "build the site" or "create the travel site":
    - `outputs/final-itinerary.md` (primary content)
    - `outputs/links-reference.md` (all venue URLs for maps/links)
    - `outputs/venue-matrix.md` (day assignments)
-   - `trip-context.md` (group info, dates, constraints for the hero)
+   - `trip-context.md` (names and total from `## Group`, dates, constraints for the hero)
 
-   In IDEATION: `trip-context.md`'s `## Group` and dates, for the pre-plan hero (§ 3), and, while no
+   In IDEATION: `trip-context.md`'s names, total and dates, for the pre-plan hero (§ 3), and, while no
    destination is recorded, `outputs/destination-shortlist.md`, for the shortlist section.
 
 2. **Read reference sites for quality standard:**

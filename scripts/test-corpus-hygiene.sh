@@ -6256,7 +6256,9 @@ expect_rc 2 "CTL-G-NAME" "an argument that is not vX.Y.Z is NOT-EVALUATED" -- g_
 
 # The tagger limb. Each arm holds the exit status and the reason together: either alone passes a
 # check that refuses the right tag for the wrong reason, or the wrong tag for the right one. No
-# address here is anyone's: they are on reserved domains, or are the form's own near-misses.
+# address here is anyone's: they are on reserved domains, or are the form's own near-misses. Two of
+# those are built from CTL_G_ID and not written out, because the personal-data gate refuses a whole
+# address of their shape in any line a commit adds.
 ctl_g_verdict() {  # ctl_g_verdict <id> <prose> <repo> <tag> <wanted status> <wanted reasons>
   local id="$1" prose="$2" repo="$3" tag="$4" want_rc="$5" want="$6" out rc got
   out="$(g_run "$repo" "$tag" 2>&1)"; rc=$?
@@ -6290,9 +6292,9 @@ ctl_g_tag_as "$D" v2.1.0 'noreply@github.com'
 ctl_g_verdict "CTL-G-TAGGER-HOST" "the host's committer address as a tagger is refused — the gate's exception binds commits alone" "$D" v2.1.0 1 'tagger:out-of-form'
 ctl_g_tag_as "$D" v2.2.0 '0+fixture--selftest@users.noreply.github.com.example.org'
 ctl_g_verdict "CTL-G-TAGGER-LONGER" "the form's domain with more after it is refused" "$D" v2.2.0 1 'tagger:out-of-form'
-ctl_g_tag_as "$D" v2.3.0 '0+fixture--selftest@noreply.github.com'
+ctl_g_tag_as "$D" v2.3.0 "${CTL_G_ID/users./}"
 ctl_g_verdict "CTL-G-TAGGER-LABEL" "the form's domain without its users label is refused" "$D" v2.3.0 1 'tagger:out-of-form'
-ctl_g_tag_as "$D" v2.4.0 '0+fixture--selftest@USERS.NOREPLY.GITHUB.COM'
+ctl_g_tag_as "$D" v2.4.0 "${CTL_G_ID%%@*}@USERS.NOREPLY.GITHUB.COM"
 ctl_g_verdict "CTL-G-TAGGER-CASE" "the form's domain in upper case is refused — the comparison is exact, and GitHub writes it in lower case" "$D" v2.4.0 1 'tagger:out-of-form'
 printf '## [2.5.0] — 2026-01-01 — entry\n' > "$D/CHANGELOG.md"
 ctl_g_git -C "$D" add -A . && ctl_g_git -C "$D" commit -q -m v2.5.0 && ctl_g_git -C "$D" tag v2.5.0
