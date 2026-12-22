@@ -15994,6 +15994,88 @@ else
   PASS "ER33: the seam between the cards holds — a gap written from an erasure's token asks for nothing in the reconciler's sub-case, which writes its marker without the \`VERIFY:\` sentence, in the reconciler's account of the router, in the § \`travelers\` table's \`PROFILE MISSING\` row and in the naming's restatement-alone clause, and an entry whose key joins no roster row is named by its place, never its heading, in the reconciler's naming and in § \`erase\`'s order of writes; all ${#ER33_PINS[@]} phrase(s) once each, each, stripped from a copy, dropping its count by exactly 1. Both localities hold in exactly one unit — the sub-case's paragraph carries its heading and \"name no profile route\", and the \`PROFILE MISSING\` row itself carries the token clause and \"**name no command**\" — and each phrase of each, moved out of its unit in a copy, drops that count by 1; and the paragraph reader, over the sub-case's heading and \"name no profile route\" planted alone, reads 1 unit carrying both on adjacent lines and 0 with a blank line between them, so it splits paragraphs where the move control cannot show it"
 fi
 
+# ── ER34 — WHAT A REBUILD KEEPS OF AN ERASURE, WHERE A RELAYED NEED MAY STAND, AND THE NEXT STEP OF
+# RULE 19'S TWO REFUSALS (#2558). Five files' instructions, held as phrases: E the reconciler, R the
+# verb file, V the trip verbs, S the site spec, T the trip template. Each phrase exactly once in its
+# file, whitespace folded; MUST-FIRE: each stripped from a copy drops its count by exactly 1. Three
+# superseded phrases owe 0, and each planted into a copy reads 1. And the rule's own shape over the
+# tracked example trips: every model entry whose name, marks set aside, is a token carries
+# `[ERASED]`, and no other entry does; MUST-FIRE: one mark stripped, and one put on a name, each
+# read 1 violation. No arm runs a reconcile, so what an agent does with the sentences is not read.
+ER34_PINS=(
+  'E|**An erasure'"'"'s mark is re-derived too.**'
+  'E|`per-` followed by four lowercase hex digits, write `[ERASED]` on its heading beside any other mark'
+  'E|Any other name takes none. The cell decides, never a file'"'"'s stem'
+  'E|A need written under `## Group` is a stand-in too'
+  'E|by its place and never quoting it'
+  'R|**A need stated with it is written neither there nor in `- **Subgroup notes:**`**'
+  'R|the whole heading, its marks set aside, `per-` and four lowercase hex digits'
+  'R|each row or line of `## Group` it says holds a need'
+  'R|no step of it edits a roster cell that reads `per-` and four hex digits'
+  'R|never judge this by the file'"'"'s name, which an ordinary name can share'
+  'R|Add no row for them: they may already have one, under a token.'
+  'R|the row of the person being erased stays exactly as it is until this erasure has run'
+  'V|each row or line of `## Group` it says holds a need'
+  'S|each person'"'"'s name and `- **Total travelers:**`, and nothing else'
+  'T|**Write no need here, in a cell or in the notes below:**'
+)
+ER34_GONE=(
+  'E|or as roster notes'
+  'R|**Only this verb writes the second conjunct.**'
+  'R|a mark that no other operation writes'
+)
+er34_text() { # <file letter> -> that file's text, folded
+  local f=""
+  case "$1" in
+    E) f="$ER30_ENR" ;;
+    R) f="$ER_CMD" ;;
+    V) f="$ROOT/skills/trip/SKILL.md" ;;
+    S) f="$ROOT/reference/site-layout-spec.md" ;;
+    T) f="$ROOT/templates/trip-context.template.md" ;;
+  esac
+  er26_flat "$(cat "$f" 2>/dev/null)"
+}
+er34_marks() { # model text on stdin -> "<token entries> <token entries unmarked> <other entries marked>"
+  LC_ALL=C awk '
+    /^## / { h = substr($0, 4); m = index(h, "[ERASED]") > 0
+      gsub(/`?\[[^]]*\]`?/, "", h); gsub(/^[ \t]+|[ \t]+$/, "", h)
+      if (h ~ /^per-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]$/) { n++; if (!m) u++ } else if (m) x++ }
+    END { print n + 0, u + 0, x + 0 }'
+}
+ER34_OK=0; ER34_MISS=""; ER34_BAD=0; ER34_SHORT=""
+for er34_l in E R V S T; do
+  er34_v="ER34_$er34_l"; printf -v "$er34_v" '%s' "$(er34_text "$er34_l")"
+  er34_t="${!er34_v}"; [ "${#er34_t}" -ge 1000 ] || ER34_SHORT="$ER34_SHORT $er34_l"
+done
+for er34_s in "${ER34_PINS[@]}"; do
+  er34_v="ER34_${er34_s%%|*}"; er34_t="${!er34_v}"; er34_p="${er34_s#*|}"
+  er34_n="$(er31_cnt "$er34_t" "$er34_p")"
+  if [ "$er34_n" -eq 1 ]; then ER34_OK=$((ER34_OK + 1)); else ER34_MISS="$ER34_MISS [${er34_s%%|*}: $er34_p → $er34_n]"; fi
+  [ "$er34_n" -eq 0 ] || [ "$(er31_cnt "$(er_sub1 "$er34_t" "$er34_p" '')" "$er34_p")" -eq $((er34_n - 1)) ] || ER34_BAD=$((ER34_BAD + 1))
+done
+ER34_LEFT=""
+for er34_s in "${ER34_GONE[@]}"; do
+  er34_v="ER34_${er34_s%%|*}"; er34_t="${!er34_v}"; er34_p="${er34_s#*|}"
+  er34_n="$(er31_cnt "$er34_t" "$er34_p")"
+  [ "$er34_n" -eq 0 ] || ER34_LEFT="$ER34_LEFT [${er34_s%%|*}: $er34_p → $er34_n]"
+  [ "$(er31_cnt "$er34_t $er34_p" "$er34_p")" -eq $((er34_n + 1)) ] || ER34_BAD=$((ER34_BAD + 1))
+done
+ER34_EX="$(cat "$ROOT"/examples/*/outputs/traveler-model.md 2>/dev/null)"
+read -r ER34_TOK ER34_UNM ER34_FALSE <<<"$(er34_marks <<<"$ER34_EX")"
+ER34_CU="$(sed 's/^\(## per-[0-9a-f][0-9a-f]*\).*$/\1/' <<<"$ER34_EX" | er34_marks)"
+ER34_CX="$(printf '%s\n## Sam Doe `[ERASED]`\n## Per Cade\n' "$ER34_EX" | er34_marks)"
+if [ -n "$ER34_SHORT" ] || [ "${ER34_TOK:-0}" -lt 1 ]; then
+  FAIL "ER34: measured nothing — file(s) reading under 1,000 folded bytes:${ER34_SHORT:- none}; and ${ER34_TOK:-0} token entr(ies) in the example trips' models"
+elif [ "$ER34_BAD" -ne 0 ] || [ "$ER34_CU" != "$ER34_TOK $ER34_TOK $ER34_FALSE" ] || [ "$ER34_CX" != "$ER34_TOK $ER34_UNM $((ER34_FALSE + 1))" ]; then
+  FAIL "ER34: BROKEN PROBE — $ER34_BAD phrase control(s) did not move their own count by exactly 1; the example models with every token entry's marks stripped read '$ER34_CU' (owed '$ER34_TOK $ER34_TOK $ER34_FALSE') and with a marked name and an unmarked \`Per Cade\` added '$ER34_CX' (owed '$ER34_TOK $ER34_UNM $((ER34_FALSE + 1))'). Until each fires, a verdict below is the instrument's"
+elif [ "$ER34_OK" -ne "${#ER34_PINS[@]}" ] || [ -n "$ER34_LEFT" ]; then
+  FAIL "ER34: $ER34_OK of the ${#ER34_PINS[@]} phrase(s) stand exactly once in their file (E the reconciler, R the verb file, V the trip verbs, S the site spec, T the template):${ER34_MISS:- none}; superseded phrase(s) still standing:${ER34_LEFT:- none}. A rebuild that drops the mark makes an erasure read as a trip that never linked anyone, a need in the roster's file can reach the group's page, and a refusal with no next step invites a name written over a token"
+elif [ "$ER34_UNM" -ne 0 ] || [ "$ER34_FALSE" -ne 0 ]; then
+  FAIL "ER34: the example trips break the mark's rule — of $ER34_TOK token entr(ies), $ER34_UNM carry no \`[ERASED]\`, and $ER34_FALSE entr(ies) under another name carry it"
+else
+  PASS "ER34: a rebuild re-derives an erasure's mark from the token the roster cell holds, a need under \`## Group\` is read, named by its place and kept off the site, and each of rule 19's two refusals has its next step — all ${#ER34_PINS[@]} phrase(s) once each and the ${#ER34_GONE[@]} superseded ones gone, each control moving its count by 1; and in the example trips all $ER34_TOK token entr(ies) carry \`[ERASED]\` and no other entry does, a copy with the marks stripped reading $ER34_TOK unmarked and one with a marked name reading 1 false. What an agent does with the sentences is not read here"
+fi
+
 # ── ER-IE — THE INTERVIEW ENTRIES FILES ARE REACHED (rule 23; ADR-046 D3). The entries file beside a
 # traveller file and the store's entries file each stand as a REACH row whose disposition removes the
 # file and writes no tombstone — never a substitution, because a token in an entries file would be

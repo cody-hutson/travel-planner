@@ -348,6 +348,12 @@ link against. Specifically:
   does not, write none. Read it from the file each time you build the entry — never
   carry it from the model you are replacing, and never drop it because the entry was
   re-derived: the file is the traveller's statement, and the model only repeats it.
+- **An erasure's mark is re-derived too.** Where an entry's roster cell reads, whole and
+  trimmed, `per-` followed by four lowercase hex digits, write `[ERASED]` on its heading
+  beside any other mark, whether a filed profile, a stand-in or a gap fills it, even where
+  the outgoing model lacks it. A carried entry no row names goes by its heading, the same
+  way. Any other name takes none. The cell decides, never a file's stem: an ordinary name
+  can file under a stem of that shape.
 - **Write `outputs/traveler-model.md` as `[DERIVED]`.** This is a derived
   projection refreshed from the current source files whenever they change; every
   entry projected from a `travelers/<traveler>.md` file holds no independent state
@@ -720,11 +726,12 @@ fallback, not an error:
 - **Reconcile everyone who *has* a usable profile** as above. A missing or blank
   profile for one traveler never blocks the others; produce the model for the
   rest of the group regardless.
-- **Fall back to operator-provided info for the gap.** If the operator (the
-  planner running the session) has supplied that traveler's needs/desires another
-  way — in the chat, or as roster notes — use that as the stand-in source for the
-  reconciliation, and mark those entries so it is clear they came from the
-  operator rather than the traveler's own file (e.g. `[OPERATOR-PROVIDED]`).
+- **Fall back to operator-provided info for the gap.** Where the operator has told this
+  run that traveler's needs or desires, use them as the stand-in source and mark the entry
+  `[OPERATOR-PROVIDED]`, so it never reads as the traveler's own. A need written under
+  `## Group` is a stand-in too, so the plan keeps it. The trip site is built from that
+  file, though: say in your reply which row or line holds one, whoever's it is, by its place
+  and never quoting it, and that it can come out once their own profile holds it.
 - **Otherwise record a flagged gap and continue.** If there is no profile and no
   operator-provided stand-in, write the traveler into `outputs/traveler-model.md`
   with an explicit gap marker rather than omitting them silently — so the missing
