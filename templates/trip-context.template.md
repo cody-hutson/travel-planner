@@ -184,6 +184,11 @@ All other days are locked."]
 > `trips/<destination>-<year>/travelers/<traveler>.md` (human-authored, one per
 > traveler) — not in this table. The enrichment agent reconciles those files
 > into `outputs/traveler-model.md`. See `reference/data-model.md` for the model.
+>
+> **Write no need here, in a cell or in the notes below:** the trip's site is built
+> from this file. Where a traveler has not filed a profile yet, tell
+> `/trip-record travelers` what they need, in each run until they file: the plan
+> reads it from there.
 
 | Person | Role / Relationship | Traveler file |
 |--------|---------------------|---------------|

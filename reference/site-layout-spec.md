@@ -865,8 +865,15 @@ fact).
 | Every venue link — each `.map-link` href, plus website / tickets / booking links | `links-reference.md` | One URL per venue, everywhere it appears — resolved by venue key (§3) |
 | Day assignment + deduplication — which venue sits on which day, the appears-at-most-twice rule, anchor vs. alternative/bailout placement | `venue-matrix.md` | Placing a venue on the right day, not double-showing it |
 | Booking status, "needs booking" flags, checklist membership, per-card booking-tier pills | `event-status.md` | Whether an event is booked / to-book / settled (per §3's read-surface rule) |
-| Group, dates, home base, trip-level hard constraints — hero + overview facts | `trip-context.md` | Trip-level header and constraint framing |
+| Group (names and total only, below), dates, home base, trip-level hard constraints — hero + overview facts | `trip-context.md` | Trip-level header and constraint framing |
 | The destination shortlist — ranked candidates, vetoes, conflicts and coverage, in IDEATION with no destination recorded | `destination-shortlist.md` | The pre-plan shortlist section, rendered as its writer leaves it |
+
+**What a build takes from `## Group`, in every state:** each person's name and
+`- **Total travelers:**`, and nothing else — no relationship, no other column, no travel mode, no
+subgroup note. A relationship shows only for a traveller who filed their own form, which a build
+cannot read from this file (`ADR-031` § 2). A need, or who splits off with whom, shows for nobody
+(`ADR-030` § 2), whichever cell or line it was written in. A day the group splits is read from
+`final-itinerary.md`.
 
 Two artifacts are **authoritative internally but not reader-facing site content:**
 `traveler-model.md` and `satisfaction-metrics.md` hold per-traveler needs, desires, and coverage.
@@ -1246,9 +1253,9 @@ When the user says "build the site" or "create the travel site":
    - `outputs/final-itinerary.md` (primary content)
    - `outputs/links-reference.md` (all venue URLs for maps/links)
    - `outputs/venue-matrix.md` (day assignments)
-   - `trip-context.md` (group info, dates, constraints for the hero)
+   - `trip-context.md` (names and total from `## Group`, dates, constraints for the hero)
 
-   In IDEATION: `trip-context.md`'s `## Group` and dates, for the pre-plan hero (§ 3), and, while no
+   In IDEATION: `trip-context.md`'s names, total and dates, for the pre-plan hero (§ 3), and, while no
    destination is recorded, `outputs/destination-shortlist.md`, for the shortlist section.
 
 2. **Read reference sites for quality standard:**

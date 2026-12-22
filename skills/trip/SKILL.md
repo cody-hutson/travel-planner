@@ -738,7 +738,8 @@ file — stated before its own write; render it once that leg returns.
 `reference/adr/ADR-028-derived-planning-day-block-owners.md` § 2 decides this announce. **It
 returns as well each `[OPERATOR-PROVIDED]`-only entry its rebuild of the model drops**, with
 the needs and desires the entry held and how to keep them (`agents/00-enrichment.md`
-§ *Missing or blank profile*): render that with it, and where it names none, say nothing of it.
+§ *Missing or blank profile*), and each row or line of `## Group` it says holds a need, by its
+place: render those with it, and where it names none, say nothing of it.
 In a run nobody can answer this is a report and adds no stop
 (`reference/adr/ADR-049-what-a-rebuild-owes.md` Decision 4). **The dispatch carries the
 operator's stand-in:** each need and desire the operator states in this run for a traveller the
@@ -1178,8 +1179,8 @@ it. This chain does not reach the hub, so the per-event status bound does not qu
 
 **Reads:** in a plan mode, `trips/<slug>/outputs/final-itinerary.md`, `trips/<slug>/outputs/links-reference.md`
 and `trips/<slug>/outputs/venue-matrix.md` — the plan artifacts `reference/site-layout-spec.md` § *How to build it* names as
-the site's content sources; `trips/<slug>/trip-context.md` — the group, dates and trip-level
-constraints the hero and overview render, and no other block;
+the site's content sources; `trips/<slug>/trip-context.md` — the names and total of `## Group`,
+the dates and the trip-level constraints the hero and overview render, and no other block;
 `trips/<slug>/outputs/event-status.md` — the authoritative source
 `reference/site-layout-spec.md` § 9.1 names for booking status, *needs booking* flags,
 checklist membership and the per-card booking tiers, read because § 3 makes the site a read
