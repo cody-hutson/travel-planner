@@ -26576,9 +26576,9 @@ l18m_budget_assert "L18m-budget" "$L18W/cap-budget.html"
 #          reads markup, not images.
 # R-url  — declared, the coverage's own boundary: any other URL, such as a video's poster or a stylesheet link's href.
 # An SVG <animate> or <set> that sets an href or xlink:href — its attributeName, read with its character references
-# decoded — to a URL whose scheme is not http, https, mailto or tel is a nested document too (#2408): the browser
-# applies it to the link it animates, so a reader's click opens the document it names. Each piece of values, and to,
-# from and by, is read as a URL (L18g-svg-animate and L18g-svg-set, whose ids are kept from when they were declared
+# decoded, in any letter case and with any spaces around it — to a URL whose scheme is not http, https, mailto or tel is a nested document too (#2408): the browser
+# applies it to the link it animates, so a reader's click opens the document it names. Each piece of values, wherever
+# it stands in the list, and to, from and by, is read as a URL (L18g-svg-animate and L18g-svg-set, whose ids are kept from when they were declared
 # R-url, and the L18f-svg-* rows). An allowed scheme, no scheme, or any other attribute passes (L18c-svg-*).
 L18_FIX7="$L18W/fixtures-s7.tsv"
 cat > "$L18_FIX7" <<'L18FIX7'
@@ -26660,6 +26660,7 @@ L18g-link-href	R-url	<link rel="stylesheet" href="data:text/css,section%7Bdispla
 L18g-svg-animate	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" values="data:text/html,@PCT@"/><text>open</text></a></svg>
 L18g-svg-set	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><set attributeName="href" to="data:text/html,@PCT@"/><text>open</text></a></svg>
 L18f-svg-animate-list	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" values="https://example.org/;data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-animate-list-first	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" values="data:text/html,@PCT@;https://example.org/"/><text>open</text></a></svg>
 L18f-svg-animate-to	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" to="data:text/html,@PCT@"/><text>open</text></a></svg>
 L18f-svg-animate-from	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" from="data:text/html,@PCT@" to="https://example.org/"/><text>open</text></a></svg>
 L18f-svg-animate-by	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><animate attributeName="href" by="data:text/html,@PCT@"/><text>open</text></a></svg>
@@ -26667,6 +26668,8 @@ L18f-svg-animate-xlink	nested	<iframe name="f" src="https://example.org/x"></ifr
 L18f-svg-set-aside	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a id="t" target="f"><text>open</text></a><set href="#t" attributeName="href" to="data:text/html,@PCT@"/></svg>
 L18f-svg-set-entity	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><set attributeName="hr&#101;f" to="data&colon;text/html,@PCT@"/><text>open</text></a></svg>
 L18f-svg-set-case	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><SET ATTRIBUTENAME="href" TO="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-set-name-case	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><set attributeName="HREF" to="data:text/html,@PCT@"/><text>open</text></a></svg>
+L18f-svg-set-name-space	nested	<iframe name="f" src="https://example.org/x"></iframe><svg><a target="f"><set attributeName=" href " to="data:text/html,@PCT@"/><text>open</text></a></svg>
 L18f-svg-set-js	nested	<svg><a><set attributeName="href" to="javascript:'@JSP@'"/><text>open</text></a></svg>
 L18f-svg-set-memo	nested	<script>var s = '<b c="';</script><svg><a><set a="1" b="2" attributeName="href" to="data:text/html,@PCT@"/><text>open</text></a></svg>
 L18c-svg-set-https	pass	<svg><a><set attributeName="href" to="https://example.org/"/><animate attributeName="href" values="#a;day2.html;//example.org/x;mailto:host@example.org"/><text>open</text></a></svg>
@@ -28046,12 +28049,16 @@ l19src_order_assert "L19i-src-pbranch-mode000" noprofile mode000
 # line test. The controls pass: a traveller file with no reference key; a block without the key whose body carries a
 # line starting with it, which is prose; and an empty key with nothing beneath it, the ruling, which reads as YAML
 # reads it, no value. A marker line followed by spaces or a tab reads as the marker: an opener
-# (L19y-src-mark-open) and a closer (L19y-src-mark-close, whose body carries a second reference that a reader
-# missing the closer would also take) resolve and stop matched exactly, as their plain twins
-# L19y-src-order-shipped and L19y-src-mark-plain do. A person record's merge key is read the same way: a record
-# whose merge key is indented (L19i-src-stub-ref-indent), or whose front matter follows a blank first line
-# (L19i-src-stub-ref-blanklead), with its target holding the value, stops as unreadable, named as the record and
-# by what was found; a record whose body carries a line starting with the merge key (L19c-ref-stub-body) passes,
+# (L19y-src-mark-open) and a closer (L19y-src-mark-close, whose body holds prose and a `---` rule that a reader
+# missing the closer would stop on; L19y-src-mark-close-end, with nothing below it) resolve and stop matched
+# exactly, as their plain twins L19y-src-order-shipped and L19y-src-mark-plain do. A closer that is not exactly
+# `---` does not end the check, though: a reference below one, after a space or a tab, with a second `---` under it
+# or none, stops as unreadable (L19i-src-ref-closer-*), where the same line below a plain `---` is prose
+# (L19c-ref-body). A person record's merge key is read the same way: a record whose merge key is indented
+# (L19i-src-stub-ref-indent), stands below such a closer (L19i-src-stub-ref-closer-*), or whose front matter
+# follows a blank first line (L19i-src-stub-ref-blanklead), with its target holding the value, stops as
+# unreadable, named as the record and by what was found; one whose spaced closer has prose below it is followed
+# (L19y-src-stub-mark-close); a record whose body carries a line starting with the merge key (L19c-ref-stub-body) passes,
 # its target unread. Two more controls pass, each pinning a boundary of that reading: a body line after a block
 # that closes, holding the key indented (L19c-ref-body-indent: the read ends at the closer); and a key that only
 # begins with the reference key's letters (L19c-ref-prefix: the colon must follow the key).
@@ -28074,7 +28081,12 @@ l19ref_trip() { # <name> <shape> -> trip dir: a traveller file of that shape, a 
     body)       l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' '---' '# Rowan' '' "$rk: psn-a9c1" ;;
     empty)      l19_put "$d" "$L19_PROFILE" '---' "$rk:" 'name: Rowan' '---' '# Rowan' ;;
     mark-open)  l19_put "$d" "$L19_PROFILE" '---  ' "$rk: psn-a9c1" '---' '# Rowan' ;;
-    mark-close) l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9c1" "---$tb" '# Rowan' '' "$rk: psn-a9c5" ;;
+    mark-close) l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9c1" "---$tb" '# Rowan' '' 'Likes window seats.' '' '---' '' 'Travels light.' ;;
+    mark-close-end) l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9c1" '--- ' ;;
+    closer-sp)   l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' '--- ' "$rk: psn-a9c1" '# Rowan' ;;
+    closer-sp2)  l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' '--- ' "$rk: psn-a9c1" '---' '# Rowan' ;;
+    closer-tab)  l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' "---$tb" "$rk: psn-a9c1" '# Rowan' ;;
+    closer-tab2) l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' "---$tb" "$rk: psn-a9c1" '---' '# Rowan' ;;
     mark-plain) l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9c1" '---' '# Rowan' '' "$rk: psn-a9c5" ;;
     body-indent) l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' '---' '# Rowan' '' "  $rk: psn-a9c1" ;;
     prefix)     l19_put "$d" "$L19_PROFILE" '---' "${rk}al: psn-a9c1" '---' '# Rowan' ;;
@@ -28084,6 +28096,11 @@ l19ref_trip() { # <name> <shape> -> trip dir: a traveller file of that shape, a 
                   stub-indent)    l19_put "$d" "$st/psn-a9c1.md" '---' "  $mk: psn-a9c2" '---' '# Rowan' ;;
                   stub-blanklead) l19_put "$d" "$st/psn-a9c1.md" '' '---' "$mk: psn-a9c2" '---' '# Rowan' ;;
                   stub-body)      l19_put "$d" "$st/psn-a9c1.md" '---' '---' '# Rowan' '' "$mk: psn-a9c2" ;;
+                  stub-closer-sp)   l19_put "$d" "$st/psn-a9c1.md" '---' 'name: Rowan' '--- ' "$mk: psn-a9c2" '# Rowan' ;;
+                  stub-closer-sp2)  l19_put "$d" "$st/psn-a9c1.md" '---' 'name: Rowan' '--- ' "$mk: psn-a9c2" '---' '# Rowan' ;;
+                  stub-closer-tab)  l19_put "$d" "$st/psn-a9c1.md" '---' 'name: Rowan' "---$tb" "$mk: psn-a9c2" '# Rowan' ;;
+                  stub-closer-tab2) l19_put "$d" "$st/psn-a9c1.md" '---' 'name: Rowan' "---$tb" "$mk: psn-a9c2" '---' '# Rowan' ;;
+                  stub-mark-close)  l19_put "$d" "$st/psn-a9c1.md" '---' "$mk: psn-a9c2" '--- ' '# Rowan' '' 'Likes window seats.' '' '---' '' 'Travels light.' ;;
                 esac ;;
   esac
   printf '%s' "$d"
@@ -28097,10 +28114,10 @@ l19ref_assert() { # <id> <shape> <stop|stopm|pass|exact>
     exact) l19_assert "$id" "a marker line followed by whitespace ($2) reads as the marker: the reference resolves, and the bound file stops the publish matched exactly, as its plain twin does" "$d" 1 "SOURCE CHECK STOPPED|$L19B1 line 3|${L19S1} value, matched exactly" "cannot be read|X1234567" ;;
   esac
 }
-for l19c in blanklead indent tab spacecolon dquote squote list list0 gap; do l19ref_assert "L19i-src-ref-$l19c" "$l19c" stop; done
+for l19c in blanklead indent tab spacecolon dquote squote list list0 gap closer-sp closer-sp2 closer-tab closer-tab2; do l19ref_assert "L19i-src-ref-$l19c" "$l19c" stop; done
 for l19c in nokey body empty; do l19ref_assert "L19c-ref-$l19c" "$l19c" pass; done
-for l19c in mark-open mark-close mark-plain; do l19ref_assert "L19y-src-$l19c" "$l19c" exact; done
-for l19c in indent blanklead; do l19ref_assert "L19i-src-stub-ref-$l19c" "stub-$l19c" stopm; done
+for l19c in mark-open mark-close mark-close-end mark-plain stub-mark-close; do l19ref_assert "L19y-src-$l19c" "$l19c" exact; done
+for l19c in indent blanklead closer-sp closer-sp2 closer-tab closer-tab2; do l19ref_assert "L19i-src-stub-ref-$l19c" "stub-$l19c" stopm; done
 l19ref_assert "L19c-ref-stub-body" stub-body pass
 for l19c in body-indent prefix; do l19ref_assert "L19c-ref-$l19c" "$l19c" pass; done
 
@@ -28116,8 +28133,8 @@ for l19c in body-indent prefix; do l19ref_assert "L19c-ref-$l19c" "$l19c" pass; 
 # naming the traveller scope and what was found, never a file name or a value (L19i-src-shape-*). Two more stop as
 # rulings rather than as YAML references: an indented line under another key (-seq), and a key with no space after
 # its colon (-nospace). A person record's merge key in a flow mapping or an explicit key stops, named as the record
-# (L19i-src-stub-shape-*); the same on a merge target, whose key is never followed, is named as a longer chain, as
-# its plain twin is (L19z-hop2-shape-*). A traveller file, person record or merge target with no front matter on
+# (L19i-src-stub-shape-*); the same on a merge target, whose key is never followed, and one below a closing `---`
+# with a space after it, is named as a longer chain, as its plain twin is (L19z-hop2-shape-*). A traveller file, person record or merge target with no front matter on
 # its first line, holding no person id and no line that starts with the key, is a version-0 file and passes, named
 # in no note (L19c-v0-nofm, -stub-nofm, -hop-nofm; the family below). The controls pass: a key nested under another (YAML reads it under
 # `trip`, so not the reference), the eight universal keys alone, a comment line holding the key, the key in
@@ -28169,6 +28186,7 @@ l19shape_trip() { # <name> <shape> -> trip dir: a traveller file (or record, or 
                  hop-flow) l19_put "$d" "$st/psn-a9d6.md" '---' "{$mk: psn-a9d7}" '---' '# Rowan' ;;
                  hop-qkey) l19_put "$d" "$st/psn-a9d6.md" '---' "? $mk" ': psn-a9d7' '---' '# Rowan' ;;
                  hop-nofm) l19_put "$d" "$st/psn-a9d6.md" '# Rowan' '' '- Interests: markets' ;;
+                 hop-closer) l19_put "$d" "$st/psn-a9d6.md" '---' 'name: Rowan' '--- ' "$mk: psn-a9d7" '---' '# Rowan' ;;
                esac ;;
     mline1*)   l19_put "$d" "$L19_MODEL" "- **${L19S1}:** Ruritania, document no. X5813024" '' '## Rowan'
                [ "$2" != mline1-bom8 ] || { { printf '\357\273\277'; cat "$d/$L19_MODEL"; } > "$d/$L19_MODEL.mark"; mv -f "$d/$L19_MODEL.mark" "$d/$L19_MODEL"; } ;;
@@ -28192,7 +28210,7 @@ l19shape_assert() { # <id> <shape> <v0|stop|stopm|hop|pass|exact>
 }
 for l19c in flow qkey tag anchor esc dup merge dots ls ps nel lscomment seq nospace; do l19shape_assert "L19i-src-shape-$l19c" "$l19c" stop; done
 for l19c in flow qkey; do l19shape_assert "L19i-src-stub-shape-$l19c" "stub-$l19c" stopm; done
-for l19c in flow qkey; do l19shape_assert "L19z-hop2-shape-$l19c" "hop-$l19c" hop; done
+for l19c in flow qkey closer; do l19shape_assert "L19z-hop2-shape-$l19c" "hop-$l19c" hop; done
 for l19c in nofm stub-nofm hop-nofm; do l19shape_assert "L19c-v0-$l19c" "$l19c" v0; done
 for l19c in nested univ comment case blank tab; do l19shape_assert "L19c-shape-$l19c" "$l19c" pass; done
 for l19c in mline1 mline1-bom8; do l19shape_assert "L19y-src-model-${l19c#m}" "$l19c" exact; done
@@ -28376,7 +28394,8 @@ l19v0x_assert "L19i-v0-ls-plainid" ls-plainid stop2
 # failed the check, by the file's place in name order for a traveller file, or by its minted id for a person record,
 # and never a file name, the line's text or a value: a second traveller file's third line; the first of two failing
 # lines in one file; one line for each of two failing files; a line of a file with no front matter; the line a value
-# sits on, below an empty key; a person record's line; and the same line under CRLF endings. A file whose lines end in
+# sits on, below an empty key; a person record's line; the line below a closing `---` with a space after it, where
+# the message also says what to do about it; and the same line under CRLF endings. A file whose lines end in
 # a carriage return alone fails on its bytes, before any line is read, so its stop names no line.
 l19line_trip() { # <name> <case> -> trip dir: a traveller file or a person record that fails the front-matter check on a known line
   local d f1 st="${_GUARD_PERSON_STORE:-people}" rk="${_GUARD_REF_KEY:-person}" mk="${_GUARD_MERGE_KEY:-merged-into}"
@@ -28391,6 +28410,7 @@ l19line_trip() { # <name> <case> -> trip dir: a traveller file or a person recor
             l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' "  $rk: psn-a9f1" '---' '# Rowan' ;;
     v0)     l19_put "$d" "$L19_PROFILE" '# Rowan' '' 'Likes window seats.' 'Travels with psn-a9f1 this year.' ;;
     below)  l19_put "$d" "$L19_PROFILE" '# Rowan' '' "$rk:" '' '# the lead traveller' '  - "\x70sn-a9f1"' ;;
+    closer) l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' '--- ' '# Rowan' '' "$rk: psn-a9f1" ;;
     record) l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9f2" '---' '# Rowan'
             l19_put "$d" "$st/psn-a9f2.md" '---' 'name: Rowan' 'trip: zq-2031' "\"$mk\": psn-a9f3" '---' '# Rowan' ;;
   esac
@@ -28401,11 +28421,12 @@ l19line_trip() { # <name> <case> -> trip dir: a traveller file or a person recor
   printf '%s' "$d"
 }
 l19line_assert() { # <id> <case> <what the message must name, or none>
-  local d no="psn-a9f1|psn-a9f3|zq-2031|rowan|cleo"; d="$(l19line_trip "l19line-$2" "$2")"
+  local d no="psn-a9f1|psn-a9f3|zq-2031|rowan|cleo" fix=""; d="$(l19line_trip "l19line-$2" "$2")"
+  [ "$2" != closer ] || fix="|move the reference above that ---|take the space or tab off it"
   if [ "$3" = none ]; then
     l19_assert "$1" "a file that fails on its bytes ($2) stops the publish naming no line, since none was read" "$d" 1 "SOURCE CHECK STOPPED|cannot be read as UTF-8 text|Nothing was published. Save it" "The first line the check could not read|$no"
   else
-    l19_assert "$1" "a front-matter stop ($2) names the first line of each file that failed, never the file's name or the line's text" "$d" 1 "SOURCE CHECK STOPPED|Nothing was published. The first line the check could not read: $3. Save it" "$no"
+    l19_assert "$1" "a front-matter stop ($2) names the first line of each file that failed, never the file's name or the line's text" "$d" 1 "SOURCE CHECK STOPPED|Nothing was published. The first line the check could not read: $3. Save it$fix" "$no"
   fi
 }
 l19line_at() { # <case> -> what its message must name
@@ -28414,12 +28435,12 @@ l19line_at() { # <case> -> what its message must name
     many)   printf 'line 2 of traveler file 1 in name order' ;;
     two)    printf 'line 2 of traveler file 1 in name order; line 3 of traveler file 2 in name order' ;;
     v0)     printf 'line 4 of traveler file 1 in name order' ;;
-    below)  printf 'line 6 of traveler file 1 in name order' ;;
+    below|closer) printf 'line 6 of traveler file 1 in name order' ;;
     record) printf 'line 4 of person record psn-a9f2' ;;
     lonecr) printf 'none' ;;
   esac
 }
-L19LINE_CASES='second many two v0 below record crlf lonecr'
+L19LINE_CASES='second many two v0 below closer record crlf lonecr'
 for l19c in $L19LINE_CASES; do l19line_assert "L19i-line-$l19c" "$l19c" "$(l19line_at "$l19c")"; done
 
 # ═════════════════════════════════════════════════════════════════════════════════
@@ -28429,7 +28450,8 @@ for l19c in $L19LINE_CASES; do l19line_assert "L19i-line-$l19c" "$l19c" "$(l19li
 # (_guard_label_lines). Each arm here grades the page guard's side of it on the trips L19 grades the source check's
 # side on, with a derived model newer than every other file beside them, so the guard reaches the read the shape
 # names. An arm that sweeps a family names every shape that misread.
-#   L20-ref L20-shape L20-v0  a traveller file whose person reference might go unread: UNDETERMINED
+#   L20-ref L20-shape L20-v0  a traveller file whose person reference might go unread, one below a closing `---` that
+#                             a space or a tab follows included: UNDETERMINED
 #   L20-rec L20-hop           the same of a person record's merge key, and of its merge target's
 #   L20-bytes                 a traveller file, record or target that cannot be read as UTF-8 text: UNDETERMINED
 #   L20-read                  a file saved with a UTF-8 byte-order mark, with CRLF endings, or with spaces or a tab
@@ -28437,7 +28459,7 @@ for l19c in $L19LINE_CASES; do l19line_assert "L19i-line-$l19c" "$l19c" "$(l19li
 #   L20-pass                  the controls: no reference a reader could miss, so a determinate class without the value
 #   L20-declared              the tenth declared residual, which both checks read as carrying no reference
 #   L20-label-*               in each of the four places a value is read from, every label form the read takes puts
-#                             its own number in class, and no near miss does
+#                             its own number in class, two only the model takes included, and no near miss does
 #   L20-page                  the guard's verdict on a page: the value a marked file's record holds, shown, is a hit;
 #                             a reference that might go unread is undetermined on a page that shows nothing
 # ═════════════════════════════════════════════════════════════════════════════════
@@ -28496,19 +28518,19 @@ l20_run() { # <runner: nothing, or md_flips and its subject> <sweep> — one swe
   local run="$1" id="L20-$2" w what it; [ -z "$run" ] || run="$run $id"
   case "$2" in
     ref)   w="undet"; what="a traveller file's person key is written where the reader does not see it"
-           it='ref:blanklead ref:indent ref:tab ref:spacecolon ref:dquote ref:squote ref:list ref:list0 ref:gap' ;;
+           it='ref:blanklead ref:indent ref:tab ref:spacecolon ref:dquote ref:squote ref:list ref:list0 ref:gap ref:closer-sp ref:closer-sp2 ref:closer-tab ref:closer-tab2' ;;
     shape) w="undet"; what="a traveller file's front matter is not plain key lines"
            it='shape:flow shape:qkey shape:tag shape:anchor shape:esc shape:dup shape:merge shape:dots shape:ls shape:ps shape:nel shape:lscomment shape:seq shape:nospace' ;;
     v0)    w="undet"; what="a traveller file with no front matter on its first line might carry a reference"
            it='v0:flow1 v0:prose v0:key v0:esc-key v0:esc-indent v0:esc-tab v0:esc-spacecolon v0:esc-dquote v0:esc-squote v0:esc-list v0:esc-list0 v0:esc-list0tab v0:esc-dash v0:esc-gap v0:dash4 x:ord x:esckey-plain x:ls-plainid' ;;
     rec)   w="undet"; what="a person record's merge key might go unread"
-           it='ref:stub-indent ref:stub-blanklead shape:stub-flow shape:stub-qkey v0:stub-flow1 v0:stub-prose v0:stub-key v0:stub-esc' ;;
+           it='ref:stub-indent ref:stub-blanklead ref:stub-closer-sp ref:stub-closer-sp2 ref:stub-closer-tab ref:stub-closer-tab2 shape:stub-flow shape:stub-qkey v0:stub-flow1 v0:stub-prose v0:stub-key v0:stub-esc' ;;
     hop)   w="undet"; what="a merge target's own merge key might go unread"
-           it='shape:hop-flow shape:hop-qkey v0:hop-flow1 v0:hop-prose v0:hop-key v0:hop-esc' ;;
+           it='shape:hop-flow shape:hop-qkey shape:hop-closer v0:hop-flow1 v0:hop-prose v0:hop-key v0:hop-esc' ;;
     bytes) w="undet"; what="a traveller file, a person record or a merge target cannot be read as UTF-8 text"
-           it='src:order:16le src:order:mark16le src:order:nul src:order:lonecr src:person:16le src:person:lonecr' ;;
+           it='src:order:16le src:order:mark16le src:order:nul src:order:lonecr src:person:16le src:person:lonecr src:merge:16le src:merge:lonecr' ;;
     read)  w="read";  what="a file is saved with a UTF-8 byte-order mark, CRLF endings or a spaced front-matter marker"
-           it='src:order:utf8 src:order:bom8 src:order:crlf src:stub:utf8 src:stub:bom8 src:stub:crlf src:merge:crlf ref:mark-open ref:mark-close ref:mark-plain' ;;
+           it='src:order:utf8 src:order:bom8 src:order:crlf src:stub:utf8 src:stub:bom8 src:stub:crlf src:merge:crlf ref:mark-open ref:mark-close ref:mark-close-end ref:mark-plain ref:stub-mark-close' ;;
     pass)  w="none";  what="nothing in a file could be read as a reference"
            it='ref:nokey ref:body ref:empty ref:body-indent ref:prefix ref:stub-body shape:nofm shape:nested shape:univ shape:comment shape:case shape:blank shape:tab shape:stub-nofm shape:hop-nofm v0:rule v0:prefix v0:otherkey v0:empty v0:reset v0:skip' ;;
     declared) w="none"; what="the reference is written as the tenth declared residual states"
@@ -28520,43 +28542,50 @@ l20_run() { # <runner: nothing, or md_flips and its subject> <sweep> — one swe
 l20_say() { # <sweep> -> the words its reason carries
   case "$1" in
     rec) printf "might hold a '%s:' key this guard cannot read (line " "${_GUARD_MERGE_KEY:-merged-into}" ;;
-    hop) printf "might hold a second '%s:' hop this guard cannot read" "${_GUARD_MERGE_KEY:-merged-into}" ;;
+    hop) printf "might hold a second '%s:' hop this guard cannot read (line " "${_GUARD_MERGE_KEY:-merged-into}" ;;
     bytes) printf 'cannot be read as UTF-8 text with LF or CRLF line endings' ;;
     *)   printf "might hold a '%s:' reference this guard cannot read (line " "${_GUARD_REF_KEY:-person}" ;;
   esac
 }
 for l20c in $L20_SWEEPS; do l20_run "" "$l20c"; done
 
-# The label forms: the thirteen the wide read takes, and seven near misses it does not, each line with its own number.
-l20_lines() { # <selector> <forms|near> -> one value-source line per form, numbered X1<nn>5827 or X2<nn>5827
-  local s="$1" a="${1:0:4}" b="${1:4}" i=0 f k=1
-  set -- "- $s$(printf '\342\200\257'):" "- $s$(printf '\302\240'):" "- $a$(printf '\342\201\240')$b:" "1. $s:" "> $s:" "### $s:" "- *$s:*" "- __${s}:__" \
-         "- $s\\:" "- $s$(printf '\357\274\232')" "- [ ] $s:" "2) $s:" "> - 1. $s:" "$2"
-  if [ "${14}" = near ]; then
-    k=2; set -- "| $s: |" "- \`$s\`:" "- $s country:" "- $s —" "Alex — $s:" "- [$s]:" "-$s:" near
-  fi
-  while [ "$#" -gt 1 ]; do i=$((i + 1)); printf '%s Ruritania, document no. X%s%02d5827\n' "$1" "$k" "$i"; shift; done
+# The label forms: the twenty-two the wide read takes, one for each of the eight look-alike colons among them; two
+# more that only the model gives a value from, whose entry runs on past the line: a value wrapped onto the next line,
+# and a label that is a top-level heading, which ends the entry and so comes last; and seven near misses it does not
+# take. Each value has its own number.
+l20_lines() { # <selector> <forms|near|model> -> one value-source line per form, numbered X1<nn>5827, X2<nn>5827 or X3<nn>5827
+  local s="$1" a="${1:0:4}" b="${1:4}" i=0 k=1 c
+  case "$2" in
+    near)  k=2; set -- "| $s: |" "- \`$s\`:" "- $s country:" "- $s —" "Alex — $s:" "- [$s]:" "-$s:" ;;
+    model) k=3; set -- "1. $s:"$'\n'"  " "# $s:" ;;
+    *) set -- "- $s$(printf '\342\200\257'):" "- $s$(printf '\302\240'):" "- $a$(printf '\342\201\240')$b:" "1. $s:" "> $s:" "### $s:" "- *$s:*" "- __${s}:__" \
+              "- $s\\:" "- [ ] $s:" "2) $s:" "> - 1. $s:" "+ 1. $s:" "- [X] $s:"
+       for c in '\0357\0274\0232' '\0357\0271\0225' '\0357\0270\0223' '\0342\0210\0266' '\0352\0236\0211' '\0313\0220' '\0326\0211' '\0327\0203'; do
+         set -- "$@" "- $s$(printf '%b' "$c")"
+       done ;;
+  esac
+  while [ "$#" -gt 0 ]; do i=$((i + 1)); printf '%s Ruritania, document no. X%s%02d5827\n' "$1" "$k" "$i"; shift; done
 }
 l20_label_assert() { # <id> <profile|record|model|documents>
-  local id="$1" d sel="$L19S1" at="a traveller file" f st="${_GUARD_PERSON_STORE:-people}" rk="${_GUARD_REF_KEY:-person}" rc v miss="" extra="" nf=0 nn=0
+  local id="$1" d sel="$L19S1" at="a traveller file" f st="${_GUARD_PERSON_STORE:-people}" rk="${_GUARD_REF_KEY:-person}" rc v miss="" extra="" nf=0 nn=0 want=22
   d="$(l19_trip "l20-label-$2")"; l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' '- Interests: markets'
   l20_model "$d" '- Interests: markets'; f="$d/$L19_PROFILE"
   case "$2" in
     record) at="a person record"; f="$d/$st/psn-a9f4.md"; l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9f4" '---' '# Rowan'; l19_put "$d" "$st/psn-a9f4.md" '---' '---' '# Rowan' '' ;;
-    model)     at="the model, under its first label"; f="$d/$L19_MODEL" ;;
-    documents) at="the model, under its second label"; f="$d/$L19_MODEL"; sel="$L19S2" ;;
+    model)     at="the model, under its first label"; f="$d/$L19_MODEL"; want=24 ;;
+    documents) at="the model, under its second label"; f="$d/$L19_MODEL"; sel="$L19S2"; want=24 ;;
   esac
-  { l20_lines "$sel" forms; l20_lines "$sel" near; } >> "$f"
+  { l20_lines "$sel" forms; l20_lines "$sel" near; [ "$want" -eq 22 ] || l20_lines "$sel" model; } >> "$f"
   find "$d" -type f -exec touch -t 202001010000 {} +; touch -t 202001020000 "$d/$L19_MODEL"
   nonpublishable_values "$d" >"$L20OUT" 2>"$L20ERR" && rc=0 || rc=$?
-  for v in $(LC_ALL=C grep -oE 'X[12][0-9]{6}' "$f"); do
+  for v in $(LC_ALL=C grep -oE 'X[123][0-9]{6}' "$f"); do
     case "$v" in
-      X1*) nf=$((nf + 1)); l20_in "$L20OUT" "$v" || miss="$miss$v " ;;
+      X1*|X3*) nf=$((nf + 1)); l20_in "$L20OUT" "$v" || miss="$miss$v " ;;
       X2*) nn=$((nn + 1)); ! l20_in "$L20OUT" "$v" || extra="$extra$v " ;;
     esac
   done
-  if [ -z "$sel" ] || [ "$nf" -ne 13 ] || [ "$nn" -ne 7 ]; then
-    FAIL "$id: fixture integrity — the value source holds $nf form(s) and $nn near miss(es) of the selector '$sel' (want 13 and 7). VERDICT WITHHELD"
+  if [ -z "$sel" ] || [ "$nf" -ne "$want" ] || [ "$nn" -ne 7 ]; then
+    FAIL "$id: fixture integrity — the value source holds $nf form(s) and $nn near miss(es) of the selector '$sel' (want $want and 7). VERDICT WITHHELD"
   elif [ "$rc" -ne 0 ]; then
     FAIL "$id: the page guard read the class rc=$rc, want 0: $(head -n 1 "$L20ERR" | cut -c1-200)"
   elif [ -n "$miss$extra" ]; then
@@ -28740,15 +28769,15 @@ if [ "$L19_M000" = 1 ]; then
 else
   md_flips require_clean_build_sources "L19i-src-pbranch-mode000" l19src_order_assert "L19i-src-pbranch-mode000" noprofile mode000
 fi
-for l19c in blanklead indent tab spacecolon dquote squote list list0 gap; do md_flips require_clean_build_sources "L19i-src-ref-$l19c" l19ref_assert "L19i-src-ref-$l19c" "$l19c" stop; done
+for l19c in blanklead indent tab spacecolon dquote squote list list0 gap closer-sp closer-sp2 closer-tab closer-tab2; do md_flips require_clean_build_sources "L19i-src-ref-$l19c" l19ref_assert "L19i-src-ref-$l19c" "$l19c" stop; done
 for l19c in nokey body empty; do md_flips require_clean_build_sources "L19c-ref-$l19c" l19ref_assert "L19c-ref-$l19c" "$l19c" pass; done
-for l19c in mark-open mark-close mark-plain; do md_flips require_clean_build_sources "L19y-src-$l19c" l19ref_assert "L19y-src-$l19c" "$l19c" exact; done
-for l19c in indent blanklead; do md_flips require_clean_build_sources "L19i-src-stub-ref-$l19c" l19ref_assert "L19i-src-stub-ref-$l19c" "stub-$l19c" stopm; done
+for l19c in mark-open mark-close mark-close-end mark-plain stub-mark-close; do md_flips require_clean_build_sources "L19y-src-$l19c" l19ref_assert "L19y-src-$l19c" "$l19c" exact; done
+for l19c in indent blanklead closer-sp closer-sp2 closer-tab closer-tab2; do md_flips require_clean_build_sources "L19i-src-stub-ref-$l19c" l19ref_assert "L19i-src-stub-ref-$l19c" "stub-$l19c" stopm; done
 md_flips require_clean_build_sources "L19c-ref-stub-body" l19ref_assert "L19c-ref-stub-body" stub-body pass
 for l19c in body-indent prefix; do md_flips require_clean_build_sources "L19c-ref-$l19c" l19ref_assert "L19c-ref-$l19c" "$l19c" pass; done
 for l19c in flow qkey tag anchor esc dup merge dots ls ps nel lscomment seq nospace; do md_flips require_clean_build_sources "L19i-src-shape-$l19c" l19shape_assert "L19i-src-shape-$l19c" "$l19c" stop; done
 for l19c in flow qkey; do md_flips require_clean_build_sources "L19i-src-stub-shape-$l19c" l19shape_assert "L19i-src-stub-shape-$l19c" "stub-$l19c" stopm; done
-for l19c in flow qkey; do md_flips require_clean_build_sources "L19z-hop2-shape-$l19c" l19shape_assert "L19z-hop2-shape-$l19c" "hop-$l19c" hop; done
+for l19c in flow qkey closer; do md_flips require_clean_build_sources "L19z-hop2-shape-$l19c" l19shape_assert "L19z-hop2-shape-$l19c" "hop-$l19c" hop; done
 for l19c in nofm stub-nofm hop-nofm; do md_flips require_clean_build_sources "L19c-v0-$l19c" l19shape_assert "L19c-v0-$l19c" "$l19c" v0; done
 for l19c in nested univ comment case blank tab; do md_flips require_clean_build_sources "L19c-shape-$l19c" l19shape_assert "L19c-shape-$l19c" "$l19c" pass; done
 for l19c in mline1 mline1-bom8; do md_flips require_clean_build_sources "L19y-src-model-${l19c#m}" l19shape_assert "L19y-src-model-${l19c#m}" "$l19c" exact; done

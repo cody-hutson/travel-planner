@@ -895,11 +895,11 @@ colon, or with a dash in place of the colon — which contributes no value, so t
 it; a person reference whose merge chain runs past one hop, which is named in a
 note and whose second hop is not read; a trip with no bound file present, which passes with every one
 named as absent; and a person reference or merge key in a traveller file, person record or merge
-target with no front matter on its first line, when no line opening with the key as written, indented
-or quoted, carries a value on it or on the next line that is neither blank nor a comment, indented or
-as a sequence entry, and none holds the id whole — for example a flow mapping, an escaped spelling of
-the key, whether or not after an empty key line, or a key after a U+2028 line separator, with the id
-escaped — which is read as carrying none.
+target with no front matter on its first line, or below a closing `---` that a space or a tab follows,
+when no line opening with the key as written, indented or quoted, carries a value on it or on the next
+line that is neither blank nor a comment, indented or as a sequence entry, and none holds the id
+whole — for example a flow mapping, an escaped spelling of the key, whether or not after an empty key
+line, or a key after a U+2028 line separator, with the id escaped — which is read as carrying none.
 A value source that is absent is named; a field class that
 reads empty stops the
 publish. A stop on a person reference or merge key the check could not read names the first line that
@@ -936,7 +936,7 @@ comment and is ignored; a blank line is ignored.
 | Column | Domain | Meaning |
 |---|---|---|
 | `limb` | `field` \| `entry` | Which half of § 5.3's union the row contributes to. `field` = *every value of a field declared non-publishable*; `entry` = *every value of an entry whose provenance is third-party*. |
-| `selector` | a field label, or an entry-level mark token | What the parse binds to. A `field` selector is matched case-insensitively as a label followed by `:` at the start of a line, once the line is folded and stripped of leading markers and emphasis as the source check states above. The publish guard and the source check read a value source's labels by one function, so a form one reads the other reads; the traveller projection reads by the criterion its own header states. An `entry` selector is matched as a literal substring of the entry heading **and** of each raw value line — the two granularities compose by union, never by override. |
+| `selector` | a field label, or an entry-level mark token | What the parse binds to. A `field` selector is matched case-insensitively as a label followed by `:` at the start of a line, once the line is folded and stripped of leading markers and emphasis as the source check states above. The publish guard and the source check read a value source's labels by one function, so a form one reads the other reads. They differ in place: the source check alone takes a label above the model's first `## <Name>`, and a `Documents` line in a traveller file; the publish guard alone takes, in the model, a value on the line after its label. The traveller projection reads by the criterion its own header states. An `entry` selector is matched as a literal substring of the entry heading **and** of each raw value line — the two granularities compose by union, never by override. |
 | `artifact-scope` | a repo-relative artifact-class path, with `<traveler>` and `<person>` admitted as glob tokens | Which artifacts the row is evaluated against. |
 | `rule` | `conjunctive` \| `phrase` \| `token` \| `by-wordcount` | The match rule that travels with the record, because membership and matchability are one decision. `conjunctive` requires every distinctive token of the value inside **one structural block**, inside a window **derived from the value's own key span** rather than a flat word count, **and** accompanied by at least one of the value's own non-distinctive tokens — a carry-through copies the value's connective tissue along with its facts, an ambient co-occurrence of the same two tokens does not. The last two conditions narrow the rule to what its own definition says it encodes, two facts in one sentence; the cost is that a paraphrase dropping the value's connective vocabulary is not matched, which falls inside the paraphrase class the guard's coverage boundary already disclaims. `by-wordcount` is the declared name of the shipped `n >= GUARD_NGRAM ? phrase : token` choice, so the declaration expresses today's behaviour rather than changing it. |
 

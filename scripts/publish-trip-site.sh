@@ -2568,12 +2568,14 @@ _guard_source_bytes() { # <file>
 # or a plain key line — at column 0 a letter, digit or `_`, then letters, digits, `_`, `.` or `-`, then a colon
 # followed by a space, a tab or the line's end — and none holds U+0085, U+2028 or U+2029, which a YAML 1.1 reader
 # takes as line breaks. On such lines the top-level keys are exactly the literal keys, and the reader reads every
-# one. A `...` line is not a closer, so it fails; the body, after the closer, is not read. Any other file has no
-# front matter on its first line, a version-0 file (reference/data-architecture.md § 7.2), and is read whole: a
-# line fails when it holds a minted person id — P, the shape _GUARD_PERSON_KEY_GLOB names, read as a pattern,
-# every character of which is a literal or a bracket expression — or when it opens with the key, indented or
-# quoted, and carries a value on it (rule (b)); and where that value is empty, the next line that is neither blank
-# nor a comment fails if it is indented or a sequence entry. The key is matched by index(), never as a pattern.
+# one. A `...` line is not a closer, so it fails; the body, after a closer that is exactly `---`, is not read. Any
+# other file has no front matter on its first line, a version-0 file (reference/data-architecture.md § 7.2), and is
+# read whole. So is the body below a closer that spaces or tabs follow (#2408): another reader may not take that
+# line for a closer, and then a reference below it is front matter still. In both, a line fails when it holds a
+# minted person id — P, the shape _GUARD_PERSON_KEY_GLOB names, read as a pattern, every character of which is a
+# literal or a bracket expression — or when it opens with the key, indented or quoted, and carries a value on it
+# (rule (b)); and where that value is empty, the next line that is neither blank nor a comment fails if it is
+# indented or a sequence entry. The key is matched by index(), never as a pattern.
 _guard_source_key() { # <file> <key>
   local sk_out sk_rc
   _guard_source_bytes "$1" || return 1
@@ -2585,9 +2587,9 @@ _guard_source_key() { # <file> <key>
       return (substr(r, 1, 1) == ":")
     }
     function fail() { if (!bad) bad = NR }
-    { if (NR == 1) sub(/^\357\273\277/, ""); sub(/\r+$/, ""); sub(/^---[ \t]+$/, "---"); L[NR] = $0 }
+    { if (NR == 1) sub(/^\357\273\277/, ""); sub(/\r+$/, ""); spaced = sub(/^---[ \t]+$/, "---"); L[NR] = $0 }
     NR == 1 { if ($0 == "---") { fm = 1; next }; v0 = 1 }
-    fm && $0 == "---" { fm = 0; next }
+    fm && $0 == "---" { fm = 0; v0 = spaced; next }
     fm && /\302\205|\342\200\250|\342\200\251/ { fail() }
     fm && !(/^[ \t]*$/ || /^[ \t]*#/ || /^[A-Za-z0-9_][A-Za-z0-9_.-]*:([ \t]|$)/) { fail() }
     v0 && $0 ~ P { fail() }
@@ -2787,9 +2789,11 @@ nonpublishable_values() { # <trip_dir> [site_html]
         # redirects is MALFORMED rather than a hop to follow. This branch is also what
         # refuses a cycle, which is why no visited-set appears above.
         rhop="$(_guard_source_key "$rtarget" "$_GUARD_MERGE_KEY")" && krc=0 || krc=$?
-        if [ "$krc" -ne 0 ]; then
-          warn "guard: person record $rmerge might hold a second '$_GUARD_MERGE_KEY:' hop this guard cannot read — it cannot be ruled out, so the class is UNDETERMINED, not empty"; return 2
-        fi
+        case "$krc" in
+          0) ;;
+          2) warn "guard: person record $rmerge might hold a second '$_GUARD_MERGE_KEY:' hop this guard cannot read (line ${rhop:-?}) — it cannot be ruled out, so the class is UNDETERMINED, not empty"; return 2 ;;
+          *) warn "guard: person record $rmerge cannot be read as UTF-8 text with LF or CRLF line endings — the class is UNDETERMINED, not empty"; return 2 ;;
+        esac
         if [ -n "$rhop" ]; then
           warn "guard: person record $rmerge is itself a redirect — a second '$_GUARD_MERGE_KEY:' hop is MALFORMED, so the class is UNDETERMINED, not empty"; return 2
         fi
@@ -5028,10 +5032,11 @@ refuse_group_only_render() {
 # stops, named by its scope, never by a traveller file's name; so does a traveller file read for its person
 # reference that is not a readable regular file, that opens with such a mark or holds such a byte, whose front
 # matter opens on its first line but holds a line other than a blank line, a comment or a plain key line, or that
-# has no front matter on its first line and holds a minted person id, or a line opening with its key, indented or
-# quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a
-# sequence entry (rule (b)), which is named after the scope by what was found; and so does a person record
-# that fails the same way, named as the record by what was found. The message names the first line of each file
+# has no front matter on its first line, or a space or a tab after the `---` that closes it, and from there on holds
+# a minted person id, or a line opening with its key, indented or quoted, that carries a value on it or on the next
+# line that is neither blank nor a comment, indented or as a sequence entry (rule (b)), which is named after the
+# scope by what was found; and so does a person record that fails the same way, named as the record by what was
+# found. The message names the first line of each file
 # that failed the front-matter check, by the file's place in name order or the record's id (#2408); a file that
 # fails on its bytes is read for no line, so none is named. A traveller file or record with no front matter
 # on its first line that fails neither is a version-0 file (reference/data-architecture.md § 7.2): it is read as
@@ -5057,10 +5062,11 @@ refuse_group_only_render() {
 #     is not read;
 #   • a trip with no bound file present, which passes with every one named as absent;
 #   • a person reference or merge key in a traveller file, person record or merge target with no front matter
-#     on its first line, when no line opening with the key as written, indented or quoted, carries a value on it
-#     or on the next line that is neither blank nor a comment, indented or as a sequence entry, and none holds
-#     the id whole — for example a flow mapping, an escaped spelling of the key, whether or not after an empty
-#     key line, or a key after a U+2028 line separator, with the id escaped — which is read as carrying none.
+#     on its first line, or below a closing `---` that a space or a tab follows, when no line opening with the key
+#     as written, indented or quoted, carries a value on it or on the next line that is neither blank nor a
+#     comment, indented or as a sequence entry, and none holds the id whole — for example a flow mapping, an
+#     escaped spelling of the key, whether or not after an empty key line, or a key after a U+2028 line separator,
+#     with the id escaped — which is read as carrying none.
 # Over-stops fail closed: a distinctive component that happens to occur in a bound file, such as an expiry
 # month and year equal to the trip's own, stops the publish, and the remedy is one edit.
 #
@@ -7316,7 +7322,7 @@ require_clean_build_sources() { # <trip_dir>
   bs_unread="$(awk -F'\t' '$1 == "UNREAD" && !seen[$2]++ { printf "%s%s", (n++ ? ", " : ""), $2 }' <<<"$bs_vals")"
   if [ -n "$bs_unread" ]; then
     bs_at="$(awk -F'\t' '$1 == "UNREAD" && $3 != "" && !seen[$3]++ { printf "%s%s", (n++ ? "; " : ""), $3 }' <<<"$bs_vals")"
-    die "SOURCE CHECK STOPPED — the value source $bs_unread is present but cannot be read as UTF-8 text, or carries a reference the check cannot read: it is not a readable regular file; it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed; or, as named beside it, its front matter opens on its first line but holds a line other than a blank line, a comment or a plain key: value line, or it has no front matter on its first line and holds a person id, or a line opening with the key it is read for, indented or quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a sequence entry, so a person reference or a merge key in it might not be read. So the values to check for are not known. Nothing was published.${bs_at:+ The first line the check could not read: $bs_at.} Save it as readable UTF-8 text with LF or CRLF line endings, with any person reference, merge key or person id in front matter that opens on its first line and is written as plain key: value lines, or remove it, and re-run."
+    die "SOURCE CHECK STOPPED — the value source $bs_unread is present but cannot be read as UTF-8 text, or carries a reference the check cannot read: it is not a readable regular file; it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed; or, as named beside it, its front matter opens on its first line but holds a line other than a blank line, a comment or a plain key: value line, or it has no front matter on its first line, or has a space or a tab after the --- that closes its front matter, and from there on holds a person id, or a line opening with the key it is read for, indented or quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a sequence entry, so a person reference or a merge key in it might not be read. So the values to check for are not known. Nothing was published.${bs_at:+ The first line the check could not read: $bs_at.} Save it as readable UTF-8 text with LF or CRLF line endings, with any person reference, merge key or person id in front matter that opens on its first line and is written as plain key: value lines, or remove it, and re-run.${bs_at:+ Where a line named here is below a --- with a space or a tab after it, move the reference above that ---, or, where the line is only text, take the space or tab off it.}"
   fi
   bs_sels="$(_guard_declared_rows | awk '$1 == "field" && !seen[$2]++ { printf "%s%s", (n++ ? " " : ""), $2 }')"
   bs_v="$(awk -F'\t' '$1 == "V" { print $2 "\t" $3 }' <<<"$bs_vals")"
