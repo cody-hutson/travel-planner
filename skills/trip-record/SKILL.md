@@ -1573,10 +1573,12 @@ to route `- **Travel mode:**` to a different verb from the roster would not gues
 boundary would sit inside one section for no gain.
 
 **A need the user states is written nowhere in this block**, whether this verb adds a row, edits one
-or writes the lines below the table, because the trip's site is built from this file: say so, and
-name `/trip-record travelers`, whose dispatch carries it to the traveller model as the operator's
-stand-in, in each run until the traveller files a profile. For a traveller who has filed one, name
-`/trip-record profile <name>` instead.
+or writes the lines below the table, because the trip's site is built from this file: say so, name
+each verb that takes one, with its condition, and leave the choice to the user, because this verb
+opens no traveller file: `/trip-record person <name>` for a party member recorded through it,
+whether or not a row names them; `/trip-record profile <name>` for a traveller who has filed a
+profile; and `/trip-record travelers` for one who has not, whose dispatch carries the need to the
+traveller model as the operator's stand-in, in each run until they file one.
 
 **The roster's two columns are found by what they hold, never by their header.** The **person
 column** is the table's first column: it holds each traveller's display name, the name authority,
@@ -2940,10 +2942,11 @@ Erasure mints **one token per (person × trip)**, of the shape `per-<token>` whe
 *Where a file joins no row*, have the operator open each traveller file under `travelers/` that no roster row names, take the first line that fits it, and then run this erasure again:
 
 - **Nobody has filled it in, and it carries no `person:` line** — delete it: it holds no answer. A blank form that does carry one is for the person whose record that line names: read on.
+- **Nobody has filled it in, and its `person:` line names no record**, because the store can be read and `<store-root>/people/` holds no file of that id — before the form goes, the operator looks through that store for the record the line was meant to name, which may be that of the person being erased: a mistyped id looks the same, and this command suggests none. Where there is one, `/trip-record link` puts its id in the line: read on. Where there is none, delete the form: it holds no answer and reaches nobody.
 - **Its title line reads a token, `per-` and four hex digits, where a name would stand** — never judge this by the file's name, which an ordinary name can share. Where a roster row carries that token, an erasure stopped here: run `/trip-record erase <person-id>` again for that person, and where that finds nothing left to erase, point the row's path cell at this file. Where no row carries it, delete the file.
 - **The operator has run an earlier erasure for its person on this trip** — run it again and do what its receipt says about the file; where it finds nothing left to erase, delete the file. Add no row for them: they may already have one, under a token.
-- **Its person travels or is the one being erased, no token on the roster can be theirs, and no row names a filled-in file of theirs yet** — where no row names them, `/trip-record group <name>` adds one. Then name the file as § `group`, *Adding a row*, derives a file name from that row's name, and have the row's path cell, where the roster has that column, say the same. Where this is the person being erased, they hold a profile or a saved record, so this path is not theirs: `/trip-record erase <person-id>` is, once the file's `person:` line names their record, which `/trip-record link` points at one they hold and `/trip-record extract <name>` makes. Where neither can, say that no command reaches them.
-- **Anything else** — they left, it is a second copy, or the operator cannot say whose it is — delete it, a second copy only once the operator has compared it with the one that stays, which may lack an answer or a `person:` line this one holds. A copy kept inside the trip still holds what was filed.
+- **Its person travels or is the one being erased, no token on the roster can be theirs, and no row names a filled-in file of theirs yet** — where no row names them, `/trip-record group <name>` adds one. Where their row names a blank form that carries a `person:` line, that line goes into this file before it takes the blank one's place: `/trip-record link`, given the name this file has now, puts it there, and without it their saved record, and every need in it, leaves the plan. Then name the file as § `group`, *Adding a row*, derives a file name from that row's name, and have the row's path cell, where the roster has that column, say the same. Where this is the person being erased, they hold a profile or a saved record, so this path is not theirs: `/trip-record erase <person-id>` is, once the file's `person:` line names their record, which `/trip-record link` points at one they hold and `/trip-record extract <name>` makes. Where neither can, say that no command reaches them.
+- **Anything else** — they left, it is a second copy, or the operator cannot say whose it is — delete it, a second copy only once the operator has compared it with the one that stays, which may lack an answer or a `person:` line this one holds: that line goes into the one that stays first, by `/trip-record link`, and so does any answer worth keeping. A copy kept inside the trip still holds what was filed.
 
 *Where another row shares the key*, say that the row of the person being erased stays exactly as it is until this erasure has run, because every match reads the name in that cell. The **other** row is the one that changes, named by its place where both read alike:
 
