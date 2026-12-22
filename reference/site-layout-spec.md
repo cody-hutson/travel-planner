@@ -930,8 +930,9 @@ why this paragraph names the property those rows share instead of naming the one
 
 **The artifact-schema gate and the source check both read this fence.** The gate, in group `PB`,
 asserts it against § 1.1 in both directions; and the source check that `scripts/publish-trip-site.sh` runs before every
-`publish`, `update` and `rotate` reads its `bound` rows as the set of files the site build reads, and
-stops where one carries a value of the field class `reference/data-architecture.md` § 5.6 declares. A
+`publish`, `update` and `rotate`, and before every `preview` that puts a page up, reads its `bound`
+rows as the set of files the site build reads, and stops where one carries a value of the field class
+`reference/data-architecture.md` § 5.6 declares. A
 `bound` artifact absent from a trip is skipped and named; a fence that yields no `bound` row stops the
 publish. The content guard reads § 5.6 alone, not this fence. A third intended consumer does not read
 it: `agents/06-validator.md` still restates the six `bound` artifact names inline, in the same file

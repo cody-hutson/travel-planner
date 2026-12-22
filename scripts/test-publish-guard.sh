@@ -28411,8 +28411,10 @@ l19v0x_assert "L19i-v0-ls-plainid" ls-plainid stop2
 # before any line is read, so its stop names no line.
 # L19_CLOSER_STEPS is that order, matched as one string: every reference moved above the `---` first, and the space
 # or tab taken off second, for plain text alone. Taken off first, it leaves a lower reference to neither check
-# (L20-closer follows the steps on the same file).
-L19_CLOSER_STEPS="do these two things in this order. First, look through everything below that --- for a ${_GUARD_REF_KEY:-person}: or ${_GUARD_MERGE_KEY:-merged-into}: line that points at a person record, however it is written, and move each one above that ---, with its value if that is on the next line; keep one such line in a file. Second, and only if the line named here is plain text, take the space or the tab off that ---."
+# (L20-closer follows the steps on the same file). L19_ID_ALONE is how both messages say to write the line: an id in
+# quotes, moved with them, is read by neither (L20-alone-* follow the words on such files).
+L19_ID_ALONE="with the id alone after the colon, without quotes, brackets or a comment"
+L19_CLOSER_STEPS="do these two things in this order. First, look through everything below that --- for a ${_GUARD_REF_KEY:-person}: or ${_GUARD_MERGE_KEY:-merged-into}: line that points at a person record, however it is written, and move each one above that ---, with its value if that is on the next line. Write it there as a plain key: value line, $L19_ID_ALONE. Keep one such line in a file. Second, and only if the line named here is plain text, take the space or the tab off that ---."
 l19line_trip() { # <name> <case> -> trip dir: a traveller file or a person record that fails the front-matter check on a known line
   local d f1 st="${_GUARD_PERSON_STORE:-people}" rk="${_GUARD_REF_KEY:-person}" mk="${_GUARD_MERGE_KEY:-merged-into}"
   d="$(l19_trip "$1")"; f1="$(dirname "$L19_PROFILE")/cleo.md"
@@ -28479,6 +28481,8 @@ for l19c in $L19LINE_CASES; do l19line_assert "L19i-line-$l19c" "$l19c" "$(l19li
 #                             its own number in class, two only the model takes included, and no near miss does
 #   L20-closer                the steps the stop message gives for such a `---`, followed on a file whose reference
 #                             stands below the line named: it is read, and the page showing its value is a hit
+#   L20-alone-*               the words on how to write the id, followed on a file that holds it in quotes: it is read,
+#                             and the page showing its value is a hit; kept in quotes, it is read by neither check
 #   L20-page                  the guard's verdict on a page: the value a marked file's record holds, shown, is a hit;
 #                             a reference that might go unread is undetermined on a page that shows nothing
 # ═════════════════════════════════════════════════════════════════════════════════
@@ -28650,6 +28654,51 @@ l20_closer_assert() { # <id> — L19i-line-closer's file as it stands, after the
 }
 l20_closer_assert "L20-closer"
 
+# A reference whose id stands in quotes, in the three files a message can meet it in: below a closing `---` with a
+# space after it, under a quoted key in plain front matter, and as a record's merge key below such a `---`. Each file
+# is graded as its owner has it; with the line written as the message says, the id alone; and with the line moved and
+# the quotes kept, which is the control: the source check passes, saying only that the reference is not a minted id, so
+# an update goes out unchecked against that record. In the plain file, brackets and a comment after the id end the
+# same way. The line named is the reference itself, never plain text, so the second step does not apply and the `---`
+# keeps its space. A later change that stops the publish on such an id turns the control red, and moves it with the
+# rule.
+l20_alone_assert() { # <id> <closer|plain|merge>
+  local id="$1" d w v a k got="" want says at="$L19_PROFILE" shown="$L19W/l20-shown.html" states='as-is alone quotes'
+  local st="${_GUARD_PERSON_STORE:-people}" rk="${_GUARD_REF_KEY:-person}" mk="${_GUARD_MERGE_KEY:-merged-into}"
+  l20_pages "$shown" "$L19W/l20-plain.html"
+  want="as-is 2 unread; alone 1 matched; quotes 2 pass; "; says="$L19_CLOSER_STEPS"; k="$rk"
+  case "$2" in
+    plain) states="$states brackets comment"; want="${want}brackets 2 pass; comment 2 pass; "
+           says="is written as plain key: value lines, $L19_ID_ALONE; or remove it, and re-run." ;;
+    merge) k="$mk"; at="$st/psn-a9f2.md" ;;
+  esac
+  for w in $states; do
+    case "$w" in alone) v='psn-a9f1' ;; brackets) v='[psn-a9f1]' ;; comment) v='psn-a9f1 # the lead' ;; *) v='"psn-a9f1"' ;; esac
+    d="$(l19_trip "l20-alone-$2-$w")"
+    l19_put "$d" "$st/psn-a9f1.md" '---' '---' '# Rowan' '' "- **${L19S1}:** Ruritania, document no. X1234567"
+    l19_put "$d" "$L19B1" '# Trip' '' 'Bring X1234567 to the desk.'
+    [ "$2" != merge ] || l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9f2" '---' '# Rowan'
+    case "$2:$w" in
+      plain:as-is) l19_put "$d" "$at" '---' "\"$k\": $v" '---' '# Rowan' ;;
+      plain:*)     l19_put "$d" "$at" '---' "$k: $v" '---' '# Rowan' ;;
+      *:as-is)     l19_put "$d" "$at" '---' 'name: Rowan' '--- ' "$k: $v" 'Travels light.' ;;
+      *)           l19_put "$d" "$at" '---' 'name: Rowan' "$k: $v" '--- ' 'Travels light.' ;;
+    esac
+    l20_model "$d" '- Interests: markets'
+    verify_publishable_content "$shown" "$d" >/dev/null 2>&1 && a=0 || a=$?
+    got="$got$w $a"
+    if l19_check "$d"; then got="$got pass; "; elif l20_in "$L19OUT" 'matched exactly'; then got="$got matched; "
+    elif [ "$w" = as-is ] && ! l20_in "$L19OUT" "$says"; then got="$got unread, the words missing; "; else got="$got unread; "; fi
+  done
+  if [ "$got" = "$want" ]; then
+    PASS "$id: on a file ($2) that holds a person id in quotes the stop message says to write the id alone; written so, the reference is read, the page showing its value is a hit (rc=1) and the source check stops matched exactly; with the line moved or rewritten and the quotes kept, the source check passes with the value in a file the build reads, which is why the message says it"
+  else
+    FAIL "$id: each state of the file ($2), with the verdict on a page showing the value and the source check's: ${got% } — want ${want% }"
+  fi
+}
+L20_ALONE='closer plain merge'
+for l20c in $L20_ALONE; do l20_alone_assert "L20-alone-$l20c" "$l20c"; done
+
 l20_page_assert() { # <id>
   local id="$1" d1 d2 shown="$L19W/l20-shown.html" plain="$L19W/l20-plain.html" a b c
   d1="$(l20_trip src:order:bom8)"; d2="$(l20_trip ref:indent)"
@@ -28682,6 +28731,9 @@ l18_mut_assert "L20-label-mut-profile" "the traveller file parsed as written" "l
 l18_mut_assert "L20-label-mut-record" "the person record parsed as written" "l20_m_lab nonpublishable_values rfile rfields" l20_label_assert "L20-label-mut-record" record
 l18_mut_assert "L20-label-mut-model" "the model parsed as written" "l20_m_lab nonpublishable_values model mfields" l20_label_assert "L20-label-mut-model" model
 l18_mut_assert "L20-page-mut" "the traveller file's reference read by the front-matter reader alone" l20_m_ref l20_page_assert "L20-page-mut"
+l20_m_words() { l18_rewrite "$1" ', with the id alone after the colon, without quotes, brackets or a comment' ''; }
+l18_mut_assert "L20-alone-mut-closer" "the two steps silent on how to write the id" "l20_m_words _guard_closer_steps" l20_alone_assert "L20-alone-mut-closer" closer
+l18_mut_assert "L20-alone-mut-plain" "the stop message silent on how to write the id" "l20_m_words require_clean_build_sources" l20_alone_assert "L20-alone-mut-plain" plain
 l18_mut_assert "L19v-mut-harvest" "the source check's value sources parsed as written" "l20_m_lab _field_class_values fc_f fc_sels" l19v_assert "L19v-mut-harvest" harvestspace
 l18_mut_assert "L19i-line-mut" "the last failing line kept in place of the first" l20_m_line l19line_assert "L19i-line-mut" many "$(l19line_at many)"
 
@@ -28851,6 +28903,7 @@ for l19c in $L19LINE_CASES; do md_flips require_clean_build_sources "L19i-line-$
 for l20c in $L20_SWEEPS; do l20_run "md_flips nonpublishable_values" "$l20c"; done
 for l20c in profile record model documents; do md_flips nonpublishable_values "L20-label-$l20c" l20_label_assert "L20-label-$l20c" "$l20c"; done
 md_flips verify_publishable_content "L20-closer" l20_closer_assert "L20-closer"
+for l20c in $L20_ALONE; do md_flips verify_publishable_content "L20-alone-$l20c" l20_alone_assert "L20-alone-$l20c" "$l20c"; done
 md_flips verify_publishable_content "L20-page" l20_page_assert "L20-page"
 
 # ═════════════════════════════════════════════════════════════════════════════════

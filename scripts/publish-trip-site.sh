@@ -2607,9 +2607,11 @@ _guard_source_key() { # <file> <key>
 # _guard_closer_steps -> what to do about a closing `---` that spaces or tabs follow, for the two messages that may
 # be about one. _guard_source_key stops at the first line that fails, so a reference below that line is not named.
 # With the spaces taken off, nothing below the `---` is read, and that reference would go unread by both checks. So
-# the move comes first, and the spaces come off only for a line that is plain text.
+# the move comes first, and the spaces come off only for a line that is plain text. The id has to stand alone: one
+# in quotes or brackets, or with a comment after it, is no minted id, so the source check names it on its pass line
+# and does not read that person's record. That is why these steps, and the stop message itself, say how to write it.
 _guard_closer_steps() {
-  printf '%s' "do these two things in this order. First, look through everything below that --- for a $_GUARD_REF_KEY: or $_GUARD_MERGE_KEY: line that points at a person record, however it is written, and move each one above that ---, with its value if that is on the next line; keep one such line in a file. Second, and only if the line named here is plain text, take the space or the tab off that ---."
+  printf '%s' "do these two things in this order. First, look through everything below that --- for a $_GUARD_REF_KEY: or $_GUARD_MERGE_KEY: line that points at a person record, however it is written, and move each one above that ---, with its value if that is on the next line. Write it there as a plain key: value line, with the id alone after the colon, without quotes, brackets or a comment. Keep one such line in a file. Second, and only if the line named here is plain text, take the space or the tab off that ---."
 }
 
 nonpublishable_values() { # <trip_dir> [site_html]
@@ -4965,9 +4967,9 @@ refuse_group_only_render() {
 
 # ─────────────────────────────────────────────────────────────────────────────
 # THE SOURCE CHECK (#2156; ADR-030 § 6 safeguard 6). Before anything is encrypted or pushed, every publish,
-# update and rotate — both limbs, every phase — reads the files the site build reads and stops where one
-# carries a value of the non-publishable field class. A render reaches a page; these files reach the render,
-# so a value stopped here never reaches a page at all, private or public.
+# update and rotate — both limbs, every phase — and every preview that puts a page up reads the files the site
+# build reads and stops where one carries a value of the non-publishable field class. A render reaches a page;
+# these files reach the render, so a value stopped here never reaches a page at all, private or public.
 #
 # WHAT IT READS, AND FROM WHERE. Two declarations, each read and never copied:
 #   • the files the build reads: the `bound` rows of reference/site-layout-spec.md § 9.1's
@@ -7332,7 +7334,7 @@ require_clean_build_sources() { # <trip_dir>
     bs_at="$(awk -F'\t' '$1 == "UNREAD" && $3 != "" && !seen[$3]++ { printf "%s%s", (n++ ? "; " : ""), $3 }' <<<"$bs_vals")"
     bs_steps=""
     [ -z "$bs_at" ] || bs_steps=" A line named here may stand below the second --- line of its file, the one that ends its front matter, and that --- may have a space or a tab after it. If both are so, $(_guard_closer_steps)"
-    die "SOURCE CHECK STOPPED — the value source $bs_unread is present but cannot be read as UTF-8 text, or carries a reference the check cannot read: it is not a readable regular file; it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed; or, as named beside it, its front matter opens on its first line but holds a line other than a blank line, a comment or a plain key: value line, or it has no front matter on its first line, or has a space or a tab after the --- that closes its front matter, and from there on holds a person id, or a line opening with the key it is read for, indented or quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a sequence entry, so a person reference or a merge key in it might not be read. So the values to check for are not known. Nothing was published.${bs_at:+ The first line the check could not read: $bs_at.} Save it as readable UTF-8 text with LF or CRLF line endings, with any person reference, merge key or person id in front matter that opens on its first line and is written as plain key: value lines, or remove it, and re-run.$bs_steps"
+    die "SOURCE CHECK STOPPED — the value source $bs_unread is present but cannot be read as UTF-8 text, or carries a reference the check cannot read: it is not a readable regular file; it opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not followed by a line feed; or, as named beside it, its front matter opens on its first line but holds a line other than a blank line, a comment or a plain key: value line, or it has no front matter on its first line, or has a space or a tab after the --- that closes its front matter, and from there on holds a person id, or a line opening with the key it is read for, indented or quoted, that carries a value on it or on the next line that is neither blank nor a comment, indented or as a sequence entry, so a person reference or a merge key in it might not be read. So the values to check for are not known. Nothing was published.${bs_at:+ The first line the check could not read: $bs_at.} Save it as readable UTF-8 text with LF or CRLF line endings, with any person reference, merge key or person id in front matter that opens on its first line and is written as plain key: value lines, with the id alone after the colon, without quotes, brackets or a comment; or remove it, and re-run.$bs_steps"
   fi
   bs_sels="$(_guard_declared_rows | awk '$1 == "field" && !seen[$2]++ { printf "%s%s", (n++ ? " " : ""), $2 }')"
   bs_v="$(awk -F'\t' '$1 == "V" { print $2 "\t" $3 }' <<<"$bs_vals")"
