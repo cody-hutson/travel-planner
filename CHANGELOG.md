@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-12-21 — Each trip's own look has a decided home
+## [0.87.0] — 2026-12-21 — Each trip's own look has a decided home
 
 **This release decides where a trip's own look is made, and builds nothing.** Today the look is
 designed inside the site build, its only record is the page that build writes, and nobody is asked
