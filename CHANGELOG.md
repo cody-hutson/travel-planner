@@ -35,10 +35,224 @@ place counts as stated, and `/trip replan` and `/trip reorder` can still work fr
 plan and are not stopped. How a trip records several stays or a drive is decided separately. How
 many options are a few, and whether the group sees them before the pick, are left open.
 
-**Size fence.** Read against `v0.89.0`, `CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists
+**Size fence.** Read against `v0.90.0`, `CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists
 no row raised, new, lowered or dropped, and no file owes a row it lacks. `ADR-062` carries no row: at
-19,931 bytes it stands beneath the 20,000-byte on-demand floor. `reference/adr/README.md` grew 225
+19,931 bytes it stands beneath the 20,000-byte on-demand floor. `reference/adr/README.md` grew 174
 bytes to 30,626, beneath its row of 31,148.
+
+## [0.90.0] — 2026-12-22 — The personal-data and publish checks grade every commit and every shape they declared
+
+**An open publish finds private values it used to miss, and a need you note in the roster stays off
+the trip site.** Four changes make the privacy checks read what they said they read. The first of
+them can stop a publish that passed before: see *After upgrading*.
+
+**The publish checks read a traveller's files the same way.** An open publish takes the class of
+values that must not appear from the traveller files, the person records and the model, and it does
+so twice: once for the files the build reads, once for the finished page. The page's check missed a
+person reference in a file saved with a byte-order mark, with CRLF line endings or with a space
+after its opening `---`, so a value held only in that person's record could be shown. Both checks
+now read references through one function. Where a reference might be hidden, the page's check stops
+as undetermined.
+
+- A label in a traveller file, a person record or the model is read as a label in a built file is:
+  behind a numbered, quote or heading marker or a task box, in any emphasis, and with a look-alike
+  space, a look-alike colon or an invisible character in it.
+- A person reference below a closing `---` that a space or a tab follows now stops both checks. Such
+  a line still ends the front matter, and the lines below it are read as a file with no front matter
+  is: one that holds a person id, or opens with the key and carries a value, cannot be read safely.
+  The source check never saw such a line before, so its stop is new. Below a closing line that is
+  exactly `---`, nothing changes.
+- The source check still does not see a value held only in a value source that is absent or
+  unresolved, or on a value-source line the check does not read as a label — it reads one as it
+  reads a bound file's, by the same folding and the same strip, so it does not read, for example, a
+  label mid-line, in a table cell, in a code span, with a word between the selector and its colon,
+  or with a dash in place of the colon — which contributes no value, so the label half alone covers
+  it.
+- Neither check sees a person reference or merge key in a traveller file, person record or merge
+  target with no front matter on its first line, or below a closing `---` that a space or a tab
+  follows, when no line opening with the key as written, indented or quoted, carries a value on it
+  or on the next line that is neither blank nor a comment, indented or as a sequence entry, and none
+  holds the id whole — for example a flow mapping, an escaped spelling of the key, whether or not
+  after an empty key line, or a key after a U+2028 line separator, with the id escaped — which is
+  read as carrying none.
+- When the source check stops on a reference it could not read, it names the first line that failed
+  in each file, by number and never by its text. A file that cannot be read as text names no line.
+  It also says to write the id alone. An id in quotes, in brackets or with a comment after it still
+  passes the source check, which says it is not a minted id and does not read that person's record;
+  the page's check refuses it on an open publish.
+- An open publish refuses a page whose SVG `animate` or `set` puts a URL that is not http, https,
+  mailto or tel on a link. A browser opens such a link as a document of its own, or runs it. The
+  refusal reads the page's start tags. It refuses a start tag carrying a listed token as a class; a
+  srcdoc attribute; a src or data on an iframe, frame, object or embed, or a meta refresh URL, whose
+  scheme is not http or https; an href, xlink:href, action or formaction on an a, area, form, button
+  or input whose scheme is not http, https, mailto or tel; an animate or set that sets an href or
+  xlink:href to such a URL; and a page it cannot read in full, one opening with a UTF-16 or UTF-32
+  byte-order mark included. Anything else is not read: a script building markup at run time, an
+  image (an SVG data: image included), group content rendered without its token, or any other URL.
+
+**A need noted in the roster stays off the trip site.** From `trip-context.md`'s `## Group` a site
+build now takes each person's name and the total, in every mode, and nothing else: no relationship,
+no extra column, no travel mode, no subgroup note. A need already written there still reaches the
+plan, and the rebuild says which row or line holds it, without quoting it, so you can take it out
+once that traveller's own profile holds it. `/trip-record group` no longer writes a need you state
+into that block, whether it adds a row, edits one or writes the lines below the table. It names each
+verb that takes a need, with its condition, and leaves the choice to you: `/trip-record person
+<name>` for a party member recorded through it, `/trip-record profile <name>` for a traveller who
+has filed a profile, and `/trip-record travelers` for one who has not. The trip template names the
+last of these.
+
+**An erasure keeps its mark when the traveller model is rebuilt.** An entry whose roster cell is an
+erasure's token now carries `[ERASED]` after every rebuild, whatever filled it, and an entry under
+any other name never does. Until now nothing told a rebuild to write the mark. In blind trials
+before the change it kept one it could see, 4 of 4, but left a missing one missing, 2 of 2. After
+it, the mark was kept 4 of 4 and a missing one came back 3 of 3, a trip where nobody was erased took
+no false mark, 2 of 2 before and after, and a trip with three erased people had every mark right, 2
+of 2. These are small numbers. Without the mark an erased person's trip reads the same as one that
+never linked anyone, and no check goes red. The mark comes from the roster's own token, so a model
+that has already lost it gets it back at the next rebuild.
+
+**A refused erasure says what to do next.** `erase --third-party <n>` refuses where a traveller file
+joins no roster row, or where another row shares the person's key. Each refusal now gives a short
+list of cases to tell apart, and what to do in each.
+
+- A form whose title line is an erasure's token is looked at first, blank or not. It is deleted
+  where no roster row carries that token, or where it is a second copy and you have compared the
+  two. Otherwise an erasure stopped part-way, and the form stays: the step is to point the row at
+  it. The step also says that a saved record of that person's is untouched, and that erasing one is
+  a separate command for you to choose.
+- Any other blank form is deleted as empty where it carries no `person:` line, or where that line
+  names no record and you have looked through the store for the one it was meant to name, because a
+  mistyped id looks the same. One whose line points at a saved record is never taken for an empty
+  form, and where that is the person being erased, the step is `/trip-record erase <person-id>`,
+  which reaches the record too.
+- Before a filled-in form takes a blank one's place, or a second copy goes, its `person:` line is
+  put into the form that stays, so the link to the saved record is kept.
+- No step writes a name over an erasure's token, and none changes the name in the row of the person
+  being erased.
+- One case is still open: where a person erased earlier on a trip files a new form there and no
+  roster row names it, the step still has that form deleted, after a warning that it may be the only
+  copy. Where that form points at a new saved record, an erasure by that record's id also erases the
+  person on every other trip that carries the id, and deletes the record once the form is gone.
+- After forms are renamed by hand, two more are open. Where both of two copies of an erasure's form
+  were renamed, the step points the row at each in turn and deletes neither. Where the roster has no
+  path column, the step gives such a form its own name back, `travelers/per-<token>.md`, so look
+  first whether another file already has that name: a plain rename replaces it.
+- An agent can take one step too loosely. An erasure that stopped is to be run again the way it was
+  run, and in one of three blind trials the agent gave the run by id without asking whether it had
+  been one. Where it had been run with `--third-party`, a run by id erases the person on their other
+  trips too, and that cannot be undone. The report before the prompt names each of those trips, so
+  read it before you type the id.
+
+Nothing enforces how an agent follows these three texts. `ER34` holds 37 clauses of them, each
+standing exactly once, and seven old wordings gone. It does not read the rest of the texts, and a
+sentence added beside a clause that says the opposite would pass it.
+
+**The personal-data gate reads every commit, not the net change.** A merge publishes each commit it
+brings, so a value that one commit added and a later one took out was published and never graded.
+The `Personal-data gate` job of `.github/workflows/depersonalization.yml` now reads the lines and
+the file paths each commit adds, one commit at a time, and a merge commit as what its author changed
+from the merge git makes by itself. What it read is held to git's own count for every commit, and
+any difference stops the gate. A refusal is cleared by rewriting the commit that holds the value; a
+later commit that takes it out does not clear it.
+
+- **An address is refused on any domain.** The gate named ten mail providers and missed the rest. It
+  now refuses an address on any domain, in any letter case, with its at sign written plainly,
+  escaped, percent-encoded, as an HTML entity or as one of two look-alike characters. A domain here
+  is two or more names joined by dots, each of letters a to z, digits and hyphens, the last of two
+  letters or more. On a named provider it also refuses an address spelled out in words. Four kinds
+  pass: a domain reserved for examples, the no-reply form, the address of one of four services, and
+  whatever `LICENSE` and `SECURITY.md` hold. An address in an example or a test belongs on a
+  reserved domain, such as `example.org`. At `b4a313e`, the last commit on `main` before this
+  release, the wider rule finds three lines in the whole history, each a planted test value. This
+  release assembles those three at run time, so a later change that edits or moves them is not
+  refused for them.
+- **A pull request can no longer hide a file from the gate.** A `-diff` line in `.gitattributes`
+  emptied the read of any file it named, and the gate passed. The repository's own attributes and
+  submodule settings now have no say in what is read. A binary file is read as the bytes it holds. A
+  folder named `SECURITY.md` is read, where it was left out along with the file. A commit that
+  merges three or more branches at once is refused, because git shows nothing of one read this way.
+- **The gate says what it cannot see, and proves more of what it can.** The workflow's header lists
+  what checks 1 to 3 miss beside the list check 4 already had: an address split by markup or on a
+  domain with a letter outside a to z, a home path with nothing after the name or written with
+  backslashes, a value in base64 or another encoding, text inside an image or an archive, and the
+  rest. It also says that a refusal prints the value it matched in the run's log, which is public on
+  a public repository. Before it reads anything, the gate plants values that each rule must refuse.
+  It now plants one beside each kind of exception, so more of the edits that loosen a rule stop the
+  gate. An edit that lets through only values unlike every one planted still would not. The
+  home-path pattern is unchanged.
+- **The gate's job has a time limit and a cleaner log.** It stops after ten minutes, because one
+  freak line could otherwise hold the check for hours. A run stopped this way is not a pass. When
+  check 4 refuses an author or committer address, it prints only letters, digits and `@ . _ % + -`,
+  with `?` for anything else, so the field cannot put a command in the log. No required check is
+  added or renamed. The step can read a merge queue's range, and nothing triggers it until a queue
+  is adopted.
+
+**A reworded guarded label cannot leave the publish checks behind.** The publish checks and the
+traveller projection look for a private field by the label `reference/data-architecture.md` § 5.6
+writes, and a field's label can be reworded in the forms and the data model. Until now no check
+named § 5.6 when it was missed. A reword left half done turned `RL1`, `RL3`, `XT1` and `MC5` red for
+reasons of their own. Once those were put right, the checks that run on a change were green and the
+field was no longer looked for.
+
+- Group `FT` of `scripts/test-artifact-schema.sh` now reads § 5.6's `field` rows against the data
+  model. Each must name a field's current label, one of its former labels, or a label the data model
+  declares as derived content for that file.
+- A guarded field must have a row for its current label and one for each former label, at every file
+  it is guarded in. A row that holds a reworded field's key counts as that field's, even where
+  another field has taken the old word.
+- A finding names the field and what is missing: the new label's row, the old label's row, or the
+  old label's declaration. Where a row names no field, it says to look for a reworded one before
+  anything else, and lists all that is left to do: the reword, the old label's row and its
+  declaration. It also names the other cause, a derived-content note that was taken out or lost its
+  words.
+- § 5.6 states which changes can pass this check: the old label's rows replaced instead of added to,
+  with the old label not declared; a row taken out that no row left calls for; and a reword whose
+  old label is not the field's key, once a derived-content sentence names that label or another
+  field has it. For `Passport`, `scripts/test-publish-guard.sh` turns red on the first two.
+- A second `publish-contract-values` fence is refused, because the publish checks read only the
+  first.
+- No field has been reworded yet, so the former-label half reports that it had nothing to read. It
+  does not report a pass.
+
+**After upgrading.** A traveller file or person record can stop the next `publish`, `update`,
+`rotate` or `preview` where it did not before: one whose closing `---` has a space or a tab after
+it, with a person id below it, or a `person:` line or a `merged-into:` line below it that holds a
+value. The message names the first such line in the file. Do two things, in this order.
+
+1. Look through everything below that `---` for a `person:` or `merged-into:` line that points at a
+   person record, however it is written, and move each one above that `---`, with its value if that
+   is on the next line. Write it there as a plain `key: value` line, with the id alone after the
+   colon, without quotes, brackets or a comment. Keep one such line in a file.
+2. Only if the line named is plain text, take the space or the tab off that `---`.
+
+If the space comes off first, a reference lower down can be left where neither check reads it. Where
+only another record's `merged-into:` line leads to such a record, it stops an open publish and
+nothing else, and that message gives the same two steps. A label written in one of the forms now
+read also counts, so a file or page that repeats its value stops too. So does an open publish of a
+page whose SVG `animate` or `set` puts one of the refused URLs on a link. Nothing in the engine asks
+for one, and a page with maps passes as before.
+
+An open publish now also follows a person reference in a file saved with a byte-order mark, with
+CRLF line endings or with a space after its opening `---`. So it stops where that person's record is
+missing or is newer than the traveller model, and it refuses a page that shows a value only that
+record holds. It stops too where the record a `merged-into:` line points at has a `merged-into:`
+line of its own that is indented or otherwise not plain, or that stands in a file saved in one of
+those ways. Each stop names its cause.
+
+**Downgrade.** Nothing is written in a new shape. An earlier version reads the same files, and
+misses what it missed before.
+
+**Size fence.** Read against `v0.89.0`, the previous release tag, `CH_EMIT=growth
+./scripts/test-corpus-hygiene.sh` lists no row raised, new, lowered or dropped, and no file owes a
+row it lacks. The files this release grew stand beneath their rows: `skills/trip-record/SKILL.md`
+grew 6,843 to 503,107, beneath 524,978; `reference/data-architecture.md` 2,338 to 144,397, beneath
+147,099; `agents/00-enrichment.md` 620 to 82,785, beneath 82,813, which leaves it 28 bytes;
+`reference/site-layout-spec.md` 661 to 87,329, beneath 89,911; `reference/data-model.md` 310 to
+238,428, beneath 246,314; `CONTRIBUTING.md` 257 to 20,839, beneath 22,215; `skills/trip/SKILL.md`
+117 to 106,378, beneath 118,008; `CLAUDE.md` 42 to 95,123, beneath 97,553; and, by changes already
+on `main` since that tag, `reference/adr/README.md` 51 to 30,452, beneath 31,148; and
+`reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md` 13 to 25,196, beneath 27,702.
+`examples/data-architecture-demo/README.md` shrank 1,486 to 32,512.
 
 ## [0.89.0] — 2026-12-21 — Trip site maps show their background again
 

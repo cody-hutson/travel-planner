@@ -17,15 +17,18 @@ by invitation only.
   `…@users.noreply.github.com` address (`git config user.email`);
   `scripts/check-identity-form.sh <address>` exits 0 for an address in that form. A CI gate
   (`.github/workflows/depersonalization.yml`) blocks personal email addresses and OS
-  user-home paths from entering the repo — in file content, in commit messages, and in
-  commit author/committer identity. Its check 4 refuses any commit whose author or committer
+  user-home paths from entering the repo — in the lines and the file paths a commit adds, in
+  commit messages, and in commit author/committer identity. It reads every commit, not the net
+  change, so a later commit that takes a value out does not clear it: rewrite the commit that
+  holds it. An address in an example belongs on a reserved domain, such as `example.org`.
+  Its check 4 refuses any commit whose author or committer
   address is outside the form, with one exception, the committer `noreply@github.com`, exactly,
   which the host writes on what it merges, on web-interface commits and on Dependabot's commits.
   Check 4 cannot see history before its first run, a commit that reaches neither a pull request nor a push to `main`, a
   committer set by hand to the host's address, a merge the host makes until it has landed, or
   whose address it is. Nor can it see a pull request that edits the rule it applies, a commit on
   a pushed branch, which is public before the gate reads it, an identity in a commit trailer
-  such as `Co-authored-by`, which no check reads but check 3's list of personal mail providers,
+  such as `Co-authored-by`, which no check reads but check 3, for a private address alone,
   or the identity a commit's signing key is bound to, which only a verifier's own mapping supplies.
 - **No personal data in examples.** The worked examples under `examples/` are sanitized and
   illustrative (fixture names, representative bookings). Keep your own trip data in your data
@@ -130,9 +133,9 @@ carries no merge SHA and no tag, so nothing in it has to wait for the merge.
    artifact: if another release claims that version first, edit the heading and push again.
    Nothing is tagged yet, so nothing that would have to be undone has happened.
 4. Open the release PR and fill in the template, per *Making a change* step 3.
-5. Wait for CI, per *Making a change* step 4. The personal-data gate reads the PR's
-   diff and the PR's commit messages and author identities — so the CHANGELOG entry
-   is covered by it only if the entry is in the PR.
+5. Wait for CI, per *Making a change* step 4. The personal-data gate reads every
+   commit the PR brings, its added lines, its message and its identities — so the
+   CHANGELOG entry is covered by it only if the entry is in the PR.
 6. Merge the PR. Tag `vX.Y.Z` on the resulting merge commit, locally and annotated (`git tag -a`),
    with its tagger in the same `…@users.noreply.github.com` form the ground rules require for
    commits: a tag takes its tagger from `user.email`, and check 4's exception for the host binds

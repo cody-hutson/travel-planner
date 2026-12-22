@@ -806,10 +806,10 @@ A field is `publishable` (the default) or `non-publishable`. **The schema half i
 the token `non-publishable` occurs zero times across the twenty-seven files in `reference/schemas/`, that
 directory's fence grammar is explicitly closed so a schema cannot express the marking, and no
 enforcement file reads it. What shipped is the repo-side fence at § 5.6, and it does **not**
-inherit — it carries one row per field *per artifact scope*, so a passport value is non-publishable
-in C3 **and** in C12 by **two rows**, not from a single declaration carried into both. Expressing
-the class **in the artifacts** is the residue, and it needs a schema grammar that can carry the
-marking; § 5.6 is the half that did ship, and it says so in its own terms.
+inherit — it carries one row per spelling of a label *per artifact scope*, so a passport value is
+non-publishable in C3 **and** in C12 by **rows of its own in each**, not from a single declaration
+carried into both. Expressing the class **in the artifacts** is the residue, and it needs a schema
+grammar that can carry the marking; § 5.6 is the half that did ship, and it says so in its own terms.
 
 ### 5.3 The class source — computed, never enumerated
 
@@ -864,18 +864,19 @@ nothing, on zero `field` rows or a malformed row. A `field` row added here joins
 and which dispatches take it is the test in `CLAUDE.md` § *Dispatching agents*.
 
 **The fence has a third executable reader, the source check.** `scripts/publish-trip-site.sh` runs
-it before every `publish`, `update` and `rotate`, on both limbs. It reads every `field` row, whatever
-its artifact scope, takes each selector's stated values from the files the rows scope, and stops the
-publish where a file `reference/site-layout-spec.md` § 9.1 marks `bound` carries the label with a
-value, or carries a value exactly (`ADR-030` § 6 safeguard 6): a part of it holding a number of three
+it before every `publish`, `update` and `rotate`, on both limbs, and before every `preview` that puts a
+page up. It reads every `field` row, whatever its artifact scope, takes each selector's stated values
+from the files the rows scope, and stops the publish where a file `reference/site-layout-spec.md`
+§ 9.1 marks `bound` carries the label with a value, or carries a value exactly (`ADR-030` § 6 safeguard 6):
+a part of it holding a number of three
 or more digits, or a word of it that is an email address, a run of five or more digits joined by one or
 two of a space, `.`, `/`, `(`, `)`, `+` and `-`, or a token mixing letters with at least three digits.
 Any other value is matched by its label alone. A run whose groups form a calendar-valid date — a year
 19xx or 20xx first or last, with a valid month, or a month and day, in year-month-day, day-month-year
 or month-day-year order — is skipped, so a date the plan carries is not matched. The check reads a
-bound file's lines as UTF-8. Before matching, it reads every Unicode space separator as a space and the
-colons U+FF1A, U+FE55, U+FE13, U+2236, U+A789, U+02D0, U+0589 and U+05C3 as a colon, drops every format
-character and default-ignorable character (Unicode 17.0 category Cf and property
+bound file's lines, and a value source's, as UTF-8. Before matching, it reads every Unicode space
+separator as a space and the colons U+FF1A, U+FE55, U+FE13, U+2236, U+A789, U+02D0, U+0589 and U+05C3
+as a colon, drops every format character and default-ignorable character (Unicode 17.0 category Cf and property
 Default_Ignorable_Code_Point; a code point a later version adds to either is not dropped), strips a
 backslash before a colon, and folds full-width and Arabic-Indic digits. A bound file or a value source
 that opens with a UTF-16 or UTF-32 byte-order mark, or holds a NUL byte or a carriage return not
@@ -888,39 +889,38 @@ a leading marker other than those the strip names; a value wrapped or paraphrase
 date, or any distinctive part, carried with other words around it; a number whose groups are joined
 otherwise than by one or two of a space, `.`, `/`, `(`, `)`, `+` and `-`, such as by a comma or by three
 characters like ` - `; a value written in characters the folding does not fold; a value held only in a
-value source that is absent or unresolved, or on a value-source line the source check's harvest does not
-read as a label — it reads one only by § 5.6's field grammar, as the selector, case-insensitively, at
-the start of the line, followed by a colon with nothing but spaces or tabs between them, once leading
-spaces or tabs, one `-`, `*` or `+` bullet followed by a space or tab and every `**` are stripped, so
-it does not read, for example, a label behind a task box or a numbered, blockquote or heading marker,
-or with a look-alike space before its colon, a look-alike colon or an invisible character in it —
-which contributes no value, so the label half alone covers it; a person reference whose merge chain
-runs past one hop, which is named in a
+value source that is absent or unresolved, or on a value-source line the check does not read as a label
+— it reads one as it reads a bound file's, by the same folding and the same strip, so it does not read,
+for example, a label mid-line, in a table cell, in a code span, with a word between the selector and its
+colon, or with a dash in place of the colon — which contributes no value, so the label half alone covers
+it; a person reference whose merge chain runs past one hop, which is named in a
 note and whose second hop is not read; a trip with no bound file present, which passes with every one
 named as absent; and a person reference or merge key in a traveller file, person record or merge
-target with no front matter on its first line, when no line opening with the key as written, indented
-or quoted, carries a value on it or on the next line that is neither blank nor a comment, indented or
-as a sequence entry, and none holds the id whole — for example a flow mapping, an escaped spelling of
-the key, whether or not after an empty key line, or a key after a U+2028 line separator, with the id
-escaped — which is read as carrying none.
+target with no front matter on its first line, or below a closing `---` that a space or a tab follows,
+when no line opening with the key as written, indented or quoted, carries a value on it or on the next
+line that is neither blank nor a comment, indented or as a sequence entry, and none holds the id
+whole — for example a flow mapping, an escaped spelling of the key, whether or not after an empty key
+line, or a key after a U+2028 line separator, with the id escaped — which is read as carrying none.
 A value source that is absent is named; a field class that
 reads empty stops the
-publish. A `field` row added here joins both matches with no edit to any shell script, wherever its
-scope is a trip-relative path or the person store.
+publish. A stop on a person reference or merge key the check could not read names the first line that
+failed, never its text. The publish guard reads the same files through the same functions, so there such
+a reference leaves its class UNDETERMINED. A `field` row added here joins both matches with no edit to
+any shell script, wherever its scope is a trip-relative path or the person store.
 
-**Adding a member of the class inside the queried set is one row here and no edit to any shell
-script.** The evaluator asks exactly four `(limb, artifact-scope)` questions — `entry` and `field`
-against `outputs/traveler-model.md`, and `field` against `travelers/<traveler>.md` and
-`people/<person>.md` — so a further non-publishable field on any of those three classes, or a
-further entry mark on the derived model, is one row and nothing else. **A row naming any other pair
-is presently a code change:** it parses, it is queried by nothing, and rather than guard less than
-it declares the guard aborts the publish as UNDETERMINED (`scripts/test-publish-guard.sh` case
-**L10c**). The columns below admit any of `limb`'s two values against **any** repo-relative
-artifact-class path, while the evaluator matches four literal pairs, so the distance between what
-the declaration admits and what the guard asks is a **declared gap** — widening the queried set is
-what closes it, and until then the fail-closed abort is what keeps it visible rather than silent.
-That a member is admitted by the fence and not by a shell literal remains the property to test a
-future change against.
+**Adding a member of the class inside the queried set is one row here for each of its spellings, and
+no edit to any shell script.** The evaluator asks exactly four `(limb, artifact-scope)` questions —
+`entry` and `field` against `outputs/traveler-model.md`, and `field` against
+`travelers/<traveler>.md` and `people/<person>.md` — so a further non-publishable field on any of
+those three classes, with its former labels, or a further entry mark on the derived model, takes
+those rows and nothing else. **A row naming any other pair is presently a code change:** it parses,
+it is queried by nothing, and rather than guard less than it declares the guard aborts the publish
+as UNDETERMINED (`scripts/test-publish-guard.sh` case **L10c**). The columns below admit any of
+`limb`'s two values against **any** repo-relative artifact-class path, while the evaluator matches
+four literal pairs, so the distance between what the declaration admits and what the guard asks is a
+**declared gap** — widening the queried set is what closes it, and until then the fail-closed abort
+is what keeps it visible rather than silent. That a member is admitted by the fence and not by a
+shell literal remains the property to test a future change against.
 
 ```publish-contract-values
 # limb   selector        artifact-scope              rule
@@ -937,9 +937,29 @@ comment and is ignored; a blank line is ignored.
 | Column | Domain | Meaning |
 |---|---|---|
 | `limb` | `field` \| `entry` | Which half of § 5.3's union the row contributes to. `field` = *every value of a field declared non-publishable*; `entry` = *every value of an entry whose provenance is third-party*. |
-| `selector` | a field label, or an entry-level mark token | What the parse binds to. A `field` selector is matched case-insensitively as a label prefix followed by `:`, after the existing bullet/emphasis stripping. An `entry` selector is matched as a literal substring of the entry heading **and** of each raw value line — the two granularities compose by union, never by override. |
+| `selector` | a field label, or an entry-level mark token | What the parse binds to. A `field` selector is matched case-insensitively as a label followed by `:` at the start of a line, once the line is folded and stripped of leading markers and emphasis as the source check states above. The publish guard and the source check read a value source's labels by one function, so a form one reads the other reads. They differ in place. The source check alone takes a label outside the model's `## <Name>` entries, above the first or below a `#` heading, and a `Documents` line in a traveller file or a person record, a merge target included. The publish guard alone takes, in the model, a value that stands on, or runs on to, the indented line straight after its label, where that line has no bullet. The traveller projection reads by the criterion its own header states. An `entry` selector is matched as a literal substring of the entry heading **and** of each raw value line — the two granularities compose by union, never by override. |
 | `artifact-scope` | a repo-relative artifact-class path, with `<traveler>` and `<person>` admitted as glob tokens | Which artifacts the row is evaluated against. |
 | `rule` | `conjunctive` \| `phrase` \| `token` \| `by-wordcount` | The match rule that travels with the record, because membership and matchability are one decision. `conjunctive` requires every distinctive token of the value inside **one structural block**, inside a window **derived from the value's own key span** rather than a flat word count, **and** accompanied by at least one of the value's own non-distinctive tokens — a carry-through copies the value's connective tissue along with its facts, an ambient co-occurrence of the same two tokens does not. The last two conditions narrow the rule to what its own definition says it encodes, two facts in one sentence; the cost is that a paraphrase dropping the value's connective vocabulary is not matched, which falls inside the paraphrase class the guard's coverage boundary already disclaims. `by-wordcount` is the declared name of the shipped `n >= GUARD_NGRAM ? phrase : token` choice, so the declaration expresses today's behaviour rather than changing it. |
+
+**A `field` row names a label in force, and a guarded field is guarded under every spelling.** Each
+`field` selector is the current label or a former label of a field in `reference/data-model.md`, or a
+label that file declares as derived content on the row's artifact. A field a row names at an artifact
+has a row there for its current label and one for each former label. Group `FT` of
+`scripts/test-artifact-schema.sh` holds both, so a reword that leaves this fence alone fails there.
+It reads the rows that stand, so each change below can pass it, and an answer under the label left with
+no row is then read past:
+
+- The new label's rows replace the old label's instead of joining them, and the old label is not
+  declared in `reference/data-model.md` § *Former labels*.
+- A row is taken out that no row left calls for, such as a field's only row at an artifact.
+- A field is reworded and its row left alone, and the old label is not the field's key, because the key
+  was always another word or changed too. The row then passes once a derived-content sentence names that
+  label on the row's artifact, or once another field has it: as its label, or as a former label with a
+  row of its own here.
+
+A field that belongs in the non-publishable class and has no row here at all is not reported either,
+because the check starts from the rows. For `Passport`, `scripts/test-publish-guard.sh` turns red where
+its rows are replaced or one is taken out. Beyond that, count on no check.
 
 **The declaration is itself fail-closed, and this is a sixth UNDETERMINED path added to § 5.4's
 five.** If this file is absent or unreadable, or the fence yields zero rows, `nonpublishable_values`
