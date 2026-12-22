@@ -3,7 +3,7 @@ name: trip
 description: Plan, research, check, replan or reorder a trip, capture ideas, build its site, validate its artifacts, report where it stands. The entry point.
 argument-hint: status|plan|replan|reorder|research|check|ideas|site|schema
 disable-model-invocation: true
-allowed-tools: Bash(ls:*), Bash(grep:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/validate-artifacts.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/check-round-trip.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/project-traveler-data.sh:*), Read, Task, Edit, Write, Bash(touch:*)
+allowed-tools: Bash(ls:*), Bash(grep:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/validate-artifacts.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/check-round-trip.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/project-traveler-data.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/inline-site-map.sh:*), Read, Task, Edit, Write, Bash(touch:*)
 disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh:*), Bash(bash:*), Bash(sh:*), NotebookEdit, Bash(curl:*), Bash(wget:*), WebFetch]
 ---
 
@@ -1256,6 +1256,24 @@ shows. A page carrying either placeholder other than exactly once, or carrying t
 held at the push and nothing is pushed; a build that writes the page as this paragraph says clears
 it.
 
+**The maps are the engine's; this build writes their data.** Each map is the data block
+`reference/site-layout-spec.md` § 3 *Maps* shows, and the page carries `<!--tp:map-->` once, after
+its last map and before `<!--tp:version-->`. A page with no map carries neither. After every build
+and every patch, and before the listing that leaves `<page>` the newest, run:
+
+```
+${CLAUDE_SKILL_DIR}/../../scripts/inline-site-map.sh "<trip.data_root>/trips/<slug>/outputs/<page>"
+```
+
+It fills the slot with the engine's map library, in `<page>` and in no other file, and changes no
+other byte of it. **On exit 1 the page needs the repair the message names**: make it and run the
+script again. A page built before this step existed is one such page: move each of its maps into a
+data block, take its old map script, stylesheet and tile address out, and change nothing else.
+**On exit 2 nothing was filled**: report the message, and do not present the site as current.
+
+**The filled slot is about 0.4 MB, so it is never read.** On the patch route, find its line with a
+search for `<!--tp:map-->`, read `<page>` by line range up to the line above it, and edit only there.
+
 **The round-trip completeness check, run after every build and every patch.** Every element of
 each artifact the build renders — of `outputs/final-itinerary.md`, **every day, and every track of
 a split day**; of `outputs/destination-shortlist.md`, every heading — still resolves to a
@@ -1307,7 +1325,7 @@ the rule says so. Where publishing is what the user wants, name `/trip-publish` 
 
 **`outputs/event-status.md`.** **Read** — see the read line above. **Never written**, by this
 verb or by anything it dispatches, which is nothing. This verb's one write under `outputs/` is
-its own `<page>` — its bytes, or, under the rule that leaves it the newest, a modification-time
+its own `<page>` — its bytes, its map slot's among them, or, under the rule that leaves it the newest, a modification-time
 write to it alone that changes no byte; every other artifact there it reads and does not
 write, this file among them. This chain does not reach the hub, so the per-event status bound
 does not quantify over it.

@@ -493,6 +493,10 @@
 #        style offered an occasion for every floor by the sheets it draws on (AS13), and a paired
 #        reply given unlabelled, so an ask on doubt can arise (AS14). Each arm has a control on a
 #        copy
+#   MS   a trip page's maps: scripts/inline-site-map.sh fills one slot and nothing else (MS1), with the
+#        pinned library whole (MS2), once (MS3), and names and leaves alone a page it cannot fill
+#        (MS4); the tile source has one undated home (MS5), the credit names all three (MS6), the
+#        spec names no earlier source (MS7), and the site verb runs the script (MS8)
 #   RS   the two rosters that DESCRIBE this suite — the coverage boundary in
 #        .github/workflows/artifact-schema.yml and THIS BLOCK — each set-diffed BOTH WAYS
 #        against the groups the run actually emitted. The executing set is taken from the RUN
@@ -41893,6 +41897,120 @@ for AS_G in $CF_FILES; do
     $1 == "F3N" { printf "  REPORTED %s AS-C F-3 ND for the operator, %s on %s: %s — screen \302\253%s\302\273, grader \302\253%s\302\273 (on judged labels)\n", $2, $3, $4, ($5 == "screen" ? "the screen alone reads an offered value" : ($5 == "grader" ? "the grader alone carries one" : "the two name different values")), $6, $7 }
     $1 == "F3X" { printf "  REPORTED %s AS-C F-3 NOT SCREENED: %s\n", $2, $3 }'
 done
+
+# ══════════════════════════════════════════════════════════════════
+# Group MS — a trip page's maps: the engine's own library and map code, put into the page whole.
+#
+# The subject is scripts/inline-site-map.sh over a synthetic page built under $WORK, the files of
+# assets/site-map/, and the two documents that tell a build to use them. No browser and no network:
+# whether a map DRAWS is outside this group, and is looked at by hand when the library or site-map.js
+# changes. Each refusal arm asserts the exit code, the words that name the repair, and a page left
+# byte for byte as it was; the arm that fills the same page is their control.
+# ══════════════════════════════════════════════════════════════════
+echo
+echo "── Group MS — a trip page's maps: the pinned library goes in whole, once, and a page it cannot fill is named and left alone."
+MS_D="$WORK/ms"; mkdir -p "$MS_D"
+MS_RUN="$ROOT/scripts/inline-site-map.sh"
+MS_SPEC="$ROOT/reference/site-layout-spec.md"
+MS_JS="$ROOT/assets/site-map/site-map.js"
+MS_MAP='<div class="map-zone"><div class="map-canvas"></div><script type="application/json" class="map-data">{"label":"Day 1","stops":[{"name":"A","at":[35.5,139.5],"type":"star"}],"others":[]}</script></div>'
+ms_page() { # <name> <map markup> <slot markup> -> the page's path on stdout
+  printf '<!DOCTYPE html><html><body>\n<p>Plan</p>\n%s\n%s\n<!--tp:version--></body></html>\n' "$2" "$3" > "$MS_D/$1-travel-site.html"
+  printf '%s' "$MS_D/$1-travel-site.html"
+}
+
+# MS1 — a page is filled, and only its slot changes.
+MS_P="$(ms_page fill "$MS_MAP" '<!--tp:map-->')"; cp "$MS_P" "$MS_D/fill.before"
+MS_OUT="$("$MS_RUN" "$MS_P" 2>&1)"; MS_RC=$?
+perl -0pe 's/<!--tp:map-->.*?<!--\/tp:map-->/<!--tp:map-->/s' "$MS_P" > "$MS_D/fill.outside"
+MS_SIZE="$(wc -c < "$MS_P" | tr -d ' ')"
+if [ "$MS_RC" -eq 0 ] && [ "$MS_SIZE" -gt 100000 ] && cmp -s "$MS_D/fill.before" "$MS_D/fill.outside"; then
+  PASS "MS1: a page with one map and one slot is filled (${MS_SIZE}B, exit 0), and with the slot emptied again it is byte for byte the page that went in"
+else
+  FAIL "MS1: filling a page exited $MS_RC at ${MS_SIZE}B, or changed a byte outside the slot: $MS_OUT"
+fi
+
+# MS2 — what went in is the pinned library with its licence, whole.
+perl -MMIME::Base64=decode_base64 -MIO::Uncompress::Gunzip=gunzip -0ne '
+  if (/id="tp-map-js">([^<]+)</) { my ($z, $t) = decode_base64($1); gunzip(\$z, \$t) or exit 1; print $t }' "$MS_P" > "$MS_D/unpacked.js"
+{ printf '/*!\n'; cat "$ROOT/assets/site-map/LICENSE.maplibre-gl.txt"; printf '\n*/\n'; cat "$ROOT/assets/site-map/maplibre-gl.js"; } > "$MS_D/expected.js"
+if [ -s "$MS_D/unpacked.js" ] && cmp -s "$MS_D/unpacked.js" "$MS_D/expected.js"; then
+  PASS "MS2: the library unpacked from the page is assets/site-map/maplibre-gl.js under its licence text, byte for byte ($(wc -c < "$MS_D/unpacked.js" | tr -d ' ')B)"
+else
+  FAIL "MS2: the library in the page does not unpack to the pinned file under its licence ($(wc -c < "$MS_D/unpacked.js" | tr -d ' ')B unpacked)"
+fi
+
+# MS3 — a second run writes nothing.
+cp "$MS_P" "$MS_D/fill.once"; touch -t 202001010000 "$MS_P"; : > "$MS_D/after-2020"; touch -t 202101010000 "$MS_D/after-2020"
+MS_OUT="$("$MS_RUN" "$MS_P" 2>&1)"; MS_RC=$?
+if [ "$MS_RC" -eq 0 ] && [ "$MS_OUT" = "inline-site-map: already current" ] && cmp -s "$MS_P" "$MS_D/fill.once" && [ "$MS_P" -ot "$MS_D/after-2020" ]; then
+  PASS "MS3: a second run on a filled page says so and writes neither its bytes nor its modification time"
+else
+  FAIL "MS3: a second run on a filled page exited $MS_RC or wrote to it: $MS_OUT"
+fi
+
+# MS4 — each page the script cannot fill is refused in words that name the repair, and left alone.
+ms_refuses() { # <id> <expected rc> <words> <page> [script]
+  local id="$1" want="$2" words="$3" p="$4" run="${5:-$MS_RUN}" out rc
+  cp "$p" "$p.before"; out="$("$run" "$p" 2>&1)"; rc=$?
+  if [ "$rc" -eq "$want" ] && [[ "$out" == *"$words"* ]] && cmp -s "$p" "$p.before"; then
+    PASS "$id: refused with exit $rc, naming \"$words\", and the page is unchanged"
+  else
+    FAIL "$id: expected exit $want naming \"$words\" and an unchanged page; exit $rc: $out"
+  fi
+}
+ms_refuses MS4a 1 'exactly once'          "$(ms_page noslot "$MS_MAP" '')"
+ms_refuses MS4b 1 'exactly once'          "$(ms_page twoslots "$MS_MAP" '<!--tp:map--><!--tp:map-->')"
+ms_refuses MS4c 1 'after every map'       "$(ms_page early '<!--tp:map-->' "$MS_MAP")"
+ms_refuses MS4d 1 'not a JSON object'     "$(ms_page badjson "${MS_MAP/\"label\"/label}" '<!--tp:map-->')"
+ms_refuses MS4e 1 'may be swapped'        "$(ms_page swapped "${MS_MAP/35.5,139.5/139.5,35.5}" '<!--tp:map-->')"
+ms_refuses MS4f 1 'each map holds one'    "$(ms_page nodata '<div class="map-zone"></div>' '<!--tp:map-->')"
+ms_refuses MS4g 1 'tiles of its own'      "$(ms_page old "<script>L.map('m')</script>$MS_MAP" '<!--tp:map-->')"
+ms_refuses MS4h 1 'tiles of its own'      "$(ms_page cdn "<script src=\"https://cdn.example/maplibre-gl.js\"></script>$MS_MAP" '<!--tp:map-->')"
+mkdir -p "$MS_D/engine/scripts" "$MS_D/engine/assets"; cp "$MS_RUN" "$MS_D/engine/scripts/"; cp -R "$ROOT/assets/site-map" "$MS_D/engine/assets/"
+printf '\n' >> "$MS_D/engine/assets/site-map/maplibre-gl.js"
+ms_refuses MS4i 2 'not the pinned file'   "$(ms_page tampered "$MS_MAP" '<!--tp:map-->')" "$MS_D/engine/scripts/inline-site-map.sh"
+
+# MS5 — the tile source has one home, and it names no dated tile path.
+MS_HOST='tiles.openfreemap'; MS_HOST="$MS_HOST.org"
+MS_HOMES="$(git -C "$ROOT" grep -lF "$MS_HOST" -- . ':!CHANGELOG.md' | tr '\n' ' ')"
+if [ "$MS_HOMES" = "assets/site-map/site-map.js " ] && [ "$(grep -cF "$MS_HOST" "$MS_JS")" -eq 1 ] && [ -z "$(awk -v h="$MS_HOST" 'index($0, h) && /[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/' "$MS_JS")" ]; then
+  PASS "MS5: the tile host is named on one line of one tracked file, assets/site-map/site-map.js, and that line carries no date"
+else
+  FAIL "MS5: the tile host is named in: ${MS_HOMES:-no tracked file}, expected one undated line of assets/site-map/site-map.js"
+fi
+
+# MS6 — the credit names all three, in the code that shows it and in the spec that asks for it.
+MS_MISS=""
+for w in 'OpenFreeMap' '© OpenMapTiles' '© OpenStreetMap'; do
+  grep -qF "$w" "$MS_JS" || MS_MISS="${MS_MISS}[site-map.js: $w]"
+  grep -qF "$w" "$MS_SPEC" || MS_MISS="${MS_MISS}[site-layout-spec.md: $w]"
+done
+if [ -z "$MS_MISS" ] && [ -s "$MS_JS" ] && [ -s "$MS_SPEC" ]; then
+  PASS "MS6: site-map.js and § Maps each name OpenFreeMap, © OpenMapTiles and © OpenStreetMap"
+else
+  FAIL "MS6: the map credit is incomplete: ${MS_MISS:-a file is empty}"
+fi
+
+# MS7 — the specification names no earlier map library or tile source. Its control is a copy with one.
+ms_old_names() { grep -ciE 'leaflet|carto(db)?\b' "$1"; }
+MS_N="$(ms_old_names "$MS_SPEC")"; { cat "$MS_SPEC"; printf 'Leaflet.js with CartoDB light tiles\n'; } > "$MS_D/spec-old.md"; MS_C="$(ms_old_names "$MS_D/spec-old.md")"
+if [ "$MS_N" = 0 ] && [ "$MS_C" = 1 ]; then
+  PASS "MS7: site-layout-spec.md names neither Leaflet nor CARTO; the same reader finds the one line planted in a copy"
+else
+  FAIL "MS7: site-layout-spec.md has $MS_N line(s) naming Leaflet or CARTO, and the planted copy read $MS_C, expected 0 and 1"
+fi
+
+# MS8 — the site verb runs the script: one fenced invocation in § site, under a rooted grant.
+MS_VERB="$ROOT/skills/trip/SKILL.md"
+MS_ROOTED='${CLAUDE_SKILL_DIR}/../../scripts/inline-site-map.sh'
+MS_INV="$(awk '/^## site$/{s=1;next} /^## /{s=0} s' "$MS_VERB" | grep -cF "$MS_ROOTED \"")"
+MS_GRANT="$(grep '^allowed-tools:' "$MS_VERB" | grep -cF "Bash($MS_ROOTED:*)")"
+if [ "$MS_INV" = 1 ] && [ "$MS_GRANT" = 1 ]; then
+  PASS "MS8: /trip site declares one invocation of inline-site-map.sh, and the verb's grant names the same rooted path"
+else
+  FAIL "MS8: /trip site declares $MS_INV invocation(s) of inline-site-map.sh and $MS_GRANT rooted grant(s), expected 1 and 1"
+fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group RS — the group rosters that DESCRIBE this suite, asserted against the run.
