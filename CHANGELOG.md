@@ -40,6 +40,9 @@ as undetermined.
   read as carrying none.
 - When the source check stops on a reference it could not read, it names the first line that failed
   in each file, by number and never by its text. A file that cannot be read as text names no line.
+  It also says to write the id alone. An id in quotes, in brackets or with a comment after it still
+  passes the source check, which says it is not a minted id and does not read that person's record;
+  the page's check refuses it on an open publish.
 - An open publish refuses a page whose SVG `animate` or `set` puts a URL that is not http, https,
   mailto or tel on a link. A browser opens such a link as a document of its own, or runs it. The
   refusal reads the page's start tags. It refuses a start tag carrying a listed token as a class; a
@@ -75,11 +78,15 @@ that has already lost it gets it back at the next rebuild.
 joins no roster row, or where another row shares the person's key. Each refusal now gives a short
 list of cases to tell apart, and what to do in each.
 
-- A blank form is deleted as empty where it carries no `person:` line, or where that line names no
-  record and you have looked through the store for the one it was meant to name, because a mistyped
-  id looks the same. One whose line points at a saved record is never taken for an empty form, and
-  where that is the person being erased, the step is `/trip-record erase <person-id>`, which reaches
-  the record too.
+- A form whose title line is an erasure's token is looked at first, blank or not. Where a roster row
+  carries that token, an erasure stopped part-way, and the form stays: the step is to run that
+  erasure again, or, where its person has no saved record or nothing is left to erase, to point the
+  row at the form.
+- Any other blank form is deleted as empty where it carries no `person:` line, or where that line
+  names no record and you have looked through the store for the one it was meant to name, because a
+  mistyped id looks the same. One whose line points at a saved record is never taken for an empty
+  form, and where that is the person being erased, the step is `/trip-record erase <person-id>`,
+  which reaches the record too.
 - Before a filled-in form takes a blank one's place, or a second copy goes, its `person:` line is
   put into the form that stays, so the link to the saved record is kept.
 - No step writes a name over an erasure's token, and none changes the name in the row of the person
@@ -119,10 +126,12 @@ later commit that takes it out does not clear it.
   merges three or more branches at once is refused, because git shows nothing of one read this way.
 - **The gate says what it cannot see, and proves more of what it can.** The workflow's header lists
   what checks 1 to 3 miss beside the list check 4 already had: an address split by markup or on a
-  domain with a letter outside a to z, a home path with nothing after the name, text inside an image
-  or an archive, and the rest. Before it reads anything, the gate plants values that each rule must
-  refuse. It now plants one beside each kind of exception, so more of the edits that loosen a rule
-  stop the gate. An edit that lets through only values unlike every one planted still would not. The
+  domain with a letter outside a to z, a home path with nothing after the name or written with
+  backslashes, a value in base64 or another encoding, text inside an image or an archive, and the
+  rest. It also says that a refusal prints the value it matched in the run's log, which is public on
+  a public repository. Before it reads anything, the gate plants values that each rule must refuse.
+  It now plants one beside each kind of exception, so more of the edits that loosen a rule stop the
+  gate. An edit that lets through only values unlike every one planted still would not. The
   home-path pattern is unchanged.
 - **The gate's job has a time limit and a cleaner log.** It stops after ten minutes, because one
   freak line could otherwise hold the check for hours. A run stopped this way is not a pass. When
@@ -146,8 +155,9 @@ field was no longer looked for.
   another field has taken the old word.
 - A finding names the field and what is missing: the new label's row, the old label's row, or the
   old label's declaration. Where a row names no field, it says to look for a reworded one before
-  anything else, and it ends with all that is left to do: the reword, the old label's row and its
-  declaration.
+  anything else, and lists all that is left to do: the reword, the old label's row and its
+  declaration. It also names the other cause, a derived-content note that was taken out or lost its
+  words.
 - § 5.6 states which changes can pass this check: the old label's rows replaced instead of added to,
   with the old label not declared; a row taken out that no row left calls for; and a reword whose
   old label is not the field's key, once a derived-content sentence names that label or another
@@ -157,14 +167,15 @@ field was no longer looked for.
 - No field has been reworded yet, so the former-label half reports that it had nothing to read. It
   does not report a pass.
 
-**After upgrading.** A traveller file or person record can stop the next `publish`, `update` or
-`rotate` where it did not before: one whose closing `---` has a space or a tab after it, with a
-person id below it, or a `person:` line or a `merged-into:` line below it that holds a value. The
-message names the first such line in the file. Do two things, in this order.
+**After upgrading.** A traveller file or person record can stop the next `publish`, `update`,
+`rotate` or `preview` where it did not before: one whose closing `---` has a space or a tab after
+it, with a person id below it, or a `person:` line or a `merged-into:` line below it that holds a
+value. The message names the first such line in the file. Do two things, in this order.
 
 1. Look through everything below that `---` for a `person:` or `merged-into:` line that points at a
    person record, however it is written, and move each one above that `---`, with its value if that
-   is on the next line; keep one such line in a file.
+   is on the next line. Write it there as a plain `key: value` line, with the id alone after the
+   colon, without quotes, brackets or a comment. Keep one such line in a file.
 2. Only if the line named is plain text, take the space or the tab off that `---`.
 
 If the space comes off first, a reference lower down can be left where neither check reads it. Where
@@ -174,18 +185,26 @@ read also counts, so a file or page that repeats its value stops too. So does an
 page whose SVG `animate` or `set` puts one of the refused URLs on a link. Nothing in the engine asks
 for one, and a page with maps passes as before.
 
+An open publish now also follows a person reference in a file saved with a byte-order mark, with
+CRLF line endings or with a space after its opening `---`. So it stops where that person's record is
+missing or is newer than the traveller model, and it refuses a page that shows a value only that
+record holds. It stops too where the record a `merged-into:` line points at has a `merged-into:`
+line of its own that is indented or otherwise not plain. Each stop names its cause.
+
 **Downgrade.** Nothing is written in a new shape. An earlier version reads the same files, and
 misses what it missed before.
 
 **Size fence.** Read against `v0.89.0`, the previous release tag, `CH_EMIT=growth
 ./scripts/test-corpus-hygiene.sh` lists no row raised, new, lowered or dropped, and no file owes a
 row it lacks. The files this release grew stand beneath their rows: `skills/trip-record/SKILL.md`
-grew 6,454 to 502,718, beneath 524,978; `reference/data-architecture.md` 2,120 to 144,179, beneath
+grew 6,509 to 502,773, beneath 524,978; `reference/data-architecture.md` 2,338 to 144,397, beneath
 147,099; `agents/00-enrichment.md` 620 to 82,785, beneath 82,813, which leaves it 28 bytes;
-`reference/site-layout-spec.md` 612 to 87,280, beneath 89,911; `reference/data-model.md` 278 to
-238,396, beneath 246,314; `CONTRIBUTING.md` 257 to 20,839, beneath 22,215; and
-`skills/trip/SKILL.md` 117 to 106,378, beneath 118,008. `examples/data-architecture-demo/README.md`
-shrank 1,486 to 32,512.
+`reference/site-layout-spec.md` 661 to 87,329, beneath 89,911; `reference/data-model.md` 310 to
+238,428, beneath 246,314; `CONTRIBUTING.md` 257 to 20,839, beneath 22,215; `skills/trip/SKILL.md`
+117 to 106,378, beneath 118,008; and `CLAUDE.md` 42 to 95,123, beneath 97,553. Two more grew on
+`main` since that tag: `reference/adr/README.md` 51 to 30,452, beneath 31,148, and
+`reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md` 13 to 25,196, beneath 27,702.
+`examples/data-architecture-demo/README.md` shrank 1,486 to 32,512.
 
 ## [0.89.0] — 2026-12-21 — Trip site maps show their background again
 
