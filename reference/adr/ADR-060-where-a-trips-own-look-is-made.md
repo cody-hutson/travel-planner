@@ -1,6 +1,6 @@
 # ADR-060: Where a trip's own look is made — a step of its own once the trip has a destination, its people and a plan mode; the organizer picks the look, it freezes at the pick, and once a destination is chosen the site is built in no other
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-21)
 - **Deciders:** repo maintainer
 - **Driving work:** #2405, under #1298, in the *Each trip's own look has a decided home* milestone.
   The operator directed on 2026-11-21 that a trip's look is made when the trip is initiated, for its
