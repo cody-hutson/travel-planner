@@ -193,8 +193,8 @@ the answer.
   values from the documents file as well.
 - **The projection stays.** A page writer's traveller data is still made by a script that leaves both
   values out, so safeguard 7 holds as written. It comes from the model or, where no model is on file or
-  a record keeps the field out of the model, as `ADR-038` does, from the answers Decision 3's script
-  places. No page writer reads a form.
+  a record keeps the field out of the model, as `ADR-038` does, from the answers placed under
+  Decision 3. No page writer reads a form.
 - **The validator takes neither value.** Comparing the recorded answers with the files the build reads
   is the source check's alone. The validator keeps a reading that needs no value: a line in such a file
   that ties a traveller to a nationality, an issuing country or the standing of a document is a
