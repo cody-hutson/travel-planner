@@ -1414,10 +1414,10 @@ the mode from.** Where the resolved mode is not `ITERATION`, say so: for a trip 
 because the hub's disruption recovery and the validator's recovery-equity check run under that mode
 and read this reconcile's signal.
 
-**The denominator is the roster, never the directory.** `travelers/` ships empty and stays empty
-until a profile is filled, so a file count under it reads a real group as zero. This verb counts
-nothing itself: it renders what enrichment produced, and enrichment takes the `## Group` roster and
-`- **Total travelers:**` from `trip-context.md` as the party. A `- **Total travelers:**` that
+**The denominator is the roster, never the directory.** `travelers/` holds a file only for somebody
+whose profile was begun or who was connected, so a file count under it misses the rest. This verb
+counts nothing itself: it renders what enrichment produced, and enrichment takes the `## Group`
+roster and `- **Total travelers:**` from `trip-context.md` as the party. A `- **Total travelers:**` that
 legitimately exceeds the **named-traveler count** `group` defines is a real state and is never
 reported as a defect.
 
@@ -1685,9 +1685,9 @@ removal here clears it, or a member who no longer travels, whose withdrawal § *
 third-party member* states.
 
 **The traveler denominator is the roster and `- **Total travelers:**`, never a file count under
-`travelers/`.** That directory ships empty and stays empty until a profile is filled, so a file
-count reads a real group as zero; the roster is the input `agents/00-enrichment.md`'s `PROFILE
-MISSING` branch, `outputs/traveler-presence.md` and the satisfaction layer all read. **A
+`travelers/`.** That directory holds a file only for somebody whose profile was begun or who was
+connected, so a file count misses the rest; the roster is the input `agents/00-enrichment.md`'s
+`PROFILE MISSING` branch, `outputs/traveler-presence.md` and the satisfaction layer all read. **A
 `- **Total travelers:**` that legitimately exceeds the named-traveler count is a real state and is
 never reported as a defect** — a stated total may carry a member the roster has no name for.
 
@@ -2467,7 +2467,7 @@ first would take a create branch this verb does not have.
 
 **This verb never creates the traveler file.** Absent → refuse, and name `/trip-record profile
 <name>`. That verb's route 2 already writes the template unmodified and says in terms that a file of
-unfilled placeholders is a legitimate state, so the create path exists and has exactly one home. A
+unfilled placeholders is a legitimate state, so the create path exists and is that verb's. A
 `link` that minted a frontmatter-and-heading file would author a second shape of this class that no
 schema check has seen, and would duplicate a write that is already someone's.
 
@@ -3609,9 +3609,9 @@ produce a state *N invocations of a shipped path* does not produce — and that 
 unqualified in `reference/adr/ADR-016-reusable-groups.md` § 4, which is the record this verb is
 built from. It is also the denominator half: `## group` names this field **and** the roster as the
 traveler denominator that `agents/00-enrichment.md`'s `PROFILE MISSING` branch and the presence
-file, `outputs/traveler-presence.md`, read, and the headline path of this verb — a freshly scaffolded trip, where
-the template ships the field bracketed and **every** member surveys `NEW` — ends with a populated
-roster beside a placeholder total. `/trip-new` states in terms why that pairing is not harmless,
+file, `outputs/traveler-presence.md`, read, and the headline path of this verb — a new trip whose setup
+connected nobody, where the template ships the field bracketed and **every** member surveys `NEW` —
+ends with a populated roster beside a placeholder total. `/trip-new` states in terms why that pairing is not harmless,
 naming three downstream contracts specified as if the number already existed; a verb that populated
 the roster and left the placeholder standing would be the act that hands them the state. **The
 table's own rows carry the bulk case unchanged**, its asking row included: a total below the
@@ -3649,11 +3649,11 @@ the receipt rather than as a second gate.
 
 ### Where a `NEW` member's file comes from
 
-**`NEW` is the headline path, not an edge**, so its source is declared rather than left to be inferred. `## group [<name>]` states that `travelers/` *ships empty and stays empty until a profile is filled*, so on a freshly scaffolded trip **every** member surveys `NEW` — which is exactly the setup case this verb exists to serve.
+**`NEW` is the headline path, not an edge**, so its source is declared rather than left to be inferred. A trip nobody has begun a profile on, and whose setup connected nobody, holds no traveller file, so on it **every** member surveys `NEW` — which is exactly the case this verb exists to serve.
 
 > **The file is created from `## profile <name>`'s route 2, delegated whole: `Read` `templates/traveler-intake.template.md`, `Write` it to `trips/<slug>/travelers/<file>.md` unmodified.** Nothing is authored, nothing is filled in, and no answer is invented. That route's own sentence — *a file of unfilled placeholders is a legitimate state* — is the warrant, and the enrichment agent's blank-profile branch already handles the result.
 
-**This is not `## link <name> <person-id>` creating a file, and the difference is the whole of the reconciliation.** `link` states that it **never** creates the traveller file and refuses when one is absent, and the ground it gives is precise: *a `link` that minted a frontmatter-and-heading file would author a second shape of this class that no schema check has seen, and would duplicate a write that is already someone's*. Both halves are honoured here rather than overridden. **No shape is minted** — the bytes written are the shipped template's, which is the one shape every schema check already sees. **No write is duplicated** — the create path still has exactly one home, and this verb reaches that home instead of opening a second one. What `link` refuses is *inventing* a file; what this verb does is *copy* the one file `profile` already copies.
+**This is not `## link <name> <person-id>` creating a file, and the difference is the whole of the reconciliation.** `link` states that it **never** creates the traveller file and refuses when one is absent, and the ground it gives is precise: *a `link` that minted a frontmatter-and-heading file would author a second shape of this class that no schema check has seen, and would duplicate a write that is already someone's*. Both halves are honoured here rather than overridden. **No shape is minted** — the bytes written are the shipped template's, which is the one shape every schema check already sees. **No write is duplicated** — the create path on a trip that exists is `profile`'s, and this verb reaches it there instead of opening one of its own. What `link` refuses is *inventing* a file; what this verb does is *copy* the one file `profile` already copies.
 
 **`profile`'s create-side controls come with the route, in `profile`'s own order, and the collision check is the one that matters.** The directory-presence probe is already this verb's — declared above, in `link`'s order and for `link`'s reason. The **collision check** is not, and it cannot be dropped: its predicate is `reference/data-architecture.md` § 3.2's **canonical traveller key**, a coarser partition than the filename transform, so two display names can produce two paths and one key — and a file-existence probe alone reports `NEW` on both, which is the silent second-file-under-one-key state that check exists to stop. A member reaching it is **`UNDETERMINED` in the preview and excluded**, naming the existing file whose stem holds the key; the branches are `profile`'s, taken unchanged. The same-traveler branch is not a `NEW` at all — the key is already present, so the member surveys against the existing file as `CLEAN` or `DIVERGES`, which is `profile`'s *continue to the edit route* reached through this verb's own verdicts.
 
