@@ -165,6 +165,10 @@ whatever path the patch is made.
 This binds what is built, not what is pushed. A page already built can still be pushed again: a
 changed passphrase pushes one, and that may not wait for a design.
 
+Nor does it hold taking a person's details off the page. Where a refusal, a removal, a withdrawal or an
+erasure is waiting for the next update (`ADR-030` § 6), the page last published may be made again
+without those details, in the look it already has.
+
 **This supersedes `ADR-034` § 1 and `ADR-031` §§ 1 and 2 in part.** Both have the build run in every
 plan mode with a destination; it runs there only where the trip has a look for that destination. And
 where `ADR-031` § 1 has a build go on, degraded, without an admitted file, a missing look stops it.
@@ -210,10 +214,10 @@ here.
 
 ## Consequences
 
-- **A build that runs today acquires a stop.** A trip with a destination and no look of its own cannot
-  be built, unattended runs included, until the organizer has picked one or the step has recorded the
-  one its page carries. Where the roster names nobody and no page carries a look, a person is named
-  first. That is the price of the ruling, and it is paid once for each destination.
+- **A build that runs today acquires a stop.** In a plan mode, a trip with a destination and no look
+  of its own cannot be built, unattended runs included, until the organizer has picked one or the step
+  has recorded the one its page carries. Where the roster names nobody and no page carries a look, a
+  person is named first. That is the price of the ruling, and it is paid once for each destination.
 - **The published page stays up until the new look is on it.** After a destination is chosen or changed,
   the neutral page or the old place's page stays as last published, and can be pushed again, until a
   look is picked and the page is rebuilt and republished. `itinerary-to-build` reads the built page as
@@ -232,6 +236,7 @@ here.
     into no component, and the walk that reads the table; and there, the account of the one state in
     which the verb stops;
   - that document's § 7, whose table names one face and no icon family;
+  - a contrast floor, which no file states today, before a direction can be held to one;
   - the reading of the plan's version in `scripts/publish-trip-site.sh`, landed with the file, because
     the file would otherwise count as a source of the plan;
   - the stop and the Reads line in `skills/trip/SKILL.md` § *site*, and the naming of the step by the
