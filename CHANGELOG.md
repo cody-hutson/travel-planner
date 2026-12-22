@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-12-21 — Trip site maps show their background again
+## [0.89.0] — 2026-12-21 — Trip site maps show their background again
 
 **The maps on a trip site show their streets again, with no key and no account.**
 
