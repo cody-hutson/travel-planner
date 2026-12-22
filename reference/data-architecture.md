@@ -945,10 +945,19 @@ comment and is ignored; a blank line is ignored.
 label that file declares as derived content on the row's artifact. A field a row names at an artifact
 has a row there for its current label and one for each former label. Group `FT` of
 `scripts/test-artifact-schema.sh` holds both, so a reword that leaves this fence alone fails there.
-One such reword it cannot see: that of a guarded field whose key is not its label, once another field
-holds the old label. No such field is guarded today. Nor can it see a row taken out when nothing left
-calls for it, as with a field's only row at an artifact, because it reads the rows that stand;
-`scripts/test-publish-guard.sh` turns red instead for each `Passport` row.
+It reads the rows that stand, so each change below can pass it, and an answer under the label left with
+no row is then read past:
+
+- The new label's rows replace the old label's instead of joining them, and the old label is not
+  declared in `reference/data-model.md` § *Former labels*.
+- A row is taken out that no row left calls for, such as a field's only row at an artifact.
+- A field is reworded and its row left alone, and the old label is not the field's key, because the key
+  was always another word or changed too. The row then passes once a derived-content sentence names that
+  label on the row's artifact, or once another field has it: as its label, or as a former label with a
+  row of its own here.
+
+For `Passport`, `scripts/test-publish-guard.sh` turns red where its rows are replaced or one is taken
+out. Beyond that, count on no check.
 
 **The declaration is itself fail-closed, and this is a sixth UNDETERMINED path added to § 5.4's
 five.** If this file is absent or unreadable, or the fence yields zero rows, `nonpublishable_values`
