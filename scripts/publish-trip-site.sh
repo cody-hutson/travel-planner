@@ -3296,8 +3296,15 @@ EOF
 #     derivation + a stoplist + the length-based structural proof.
 #
 # Below is a working DEFAULT. Replace the body with your own predicate to taste.
+# _published_around_message <html> — the published bytes with StatiCrypt's encrypted message taken out:
+# the one value under the payload key when it is hexadecimal and nothing else. Any other value stays, so
+# a page written there in the clear is still read. The page comes in on standard input, because perl
+# exits 0 on a file name it cannot open and the caller's refusal would then never be reached.
+_published_around_message() {
+  perl -pe 's/("staticryptEncryptedMsgUniqueVariableName":\s*")[0-9a-f]{64,}(")/$1$2/g' < "$1"
+}
 verify_ciphertext() { # <enc> <src> [boilerplate_html]
-  local enc="$1" src="$2" boiler="${3:-}" tok enc_visible
+  local enc="$1" src="$2" boiler="${3:-}" tok enc_visible enc_shell boiler_shell=""
   local stoplist='^(doctype|html|head|body|title|meta|link|script|style|charset|viewport|password|passphrase|protected|loading|decrypt|please|enter|button|submit|remember|window|document|function|staticrypt|leaflet|google|fonts)$'
   # Self-check: never certify the source file as its own ciphertext.
   if [ "$enc" -ef "$src" ]; then warn "guard: enc and src are the same file"; return 1; fi
@@ -3315,17 +3322,22 @@ verify_ciphertext() { # <enc> <src> [boilerplate_html]
     warn "guard: output has ${#enc_visible} visible chars (>200) — looks unencrypted"; return 1
   fi
   # (d) Negative backstop: no distinctive plaintext token from the source's visible text
-  #     may appear in the published bytes (raw, scripts included) — UNLESS it belongs to
+  #     may appear in the published bytes (raw, scripts included) around the encrypted message.
+  #     The message is hexadecimal, so a source word written only in 0-9 and a-f, such as a
+  #     postcode, turns up in it by chance, and the more often the longer the page (#2696).
+  #     A token found is a leak UNLESS it belongs to
   #     StatiCrypt's own fixed shell vocabulary. Common itinerary words (Check, Close, Center,
   #     Already…) also occur in StatiCrypt's HTML/CSS/JS, so without subtracting that vocabulary
   #     the backstop false-aborts every real itinerary. When a boilerplate reference is supplied
   #     (a token-less decoy from the same StatiCrypt build), a token found there is boilerplate,
   #     not a leak, and is skipped; a distinctive leak token (a place/surname) is absent from
   #     the decoy and still aborts. Check (c) remains the primary structural proof.
+  enc_shell="$(_published_around_message "$enc")" || { warn "guard: the published bytes could not be read"; return 1; }
+  if [ -n "$boiler" ]; then boiler_shell="$(_published_around_message "$boiler")" || boiler_shell=""; fi
   while IFS= read -r tok; do
     [ -n "$tok" ] || continue
-    if grep -qiF -- "$tok" "$enc"; then
-      if [ -n "$boiler" ] && grep -qiF -- "$tok" "$boiler"; then continue; fi
+    if grep -qiF -- "$tok" <<<"$enc_shell"; then
+      if [ -n "$boiler_shell" ] && grep -qiF -- "$tok" <<<"$boiler_shell"; then continue; fi
       warn "guard: plaintext token '$tok' leaked into output"; return 1
     fi
   done < <(strip_to_text "$src" \

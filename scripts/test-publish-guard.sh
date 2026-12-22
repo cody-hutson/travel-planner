@@ -560,6 +560,34 @@ c_assert
 # C2 — REGRESSION: all-lowercase plaintext with sentinel strings must be caught structurally.
 c2_assert() { expect_rc 1 "C2" "guard catches all-lowercase plaintext via visible-body check" -- verify_ciphertext "$PLAIN_LOWER" "$TINY"; }
 c2_assert
+# C3 to C5 — a source word that is also hexadecimal (a postcode, `15000`) is no leak where it falls
+# inside the encrypted message, which is hexadecimal and holds such a word by chance (#2696). The same
+# word outside the message is a leak (C4), and so is any word in a message slot that holds plain text
+# (C5). The message is written here with the word in it, so no arm waits on chance.
+HEXSRC="$WORK/hexword.html"; HEXMSG="$(printf 'ab%.0s' {1..64})15000$(printf 'cd%.0s' {1..64})"
+printf '<html><body><p>Hotel, 15000 Praha. Shibuya at night.</p></body></html>\n' > "$HEXSRC"
+hexenc() { # <file> <message> <text outside the message>
+  printf '<html><head><title>Protected</title></head><body><input type="password"><script>const staticryptConfig = {"staticryptEncryptedMsgUniqueVariableName":"%s"};/*%s*/</script></body></html>\n' "$2" "$3" > "$1"
+}
+hexenc "$WORK/hex_in.html"    "$HEXMSG" "nothing"
+hexenc "$WORK/hex_out.html"   "$HEXMSG" "15000"
+hexenc "$WORK/hex_plain.html" "$HEXMSG Shibuya" "nothing"
+c3_assert() { expect_rc 0 "C3" "a hexadecimal word inside the encrypted message is no leak" -- verify_ciphertext "$WORK/hex_in.html" "$HEXSRC"; }
+c3_assert
+c4_assert() { expect_rc 1 "C4" "the same word outside the message is a leak" -- verify_ciphertext "$WORK/hex_out.html" "$HEXSRC"; }
+c4_assert
+c5_assert() { expect_rc 1 "C5" "plain text in the message slot is a leak" -- verify_ciphertext "$WORK/hex_plain.html" "$HEXSRC"; }
+c5_assert
+# C6 — the reader (d) searches says so when it cannot open the page. Checks (a) and (b) refuse such a page
+# first, so this arm calls the reader itself, beside a page it can open.
+c6_assert() {
+  if _published_around_message "$WORK/hex_in.html" >/dev/null 2>&1 && ! _published_around_message "$WORK/hex_absent.html" >/dev/null 2>&1; then
+    PASS "C6: the reader fails on a page it cannot open, and reads one it can"
+  else
+    FAIL "C6: the reader reports a page it cannot open as read, or cannot read a good one"
+  fi
+}
+c6_assert
 
 echo "Slug resolution:"
 # F — slug_for: default convention, .publish-slug override (whitespace-trimmed), invalid rejection.
@@ -19225,6 +19253,10 @@ fi
 md_flips verify_ciphertext "A"  a_assert
 md_flips verify_ciphertext "C"  c_assert
 md_flips verify_ciphertext "C2" c2_assert
+md_flips verify_ciphertext "C3" c3_assert
+md_flips verify_ciphertext "C4" c4_assert
+md_flips verify_ciphertext "C5" c5_assert
+md_flips _published_around_message "C6" c6_assert
 md_flips cmd_list          "I5" i5_assert
 
 # #328's four subjects. Each arm above grades an EXACT status and treats anything outside

@@ -33,7 +33,7 @@ name: Publish guard
 #         plaintext attack that once passed a token-only scan. A, B and C are the
 #         three group ids that arm spans — it was written here as the range `A-C2`
 #   B     the same arm as A: the clean-ciphertext limb
-#   C     the same arm as A: the leaked-token and all-lowercase limbs (C2 included)
+#   C     the same arm as A: the leaked-token, all-lowercase, hexadecimal-word and unreadable-page limbs (C2 to C6)
 #   F     slug resolution
 #   H     --opaque repo naming
 #   I     list / date helpers
