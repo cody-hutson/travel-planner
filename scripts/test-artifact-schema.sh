@@ -58,7 +58,9 @@
 #        vocabulary per axis; every labelled row reached by a form's bullet unless declared
 #        bullet-less; the heading-to-section rule stated in the data model and the skill; and
 #        the update-signal route — what each section of the guided forms holds, declared in a
-#        fence in the data model — held to the table and the forms in both directions
+#        fence in the data model — held to the table and the forms in both directions; and
+#        each label the publish checks look for, read from reference/data-architecture.md
+#        § 5.6, held to the current and former labels of the field it names
 #   ST   the starred-field set in EACH intake form, and the form contract every DECLARED form
 #        answers, graded on THREE propositions that are not the same one. AGREEMENT: the count
 #        agrees across BOTH of that form's homes — the banner numeral, and the marked fields
@@ -4572,6 +4574,9 @@ st_cf_unres_note() { [ -z "$ST_CF_UNRES" ] || printf '%s — ' "$ST_CF_UNRES"; }
 #   FT10 a declared former label still named in an agent prompt or a skill: a pointer shape FAILs and
 #        any other mention is REPORTED. It reads VACUOUS while the declaration holds no row, and its
 #        controls plant a declaration and a prompt, or declare a former label over the live prompts
+#   FT13 the guarded labels: every `field` row of reference/data-architecture.md § 5.6 names a label in
+#        force, and a field guarded at an artifact is guarded there under its current label (FT13) and under
+#        each former one (FT13f, VACUOUS while no guarded field declares one). Its controls reword a copy
 # Every arm but FT4, FT4w, FT9 and FT10 has a standing control on a COPY under $WORK, asserted to have
 # LANDED, and graded as a DELTA against this run's own live reading — FT4's, FT4w's and FT9's are graded
 # on synthetic tables and FT10's on built populations, as their entries above say — never against a
@@ -4582,13 +4587,14 @@ st_cf_unres_note() { [ -z "$ST_CF_UNRES" ] || printf '%s — ' "$ST_CF_UNRES"; }
 # No count is spelled in this group: the declared row count is read from the document.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
-echo "FT — the field table: read through ft_rows, resolved on (section, label), its row count declared, its pair unique, its Key column total, its former labels declared, and no former label named as a pointer in a prompt or skill"
+echo "FT — the field table: read through ft_rows, resolved on (section, label), its row count declared, its pair unique, its Key column total, its former labels declared, no former label named as a pointer in a prompt or skill, and each label the publish checks look for in force"
 
 FT_RAN=0
 FT_OK=1
 FT_DOC="$ROOT/reference/data-model.md"
 FT_STAR='⭐'
 FT_SKILL="$ROOT/skills/trip-record/SKILL.md"
+FT_ARCH="$ROOT/reference/data-architecture.md"
 mkdir -p "$WORK/ft"
 
 # ft_lead <section> <heading> — the token-bounded leading segment. Embedded, never copied.
@@ -5686,6 +5692,81 @@ ft12_assert() {
   fi
 }
 
+# ── FT13 — the labels the publish checks look for are the labels in force (ADR-053 Decision 6, #2718).
+# Each `field` row of reference/data-architecture.md § 5.6's publish-contract-values fence names a label as
+# text, so a reword that leaves the fence alone leaves the publish guard and the source check looking for a
+# label no form writes, and both read past the answer in silence. Two limbs, one verdict a call, so the half
+# that had something to read never speaks for the half that had nothing:
+#   current   FT13. Every `field` row names a label in force — a field's current label, a former label, or a
+#             derived label — and a field a row names at an artifact has a row there for its CURRENT label
+#   former    FT13f. The same of every FORMER label § Former labels declares for such a field. VACUOUS while
+#             no guarded field declares one; its controls declare one on a copy
+# A label is compared with a selector as the publish checks compare them (field_hit, in
+# scripts/publish-trip-site.sh): whole, and case-insensitively. A derived label is one the data model declares
+# for an artifact in a block opening "> **`<label>:` on `<artifact>` is derived content", as § Lifecycle
+# facets does for the document set; it is read there and answers a row at that artifact alone, so this group
+# keeps no list of exceptions. A row that names nothing is a FINDING, never skipped. One whose text is a
+# field's KEY is what a reword with no former label declared leaves behind, and the finding names the field.
+#   ft13_report <data-model> <data-architecture> — TAB records:
+#     F <fences>  L <labelled rows>  E <former-label fences, or none>  N <field rows>  M <line>, not 4 columns
+#     K <key> <artifact>           a field a row names, at that row's artifact, once each
+#     D <label> <artifact>         a row answered by a derived label
+#     U <line> <selector> <artifact> <key|-> <current label|->    a row that names nothing in force
+#     C <key> <current label> <artifact>    no row there for it
+#     R <key> <former label>       a former label of a guarded field, once each
+#     P <key> <former label> <artifact>     no row there for it
+ft13_report() {
+  LC_ALL=C awk -F'\t' '
+    FILENAME == ARGV[1] { if ($11 != "" && $3 != "") { nt++; tk[nt] = $11; tl[nt] = $3; cur[$11] = $3 }; next }
+    FILENAME == ARGV[2] { if ($1 == "F") e = $2; if ($1 == "R") { nf++; fk[nf] = $3; fl[nf] = $4 }; next }
+    FILENAME == ARGV[3] { if ($0 ~ /^> \*\*`[^`]+:` on `[^`]+` is derived content/) { split($0, q, "`"); der[tolower(substr(q[2], 1, length(q[2]) - 1)), q[4]] = 1 }; next }
+    { l = $0; sub(/[ \t\r]+$/, "", l) }
+    !on && l == "```publish-contract-values" { o++; on = 1; next }
+    on && substr(l, 1, 3) == "```" { on = 0; next }
+    on { sub(/^[ \t]+/, "", l); if (l == "" || substr(l, 1, 1) == "#") next
+         if (split(l, c, /[ \t]+/) != 4) { print "M\t" FNR; next }
+         if (c[1] == "field") { n++; sel[n] = c[2]; at[n] = c[3]; ln[n] = FNR; has[tolower(c[2]), c[3]] = 1 } }
+    function guard(k, a) { if (!((k, a) in seen)) { seen[k, a] = 1; ng++; gk[ng] = k; ga[ng] = a; print "K\t" k "\t" a } }
+    END { print "F\t" (o + 0) "\nL\t" (nt + 0) "\nN\t" (n + 0); if (e != "") print "E\t" e
+      for (i = 1; i <= n; i++) { s = tolower(sel[i]); hit = 0; k = "-"
+        for (j = 1; j <= nt; j++) { if (tolower(tl[j]) == s) { hit = 1; guard(tk[j], at[i]) }; if (tk[j] == s) k = s }
+        for (j = 1; j <= nf; j++) if (tolower(fl[j]) == s && (fk[j] in cur)) { hit = 1; guard(fk[j], at[i]) }
+        if (hit) continue
+        if (k == "-" && ((s, at[i]) in der)) print "D\t" sel[i] "\t" at[i]
+        else print "U\t" ln[i] "\t" sel[i] "\t" at[i] "\t" k "\t" (k == "-" ? "-" : cur[k]) }
+      for (i = 1; i <= ng; i++) { k = gk[i]
+        if (!((tolower(cur[k]), ga[i]) in has)) print "C\t" k "\t" cur[k] "\t" ga[i]
+        for (j = 1; j <= nf; j++) if (fk[j] == k) {
+          if (!((k, fl[j]) in rs)) { rs[k, fl[j]] = 1; print "R\t" k "\t" fl[j] }
+          if (!((tolower(fl[j]), ga[i]) in has)) print "P\t" k "\t" fl[j] "\t" ga[i] } } }' \
+    <(ft_rows "$1") <(ft_former_rows "$1") "$1" "$2"
+}
+FT13_OWED='A reworded field keeps its rows in § 5.6, takes one more there for its new label at each artifact it is guarded at, and declares its old label in reference/data-model.md § Former labels, all in the change that rewords it (ADR-053, Couplings); a selector holds no space, so a guarded field is reworded to one word'
+ft13_assert() {   # ft13_assert <current|former> <data-model> <data-architecture>
+  local id=FT13 rep o l n e m k d u c r p
+  [ "$1" = former ] && id=FT13f
+  rep="$(ft13_report "$2" "$3" 2>/dev/null)"
+  read -r o l n e m k d u c r p <<<"$(awk -F'\t' '{ t[$1]++; v[$1] = $2 } $1 == "K" && !s[$2]++ { f++ }
+    END { print v["F"] + 0, v["L"] + 0, v["N"] + 0, ("E" in v) ? v["E"] + 0 : "none", t["M"] + 0, f + 0, t["D"] + 0, t["U"] + 0, t["C"] + 0, t["R"] + 0, t["P"] + 0 }' <<<"$rep")"
+  if [ "${o:-0}" -ne 1 ] || [ "${l:-0}" -lt 1 ] || [ "${n:-0}" -lt 1 ] || [ "${m:-0}" -ne 0 ] || [ "$e" = none ]; then
+    FAIL "$id: NOT EVALUATED — reference/data-architecture.md carries ${o:-0} publish-contract-values fence(s) where the one in § 5.6 is owed, holding ${n:-0} \`field\` row(s) and ${m:-0} line(s) that are not four columns, the field table extracted to ${l:-0} labelled row(s), and the former-label extractor returned $([ "$e" = none ] && printf 'no fence record' || printf 'its fence record'). A guard that looks for no label, or a side that could not be read, is never a clean comparison"
+  elif [ "$1" = former ] && [ "$r" -eq 0 ]; then
+    VACUOUS "FT13f: no field § 5.6 guards declares a former label, so there was NO former spelling to look for — an EMPTY POPULATION, declared, proving nothing about this tree. CTL-FT13-DONE-FORMER and -FORMER-GONE declare one on a copy and carry it"
+  elif [ "$1" = former ] && [ "$p" -ne 0 ]; then
+    FAIL "FT13f: $p former label(s) of a guarded field have no § 5.6 row at an artifact the field is guarded at, so an answer written before the reword is read past there by both publish checks. $FT13_OWED:"
+    awk -F'\t' '$1 == "P" { printf "      %s: its former label `%s` is no selector at %s\n", $2, $3, $4 }' <<<"$rep"
+  elif [ "$1" = former ]; then
+    PASS "FT13f: each of the $r former label(s) declared for the $k field(s) § 5.6 guards has a row at every artifact its field is guarded at, so an answer written before a reword is still looked for. CTL-FT13-FORMER-GONE shows it failing"
+  elif [ "$((u + c))" -ne 0 ]; then
+    FAIL "FT13: $((u + c)) label(s) the publish checks look for and the labels the forms write do not agree, so an answer under the missing one is read past by both. $FT13_OWED. A label no traveller answers is declared in the words § Lifecycle facets opens the document set's block with:"
+    awk -F'\t' '$1 == "C" { printf "      %s: its current label `%s` is no selector at %s\n", $2, $3, $4 }
+      $1 == "U" && $5 != "-" { printf "      %s: its current label `%s` is no selector at %s, where line %s still looks for `%s`, a spelling no former-label row declares\n", $5, $6, $4, $2, $3 }
+      $1 == "U" && $5 == "-" { printf "      line %s: `%s` at %s is no current or former label of a field, and no derived label the data model declares for that artifact\n", $2, $3, $4 }' <<<"$rep"
+  else
+    PASS "FT13: all $n \`field\` row(s) of § 5.6 name a label in force — $k field(s) of the table, each looked for under its current label at every artifact a row names it at, and $d derived label(s) the data model declares for the row's artifact — read from both documents on this run. CTL-FT13-REWORD, -UNDECLARED, -ONE-ARTIFACT, -SPACE, -NOTHING, -DERIVED-ELSEWHERE, -NOROWS, -MALFORMED and -TWICE show it failing"
+  fi
+}
+
 # ── The key-addressed table writer, and the shared copy a criterion-4 arm reads (#2211 criterion 4).
 #
 # ft_row_set <data-model> <key> <column> <value> — in place, the ONE row of the classification table
@@ -5942,6 +6023,8 @@ FT_ENRICH="$ROOT/agents/00-enrichment.md"
 FT_IDEATE="$ROOT/agents/destination-ideation.md"
 ft11_assert "$FT_SKILL" "$FT_ENRICH" "$FT_IDEATE" "$FT_DOC"
 ft12_assert "$FT_DOC" "$FT_FORMS"
+ft13_assert current "$FT_DOC" "$FT_ARCH"
+ft13_assert former "$FT_DOC" "$FT_ARCH"
 
 # ── The controls. Each mutates a COPY under $WORK, asserts the mutation LANDED, and compares the
 # copy's report with this run's LIVE report as a delta, so replaying a mutation on the tracked
@@ -6599,6 +6682,88 @@ if [ "$FT_OK" -eq 1 ]; then
       FAIL "CTL-FT12[$ft12_l]: MUST FIRE — the move landed=$ft12_ld, and FT12 read '$ft12_v' (verdicts, verdict) where one FAIL naming '$ft12_w' is owed"
     fi
   done
+  # ── FT13's controls, CTL-FT13-<case>. Each makes on copies the change an author would make, whole or in
+  # part, and reads one limb over them. The field reworded is the first § 5.6 guards, its new label is
+  # derived from its old one (ft_c4_target), and its artifacts are read from the fence, so no label and no
+  # artifact is spelled here. Every case starts from ONE base that owes nothing — the field's current label
+  # at each of its artifacts, the derived rows the fence carries, and no former label for the field — and
+  # CTL-FT13-BASE reads it clean, so a reword half made on the tree turns FT13 red and leaves these standing.
+  ft13_rep="$(ft13_report "$FT_DOC" "$FT_ARCH" 2>/dev/null)"
+  ft13_k="$(awk -F'\t' '$1 == "K" { print $2; exit } $1 == "U" && $5 != "-" { print $5; exit }' <<<"$ft13_rep")"
+  ft13_at="$(awk -F'\t' -v k="$ft13_k" '{ a = "" } $1 == "K" && $2 == k { a = $3 } $1 == "U" && $5 == k { a = $4 } a != "" && !s[a]++ { print a }' <<<"$ft13_rep")"
+  ft13_at1="${ft13_at%%$'\n'*}"; ft13_n="$(grep -c . <<<"$ft13_at")"
+  ft13_der="$(awk -F'\t' '$1 == "D" { printf "field %s %s conjunctive\n", $2, $3 }' <<<"$ft13_rep")"
+  ft13_old="$(ft_rows "$FT_DOC" | awk -F'\t' -v k="$ft13_k" '$11 == k && !d { print $3; d = 1 }')"
+  ft13_new="$(ft_c4_target "$ft13_old")"
+  ft13_star="$(ft_rows "$FT_DOC" | awk -F'\t' -v k="$ft13_k" -v s="$FT_STAR " '$11 == k && !d { if ($8 == 1) printf "%s", s; d = 1 }')"
+  ft13_w="$WORK/ft/ft13"; mkdir -p "$ft13_w"
+  ft13_for() { while IFS= read -r a; do [ -n "$a" ] && [ "$a" != "${2:-}" ] && printf 'field %s %s conjunctive\n' "$1" "$a"; done <<<"$ft13_at"; }   # <selector> [artifact left out]
+  ft13_fence() {   # ft13_fence <out> <row lines…> — § 5.6's document with the fence's `field` rows replaced by these; 1 unless one fence took them
+    local out="$1"; shift
+    LIT_R="$(printf '%s\n' "$@" | awk 'NF')" LC_ALL=C awk '
+      !on && index($0, "```publish-contract-values") == 1 { on = 1; print; next }
+      on && index($0, "```") == 1 { if (ENVIRON["LIT_R"] != "") print ENVIRON["LIT_R"]; on = 0; o++; print; next }
+      on && $1 == "field" { next }
+      { print }
+      END { exit !(o == 1) }' "$FT_ARCH" > "$out"
+  }
+  ft13_doc() {   # ft13_doc <out> [new label] [former label] — the data model with no former label for the field, then reworded and declared as asked
+    cp "$FT_DOC" "$1" && ft_c4_strip "$1" "$ft13_k" || return 1
+    [ -z "${2:-}" ] || ft_row_set "$1" "$ft13_k" Field "$ft13_star\`$2\`" || return 1
+    [ -z "${3:-}" ] || ft_c4_former "$1" "$ft13_k | $3"$'\n'
+  }
+  ft13_case() {   # ft13_case <case> <limb> <data-model copy> <fence copy> <P|F|V> <finding lines> [text…]
+    local id="$1" limb="$2" dm="$3" ar="$4" want="$5 $6" out got miss="" t; shift 6
+    out="$(ft_capture ft13_assert "$limb" "$ft13_w/dm-$dm.md" "$ft13_w/at-$ar.md")"
+    got="$(awk -F'\t' '/^[PFV]\t/ { n++; v = $1 } /^      / { l++ } END { printf "%s %d", (n == 1) ? v : "-", l + 0 }' <<<"$out")"
+    for t in "$@"; do grep -qF -- "$t" <<<"$out" || miss="${miss}[$t] "; done
+    if [ -z "$ft13_bad" ] && [ -n "$ft13_k" ] && [ "$got" = "$want" ] && [ -z "$miss" ]; then
+      PASS "CTL-FT13-$id: $([ "${want%% *}" = F ] && printf 'MUST FIRE' || printf 'MUST NOT FIRE') — over the '$dm' data model and the '$ar' fence the $limb limb reads '$got' (verdict, findings), as owed$([ "$#" -gt 0 ] && printf ', naming%s' "$(printf ' «%s»' "$@")")"
+    else
+      FAIL "CTL-FT13-$id: over the '$dm' data model and the '$ar' fence the $limb limb read '$got' (verdict, findings) where '$want' is owed, not naming ${miss:-nothing it owed}. The field is '${ft13_k:-none}', and the copies that did not build are: ${ft13_bad:-none}"
+    fi
+  }
+  ft13_bad=""
+  ft13_doc "$ft13_w/dm-base.md" || ft13_bad="$ft13_bad dm-base"
+  ft13_doc "$ft13_w/dm-reworded.md" "$ft13_new" "$ft13_old" || ft13_bad="$ft13_bad dm-reworded"
+  ft13_doc "$ft13_w/dm-undeclared.md" "$ft13_new" || ft13_bad="$ft13_bad dm-undeclared"
+  ft13_doc "$ft13_w/dm-space.md" "$ft13_new number" "$ft13_old" || ft13_bad="$ft13_bad dm-space"
+  ft13_x='\n> **`%s:` on `%s` is derived content, not a field.** Planted.\n'
+  # shellcheck disable=SC2059  # the block's shape is the format, and its two values are the arguments
+  { cat "$ft13_w/dm-base.md"; printf "$ft13_x" "$ft13_new" "$ft13_at1"; } > "$ft13_w/dm-derived.md"
+  # shellcheck disable=SC2059  # the same shape, for an artifact no row guards
+  { cat "$ft13_w/dm-base.md"; printf "$ft13_x" "$ft13_new" 'outputs/zq-elsewhere.md'; } > "$ft13_w/dm-elsewhere.md"
+  ft13_fence "$ft13_w/at-base.md" "$ft13_der" "$(ft13_for "$ft13_old")" || ft13_bad="$ft13_bad at-base"
+  ft13_fence "$ft13_w/at-key.md" "$ft13_der" "$(ft13_for "$ft13_k")" || ft13_bad="$ft13_bad at-key"
+  ft13_fence "$ft13_w/at-done.md" "$ft13_der" "$(ft13_for "$ft13_old")" "$(ft13_for "$ft13_new")" || ft13_bad="$ft13_bad at-done"
+  ft13_fence "$ft13_w/at-one.md" "$ft13_der" "$(ft13_for "$ft13_old")" "$(ft13_for "$ft13_new" "$ft13_at1")" || ft13_bad="$ft13_bad at-one"
+  ft13_fence "$ft13_w/at-gone.md" "$ft13_der" "$(ft13_for "$ft13_new")" || ft13_bad="$ft13_bad at-gone"
+  ft13_fence "$ft13_w/at-nothing.md" "$ft13_der" "$(ft13_for "$ft13_old")" "field $ft13_new $ft13_at1 conjunctive" || ft13_bad="$ft13_bad at-nothing"
+  ft13_fence "$ft13_w/at-capitals.md" "$ft13_der" "$(ft13_for "$(printf '%s' "$ft13_old" | LC_ALL=C tr 'a-z' 'A-Z')")" || ft13_bad="$ft13_bad at-capitals"
+  ft13_fence "$ft13_w/at-norows.md" || ft13_bad="$ft13_bad at-norows"
+  ft13_fence "$ft13_w/at-malformed.md" "$ft13_der" "$(ft13_for "$ft13_old")" "field $ft13_old $ft13_at1" || ft13_bad="$ft13_bad at-malformed"
+  # The second fence repeats the first one's rows, so only the count of fences can refuse it: the publish
+  # checks read the first fence of § 5.6 alone, and a row in another guards nothing.
+  { cat "$ft13_w/at-base.md"; printf '\n```publish-contract-values\n%s\n```\n' "$(ft13_for "$ft13_old")"; } > "$ft13_w/at-twice.md"
+  ft13_c="      $ft13_k: its current label \`$ft13_new\` is no selector at $ft13_at1"
+  ft13_u="\`$ft13_new\` at $ft13_at1 is no current or former label of a field"
+  ft13_case BASE current base base P 0
+  ft13_case BASE-FORMER former base base V 0
+  ft13_case REWORD current reworded base F "$ft13_n" "$ft13_c"
+  ft13_case UNDECLARED current undeclared key F "$ft13_n" "$ft13_c" "still looks for \`$ft13_k\`"
+  ft13_case DONE current reworded 'done' P 0
+  ft13_case DONE-FORMER former reworded 'done' P 0
+  ft13_case ONE-ARTIFACT current reworded one F 1 "$ft13_c"
+  ft13_case FORMER-GONE former reworded gone F "$ft13_n" "      $ft13_k: its former label \`$ft13_old\` is no selector at $ft13_at1"
+  ft13_case SPACE current space base F "$ft13_n" "\`$ft13_new number\` is no selector" 'a selector holds no space'
+  ft13_case NOTHING current base nothing F 1 "$ft13_u"
+  ft13_case DERIVED current derived nothing P 0
+  ft13_case DERIVED-ELSEWHERE current elsewhere nothing F 1 "$ft13_u"
+  ft13_case CASE current base capitals P 0
+  ft13_case NOROWS current base norows F 0 'NOT EVALUATED' 'holding 0 `field` row(s)'
+  ft13_case NOROWS-FORMER former base norows F 0 'NOT EVALUATED'
+  ft13_case MALFORMED current base malformed F 0 'NOT EVALUATED' '1 line(s) that are not four columns'
+  ft13_case TWICE current base twice F 0 'NOT EVALUATED' 'carries 2 publish-contract-values fence(s)'
 fi
 
 if [ "$FT_RAN" -ne 1 ]; then
@@ -20198,7 +20363,7 @@ md_flips ft_rows       'FT7-table'   ft_route_assert "$FT_DOC" "$FT_FORMS"
 md_flips ft_rows       'FT8'         ft_keycol_assert "$FT_DOC"
 md_flips ft_former_rows 'FT9'        ft_former_assert "$FT_DOC"
 md_flips ft_resolve    'FT7-resolve' ft_route_assert "$FT_DOC" "$FT_FORMS"
-# FT10, FT4w, FT11 and FT12, each on the function its one verdict rests on. FT10 is registered twice: on the
+# FT10, FT4w, FT11, FT12 and FT13, each on the function its one verdict rests on. FT10 is registered twice: on the
 # extractor, which must FAIL it rather than leave it VACUOUS, and on the mention scan, whose absence must
 # FAIL it rather than read as a clean population.
 md_flips ft_former_rows     'FT10'        ft10_assert "$FT_DOC" "$ROOT"
@@ -20206,6 +20371,11 @@ md_flips ft_former_mentions 'FT10-scan'   ft10_assert "$FT_DOC" "$ROOT"
 md_flips ft_resolve_written 'FT4-written' ft_resolve_written_assert
 md_flips ft_region          'FT11'        ft11_assert "$FT_SKILL" "$FT_ENRICH" "$FT_IDEATE" "$FT_DOC"
 md_flips ft_rows            'FT12'        ft12_assert "$FT_DOC" "$FT_FORMS"
+# FT13 on the report both limbs read and on the table extractor, and FT13f on the former-label extractor,
+# whose absence must FAIL it rather than leave it VACUOUS.
+md_flips ft13_report        'FT13'        ft13_assert current "$FT_DOC" "$FT_ARCH"
+md_flips ft_rows            'FT13-table'  ft13_assert current "$FT_DOC" "$FT_ARCH"
+md_flips ft_former_rows     'FT13f'       ft13_assert former "$FT_DOC" "$FT_ARCH"
 # ── Group ST's conformance arm, REGISTERED on every function its form verdict rests on — the
 # evaluator, the boundary resolver, the surface reader the stop lives in, the resolver the join goes
 # through and the reader of the contract's keys — plus its two list assertions on the function each

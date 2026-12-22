@@ -940,6 +940,12 @@ comment and is ignored; a blank line is ignored.
 | `artifact-scope` | a repo-relative artifact-class path, with `<traveler>` and `<person>` admitted as glob tokens | Which artifacts the row is evaluated against. |
 | `rule` | `conjunctive` \| `phrase` \| `token` \| `by-wordcount` | The match rule that travels with the record, because membership and matchability are one decision. `conjunctive` requires every distinctive token of the value inside **one structural block**, inside a window **derived from the value's own key span** rather than a flat word count, **and** accompanied by at least one of the value's own non-distinctive tokens — a carry-through copies the value's connective tissue along with its facts, an ambient co-occurrence of the same two tokens does not. The last two conditions narrow the rule to what its own definition says it encodes, two facts in one sentence; the cost is that a paraphrase dropping the value's connective vocabulary is not matched, which falls inside the paraphrase class the guard's coverage boundary already disclaims. `by-wordcount` is the declared name of the shipped `n >= GUARD_NGRAM ? phrase : token` choice, so the declaration expresses today's behaviour rather than changing it. |
 
+**A `field` row names a label in force, and a guarded field is guarded under every spelling.** Each
+`field` selector is the current label or a former label of a field in `reference/data-model.md`, or a
+label that file declares as derived content on the row's artifact. A field a row names at an artifact
+has a row there for its current label and one for each former label. Group `FT` of
+`scripts/test-artifact-schema.sh` holds both, so a reword that leaves this fence alone fails there.
+
 **The declaration is itself fail-closed, and this is a sixth UNDETERMINED path added to § 5.4's
 five.** If this file is absent or unreadable, or the fence yields zero rows, `nonpublishable_values`
 returns `2` and the publish aborts. A guard that cannot read its own class definition has not
