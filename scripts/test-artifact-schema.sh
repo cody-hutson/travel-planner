@@ -16225,7 +16225,10 @@ fi
 # carries its promise, not the words that open it, and stands exactly once in its file, whitespace
 # folded (T's `>` marks stay). One runs from the sentence that opens the first refusal's list into its
 # token line, so that line stays first: a token form can be blank, and the next line deletes a blank
-# one. MUST-FIRE: each stripped from a copy drops its count by exactly 1. The
+# one. The next two hold the rest of that line: when a second copy goes, and that the form of a stopped
+# erasure stays with no erasure by id as its step, because a person erased with `--third-party` can
+# hold a saved record nobody asked to delete. MUST-FIRE: each stripped from a copy drops its count by
+# exactly 1. The
 # superseded phrases owe 0, and each planted into a copy reads 1. And the rule's own shape over the
 # tracked example trips: every model entry whose name, marks set aside, is a token carries
 # `[ERASED]`, and no other entry does; MUST-FIRE: one mark stripped, and one put on a name, each
@@ -16245,11 +16248,12 @@ ER34_PINS=(
   'R|That is not for a trip whose roster carries a `per-[0-9a-f]{4}` row the file could belong to: no step puts a name in a cell that holds a token, and there the receipt'"'"'s remedy is the one to take.'
   'R|no step of it edits a roster cell that reads `per-` and four hex digits. Every verb a step names but `erase` needs an active trip: on an archived one `/trip-decommission reopen` comes first. Deleting a file is the operator'"'"'s act and is final, so before one that holds answers goes, say that it may be their only copy on the trip.'
   'R|take the first line that fits it, and then run this erasure again: - **Its title line reads a token, `per-` and four hex digits, where a name would stand** — never judge this by the file'"'"'s name, which an ordinary name can share.'
-  'R|Where a roster row carries that token, an erasure stopped here: where its person holds a saved record, run `/trip-record erase <person-id>` again for them, and where they hold none, or that run finds nothing left to erase, point the row'"'"'s path cell at this file. Where no row carries it, delete the file.'
+  'R|Where no roster row carries that token, delete the file. Where the row that does already has another form, `travelers/per-<token>.md`, as its file, with that token in its title line too, this one is a second copy: delete it once the operator has compared the two.'
+  'R|Otherwise an erasure stopped here: keep this file, and point the row'"'"'s path cell at it, or, where the roster has no path column, name it `travelers/per-<token>.md`. Then say that a saved record of that person'"'"'s, if there is one, is untouched, and that erasing one is a separate command, `/trip-record erase <person-id>`, which is the operator'"'"'s to choose.'
   'R|**Nobody has filled it in, and it carries no `person:` line** — delete it: it holds no answer. A blank form that does carry one is for the person whose record that line names: read on.'
   'R|**Nobody has filled it in, and its `person:` line names no record**, because the store can be read and `<store-root>/people/` holds no file of that id — before the form goes, the operator looks through that store for the record the line was meant to name, which may be that of the person being erased: a mistyped id looks the same, and this command suggests none.'
   'R|Where there is one, `/trip-record link` puts its id in the line: read on. Where there is none, delete the form: it holds no answer and reaches nobody.'
-  'R|**The operator has run an earlier erasure for its person on this trip** — run it again and do what its receipt says about the file; where it finds nothing left to erase, delete the file. Add no row for them: they may already have one, under a token.'
+  'R|**The operator has run an earlier erasure for its person on this trip** — run it again the way it was run and do what its receipt says about the file; where it finds nothing left to erase, delete the file. Add no row for them: they may already have one, under a token.'
   'R|**Its person travels or is the one being erased, no token on the roster can be theirs, and no row names a filled-in file of theirs yet**'
   'R|Where their row names a blank form that carries a `person:` line, that line goes into this file before it takes the blank one'"'"'s place: `/trip-record link`, given the name this file has now, puts it there'
   'R|name the file as § `group`, *Adding a row*, derives a file name from that row'"'"'s name, and have the row'"'"'s path cell, where the roster has that column, say the same.'
