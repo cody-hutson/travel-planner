@@ -3300,6 +3300,8 @@ EOF
 # the one value under the payload key when it is hexadecimal and nothing else. Any other value stays, so
 # a page written there in the clear is still read. The page comes in on standard input, because perl
 # exits 0 on a file name it cannot open and the caller's refusal would then never be reached.
+# What it gives up: a source word written only in 0-9 and a-f, standing inside the one hexadecimal
+# message, is not read. Only StatiCrypt writes that message, and there such a word falls by chance.
 _published_around_message() {
   perl -pe 's/("staticryptEncryptedMsgUniqueVariableName":\s*")[0-9a-f]{64,}(")/$1$2/g' < "$1"
 }
@@ -3325,6 +3327,8 @@ verify_ciphertext() { # <enc> <src> [boilerplate_html]
   #     may appear in the published bytes (raw, scripts included) around the encrypted message.
   #     The message is hexadecimal, so a source word written only in 0-9 and a-f, such as a
   #     postcode, turns up in it by chance, and the more often the longer the page (#2696).
+  #     A page has one message. A second is not StatiCrypt's, so a page with two is refused
+  #     rather than read around twice.
   #     A token found is a leak UNLESS it belongs to
   #     StatiCrypt's own fixed shell vocabulary. Common itinerary words (Check, Close, Center,
   #     Already…) also occur in StatiCrypt's HTML/CSS/JS, so without subtracting that vocabulary
@@ -3332,6 +3336,9 @@ verify_ciphertext() { # <enc> <src> [boilerplate_html]
   #     (a token-less decoy from the same StatiCrypt build), a token found there is boilerplate,
   #     not a leak, and is skipped; a distinctive leak token (a place/surname) is absent from
   #     the decoy and still aborts. Check (c) remains the primary structural proof.
+  if [ "$(grep -oaF '"staticryptEncryptedMsgUniqueVariableName"' "$enc" | wc -l)" -gt 1 ]; then
+    warn "guard: output holds more than one encrypted message, and StatiCrypt writes one"; return 1
+  fi
   enc_shell="$(_published_around_message "$enc")" || { warn "guard: the published bytes could not be read"; return 1; }
   if [ -n "$boiler" ]; then boiler_shell="$(_published_around_message "$boiler")" || boiler_shell=""; fi
   while IFS= read -r tok; do

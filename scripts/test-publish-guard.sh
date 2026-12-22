@@ -563,7 +563,8 @@ c2_assert
 # C3 to C5 — a source word that is also hexadecimal (a postcode, `15000`) is no leak where it falls
 # inside the encrypted message, which is hexadecimal and holds such a word by chance (#2696). The same
 # word outside the message is a leak (C4), and so is any word in a message slot that holds plain text
-# (C5). The message is written here with the word in it, so no arm waits on chance.
+# (C5). A page has one message, so a word in a second one is a leak too, hexadecimal as it is (C7).
+# The message is written here with the word in it, so no arm waits on chance.
 HEXSRC="$WORK/hexword.html"; HEXMSG="$(printf 'ab%.0s' {1..64})15000$(printf 'cd%.0s' {1..64})"
 printf '<html><body><p>Hotel, 15000 Praha. Shibuya at night.</p></body></html>\n' > "$HEXSRC"
 hexenc() { # <file> <message> <text outside the message>
@@ -572,12 +573,15 @@ hexenc() { # <file> <message> <text outside the message>
 hexenc "$WORK/hex_in.html"    "$HEXMSG" "nothing"
 hexenc "$WORK/hex_out.html"   "$HEXMSG" "15000"
 hexenc "$WORK/hex_plain.html" "$HEXMSG Shibuya" "nothing"
+hexenc "$WORK/hex_two.html"   "${HEXMSG/15000/}" "\"staticryptEncryptedMsgUniqueVariableName\":\"$HEXMSG\""
 c3_assert() { expect_rc 0 "C3" "a hexadecimal word inside the encrypted message is no leak" -- verify_ciphertext "$WORK/hex_in.html" "$HEXSRC"; }
 c3_assert
 c4_assert() { expect_rc 1 "C4" "the same word outside the message is a leak" -- verify_ciphertext "$WORK/hex_out.html" "$HEXSRC"; }
 c4_assert
 c5_assert() { expect_rc 1 "C5" "plain text in the message slot is a leak" -- verify_ciphertext "$WORK/hex_plain.html" "$HEXSRC"; }
 c5_assert
+c7_assert() { expect_rc 1 "C7" "a hexadecimal word in a second message is a leak" -- verify_ciphertext "$WORK/hex_two.html" "$HEXSRC"; }
+c7_assert
 # C6 — the reader (d) searches says so when it cannot open the page. Checks (a) and (b) refuse such a page
 # first, so this arm calls the reader itself, beside a page it can open.
 c6_assert() {
@@ -19261,6 +19265,7 @@ md_flips verify_ciphertext "C2" c2_assert
 md_flips verify_ciphertext "C3" c3_assert
 md_flips verify_ciphertext "C4" c4_assert
 md_flips verify_ciphertext "C5" c5_assert
+md_flips verify_ciphertext "C7" c7_assert
 md_flips _published_around_message "C6" c6_assert
 md_flips cmd_list          "I5" i5_assert
 
