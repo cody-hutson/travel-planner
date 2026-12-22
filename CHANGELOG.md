@@ -3,6 +3,39 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased] — 2026-12-21 — Trip site maps show their background again
+
+**The maps on a trip site show their streets again, with no key and no account.**
+
+- Trip site maps went blank because their background came from a service that now asks for a key.
+  They now use OpenFreeMap's Positron style, drawn by MapLibre GL. Day maps, split-day maps and the
+  overview map keep their dashed route, their colored stops and their blue alternatives.
+- The map library is inside the page and never loaded from another site. `/trip site` puts it there
+  by running the new `scripts/inline-site-map.sh`, from the pinned copy in `assets/site-map/`, and
+  checks that copy against its recorded hash each time.
+- Every map shows its credit: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors.
+- When the background cannot load, the map still shows the stops and the route and says so. When a
+  browser cannot draw maps at all, it says that instead. Every stop's Map link works either way.
+- A page with maps is larger: about 0.4 MB more for an unencrypted page, and about 0.45 MB more to
+  download for an encrypted one. Publishing without encryption takes a few seconds longer.
+- `publish` and `update` no longer refuse a correctly encrypted page because a postcode or another
+  word made only of the digits 0-9 and the letters a-f turned up by chance in the encrypted text.
+- **A site you already published keeps its blank maps until you do three things**: run `/trip site`
+  on the trip, then `confirm` at a terminal, then `update`. No approver has to reply again.
+  `reference/publishing-runbook.md` has the steps.
+
+**Downgrade.** An earlier version still publishes a page built by this one, and its maps still draw.
+It may refuse the encrypted page by chance, naming a postcode or a similar word as leaked; running
+`update` again usually passes. An earlier `/trip site` that rebuilds the page brings the blank maps
+back.
+
+**Size fence.** Read against `v0.86.0`, the previous release tag, `CH_EMIT=growth bash
+scripts/test-corpus-hygiene.sh` lists no row raised, new, lowered or dropped, and no file owes a row
+it lacks. The files this release grew stand beneath their rows: `reference/site-layout-spec.md` grew
+2,743 to 86,134, beneath 89,911; `CLAUDE.md` 436 to 95,081, beneath 97,553; and
+`skills/trip/SKILL.md` 1,250 to 106,051, beneath 118,008. The map library is not markdown, so the
+fence does not read it.
+
 ## [0.86.0] — 2026-12-19 — A traveller can ask to be left off the group's page, and the site says when a proposed change was not made
 
 **A traveller can ask to be left off the group's page, and the site says when a change it showed as
