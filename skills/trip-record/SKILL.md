@@ -2944,7 +2944,7 @@ Erasure mints **one token per (person × trip)**, of the shape `per-<token>` whe
 *Where another row shares the key*, say that the row of the person being erased stays exactly as it is until this erasure has run, because every match reads the name in that cell. The **other** row is the one that changes, named by its place where both read alike:
 
 - **It is another traveller** — the operator gives them a name that still differs once case, spaces and punctuation are dropped, and it goes in that row's first cell, by `/trip-record group` or by the operator's own edit of `trip-context.md`. Before anything else runs, two things follow it: a profile of theirs, with the row's path cell, is renamed to match, because under its old name it would join the row of the person being erased; and their old name is replaced wherever the trip's files hold it, because where the subject's name stands inside it, this erasure would now take it for the subject's.
-- **It is the same person twice, or was added in error** — it comes off, through `/trip-record group`.
+- **It is the same person twice, was added in error, or names a party member recorded only through `/trip-record person <name>`** — it comes off, through `/trip-record group`: such a member holds no row (§ *Roster standing of a third-party member*).
 - **It reads `per-` and four hex digits** — it is somebody's erasure: change neither row, and say that this command cannot tell the two apart on this trip.
 
 Then run this erasure again, counting `<n>` afresh.
