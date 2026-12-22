@@ -34,21 +34,21 @@ name: Depersonalization
 # WHAT CHECKS 1 TO 3 CANNOT SEE.
 #   - An address written so that no pattern here takes it for one: split by markup, by an
 #     invisible character or over two lines; with spaces around its at sign, or with its
-#     dot encoded; with its at sign as an HTML entity that lacks its semicolon, as `=40`, as
-#     an octal escape or as `\u{40}`; with the at sign as a bare word before a domain whose
-#     dots are dots, or before a domain that is not a named provider's; with a quoted local
-#     part, or one that ends in a letter outside a to z or in punctuation other than
-#     `. _ % + -`; on a host with no top-level domain, or on a bare IP address; or on a
-#     domain that holds any other character, such as a low line or a letter outside a to z,
-#     the Kelvin sign U+212A for a `k` among them, unless what stands before that character
-#     reads as a domain by itself.
+#     dot encoded; with its at sign in any escape that AT, below, does not list, such as an
+#     HTML entity that lacks its semicolon, `=40`, an octal escape or `\u{40}`; with the at
+#     sign as a bare word before a domain whose dots are dots, or before a domain that is not
+#     a named provider's; with a quoted local part, or one that ends in a letter outside a to
+#     z or in punctuation other than `. _ % + -`; on a host with no top-level domain, or on a
+#     bare IP address; or on a domain that holds any other character, such as a low line or a
+#     letter outside a to z, the Kelvin sign U+212A for a `k` among them, unless what stands
+#     before that character reads as a domain by itself.
 #   - A home path that is not the plain one: with nothing after the name; with a character
 #     in the name other than a letter a to z, a digit, `.`, `_` or `-`, such as a space, a
 #     letter outside a to z, or one of `+ , ' @ ~`; with two slashes before it; with its
 #     slashes doubled backwards, escaped or percent-encoded; in capitals; as a tilde and a
 #     name; as the root user's home; as a system's temporary folder; or with its slashes
 #     turned into dashes, as some tools name a project's folder.
-#   - Text that is not stored as plain bytes: UTF-16, a commit message in UTF-16 or UTF-7,
+#   - Text that is not stored as plain bytes: a file or a commit message in UTF-16 or UTF-7,
 #     and whatever an archive, a PDF, an image or a video compresses. A binary file is read,
 #     as the bytes it holds.
 #   - What follows a NUL byte in a commit message.
@@ -499,10 +499,12 @@ jobs:
 
           # ── Control: every check catches a planted leak, and only where it looks ─────
           # Runs before anything is scanned, through content_scan, read_commits and
-          # identity_scan themselves, on this runner's tools. It proves the rules, the scans,
-          # the read of the commits and the count it is held to. It does not prove the
-          # verdict, or the git log lines of checks 3 and 4: fail=1 and those two sit outside
-          # it. The planted values are ASSEMBLED here rather than written out: this job scans
+          # identity_scan themselves, on this runner's tools. It proves that each value planted
+          # below is refused, or passed, as its arm says, and with that the scans, the read of
+          # the commits and the count it is held to. It does not prove the rules whole: an edit
+          # that lets through only values unlike every one planted here leaves it green. Nor
+          # does it prove the verdict, or the git log lines of checks 3 and 4: fail=1 and those
+          # two sit outside it. The planted values are ASSEMBLED here rather than written out: this job scans
           # its own source whenever this file is in the range, and a committed literal would be
           # refused by the very checks it exists to prove.
           at='@'
@@ -511,29 +513,31 @@ jobs:
           planted_path="/${home_seg}/gate-selftest/notes"
           mac_seg='Users'
 
-          # FIRE — a new SVG adding six lines, each carrying a planted value where a
+          # FIRE — a new SVG adding seven lines, each carrying a planted value where a
           # chain that reads less than every byte of every added line would lose it:
           # after a NUL byte, plainly, in a line whose own text begins `++` (so that in
           # the diff it has exactly the shape of a `+++ b/<path>` file header), and after
-          # a byte that is invalid in UTF-8; and a home path under the other of the two folders
-          # the rule names. A text file's NUL can reach a diff, because
+          # a byte that is invalid in UTF-8; and two home paths under the other of the two folders
+          # the rule names, the second for a person whose folder's name holds a capital, a digit,
+          # a dot and a low line. A text file's NUL can reach a diff, because
           # git looks for one only in a file's first 8,000 bytes. printf's format string
           # writes the NUL and the invalid byte (octal 351), since a shell variable
-          # cannot hold a NUL. Six added content lines; the email check reports two of
-          # them and the path check four.
+          # cannot hold a NUL. Seven added content lines; the email check reports two of
+          # them and the path check five.
           {
             printf '%s\n' \
               'diff --git a/fig.svg b/fig.svg' \
               'new file mode 100644' \
               '--- /dev/null' \
               '+++ b/fig.svg' \
-              '@@ -0,0 +1,6 @@'
+              '@@ -0,0 +1,7 @@'
             printf '+<desc>\000 kept for %s</desc>\n' "$planted_email"
             printf '%s\n' \
               "+<text x=\"8\" y=\"16\">write to ${planted_email}</text>" \
               "+<text x=\"8\" y=\"32\">notes kept in ${planted_path}</text>" \
               "+++ b${planted_path}" \
-              "+<text x=\"8\" y=\"48\">notes kept in /${mac_seg}/gate-selftest/notes</text>"
+              "+<text x=\"8\" y=\"48\">notes kept in /${mac_seg}/gate-selftest/notes</text>" \
+              "+<text x=\"8\" y=\"64\">notes kept in /${mac_seg}/Gate.2_Selftest/notes</text>"
             printf '+<desc>\351 %s</desc>\n' "$planted_path"
           } > "$work/fire.diff"
 
@@ -567,10 +571,11 @@ jobs:
 
           # SHAPES — one line for each form an address is refused in, and nothing else on it,
           # so that a form the rule stopped taking is one line short. The domain nobody lists
-          # stands under a top-level name that does not exist, and so does one of two letters.
-          # Three lines stand just outside an exception or a list of one: a domain that ends in
-          # a reserved name after a hyphen, a person's name at the host's own domain, and a
-          # second provider spelled with words. NEAR — lines that come close
+          # stands under a top-level name that does not exist, and so do one of two letters and
+          # one with a digit in its name. Five lines stand just outside an exception or a list of
+          # one: a domain that ends in a reserved name after a hyphen, a person's name at the
+          # host's own domain and at the assistant's, the host's support name at another domain,
+          # and a second provider spelled with words. NEAR — lines that come close
           # and must pass: a reserved domain, the no-reply form and the four services, and an
           # at sign that belongs to no address.
           who='gate.selftest'
@@ -585,6 +590,7 @@ jobs:
             "${who}&#x40;${unlisted}" "${who}&commat;${unlisted}" "${who}\\u0040${unlisted}" "${who}\\x40${unlisted}" \
             "${who}＠${unlisted}" "${who}﹫${unlisted}" "${who} (at) gmail (dot) com" "${who}[at]gmail.com" "${who} at gmail dot com" "${who} AT GMAIL DOT COM" \
             "${who}${at}gate--selftest.zz" "${who}${at}gate--selftest-example.org" "${who}${at}github.com" "${who} (at) yahoo (dot) com" \
+            "${who}${at}anthropic.com" "support${at}${unlisted}" "${who}${at}gate2.nonesuch" \
             > "$work/shapes.diff"
           as_diff \
             "${who}${at}Example.org" "${who}${at}mail.example.com" "${who}${at}gate.invalid" "${who}%40example.net" \
@@ -729,7 +735,7 @@ jobs:
 
           grep_version="$(grep --version | sed -n 1p)"
           measured="FIRE added=$(lines_in "$work/fire.diff.path.added") email=$(lines_in "$work/fire.diff.email") path=$(lines_in "$work/fire.diff.path"); QUIET added=$(lines_in "$work/quiet.diff.path.added") email=$(lines_in "$work/quiet.diff.email") path=$(lines_in "$work/quiet.diff.path"); $shapes; $near; $read; $count; $id_fire; $id_quiet"
-          wanted='FIRE added=6 email=2 path=4; QUIET added=2 email=0 path=0; SHAPES lines=26 refused=26; NEAR lines=18 refused=0; READ commits=14 email=7 path=2 names=2 named-email=1 paths=agrees three=1; COUNT whole=agrees less-commit=differs less-file=differs moved-line=differs unread-file=differs; ID-FIRE commits=17 refused=17 own-field=17 printed=17; ID-QUIET commits=8 refused=0 host=3 host-merges=1'
+          wanted='FIRE added=7 email=2 path=5; QUIET added=2 email=0 path=0; SHAPES lines=29 refused=29; NEAR lines=18 refused=0; READ commits=14 email=7 path=2 names=2 named-email=1 paths=agrees three=1; COUNT whole=agrees less-commit=differs less-file=differs moved-line=differs unread-file=differs; ID-FIRE commits=17 refused=17 own-field=17 printed=17; ID-QUIET commits=8 refused=0 host=3 host-merges=1'
           if [ "$measured" != "$wanted" ]; then
             echo "::error::control failed on ${grep_version} — measured ${measured}; wanted ${wanted}. Checks 1 to 4 cannot be trusted to read what they are given, so nothing was scanned."
             exit 1
