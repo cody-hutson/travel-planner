@@ -907,19 +907,19 @@ failed, never its text. The publish guard reads the same files through the same 
 a reference leaves its class UNDETERMINED. A `field` row added here joins both matches with no edit to
 any shell script, wherever its scope is a trip-relative path or the person store.
 
-**Adding a member of the class inside the queried set is one row here and no edit to any shell
-script.** The evaluator asks exactly four `(limb, artifact-scope)` questions — `entry` and `field`
-against `outputs/traveler-model.md`, and `field` against `travelers/<traveler>.md` and
-`people/<person>.md` — so a further non-publishable field on any of those three classes, or a
-further entry mark on the derived model, is one row and nothing else. **A row naming any other pair
-is presently a code change:** it parses, it is queried by nothing, and rather than guard less than
-it declares the guard aborts the publish as UNDETERMINED (`scripts/test-publish-guard.sh` case
-**L10c**). The columns below admit any of `limb`'s two values against **any** repo-relative
-artifact-class path, while the evaluator matches four literal pairs, so the distance between what
-the declaration admits and what the guard asks is a **declared gap** — widening the queried set is
-what closes it, and until then the fail-closed abort is what keeps it visible rather than silent.
-That a member is admitted by the fence and not by a shell literal remains the property to test a
-future change against.
+**Adding a member of the class inside the queried set is one row here for each of its spellings, and
+no edit to any shell script.** The evaluator asks exactly four `(limb, artifact-scope)` questions —
+`entry` and `field` against `outputs/traveler-model.md`, and `field` against
+`travelers/<traveler>.md` and `people/<person>.md` — so a further non-publishable field on any of
+those three classes, with its former labels, or a further entry mark on the derived model, takes
+those rows and nothing else. **A row naming any other pair is presently a code change:** it parses,
+it is queried by nothing, and rather than guard less than it declares the guard aborts the publish
+as UNDETERMINED (`scripts/test-publish-guard.sh` case **L10c**). The columns below admit any of
+`limb`'s two values against **any** repo-relative artifact-class path, while the evaluator matches
+four literal pairs, so the distance between what the declaration admits and what the guard asks is a
+**declared gap** — widening the queried set is what closes it, and until then the fail-closed abort
+is what keeps it visible rather than silent. That a member is admitted by the fence and not by a
+shell literal remains the property to test a future change against.
 
 ```publish-contract-values
 # limb   selector        artifact-scope              rule
@@ -945,6 +945,10 @@ comment and is ignored; a blank line is ignored.
 label that file declares as derived content on the row's artifact. A field a row names at an artifact
 has a row there for its current label and one for each former label. Group `FT` of
 `scripts/test-artifact-schema.sh` holds both, so a reword that leaves this fence alone fails there.
+One such reword it cannot see: that of a guarded field whose key is not its label, once another field
+holds the old label. No such field is guarded today. Nor can it see a row taken out when nothing left
+calls for it, as with a field's only row at an artifact, because it reads the rows that stand;
+`scripts/test-publish-guard.sh` turns red instead for each `Passport` row.
 
 **The declaration is itself fail-closed, and this is a sixth UNDETERMINED path added to § 5.4's
 five.** If this file is absent or unreadable, or the fence yields zero rows, `nonpublishable_values`

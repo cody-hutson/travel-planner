@@ -5705,21 +5705,29 @@ ft12_assert() {
 # scripts/publish-trip-site.sh): whole, and case-insensitively. A derived label is one the data model declares
 # for an artifact in a block opening "> **`<label>:` on `<artifact>` is derived content", as § Lifecycle
 # facets does for the document set; it is read there and answers a row at that artifact alone, so this group
-# keeps no list of exceptions. A row that names nothing is a FINDING, never skipped. One whose text is a
-# field's KEY is what a reword with no former label declared leaves behind, and the finding names the field.
+# keeps no list of exceptions. A row that names nothing is a FINDING, never skipped. One whose text is the
+# KEY of a field that now carries another label, and declares no such former label, is what a reword leaves
+# behind: a FINDING that names the field, whatever other field carries that word or declares it, and no
+# derived label answers it. A field whose key is not its label is not reached that way, as § 5.6 says.
 #   ft13_report <data-model> <data-architecture> — TAB records:
 #     F <fences>  L <labelled rows>  E <former-label fences, or none>  N <field rows>  M <line>, not 4 columns
 #     K <key> <artifact>           a field a row names, at that row's artifact, once each
 #     D <label> <artifact>         a row answered by a derived label
-#     U <line> <selector> <artifact> <key|-> <current label|->    a row that names nothing in force
+#     U <line> <selector> <artifact> <key|-> <current label|-> <row|note|-> <holder|->    a row that names nothing
+#         in force, or a reworded field's old label: `row` where the current label has its row there, `note`
+#         where the data model still calls the label derived there in other words, and the word's other holder
 #     C <key> <current label> <artifact>    no row there for it
 #     R <key> <former label>       a former label of a guarded field, once each
-#     P <key> <former label> <artifact>     no row there for it
+#     P <key> <former label> <artifact> <row|-> <current label>    no row there for it; `row` as above
 ft13_report() {
   LC_ALL=C awk -F'\t' '
     FILENAME == ARGV[1] { if ($11 != "" && $3 != "") { nt++; tk[nt] = $11; tl[nt] = $3; cur[$11] = $3 }; next }
     FILENAME == ARGV[2] { if ($1 == "F") e = $2; if ($1 == "R") { nf++; fk[nf] = $3; fl[nf] = $4 }; next }
-    FILENAME == ARGV[3] { if ($0 ~ /^> \*\*`[^`]+:` on `[^`]+` is derived content/) { split($0, q, "`"); der[tolower(substr(q[2], 1, length(q[2]) - 1)), q[4]] = 1 }; next }
+    FILENAME == ARGV[3] {
+      if ($0 ~ /^> \*\*`[^`]+:` on `[^`]+` is derived content/) { split($0, q, "`"); der[tolower(substr(q[2], 1, length(q[2]) - 1)), q[4]] = 1 }
+      l = $0; sub(/^[> \t]+/, "", l); w = last " " l; last = l
+      while (match(w, /`[^`]+`[*]* on `[^`]+`[^.`]*derived/)) { split(substr(w, RSTART), q, "`"); sub(/:$/, "", q[2]); near[tolower(q[2]), q[4]] = 1; w = substr(w, RSTART + RLENGTH) }
+      next }
     { l = $0; sub(/[ \t\r]+$/, "", l) }
     !on && l == "```publish-contract-values" { o++; on = 1; next }
     on && substr(l, 1, 3) == "```" { on = 0; next }
@@ -5728,17 +5736,20 @@ ft13_report() {
          if (c[1] == "field") { n++; sel[n] = c[2]; at[n] = c[3]; ln[n] = FNR; has[tolower(c[2]), c[3]] = 1 } }
     function guard(k, a) { if (!((k, a) in seen)) { seen[k, a] = 1; ng++; gk[ng] = k; ga[ng] = a; print "K\t" k "\t" a } }
     END { print "F\t" (o + 0) "\nL\t" (nt + 0) "\nN\t" (n + 0); if (e != "") print "E\t" e
-      for (i = 1; i <= n; i++) { s = tolower(sel[i]); hit = 0; k = "-"
-        for (j = 1; j <= nt; j++) { if (tolower(tl[j]) == s) { hit = 1; guard(tk[j], at[i]) }; if (tk[j] == s) k = s }
-        for (j = 1; j <= nf; j++) if (tolower(fl[j]) == s && (fk[j] in cur)) { hit = 1; guard(fk[j], at[i]) }
+      for (i = 1; i <= n; i++) { s = tolower(sel[i]); hit = 0; h = "-"; k = (s in cur) ? s : "-"; left = (k != "-" && tolower(cur[k]) != s)
+        for (j = 1; j <= nf; j++) if (left && fk[j] == k && tolower(fl[j]) == s) left = 0
+        if (k != "-" && !left) { hit = 1; guard(k, at[i]) }
+        for (j = 1; j <= nt; j++) if (tolower(tl[j]) == s) { if (left) h = "now the label of `" tk[j] "`"; else { hit = 1; guard(tk[j], at[i]) } }
+        for (j = 1; j <= nf; j++) if (tolower(fl[j]) == s && (fk[j] in cur)) { if (!left) { hit = 1; guard(fk[j], at[i]) } else if (h == "-") h = "declared for `" fk[j] "`" }
         if (hit) continue
-        if (k == "-" && ((s, at[i]) in der)) print "D\t" sel[i] "\t" at[i]
-        else print "U\t" ln[i] "\t" sel[i] "\t" at[i] "\t" k "\t" (k == "-" ? "-" : cur[k]) }
+        if (k != "-") print "U\t" ln[i] "\t" sel[i] "\t" at[i] "\t" k "\t" cur[k] "\t" (((tolower(cur[k]), at[i]) in has) ? "row" : "-") "\t" h
+        else if ((s, at[i]) in der) print "D\t" sel[i] "\t" at[i]
+        else print "U\t" ln[i] "\t" sel[i] "\t" at[i] "\t-\t-\t" (((s, at[i]) in near) ? "note" : "-") "\t-" }
       for (i = 1; i <= ng; i++) { k = gk[i]
         if (!((tolower(cur[k]), ga[i]) in has)) print "C\t" k "\t" cur[k] "\t" ga[i]
         for (j = 1; j <= nf; j++) if (fk[j] == k) {
           if (!((k, fl[j]) in rs)) { rs[k, fl[j]] = 1; print "R\t" k "\t" fl[j] }
-          if (!((tolower(fl[j]), ga[i]) in has)) print "P\t" k "\t" fl[j] "\t" ga[i] } } }' \
+          if (!((tolower(fl[j]), ga[i]) in has)) print "P\t" k "\t" fl[j] "\t" ga[i] "\t" (((tolower(cur[k]), ga[i]) in has) ? "row" : "-") "\t" cur[k] } } }' \
     <(ft_rows "$1") <(ft_former_rows "$1") "$1" "$2"
 }
 FT13_OWED='A reworded field keeps its rows in § 5.6, takes one more there for its new label at each artifact it is guarded at, and declares its old label in reference/data-model.md § Former labels, all in the change that rewords it (ADR-053, Couplings); a selector holds no space, so a guarded field is reworded to one word'
@@ -5751,19 +5762,22 @@ ft13_assert() {   # ft13_assert <current|former> <data-model> <data-architecture
   if [ "${o:-0}" -ne 1 ] || [ "${l:-0}" -lt 1 ] || [ "${n:-0}" -lt 1 ] || [ "${m:-0}" -ne 0 ] || [ "$e" = none ]; then
     FAIL "$id: NOT EVALUATED — reference/data-architecture.md carries ${o:-0} publish-contract-values fence(s) where the one in § 5.6 is owed, holding ${n:-0} \`field\` row(s) and ${m:-0} line(s) that are not four columns, the field table extracted to ${l:-0} labelled row(s), and the former-label extractor returned $([ "$e" = none ] && printf 'no fence record' || printf 'its fence record'). A guard that looks for no label, or a side that could not be read, is never a clean comparison"
   elif [ "$1" = former ] && [ "$r" -eq 0 ]; then
-    VACUOUS "FT13f: no field § 5.6 guards declares a former label, so there was NO former spelling to look for — an EMPTY POPULATION, declared, proving nothing about this tree. CTL-FT13-DONE-FORMER and -FORMER-GONE declare one on a copy and carry it"
+    VACUOUS "FT13f: no field § 5.6 guards declares a former label, so there was NO former spelling to look for — an EMPTY POPULATION, declared, proving nothing about this tree. CTL-FT13-DONE-FORMER, -FORMER-ONE and -FORMER-GONE declare one on a copy and carry it"
   elif [ "$1" = former ] && [ "$p" -ne 0 ]; then
     FAIL "FT13f: $p former label(s) of a guarded field have no § 5.6 row at an artifact the field is guarded at, so an answer written before the reword is read past there by both publish checks. $FT13_OWED:"
-    awk -F'\t' '$1 == "P" { printf "      %s: its former label `%s` is no selector at %s\n", $2, $3, $4 }' <<<"$rep"
+    awk -F'\t' '$1 == "P" { printf "      %s: its former label `%s` is no selector at %s%s\n", $2, $3, $4, ($5 == "row") ? "; its current label `" $6 "` has its row there, so this row is what is missing" : "" }' <<<"$rep"
   elif [ "$1" = former ]; then
-    PASS "FT13f: each of the $r former label(s) declared for the $k field(s) § 5.6 guards has a row at every artifact its field is guarded at, so an answer written before a reword is still looked for. CTL-FT13-FORMER-GONE shows it failing"
+    PASS "FT13f: each of the $r former label(s) declared for the $k field(s) § 5.6 guards has a row at every artifact its field is guarded at, so an answer written before a reword is still looked for. CTL-FT13-FORMER-ONE and -FORMER-GONE show it failing"
   elif [ "$((u + c))" -ne 0 ]; then
-    FAIL "FT13: $((u + c)) label(s) the publish checks look for and the labels the forms write do not agree, so an answer under the missing one is read past by both. $FT13_OWED. A label no traveller answers is declared in the words § Lifecycle facets opens the document set's block with:"
+    FAIL "FT13: $((u + c)) place(s) where § 5.6's \`field\` rows and the labels in force do not agree. An answer under a label no row carries is read past by both publish checks. $FT13_OWED:"
     awk -F'\t' '$1 == "C" { printf "      %s: its current label `%s` is no selector at %s\n", $2, $3, $4 }
-      $1 == "U" && $5 != "-" { printf "      %s: its current label `%s` is no selector at %s, where line %s still looks for `%s`, a spelling no former-label row declares\n", $5, $6, $4, $2, $3 }
-      $1 == "U" && $5 == "-" { printf "      line %s: `%s` at %s is no current or former label of a field, and no derived label the data model declares for that artifact\n", $2, $3, $4 }' <<<"$rep"
+      $1 == "U" { held = ($8 == "-") ? "" : " (it is " $8 ")" }
+      $1 == "U" && $7 == "row" { printf "      %s: its current label `%s` has its row at %s, so what is missing is the declaration of its old one, `%s | %s` under § Former labels; line %s looks for that spelling%s\n", $5, $6, $4, $5, $3, $2, held; next }
+      $1 == "U" && $7 == "note" { printf "      line %s: `%s` at %s is the label the data model calls derived, in words this group does not read. Open that note, on one line, with: > **`%s:` on `%s` is derived content\n", $2, $3, $4, $3, $4; next }
+      $1 == "U" && $5 != "-" { printf "      %s: its current label `%s` is no selector at %s, where line %s still looks for `%s`, a spelling no former-label row of this field declares%s\n", $5, $6, $4, $2, $3, held; next }
+      $1 == "U" { printf "      line %s: `%s` at %s is no current or former label of a field. It may be a reworded label: look for its field before anything else. Where it is the old label, a row for the new one and the former-label row are owed; where it is the new one, the reword itself is what is left, in this same change\n", $2, $3, $4 }' <<<"$rep"
   else
-    PASS "FT13: all $n \`field\` row(s) of § 5.6 name a label in force — $k field(s) of the table, each looked for under its current label at every artifact a row names it at, and $d derived label(s) the data model declares for the row's artifact — read from both documents on this run. CTL-FT13-REWORD, -UNDECLARED, -ONE-ARTIFACT, -SPACE, -NOTHING, -DERIVED-ELSEWHERE, -NOROWS, -MALFORMED and -TWICE show it failing"
+    PASS "FT13: all $n \`field\` row(s) of § 5.6 name a label in force — $k field(s) of the table, each looked for under its current label at every artifact a row names it at, and $d derived label(s) the data model declares for the row's artifact — read from both documents on this run. CTL-FT13-REWORD, -UNDECLARED, -TAKEN, -SWAPPED, -MISDECLARED, -DERIVED-KEY, -DECLARE-LEFT, -ROWS-FIRST, -ONE-ARTIFACT, -SPACE, -NOTHING, -NOTE, -DERIVED-ELSEWHERE, -NOROWS, -MALFORMED and -TWICE show it failing"
   fi
 }
 
@@ -6686,14 +6700,16 @@ if [ "$FT_OK" -eq 1 ]; then
   # part, and reads one limb over them. The field reworded is the first § 5.6 guards, its new label is
   # derived from its old one (ft_c4_target), and its artifacts are read from the fence, so no label and no
   # artifact is spelled here. Every case starts from ONE base that owes nothing — the field's current label
-  # at each of its artifacts, the derived rows the fence carries, and no former label for the field — and
-  # CTL-FT13-BASE reads it clean, so a reword half made on the tree turns FT13 red and leaves these standing.
+  # at each of its artifacts, the derived rows the fence carries, no former label, and no second field under
+  # the field's label or key — and CTL-FT13-BASE reads it clean. So a reword half made on the tree turns
+  # FT13 red and leaves these standing, and so does another field that shares the label.
   ft13_rep="$(ft13_report "$FT_DOC" "$FT_ARCH" 2>/dev/null)"
   ft13_k="$(awk -F'\t' '$1 == "K" { print $2; exit } $1 == "U" && $5 != "-" { print $5; exit }' <<<"$ft13_rep")"
   ft13_at="$(awk -F'\t' -v k="$ft13_k" '{ a = "" } $1 == "K" && $2 == k { a = $3 } $1 == "U" && $5 == k { a = $4 } a != "" && !s[a]++ { print a }' <<<"$ft13_rep")"
   ft13_at1="${ft13_at%%$'\n'*}"; ft13_n="$(grep -c . <<<"$ft13_at")"
   ft13_der="$(awk -F'\t' '$1 == "D" { printf "field %s %s conjunctive\n", $2, $3 }' <<<"$ft13_rep")"
-  ft13_old="$(ft_rows "$FT_DOC" | awk -F'\t' -v k="$ft13_k" '$11 == k && !d { print $3; d = 1 }')"
+  ft13_now="$(ft_rows "$FT_DOC" | awk -F'\t' -v k="$ft13_k" '$11 == k && !d { print $3; d = 1 }')"
+  ft13_old="${ft13_now//[[:space:]]/}"   # a row's selector is one word, so the base's label is
   ft13_new="$(ft_c4_target "$ft13_old")"
   ft13_star="$(ft_rows "$FT_DOC" | awk -F'\t' -v k="$ft13_k" -v s="$FT_STAR " '$11 == k && !d { if ($8 == 1) printf "%s", s; d = 1 }')"
   ft13_w="$WORK/ft/ft13"; mkdir -p "$ft13_w"
@@ -6707,23 +6723,40 @@ if [ "$FT_OK" -eq 1 ]; then
       { print }
       END { exit !(o == 1) }' "$FT_ARCH" > "$out"
   }
-  ft13_doc() {   # ft13_doc <out> [new label] [former label] — the data model with no former label for the field, then reworded and declared as asked
-    cp "$FT_DOC" "$1" && ft_c4_strip "$1" "$ft13_k" || return 1
+  ft13_src="$ft13_w/source.md"
+  ft13_source() {   # the data model the copies are made from: no former label, the field's label one word, and every other field under that label or the field's key renamed for its own key
+    local x
+    cp "$FT_DOC" "$ft13_src" || return 1
+    while IFS= read -r x; do [ -z "$x" ] || ft_c4_strip "$ft13_src" "$x" || return 1; done <<<"$(ft_former_rows "$FT_DOC" | awk -F'\t' '$1 == "R" && !s[$3]++ { print $3 }')"
+    while IFS= read -r x; do [ -z "$x" ] || ft_row_set "$ft13_src" "$x" Field "\`Zq-$x\`" || return 1; done <<<"$(ft_rows "$FT_DOC" | awk -F'\t' -v k="$ft13_k" -v l="$ft13_old" '$11 != k && (tolower($3) == tolower(l) || tolower($3) == k) { print $11 }')"
+    [ "$ft13_old" = "$ft13_now" ] || ft_row_set "$ft13_src" "$ft13_k" Field "$ft13_star\`$ft13_old\`"
+  }
+  ft13_doc() {   # ft13_doc <out> [new label] [former label] — the source data model, the field reworded and declared as asked
+    cp "$ft13_src" "$1" || return 1
     [ -z "${2:-}" ] || ft_row_set "$1" "$ft13_k" Field "$ft13_star\`$2\`" || return 1
     [ -z "${3:-}" ] || ft_c4_former "$1" "$ft13_k | $3"$'\n'
   }
   ft13_case() {   # ft13_case <case> <limb> <data-model copy> <fence copy> <P|F|V> <finding lines> [text…]
-    local id="$1" limb="$2" dm="$3" ar="$4" want="$5 $6" out got miss="" t; shift 6
+    local id="$1" limb="$2" dm="$3" ar="$4" want="$5 $6" out got miss="" said="" t; shift 6
     out="$(ft_capture ft13_assert "$limb" "$ft13_w/dm-$dm.md" "$ft13_w/at-$ar.md")"
     got="$(awk -F'\t' '/^[PFV]\t/ { n++; v = $1 } /^      / { l++ } END { printf "%s %d", (n == 1) ? v : "-", l + 0 }' <<<"$out")"
-    for t in "$@"; do grep -qF -- "$t" <<<"$out" || miss="${miss}[$t] "; done
+    for t in "$@"; do   # a text that opens on `!` is one the limb must not print
+      case "$t" in
+        '!'*) said="$said, not «${t#?}»"; grep -qF -- "${t#?}" <<<"$out" && miss="${miss}[${t#?}, which it printed and must not] " ;;
+        *) said="$said «$t»"; grep -qF -- "$t" <<<"$out" || miss="${miss}[$t] " ;;
+      esac
+    done
     if [ -z "$ft13_bad" ] && [ -n "$ft13_k" ] && [ "$got" = "$want" ] && [ -z "$miss" ]; then
-      PASS "CTL-FT13-$id: $([ "${want%% *}" = F ] && printf 'MUST FIRE' || printf 'MUST NOT FIRE') — over the '$dm' data model and the '$ar' fence the $limb limb reads '$got' (verdict, findings), as owed$([ "$#" -gt 0 ] && printf ', naming%s' "$(printf ' «%s»' "$@")")"
+      PASS "CTL-FT13-$id: $([ "${want%% *}" = F ] && printf 'MUST FIRE' || printf 'MUST NOT FIRE') — over the '$dm' data model and the '$ar' fence the $limb limb reads '$got' (verdict, findings), as owed${said:+, naming$said}"
     else
       FAIL "CTL-FT13-$id: over the '$dm' data model and the '$ar' fence the $limb limb read '$got' (verdict, findings) where '$want' is owed, not naming ${miss:-nothing it owed}. The field is '${ft13_k:-none}', and the copies that did not build are: ${ft13_bad:-none}"
     fi
   }
   ft13_bad=""
+  ft13_source || ft13_bad="$ft13_bad source"
+  # The other field a case moves: the first of the table that is not the field reworded.
+  ft13_o="$(ft_rows "$FT_DOC" | awk -F'\t' -v k="$ft13_k" '$11 != "" && $11 != k && !d { print $11; d = 1 }')"
+  ft13_ol="$(ft_rows "$ft13_src" | awk -F'\t' -v k="$ft13_o" '$11 == k && !d { print $3; d = 1 }')"
   ft13_doc "$ft13_w/dm-base.md" || ft13_bad="$ft13_bad dm-base"
   ft13_doc "$ft13_w/dm-reworded.md" "$ft13_new" "$ft13_old" || ft13_bad="$ft13_bad dm-reworded"
   ft13_doc "$ft13_w/dm-undeclared.md" "$ft13_new" || ft13_bad="$ft13_bad dm-undeclared"
@@ -6731,12 +6764,23 @@ if [ "$FT_OK" -eq 1 ]; then
   ft13_x='\n> **`%s:` on `%s` is derived content, not a field.** Planted.\n'
   # shellcheck disable=SC2059  # the block's shape is the format, and its two values are the arguments
   { cat "$ft13_w/dm-base.md"; printf "$ft13_x" "$ft13_new" "$ft13_at1"; } > "$ft13_w/dm-derived.md"
-  # shellcheck disable=SC2059  # the same shape, for an artifact no row guards
-  { cat "$ft13_w/dm-base.md"; printf "$ft13_x" "$ft13_new" 'outputs/zq-elsewhere.md'; } > "$ft13_w/dm-elsewhere.md"
+  # shellcheck disable=SC2059  # the same shape, for an artifact no row guards, beside a note that calls nothing derived
+  { cat "$ft13_w/dm-base.md"; printf "$ft13_x" "$ft13_new" 'outputs/zq-elsewhere.md'; printf '\nThe `%s:` on `%s` is asked of everyone.\n' "$ft13_new" "$ft13_at1"; } > "$ft13_w/dm-elsewhere.md"
+  # The note still calls the label derived, in words the arm does not read.
+  { cat "$ft13_w/dm-base.md"; printf '\nThe `%s:` on `%s`\nis a derived value. Planted.\n' "$ft13_new" "$ft13_at1"; } > "$ft13_w/dm-noted.md"
+  # A derived-content note over the key the field was reworded from, at each artifact it is guarded at.
+  # shellcheck disable=SC2059  # the same shape, once an artifact
+  { cat "$ft13_w/dm-undeclared.md"; while IFS= read -r a; do printf "$ft13_x" "$ft13_k" "$a"; done <<<"$ft13_at"; } > "$ft13_w/dm-derivedkey.md"
+  # The old label taken by the other field; the two labels swapped; the old label declared for the other field.
+  { cp "$ft13_w/dm-undeclared.md" "$ft13_w/dm-taken.md" && ft_row_set "$ft13_w/dm-taken.md" "$ft13_o" Field "\`$ft13_k\`"; } || ft13_bad="$ft13_bad dm-taken"
+  { ft13_doc "$ft13_w/dm-swapped.md" "$ft13_ol" && ft_row_set "$ft13_w/dm-swapped.md" "$ft13_o" Field "\`$ft13_k\`"; } || ft13_bad="$ft13_bad dm-swapped"
+  { cp "$ft13_w/dm-undeclared.md" "$ft13_w/dm-misdeclared.md" && ft_c4_former "$ft13_w/dm-misdeclared.md" "$ft13_o | $ft13_k"$'\n'; } || ft13_bad="$ft13_bad dm-misdeclared"
   ft13_fence "$ft13_w/at-base.md" "$ft13_der" "$(ft13_for "$ft13_old")" || ft13_bad="$ft13_bad at-base"
   ft13_fence "$ft13_w/at-key.md" "$ft13_der" "$(ft13_for "$ft13_k")" || ft13_bad="$ft13_bad at-key"
   ft13_fence "$ft13_w/at-done.md" "$ft13_der" "$(ft13_for "$ft13_old")" "$(ft13_for "$ft13_new")" || ft13_bad="$ft13_bad at-done"
   ft13_fence "$ft13_w/at-one.md" "$ft13_der" "$(ft13_for "$ft13_old")" "$(ft13_for "$ft13_new" "$ft13_at1")" || ft13_bad="$ft13_bad at-one"
+  ft13_fence "$ft13_w/at-formerone.md" "$ft13_der" "$(ft13_for "$ft13_old" "$ft13_at1")" "$(ft13_for "$ft13_new")" || ft13_bad="$ft13_bad at-formerone"
+  ft13_fence "$ft13_w/at-keydone.md" "$ft13_der" "$(ft13_for "$ft13_k")" "$(ft13_for "$ft13_new")" || ft13_bad="$ft13_bad at-keydone"
   ft13_fence "$ft13_w/at-gone.md" "$ft13_der" "$(ft13_for "$ft13_new")" || ft13_bad="$ft13_bad at-gone"
   ft13_fence "$ft13_w/at-nothing.md" "$ft13_der" "$(ft13_for "$ft13_old")" "field $ft13_new $ft13_at1 conjunctive" || ft13_bad="$ft13_bad at-nothing"
   ft13_fence "$ft13_w/at-capitals.md" "$ft13_der" "$(ft13_for "$(printf '%s' "$ft13_old" | LC_ALL=C tr 'a-z' 'A-Z')")" || ft13_bad="$ft13_bad at-capitals"
@@ -6751,14 +6795,22 @@ if [ "$FT_OK" -eq 1 ]; then
   ft13_case BASE-FORMER former base base V 0
   ft13_case REWORD current reworded base F "$ft13_n" "$ft13_c"
   ft13_case UNDECLARED current undeclared key F "$ft13_n" "$ft13_c" "still looks for \`$ft13_k\`"
+  ft13_case TAKEN current taken key F "$ft13_n" "$ft13_c" "still looks for \`$ft13_k\`" "now the label of \`$ft13_o\`"
+  ft13_case SWAPPED current swapped key F "$ft13_n" "      $ft13_k: its current label \`$ft13_ol\` is no selector at $ft13_at1"
+  ft13_case MISDECLARED current misdeclared key F "$ft13_n" "$ft13_c" "declared for \`$ft13_o\`"
+  ft13_case DERIVED-KEY current derivedkey key F "$ft13_n" "$ft13_c"
+  ft13_case DECLARE-LEFT current undeclared keydone F "$ft13_n" "      $ft13_k: its current label \`$ft13_new\` has its row at $ft13_at1" "\`$ft13_k | $ft13_k\`" '!is no selector'
+  ft13_case ROWS-FIRST current base 'done' F "$ft13_n" "$ft13_u" 'look for its field before anything else' 'the reword itself is what is left' '!is derived content'
   ft13_case DONE current reworded 'done' P 0
   ft13_case DONE-FORMER former reworded 'done' P 0
   ft13_case ONE-ARTIFACT current reworded one F 1 "$ft13_c"
+  ft13_case FORMER-ONE former reworded formerone F 1 "      $ft13_k: its former label \`$ft13_old\` is no selector at $ft13_at1" "its current label \`$ft13_new\` has its row there"
   ft13_case FORMER-GONE former reworded gone F "$ft13_n" "      $ft13_k: its former label \`$ft13_old\` is no selector at $ft13_at1"
   ft13_case SPACE current space base F "$ft13_n" "\`$ft13_new number\` is no selector" 'a selector holds no space'
-  ft13_case NOTHING current base nothing F 1 "$ft13_u"
+  ft13_case NOTHING current base nothing F 1 "$ft13_u" '!is derived content'
+  ft13_case NOTE current noted nothing F 1 "> **\`$ft13_new:\` on \`$ft13_at1\` is derived content"
   ft13_case DERIVED current derived nothing P 0
-  ft13_case DERIVED-ELSEWHERE current elsewhere nothing F 1 "$ft13_u"
+  ft13_case DERIVED-ELSEWHERE current elsewhere nothing F 1 "$ft13_u" '!Open that note'
   ft13_case CASE current base capitals P 0
   ft13_case NOROWS current base norows F 0 'NOT EVALUATED' 'holding 0 `field` row(s)'
   ft13_case NOROWS-FORMER former base norows F 0 'NOT EVALUATED'

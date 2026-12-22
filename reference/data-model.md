@@ -503,7 +503,7 @@ A reword changes a field's `Field` cell and leaves its key. Answers written befo
 
 **What a row may not be.** A former label never repeats its own field's current label, and **a former label is never reused for another field in its section** — neither as that field's current label nor as one of its former labels — so an old answer is read as exactly one field. Sections are compared as the denominator rule compares a section with a heading, so a section and its glossed extension are one section here. Group `FT` grades every row against the table.
 
-**Before the first reword**, the couplings [`ADR-053`](adr/ADR-053-a-field-keeps-its-key.md) states must hold: above all, every reader of a written profile accepts a former label, because an answer read as absent drops a need silently, and a guarded label's new spelling is a guard selector before the reword lands, which group `FT` holds.
+**Before the first reword**, the couplings [`ADR-053`](adr/ADR-053-a-field-keeps-its-key.md) states must hold: above all, every reader of a written profile accepts a former label, because an answer read as absent drops a need silently. A guarded label's new rows in `reference/data-architecture.md` § 5.6, its former-label row and the reword itself land in the same change, which group `FT` holds.
 
 ```field-former-label-declaration
 # key | former label
