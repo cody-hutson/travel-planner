@@ -1708,7 +1708,7 @@ l8n="$(printf '%s\n' "$l8sel" | grep -c .)"
 # Every function that must hold ZERO selectors. Two predicates, the projection the summary
 # predicate adds, and the two helpers every arm of both runs through: an arm's stages moved out
 # of the predicates' bodies into those two, and a selector could be hardcoded there as easily.
-L8_PREDICATES='verify_publishable_content verify_summary_content strip_md_to_text_blocks _guard_arm _guard_words _field_class_values _build_source_hits require_clean_build_sources'
+L8_PREDICATES='verify_publishable_content verify_summary_content strip_md_to_text_blocks _guard_arm _guard_words _field_class_values _build_source_hits require_clean_build_sources _guard_source_bytes _guard_source_key _guard_label_lines'
 l8absent=""
 # Each body is read through pp_body, so the guard graded is the production one and not the
 # parity cells' recorder standing in for it from group L to M6.
@@ -5112,18 +5112,18 @@ m10g_assert() { # one verdict
 m10g_assert
 
 # M10h — ONE DEFINITION OF THE TWO UNICODE CLASSES THE ADDED READINGS DROP. The octal text of each class occurs
-# once in the publish script, in _GUARD_CF_OCTAL and _GUARD_DI_OCTAL, and in no function body; the two functions
-# that read the classes, _guard_fold_invisible and _build_source_hits, each name both variables and nothing else does. THE
-# SET: Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, kept below as a range list written
+# once in the publish script, in _GUARD_CF_OCTAL and _GUARD_DI_OCTAL, and in no function body; the classes are read in
+# two places, each naming both variables: the function _guard_fold_invisible, and _GUARD_LABEL_AWK, the awk text every
+# label read shares, which carries each class's text once. THE SET: Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, kept below as a range list written
 # from that database and not from the publish script. Every member, written raw, is dropped by the fold and by
-# the two fold lines _build_source_hits builds from the definitions, under this host's awk; every code point next
+# the two fold lines _GUARD_LABEL_AWK builds from the definitions, under this host's awk; every code point next
 # to a range end and outside the set is kept by both. Where this host's perl names either property at Unicode 17.0
 # or earlier, every code point it names is in the list, so the list is no narrower than the host's own database;
 # a perl carrying a later version is not compared, since a code point that version adds is outside the set by
 # the boundary the definitions state. Behavioural: a value
 # split by a raw zero-width space aborts the render guard, named for the seventh reading; L19y-shy and the
 # L19 sweeps grade the same classes in the build-source check. SENSITIVITY: the scan finds both definitions and
-# four reads, and the list holds members and near misses.
+# both places that read them, and the list holds members and near misses.
 M10H_ZW="$WORK/m10_zw-raw.html"
 M10_SET='00AD 034F 0600-0605 061C 06DD 070F 0890-0891 08E2 115F-1160 17B4-17B5 180B-180F 200B-200F 202A-202E 2060-206F 3164 FE00-FE0F FEFF FFA0 FFF0-FFFB 110BD 110CD 13430-1343F 1BCA0-1BCA3 1D173-1D17A E0000-E0FFF'
 m10_set_lines() { # <members|near|codes> -> members: q<char>z per member; near: the same per code point next to a range end and outside the set; codes: each member's code point in decimal
@@ -5136,7 +5136,7 @@ m10_set_lines() { # <members|near|codes> -> members: q<char>z per member; near: 
     for my $c ($mode eq "near" ? @n : @m) { if ($mode eq "codes") { print "$c\n"; next } my $u = chr $c; utf8::encode($u); print "q${u}z\n" }
   ' "$1" "$M10_SET"
 }
-m10h_awk() { # stdin -> each line with the two classes dropped, by the two fold lines _build_source_hits builds
+m10h_awk() { # stdin -> each line with the two classes dropped, by the two fold lines _GUARD_LABEL_AWK builds
   LC_ALL=C awk '{ s = $0; gsub(/'"$_GUARD_CF_OCTAL"'/, "", s); gsub(/'"$_GUARD_DI_OCTAL"'/, "", s); print s }'
 }
 m10h_pop() { # -> "<members> <dropped by the fold> <dropped by awk> <near misses> <kept by the fold> <kept by awk> <host-named outside the list or -1>"
@@ -5155,7 +5155,7 @@ m10h_pop() { # -> "<members> <dropped by the fold> <dropped by awk> <near misses
   printf '%s %s %s %s %s %s %s' "$m" "$fd" "$ad" "$nm" "$fk" "$ak" "${hx:--1}"
 }
 m10h_assert() { # one verdict
-  local cf="${_GUARD_CF_OCTAL:-}" vs="${_GUARD_DI_OCTAL:-}" ncf nvs fn b c rd="" nr=0 lit=0 z vn='$_GUARD_' cn vsn pop pm pfd pad pnm pfk pak phx
+  local cf="${_GUARD_CF_OCTAL:-}" vs="${_GUARD_DI_OCTAL:-}" ncf nvs fn b c rd="" nr=0 lit=0 z vn='$_GUARD_' cn vsn lc lv pop pm pfd pad pnm pfk pak phx
   cn="${vn}CF_OCTAL"; vsn="${vn}DI_OCTAL"
   if [ -z "$cf" ] || [ -z "$vs" ]; then
     FAIL "M10h: SENSITIVITY — the two class definitions are not defined in this shell (CF '${cf:0:8}', DI '${vs:0:8}'), so a scan for their copies reads nothing"
@@ -5171,14 +5171,15 @@ M10HPOP
     if [ "$c" -gt 0 ]; then nr=$((nr+c)); rd="$rd $fn:$c"; fi
     lit=$(( lit + $(m10_count "$b" "$cf") + $(m10_count "$b" "$vs") ))
   done
+  lc="$(m10_count "${_GUARD_LABEL_AWK:-}" "$cf")"; lv="$(m10_count "${_GUARD_LABEL_AWK:-}" "$vs")"
   z="$(m10_read "$M10H_ZW" "$M10_TD")"
   if [ "$pm" -lt 4000 ] || [ "$pnm" -lt 40 ]; then
     FAIL "M10h: SENSITIVITY — the range list yields $pm member(s) and $pnm near miss(es) (want at least 4000 and 40), so a sweep over it reads nothing"
-  elif [ "$ncf" = 1 ] && [ "$nvs" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 4 ] && [ "$rd" = ' _guard_fold_invisible:2 _build_source_hits:2' ] && [ "${z%%|*}" = 1 ] && [ "${z##*|}" = "$M10_VPRJ" ] \
+  elif [ "$ncf" = 1 ] && [ "$nvs" = 1 ] && [ "$lit" -eq 0 ] && [ "$nr" -eq 2 ] && [ "$rd" = ' _guard_fold_invisible:2' ] && [ "$lc" = 1 ] && [ "$lv" = 1 ] && [ "${z%%|*}" = 1 ] && [ "${z##*|}" = "$M10_VPRJ" ] \
      && [ "$pfd" = "$pm" ] && [ "$pad" = "$pm" ] && [ "$pfk" = "$pnm" ] && [ "$pak" = "$pnm" ] && [ "$phx" -le 0 ]; then
-    PASS "M10h: one definition of the two Unicode classes the added readings drop — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible and _build_source_hits each read both and no other function reads either ($nr reads); all $pm code points of Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, written raw, are dropped by the fold and by the source check's two fold lines under this host's awk, and the $pnm code points next to the set's range ends are kept by both; this host's perl names none outside the list ($phx; -1 where it names neither property, -2 where its Unicode is later than 17.0); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads, and the list holds $pm members and $pnm near misses"
+    PASS "M10h: one definition of the two Unicode classes the added readings drop — each class's octal text occurs once in the publish script, in its definition, and in no function body; _guard_fold_invisible reads both, the label read's awk text (_GUARD_LABEL_AWK) carries both once, and no other function reads either ($nr reads); all $pm code points of Unicode 17.0's category Cf and property Default_Ignorable_Code_Point, written raw, are dropped by the fold and by the label read's two fold lines under this host's awk, and the $pnm code points next to the set's range ends are kept by both; this host's perl names none outside the list ($phx; -1 where it names neither property, -2 where its Unicode is later than 17.0); a value split by a raw zero-width space aborts the render guard, named '${z##*|}'; SENSITIVITY — the scan finds both definitions and $nr reads, and the list holds $pm members and $pnm near misses"
   else
-    FAIL "M10h: the class texts occur $ncf and $nvs time(s) in the script (want 1 each) and $lit time(s) in function bodies (want 0); read by$rd ($nr, want _guard_fold_invisible and _build_source_hits, two each); the zero-width split page reads '$z' (want 1 and '$M10_VPRJ'); of $pm members the fold drops $pfd and the awk lines $pad (want all), of $pnm near misses the fold keeps $pfk and the awk lines $pak (want all); the host's perl names $phx code point(s) outside the list (want 0, -1 or -2)"
+    FAIL "M10h: the class texts occur $ncf and $nvs time(s) in the script (want 1 each) and $lit time(s) in function bodies (want 0); read by$rd ($nr, want _guard_fold_invisible alone, two); _GUARD_LABEL_AWK carries them $lc and $lv time(s) (want 1 each); the zero-width split page reads '$z' (want 1 and '$M10_VPRJ'); of $pm members the fold drops $pfd and the awk lines $pad (want all), of $pnm near misses the fold keeps $pfk and the awk lines $pak (want all); the host's perl names $phx code point(s) outside the list (want 0, -1 or -2)"
   fi
 }
 m10h_assert
@@ -9196,7 +9197,7 @@ fi
 # construction: perl invoked through a variable or by a path (`$PERL`, `/usr/bin/perl`),
 # and a change that removes one program while adding another, because it compares a count
 # and not a set.
-S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl _pd_perl _er_perl'
+S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _guard_source_bytes _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl _pd_perl _er_perl'
 S15I_RE='(^|[[:space:](|;`$])perl[[:space:]]+-'
 s15_perl_lines() { # <file> -> the number of non-comment lines that invoke perl by name
   local line t n=0
@@ -9919,7 +9920,7 @@ echo "The approval collection — ADR-029, built by #719:"
 # Every verdict from S0 through T8a grades the gate, its projections and the coordination notice
 # whatever body S2 holds, and all of them must still hold under the new one. S15i lists
 # _digest_of, a perl program, and _pd_perl and _er_perl, the one-line helpers holding the
-# planning-days and erasure perl programs, and S17h counts the seventeen perl-invoking lines that
+# planning-days and erasure perl programs, and S17h counts the eighteen perl-invoking lines that
 # list implies. S9b reads both push paths, cmd_update and cmd_publish, each calling this version's
 # gate directly, and S10 reads the two guards' parsed bodies for the gate's identifiers. S6a–S6c
 # are among the arms counted.
@@ -10346,10 +10347,10 @@ SA17H_NFN=0; for sad in $S15I_FNS; do SA17H_NFN=$((SA17H_NFN+1)); done
 SA17H_NLINE="$(s15_perl_lines "$SELF_PUBLISH")"
 printf 'digest=4294967295-1234\nconfirmed=2027-06-01T00:00:00Z\n' > "$WORK/sa17h.rec"
 SA17H_CRC="$(_record_digest "$WORK/sa17h.rec")"
-if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 17 ] && [ "$SA17H_NLINE" -eq 17 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
-  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 17 and the script has 17 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
+if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 18 ] && [ "$SA17H_NLINE" -eq 18 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
+  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 18 and the script has 18 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
 else
-  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 17 and 17), CRC parse '$SA17H_CRC'"
+  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 18 and 18), CRC parse '$SA17H_CRC'"
 fi
 
 # ── S18a — MUST REFUSE. Ten lines the grammar must not admit, each refused with nothing printed:
@@ -27358,13 +27359,13 @@ for l19c in label exact; do l19p_assert "L19p-$l19c" "$l19c"; done
 
 # ── L19q — L8's predicate list carries every function the source check adds, so its one-home seam covers them.
 l19q_miss=""
-for l19f in _field_class_values _build_source_hits require_clean_build_sources; do
+for l19f in _field_class_values _build_source_hits require_clean_build_sources _guard_source_bytes _guard_source_key _guard_label_lines; do
   case " $L8_PREDICATES " in *" $l19f "*) ;; *) l19q_miss="$l19q_miss$l19f " ;; esac
 done
 if [ -n "$l19q_miss" ]; then
   FAIL "L19q: L8_PREDICATES does not name ${l19q_miss% } — a selector written into a source-check function would be a second home L8 never reads"
 else
-  PASS "L19q: L8_PREDICATES names every source-check function (_field_class_values _build_source_hits require_clean_build_sources), so L8 grades them for a copied selector"
+  PASS "L19q: L8_PREDICATES names every source-check function and every read it shares with the page guard (_field_class_values _build_source_hits require_clean_build_sources _guard_source_bytes _guard_source_key _guard_label_lines), so L8 grades them for a copied selector"
 fi
 
 # ── L19r — a present, readable model contributes its values whatever its age or entry structure (F8): a stale
@@ -27476,22 +27477,29 @@ l19u_assert "L19u"
 # ── L19v — the declared residuals, each asserted so a change that closes one updates its declaration rather
 # than leaving it stale: a calendar-valid date carried with other words; a trip with no bound artifact present
 # (D-NEW-3); a word between the selector and its colon; a label mid-line; a label whose colon is a dash, in
-# either spelling (S7-04); a number joined by three characters or by a comma (S7-04); a value-source line the
-# guard's profile parse does not read as a label, which harvests nothing — in a traveller file, a task box, a
-# full-width colon, and (S7P3-01) a narrow no-break space before the colon, a numbered, blockquote or heading
-# marker, and a word joiner inside the label, each of these five written on the plain line L19c-harvest-plain
-# stops on, so the form is the only difference; a person reference written in quotes, so not a minted id, which
+# either spelling (S7-04); a number joined by three characters or by a comma (S7-04); a value-source line whose label
+# the check does not read, which gives no value — in a traveller file, a label in a table cell and one in a code
+# span; a person reference written in quotes, so not a minted id, which
 # is named in a note and whose record is not read (an unresolved value source); a label behind a marker the strip
 # does not name (a code span); and, as the folding's own boundary, a look-alike outside it (the Braille pattern
 # blank, U+2800, before the colon — the Hangul filler this arm read before is default-ignorable, so the folding
 # drops it and L19x-di-all grades it) and digits of another script (Devanagari).
+# THE OTHER L19v-harvest ARMS STOP (#2408). A value-source line is read for its label as a bound line is, folded and
+# stripped of the same markers and emphasis, so each form S7P3-01 measured gives its value, and the bound file
+# carrying its number stops the publish: a narrow no-break space or a no-break space before the colon, a word joiner
+# inside the label, a numbered, blockquote or heading marker, a task box, a full-width or an escaped colon, emphasis
+# by one `*` or by `__`, the narrow no-break space in a person record, and the word joiner in the model's second
+# label. Each line is the plain line L19c-harvest-plain stops on but for its form. Seven of these ids are kept from
+# when the shape was a declared residual.
 L19HV='Ruritania, document no. X1234567'
 l19_harvest_put() { # <trip_dir> <the traveller file's value line> -> that line in the traveller file, its number in a bound file
   l19_put "$1" "$L19_PROFILE" '---' '---' '# Rowan' '' "$2"
   l19_put "$1" "$L19B1" '# Trip' '' 'Bring X1234567 to the desk.'
 }
-l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harvest|harvestcolon|harvestspace|harvestnum|harvestquote|harvesthead|harvestinvis|quoted|marker|blank|deva>
-  local d nt="" hb=""; d="$(l19_trip "l19v-$2")"
+L19V_FORMS='harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis harvestnbsp harvestem harvestund harvestesc harvestrec harvestmodel'
+L19V_REST='date none interposed midline emdash dash sep3 comma harvestcell harvestcode quoted marker blank deva'
+l19v_assert() { # <id> <one of L19V_FORMS, which stop, or of L19V_REST, the declared residuals, which pass>
+  local d nt="" hb="" hf="$L19_PROFILE" sel="$L19S1"; d="$(l19_trip "l19v-$2")"
   case "$2" in
     date)       l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' "- **${L19S1}:** United States, expires 2031-04-12"
                 l19_put "$d" "$L19B2" '# Itinerary' '' 'Alex: passport expiry 2031-04-12' ;;
@@ -27504,15 +27512,24 @@ l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harv
                 l19_put "$d" "$L19B1" '# Trip' '' 'Ref 1234 - 5678 on file.' ;;
     comma)      l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' "- **${L19S1}:** Ruritania, document no. 12345678"
                 l19_put "$d" "$L19B1" '# Trip' '' 'Ref 1234,5678 on file.' ;;
-    harvest)    l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' "- [ ] **${L19S1}:** Ruritania, document no. X1234567"
-                l19_put "$d" "$L19B1" '# Trip' '' 'Bring X1234567 to the desk.' ;;
-    harvestcolon) l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' "- **${L19S1}$(printf '\357\274\232')** Ruritania, document no. X1234567"
-                l19_put "$d" "$L19B1" '# Trip' '' 'Bring X1234567 to the desk.' ;;
+    harvest)      l19_harvest_put "$d" "- [ ] **${L19S1}:** $L19HV" ;;
+    harvestcolon) l19_harvest_put "$d" "- **${L19S1}$(printf '\357\274\232')** $L19HV" ;;
     harvestspace) hb='e2 80 af'; l19_harvest_put "$d" "- ${L19S1}$(printf '\342\200\257'): $L19HV" ;;
     harvestnum)   l19_harvest_put "$d" "1. ${L19S1}: $L19HV" ;;
     harvestquote) l19_harvest_put "$d" "> ${L19S1}: $L19HV" ;;
     harvesthead)  l19_harvest_put "$d" "### ${L19S1}: $L19HV" ;;
     harvestinvis) hb='e2 81 a0'; l19_harvest_put "$d" "- ${L19S1:0:4}$(printf '\342\201\240')${L19S1:4}: $L19HV" ;;
+    harvestnbsp)  hb='c2 a0'; l19_harvest_put "$d" "- ${L19S1}$(printf '\302\240'): $L19HV" ;;
+    harvestem)    l19_harvest_put "$d" "- *${L19S1}:* $L19HV" ;;
+    harvestund)   l19_harvest_put "$d" "- __${L19S1}:__ $L19HV" ;;
+    harvestesc)   l19_harvest_put "$d" "- ${L19S1}\\: $L19HV" ;;
+    harvestrec)   hb='e2 80 af'; hf="${_GUARD_PERSON_STORE:-people}/psn-a9c6.md"; l19_harvest_put "$d" '- Interests: markets'
+                  l19_put "$d" "$L19_PROFILE" '---' "${_GUARD_REF_KEY:-person}: psn-a9c6" '---' '# Rowan'
+                  l19_put "$d" "$hf" '---' '---' '# Rowan' '' "- ${L19S1}$(printf '\342\200\257'): $L19HV" ;;
+    harvestmodel) hb='e2 81 a0'; hf="$L19_MODEL"; sel="$L19S2"; l19_harvest_put "$d" '- Interests: markets'
+                  l19_put "$d" "$hf" '# Traveler Model [DERIVED]' '' '## Rowan' "- ${L19S2:0:4}$(printf '\342\201\240')${L19S2:4}: $L19HV" ;;
+    harvestcell)  l19_harvest_put "$d" "| ${L19S1}: | $L19HV |" ;;
+    harvestcode)  l19_harvest_put "$d" "- \`${L19S1}\`: $L19HV" ;;
     quoted)     l19_put "$d" "$L19_PROFILE" '---' "${_GUARD_REF_KEY:-person}: \"psn-a9c4\"" '---' '# Rowan' '' '- Interests: markets'
                 l19_put "$d" "${_GUARD_PERSON_STORE:-people}/psn-a9c4.md" '---' '---' '# Rowan' '' "- **${L19S1}:** Ruritania, document no. X2468135"
                 l19_put "$d" "$L19B1" '# Trip' '' 'Bring X2468135 to the desk.'; nt="|a person reference that is not a minted id" ;;
@@ -27522,17 +27539,20 @@ l19v_assert() { # <id> <date|none|interposed|midline|emdash|dash|sep3|comma|harv
                 l19_put "$d" "$L19B1" '# Trip' '' "Ref $(printf '\340\245\247\340\245\250\340\245\251\340\245\252\340\245\253\340\245\254\340\245\255\340\245\256') on file." ;;
   esac
   if [ -n "$hb" ]; then
-    case " $(LC_ALL=C od -An -v -tx1 "$d/$L19_PROFILE" | tr -s ' \n' '  ') " in
+    case " $(LC_ALL=C od -An -v -tx1 "$d/$hf" | tr -s ' \n' '  ') " in
       *" $hb "*) ;;
-      *) FAIL "$1: fixture integrity — the planted traveller file does not carry the bytes $hb its shape names, so this arm would not grade that form. VERDICT WITHHELD"; return 0 ;;
+      *) FAIL "$1: fixture integrity — the planted value source does not carry the bytes $hb its shape names, so this arm would not grade that form. VERDICT WITHHELD"; return 0 ;;
     esac
   fi
-  l19_assert "$1" "the declared residual '$2' holds: this shape passes the source check, as declared at the function and in the PR" "$d" 0 "Source check:$nt" "STOPPED"
+  case " $L19V_FORMS " in
+    *" $2 "*) l19_assert "$1" "a value-source line is read for its label as a bound line is, so the form '$2' gives its value, and the bound file carrying its number stops the publish, matched exactly" "$d" 1 "SOURCE CHECK STOPPED|$L19B1 line 3|$sel value, matched exactly" "X1234567|Ruritania" ;;
+    *) l19_assert "$1" "the declared residual '$2' holds: this shape passes the source check, as declared at the function and in the PR" "$d" 0 "Source check:$nt" "STOPPED" ;;
+  esac
 }
-for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker blank deva; do l19v_assert "L19v-$l19c" "$l19c"; done
+for l19c in $L19V_REST $L19V_FORMS; do l19v_assert "L19v-$l19c" "$l19c"; done
 # ── L19c-harvest-plain — the control for the harvest arms above: the same value line written in the field
 # grammar's own form, `- <selector>: …`, is harvested, and the bound file carrying its number stops, matched
-# exactly. Each harvest arm differs from this trip by its label's form alone, so its pass is that form's.
+# exactly. Each harvest arm differs from this trip by its label's form alone, so its verdict is that form's.
 l19c_harvest_assert() { # <id>
   local d; d="$(l19_trip l19c-harvest-plain)"
   l19_harvest_put "$d" "- ${L19S1}: $L19HV"
@@ -28292,6 +28312,238 @@ l19v0x_assert "L19i-v0-esckey-plain" esckey-plain stop1
 l19v0x_assert "L19v-v0-ls" ls declared2
 l19v0x_assert "L19i-v0-ls-plainid" ls-plainid stop2
 
+# ── L19i-line-* — a front-matter stop names the line (#2408). The message carries the first line of each file that
+# failed the check, by the file's place in name order for a traveller file, or by its minted id for a person record,
+# and never a file name, the line's text or a value: a second traveller file's third line; the first of two failing
+# lines in one file; one line for each of two failing files; a line of a file with no front matter; the line a value
+# sits on, below an empty key; a person record's line; and the same line under CRLF endings. A file whose lines end in
+# a carriage return alone fails on its bytes, before any line is read, so its stop names no line.
+l19line_trip() { # <name> <case> -> trip dir: a traveller file or a person record that fails the front-matter check on a known line
+  local d f1 st="${_GUARD_PERSON_STORE:-people}" rk="${_GUARD_REF_KEY:-person}" mk="${_GUARD_MERGE_KEY:-merged-into}"
+  d="$(l19_trip "$1")"; f1="$(dirname "$L19_PROFILE")/cleo.md"
+  l19_put "$d" "$L19B1" '# Trip' '' 'A quiet week by the sea.'
+  case "$2" in
+    second|crlf|lonecr)
+            l19_put "$d" "$f1" '---' 'name: Cleo' '---' '# Cleo'
+            l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' "  $rk: psn-a9f1" '---' '# Rowan' ;;
+    many)   l19_put "$d" "$L19_PROFILE" '---' "'name': Rowan" 'trip: zq-2031' "  $rk: psn-a9f1" '---' '# Rowan' ;;
+    two)    l19_put "$d" "$f1" '---' "$rk : psn-a9f1" '---' '# Cleo'
+            l19_put "$d" "$L19_PROFILE" '---' 'name: Rowan' "  $rk: psn-a9f1" '---' '# Rowan' ;;
+    v0)     l19_put "$d" "$L19_PROFILE" '# Rowan' '' 'Likes window seats.' 'Travels with psn-a9f1 this year.' ;;
+    below)  l19_put "$d" "$L19_PROFILE" '# Rowan' '' "$rk:" '' '# the lead traveller' '  - "\x70sn-a9f1"' ;;
+    record) l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9f2" '---' '# Rowan'
+            l19_put "$d" "$st/psn-a9f2.md" '---' 'name: Rowan' 'trip: zq-2031' "\"$mk\": psn-a9f3" '---' '# Rowan' ;;
+  esac
+  case "$2" in
+    crlf)   LC_ALL=C awk '{ printf "%s\r\n", $0 }' "$d/$L19_PROFILE" > "$d/line.eol"; mv -f "$d/line.eol" "$d/$L19_PROFILE" ;;
+    lonecr) LC_ALL=C tr '\n' '\r' < "$d/$L19_PROFILE" > "$d/line.eol"; mv -f "$d/line.eol" "$d/$L19_PROFILE" ;;
+  esac
+  printf '%s' "$d"
+}
+l19line_assert() { # <id> <case> <what the message must name, or none>
+  local d no="psn-a9f1|psn-a9f3|zq-2031|rowan|cleo"; d="$(l19line_trip "l19line-$2" "$2")"
+  if [ "$3" = none ]; then
+    l19_assert "$1" "a file that fails on its bytes ($2) stops the publish naming no line, since none was read" "$d" 1 "SOURCE CHECK STOPPED|cannot be read as UTF-8 text|Nothing was published. Save it" "The first line the check could not read|$no"
+  else
+    l19_assert "$1" "a front-matter stop ($2) names the first line of each file that failed, never the file's name or the line's text" "$d" 1 "SOURCE CHECK STOPPED|Nothing was published. The first line the check could not read: $3. Save it" "$no"
+  fi
+}
+l19line_at() { # <case> -> what its message must name
+  case "$1" in
+    second|crlf) printf 'line 3 of traveler file 2 in name order' ;;
+    many)   printf 'line 2 of traveler file 1 in name order' ;;
+    two)    printf 'line 2 of traveler file 1 in name order; line 3 of traveler file 2 in name order' ;;
+    v0)     printf 'line 4 of traveler file 1 in name order' ;;
+    below)  printf 'line 6 of traveler file 1 in name order' ;;
+    record) printf 'line 4 of person record psn-a9f2' ;;
+    lonecr) printf 'none' ;;
+  esac
+}
+L19LINE_CASES='second many two v0 below record crlf lonecr'
+for l19c in $L19LINE_CASES; do l19line_assert "L19i-line-$l19c" "$l19c" "$(l19line_at "$l19c")"; done
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# L20 — the page guard reads a value source as the source check reads it (#2408). A plaintext publish runs both over
+# the same files: the source check takes the class from them and reads the files the build reads, and the page guard
+# takes it and reads the rendered page. They share one read of a reference (_guard_source_key) and of a label
+# (_guard_label_lines). Each arm here grades the page guard's side of it on the trips L19 grades the source check's
+# side on, with a derived model newer than every other file beside them, so the guard reaches the read the shape
+# names. An arm that sweeps a family names every shape that misread.
+#   L20-ref L20-shape L20-v0  a traveller file whose person reference might go unread: UNDETERMINED
+#   L20-rec L20-hop           the same of a person record's merge key, and of its merge target's
+#   L20-bytes                 a traveller file, record or target that cannot be read as UTF-8 text: UNDETERMINED
+#   L20-read                  a file saved with a UTF-8 byte-order mark, with CRLF endings, or with spaces or a tab
+#                             after a front-matter marker resolves, and the record's value is in class
+#   L20-pass                  the controls: no reference a reader could miss, so a determinate class without the value
+#   L20-declared              the tenth declared residual, which both checks read as carrying no reference
+#   L20-label-*               in each of the four places a value is read from, every label form the read takes puts
+#                             its own number in class, and no near miss does
+#   L20-page                  the guard's verdict on a page: the value a marked file's record holds, shown, is a hit;
+#                             a reference that might go unread is undetermined on a page that shows nothing
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "── Group L, L20 — the page guard reads a value source as the source check does (#2408)."
+
+L20OUT="$L19W/l20.out"; L20ERR="$L19W/l20.err"
+l20_in() { LC_ALL=C grep -qF -e "$2" "$1"; } # <file> <literal>
+l20_model() { # <trip_dir> <line…> -> the derived model, one entry holding those lines, newer than every file beside it
+  local d="$1"; shift
+  l19_put "$d" "$L19_MODEL" '# Traveler Model [DERIVED]' '' '## Rowan' '' "$@"
+  find "$d" -type f -exec touch -t 202001010000 {} +
+  touch -t 202001020000 "$d/$L19_MODEL"
+}
+l20_trip() { # <family:shape[:encoding]> -> the L19 trip of that shape with such a model beside it
+  local d n s="${1#*:}"; n="l20-$(printf '%s' "$1" | tr ':' '-')"
+  case "$1" in
+    ref:*)   d="$(l19ref_trip "$n" "$s")" ;;
+    shape:*) d="$(l19shape_trip "$n" "$s")" ;;
+    v0:*)    d="$(l19v0_trip "$n" "$s")" ;;
+    x:*)     d="$(l19v0x_trip "$n" "$s")" ;;
+    src:*)   d="$(l19src_trip "$n" "${s%%:*}" "${s#*:}")" ;;
+  esac
+  l20_model "$d" '- Interests: markets'
+  printf '%s' "$d"
+}
+l20_sweep_assert() { # <id> <undet|read|none> <the words the guard's reason carries, for undet> <what the family is> <item…>
+  local id="$1" want="$2" say="$3" what="$4" it d v rc n=0 bad=""; shift 4
+  for it in "$@"; do
+    d="$(l20_trip "$it")"; n=$((n + 1))
+    v="$(awk '$1 == "Bring" { print $2; exit }' "$d/$L19B1" 2>/dev/null)"
+    nonpublishable_values "$d" >"$L20OUT" 2>"$L20ERR" && rc=0 || rc=$?
+    if [ -z "$v" ]; then bad="${bad}[$it: its bound file names no value] "; continue; fi
+    case "$want:$rc" in
+      undet:2) l20_in "$L20ERR" "$say" || bad="${bad}[$it: undetermined, but not for this reason] "
+               ! l20_in "$L20ERR" rowan || bad="${bad}[$it: the reason names the traveller's file] " ;;
+      read:0)  l20_in "$L20OUT" "$v" || bad="${bad}[$it: read as clean, the record's value not in class] " ;;
+      none:0)  ! l20_in "$L20OUT" "$v" || bad="${bad}[$it: a record no reference reaches is in class] " ;;
+      *)       bad="${bad}[$it: rc=$rc] " ;;
+    esac
+  done
+  if [ -z "$L19S1" ] || [ -z "$L19B1" ] || [ "$n" -eq 0 ]; then
+    FAIL "$id: a declaration read nothing, or the family is empty (selector='$L19S1', bound='$L19B1', $n shapes). VERDICT WITHHELD"
+  elif [ -n "$bad" ]; then
+    FAIL "$id: of $n shapes where $what, the page guard misread: ${bad% }"
+  else
+    case "$want" in
+      undet) PASS "$id: in all $n shapes where $what, the page guard reads the class UNDETERMINED (rc=2) and says so without the file's name" ;;
+      read)  PASS "$id: in all $n shapes where $what, the page guard resolves the reference and holds the record's value in class" ;;
+      none)  PASS "$id: in all $n shapes where $what, the page guard reads a determinate class without the value of a record nothing references" ;;
+    esac
+  fi
+}
+L20_SWEEPS='ref shape v0 rec hop bytes read pass declared'
+l20_run() { # <runner: nothing, or md_flips and its subject> <sweep> — one sweep's arm, spelled once for the arm and its registration
+  local run="$1" id="L20-$2" w what it; [ -z "$run" ] || run="$run $id"
+  case "$2" in
+    ref)   w="undet"; what="a traveller file's person key is written where the reader does not see it"
+           it='ref:blanklead ref:indent ref:tab ref:spacecolon ref:dquote ref:squote ref:list ref:list0 ref:gap' ;;
+    shape) w="undet"; what="a traveller file's front matter is not plain key lines"
+           it='shape:flow shape:qkey shape:tag shape:anchor shape:esc shape:dup shape:merge shape:dots shape:ls shape:ps shape:nel shape:lscomment shape:seq shape:nospace' ;;
+    v0)    w="undet"; what="a traveller file with no front matter on its first line might carry a reference"
+           it='v0:flow1 v0:prose v0:key v0:esc-key v0:esc-indent v0:esc-tab v0:esc-spacecolon v0:esc-dquote v0:esc-squote v0:esc-list v0:esc-list0 v0:esc-list0tab v0:esc-dash v0:esc-gap v0:dash4 x:ord x:esckey-plain x:ls-plainid' ;;
+    rec)   w="undet"; what="a person record's merge key might go unread"
+           it='ref:stub-indent ref:stub-blanklead shape:stub-flow shape:stub-qkey v0:stub-flow1 v0:stub-prose v0:stub-key v0:stub-esc' ;;
+    hop)   w="undet"; what="a merge target's own merge key might go unread"
+           it='shape:hop-flow shape:hop-qkey v0:hop-flow1 v0:hop-prose v0:hop-key v0:hop-esc' ;;
+    bytes) w="undet"; what="a traveller file, a person record or a merge target cannot be read as UTF-8 text"
+           it='src:order:16le src:order:mark16le src:order:nul src:order:lonecr src:person:16le src:person:lonecr' ;;
+    read)  w="read";  what="a file is saved with a UTF-8 byte-order mark, CRLF endings or a spaced front-matter marker"
+           it='src:order:utf8 src:order:bom8 src:order:crlf src:stub:utf8 src:stub:bom8 src:stub:crlf src:merge:crlf ref:mark-open ref:mark-close ref:mark-plain' ;;
+    pass)  w="none";  what="nothing in a file could be read as a reference"
+           it='ref:nokey ref:body ref:empty ref:body-indent ref:prefix ref:stub-body shape:nofm shape:nested shape:univ shape:comment shape:case shape:blank shape:tab shape:stub-nofm shape:hop-nofm v0:rule v0:prefix v0:otherkey v0:empty v0:reset v0:skip' ;;
+    declared) w="none"; what="the reference is written as the tenth declared residual states"
+           it='v0:decl-esc x:dupkey x:esckey x:ls' ;;
+  esac
+  # shellcheck disable=SC2086  # the runner and the shape list are word lists by construction
+  $run l20_sweep_assert "$id" "$w" "$(l20_say "$2")" "$what" $it
+}
+l20_say() { # <sweep> -> the words its reason carries
+  case "$1" in
+    rec) printf "might hold a '%s:' key this guard cannot read (line " "${_GUARD_MERGE_KEY:-merged-into}" ;;
+    hop) printf "might hold a second '%s:' hop this guard cannot read" "${_GUARD_MERGE_KEY:-merged-into}" ;;
+    bytes) printf 'cannot be read as UTF-8 text with LF or CRLF line endings' ;;
+    *)   printf "might hold a '%s:' reference this guard cannot read (line " "${_GUARD_REF_KEY:-person}" ;;
+  esac
+}
+for l20c in $L20_SWEEPS; do l20_run "" "$l20c"; done
+
+# The label forms: the thirteen the wide read takes, and seven near misses it does not, each line with its own number.
+l20_lines() { # <selector> <forms|near> -> one value-source line per form, numbered X1<nn>5827 or X2<nn>5827
+  local s="$1" a="${1:0:4}" b="${1:4}" i=0 f k=1
+  set -- "- $s$(printf '\342\200\257'):" "- $s$(printf '\302\240'):" "- $a$(printf '\342\201\240')$b:" "1. $s:" "> $s:" "### $s:" "- *$s:*" "- __${s}:__" \
+         "- $s\\:" "- $s$(printf '\357\274\232')" "- [ ] $s:" "2) $s:" "> - 1. $s:" "$2"
+  if [ "${14}" = near ]; then
+    k=2; set -- "| $s: |" "- \`$s\`:" "- $s country:" "- $s —" "Alex — $s:" "- [$s]:" "-$s:" near
+  fi
+  while [ "$#" -gt 1 ]; do i=$((i + 1)); printf '%s Ruritania, document no. X%s%02d5827\n' "$1" "$k" "$i"; shift; done
+}
+l20_label_assert() { # <id> <profile|record|model|documents>
+  local id="$1" d sel="$L19S1" at="a traveller file" f st="${_GUARD_PERSON_STORE:-people}" rk="${_GUARD_REF_KEY:-person}" rc v miss="" extra="" nf=0 nn=0
+  d="$(l19_trip "l20-label-$2")"; l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' '- Interests: markets'
+  l20_model "$d" '- Interests: markets'; f="$d/$L19_PROFILE"
+  case "$2" in
+    record) at="a person record"; f="$d/$st/psn-a9f4.md"; l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9f4" '---' '# Rowan'; l19_put "$d" "$st/psn-a9f4.md" '---' '---' '# Rowan' '' ;;
+    model)     at="the model, under its first label"; f="$d/$L19_MODEL" ;;
+    documents) at="the model, under its second label"; f="$d/$L19_MODEL"; sel="$L19S2" ;;
+  esac
+  { l20_lines "$sel" forms; l20_lines "$sel" near; } >> "$f"
+  find "$d" -type f -exec touch -t 202001010000 {} +; touch -t 202001020000 "$d/$L19_MODEL"
+  nonpublishable_values "$d" >"$L20OUT" 2>"$L20ERR" && rc=0 || rc=$?
+  for v in $(LC_ALL=C grep -oE 'X[12][0-9]{6}' "$f"); do
+    case "$v" in
+      X1*) nf=$((nf + 1)); l20_in "$L20OUT" "$v" || miss="$miss$v " ;;
+      X2*) nn=$((nn + 1)); ! l20_in "$L20OUT" "$v" || extra="$extra$v " ;;
+    esac
+  done
+  if [ -z "$sel" ] || [ "$nf" -ne 13 ] || [ "$nn" -ne 7 ]; then
+    FAIL "$id: fixture integrity — the value source holds $nf form(s) and $nn near miss(es) of the selector '$sel' (want 13 and 7). VERDICT WITHHELD"
+  elif [ "$rc" -ne 0 ]; then
+    FAIL "$id: the page guard read the class rc=$rc, want 0: $(head -n 1 "$L20ERR" | cut -c1-200)"
+  elif [ -n "$miss$extra" ]; then
+    FAIL "$id: in $at, the page guard's class lacks the value of form(s) ${miss:-none }and holds that of near miss(es) ${extra:-none}— the number's second and third digits are the form's place in l20_lines"
+  else
+    PASS "$id: in $at, all $nf label forms put their value in the page guard's class, and none of $nn near misses does"
+  fi
+}
+for l20c in profile record model documents; do l20_label_assert "L20-label-$l20c" "$l20c"; done
+
+l20_page_assert() { # <id>
+  local id="$1" d1 d2 shown="$L19W/l20-shown.html" plain="$L19W/l20-plain.html" a b c
+  local w='The week starts at the market by the harbour, goes on to the old lighthouse, and ends with a slow dinner by the sea.'
+  d1="$(l20_trip src:order:bom8)"; d2="$(l20_trip ref:indent)"
+  printf '<!doctype html><html><body><p>%s</p></body></html>\n' "$w" > "$plain"
+  printf '<!doctype html><html><body><p>%s</p><p>%s</p></body></html>\n' "$w" 'Ruritania, document no. X1234567' > "$shown"
+  verify_publishable_content "$shown" "$d1" >/dev/null 2>&1 && a=0 || a=$?
+  verify_publishable_content "$plain" "$d1" >/dev/null 2>&1 && b=0 || b=$?
+  verify_publishable_content "$plain" "$d2" >/dev/null 2>&1 && c=0 || c=$?
+  if [ "$a $b $c" = "1 0 2" ]; then
+    PASS "$id: a page showing the value a marked traveller file's record holds aborts as a hit (rc=1), the same trip's page without it passes (rc=0), and a page beside a reference that might go unread aborts as undetermined (rc=2)"
+  else
+    FAIL "$id: the three pages read rc=$a, $b and $c, want 1, 0 and 2 — the page guard's verdict does not follow the read it shares with the source check"
+  fi
+}
+l20_page_assert "L20-page"
+
+# ── L20's ARMED-RED controls: each read put back to what it was turns the arm that names it red.
+l20_m_ref()  { l18_rewrite nonpublishable_values '_guard_source_key "$pf"' '_guard_frontmatter_key "$pf"'; }
+l20_m_rec()  { l18_rewrite nonpublishable_values '_guard_source_key "$rfile"' '_guard_frontmatter_key "$rfile"'; }
+l20_m_hop()  { l18_rewrite nonpublishable_values '_guard_source_key "$rtarget"' '_guard_frontmatter_key "$rtarget"'; }
+l20_m_bytes() { l18_rewrite _guard_source_key '_guard_source_bytes "$1" || return 1' ':'; }
+l20_m_lab()  { l18_rewrite "$1" "_guard_label_lines \"\$$2\" \"\$$3\"" "cat \"\$$2\""; }
+l20_m_line() { l18_rewrite _guard_source_key 'if (!bad) bad = NR' 'bad = NR'; }
+l20_mut_sweep() { l20_run "" "$1"; }
+l18_mut_assert "L20-ref-mut" "the traveller file's reference read by the front-matter reader alone" l20_m_ref l20_mut_sweep ref
+l18_mut_assert "L20-read-mut" "the traveller file's reference read by the front-matter reader alone" l20_m_ref l20_mut_sweep read
+l18_mut_assert "L20-rec-mut" "the person record's merge key read by the front-matter reader alone" l20_m_rec l20_mut_sweep rec
+l18_mut_assert "L20-hop-mut" "the merge target's merge key read by the front-matter reader alone" l20_m_hop l20_mut_sweep hop
+l18_mut_assert "L20-bytes-mut" "the byte test taken out of the shared reference read" l20_m_bytes l20_mut_sweep bytes
+l18_mut_assert "L20-label-mut-profile" "the traveller file parsed as written" "l20_m_lab nonpublishable_values pf pfields" l20_label_assert "L20-label-mut-profile" profile
+l18_mut_assert "L20-label-mut-record" "the person record parsed as written" "l20_m_lab nonpublishable_values rfile rfields" l20_label_assert "L20-label-mut-record" record
+l18_mut_assert "L20-label-mut-model" "the model parsed as written" "l20_m_lab nonpublishable_values model mfields" l20_label_assert "L20-label-mut-model" model
+l18_mut_assert "L20-page-mut" "the traveller file's reference read by the front-matter reader alone" l20_m_ref l20_page_assert "L20-page-mut"
+l18_mut_assert "L19v-mut-harvest" "the source check's value sources parsed as written" "l20_m_lab _field_class_values fc_f fc_sels" l19v_assert "L19v-mut-harvest" harvestspace
+l18_mut_assert "L19i-line-mut" "the last failing line kept in place of the first" l20_m_line l19line_assert "L19i-line-mut" many "$(l19line_at many)"
+
 # ── ARMED-RED controls for L19: each arm under the mutation its design row names reports pass=0 fail=1.
 l19_m_noexact()  { l18_rewrite _build_source_hits 'if (exact_hit(i, nl, ld, lt))' 'if (0)'; }
 l19_m_nolabel()  { l18_rewrite _build_source_hits 'if (label_hit(lab, S[i]))' 'if (0)'; }
@@ -28359,7 +28611,7 @@ md_flips require_clean_build_sources "L19s-two" l19s_assert "L19s-two" two
 md_flips refuse_group_only_render "L19s-three" l19s_assert "L19s-three" three
 for l19c in email phone docno; do md_flips require_clean_build_sources "L19t-$l19c" l19t_assert "L19t-$l19c" "$l19c"; done
 md_flips require_clean_build_sources "L19u" l19u_assert "L19u"
-for l19c in date none interposed midline emdash dash sep3 comma harvest harvestcolon harvestspace harvestnum harvestquote harvesthead harvestinvis quoted marker blank deva; do md_flips require_clean_build_sources "L19v-$l19c" l19v_assert "L19v-$l19c" "$l19c"; done
+for l19c in $L19V_REST $L19V_FORMS; do md_flips require_clean_build_sources "L19v-$l19c" l19v_assert "L19v-$l19c" "$l19c"; done
 md_flips require_clean_build_sources "L19c-harvest-plain" l19c_harvest_assert "L19c-harvest-plain"
 for l19c in stop-242:'07 2019 55':stop stop-422:'2031 55 12':stop stop-224:'55 12 2031':stop stop-24:'19 2031':stop \
             skip-ymd:2031-03-15:skip skip-dmy:15/03/2031:skip skip-dmy-dot:31.12.2031:skip skip-mdy:03/15/2031:skip \
@@ -28454,6 +28706,10 @@ md_flips require_clean_build_sources "L19v-v0-esckey" l19v0x_assert "L19v-v0-esc
 md_flips require_clean_build_sources "L19i-v0-esckey-plain" l19v0x_assert "L19i-v0-esckey-plain" esckey-plain stop1
 md_flips require_clean_build_sources "L19v-v0-ls" l19v0x_assert "L19v-v0-ls" ls declared2
 md_flips require_clean_build_sources "L19i-v0-ls-plainid" l19v0x_assert "L19i-v0-ls-plainid" ls-plainid stop2
+for l19c in $L19LINE_CASES; do md_flips require_clean_build_sources "L19i-line-$l19c" l19line_assert "L19i-line-$l19c" "$l19c" "$(l19line_at "$l19c")"; done
+for l20c in $L20_SWEEPS; do l20_run "md_flips nonpublishable_values" "$l20c"; done
+for l20c in profile record model documents; do md_flips nonpublishable_values "L20-label-$l20c" l20_label_assert "L20-label-$l20c" "$l20c"; done
+md_flips verify_publishable_content "L20-page" l20_page_assert "L20-page"
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # I6 — list reports build-to-published: whether the page as last pushed is the newest local build, by content
