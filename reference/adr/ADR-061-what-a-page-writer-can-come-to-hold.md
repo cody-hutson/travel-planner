@@ -36,10 +36,10 @@ the lines those labels open left out. That decides what the agent is **given**. 
 `Documents`, and the validator compares both with the files the site build reads, and reports entry
 advisories by the traveller's nationality. No spoke, hub or ideation prompt uses either.
 
-**What the source check does.** Before every push, `scripts/publish-trip-site.sh` takes the recorded
-values from the traveller files, the person records and the model, and stops where a file the build
-reads carries one, by its label or exactly. It does not see an ordinary word, such as a country,
-restated without its label. The validator's reading is what covers that today.
+**What the source check does.** Before every push that carries a page, `scripts/publish-trip-site.sh`
+takes the recorded values from the traveller files, the person records and the model, and stops where
+a file the build reads carries one, by its label or exactly. It does not see an ordinary word, such
+as a country, restated without its label. The validator's reading is what covers that today.
 
 **What Claude Code documents.** Read on 2026-12-21 in its public pages, and **not observed here**:
 
@@ -100,8 +100,9 @@ restated without its label. The validator's reading is what covers that today.
 ## Decision
 
 **1 — The outcome.** No page writer comes to hold either value: not in what it is given, not through
-another agent's file, and not in what it can open. The test in `CLAUDE.md` § *Dispatching agents*
-decides who is a page writer, now and for every agent added later.
+another agent's file, and not in what it can open. What can still reach one is named in
+§ *Consequences*, *What stays open*. The test in `CLAUDE.md` § *Dispatching agents* decides who is a
+page writer, now and for every agent added later.
 
 **2 — The values leave the traveller model.** `outputs/traveler-model.md` carries neither. One
 dispatched step, the *documents step*, opens the source forms (each trip file and the person record it
@@ -138,12 +139,13 @@ can open a model that was not written under this decision: the verb reconciles f
 
 - In the reconcile that replaces such a model, a script takes out of it only the entries with no form
   behind them, chosen by heading and mark, and of each only its heading, its marks, its needs and its
-  desires. A `[THIRD-PARTY]` entry holds no more than that and is carried. One the operator supplied
-  for a traveller expected to file is named before the write and not carried (`ADR-049`).
+  desires. A `[THIRD-PARTY]` entry holds no more than that (`ADR-006`) and is carried. One the operator
+  supplied for a traveller expected to file is named before the write and not carried (`ADR-049`).
 - That run has nothing to compare with, so neither step signals a change, and it says so. It also shows
   the operator the entry-rules line of `trip-context.md`, to restate if it names a traveller's country.
-- An archived trip is not reconciled: it keeps its model and gains no documents file. Erasure still
-  reaches the values where they are.
+- An archived trip is not reconciled: it keeps its model and gains no documents file. An erasure there
+  takes the `Passport` answer out of the form and deletes the person record where there is one, but in
+  the model it replaces only the name, so a value in that model stays.
 
 **5 — A step under the limit can open only what it is named.** It has the tools and the files its step
 names, and every other tool call is refused.
@@ -238,11 +240,11 @@ step stays bound as that file's writer.
 - **What a person types in a shape the source check does not read,** which
   `reference/data-architecture.md` § 5.6 lists.
 - **The operator's own session.** It may have read a form, it writes the text of each dispatch, and it
-  takes the stops of Decisions 4, 6 and 7. Nothing here catches a run that skips its own stop. A
-  standing ruling puts verb runs outside the limit.
+  takes the stops of Decisions 4, 6 and 7. Nothing here catches a run that skips its own stop. Verb
+  runs are outside the limit: the operator ruled that safeguard 7 binds dispatched agents only.
 - **The harness.** The limit rests on documented behaviour that can change, which is why Decision 6
-  tests it in every run. What it adds to an agent at the start that a definition cannot leave out, a
-  managed policy file among them, is not read here.
+  tests it in every run. What it adds to an agent that a definition cannot leave out is not read here:
+  a managed policy file at the start, and an instruction file in a folder the agent works in.
 
 **What it costs.** One install line, and a planning step that stops until it is run. A limit that rests
 on a check before each call also needs a harness version that can refuse when the check fails. A
@@ -270,8 +272,12 @@ rebuild of the model takes one more dispatch.
   naming it stops every publish.
 - `ADR-008`: its account of three layers has the validator judging a paraphrase of a value it holds.
 - `ADR-015` Decision 5, marked when the documents step ships.
+- `ADR-021`: what removing the engine removes, if the install line puts anything outside its directory.
 - `skills/trip/SKILL.md` and `skills/trip-record/SKILL.md`: every dispatch, the signals a verb shows,
-  and the reach of an erasure. **The documents file cannot ship before erasure reaches it.**
+  and what an erasure takes out: today it takes neither value out of a model. **The documents file
+  cannot ship before an erasure takes the erased traveller's values out of it,** or they outlast it.
+- `scripts/publish-trip-site.sh`: the source check takes its values from the documents file as well,
+  and both its halves read what a limited step will read.
 - `scripts/project-traveler-data.sh`: its header line says every line so labelled is omitted, and must
   state the bound it meets.
 - `README.md` § *Install*: the line, how an update keeps it current, how to check it, and its removal.
@@ -283,6 +289,7 @@ enrichment prompt is split by role.
 
 - #2289 — the card: the gaps in the projection, and the routes weighed above.
 - #2154 — the projection, and the split of the enrichment dispatch.
+- #2220 — the operator's ruling of 2026-11-12 that safeguard 7 binds dispatched agents only.
 - #2407 — the source check, and its measurement over the example trips, which read no trip log.
 - [ADR-030](ADR-030-what-the-private-site-may-show.md) § 6, safeguards 6 and 7;
   [ADR-006](ADR-006-third-party-data-capture.md); [ADR-008](ADR-008-publish-content-guard.md);
