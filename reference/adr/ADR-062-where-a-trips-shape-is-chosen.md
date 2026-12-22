@@ -10,8 +10,8 @@
 - **What this record is not.** It builds nothing, so no verb, file, class row or check exists
   because of it. The verb's name, the file's form and the prompts belong to the change that builds
   them (`ADR-042`). How a trip records several stays or a drive, and what its planning days are
-  worked out from, is the decision on #2786. What a change of stay has to gain is the plans' own
-  rule.
+  worked out from, is the decision on #2786. What a change of stay has to gain is a rule the plans
+  do not have yet (*Consequences*, item 2).
 
 ## Context
 
@@ -22,10 +22,10 @@ session only if somebody logs them.
 
 Three things bear on the choice.
 
-- **A trip with nothing booked cannot state its shape.** Its planning days are worked out from
+- **A trip with nothing booked often cannot state its shape.** Its planning days are worked out from
   flight legs, and its file has room for one stay and none for a drive.
-- **No agent looks for a place to sleep, or for what a night costs.** Every prompt takes the lodging
-  as given.
+- **No agent looks for a place to sleep, or for what a night costs.** Every prompt that uses the
+  lodging takes it as given.
 - **The group's page is built from the trip's file.** What may never be shown has to be kept out by
   whoever writes there (`ADR-030` § 5). And a heading the publish script does not know counts as
   part of the plan the approvers approve.
@@ -76,8 +76,7 @@ Three things bear on the choice.
 
 **Who writes the options**
 
-13. **A new agent.** Rejected: it would need all the hub is given, and one more limit kept in force
-    (`ADR-061` Decision 5).
+13. **A new agent.** Rejected: it would need all the hub is given, and is one more moving part.
 14. **The agent that ranks destinations.** Rejected: its question closes when a destination is
     chosen.
 15. **The hub, from what the research agents bring it.** Chosen.
@@ -87,7 +86,7 @@ Three things bear on the choice.
 16. **In the trip's file, or its mode notes.** Rejected: a reason can carry money, a need or a name,
     and the group's page is built from that file. The mode notes are replaced with the mode.
 17. **In the options file.** Rejected: a person who states a shape without seeing options has no
-    such file, so there would be two places to look.
+    such file, so the reason would not always be there.
 18. **In the trip log.** Chosen.
 
 ## Decision
@@ -184,8 +183,7 @@ The options are **one file in the trip, `outputs/trip-options.md`**: written by 
 **One act records a shape**, whether the person picked an option, combined two, or stated the shape
 without seeing any, and the destination with it where they state both. **Nothing is recorded without
 the person's say-so** on words that spell it out; how they give it is the entry point's to decide
-(`ADR-007`). Each part has one home, and the writer `CLAUDE.md` § *Write ownership* names, today
-`/trip-record`:
+(`ADR-007`). Each part has one home and that home's one writer, today `/trip-record`:
 
 | What | Where |
 |---|---|
@@ -197,7 +195,7 @@ Where they differ, the trip's file governs, and the plan's cost is the estimate'
 shape's idea replaces the last one, named first.
 
 The act says which of the four are still not stated. Turning every option down writes the log entry
-and leaves the shape open. No reason is supplied for a person who gave none.
+and leaves the shape as it was. No reason is supplied for a person who gave none.
 
 **"You choose" is an answer.** Said once the options have been shown, it takes the one the step
 recommends, and is recorded as the person's choice. Said sooner, it asks for the options, and the
@@ -210,8 +208,8 @@ planning agents read the four facts as fixed, booked or not.
 
 - **A new date, length, stay or way of travelling** is recorded as said, and is the shape from then
   on. No options are forced. The act names what the new value leaves open, each `locked` or `firmed`
-  event whose date in the plan on file no longer fits, and the planning verb the trip's mode admits.
-  It moves no event.
+  event whose date in the plan on file no longer fits, and the verb that plans for it, with the mode
+  change it needs, if any. It moves no event.
 - **A booking that falls through** changes a booking, not the shape. The choice stands until the
   person states another.
 - **Another primary destination** ends the stays and the way of travelling, which were chosen for
@@ -230,8 +228,8 @@ is recorded as § 8 says.
 ### 10. The shape and the look
 
 Both can be owed at once, and **neither waits for the other**. An act that names a next step gives
-the ways on to a plan before the look, because only the site waits for the look. A change of shape
-leaves the look as it is: a look is made for a destination (`ADR-060` §§ 5 and 6).
+the ways on to a plan before the look, because only the site waits for the look (`ADR-060` § 7). A
+change of shape leaves the look as it is: a look is made for a destination (`ADR-060` §§ 5 and 6).
 
 ### 11. The comparison of destinations
 
@@ -249,8 +247,8 @@ This one holds ways to do the chosen place, and carries costs.
 - **A replan no longer adds a day or moves a stay on request.** The new fact is recorded first.
 - **A changed destination clears the unbooked stays and journey,** which stand today. Two gaps stay.
   A booked stay left from the old place still counts, and so does any stay where the file was
-  changed by hand, so a plan can be built round it. And a replan asked for before the return to
-  DISCOVERY finds the old plan, so it is not stopped.
+  changed by hand, so a plan can be built round it. And `/trip replan` finds the old place's plan,
+  before the return to DISCOVERY and after it, so it is not stopped.
 - **A person gains one decision before the first plan,** and one act to record it. One who states
   the four facts with the destination gains neither.
 - **Some research is done twice:** the full plan researches the chosen trip afresh.
@@ -267,9 +265,11 @@ This one holds ways to do the chosen place, and carries costs.
      fields today, its request row in `CLAUDE.md` and the row that allows a plain edit, and the
      log's writer cell in `reference/data-architecture.md` § 1.1. After item 1, whose places it
      fills, and before item 6, or a pick has nowhere to go.
-  4. **What a changed destination does to the stays and the way of travelling,** in the same command
-     file, its closed list and its rule on overwriting included. Before item 8, because stays left
-     from the old place would pass the test.
+  4. **What a changed destination does to the stays, the way of travelling and the planning days,**
+     in the same command file, its closed list and its rule on overwriting included. It then reaches
+     the planning days, which `ADR-028` § 3 says it does not. After item 1, or the dates go with the
+     legs that held them, and before item 6, because stays left from the old place would stand in
+     every option, and pass the test.
   5. **The planning agents' reading of the four facts as fixed, the validator's report of a plan
      that departs from one, and the bound on `/trip replan` and `/trip reorder`.** Before item 6,
      because a person who settles a shape is owed a plan that keeps it.
@@ -277,7 +277,7 @@ This one holds ways to do the chosen place, and carries costs.
      the hub and the four that feed it, the depth of an option in their prompts, the lodging
      research, and `CLAUDE.md` § *Output Versioning*. **The file's class row, schema, lifecycle row,
      place in the erasure table and every count of the classes land with it, in one change,**
-     because the required checks hold them equal.
+     because the required checks hold all but the erasure table equal.
   7. **Each place that says what follows a chosen destination,** which gives the ways on: state the
      shape, see options, or plan where all four are stated. Examples: `/trip-new`, `/trip-record
      destination` and `mode`, the ideation agent's hand-off, `README.md`'s first-run list, and
@@ -285,7 +285,7 @@ This one holds ways to do the chosen place, and carries costs.
      is sent to a verb that is not there. None of them reads the test: `/trip plan` does.
   8. **The stop,** in `/trip plan` and in `/trip replan` with no plan, and what each declares it
      reads. Last, because until items 1, 3 and 6 are there nothing could clear it.
-- **Until those ship,** `/trip plan` runs as it does today.
+- **Until those ship,** every command runs as it does today.
 - **What stays open:** how many options are a few; how a person starts an act, typed or not; how
   facts stated before a trip exists reach it; and whether the group sees options before the pick,
   which would need a file with no cost and no need in it.
@@ -304,6 +304,6 @@ This record supersedes no part of an earlier one.
 - `ADR-049` Decision 1 — what is owed to content nothing can rebuild.
 - `ADR-051` — what a run nobody can answer writes.
 - `ADR-059` § 2 — the version of the plan the approvers approve.
-- `ADR-060` §§ 1, 2, 5 and 6 — the look, and the step that makes it.
+- `ADR-060` §§ 1, 2 and 5 to 7 — the look, and the step that makes it.
 - `ADR-061` Decisions 1 and 5 — what a page writer may be given and may open.
 - `CLAUDE.md` §§ *Modes* and *Write ownership*; `reference/data-architecture.md` §§ 1.1, 5.1 and 6.

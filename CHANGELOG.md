@@ -20,22 +20,23 @@ where they sleep in what order. It lands `Proposed`. What it decides:
   two, turn them all down, or say "you choose".
 - **What settled means.** All four facts are stated on the trip's own record. They need not be booked. A
   person who already knows them states them in one act and sees no options.
-- **Where it is kept.** The options go in one file that is never shown on the group's page. The choice
-  goes where the trip already keeps its dates and stays, and the reason goes in the trip log. An idea
-  turned down is not offered again unless its reason has changed.
+- **Where it is kept.** The options go in one file that is never shown on the group's page. The
+  choice goes in the trip's own record, each fact in one place, and the reason goes in the trip log.
+  An idea turned down is not offered again unless its reason has changed.
 - **What changes a settled shape.** Only the person. A replan or a reorder keeps to it.
 
 **The honest limits.** Once this is built, `/trip plan` will stop on a trip in DISCOVERY or
 ENRICHMENT until all four facts are stated, in an unattended run too. That includes a trip with its
 flights booked and nowhere to sleep stated. The stop will say what is missing and how to go on, and
 it may not ship before the step that clears it. `/trip replan` will stop in the same way where there
-is no plan to change, and a new date or stay will be recorded before a replan uses it. How a trip
-records several stays or a drive is decided separately. How many options are a few, and whether the
-group sees them before the pick, are left open.
+is no plan to change, and a new date or stay will be recorded before a replan uses it. One gap stays
+open: after the destination changes, `/trip replan` can still work from the old place's plan and is
+not stopped. How a trip records several stays or a drive is decided separately. How many options are
+a few, and whether the group sees them before the pick, are left open.
 
 **Size fence.** Read against `v0.89.0`, `CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists
 no row raised, new, lowered or dropped, and no file owes a row it lacks. `ADR-062` carries no row: at
-19,557 bytes it stands beneath the 20,000-byte on-demand floor. `reference/adr/README.md` grew 225
+19,840 bytes it stands beneath the 20,000-byte on-demand floor. `reference/adr/README.md` grew 225
 bytes to 30,626, beneath its row of 31,148.
 
 ## [0.89.0] — 2026-12-21 — Trip site maps show their background again
