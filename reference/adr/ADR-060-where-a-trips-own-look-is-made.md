@@ -258,5 +258,5 @@ here.
 - `ADR-059` — § 1, the one fence; § 2, the version of the plan; § 3, the organizer's confirmation.
 - `reference/site-layout-spec.md` — §§ 1–7, 9.1, 9.2 and 10.
 - `reference/data-architecture.md` — § 1.1 and § 5.1, the classes.
-- The operator's direction of 2026-11-21, on #2405, and the rulings of 2026-12-12 and 2026-12-21, on
-  #2747.
+- The operator's direction of 2026-11-21, on #2405; the rulings of 2026-12-12, in the description of the
+  milestone named above; and the rulings of 2026-12-21, on #2747.
