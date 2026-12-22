@@ -94,12 +94,17 @@ list of cases to tell apart, and what to do in each.
   being erased.
 - One case is still open: where a person erased earlier on a trip files a new form there and no
   roster row names it, the step still has that form deleted, after a warning that it may be the only
-  copy. Where that form points at a new saved record, running the erasure again with that record's
-  id deletes the record too.
+  copy. Where that form points at a new saved record, an erasure by that record's id also erases the
+  person on every other trip that carries the id, and deletes the record once the form is gone.
 - After forms are renamed by hand, two more are open. Where both of two copies of an erasure's form
   were renamed, the step points the row at each in turn and deletes neither. Where the roster has no
   path column, the step gives such a form its own name back, `travelers/per-<token>.md`, so look
-  first whether another file already has that name.
+  first whether another file already has that name: a plain rename replaces it.
+- An agent can take one step too loosely. An erasure that stopped is to be run again the way it was
+  run, and in one of three blind trials the agent gave the run by id without asking whether it had
+  been one. Where it had been run with `--third-party`, a run by id erases the person on their other
+  trips too, and that cannot be undone. The report before the prompt names each of those trips, so
+  read it before you type the id.
 
 Nothing enforces how an agent follows these three texts. `ER34` holds 37 clauses of them, each
 standing exactly once, and seven old wordings gone. It does not read the rest of the texts, and a
