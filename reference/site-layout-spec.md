@@ -1217,10 +1217,7 @@ When the user says "build the site" or "create the travel site":
    - Use them as design inspiration — not as templates to copy
    - Match or exceed the quality bar; adapt the aesthetic to the new destination
 
-3. **Design the destination aesthetic:**
-   - Choose a color palette that evokes the destination
-   - Design CSS-art landmark visuals specific to the location
-   - Select typography that fits the mood (editorial, elegant, destination-appropriate)
+3. **Give the page the trip's look**, as § *The trip's look* below says.
 
 4. **Build the full HTML site** as a single self-contained file:
    - All CSS inline (no external stylesheets except Google Fonts)
@@ -1234,6 +1231,14 @@ When the user says "build the site" or "create the travel site":
    - Content additions as the plan evolves
    - Section reordering
    - New features for this specific trip
+
+### The trip's look
+
+`ADR-060` decides that a trip's own look is made in a step of its own, which the build does not run. That step does not exist and no file holds a look, so the build still designs one. In IDEATION the page takes the neutral default § 7 declares. In a plan mode, design the destination aesthetic:
+
+- Choose a color palette that evokes the destination
+- Design CSS-art landmark visuals specific to the location
+- Select typography that fits the mood (editorial, elegant, destination-appropriate)
 
 ### Site References
 
