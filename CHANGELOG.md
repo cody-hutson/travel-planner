@@ -31,13 +31,13 @@ flights booked and nowhere to sleep stated. The stop will say what is missing an
 it may not ship before the step that clears it. `/trip replan` and `/trip reorder` will stop in the
 same way where there is no plan to change, and a new date or stay will be recorded before a replan
 uses it. Two gaps stay open after the destination changes: a flight or stay still booked for the old
-place counts as stated, and `/trip replan` can still work from the old place's plan and is not
-stopped. How a trip records several stays or a drive is decided separately. How many options are a
-few, and whether the group sees them before the pick, are left open.
+place counts as stated, and `/trip replan` and `/trip reorder` can still work from the old place's
+plan and are not stopped. How a trip records several stays or a drive is decided separately. How
+many options are a few, and whether the group sees them before the pick, are left open.
 
 **Size fence.** Read against `v0.89.0`, `CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists
 no row raised, new, lowered or dropped, and no file owes a row it lacks. `ADR-062` carries no row: at
-19,944 bytes it stands beneath the 20,000-byte on-demand floor. `reference/adr/README.md` grew 225
+19,931 bytes it stands beneath the 20,000-byte on-demand floor. `reference/adr/README.md` grew 225
 bytes to 30,626, beneath its row of 31,148.
 
 ## [0.89.0] — 2026-12-21 — Trip site maps show their background again

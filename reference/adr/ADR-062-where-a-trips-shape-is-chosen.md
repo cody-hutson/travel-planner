@@ -20,8 +20,6 @@ destinations. Once it is chosen, `/trip plan` goes straight to the day-by-day pl
 the two builds whole-trip options, no file holds one, and options made up in a chat reach the next
 session only if somebody logs them.
 
-Three things bear on the choice.
-
 - **A trip with nothing booked often cannot state its shape.** Its planning days are worked out from
   flight legs, and its file has room for one stay and none for a drive.
 - **No agent looks for a place to sleep, or for what a night costs.** Every prompt that uses the
@@ -172,7 +170,7 @@ question. Each is given of the travellers' answers what `ADR-030` § 6 and `ADR-
 The options are **one file in the trip, `outputs/trip-options.md`**: written by the hub,
 `accumulate-append`, `derived`, and `publish: internal`.
 
-- **Each run adds a dated set,** naming the destination it was made for. No earlier set is changed.
+- **Each run adds a dated set,** naming the destination it was made for.
 - **It names no traveller and states no traveller's need.** An option that does not fit somebody's
   dates says so and names nobody. An erasure still looks there, and should find nothing.
 - **It is never rendered.** Costs stay off every page (`ADR-030` § 2).
@@ -216,10 +214,10 @@ planning agents read the four facts as fixed, booked or not.
 - **Another primary destination** ends the stays, every origin's way of travelling and the option's
   idea, which were chosen for the old one, unless the person says it is the same place under another
   name. The act that records it names them, copies them into the trip log as they stand (`ADR-007`
-  § 2), and returns their places to not stated. The dates stand, wherever they were held. What is
-  booked, or may be, is named and left, since only the person can cancel it, and counts as stated
-  until they do. Where the mode says there is a plan, it is for the old place, so the act names the
-  return to DISCOVERY.
+  § 2), and returns their places to not stated. The dates stand, every origin's, wherever they were
+  held. What is booked, or may be, is named and left, since only the person can cancel it, and
+  counts as stated until they do. Where the mode says there is a plan, it is for the old place, so
+  the act names the return to DISCOVERY.
 - **A traveller who joins with other dates** changes their own window and nothing of the shape.
 - **A return to IDEATION** changes nothing.
 
@@ -251,7 +249,7 @@ This one holds ways to do the chosen place, and carries costs.
 - **A changed destination clears the unbooked stays and journey,** which stand today. Two gaps stay.
   A booking left from the old place still counts, and so does any stay where the file was
   changed by hand, so a plan can be built round it. And `/trip replan` finds the old place's plan,
-  before the return to DISCOVERY and after it, so it is not stopped.
+  before the return to DISCOVERY and after it, and `/trip reorder` before it, so neither is stopped.
 - **A person gains one decision before the first plan,** and one act to record it. One who states
   the four facts with the destination gains neither.
 - **Some research is done twice:** the full plan researches the chosen trip afresh.
