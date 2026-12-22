@@ -113,8 +113,10 @@ of `reference/data-model.md` § *Composition*, derives the documents line, and w
 
 - **It can write that file and nothing else,** held to it by the limit of Decisions 5 and 6. Decision
   7's reading does not cover it, because the values are its work. No other dispatched agent is given
-  the file or can open it. The operator opens it as they open the model. Its reply names travellers and
-  fields, never a value.
+  the file or can open it. The operator opens it as they open the model.
+- **Its findings reach the operator on every run,** changed or not. Its reply names each finding on the
+  field by traveller, finding and remedy, and each traveller whose documents line asks for an action,
+  and the run shows it. It never gives a value (`ADR-015` Decision 7).
 - **It signals its own changes.** It compares with the file it wrote last, and names the field that
   changed for a traveller, never the value. The run shows that beside the model's signals.
 - **It runs wherever the model is rebuilt,** or the run says that it did not.
@@ -122,20 +124,26 @@ of `reference/data-model.md` § *Composition*, derives the documents line, and w
   documents step, not through the reconciler. The rest of `ADR-015` stands.
 
 **3 — The step that writes the model never opens a source form.** A script places each answer in the
-source forms under the field that declares it, by its present or a former label, with the form it came
-from. An answer is its label's line and the lines that continue it; the title line is the `Name`, and
-the front matter's own keys are not answers. The step is handed every placed answer but `Passport` and
-any field a record keeps out of the model.
+source forms under its field, by its present or a former label, with the form it came from. The
+labels have one home, `reference/data-model.md` § *Field Scope* and § *Former labels*: a change that
+adds or renames a field writes it there, and the script reads it there. An answer is its label's line
+and the lines that continue it, and a line not plainly one of those is withheld; the title line is
+the `Name`, and the front matter's own keys are not answers. The step is handed every placed answer
+but `Passport` and any field a record keeps out of the model. It is also told what became of each
+form's person reference: none, followed, or not followed and why. A record that could not be read is
+undetermined, never empty.
 
 - **An answered line the script cannot place is withheld and named to the operator** by file and line,
-  without its content. The free text under *Anything else*, which has no label, is such a line.
+  without its content, before any step reads the model, and the run goes on. The free text under
+  *Anything else*, which has no label, is such a line.
 - So a value under a label the script does not know is withheld, not passed, and a need written off the
   form is reported, not lost. A value written into another field's answer goes on with it
   (§ *Consequences*, *Prose*).
 
 **4 — A model written before this is not read as clean.** Nothing in a body without a grammar can show
-that a value is absent, so the test is where the model came from. No step under the limit is given or
-can open a model that was not written under this decision: the verb reconciles first, or stops.
+that a value is absent, so the test is where the model came from, shown by a mark set in it when it is
+written and never by another file being there. No step under the limit is given or can open a model that
+was not written under this decision: the verb reconciles first, or stops.
 
 - In the reconcile that replaces such a model, a script takes out of it only the entries with no form
   behind them, chosen by heading and mark, and of each only its heading, its marks, its needs and its
@@ -178,10 +186,12 @@ files behind.
 
 **7 — What a limited step will read is read first.** Before any step Decision 5 binds runs, the whole
 text of its dispatch and every file it can open, the trip log and `trip-context.md` among them, are read
-by both halves of the source check, label and exact. A hit stops the dispatch and names the file, the
-line and the remedy, never the value. The remedy is the operator's edit to that line, because the
-answer's home is the form's own field; where the line states the trip's own date, it is the wording of
-the answer.
+by both halves of the source check, label and exact. Those on file when a run starts are read before
+its first step. A hit stops the dispatch and the rest of the run, and names the file, the line, the
+remedy and what the run had already written, never the value. The remedy is the operator's edit to that
+line, because the answer's home is the form's own field; where the line states the trip's own date, it
+is the wording of the answer. That the rest of the run stops is this record's, for the reason Decision 6
+gives.
 
 - **The word is not a hit.** *Check the passport's expiry* passes.
 - **A line that opens with the label and a colon stops, unless what follows is blank or says only that
@@ -211,9 +221,16 @@ the answer.
 - **The start, live.** A value planted in the operator's own instruction file, and one in a saved
   memory, is not in what a limited step starts with.
 - **The stop, live.** Each case Decision 6 names stops the run with nothing written.
+- **The reading, live.** A value with its label, and one the exact half matches, each planted in the
+  trip log, in `trip-context.md`, in a spoke's file and in the text of a dispatch, stops the run. The
+  file, the line and the remedy are named, and the value is not.
+- **The older model.** With a model on file that was not written under this decision, and a value planted
+  in it outside a carried entry, every verb reconciles first or stops, and the value is in nothing a
+  limited step was given, opened or wrote.
 - **The forms.** Each shape on record as passing the projection, planted in a form outside every
   declared field's answer, is withheld and named. A form as its template ships it has nothing withheld,
-  and the lines withheld from real forms are counted.
+  and the lines withheld from real forms are counted. An answer planted under each field the step is to
+  be handed, and a person reference that cannot be followed, each reach it.
 - **Ordinary planning.** Over the files of real trips, trip logs among them, the false stops of each
   half are reported, as counts only: a reminder written with a label and a colon, and a validity month
   that is also a month the trip's own files state.
@@ -246,9 +263,10 @@ step stays bound as that file's writer.
   tests it in every run. What it adds to an agent that a definition cannot leave out is not read here:
   a managed policy file at the start, and an instruction file in a folder the agent works in.
 
-**What it costs.** One install line, and a planning step that stops until it is run. A limit that rests
-on a check before each call also needs a harness version that can refuse when the check fails. A
-rebuild of the model takes one more dispatch.
+**What it costs.** One install line, and a planning step that stops until it is run. A limit that
+rests on a check before each call also needs a harness version that can refuse when the check fails.
+A rebuild of the model takes one more dispatch, and every run waits to see one refusal from each
+definition it may dispatch.
 
 - What a person writes under *Anything else* reaches the plan only once the operator has put it under a
   field.
@@ -272,6 +290,8 @@ rebuild of the model takes one more dispatch.
   naming it stops every publish.
 - `ADR-008`: its account of three layers has the validator judging a paraphrase of a value it holds.
 - `ADR-015` Decision 5, marked when the documents step ships.
+- `ADR-037` § G-3 and `ADR-038`: that the reconciler reads every traveller's form and so knows who
+  filed. It learns that from the script.
 - `ADR-021`: what removing the engine removes, if the install line puts anything outside its directory.
 - `skills/trip/SKILL.md` and `skills/trip-record/SKILL.md`: every dispatch, the signals a verb shows,
   and what an erasure takes out: today it takes neither value out of a model. **The documents file
