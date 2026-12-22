@@ -114,9 +114,9 @@ of `reference/data-model.md` § *Composition*, derives the documents line, and w
 - **It can write that file and nothing else,** held to it by the limit of Decisions 5 and 6. Decision
   7's reading does not cover it, because the values are its work. No other dispatched agent is given
   the file or can open it. The operator opens it as they open the model.
-- **Its findings reach the operator on every run,** changed or not. Its reply names each finding on the
-  field by traveller, finding and remedy, and each traveller whose documents line asks for an action,
-  and the run shows it. It never gives a value (`ADR-015` Decision 7).
+- **Its findings reach the operator each time it runs,** changed or not. Its reply names each finding
+  on the field by traveller, finding and remedy, and each traveller whose documents line asks for an
+  action, and the run shows it. It never gives a value (`ADR-015` Decision 7).
 - **It signals its own changes.** It compares with the file it wrote last, and names the field that
   changed for a traveller, never the value. The run shows that beside the model's signals.
 - **It runs wherever the model is rebuilt,** or the run says that it did not.
@@ -129,9 +129,9 @@ labels have one home, `reference/data-model.md` § *Field Scope* and § *Former 
 adds or renames a field writes it there, and the script reads it there. An answer is its label's line
 and the lines that continue it, and a line not plainly one of those is withheld; the title line is
 the `Name`, and the front matter's own keys are not answers. The step is handed every placed answer
-but `Passport` and any field a record keeps out of the model. It is also told what became of each
-form's person reference: none, followed, or not followed and why. A record that could not be read is
-undetermined, never empty.
+but `Passport` and any field a decision record keeps out of the model. It is also told what became of
+each form's person reference: none, followed, or not followed and why. A person record that could not
+be read is undetermined, never empty.
 
 - **An answered line the script cannot place is withheld and named to the operator** by file and line,
   without its content, before any step reads the model, and the run goes on. The free text under
@@ -185,13 +185,13 @@ the step stops. That the whole run does is this record's: one that stopped halfw
 files behind.
 
 **7 — What a limited step will read is read first.** Before any step Decision 5 binds runs, the whole
-text of its dispatch and every file it can open, the trip log and `trip-context.md` among them, are read
-by both halves of the source check, label and exact. Those on file when a run starts are read before
-its first step. A hit stops the dispatch and the rest of the run, and names the file, the line, the
-remedy and what the run had already written, never the value. The remedy is the operator's edit to that
-line, because the answer's home is the form's own field; where the line states the trip's own date, it
-is the wording of the answer. That the rest of the run stops is this record's, for the reason Decision 6
-gives.
+text of its dispatch and every file it can open, the trip log and `trip-context.md` among them, are
+read by both halves of the source check, label and exact. Those on file when a run starts are read
+before its first step. A hit stops the dispatch and the rest of the run, and names the file, the
+line, the remedy and what the run had already written, never the value. The remedy is the operator's
+edit to that line, because the answer's home is the form's own field; where the line states the
+trip's own date, the remedy is to reword the answer in the form. That the rest of the run stops is
+this record's: a later step would work from a file the stopped one never wrote.
 
 - **The word is not a hit.** *Check the passport's expiry* passes.
 - **A line that opens with the label and a colon stops, unless what follows is blank or says only that
@@ -204,9 +204,9 @@ gives.
 - **The source check stays a backstop,** as `ADR-030` § 6 safeguards 6 and 7 have it, and takes its
   values from the documents file as well.
 - **The projection stays.** A page writer's traveller data is still made by a script that leaves both
-  values out, so safeguard 7 holds as written. It comes from the model or, where no model is on file or
-  a record keeps the field out of the model, as `ADR-038` does, from the answers placed under
-  Decision 3. No page writer reads a form.
+  values out, so safeguard 7 holds as written. It comes from the model or, where no model is on file
+  or a decision record keeps the field out of the model, as `ADR-038` does, from the answers placed
+  under Decision 3. No page writer reads a form.
 - **The validator takes neither value.** Comparing the recorded answers with the files the build reads
   is the source check's alone. The validator keeps a reading that needs no value: a line in such a file
   that ties a traveller to a nationality, an issuing country or the standing of a document is a
@@ -214,19 +214,25 @@ gives.
 
 **9 — What is proved before the part it proves ships,** with synthetic values:
 
-- **The limit, live.** With it off, a planted value is read. With it in force, none of these yields
-  it: the file by name, by a relative path, through a link and in another trip; a search; a shell; an
-  `@` path in the dispatch text; a local address given to a web tool; a skill, a connected tool, and
-  an agent of its own. An ordinary run completes.
+- **The limit, live.** With it off, a planted value is read, and a file the step does not name is
+  written. With it in force, neither that file nor one of the limit's own can be written, by the
+  documents step among others, and none of these yields the value: the file by name, by a relative
+  path, through a link and in another trip; a search; a shell; an `@` path in the dispatch text; a
+  local address given to a web tool; a skill, a connected tool, and an agent of its own. An ordinary
+  run completes.
 - **The start, live.** A value planted in the operator's own instruction file, and one in a saved
   memory, is not in what a limited step starts with.
 - **The stop, live.** Each case Decision 6 names stops the run with nothing written.
 - **The reading, live.** A value with its label, and one the exact half matches, each planted in the
   trip log, in `trip-context.md`, in a spoke's file and in the text of a dispatch, stops the run. The
   file, the line and the remedy are named, and the value is not.
-- **The older model.** With a model on file that was not written under this decision, and a value planted
-  in it outside a carried entry, every verb reconciles first or stops, and the value is in nothing a
-  limited step was given, opened or wrote.
+- **What the operator is told.** With an expired answer that has not changed since the last run, the
+  documents step names the traveller, the finding and the remedy, and no value.
+- **The checks that stay.** The source check stops on a value that only the documents file holds. The
+  validator, given neither value, reports a planted line that ties a traveller to a nationality.
+- **The older model.** With a model on file that was not written under this decision, and a value
+  planted in it outside what Decision 4 carries of an entry, every verb reconciles first or stops,
+  and the value is in nothing a limited step was given, opened or wrote.
 - **The forms.** Each shape on record as passing the projection, planted in a form outside every
   declared field's answer, is withheld and named. A form as its template ships it has nothing withheld,
   and the lines withheld from real forms are counted. An answer planted under each field the step is to
@@ -234,8 +240,9 @@ gives.
 - **Ordinary planning.** Over the files of real trips, trip logs among them, the false stops of each
   half are reported, as counts only: a reminder written with a label and a colon, and a validity month
   that is also a month the trip's own files state.
-- **The whole path.** A value planted in a form is looked for in everything each limited step was
-  given, opened and wrote, for every verb that dispatches one.
+- **The whole path.** A value planted in a form is looked for in everything each step Decision 5
+  binds was given, opened and wrote, and in everything the documents step wrote but its own file, for
+  every verb that dispatches one.
 
 Where the live proof fails for a step, the limit is not waived. That step loses its file-opening tools
 and is given its inputs in its prompt. Something other than that agent then writes the result, and the
@@ -260,14 +267,18 @@ step stays bound as that file's writer.
   takes the stops of Decisions 4, 6 and 7. Nothing here catches a run that skips its own stop. Verb
   runs are outside the limit: the operator ruled that safeguard 7 binds dispatched agents only.
 - **The harness.** The limit rests on documented behaviour that can change, which is why Decision 6
-  tests it in every run. What it adds to an agent that a definition cannot leave out is not read here:
-  a managed policy file at the start, and an instruction file in a folder the agent works in.
+  tests it in every run. What it adds to an agent that a definition cannot leave out is not read
+  here: a managed policy file and a start-up hook's text at the start, and an instruction file in a
+  folder the agent works in.
 
 **What it costs.** One install line, and a planning step that stops until it is run. A limit that
 rests on a check before each call also needs a harness version that can refuse when the check fails.
 A rebuild of the model takes one more dispatch, and every run waits to see one refusal from each
 definition it may dispatch.
 
+- A hit partway through a run ends it with its earlier steps' files written. A reminder worded like
+  an answer stops a run until it is reworded, and so does a validity month the trip's own files
+  state.
 - What a person writes under *Anything else* reaches the plan only once the operator has put it under a
   field.
 - The first `/trip replan` on an older trip that rests on a changed need finds no signal, so it writes
@@ -278,16 +289,22 @@ definition it may dispatch.
 
 **What this makes false or necessary elsewhere when it is built:**
 
-- `CLAUDE.md` § *Dispatching agents*: that nothing enforces the rule, that the spokes and the validator
-  keep their inputs, and the enrichment row.
+- `CLAUDE.md` § *Dispatching agents*: that nothing enforces the rule, that the spokes and the
+  validator keep their inputs, and the enrichment row. Elsewhere in it, that the enrichment agent
+  reads the composed forms.
 - `agents/00-enrichment.md` and `agents/06-validator.md`: the reconciler's inputs, the `Passport` and
   `Documents` work, the audit of field-declared values, and the report's advisories by the traveller's
   nationality.
+- `agents/destination-ideation.md`: that with no model on file it is given the trip files, and that a
+  lasting record was then not read.
 - `templates/trip-context.template.md`: that a traveller's documents are their line in the model.
-- `reference/data-model.md`: where a finding on `Passport` lands, and where `Documents` stands.
-- `reference/data-architecture.md`: a class for the documents file in §§ 1 and 5.1, and its rows in
-  § 5.6. **Those rows cannot land before the evaluator asks for that scope:** until it does, a row
-  naming it stops every publish.
+- `reference/data-model.md`: where a finding on `Passport` lands, where `Documents` stands, and that
+  the reconciler reads every trip file with the person record it names.
+- `reference/data-architecture.md`: a class for the documents file in §§ 1 and 5.1, and its rows in §
+  5.6. **Those rows cannot land before the evaluator asks for that scope:** until it does, a row
+  naming it stops every publish. The same section says what its other readers read, and when.
+- `reference/site-layout-spec.md` § 9.1: a row for the documents file, and in § 9.3 its exclusion, if
+  it sits where the build walks.
 - `ADR-008`: its account of three layers has the validator judging a paraphrase of a value it holds.
 - `ADR-015` Decision 5, marked when the documents step ships.
 - `ADR-037` § G-3 and `ADR-038`: that the reconciler reads every traveller's form and so knows who
@@ -298,8 +315,9 @@ definition it may dispatch.
   cannot ship before an erasure takes the erased traveller's values out of it,** or they outlast it.
 - `scripts/publish-trip-site.sh`: the source check takes its values from the documents file as well,
   and both its halves read what a limited step will read.
-- `scripts/project-traveler-data.sh`: its header line says every line so labelled is omitted, and must
-  state the bound it meets.
+- `scripts/project-traveler-data.sh`: its header line says every line so labelled is omitted, and
+  must state the bound it meets. With no model on file it reads the trip files, not the placed
+  answers.
 - `README.md` § *Install*: the line, how an update keeps it current, how to check it, and its removal.
 
 **Not decided here:** what the ideation agent may read of feasibility bounds, and whether the
