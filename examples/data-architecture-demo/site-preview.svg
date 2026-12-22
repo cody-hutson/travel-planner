@@ -8,7 +8,7 @@
         examples/data-architecture-demo/; nothing is invented. The per-trip accent is
         an azulejo blue, chosen at site-build time as the site specification's Design Principles
         describe. The map panel is schematic — pin positions are not geographic, and
-        no tile layer is drawn because CartoDB tiles are CDN-loaded. Committed as
+        no tile layer is drawn because the tiles are read when a page is opened. Committed as
         source: edit this file directly; there is no build step and no capture step.
 
         Scale: this figure is drawn at FIGURE scale, not at the site's own pixel
@@ -201,7 +201,7 @@
   <text x="603" y="938" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="800" letter-spacing="1" fill="#C07000">· NOT HELD</text>
 
   <!-- Column 4: map (section 3 Maps) -->
-  <!-- No tile layer is drawn: CartoDB tiles are CDN-loaded and cannot be reproduced in
+  <!-- No tile layer is drawn: map tiles are read when a page is opened and cannot be reproduced in
        a self-contained figure. Marker colours follow section 3 (anchor accent, food
        gold, alternative #0EA5E9, base navy). Pin positions are schematic. -->
   <rect x="714" y="520" width="158" height="180" rx="14" fill="#FAF8F5" stroke="#E4DDD5"/>
@@ -223,8 +223,8 @@
   <text x="736" y="799" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="800" letter-spacing="1" fill="#8A8078">BASE</text>
 
   <text x="714" y="828" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#8A8078">Schematic — no tile</text>
-  <text x="714" y="846" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#8A8078">layer; CartoDB tiles</text>
-  <text x="714" y="864" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#8A8078">are CDN-loaded.</text>
+  <text x="714" y="846" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#8A8078">layer; tiles are read</text>
+  <text x="714" y="864" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#8A8078">when a page opens.</text>
 
   <!-- ===================== PROVENANCE FOOTNOTES ===================== -->
   <!-- Both notes are full-bleed rather than column-bound. Each is a statement about
