@@ -6,7 +6,7 @@
   milestone. The operator approved #2781 on 2026-12-21.
 - **What its words mean.** A trip's *shape* is four facts: its dates, its length, whether the
   travellers fly or drive, and its stays, which are where they sleep and in what order. An *option*
-  is one whole trip: a shape, and the idea behind it. *The step* is the one this record decides.
+  is one whole trip: a shape, and the idea behind it.
 - **What this record is not.** It builds nothing, so no verb, file, class row or check exists
   because of it. The verb's name, the file's form and the prompts belong to the change that builds
   them (`ADR-042`). How a trip records several stays or a drive, and what its planning days are
@@ -122,7 +122,7 @@ person's own words, by hand or from a booking.
 
 Where each fact stands, and what makes a set of stays complete, is the decision on #2786. This
 record adds one demand and no field: **each of the four can be stated while nothing is booked**, a
-chosen flight included, and told from one only considered.
+chosen flight included, and told from one only considered and from one booked.
 
 ### 4. What `/trip plan` does when a shape is owed
 
@@ -133,25 +133,26 @@ records nothing unasked, so a run nobody can answer ends there (`ADR-051`). In e
 does what it does today, with every agent it runs today.
 
 `/trip replan` on a trip that has a plan never stops for this. In any mode, where it finds no plan
-to change and a fact is not stated, it stops in the same way, because its hub leg would otherwise
-write a first plan. `/trip check` and `/trip reorder` never stop for it.
+to change and a fact is not stated, it stops in the same way, and so does `/trip reorder`, because a
+hub leg would otherwise write a first plan. `/trip check` never stops for it.
 
 ### 5. What the step owes the person
 
 - **A few options that are really different.** Any two differ in route, in fly or drive, or in what
-  the trip is for. Where only one idea fits, the step shows one and says so.
+  the trip is for. Where one idea fits, or none, the step says so.
 - **The same facts for each:** the dates against any fixed event; the stays in order with their
   nights, how many changes there are and what each one gains; fly or drive, with the driving time;
   days away and working days off, travel days included; the cost per person and in total, split into
   travel, lodging, food and activities, and by origin where there are several; the main things to
   do; and the trade-off. Every cost names its source or says it could not be priced.
 - **Nothing settled is opened, unless the person opens it.** What is stated or booked is the same in
-  every option, and only the rest differs.
+  every option, and only the rest differs. With all four stated, it asks which to open.
 - **What binds a plan binds an option:** the hard constraints, the travellers' needs, and the rule
   on what a change of stay must gain. An option that breaks one is not shown.
 - **What is not known is said, not guessed,** where people start from included.
-- **No repeats.** The hub reads the earlier sets and the log's reasons. An idea turned down is not
-  offered again unless what it was turned down for has changed, and then the step says so.
+- **No repeats.** The hub reads the earlier sets and the log's reasons. An idea turned down, not
+  merely passed over, is not offered again unless what it was turned down for has changed, and then
+  the step says so.
 - **A recommendation:** the option the step would take, and why.
 
 A combination of options is written out as an option, with the same facts, before it is taken. In a
@@ -197,8 +198,8 @@ shape's idea replaces the last one, named first.
 The act says which of the four are still not stated. Turning every option down writes the log entry
 and leaves the shape as it was. No reason is supplied for a person who gave none.
 
-**"You choose" is an answer.** Said once the options have been shown, it takes the one the step
-recommends, and is recorded as the person's choice. Said sooner, it asks for the options, and the
+**"You choose" is an answer.** Said of options shown and not turned down, it takes the one the step
+recommends, and is recorded as the person's choice. Said otherwise, it asks for the options, and the
 step says that the same words will count then. Nothing else takes an option for them.
 
 ### 9. What changes a settled shape
@@ -212,14 +213,15 @@ planning agents read the four facts as fixed, booked or not.
   change it needs, if any. It moves no event.
 - **A booking that falls through** changes a booking, not the shape. The choice stands until the
   person states another.
-- **Another primary destination** ends the stays and the way of travelling, which were chosen for
-  the old one, unless the person says it is the same place under another name. The act that records
-  it names them, copies them into the trip log as they stand (`ADR-007` § 2), and returns their
-  places to not stated. The dates stand, wherever they were held. What is booked, or may be, is
-  named and left, since only the person can cancel it, and counts as stated until they do. Where the
-  mode says there is a plan, it is for the old place, so the act names the return to DISCOVERY.
+- **Another primary destination** ends the stays, every origin's way of travelling and the option's
+  idea, which were chosen for the old one, unless the person says it is the same place under another
+  name. The act that records it names them, copies them into the trip log as they stand (`ADR-007`
+  § 2), and returns their places to not stated. The dates stand, wherever they were held. What is
+  booked, or may be, is named and left, since only the person can cancel it, and counts as stated
+  until they do. Where the mode says there is a plan, it is for the old place, so the act names the
+  return to DISCOVERY.
 - **A traveller who joins with other dates** changes their own window and nothing of the shape.
-- **A return to IDEATION** changes nothing. The facts are read again when the trip leaves it.
+- **A return to IDEATION** changes nothing.
 
 `/trip replan` and `/trip reorder` change what fills the days. Neither changes one of the four
 facts, and the order of the stays is one of them. Asked to, they change nothing until the new fact
@@ -243,10 +245,11 @@ This one holds ways to do the chosen place, and carries costs.
   until the trip's record says when, for how long, how people travel and where they sleep. A
   scheduled run ends without one and says why. That reaches a trip with flights booked and nowhere
   to sleep stated, and one planned before this that is planned again from the start. `/trip replan`
-  stops too where there is no plan to change. Each is asked only for what is missing.
+  and `/trip reorder` stop too where there is no plan to change. Each is asked only for what is
+  missing.
 - **A replan no longer adds a day or moves a stay on request.** The new fact is recorded first.
 - **A changed destination clears the unbooked stays and journey,** which stand today. Two gaps stay.
-  A booked stay left from the old place still counts, and so does any stay where the file was
+  A booking left from the old place still counts, and so does any stay where the file was
   changed by hand, so a plan can be built round it. And `/trip replan` finds the old place's plan,
   before the return to DISCOVERY and after it, so it is not stopped.
 - **A person gains one decision before the first plan,** and one act to record it. One who states
@@ -267,9 +270,9 @@ This one holds ways to do the chosen place, and carries costs.
      fills, and before item 6, or a pick has nowhere to go.
   4. **What a changed destination does to the stays, the way of travelling and the planning days,**
      in the same command file, its closed list and its rule on overwriting included. It then reaches
-     the planning days, which `ADR-028` § 3 says it does not. After item 1, or the dates go with the
-     legs that held them, and before item 6, because stays left from the old place would stand in
-     every option, and pass the test.
+     both windows of `ADR-028` § 3, whose sentence that it reaches neither is then amended. After
+     item 1, or the dates go with the legs that held them, and before item 6, because stays left
+     from the old place would stand in every option, and pass the test.
   5. **The planning agents' reading of the four facts as fixed, the validator's report of a plan
      that departs from one, and the bound on `/trip replan` and `/trip reorder`.** Before item 6,
      because a person who settles a shape is owed a plan that keeps it.
@@ -283,8 +286,8 @@ This one holds ways to do the chosen place, and carries costs.
      destination` and `mode`, the ideation agent's hand-off, `README.md`'s first-run list, and
      `CLAUDE.md` § *Starting a new trip* and § *Modes*. With item 6 and not before it, or a person
      is sent to a verb that is not there. None of them reads the test: `/trip plan` does.
-  8. **The stop,** in `/trip plan` and in `/trip replan` with no plan, and what each declares it
-     reads. Last, because until items 1, 3 and 6 are there nothing could clear it.
+  8. **The stop,** in `/trip plan`, and in `/trip replan` and `/trip reorder` with no plan, and what
+     each declares it reads. Last, because until items 1, 3 and 6 are there nothing could clear it.
 - **Until those ship,** every command runs as it does today.
 - **What stays open:** how many options are a few; how a person starts an act, typed or not; how
   facts stated before a trip exists reach it; and whether the group sees options before the pick,
