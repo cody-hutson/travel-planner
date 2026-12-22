@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased] — 2026-12-21 — A planning agent that writes the group's page cannot come to hold a passport value: the decision
+## [0.88.0] — 2026-12-22 — A planning agent that writes the group's page cannot come to hold a passport value: the decision
 
 **This release lands one decision record and builds nothing.** No command, agent or install step
 changes: planning runs after this release as it ran before it.
