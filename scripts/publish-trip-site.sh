@@ -718,9 +718,9 @@ strip_to_text() { # <html_file> -> visible text on stdout
 # Two of the seven, the img alt and the meta description, are read out by assistive
 # technology and by every link preview, so they are not even "hidden".
 #
-# This is verify_ciphertext check (d)'s idiom — that check greps the RAW BYTES precisely
-# because the visible projection is not what gets published — carried across to a content
-# predicate. (d) needs boilerplate subtraction because StatiCrypt's shell shares ordinary
+# This is verify_ciphertext check (d)'s idiom — that check greps the RAW BYTES, all but the
+# one encrypted message, precisely because the visible projection is not what gets
+# published — carried across to a content predicate. (d) needs boilerplate subtraction because StatiCrypt's shell shares ordinary
 # vocabulary with an itinerary; make_boilerplate builds a CONTENT-FREE artifact from the
 # same build and (d) skips any token found in it. This repo has no site build to run a
 # decoy through — the site is authored per trip — so the same subtraction is made
@@ -3290,7 +3290,8 @@ EOF
 #     body with a tiny prompt and the itinerary survives only as ciphertext. This is
 #     casing-independent — it catches an all-lowercase plaintext a token scan would miss.
 #   • The token backstop additionally rejects any distinctive source term that leaked into
-#     the raw bytes. A false abort is safe; a false pass leaks — bias to abort.
+#     the raw bytes, all but the one encrypted message. A false abort is safe; a false pass
+#     leaks — bias to abort.
 #   • Earlier lesson baked in: a naive "any capitalized word" scan flagged markup like
 #     DOCTYPE (present in the shell too) and aborted every publish — hence visible-text
 #     derivation + a stoplist + the length-based structural proof.
