@@ -189,7 +189,8 @@ An open publish now also follows a person reference in a file saved with a byte-
 CRLF line endings or with a space after its opening `---`. So it stops where that person's record is
 missing or is newer than the traveller model, and it refuses a page that shows a value only that
 record holds. It stops too where the record a `merged-into:` line points at has a `merged-into:`
-line of its own that is indented or otherwise not plain. Each stop names its cause.
+line of its own that is indented or otherwise not plain, or that stands in a file saved in one of
+those ways. Each stop names its cause.
 
 **Downgrade.** Nothing is written in a new shape. An earlier version reads the same files, and
 misses what it missed before.
@@ -201,8 +202,8 @@ grew 6,509 to 502,773, beneath 524,978; `reference/data-architecture.md` 2,338 t
 147,099; `agents/00-enrichment.md` 620 to 82,785, beneath 82,813, which leaves it 28 bytes;
 `reference/site-layout-spec.md` 661 to 87,329, beneath 89,911; `reference/data-model.md` 310 to
 238,428, beneath 246,314; `CONTRIBUTING.md` 257 to 20,839, beneath 22,215; `skills/trip/SKILL.md`
-117 to 106,378, beneath 118,008; and `CLAUDE.md` 42 to 95,123, beneath 97,553. Two more grew on
-`main` since that tag: `reference/adr/README.md` 51 to 30,452, beneath 31,148, and
+117 to 106,378, beneath 118,008; `CLAUDE.md` 42 to 95,123, beneath 97,553; and, by changes already
+on `main` since that tag, `reference/adr/README.md` 51 to 30,452, beneath 31,148; and
 `reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md` 13 to 25,196, beneath 27,702.
 `examples/data-architecture-demo/README.md` shrank 1,486 to 32,512.
 
