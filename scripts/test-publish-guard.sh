@@ -92,7 +92,7 @@
 # the residual that block left in the digest and now asserts its absence, the projection having
 # been repaired by the third remediation graded in S12. T8a grades the WINDOW — that § 3's W is
 # the window the decay script the engine stamps beside the `updated` notice applies at open —
-# and T12 that the `site` verb writes the engine's two placeholders and no band, which the
+# and T12 that the `site` verb writes the engine's three placeholders and no band, which the
 # engine fills in the copy it pushes.
 # PP = the site passphrase never reaches standard output (#330). publish and rotate are
 # each run end-to-end offline and their captured standard output is graded COMPOUND: it
@@ -560,6 +560,38 @@ c_assert
 # C2 — REGRESSION: all-lowercase plaintext with sentinel strings must be caught structurally.
 c2_assert() { expect_rc 1 "C2" "guard catches all-lowercase plaintext via visible-body check" -- verify_ciphertext "$PLAIN_LOWER" "$TINY"; }
 c2_assert
+# C3 to C5 — a source word that is also hexadecimal (a postcode, `15000`) is no leak where it falls
+# inside the encrypted message, which is hexadecimal and holds such a word by chance (#2696). The same
+# word outside the message is a leak (C4), and so is any word in a message slot that holds plain text
+# (C5). A page has one message, so a word in a second one is a leak too, hexadecimal as it is (C7).
+# The message is written here with the word in it, so no arm waits on chance.
+HEXSRC="$WORK/hexword.html"; HEXMSG="$(printf 'ab%.0s' {1..64})15000$(printf 'cd%.0s' {1..64})"
+printf '<html><body><p>Hotel, 15000 Praha. Shibuya at night.</p></body></html>\n' > "$HEXSRC"
+hexenc() { # <file> <message> <text outside the message>
+  printf '<html><head><title>Protected</title></head><body><input type="password"><script>const staticryptConfig = {"staticryptEncryptedMsgUniqueVariableName":"%s"};/*%s*/</script></body></html>\n' "$2" "$3" > "$1"
+}
+hexenc "$WORK/hex_in.html"    "$HEXMSG" "nothing"
+hexenc "$WORK/hex_out.html"   "$HEXMSG" "15000"
+hexenc "$WORK/hex_plain.html" "$HEXMSG Shibuya" "nothing"
+hexenc "$WORK/hex_two.html"   "${HEXMSG/15000/}" "\"staticryptEncryptedMsgUniqueVariableName\":\"$HEXMSG\""
+c3_assert() { expect_rc 0 "C3" "a hexadecimal word inside the encrypted message is no leak" -- verify_ciphertext "$WORK/hex_in.html" "$HEXSRC"; }
+c3_assert
+c4_assert() { expect_rc 1 "C4" "the same word outside the message is a leak" -- verify_ciphertext "$WORK/hex_out.html" "$HEXSRC"; }
+c4_assert
+c5_assert() { expect_rc 1 "C5" "plain text in the message slot is a leak" -- verify_ciphertext "$WORK/hex_plain.html" "$HEXSRC"; }
+c5_assert
+c7_assert() { expect_rc 1 "C7" "a hexadecimal word in a second message is a leak" -- verify_ciphertext "$WORK/hex_two.html" "$HEXSRC"; }
+c7_assert
+# C6 — the reader (d) searches says so when it cannot open the page. Checks (a) and (b) refuse such a page
+# first, so this arm calls the reader itself, beside a page it can open.
+c6_assert() {
+  if _published_around_message "$WORK/hex_in.html" >/dev/null 2>&1 && ! _published_around_message "$WORK/hex_absent.html" >/dev/null 2>&1; then
+    PASS "C6: the reader fails on a page it cannot open, and reads one it can"
+  else
+    FAIL "C6: the reader reports a page it cannot open as read, or cannot read a good one"
+  fi
+}
+c6_assert
 
 echo "Slug resolution:"
 # F — slug_for: default convention, .publish-slug override (whitespace-trimmed), invalid rejection.
@@ -9197,7 +9229,7 @@ fi
 # construction: perl invoked through a variable or by a path (`$PERL`, `/usr/bin/perl`),
 # and a change that removes one program while adding another, because it compares a count
 # and not a set.
-S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _guard_source_bytes _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl _pd_perl _er_perl'
+S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _guard_source_bytes _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl _pd_perl _er_perl _published_around_message'
 S15I_RE='(^|[[:space:](|;`$])perl[[:space:]]+-'
 s15_perl_lines() { # <file> -> the number of non-comment lines that invoke perl by name
   local line t n=0
@@ -9919,11 +9951,11 @@ echo "The approval collection — ADR-029, built by #719:"
 # ── S16n — THE REGRESSION FLOOR, taken FIRST so it measures only what came before this block.
 # Every verdict from S0 through T8a grades the gate, its projections and the coordination notice
 # whatever body S2 holds, and all of them must still hold under the new one. S15i lists
-# _digest_of, a perl program, and _pd_perl and _er_perl, the one-line helpers holding the
-# planning-days and erasure perl programs, and S17h counts the eighteen perl-invoking lines that
-# list implies. S9b reads both push paths, cmd_update and cmd_publish, each calling this version's
-# gate directly, and S10 reads the two guards' parsed bodies for the gate's identifiers. S6a–S6c
-# are among the arms counted.
+# _digest_of, a perl program, _pd_perl and _er_perl, the one-line helpers holding the
+# planning-days and erasure perl programs, and _published_around_message and _guard_source_bytes,
+# and S17h counts the nineteen perl-invoking lines that list implies. S9b reads both push paths,
+# cmd_update and cmd_publish, each calling this version's gate directly, and S10 reads the two
+# guards' parsed bodies for the gate's identifiers. S6a–S6c are among the arms counted.
 #
 if [ -n "${S_FAIL_BASE:-}" ] && [ "$fail" -eq "$S_FAIL_BASE" ]; then
   PASS "S16n: the regression floor holds — no verdict from S0 through T8a failed (failure count $S_FAIL_BASE as group S opened, $fail now)"
@@ -10347,10 +10379,10 @@ SA17H_NFN=0; for sad in $S15I_FNS; do SA17H_NFN=$((SA17H_NFN+1)); done
 SA17H_NLINE="$(s15_perl_lines "$SELF_PUBLISH")"
 printf 'digest=4294967295-1234\nconfirmed=2027-06-01T00:00:00Z\n' > "$WORK/sa17h.rec"
 SA17H_CRC="$(_record_digest "$WORK/sa17h.rec")"
-if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 18 ] && [ "$SA17H_NLINE" -eq 18 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
-  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 18 and the script has 18 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
+if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 19 ] && [ "$SA17H_NLINE" -eq 19 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
+  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 19 and the script has 19 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
 else
-  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 18 and 18), CRC parse '$SA17H_CRC'"
+  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 19 and 19), CRC parse '$SA17H_CRC'"
 fi
 
 # ── S18a — MUST REFUSE. Ten lines the grammar must not admit, each refused with nothing printed:
@@ -18580,7 +18612,7 @@ s39_mut_limb "S33a-walk-met-mut" "a call to the row's writer of a reading= line 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group T, #719 — WHAT A RENDER CARRIES OF THE PUBLISH GATE: the schema's per-class fields, the band's
 # statement, the site verb's name-free read, the band's excision with the count and the code inside it,
-# and the two placeholders the site verb writes for the engine to fill.
+# and the placeholders the site verb writes for the engine to fill.
 #
 #   T9   INT-6   C19 declares the coordination pair and the approval pair, the count and the code —
 #                typed, optional, no threshold — and the band's static statement names the organizer
@@ -18588,7 +18620,7 @@ s39_mut_limb "S33a-walk-met-mut" "a call to the row's writer of a reading= line 
 #   T10  INT-7   the site verb reads no record of the publish gate, and two trips differing
 #                only in who approved render byte-identically
 #   T11  INT-9   the widest band the contract admits is still excised from the digest
-#   T12          the site verb names exactly the engine's two placeholders and no record line,
+#   T12          the site verb names exactly the engine's three placeholders and no record line,
 #                and a page built to it is stamped with the notice and never held
 #
 # As T1–T4 and T8a do, every rule is read out of the documents — the fence, § 3 of the component
@@ -18766,14 +18798,16 @@ else
   FAIL "T11b: band length $T11_LEN against cap $_COORD_NOTICE_CAP; flat band excised=$([ "$T11_DF" = "$T11_DN" ] && echo 1 || echo 0) (want 1); nested band left in the digest=$([ "$T11_DX" != "$T11_DN" ] && echo 1 || echo 0) (want 1)"
 fi
 
-# ── T12 — THE TWO PLACEHOLDERS, READ FROM THE SITE VERB. The page the `site` verb writes carries the
-# engine's two placeholders and nothing else of the notice; the engine fills them, in the copy it
-# pushes, from its own records. So the verb's section names exactly those two placeholders and no line
-# of the confirmation record (T12a), and a page built from them — the same page for a trip in any
+# ── T12 — THE PLACEHOLDERS, READ FROM THE SITE VERB. The page the `site` verb writes carries the
+# engine's two notice placeholders and nothing else of the notice; the engine fills them, in the copy it
+# pushes, from its own records. It carries one more, the map slot, which scripts/inline-site-map.sh fills
+# in the built page and which holds nothing of the notice (#2696). So the verb's section names exactly
+# those three placeholders and no line of the confirmation record (T12a), and a page built from them — the same page for a trip in any
 # coordination state — reads ok under the placeholder rule and is stamped with the notice of each
 # state that shows one (T12b). Both read the verb's section out of the command file, and each
 # extractor is shown to recover a value injected into a copy of its own source.
 T12_MARK='this build writes only where they go.'
+T12_MAP_SLOT='<!--tp:map-->'
 t12_site() { # <trip-md> <out> -> the `site` section of the command file
   awk '/^## site$/ { s = 1; next } s && /^## / { exit } s { print }' "$1" > "$2"
 }
@@ -18782,13 +18816,14 @@ t12_slots() { # <trip-md> -> the distinct backticked placeholder tokens of its `
   t_tokens "$T_DIR/t12_slots_site.txt" | awk '/^<!--tp:[a-z]+-->$/ && !seen[$0]++'
 }
 
-# ── T12a — the verb's section names exactly the engine's two placeholders, and no line of the
-# confirmation record. CONTROL: a placeholder injected into a copy is recovered. Its red, T12a-mut
+# ── T12a — the verb's section names exactly the engine's three placeholders, and no line of the
+# confirmation record; and the script that fills the map slot names that slot, so the third is one the
+# engine fills. CONTROL: a placeholder injected into a copy is recovered. Its red, T12a-mut
 # below, reads a copy whose section names the record's digest= line.
 T12A_SRC="$T_TRIPMD"
 t12a_assert() { # one verdict
   local got want ctl body rec=""
-  want="$(printf '%s\n%s\n' "$_STAMP_NOTICE_SLOT" "$_STAMP_VERSION_SLOT" | LC_ALL=C sort)"
+  want="$(printf '%s\n%s\n%s\n' "$_STAMP_NOTICE_SLOT" "$_STAMP_VERSION_SLOT" "$T12_MAP_SLOT" | LC_ALL=C sort)"
   got="$(t12_slots "$T12A_SRC" | LC_ALL=C sort)"
   t12_site "$T12A_SRC" "$T_DIR/t12a_site.txt"
   body="$(cat "$T_DIR/t12a_site.txt")"
@@ -18801,12 +18836,14 @@ t12a_assert() { # one verdict
     FAIL "T12a: slots[unset] — the engine's two placeholder constants are not defined, so there is nothing to compare the verb's section against"
   elif ! s36_has "$ctl" '<!--tp:zzqfab-->'; then
     FAIL "T12a-CTL: a placeholder injected into a copy of $(basename "$T_TRIPMD") was not recovered (read [$(tr '\n' ' ' <<<"$ctl")]) — the extractor is not reading the verb's section"
+  elif ! grep -qF -- "\"$T12_MAP_SLOT\"" "$HERE/inline-site-map.sh"; then
+    FAIL "T12a: slots[$T12_MAP_SLOT] — scripts/inline-site-map.sh does not name the map slot, so the third placeholder is one nothing fills"
   elif [ "$got" != "$want" ]; then
-    FAIL "T12a: slots[$(tr '\n' ' ' <<<"$got")](want $_STAMP_NOTICE_SLOT $_STAMP_VERSION_SLOT) — the site verb's section names placeholders other than the two the engine fills"
+    FAIL "T12a: slots[$(tr '\n' ' ' <<<"$got")](want $_STAMP_NOTICE_SLOT $_STAMP_VERSION_SLOT $T12_MAP_SLOT) — the site verb's section names placeholders other than the three the engine fills"
   elif [ -n "$rec" ]; then
     FAIL "T12a: record[${rec# }] — the site verb's section names a line of the confirmation record, so the verb reads what the engine's stamp alone decides"
   else
-    PASS "T12a: the site verb's section names exactly the engine's two placeholders, $_STAMP_NOTICE_SLOT and $_STAMP_VERSION_SLOT, and no digest=, confirmed= or approval-count= line; CONTROL — a placeholder injected into a copy is recovered"
+    PASS "T12a: the site verb's section names exactly the engine's three placeholders, $_STAMP_NOTICE_SLOT, $_STAMP_VERSION_SLOT and the map slot $T12_MAP_SLOT, and no digest=, confirmed= or approval-count= line; CONTROL — a placeholder injected into a copy is recovered"
   fi
 }
 t12a_assert </dev/null
@@ -19228,6 +19265,11 @@ fi
 md_flips verify_ciphertext "A"  a_assert
 md_flips verify_ciphertext "C"  c_assert
 md_flips verify_ciphertext "C2" c2_assert
+md_flips verify_ciphertext "C3" c3_assert
+md_flips verify_ciphertext "C4" c4_assert
+md_flips verify_ciphertext "C5" c5_assert
+md_flips verify_ciphertext "C7" c7_assert
+md_flips _published_around_message "C6" c6_assert
 md_flips cmd_list          "I5" i5_assert
 
 # #328's four subjects. Each arm above grades an EXACT status and treats anything outside

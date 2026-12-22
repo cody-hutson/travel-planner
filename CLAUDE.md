@@ -317,6 +317,7 @@ When the itinerary changes (iteration mode, new bookings, swapped venues):
 - Read the current site HTML
 - Patch the affected sections — don't regenerate from scratch
 - Preserve any design tweaks the user already approved
+- Read and patch only above the `<!--tp:map-->` line, and after patching run `<engine-root>/scripts/inline-site-map.sh <page>`, which keeps the maps' library in the page (`reference/site-layout-spec.md` § 3 *Maps*)
 - After patching, run `<engine-root>/scripts/check-round-trip.sh --trip <slug> --data-root <data-root> --state <mode>:<disposition>` (§ *Publishing to GitHub Pages* defines `<engine-root>` and `<data-root>`) — the executable form of the walk `reference/site-layout-spec.md` §9.4 prescribes. The mode and the disposition come from the record `reference/trip-resolution.md` § *Resolving a trip* returned: the disposition is `UNDECIDED` where the destination is, and `DECIDED` otherwise, never the destination itself. The walk establishes that each rendered artifact's elements — every element in `final-itinerary.md`, every day and **every track of a split day**, and in IDEATION the destination shortlist's headings — still resolve to a rendered component or a named exclusion, so a patch never silently drops plan detail, and that the page carries no section the trip's state does not admit, among the components § 3 gives a class (the clean line says how many). Report its findings unaltered; where the check does not close, a pass reported as not run included, say what did not resolve and do not present the site as current. It grades the written site against the plan and not the act of writing, so a clean run does not establish that the patch touched only what it meant to.
 
 ### Publishing to GitHub Pages
@@ -442,6 +443,7 @@ travel-planner/
 │   ├── 06-validator.md
 │   ├── 07-nightlife.md
 │   └── destination-ideation.md
+├── assets/                   ← site-map/: the pinned MapLibre GL library, its licence and hashes, and site-map.js, which draws every map on a trip site
 ├── examples/                 ← worked examples, sanitized: tokyo-2026, ideation-demo, two-origin-demo, data-architecture-demo, single-origin-demo, archived-trip-demo, erasure-reach-demo, evening-boundary-demo, people-library-demo, returning-party-demo, returning-party-first-demo, returning-party-second-demo, interview-conversations, interview-returns
 ├── people/                   ← skeleton of the durable cross-trip person store — ships README.md only; real records live under <data-root>/people/, each beside an optional .<person-id>.interviews file of interview entries that only /trip-record writes
 ├── reference/                ← engine reference specs
@@ -460,7 +462,7 @@ travel-planner/
 │   ├── size-fence.md              ← the size fence — the byte ceiling each tracked markdown file that owes a row is held to, and the verb-body line budget nothing enforces
 │   ├── trip-lifecycle.md          ← the trip lifecycle (the `**Lifecycle:**` marker) and what the freeze on an archived trip binds
 │   └── trip-resolution.md         ← the trip-resolution contract (the gate ladder every invocation runs; the file each verb's Contract: line names)
-├── scripts/                  ← publish-trip-site.sh (private publish) + the test-*.sh guard suites
+├── scripts/                  ← publish-trip-site.sh (private publish), inline-site-map.sh (puts the map library in a built page) + the test-*.sh guard suites
 ├── templates/
 │   ├── trip-context.template.md
 │   ├── traveler-intake.template.md   ← the trip half of intake (blank; copied per traveler into <data-root>/trips/.../travelers/)

@@ -392,8 +392,8 @@ script, an aria-label, a style comment, or a `data-*` attribute — **7 of 8 sur
 eighth, `<title>`, is visible text and was already caught.) Two of the seven — the img `alt` and the
 meta description — are read aloud by assistive technology and shown in every link preview, so they
 are not even hidden. This is `verify_ciphertext` check (d)'s own idiom: that check greps the **raw
-bytes** precisely because the visible projection is not what gets published. (d) mitigates its
-false positives by subtracting a content-free decoy built by `make_boilerplate` from the same
+bytes**, all but the one encrypted message, precisely because the visible projection is not what gets
+published. (d) mitigates its false positives by subtracting a content-free decoy built by `make_boilerplate` from the same
 StatiCrypt build; this repo has no site build to run a decoy through, so the same subtraction is made
 **structurally** — tag names and attribute names are dropped at extraction rather than differenced
 away afterwards.
@@ -992,3 +992,9 @@ resolves — a reference written with its semicolon, and a lowercase `x` for a h
 leaves HTML's other numeric forms to ADR-058's readings. Residual 1 gains a paragraph saying that no
 reading applies a style sheet. The `Status:` line's account of the seventh amendment
 records what that amendment did, and stands as written.
+
+**Amendment (2026-12-22, Tuesday) — § *Decision* 3's account of `verify_ciphertext` check (d); no decision
+changes here.** It said the check greps *"the **raw bytes**"*. Since the map library came into the page, the check
+reads all of them but the one encrypted message, which is hexadecimal and where a short word made of
+0-9 and a-f falls by chance. What that gives up is stated at `_published_around_message` in
+`scripts/publish-trip-site.sh`. This guard reads no encrypted page, so nothing it decides moves.

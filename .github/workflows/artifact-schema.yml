@@ -366,6 +366,10 @@ name: Artifact schema
 #        field answered, the occasions a sitting needs offered, the traveller prompt's slots,
 #        the rubric's capture counts derived from the sheets, every value string distinct, the
 #        compare of a draw's record with its sheet, and a floors block's record counts held to it
+#   MS   a trip page's maps: the script that puts the pinned map library into a built page fills one
+#        slot and nothing else, once, and refuses a page or a library file it should not take; the
+#        tile source's one home, the map credit, and the site verb's call. Whether a map draws in a
+#        browser is not graded
 #   RS   this coverage boundary itself, and the suite's own header roster, each set-diffed
 #        BOTH WAYS against the groups the run actually emitted. The executing set comes from
 #        the RUN, never from a static read of the suite. A group added and left undeclared
