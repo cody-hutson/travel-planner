@@ -58,7 +58,7 @@ perl -MDigest::SHA=sha256_hex -MIO::Compress::Gzip=gzip -MMIME::Base64=encode_ba
   # A browser ends a script at </script in any case, whatever follows the name, so this does too.
   my @data = $own =~ m{<script\b[^>]*\bclass="map-data"[^>]*>(.*?)</script[\s/>]}gis;
   stop(1, "the page loads a map library or tiles of its own (Leaflet, CARTO or a CDN copy); move each map to the form in reference/site-layout-spec.md, Maps, and take the old script, stylesheet and tile address out")
-    if $own =~ /cartocdn\.com|\bL\.(?:map|tileLayer)\(|<(?:script|link)\b[^>]*(?:leaflet|maplibre|mapbox)/i;
+    if $own =~ /cartocdn\.com|\b(?-i:L)\.(?:map|tileLayer)\(|<(?:script|link)\b[^>]*(?:leaflet|maplibre|mapbox)/i;
   stop(1, "the page holds the map library but not $close after it, so its end cannot be found; put $close back after the last script the library brought, or take those scripts out and leave $open")
     if $own =~ /\bid="tp-map-(?:css|js)"/;
   my @class = map { split } $own =~ /\bclass="([^"]*)"/g;

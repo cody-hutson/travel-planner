@@ -86,6 +86,8 @@
       paint: Object.assign({ 'circle-color': ALTERNATIVE }, circle) });
     map.addLayer({ id: 'tp-stops', type: 'circle', source: 'tp-stops',
       paint: Object.assign({ 'circle-color': ['get', 'colour'] }, circle) });
+    if (map.tpAsked) return;   // the style can come later, and the map is asked for a name once
+    map.tpAsked = true;
     ['tp-others', 'tp-stops'].forEach(function (id) {
       map.on('click', id, function (e) {
         new gl.Popup().setLngLat(e.features[0].geometry.coordinates)
@@ -142,7 +144,12 @@
       if (!base && !zone.tpRetry) {
         zone.tpRetry = setTimeout(function () { zone.tpRetry = 0; if (zone.tpSeen) draw(zone); }, styleOnce ? 0 : WAIT_MS);
       }
-      if (zone.tpMap) { if (!base) return; putAway(zone); }
+      if (zone.tpMap) {
+        if (!base) return;
+        zone.tpPlain = false; say(zone, '');
+        zone.tpMap.setStyle(base, { diff: false }); watchBackground(zone, zone.tpMap, base.sources);
+        return;
+      }
       var bounds = new gl.LngLatBounds();
       all.forEach(function (p) { bounds.extend([p.at[1], p.at[0]]); });
       var spare = live.length >= LIVE_MAX && live.find(function (z) { return !z.tpSeen; });

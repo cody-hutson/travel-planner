@@ -472,7 +472,7 @@ works:
 
 | What failed | What the map shows |
 |---|---|
-| The style or the tile description cannot be reached or read | The stops and the line on a plain background, and "The map background did not load. Each stop's Map link still works." The map asks again every 12 seconds while it is on screen, and uses an answer however late it comes |
+| The style or the tile description cannot be reached or read | The stops and the line on a plain background, and "The map background did not load. Each stop's Map link still works." The map asks again every 12 seconds while it is on screen, and uses a late answer: any tile or tile description, and a style that takes no more than a minute |
 | The tile host answers, but not with a map tile | The same |
 | The browser has no WebGL, or is too old to unpack the library (before Safari 16.4, Chrome 103 or Firefox 113) | "The map could not be drawn here. Each stop's Map link still works." |
 

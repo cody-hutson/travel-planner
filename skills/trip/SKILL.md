@@ -1270,7 +1270,8 @@ other byte of it. **On exit 1 the page needs the repair the message names**: mak
 script again. A page built before this step existed is one such page: move each of its maps into a
 data block, add `<!--tp:map-->` where this section puts it, take out the old map script, stylesheet
 and tile address with every call the page makes to that script, and change nothing else.
-**On exit 2 nothing was filled**: report the message, and do not present the site as current.
+**On exit 2 nothing was filled**: report the message, and do not present the site as current. Give the
+script's last line in the reply whatever it was: no later step notices a page whose slot was never filled.
 
 **The filled slot is about 0.4 MB, so it is never read.** On the patch route, find its line with a
 search for `<!--tp:map-->`, read `<page>` by line range up to the line above it, and edit only there.

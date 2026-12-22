@@ -41966,6 +41966,13 @@ ms_refuses MS4d 1 'not a JSON object'     "$(ms_page badjson "${MS_MAP/\"label\"
 ms_refuses MS4e 1 'may be swapped'        "$(ms_page swapped "${MS_MAP/35.5,139.5/139.5,35.5}" '<!--tp:map-->')"
 ms_refuses MS4f 1 'each map holds one'    "$(ms_page nodata '<div class="map-zone"></div>' '<!--tp:map-->')"
 ms_refuses MS4g 1 'tiles of its own'      "$(ms_page old "<script>L.map('m')</script>$MS_MAP" '<!--tp:map-->')"
+MS_P="$(ms_page ownmap "<script>var l = [1]; l.map(String)</script>$MS_MAP" '<!--tp:map-->')"
+MS_OUT="$("$MS_RUN" "$MS_P" 2>&1)"; MS_RC=$?
+if [ "$MS_RC" -eq 0 ] && grep -qF 'id="tp-map-js"' "$MS_P"; then
+  PASS "MS4n: a page whose own script calls map on a list named l is filled — MS4g's Leaflet call, with its capital L, is the control"
+else
+  FAIL "MS4n: a page whose own script calls map on a list named l exited $MS_RC: $MS_OUT"
+fi
 ms_refuses MS4h 1 'tiles of its own'      "$(ms_page cdn "<script src=\"https://cdn.example/maplibre-gl.js\"></script>$MS_MAP" '<!--tp:map-->')"
 mkdir -p "$MS_D/engine/scripts" "$MS_D/engine/assets"; cp "$MS_RUN" "$MS_D/engine/scripts/"; cp -R "$ROOT/assets/site-map" "$MS_D/engine/assets/"
 printf '\n' >> "$MS_D/engine/assets/site-map/maplibre-gl.js"
