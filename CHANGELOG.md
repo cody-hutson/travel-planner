@@ -78,10 +78,11 @@ that has already lost it gets it back at the next rebuild.
 joins no roster row, or where another row shares the person's key. Each refusal now gives a short
 list of cases to tell apart, and what to do in each.
 
-- A form whose title line is an erasure's token is looked at first, blank or not. Where a roster row
-  carries that token, an erasure stopped part-way, and the form stays: the step is to run that
-  erasure again, or, where its person has no saved record or nothing is left to erase, to point the
-  row at the form.
+- A form whose title line is an erasure's token is looked at first, blank or not. It is deleted
+  where no roster row carries that token, or where it is a second copy and you have compared the
+  two. Otherwise an erasure stopped part-way, and the form stays: the step is to point the row at
+  it. The step also says that a saved record of that person's is untouched, and that erasing one is
+  a separate command for you to choose.
 - Any other blank form is deleted as empty where it carries no `person:` line, or where that line
   names no record and you have looked through the store for the one it was meant to name, because a
   mistyped id looks the same. One whose line points at a saved record is never taken for an empty
@@ -95,8 +96,12 @@ list of cases to tell apart, and what to do in each.
   roster row names it, the step still has that form deleted, after a warning that it may be the only
   copy. Where that form points at a new saved record, running the erasure again with that record's
   id deletes the record too.
+- After forms are renamed by hand, two more are open. Where both of two copies of an erasure's form
+  were renamed, the step points the row at each in turn and deletes neither. Where the roster has no
+  path column, the step gives such a form its own name back, `travelers/per-<token>.md`, so look
+  first whether another file already has that name.
 
-Nothing enforces how an agent follows these three texts. `ER34` holds 36 clauses of them, each
+Nothing enforces how an agent follows these three texts. `ER34` holds 37 clauses of them, each
 standing exactly once, and seven old wordings gone. It does not read the rest of the texts, and a
 sentence added beside a clause that says the opposite would pass it.
 
@@ -198,7 +203,7 @@ misses what it missed before.
 **Size fence.** Read against `v0.89.0`, the previous release tag, `CH_EMIT=growth
 ./scripts/test-corpus-hygiene.sh` lists no row raised, new, lowered or dropped, and no file owes a
 row it lacks. The files this release grew stand beneath their rows: `skills/trip-record/SKILL.md`
-grew 6,509 to 502,773, beneath 524,978; `reference/data-architecture.md` 2,338 to 144,397, beneath
+grew 6,843 to 503,107, beneath 524,978; `reference/data-architecture.md` 2,338 to 144,397, beneath
 147,099; `agents/00-enrichment.md` 620 to 82,785, beneath 82,813, which leaves it 28 bytes;
 `reference/site-layout-spec.md` 661 to 87,329, beneath 89,911; `reference/data-model.md` 310 to
 238,428, beneath 246,314; `CONTRIBUTING.md` 257 to 20,839, beneath 22,215; `skills/trip/SKILL.md`
