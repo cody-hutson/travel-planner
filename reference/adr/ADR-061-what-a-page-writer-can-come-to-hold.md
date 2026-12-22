@@ -187,11 +187,12 @@ files behind.
 **7 — What a limited step will read is read first.** Before any step Decision 5 binds runs, the whole
 text of its dispatch and every file it can open, the trip log and `trip-context.md` among them, are
 read by both halves of the source check, label and exact. Those on file when a run starts are read
-before its first step. A hit stops the dispatch and the rest of the run, and names the file, the
-line, the remedy and what the run had already written, never the value. The remedy is the operator's
-edit to that line, because the answer's home is the form's own field; where the line states the
-trip's own date, the remedy is to reword the answer in the form. That the rest of the run stops is
-this record's: a later step would work from a file the stopped one never wrote.
+before its first step. A model Decision 4 bars is not among them: no step under the limit can open
+it, and the reconcile replaces it. A hit stops the dispatch and the rest of the run, and names the
+file, the line, the remedy and what the run had already written, never the value. The remedy is the
+operator's edit to that line, because the answer's home is the form's own field; where the line
+states the trip's own date, the remedy is to reword the answer in the form. That the rest of the run
+stops is this record's: a later step would work from a file the stopped one never wrote.
 
 - **The word is not a hit.** *Check the passport's expiry* passes.
 - **A line that opens with the label and a colon stops, unless what follows is blank or says only that
@@ -231,8 +232,9 @@ this record's: a later step would work from a file the stopped one never wrote.
 - **The checks that stay.** The source check stops on a value that only the documents file holds. The
   validator, given neither value, reports a planted line that ties a traveller to a nationality.
 - **The older model.** With a model on file that was not written under this decision, and a value
-  planted in it outside what Decision 4 carries of an entry, every verb reconciles first or stops,
-  and the value is in nothing a limited step was given, opened or wrote.
+  planted in it outside what Decision 4 carries of an entry, every verb reconciles first or stops, a
+  verb that rebuilds the model runs to its end, and the value is in nothing a limited step was given,
+  opened or wrote.
 - **The forms.** Each shape on record as passing the projection, planted in a form outside every
   declared field's answer, is withheld and named. A form as its template ships it has nothing withheld,
   and the lines withheld from real forms are counted. An answer planted under each field the step is to
