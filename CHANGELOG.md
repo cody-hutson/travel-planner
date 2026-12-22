@@ -44,7 +44,7 @@ page's styling is not decided.
 
 **Size fence.** Read against `v0.86.0`, the previous release tag, `CH_EMIT=growth
 ./scripts/test-corpus-hygiene.sh` lists no row raised, new, lowered or dropped, and no file owes a row
-it lacks. `ADR-060` carries no row: at 16,867 bytes it stands beneath the 20,000-byte on-demand
+it lacks. `ADR-060` carries no row: at 17,095 bytes it stands beneath the 20,000-byte on-demand
 floor. `reference/adr/README.md` grew 411 bytes to 30,055, beneath its row of 31,148.
 `reference/site-layout-spec.md` grew 354 bytes to 83,745, beneath its row of 89,911.
 

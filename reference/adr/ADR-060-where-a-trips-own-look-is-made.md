@@ -165,9 +165,10 @@ whatever path the patch is made.
 This binds what is built, not what is pushed. A page already built can still be pushed again: a
 changed passphrase pushes one, and that may not wait for a design.
 
-Nor does it hold taking a person's details off the page. Where a refusal, a removal, a withdrawal or an
-erasure is waiting for the next update (`ADR-030` § 6), the page last published may be made again
-without those details, in the look it already has.
+Nor does it hold taking a person's details off the page. Where a refusal, a removal or a withdrawal is
+waiting for the next update (`ADR-030` § 6), or an erasure has run, the page last published may be
+made again without those details and with nothing else on it changed, in the look it already has. It
+stays the page of the place it was made for, and § 8 records its look for no other.
 
 **This supersedes `ADR-034` § 1 and `ADR-031` §§ 1 and 2 in part.** Both have the build run in every
 plan mode with a destination; it runs there only where the trip has a look for that destination. And
@@ -240,8 +241,9 @@ here.
   - the reading of the plan's version in `scripts/publish-trip-site.sh`, landed with the file, because
     the file would otherwise count as a source of the plan;
   - the stop and the Reads line in `skills/trip/SKILL.md` § *site*, and the naming of the step by the
-    acts § 2 describes. The stop may not go live before the step does, because until then nothing could
-    clear it;
+    acts § 2 describes. The stop may not go live before the step does, because until then nothing
+    could clear it, nor before there is a way to take a person's details off the page last published
+    (§ 7);
   - `reference/site-layout-spec.md` § 10, where the build stops designing;
   - `CLAUDE.md`'s *Site tweak* row and § *Updating the site*, and § 10's step for iterating with the
     user, which patch the page directly. A change to the look goes to the step instead, and no patch
