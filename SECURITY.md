@@ -32,6 +32,7 @@ You will receive an acknowledgement, an initial assessment, and a remediation pl
 - Reference architecture in `reference/` (site-layout spec and other design notes)
 - Template files in `templates/` (trip-context templates)
 - Scripts in `scripts/` — the publish script (StatiCrypt encryption, passphrase handling, the pre-push guards) and its test suites
+- The map code in `assets/site-map/` — the pinned copy of MapLibre GL every trip site carries, checked against its recorded hash at each build, and the script that draws the maps
 - The command surface in `skills/` — the `/trip-*` verbs, including the publish command's passphrase precondition
 - Top-level governance: `CLAUDE.md`, `README.md`
 - GitHub Actions workflows in `.github/workflows/`

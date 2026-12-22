@@ -433,13 +433,52 @@ Gradient bar showing thermal zones across the day:
 - Desktop: legend hidden for space. Mobile: legend visible.
 
 ### Maps
-- Leaflet.js with CartoDB light tiles
-- Circle markers with icon-specific colors (star: red, food: gold, hotel: navy, etc.)
-- Dashed polyline connecting route points
-- Alternative venues in blue (`#0EA5E9`)
-- Desktop: in grid column 4, flex-stretches to fill height
+Every map on the page follows this section: a day's map, a split-day track's, and the overview map
+where the page has one.
+
+**The build writes a map's data, and the engine draws it.** The background is OpenFreeMap's Positron
+style, drawn by MapLibre GL; it needs no key and no account. A map is one block:
+
+```html
+<div class="map-zone">
+  <div class="map-canvas"></div>
+  <script type="application/json" class="map-data">
+  {"label": "Day 2 map",
+   "stops": [{"name": "Tsukiji Outer Market", "at": [35.6655, 139.7707], "type": "star"},
+             {"name": "Kagari Ramen", "at": [35.6721, 139.7653], "type": "food"}],
+   "others": [{"name": "Kabukiza Theatre", "at": [35.6695, 139.7677]}]}
+  </script>
+</div>
+```
+
+- `stops`: the main stops, in visiting order. A dashed line joins them, and each is a circle colored
+  by its `type`: `star` red, `food` gold, `hotel` navy, `night` purple, `other` gray.
+- `others`: side items and alternatives. Each is a separate blue circle (`#0EA5E9`), off the line.
+- `at`: latitude, then longitude, in decimal degrees. `label` names the map for a screen reader.
+- A `<` in a name or a label is written `\u003c`, because a browser can end the block at one.
+
+**The slot.** The page carries `<!--tp:map-->` exactly once, after its last map and before
+`<!--tp:version-->`. After every build and every patch, run `scripts/inline-site-map.sh <page>`. It
+fills the slot with the engine's pinned library and `assets/site-map/site-map.js`, which draws every
+map; run again on an unchanged page, it writes nothing. The page loads no other map library, no copy
+of this one from a CDN, and names no tile address: `site-map.js` names the tile source, once, and
+reads the style and its tile description each time the page is opened. The filled slot is one block
+of about 0.4 MB, so find it with `grep -n '<!--tp:map-->'`, read and patch only the lines above it,
+and never edit inside it.
+
+**What a reader sees.** Every map shows its credit: OpenFreeMap © OpenMapTiles © OpenStreetMap
+contributors. When a map cannot load, the rest of the page is unaffected and every `.map-link` still
+works:
+
+| What failed | What the map shows |
+|---|---|
+| The style or the tile description cannot be reached or read | The stops and the line on a plain background, and "The map background did not load. Each stop's Map link still works." The map asks again every 12 seconds while it is on screen, and uses a late answer: any tile or tile description, and a style that takes no more than a minute |
+| The tile host answers, but not with a map tile | The same |
+| The browser has no WebGL, or is too old to unpack the library (before Safari 16.4, Chrome 103 or Firefox 113) | "The map could not be drawn here. Each stop's Map link still works." |
+
+- Desktop: in grid column 4, flex-stretches to fill height. The page's own CSS sizes `.map-zone`
 - Mobile: hidden by default, "View Day Map" trigger button
-- Lazy-loaded via IntersectionObserver
+- Each map is drawn when it nears the screen. Past six drawn at once, one that is off screen is put away, and drawn again when it returns
 
 ### Booking Checklist
 - Dark background (navy2)
@@ -530,12 +569,12 @@ validator treats a missing or unresolvable link as a hard failure.
 - **Mini cards:** the venue name (`.mini-name`) is **plain text**; the map link is the sibling
   `.map-link`, not a link embedded in the name.
 - **Print:** the `.map-link` prints (a usable URL on paper). It is a per-card affordance, distinct
-  from the Leaflet day map (`.map-zone`) that print styles hide — hiding the day map does not hide
+  from the day map (`.map-zone`) that print styles hide — hiding the day map does not hide
   the per-card map links.
 
-**Not the Leaflet map.** The `.map-link` is the per-event navigation link. It is separate from the
-Leaflet day-map visual (see **Maps** above), which plots the day's route. The two are independent:
-the Leaflet map may be collapsed or hidden without removing any event's `.map-link`.
+**Not the day map.** The `.map-link` is the per-event navigation link. It is separate from the
+day-map visual (see **Maps** above), which plots the day's route. The two are independent:
+the day map may be collapsed or hidden without removing any event's `.map-link`.
 
 ### Split-Day Component
 
@@ -568,7 +607,7 @@ duplicates the day.
     existing card tiers (mini card by default for column fit; a featured card for the track's anchor
     stop — no new card type). **Every stop carries the standard `.map-link`** (see Map-Link
     Component), sourced from `outputs/links-reference.md` — one venue, one URL, everywhere it appears.
-  - `.track-map` — the track's **own** Leaflet map (a `.map-zone` instance; see Maps), plotting only
+  - `.track-map` — the track's **own** map (a `.map-zone` instance; see Maps), plotting only
     this track's stops plus its rejoin point. Each track has its own map.
   - `.track-rejoin` — the named rejoin endpoint and timing, from the block's rejoin logistics (e.g.
     "Rejoin: Hotel · ~noon next day"). Same-day or next-day.
@@ -727,7 +766,7 @@ split band) still targets a single viewport.
 - **Mobile (≤768px):** tracks stack, one labeled block each, inside the single active `.day-section`
   (one day at a time is preserved). Each track's map sits behind a per-track "View map" trigger
   (tap-to-show), matching the mobile map-trigger pattern; each stop's `.map-link` stays visible.
-- **Print:** tracks print stacked and labeled; per-track `.map-zone` maps are hidden (as all Leaflet
+- **Print:** tracks print stacked and labeled; per-track `.map-zone` maps are hidden (as all
   maps are in print), and each stop's `.map-link` prints as a usable URL.
 
 ---
@@ -799,8 +838,8 @@ The published `index.html` is the **encrypted** output of the source file, not a
 
 Site is a single self-contained HTML file. External dependencies:
 - Google Fonts (3 families via CDN)
-- Leaflet.js + CartoDB tiles (via CDN)
-- No build step, no framework, works offline (except maps/fonts)
+- OpenFreeMap's map style and tiles, read when the page is opened. MapLibre GL, which draws them, is inside the file (§ 3 *Maps*)
+- One build step, `scripts/inline-site-map.sh`, and no framework. Works offline, except fonts and map backgrounds
 
 ---
 
@@ -1191,7 +1230,7 @@ Based on the quality bar established by previous trips:
 - **Transport field** on every card (mode + time from hotel)
 - **Featured card enrichments**: insider tips, best timing, group-fit tags
 - Heat/weather zone visualizations where relevant
-- Leaflet maps in dedicated grid column (desktop) or tap-to-show (mobile)
+- Maps in dedicated grid column (desktop) or tap-to-show (mobile)
 - Interactive booking checklist sorted by action date with booking window rules
 - Collapsible prep-boxes, transport-boxes, and warn-boxes on desktop
 - Responsive across all screen sizes — viewport-fit JS adapts automatically
@@ -1221,9 +1260,10 @@ When the user says "build the site" or "create the travel site":
 
 4. **Build the full HTML site** as a single self-contained file:
    - All CSS inline (no external stylesheets except Google Fonts)
-   - Leaflet.js for maps (CDN link is fine)
-   - No build step, no framework — one HTML file that works offline
+   - Each map as its data block, and the one `<!--tp:map-->` slot (§ 3 *Maps*)
+   - No framework — one HTML file that works offline, except fonts and map backgrounds
    - Write to `outputs/<trip.slug>-travel-site.html` while no destination is recorded, and to `outputs/[destination]-travel-site.html` once one is (`ADR-034` § 1)
+   - Run `scripts/inline-site-map.sh` on the written page, which puts the map library in it
    - **Follow this specification** for responsive architecture, viewport-fit logic, card system, booking indicators, and mobile/desktop interaction patterns
 
 5. **Iterate with the user.** The first version won't be final. Expect:
@@ -1246,7 +1286,7 @@ Previous trip sites that set the quality bar. Read these when building a new sit
 
 | Trip | Itinerary Source | Design Notes |
 |------|------------------|-------------|
-| Tokyo 2026 (worked example) | [`examples/tokyo-2026/outputs/final-itinerary.md`](../examples/tokyo-2026/outputs/final-itinerary.md) | Japanese red (#BC002D), Bebas Neue + DM Serif Display + Karla fonts, CSS-art landmark visuals, Leaflet maps, interactive booking checklist, energy-level nav, 3-column day layout, scroll animations, heat zone strips |
+| Tokyo 2026 (worked example) | [`examples/tokyo-2026/outputs/final-itinerary.md`](../examples/tokyo-2026/outputs/final-itinerary.md) | Japanese red (#BC002D), Bebas Neue + DM Serif Display + Karla fonts, CSS-art landmark visuals, day maps, interactive booking checklist, energy-level nav, 3-column day layout, scroll animations, heat zone strips |
 
 > The published HTML for each trip lives in its own standalone public repo (per `CLAUDE.md` § *Publishing to GitHub Pages*), not in the engine repo. The example above is the markdown source set; the rendered HTML is produced fresh from those sources per trip.
 >
