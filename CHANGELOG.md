@@ -27,7 +27,7 @@ changes: planning runs after this release as it ran before it.
   the traveller files is a rule it follows, which nothing enforces.
 
 **Size fence.** Read against `v0.86.0`, the previous release tag, one row is new:
-`reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md`, at 21721 bytes, takes 23894. No row is
+`reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md`, at 23524 bytes, takes 25877. No row is
 raised, lowered or dropped.
 
 ## [Unreleased] — 2026-12-21 — Each trip's own look has a decided home
