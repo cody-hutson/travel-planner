@@ -3,6 +3,48 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased] — 2026-12-21 — Each trip's own look has a decided home
+
+**This release decides where a trip's own look is made, and builds nothing.** Today the look is
+designed inside the site build, its only record is the page that build writes, and nobody is asked
+to choose it. `reference/adr/ADR-060-where-a-trips-own-look-is-made.md` settles where that work
+belongs. No verb, agent, template, schema, class row or script changes, and `/trip site` designs a
+trip's look as it did before.
+
+What the record decides:
+
+- **When.** Once a trip is in a plan mode with a destination recorded and at least one person on its
+  roster. Before a destination is chosen, the page keeps its neutral default.
+- **Where.** In a step of its own, with its own verb. An act that completes a trip's definition, such
+  as recording the destination, names the step and does not run it. The build stops designing.
+- **Who.** A designer agent owes three directions, a design-reviewer agent grades them, and the
+  organizer picks one. A run nobody can answer stops at the pick. How the designer works is the
+  designer's, and the record does not prescribe it.
+- **What it leaves.** One file of values in the trip: the look, and the destination it was made for.
+  It holds nothing about a traveller.
+- **When it stops changing.** At the pick. After that only an explicit act of the organizer changes
+  it. A rebuild, a replan, a late form and a change to the roster do not.
+- **What a build may use.** Once a destination is chosen, only a look made for that destination.
+  Without one the build stops and names the step; it uses neither the last look nor the neutral
+  default. A trip whose page already carries a look has that look recorded, never a new one.
+- **Who approves it.** The organizer, by confirming the page. The declared approvers approve the plan,
+  and a look is no part of it.
+
+`reference/site-layout-spec.md` § 10 moves step 3's design work into § *The trip's look*, which names
+the record and says that the build still does the work.
+
+**The honest limits.** `ADR-060` lands `Proposed`. It supersedes parts of `ADR-031`, `ADR-034` and
+`ADR-059`, and none of them is marked: each supersession takes effect, and is marked, in the change
+that ships what replaces it. From the change that makes the build stop, a trip with a destination and no look of its own does
+not build until the organizer has picked one, in an unattended run too. Until then the page already
+published stays up. The password page's styling is not decided.
+
+**Size fence.** Read against `v0.86.0`, the previous release tag, `CH_EMIT=growth
+./scripts/test-corpus-hygiene.sh` lists no row raised, new, lowered or dropped, and no file owes a row
+it lacks. `ADR-060` carries no row: at 16,446 bytes it stands beneath the 20,000-byte on-demand
+floor. `reference/adr/README.md` grew 354 bytes to 29,998, beneath its row of 31,148.
+`reference/site-layout-spec.md` grew 343 bytes to 83,734, beneath its row of 89,911.
+
 ## [0.86.0] — 2026-12-19 — A traveller can ask to be left off the group's page, and the site says when a proposed change was not made
 
 **A traveller can ask to be left off the group's page, and the site says when a change it showed as
