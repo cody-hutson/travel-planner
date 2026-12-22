@@ -92,7 +92,7 @@
 # the residual that block left in the digest and now asserts its absence, the projection having
 # been repaired by the third remediation graded in S12. T8a grades the WINDOW — that § 3's W is
 # the window the decay script the engine stamps beside the `updated` notice applies at open —
-# and T12 that the `site` verb writes the engine's two placeholders and no band, which the
+# and T12 that the `site` verb writes the engine's three placeholders and no band, which the
 # engine fills in the copy it pushes.
 # PP = the site passphrase never reaches standard output (#330). publish and rotate are
 # each run end-to-end offline and their captured standard output is graded COMPOUND: it
@@ -9222,7 +9222,7 @@ fi
 # construction: perl invoked through a variable or by a path (`$PERL`, `/usr/bin/perl`),
 # and a change that removes one program while adding another, because it compares a count
 # and not a set.
-S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl _pd_perl _er_perl'
+S15I_FNS='strip_to_text strip_to_published_text strip_to_text_blocks strip_to_joined_text strip_to_shape_text _browser_end_tags _browser_read_markup _guard_join_spanning_tags _guard_fold_invisible _decode_entities _itinerary_program _digest_of _group_only_scan _flush_path _iv_perl _pd_perl _er_perl _published_around_message'
 S15I_RE='(^|[[:space:](|;`$])perl[[:space:]]+-'
 s15_perl_lines() { # <file> -> the number of non-comment lines that invoke perl by name
   local line t n=0
@@ -9944,9 +9944,9 @@ echo "The approval collection — ADR-029, built by #719:"
 # ── S16n — THE REGRESSION FLOOR, taken FIRST so it measures only what came before this block.
 # Every verdict from S0 through T8a grades the gate, its projections and the coordination notice
 # whatever body S2 holds, and all of them must still hold under the new one. S15i lists
-# _digest_of, a perl program, and _pd_perl and _er_perl, the one-line helpers holding the
-# planning-days and erasure perl programs, and S17h counts the seventeen perl-invoking lines that
-# list implies. S9b reads both push paths, cmd_update and cmd_publish, each calling this version's
+# _digest_of, a perl program, _pd_perl and _er_perl, the one-line helpers holding the
+# planning-days and erasure perl programs, and _published_around_message, and S17h counts the
+# eighteen perl-invoking lines that list implies. S9b reads both push paths, cmd_update and cmd_publish, each calling this version's
 # gate directly, and S10 reads the two guards' parsed bodies for the gate's identifiers. S6a–S6c
 # are among the arms counted.
 #
@@ -10372,10 +10372,10 @@ SA17H_NFN=0; for sad in $S15I_FNS; do SA17H_NFN=$((SA17H_NFN+1)); done
 SA17H_NLINE="$(s15_perl_lines "$SELF_PUBLISH")"
 printf 'digest=4294967295-1234\nconfirmed=2027-06-01T00:00:00Z\n' > "$WORK/sa17h.rec"
 SA17H_CRC="$(_record_digest "$WORK/sa17h.rec")"
-if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 17 ] && [ "$SA17H_NLINE" -eq 17 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
-  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 17 and the script has 17 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
+if [ "$SA17H_DN$SA17H_FB" = 00 ] && [ "$SA17H_RE" -eq 1 ] && [ "$SA17H_NFN" -eq 18 ] && [ "$SA17H_NLINE" -eq 18 ] && [ "$SA17H_CRC" = '4294967295-1234' ]; then
+  PASS "S17h: _digest_of's parsed body reads discard/fallback 00, invokes perl by S15i's own regex (F4 — the listed body is a perl program, so the count cannot be balanced by a substitution), S15I_FNS lists 18 and the script has 18 perl-invoking lines; the CRC token still parses for group T and for a pre-swap record"
 else
-  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 17 and 17), CRC parse '$SA17H_CRC'"
+  FAIL "S17h: bits $SA17H_DN$SA17H_FB (want 00), regex match $SA17H_RE (want 1), listed $SA17H_NFN and counted $SA17H_NLINE (want 18 and 18), CRC parse '$SA17H_CRC'"
 fi
 
 # ── S18a — MUST REFUSE. Ten lines the grammar must not admit, each refused with nothing printed:
@@ -18605,7 +18605,7 @@ s39_mut_limb "S33a-walk-met-mut" "a call to the row's writer of a reading= line 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group T, #719 — WHAT A RENDER CARRIES OF THE PUBLISH GATE: the schema's per-class fields, the band's
 # statement, the site verb's name-free read, the band's excision with the count and the code inside it,
-# and the two placeholders the site verb writes for the engine to fill.
+# and the placeholders the site verb writes for the engine to fill.
 #
 #   T9   INT-6   C19 declares the coordination pair and the approval pair, the count and the code —
 #                typed, optional, no threshold — and the band's static statement names the organizer
@@ -18613,7 +18613,7 @@ s39_mut_limb "S33a-walk-met-mut" "a call to the row's writer of a reading= line 
 #   T10  INT-7   the site verb reads no record of the publish gate, and two trips differing
 #                only in who approved render byte-identically
 #   T11  INT-9   the widest band the contract admits is still excised from the digest
-#   T12          the site verb names exactly the engine's two placeholders and no record line,
+#   T12          the site verb names exactly the engine's three placeholders and no record line,
 #                and a page built to it is stamped with the notice and never held
 #
 # As T1–T4 and T8a do, every rule is read out of the documents — the fence, § 3 of the component
@@ -18791,14 +18791,16 @@ else
   FAIL "T11b: band length $T11_LEN against cap $_COORD_NOTICE_CAP; flat band excised=$([ "$T11_DF" = "$T11_DN" ] && echo 1 || echo 0) (want 1); nested band left in the digest=$([ "$T11_DX" != "$T11_DN" ] && echo 1 || echo 0) (want 1)"
 fi
 
-# ── T12 — THE TWO PLACEHOLDERS, READ FROM THE SITE VERB. The page the `site` verb writes carries the
-# engine's two placeholders and nothing else of the notice; the engine fills them, in the copy it
-# pushes, from its own records. So the verb's section names exactly those two placeholders and no line
-# of the confirmation record (T12a), and a page built from them — the same page for a trip in any
+# ── T12 — THE PLACEHOLDERS, READ FROM THE SITE VERB. The page the `site` verb writes carries the
+# engine's two notice placeholders and nothing else of the notice; the engine fills them, in the copy it
+# pushes, from its own records. It carries one more, the map slot, which scripts/inline-site-map.sh fills
+# in the built page and which holds nothing of the notice (#2696). So the verb's section names exactly
+# those three placeholders and no line of the confirmation record (T12a), and a page built from them — the same page for a trip in any
 # coordination state — reads ok under the placeholder rule and is stamped with the notice of each
 # state that shows one (T12b). Both read the verb's section out of the command file, and each
 # extractor is shown to recover a value injected into a copy of its own source.
 T12_MARK='this build writes only where they go.'
+T12_MAP_SLOT='<!--tp:map-->'
 t12_site() { # <trip-md> <out> -> the `site` section of the command file
   awk '/^## site$/ { s = 1; next } s && /^## / { exit } s { print }' "$1" > "$2"
 }
@@ -18807,13 +18809,14 @@ t12_slots() { # <trip-md> -> the distinct backticked placeholder tokens of its `
   t_tokens "$T_DIR/t12_slots_site.txt" | awk '/^<!--tp:[a-z]+-->$/ && !seen[$0]++'
 }
 
-# ── T12a — the verb's section names exactly the engine's two placeholders, and no line of the
-# confirmation record. CONTROL: a placeholder injected into a copy is recovered. Its red, T12a-mut
+# ── T12a — the verb's section names exactly the engine's three placeholders, and no line of the
+# confirmation record; and the script that fills the map slot names that slot, so the third is one the
+# engine fills. CONTROL: a placeholder injected into a copy is recovered. Its red, T12a-mut
 # below, reads a copy whose section names the record's digest= line.
 T12A_SRC="$T_TRIPMD"
 t12a_assert() { # one verdict
   local got want ctl body rec=""
-  want="$(printf '%s\n%s\n' "$_STAMP_NOTICE_SLOT" "$_STAMP_VERSION_SLOT" | LC_ALL=C sort)"
+  want="$(printf '%s\n%s\n%s\n' "$_STAMP_NOTICE_SLOT" "$_STAMP_VERSION_SLOT" "$T12_MAP_SLOT" | LC_ALL=C sort)"
   got="$(t12_slots "$T12A_SRC" | LC_ALL=C sort)"
   t12_site "$T12A_SRC" "$T_DIR/t12a_site.txt"
   body="$(cat "$T_DIR/t12a_site.txt")"
@@ -18826,12 +18829,14 @@ t12a_assert() { # one verdict
     FAIL "T12a: slots[unset] — the engine's two placeholder constants are not defined, so there is nothing to compare the verb's section against"
   elif ! s36_has "$ctl" '<!--tp:zzqfab-->'; then
     FAIL "T12a-CTL: a placeholder injected into a copy of $(basename "$T_TRIPMD") was not recovered (read [$(tr '\n' ' ' <<<"$ctl")]) — the extractor is not reading the verb's section"
+  elif ! grep -qF -- "\"$T12_MAP_SLOT\"" "$HERE/inline-site-map.sh"; then
+    FAIL "T12a: slots[$T12_MAP_SLOT] — scripts/inline-site-map.sh does not name the map slot, so the third placeholder is one nothing fills"
   elif [ "$got" != "$want" ]; then
-    FAIL "T12a: slots[$(tr '\n' ' ' <<<"$got")](want $_STAMP_NOTICE_SLOT $_STAMP_VERSION_SLOT) — the site verb's section names placeholders other than the two the engine fills"
+    FAIL "T12a: slots[$(tr '\n' ' ' <<<"$got")](want $_STAMP_NOTICE_SLOT $_STAMP_VERSION_SLOT $T12_MAP_SLOT) — the site verb's section names placeholders other than the three the engine fills"
   elif [ -n "$rec" ]; then
     FAIL "T12a: record[${rec# }] — the site verb's section names a line of the confirmation record, so the verb reads what the engine's stamp alone decides"
   else
-    PASS "T12a: the site verb's section names exactly the engine's two placeholders, $_STAMP_NOTICE_SLOT and $_STAMP_VERSION_SLOT, and no digest=, confirmed= or approval-count= line; CONTROL — a placeholder injected into a copy is recovered"
+    PASS "T12a: the site verb's section names exactly the engine's three placeholders, $_STAMP_NOTICE_SLOT, $_STAMP_VERSION_SLOT and the map slot $T12_MAP_SLOT, and no digest=, confirmed= or approval-count= line; CONTROL — a placeholder injected into a copy is recovered"
   fi
 }
 t12a_assert </dev/null
