@@ -17,20 +17,22 @@ says which one counts, and nobody is told that they differ. What it decides:
 - **What is one traveller's own will follow that traveller.** Their dish, their free hour, or time made
   for something they asked for. The plan will look for a choice that suits both, then for room inside
   the shared plan, then for time beside it.
-- **A must-do comes before the group's line.** Something a traveller marked `anchor` will be built for
-  even where the group's line points the other way, and anybody else may sit it out. A `wish` will be
-  met where it takes nobody else off the group's line.
-- **A need is never treated as a taste.** An allergy or a health limit will count as one whichever
+- **A must-do will come before the group's line.** Something a traveller marked `anchor` will be built
+  for even where the group's line points the other way. Where that takes the group's time it will be
+  once, and anybody else may sit it out. A `wish` will be met where it takes nobody else off the group's
+  line.
+- **A need will never be treated as a taste.** An allergy or a health limit will count as one whichever
   question it is typed under. The free box at the end of a traveller's form is the exception: no agent
-  is told to look there, so write a need under *Needs* on the person's own form. Where words only might
-  be about health, safety, faith or a limit on money, that person will get a safe choice, and the group
-  keeps its plan.
+  is told to look there, so write a need under *Needs* on the form that person keeps from trip to trip.
+  The trip's own form has no such heading. Where words only might be about health, safety, faith,
+  conscience or a limit on money, that person will get a safe choice, and the group keeps its plan.
 - **The organizer will be told who differs, before anything is planned.** The note will give the
   traveller's name and which of their answers differs, and never what either side said. It covers money
   too. The plan will not wait for an answer. The note will never appear on the group's page or in the
   plan, though time set aside for somebody will still show who is on it, as it does today.
 
-If you travel alone, what the trip's file says about this trip comes first.
+If you travel alone, what the trip's file says about this trip will come before your usual tastes. Your
+needs and must-dos will still come first, and a narrower answer, such as one splurge, will still count.
 
 **The honest limits.** Once this is built, a line the organizer wrote will hold for the shared plan even
 where every traveller answered differently. The organizer will be told that first, and has to change the

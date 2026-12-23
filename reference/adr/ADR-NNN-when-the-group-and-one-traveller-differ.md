@@ -13,7 +13,7 @@
 ## Context
 
 An organizer writes what the group likes in the trip's file. Each traveller says what they like on
-their own forms. Where the two differ, nothing says which governs, and nobody is told.
+their own forms. Where the two differ, only the budget says which governs, and nobody is told.
 
 **What runs today,** read at `1e8e4dd`:
 
@@ -88,12 +88,12 @@ their own forms. Where the two differ, nothing says which governs, and nobody is
 **What the two are.** *The group's line* is any statement in the trip's file of what the party as a
 whole likes or wants of the trip, wherever it stands. That is the test. Today's examples stand under
 `## Soft Preferences`, `## Trip Style`, `## Budget Posture` and `Dietary preferences`, all under
-this one rule. One can stand under `## Notes for All Agents` too, and governs the others where they
-disagree. A fact, a booking, a limit, the party's `Travel mode`, who is where on which day, or how
-the agents should work is not a group's line. Nor is a line about named people, which is the
-organizer's word about them alone. *A traveller's answer* is what they said about themself, on their
-trip form or in their lasting record. While they have filed nothing, it is what the organizer stated
-in their place.
+this one rule. Such a line can stand under `## Notes for All Agents` too, and governs the others
+where they disagree. A fact, a booking, a limit, the party's `Travel mode`, who is where on which
+day, or how the agents should work is not a group's line. Nor is a line about named people, which is
+the organizer's word about them alone. *A traveller's answer* is what they said about themself, on
+their trip form or in their lasting record. While they have filed nothing, it is what the organizer
+stated in their place.
 
 **The test: whose part is it?** A part is anything in the plan that can go one way or another: a
 place, a start time, a dish. It is *a traveller's own* when it can go their way and leave everybody
@@ -149,18 +149,19 @@ page.
 ### 3. A need is outside this rule, by what the words say
 
 An allergy, a health limit, a religious or ethical diet, a spending limit and every other hard
-constraint is a need and not a preference. **What the words say decides, never the line they stand
-on,** in the trip's file and in a traveller's answers alike. The free text under *Anything else* is
-outside this: no prompt names it, and `ADR-061` Decision 3 keeps it from the reconcile and names the
-line to the organizer instead. "No shellfish, it puts Jordan in hospital" is a need under *Soft
-Preferences* too.
+constraint is a need and not a preference. What is written where needs are asked for is one.
+Anywhere else, **what the words say decides, never the line they stand on,** in the trip's file and
+in a traveller's answers alike. This does not reach the free text under *Anything else*: no prompt
+names it, and `ADR-061` Decision 3, once built, keeps it from the reconcile and names the line to
+the organizer instead. "No shellfish, it puts Jordan in hospital" is a need under *Soft Preferences*
+too.
 
-Words that might be about health, safety, faith or a limit on money are held as a need until
-somebody says otherwise. A liking put strongly, such as "I can't do mornings" or "keep it cheap", is
-not one. A need held in doubt gives that person a safe choice in each shared part, or their own way
-round it, and the group keeps its line. Where nobody is named, every shared part has that choice.
-The reconcile says where the words stand, quoting nothing, so that they can be moved to where needs
-are recorded. The rest of the line, `Dietary preferences` included, is the group's line.
+Words that might be about health, safety, faith, conscience or a limit on money are held as a need
+until somebody says otherwise. A liking put strongly, such as "I can't do mornings" or "keep it
+cheap", is not one. A need held in doubt gives that person a safe choice in each shared part, or
+their own way round it, and the group keeps its line. Where nobody is named, every shared part has
+that choice. The reconcile says where the words stand, quoting nothing, so that they can be moved to
+where needs are recorded. The rest of the line, `Dietary preferences` included, is the group's line.
 
 ### 4. How a difference is noticed
 
@@ -182,7 +183,7 @@ stands,** such as the second line under *Trip Style*. It carries neither value, 
 which way they differ (`ADR-015` clause 7).
 
 - **Where:** in `outputs/traveler-model.md`, in the block of update signals, in the part kept for
-  information. A line ahead of that part would be read as a call to replan. No page is built from
+  information. A line ahead of that part would be taken as a reason to replan. No page is built from
   that file, an erasure takes a name out of that block, and each reconcile writes it afresh.
 - **Who is told, and when:** the organizer. A run that makes a plan shows the lines as soon as the
   reconcile returns, before any agent plans, and so does every verb that shows that block. A line
@@ -192,9 +193,9 @@ which way they differ (`ADR-015` clause 7).
   which are lost if nobody reads them. As today, an `anchor` or `wish` with no place also reads
   `not covered` in `outputs/satisfaction-metrics.md`, and an `anchor` with none is noted in the
   itinerary's open decisions, which no page shows.
-- **Never:** in the itinerary or on the group's page, in the change summary or the validation
-  report, in an interview, or in anything given to a traveller, the one who differs included.
-  Telling them is the organizer's to do.
+- **Never:** in the itinerary, that note aside, or on the group's page, in the change summary or the
+  validation report, in an interview, or in anything given to a traveller. Telling them is the
+  organizer's to do.
 
 ### 6. Budget owes the same report
 
@@ -217,7 +218,7 @@ into the trip's nor replaced by it.
 - **A line about named people** applies to their own parts alone, after their own answers, and the
   organizer is told where the two differ.
 - **A line about some of the party, unnamed,** such as "one or two of us don't care for museums", is
-  a group's line that asks for a way out. The plan makes it for everybody, and nobody is guessed to
+  a group's line that asks for a way out. The plan offers one to everybody, and nobody is guessed to
   be meant.
 - **A `[THIRD-PARTY]` member** has needs on file and nothing else (`ADR-006`), so no report names
   them.
@@ -248,8 +249,8 @@ traveller's answer could change what it writes for a plan. Today:
   nor `Novelty vs comfort` or `Interests`; and a candidate for whoever differs.
 - **`agents/02-food.md`:** its hard-filter sentence has to part needs from tastes, and it has to
   read the group's lines on food and `Cuisine appetite`. Its floor for a replaced meal, which each
-  traveller's `Splurge appetite` refines, is the group's alone where the meal is shared. Its example
-  of one traveller's taste is a vegetarian, whose diet is a need.
+  traveller's `Splurge appetite` refines, is the group's alone where two or more share the meal. Its
+  example of one traveller's taste is a vegetarian, whose diet is a need.
 - **`agents/03-scheduling.md`:** the group's line on how full a day is and when it starts. What it
   reads from the model stays as it is, because a traveller's own hours are the hub's to place.
 - **`agents/04-transport.md`:** a group's line about getting around.
@@ -258,19 +259,21 @@ traveller's answer could change what it writes for a plan. Today:
   set a track off, and the page shows it. That goes, as `ADR-030` § 5 already asks. So does what it
   and the activities prompt say, that a `Dislikes` is never a need.
 - **`agents/06-validator.md`:** a need on a preference line is audited as a need, and an itinerary
-  that says somebody differs is a finding. It does not grade this rule.
+  that says somebody differs is a finding. Its words on a replaced meal follow the food prompt's. It
+  does not grade this rule.
 - **`agents/07-nightlife.md`:** the group's line shapes what it lists, and does not open its gate:
   `ADR-001` § 3 leaves that to a traveller's desire or an occasion.
 - **`agents/destination-ideation.md`** owes nothing: it ranks places, before there is a plan.
-- **`reference/data-model.md`:** a home for the rule the prompts cite; its sentence that an author
-  sets how severe a fact is by the section they write it in; both "no trip-level twin" claims; the
-  report, beside the budget rule and among the dispositions; and what a `wish` yields to, which
-  gains the group's line in a shared part.
+- **`reference/data-model.md`:** a home for the rule the prompts cite; its sentence that the section
+  a fact is written in sets how severe it is, which stays true of *Needs* alone; both "no trip-level
+  twin" claims; the report, beside the budget rule and among the dispositions; and what a `wish`
+  yields to, which gains the group's line in a shared part.
 - **`templates/traveler-intake.template.md`:** the same of a `wish`.
 - **`templates/trip-context.template.md`:** what its notes tell the organizer a line does.
 - **`skills/trip/SKILL.md`:** `plan` and `replan` show that block to nobody, no verb shows a name
-  the hub returns, and `replan` reconciles only for a changed profile. A changed line needs that
-  too, which `CLAUDE.md` § *Modes* then has to say.
+  the hub returns, `plan` shows where a need stands for `## Group` alone, and `replan` reconciles
+  only for a changed profile. A changed line needs that too, which `CLAUDE.md` § *Modes* then has to
+  say.
 - **`skills/trip-record/SKILL.md`:** what `fact` says after it changes a group's line, and showing
   where a need stands outside `## Group` too.
 
