@@ -6764,6 +6764,7 @@ SV_LIMITS="$WORK/sv-limits"
 cat > "$SV_LIMITS" <<'SVLIM'
 1 reads `skills/trip-new/saved-people.md` whole and follows it
 1 That is never reported as nobody saved
+1 **List neither `people/` nor `groups/` until this gate has answered,** not even in the same step
 2 **Setup shows the names of people and groups, and nothing else a record holds.**
 2 it is **never opened whole**
 2 | after the closing `---` | one line at a time,

@@ -180,6 +180,9 @@ normal path for this command, not an error condition.
 - **A collision** → **Resume**, under the name **exactly as the population spelled it** — that is the
   directory that is actually there.
 
+**List neither `people/` nor `groups/` until this gate has answered,** not even in the same step: a
+trip that exists looks in neither.
+
 ## Create
 
 **Reads:** `templates/trip-context.template.md` — the copy source member 4 reads before it writes,
