@@ -24,14 +24,14 @@ with this version.
   nothing and plan nothing.
 
 **The honest limits.** Once this is built, a small change you ask for in passing, such as moving a dinner,
-will wait for a yes, where today it happens at once. Nothing in Claude Code can stop a save that was not
+will wait for a yes, where today it happens at once. Nothing the engine ships will stop a save that was not
 agreed to: that is a rule the assistant follows. The same is true of someone's details removed through
 ordinary edits. No new live check of Claude Code could be run for this record. It marks what is
 documented, what has been seen and what is neither, and it names what must be seen working before anything
 is built on it. If the skill turns out not to be able to refuse the publish script while it works, it will
 go on naming commands and save nothing.
 
-**Size fence.** Read against `v0.91.0`, the record carries no row: at 19,742 bytes it stands beneath the
+**Size fence.** Read against `v0.91.0`, the record carries no row: at 19,915 bytes it stands beneath the
 20,000-byte on-demand floor. `reference/adr/README.md` grew 136 bytes to 30,762, beneath its row of
 31,148.
 

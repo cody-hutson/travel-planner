@@ -16,13 +16,12 @@ out. It builds nothing, and nothing in it is in force until a change ships it.
 ## Context
 
 Every command file carries the switch. The front door does not, but it "names a verb. It never runs one."
-So a person who says what they want is handed a command to type, for every act that saves.
+So a person who says what they want is handed a command to type, for every saving verb.
 
 `ADR-007` § 1 allows a confirmation to stand in for a typed verb. It also says a file may leave the switch
 off "only where every verb it declares is inference-admitted", meaning that the verb writes nothing,
-starts no agent and acts nowhere else. A saving verb never passes, so the confirmation is allowed and can
-never be reached. `ADR-007` left the privilege of a consolidated surface to a later record. This is that
-record.
+starts no agent and acts nowhere else. A saving verb never passes, so no confirmation can start one.
+`ADR-007` left the privilege of a consolidated surface to a later record: this one.
 
 ### The runtime facts this rests on
 
@@ -33,7 +32,7 @@ Documentation was read on 2026-12-22. No new live check could be run for this re
 | F1 | With the switch on, the assistant's own attempt to start the file is refused, and the file is not listed to it | Observed: refusal 2026-10-26 on 2.1.308; not listed 2026-12-22 on 2.1.354 |
 | F2 | The assistant can start the front door by itself | Documented. Observed only that it is listed, 2026-12-22 |
 | F3 | A start, typed or not, brings that file's grants and denials for that turn | Documented. Not observed for the assistant's own start |
-| F4 | A grant ends at the person's next message | Documented. Observed on 2.1.233 and 2.1.280, in print mode |
+| F4 | A grant ends at the person's next message | Documented. Observed on 2.1.233, in print mode |
 | F5 | A denial holds in every permission mode, bypass included | Documented for settings rules. Not stated for a file's own list |
 | F6 | A second start with different words loads the file again. With the same words it adds a short note | Documented. Whether the same words renew the grant: neither |
 | F7 | Manual mode asks before the assistant starts a personal skill | Neither |
@@ -41,11 +40,11 @@ Documentation was read on 2026-12-22. No new live check could be run for this re
 | F9 | After a long chat is compacted, the first 5,000 tokens of each skill come back, up to 25,000 in all; an older one may not | Documented |
 | F10 | A command's name inside a sentence, with no punctuation on it, lets the assistant run it for that message if it judges you asked | Documented |
 | F11 | A check a skill carries (a hook) can force a prompt. It works only once the skill has been used in the session | Documented |
-| F12 | `${CLAUDE_SKILL_DIR}` is filled in inside a denial | Neither. The page names a file's text and its grants |
+| F12 | `${CLAUDE_SKILL_DIR}` is filled in inside a denial | Seen once, in a block run at load (`ADR-021`); not in a call the assistant writes |
 | F13 | An installed front door can read the engine's other files | Neither. `ADR-056` saw a verb's read refused on 2.1.280 |
 
 **Seen live before a build relies on it:** F2; both halves of F3 on the assistant's own start; F13; and F5
-with F12: the publish script refused, called as the assistant writes the call, in a front-door turn.
+with F12, by a real call to the publish script in a front-door turn.
 
 ## Decision drivers
 
@@ -77,7 +76,7 @@ with F12: the publish script refused, called as the assistant writes the call, i
 7. **A permission rule in the person's settings that asks before the publish script.** Not chosen as the
    hold. Anyone may add one. But the engine ships no settings file, so each person would add it by hand;
    it beats a file's own grant, so it also prompts for a publish the person has just typed; and it cannot
-   tell an erase from a save. It is the one thing here that would ask in every turn and mode.
+   tell an erase from a save. It alone would act in every turn and mode.
 8. **The front door does the work; the command files stay as they are.** Chosen.
 
 ## Decision
@@ -90,16 +89,16 @@ route.
 - **Free:** it writes nothing, starts no agent and acts nowhere outside the trip's own files. It runs when
   asked. This is `ADR-007`'s admitted side, unchanged.
 - **Typed:** someone other than the person at the keyboard can see what it changes; it removes something
-  that cannot be put back from its report or from the sentence before the yes; or it changes who must
-  approve a publish, or which site a publish or a take-down reaches.
+  that nothing left can bring back: not a rebuild (`ADR-049`), not its report, not the sentence before the
+  yes; or it changes who must approve a publish, or which site a publish or a take-down reaches.
 - **Yes:** everything else.
 
 The side is read from the verb's own `**Reads:**` block, where `ADR-007` already reads the free side. A
 block that does not say enough leaves its verb typed.
 
 So deleting a reusable group takes a yes: its report prints the members. Withdrawing someone takes a yes
-whose sentence lists the needs no file holds. Erasing a person is typed: a report that could restore them
-would undo the erasure.
+whose sentence lists the needs no other file holds. Erasing a person is typed: a report that could restore
+them would undo the erasure.
 
 Applied to what the 45 verbs of v0.90.0 do, the test gives:
 
@@ -115,8 +114,7 @@ part that sends it to, and follows them. It keeps no copy of any verb's steps. A
 the front door denies is handed over as a command to type; today that is `/trip-publish list`.
 
 **3. The command files keep their names, switches, grants and denials.** Typing a verb works as it does
-today, and is still the declaration. So the engine still installs the front door and the command files:
-"one skill" here means one to talk to.
+today, and is still the declaration. So "one skill" here means one to talk to.
 
 Three of the 19 different denials, `bash`, `sh` and `NotebookEdit`, are in every command file, and the
 front door takes them. The other 16 all do work, and all stay:
@@ -130,11 +128,11 @@ front door takes them. The other 16 all do work, and all stay:
 | `Edit` in `/trip-new` | setup only makes new files | typed setup; from talk, a written rule |
 
 **4. A file may leave the switch off only where all three hold:** it carries out no typed verb; it denies
-`bash`, `sh` and the whole publish script, by both spellings of the script's path; and none of its grants
-names that script. A check that reads the files goes red where a denial is missing or such a grant is
-there, for a file added later too. That it carries out no typed verb can be checked only as something the
-file declares. The front door's first grant, that denial and that check arrive in one change, because a
-grant without them could save and publish in one turn.
+`bash`, `sh` and the whole publish script, by every path to it in the files it reads; and none of its
+grants names that script. A check that reads the files goes red where a denial is missing or such a grant
+is there, for a file added later too. That it carries out no typed verb can be checked only as something
+the file declares. The front door's first grant, that denial and that check arrive in one change, because
+a grant without them could save and publish in one turn.
 
 **5. The ask is one sentence, then a stop.** The sentence says in ordinary words what will be done, to
 which trip, and what is replaced or lost. Where agents start, it says so and that it takes time.
@@ -157,14 +155,14 @@ stays `ADR-051`'s, and its answer is served the same way.
 
 **6. A direct edit takes the same ask.** `CLAUDE.md` § *Step 1* has rows for a direct edit, a site tweak
 and a context update that name no verb. They save, so the front door asks before each. None of them may
-touch a file that a publish or a take-down reads to decide: the approvers, the approvals, the organizer's
-confirmation, the site's name or its key. A quick lookup is free.
+touch a record a publish or a take-down is checked against: the approvers, the approvals, the organizer's
+confirmation, the publish record, the proposals, the site's name or its key. A quick lookup is free.
 
 **7. A typed act needs its command in the person's own message.** At the start, it runs. Inside a
 sentence, it runs only where the sentence asks for that act; a question about the command does not. A
-command the assistant suggested counts once the person sends it. Erasing also keeps its typed-back id.
-Where the message is also a yes to a save, the save runs and the command is asked for again: each start's
-denials last the turn and would stop the other.
+command the assistant suggested counts once the person sends it. Erasing also keeps its typed
+confirmation. Where that sentence is also a yes to a save, the save runs and the command is asked for
+again: each start's denials last the turn and can stop the other.
 
 **8. A run nobody can answer gets no yes.** From talk it saves nothing and starts no agent. A scheduled
 task is such a run. A verb typed into a print run stays `ADR-051`'s; Claude Code starts no switch-on file
@@ -175,12 +173,12 @@ from a session's own scheduled task.
 | Act | The runtime holds | A written rule holds | What is left |
 |---|---|---|---|
 | The assistant starting a command file | F1 | — | F10: a name in a sentence allows it |
-| Publishing or taking a site down, in a front-door turn | F3 and F5: the script is denied | no typed act from talk | an agent it starts (F8); the script called by a path the denial does not spell |
+| Publishing or taking a site down, in a front-door turn | F3, F5 and F12: the script is denied | no typed act from talk | an agent it starts (F8); a call the denial does not spell, `git` and `gh` included |
 | The same, in any other turn | only the session's permission mode | the same rule | in bypass mode, the rule alone; true today |
-| Putting up a changed page, in any turn | the script: only after `confirm` at a terminal | no agent writes `.approvals` or `.change-confirmed` | the live page can go up again; so can any page where no approvers and no publish record are here |
-| Deleting the repository, an unencrypted publish, `confirm` | the script asks at a terminal | `ADR-007` § 2 | unchanged |
+| Putting up a changed page, in any turn | the script: only after `confirm` at a terminal | no agent writes `.approvals` or `.change-confirmed` | the live page can go up again; so can any page on a trip with no approvers and no publish record |
+| Deleting the repository, an unencrypted publish, `confirm` | the script asks at a terminal | `ADR-007` § 2 | `--yes` and `ALLOW_PLAINTEXT` skip the first two asks; the rule alone bars them |
 | Changing the key | every file's denials, in its own turn | `ADR-007` § 2 | the script asks nothing |
-| Erasing a person | nothing: F1 stops its command being started, not its edits | typed start, typed-back id | the rule alone |
+| Erasing a person | nothing: F1 stops its command being started, not its edits | typed start and confirmation | the rule alone |
 | Saving without a yes | nothing | Decision 5 | the rule alone; a wrong save costs a correction, a wrong plan the agents' time |
 
 By permission mode, a save after a yes and a publish tried from talk outside a front-door turn go so:
@@ -191,14 +189,15 @@ By permission mode, a save after a yes and a publish tried from talk outside a f
 | Auto | runs unless the background check stops a call | the background check decides |
 | Don't-ask | runs if the start needs no prompt; if not, nothing is saved | denied |
 | Bypass | runs | nothing but the rule, and `confirm` for a changed page |
+| Plan | waits until the edit or the plan is approved | not stopped by planning |
 | Print | no yes, so nothing is saved | denied unless allowed beforehand |
 
 **10. This supersedes `ADR-007` § 1 in part.** In its amendment of 2026-09-18:
 
 - "a file may declare `disable-model-invocation: false` only where every verb it declares is
   inference-admitted": Decision 4 replaces it.
-- "or a confirmation naming the verb and its target which the operator answers before the act": for the
-  yes side the sentence names the act and need not name the verb. For the typed side a confirmation no
+- "**or** a confirmation naming the verb and its target which the operator answers before the act": for
+  the yes side the sentence names the act and need not name the verb. For the typed side a confirmation no
   longer stands in for the typed verb.
 
 In its decision, "one **discrete command per privileged function**" now holds for the command files only.
@@ -239,16 +238,17 @@ given the exact command. A direct edit or a site tweak, which runs at once today
 - The parts read as files: paths written with `${CLAUDE_SKILL_DIR}` are filled in only when the file is
   started as a skill, so the front door says what they stand for.
 - `CLAUDE.md` § *Step 1*: the entry class of each row gains the yes side, and the three direct-edit rows
-  gain the ask.
+  gain the ask. § *Starting a new trip* names `/trip ideas` to type.
 - `scripts/test-command-taxonomy.sh`: the check of Decision 4; the group that requires the front door to
   declare that it writes nothing; the comparison of each verb's side with its row.
-- Sentences that say the front door only names a command: `ADR-021`, `README.md`,
-  `reference/load-class-model.md` (these two also say a command file is read only when typed), the
+- Sentences that say the front door only names a command: `README.md`, `ADR-021`,
+  `reference/load-class-model.md` (the last two also say a command file is read only when typed), the
   refusals in the command files, and the front door's own description.
 - The standing confirm rule in every command file, which lets a confirmation run any verb nobody typed,
-  and their clause that the verb is the one the user typed.
+  and their clause that the verb is the one the user typed, which that suite's C2 requires.
 - `reference/trip-resolution.md` and its suite, which take the commands as the contract's only readers.
-- `ADR-026`'s command channel, which names a typed verb as the crossing: a yes crosses it too.
+- `ADR-026`'s command channel, whose crossing is a verb's invocation under its own grants: a yes crosses
+  it too.
 
 **Unchanged.** No file changes load class: the front door stays `listed`, the command files stay `typed`.
 `ADR-051` and `ADR-056` stand.
@@ -259,7 +259,6 @@ given the exact command. A direct edit or a site tweak, which runs at once today
   so does recording the shape the person picks.
 - The design on #2788 takes one yes for everyone it connects, after the trip's files exist. From talk that
   is a second yes. Where it names `/trip-record on-file` and `history`, the front door can answer instead.
-  Its promise that setup only writes new files is a written rule from talk.
 
 **What stays open.** Whether erasing moves to a script that asks at a terminal, which would give it a hold
 the runtime enforces.
@@ -274,18 +273,18 @@ the runtime enforces.
 
 **Residuals.** The engine cannot tell who is typing: a yes from anyone at the keyboard is the operator's.
 The engine keeps no history of a trip's files, so a wrong save is undone from the old value the verb
-shows.
+shows; a rebuilt file's old text is gone.
 
 **Reversibility: CHEAP; confidence: MEDIUM.** Taking the front door's grants away restores today's
-behaviour. Confidence waits on the facts not yet seen.
+behaviour.
 
 ## References
 
 - #1022 — the requirement and the ruling of 2026-12-21. #1524 — the live pass behind F4. #2788 — the setup
   design.
 - [ADR-007](ADR-007-command-entry-point.md) §§ 1 to 4; [ADR-021](ADR-021-installable-capability.md);
-  [ADR-026](ADR-026-channel-architecture.md) § 2; [ADR-051](ADR-051-a-verb-runs-until-it-asks.md);
-  [ADR-056](ADR-056-what-a-verb-reads-before-it-acts.md);
+  [ADR-026](ADR-026-channel-architecture.md) § 2; [ADR-049](ADR-049-what-a-rebuild-owes.md) Decision 1;
+  [ADR-051](ADR-051-a-verb-runs-until-it-asks.md); [ADR-056](ADR-056-what-a-verb-reads-before-it-acts.md);
   [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md).
-- Claude Code documentation, read 2026-12-22, under `https://code.claude.com/docs/en/`: `skills`,
-  `permissions`, `permission-modes`, `hooks`.
+- Claude Code documentation, under `https://code.claude.com/docs/en/`: `skills`, `permissions`,
+  `permission-modes`, `hooks`.
