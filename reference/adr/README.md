@@ -205,6 +205,7 @@ record until the change that lands the held one.
 060       ADR-060-where-a-trips-own-look-is-made.md
 061       ADR-061-what-a-page-writer-can-come-to-hold.md
 062       ADR-062-where-a-trips-shape-is-chosen.md
+063       ADR-063-what-trip-setup-reads.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
