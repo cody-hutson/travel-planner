@@ -14739,11 +14739,13 @@ ER_R_P="$(er_rfence third-party | cut -f1)"
 # state an erasure leaves; this reads the subject's name AS THIS TRIP WRITES IT — the
 # declaration's second subject field, never the record's name, because a row on a resolved trip
 # matches the name on that trip (skills/trip-record/SKILL.md § *The name every match reads*) —
-# over the six REACH regions: § *Group*'s body; in § *Dietary & Health* the `Mobility notes:`
+# over the seven REACH regions: § *Group*'s body; in § *Dietary & Health* the `Mobility notes:`
 # and `Other health notes:` bullets with the lines that continue them, and any line carrying
 # `Applies to:`; § *Hard Constraints*' `Applies to:` lines; § *Logistics*' `Primary traveler:`
-# and `Departing travelers:` lines; the derived model's body; and the model's `## ` lines that
-# carry `[ERASED]`. It requires zero there, beside a survivor control that must be found in the
+# and `Departing travelers:` lines; the derived model's body; the model's `## ` lines that
+# carry `[ERASED]`; and § *Accommodation*'s `Who stays here:` lines, a region of their own so that
+# a text which lost them reads as an EMPTY region and never as a clean one. It requires zero
+# there, beside a survivor control that must be found in the
 # same regions. The body leaves out every `## ` line, because another entry's heading that names
 # the subject is row 38's to report; the sixth region takes back, from the `## ` lines after the
 # frontmatter, those that carry the mark — by row 10 the subject's own entry heading, the only
@@ -14753,14 +14755,24 @@ ER_R_P="$(er_rfence third-party | cut -f1)"
 # REACH, because a fixture carrying no survivor proves nothing about a table that no longer
 # reaches the place it is clean in.
 #
-# THREE MUST-FIRE CONTROLS, planted through er_sub1 into an in-memory copy:
+# FOUR MUST-FIRE CONTROLS, planted through er_sub1 into an in-memory copy:
 #   the name planted in the both-marks entry's need -> exactly 1;
+#   THE STAY CONTROL — the name planted on the `Who stays here:` line -> exactly 1, the slot a
+#   further stay added to row 33;
 #   THE ALIAS CONTROL — the name planted in `Mobility notes:` -> exactly 1 keyed on the name on
 #   this trip, and exactly 0 keyed on the record's name: an arm keyed on the record's name
 #   misses a trip-local name, which is the miss CR-18 closes;
 #   THE NESTED CONTROL — the name planted in the line nested under `Other health notes:` ->
 #   exactly 1, which only an extractor that keeps a nested bullet inside its labelled line can
 #   see (#1654 FM-3). A continuation reader that stopped at the nested bullet reads 0 here.
+# er_stay <text> <token> — <text> with a further stay before its `## Group` line, <token> on that stay's
+# names line. The erasure-reach fixture records no lodging and the archived witness names nobody at a
+# stay, so row 33's third slot is graded on a stay planted in memory, and neither tracked file changes. A
+# text with no `## Group` line gains no stay, so region 7 below reads EMPTY rather than clean.
+er_stay() {
+  awk -v w="$2" '$0 == "## Group" && !d { d = 1; print "## Accommodation\n\n### Additional stays\n\n#### Stay B\n- **Who stays here:** Odile, " w "\n" } { print }' <<<"$1"
+}
+ER22_RCTX=""; [ -n "$ER_R_CTX" ] && ER22_RCTX="$(er_stay "$ER_R_CTX" "$ER_R_T")"
 # er22_reg <n> <ctx> <model> — REACH region <n> of the fixture, as above.
 er22_reg() {
   case "$1" in
@@ -14770,20 +14782,21 @@ er22_reg() {
     4) er_rx pick logistics '' 'Primary traveler:|Departing travelers:' "$2" ;;
     5) er_rx body '' '' '' "$3" ;;
     6) awk 'NR == 1 && $0 == "---" { fm = 1; next } fm { if ($0 == "---") fm = 0; next } /^## / && index($0, "[ERASED]") > 0 { print }' <<<"$3" ;;
+    7) er_rx pick accommodation '' 'Who stays here:' "$2" ;;
   esac
 }
 # er22_count <word> <ctx> <model> -> `<total>\t<per-region counts>`
 er22_count() {
   local i n t=0 per=""
-  for i in 1 2 3 4 5 6; do
+  for i in 1 2 3 4 5 6 7; do
     n="$(er_wcount "$1" "$(er22_reg "$i" "$2" "$3")")"
     t=$((t + n)); per="$per$n "
   done
   printf '%d\t%s\n' "$t" "${per% }"
 }
 ER22_NLS=""; ER22_EMPTY=0
-for i in 1 2 3 4 5 6; do
-  n="$(er22_reg "$i" "$ER_R_CTX" "$ER_R_MODEL" | grep -c '[^[:space:]]' || true)"
+for i in 1 2 3 4 5 6 7; do
+  n="$(er22_reg "$i" "$ER22_RCTX" "$ER_R_MODEL" | grep -c '[^[:space:]]' || true)"
   ER22_NLS="$ER22_NLS$n "; [ "$n" -gt 0 ] || ER22_EMPTY=$((ER22_EMPTY + 1))
 done
 ER22_READ=0
@@ -14813,8 +14826,8 @@ er22_mask() {
       print t
     }' <<<"$1"
 }
-ER22_CTX="$(er22_mask "$ER_R_CTX")"; ER22_MODEL="$(er22_mask "$ER_R_MODEL")"
-ER22_UNMASK="$(er22_count "$ER_R_A" "$ER_R_CTX" "$ER_R_MODEL" | cut -f1)"
+ER22_CTX="$(er22_mask "$ER22_RCTX")"; ER22_MODEL="$(er22_mask "$ER_R_MODEL")"
+ER22_UNMASK="$(er22_count "$ER_R_A" "$ER22_RCTX" "$ER_R_MODEL" | cut -f1)"
 ER22_BASE="$(er22_count "$ER_R_A" "$ER22_CTX" "$ER22_MODEL")"
 ER22_N="$(printf '%s' "$ER22_BASE" | cut -f1)"
 ER22_PER="$(printf '%s' "$ER22_BASE" | cut -f2)"
@@ -14824,14 +14837,14 @@ ER22_PT="$(er_wcount "$ER_R_T" "$ER22_PENT")"
 ER22_PA="$(er_wcount "$ER_R_A" "$ER22_PENT")"
 ER22_PN="$(printf '%s\n' "$ER22_PENT" | grep -c '[^[:space:]]' || true)"
 # Dev Testing F-04 — each `protect` line's OBSERVED occurrences, read word-bounded in the section
-# the line declares, as ER29 reads it. The unmask control below is held to what the six REACH
+# the line declares, as ER29 reads it. The unmask control below is held to what the seven REACH
 # regions observably hold inside the protected names, so it grades the mask alone. The declared
 # count is graded on a branch of its own, so a fixture where Phase B rewrote another person's name
 # — the failure AC10 guards — reads as that FAIL and never as a broken probe.
 er22_preg() {
   local txt=""
   case "${1%%#*}" in
-    trip-context.md) txt="$ER_R_CTX" ;;
+    trip-context.md) txt="$ER22_RCTX" ;;
     outputs/traveler-model.md) txt="$ER_R_MODEL" ;;
   esac
   [ -n "$txt" ] || return 0
@@ -14847,42 +14860,45 @@ while IFS= read -r er22_pl; do
   ER22_POBS="$ER22_POBS'$er22_nm' $er22_ob of $er22_dc in $er22_loc; "
   [ "$er22_ob" = "$er22_dc" ] || ER22_PBAD="$ER22_PBAD '$er22_nm' reads $er22_ob in $er22_loc, declared $er22_dc;"
   er22_w="$(er_wcount "$ER_R_A" "$er22_nm")"
-  for i in 1 2 3 4 5 6; do
-    er22_k="$(er_wcount "$er22_nm" "$(er22_reg "$i" "$ER_R_CTX" "$ER_R_MODEL")")"
+  for i in 1 2 3 4 5 6 7; do
+    er22_k="$(er_wcount "$er22_nm" "$(er22_reg "$i" "$ER22_RCTX" "$ER_R_MODEL")")"
     ER22_PINSIDE=$((ER22_PINSIDE + er22_w * er22_k))
   done
 done <<<"$ER22_PROT"
-# The three plants.
+# The four plants.
 ER22_K1="$(er22_count "$ER_R_A" "$ER22_CTX" "$(er_sub1 "$ER22_MODEL" "whenever $ER_R_T takes one" "whenever $ER_R_A takes one")" | cut -f1)"
 ER22_M2="$(er_sub1 "$ER22_CTX" "$ER_R_T needs step-free" "$ER_R_A needs step-free")"
 ER22_K2A="$(er22_count "$ER_R_A" "$ER22_M2" "$ER22_MODEL" | cut -f1)"
 ER22_K2R="$(er22_count "$ER_R_R" "$ER22_M2" "$ER22_MODEL" | cut -f1)"
 ER22_K3="$(er22_count "$ER_R_A" "$(er_sub1 "$ER22_CTX" "helps $ER_R_T rest" "helps $ER_R_A rest")" "$ER22_MODEL" | cut -f1)"
+ER22_K4="$(er22_count "$ER_R_A" "$(er_sub1 "$ER22_CTX" "Who stays here:** Odile, $ER_R_T" "Who stays here:** Odile, $ER_R_A")" "$ER22_MODEL" | cut -f1)"
 ER22_COK=0
-[ "$ER22_K1" -eq "$((ER22_N + 1))" ] && [ "$ER22_K2A" -eq "$((ER22_N + 1))" ] && [ "$ER22_K2R" -eq 0 ] && [ "$ER22_K3" -eq "$((ER22_N + 1))" ] && [ "$ER22_SURV" -ge 1 ] && [ "$ER22_UNMASK" -eq "$((ER22_N + ER22_PINSIDE))" ] && ER22_COK=1
-# The cross-check: every row this fixture's regions stand for must still be REACH.
+[ "$ER22_K4" -eq "$((ER22_N + 1))" ] && [ "$ER22_K1" -eq "$((ER22_N + 1))" ] && [ "$ER22_K2A" -eq "$((ER22_N + 1))" ] && [ "$ER22_K2R" -eq 0 ] && [ "$ER22_K3" -eq "$((ER22_N + 1))" ] && [ "$ER22_SURV" -ge 1 ] && [ "$ER22_UNMASK" -eq "$((ER22_N + ER22_PINSIDE))" ] && ER22_COK=1
+# The cross-check: every row this fixture's regions stand for must still be REACH, and a REACH row must
+# cite the stay's names line, because a row's disposition does not say which slots it names.
 ER22_XBAD=""
 for r in 1 2 3 4 6 10 32 33 35 36; do
   [ "$(er_row_disp "$r")" = "REACH" ] || ER22_XBAD="$ER22_XBAD $r"
 done
+grep -qxF "$(printf 'Accommodation\tWho stays here\tREACH')" <<<"$(er_cites "$ER_TROWS")" || ER22_XBAD="$ER22_XBAD 33(\`Who stays here:\` uncited)"
 if [ "$ER22_READ" -ne 1 ]; then
   FAIL "ER22: the erasure-reach fixture or its declaration could not be read — trip-context, model, and the subject's token, name on this trip, record name, survivor and both-marks label must all be present, and one was not. Every count below would be over nothing"
 elif [ "$ER22_PNUM" -lt 1 ] || [ "$ER22_PSUM" -lt 1 ]; then
   FAIL "ER22: the declaration carries $ER22_PNUM \`protect\` line(s) declaring $ER22_PSUM occurrence(s) — at least one is required, because Phase B's rule that it never rewrites another person's name has nothing to grade it in this fixture without one, and the mask below would be untested"
 elif [ "$ER22_EMPTY" -ne 0 ] || [ "$ER22_PN" -eq 0 ]; then
-  FAIL "ER22: a REACH region came back EMPTY — non-blank lines per region (Group, Dietary & Health lines, Hard Constraints Applies-to, Logistics slots, model body, erased entry heading) read ${ER22_NLS% } and the both-marks entry read $ER22_PN. A region that holds nothing holds no survivor for the wrong reason"
+  FAIL "ER22: a REACH region came back EMPTY — non-blank lines per region (Group, Dietary & Health lines, Hard Constraints Applies-to, Logistics slots, model body, erased entry heading, Accommodation slots) read ${ER22_NLS% } and the both-marks entry read $ER22_PN. A region that holds nothing holds no survivor for the wrong reason"
 elif [ "$ER22_COK" -ne 1 ]; then
-  FAIL "ER22: BROKEN PROBE — a must-fire control did not move as predicted: the both-marks plant read $ER22_K1, the alias plant read $ER22_K2A keyed on the name on this trip and $ER22_K2R keyed on the record's name, and the nested-bullet plant read $ER22_K3 (each must be one more than the fixture's $ER22_N, and the record-keyed count 0); the survivor control read $ER22_SURV (must be at least 1); and the unmasked count read $ER22_UNMASK against the masked $ER22_N plus the $ER22_PINSIDE occurrence(s) the REACH regions observably hold inside the protected name(s) ${ER22_PJ:-none}. Until each fires, a zero here is the instrument's rather than the fixture's"
+  FAIL "ER22: BROKEN PROBE — a must-fire control did not move as predicted: the both-marks plant read $ER22_K1, the alias plant read $ER22_K2A keyed on the name on this trip and $ER22_K2R keyed on the record's name, the nested-bullet plant read $ER22_K3 and the stay plant read $ER22_K4 (each must be one more than the fixture's $ER22_N, and the record-keyed count 0); the survivor control read $ER22_SURV (must be at least 1); and the unmasked count read $ER22_UNMASK against the masked $ER22_N plus the $ER22_PINSIDE occurrence(s) the REACH regions observably hold inside the protected name(s) ${ER22_PJ:-none}. Until each fires, a zero here is the instrument's rather than the fixture's"
 elif [ -n "$ER22_PBAD" ]; then
   FAIL "ER22: AC10 — another person's name does not stand as the fixture declares:$ER22_PBAD Phase B rewrote the subject's name inside another person's name, which § \`erase\` says it never does, and that person's roster cell, their key and the count read off them move with it. The mask and the plants all fired, so this is the fixture's failure and not the instrument's"
 elif [ -n "$ER22_XBAD" ]; then
   FAIL "ER22: the reach table does not reach the places this fixture is clean in — row(s)${ER22_XBAD} do not read REACH (the fixture's regions stand for rows 1, 2, 3, 4, 6, 10, 32, 33, 35 and 36; survivors in them read $ER22_N). A fixture whose post-state holds no survivor grades nothing about a table that no longer prescribes that post-state"
 elif [ "$ER22_N" -ne 0 ]; then
-  FAIL "ER22: the subject's name survives in a REACH location — $ER22_N occurrence(s) with the protected name(s) ${ER22_PJ} masked, per region (Group, Dietary & Health lines, Hard Constraints Applies-to, Logistics slots, model body, erased entry heading) ${ER22_PER}. A name left standing where the table says it is rewritten is exactly the erasure the receipt would report as total"
+  FAIL "ER22: the subject's name survives in a REACH location — $ER22_N occurrence(s) with the protected name(s) ${ER22_PJ} masked, per region (Group, Dietary & Health lines, Hard Constraints Applies-to, Logistics slots, model body, erased entry heading, Accommodation slots) ${ER22_PER}. A name left standing where the table says it is rewritten is exactly the erasure the receipt would report as total"
 elif [ "$ER22_PT" -lt 1 ] || [ "$ER22_PA" -ne 0 ]; then
   FAIL "ER22: CIAC-4 — the both-marks entry's text carries the subject's token $ER22_PT time(s) and the name on this trip $ER22_PA time(s); it must carry the token at least once and the name never. Row 35 substitutes the subject's name inside that entry's text and leaves its heading and needs, which are the party member's"
 else
-  PASS "ER22: the name on this trip reads 0 across the six REACH regions (${ER22_NLS% } non-blank line(s)), with the protected name(s) ${ER22_PJ} masked first — unmasked it reads $ER22_UNMASK, exactly the $ER22_PINSIDE occurrence(s) inside them, and each stands as declared (${ER22_POBS% }), the survivor control reads $ER22_SURV, the both-marks entry carries the token $ER22_PT time(s) and the name 0, and rows 1, 2, 3, 4, 6, 10, 32, 33, 35 and 36 read REACH. All three plants fired — the both-marks need, the alias in \`Mobility notes:\` (1 on the name on this trip, 0 on the record's), and the line nested under \`Other health notes:\` — so the zero is a measurement over regions that do reach the lines they name"
+  PASS "ER22: the name on this trip reads 0 across the seven REACH regions (${ER22_NLS% } non-blank line(s)), with the protected name(s) ${ER22_PJ} masked first — unmasked it reads $ER22_UNMASK, exactly the $ER22_PINSIDE occurrence(s) inside them, and each stands as declared (${ER22_POBS% }), the survivor control reads $ER22_SURV, the both-marks entry carries the token $ER22_PT time(s) and the name 0, and rows 1, 2, 3, 4, 6, 10, 32, 33, 35 and 36 read REACH. All four plants fired — the both-marks need, the alias in \`Mobility notes:\` (1 on the name on this trip, 0 on the record's), the line nested under \`Other health notes:\`, and the names line of a stay — so the zero is a measurement over regions that do reach the lines they name"
 fi
 
 # ── ER23 — THE BOUNDS HOLD: NO OVER-MATCH (#1457 AC-6, R-7, CR-16). Each `keep` line declares an
@@ -14989,13 +15005,16 @@ fi
 # Every `per-<token>` in every file the witness declaration pins must lie in a region whose
 # prescribing rows include a REACH row: § *Group* 1–4; a line carrying `Applies to:` in
 # § *Hard Constraints* or § *Dietary & Health* 6; the `Mobility notes:` / `Other health notes:`
-# bullets with their continuations 32; § *Logistics*' traveller-slot lines 33; a model `## `
+# bullets with their continuations 32; the traveller-slot lines of § *Logistics* and of
+# § *Accommodation* 33; a model `## `
 # line 10; the model's body 35 or 36; `trip-log.md` 15; a traveller file whose stem is a token 8
 # or 9. A traveller file whose stem is not a token, and anything else, is prescribed by no row.
 # THE SOURCE LIMB: an `[ERASED]` entry whose `**Source:**` line names a `travelers/` path must
 # name its own token's file; a `none` Source is not graded. THREE MUST-FIRE CONTROLS, each
 # exactly 1: a token planted in § *Trip Style*; a token appended to the survivor's traveller
-# file; a name-derived path on the erased entry's Source line. The Source limb's extraction is
+# file; a name-derived path on the erased entry's Source line. THE STAY CONTROL is a pair on one text,
+# a stay that er_stay plants: its token adds no fault under the table and exactly 1 with row 33 taken out
+# of the set, so it is row 33 that prescribes the slot. The Source limb's extraction is
 # proved by a Source line seen on a kept entry, the survivor's.
 # er24_scan <path> <text> <reach-set> -> `<tokens>\t<unprescribed>\t<where>` for one pinned file
 er24_scan() {
@@ -15048,6 +15067,7 @@ er24_scan() {
           else if ((sec == "hard-constraints" || sec == "dietary-health") && index(line, "Applies to:") > 0) cls = "applies"
           else if (sec == "dietary-health" && inlab) cls = "attrib"
           else if (sec == "logistics" && (index(line, "Primary traveler:") > 0 || index(line, "Departing travelers:") > 0)) cls = "slot"
+          else if (sec == "accommodation" && index(line, "Who stays here:") > 0) cls = "slot"
         }
       }
       s = line; n = 0
@@ -15101,12 +15121,15 @@ ER24_SBAD="$(printf '%s\n' "$ER24_SRC" | cut -f2)"
 ER24_SWHERE="$(printf '%s\n' "$ER24_SRC" | cut -f3)"
 ER24_WHERE="${ER24_WHERE# }"; ER24_SWHERE="${ER24_SWHERE# }"
 # The three plants, each graded as the change it makes to its own file's count.
-ER24_K1=0; ER24_K2=0; ER24_K3=0
+ER24_K1=0; ER24_K2=0; ER24_K3=0; ER24_K4=0; ER24_K4T=1
 if [ -n "$ER24_CTXP" ]; then
   t="$(cat "$ROOT/$ER24_CTXP")"
   b="$(er24_scan "$ER24_CTXP" "$t" "$ER24_REACH" | cut -f2)"
   m="$(er24_scan "$ER24_CTXP" "$(awk '{ print } $0 == "## Trip Style" { print "- per-4f1c planted" }' <<<"$t")" "$ER24_REACH" | cut -f2)"
   ER24_K1=$((m - b))
+  ER24_ST="$(er_stay "$t" per-4f1c)"; ER24_NO33="${ER24_REACH/ 33 / }"
+  ER24_K4T=$(( $(er24_scan "$ER24_CTXP" "$ER24_ST" "$ER24_REACH" | cut -f2) - b ))
+  ER24_K4=$(( $(er24_scan "$ER24_CTXP" "$ER24_ST" "$ER24_NO33" | cut -f2) - $(er24_scan "$ER24_CTXP" "$t" "$ER24_NO33" | cut -f2) ))
 fi
 if [ -n "$ER24_KEEPP" ]; then
   t="$(cat "$ROOT/$ER24_KEEPP")"
@@ -15126,12 +15149,12 @@ if [ "$ER24_NP" -eq 0 ] || [ -n "$ER24_UNREAD" ] || [ "$ER24_TOK" -eq 0 ]; then
   FAIL "ER24: the witness scan measured nothing — $ER24_NP pinned file(s) declared, unreadable:${ER24_UNREAD:- none}, and $ER24_TOK token(s) seen. A witness that yields no token grades no substitution"
 elif [ "$ER24_SKEPT" -lt 1 ]; then
   FAIL "ER24: the Source limb saw no \`**Source:**\` line on a kept entry, so its zero on the erased entries would be an extractor that reads nothing — the survivor's Source line is the extraction control"
-elif [ "$ER24_K1" -ne 1 ] || [ "$ER24_K2" -ne 1 ] || [ "$ER24_K3" -ne 1 ]; then
-  FAIL "ER24: BROKEN PROBE — a must-fire control did not move by exactly 1: a token planted in § *Trip Style* moved the count by $ER24_K1, a token appended to the survivor's traveller file by $ER24_K2, and a name-derived path on an erased entry's Source line moved the Source failures by $ER24_K3"
+elif [ "$ER24_K1" -ne 1 ] || [ "$ER24_K2" -ne 1 ] || [ "$ER24_K3" -ne 1 ] || [ "$ER24_K4T" -ne 0 ] || [ "$ER24_K4" -ne 1 ]; then
+  FAIL "ER24: BROKEN PROBE — a must-fire control did not move by exactly 1: a token planted in § *Trip Style* moved the count by $ER24_K1, a token appended to the survivor's traveller file by $ER24_K2, and a name-derived path on an erased entry's Source line moved the Source failures by $ER24_K3; or the token on a planted stay's names line moved the count by $ER24_K4T under the table (must be 0) and by $ER24_K4 with row 33 taken out of it (must be 1)"
 elif [ "$ER24_BAD" -ne 0 ] || [ "$ER24_SBAD" -ne 0 ]; then
   FAIL "ER24: the archived witness carries substitutions the table does not prescribe — $ER24_BAD of $ER24_TOK token(s) lie where no REACH row reaches (${ER24_WHERE:-none}), and $ER24_SBAD erased entr(y/ies) name a Source other than their own token's file (${ER24_SWHERE:-none}). A tracked witness showing a substitution the table does not prescribe is a copy of the name the table never reaches, or a table that has stopped describing its own witness"
 else
-  PASS "ER24: every one of $ER24_TOK token(s) across the $ER24_NP pinned witness file(s) lies in a region a REACH row prescribes, and every erased entry's Source names its own token's file ($ER24_SKEPT Source line(s) seen on kept entries). All three plants moved their count by exactly 1 — § *Trip Style*, the survivor's traveller file, and an erased entry's Source line — so the zero is a measurement over the whole witness"
+  PASS "ER24: every one of $ER24_TOK token(s) across the $ER24_NP pinned witness file(s) lies in a region a REACH row prescribes, and every erased entry's Source names its own token's file ($ER24_SKEPT Source line(s) seen on kept entries). All three plants moved their count by exactly 1 — § *Trip Style*, the survivor's traveller file, and an erased entry's Source line — and the token on a planted stay's names line adds 0 under the table and 1 with row 33 taken out of it, so the zero is a measurement over the whole witness"
 fi
 
 # ── ER25 — THE ROSTER'S TWO COLUMNS ARE FOUND BY WHAT THEY HOLD, NEVER BY THEIR HEADER (#1791,
@@ -15421,7 +15444,7 @@ fi
 #   (i)   THE OPERATIVE SENTENCES: each phrase below is present in § `erase`, flattened, once;
 #   (ii)  THE FIXTURE: the erasure-reach fixture carries a keep of the RECORD's name, it holds its
 #         count, and it stands in a location a REPORT row names, read as ER23 reads a scope keep;
-#         and the record's name reads 0 across ER22's six REACH regions;
+#         and the record's name reads 0 across ER22's seven REACH regions;
 #   (iii) MUST-FIRE CONTROLS: each phrase stripped drops the count by exactly 1; the record's name
 #         and its keep moved into `Mobility notes:` in memory keep their count of 1 and fail the
 #         location check; and the same move reads 1 across ER22's REACH regions.
@@ -15479,7 +15502,7 @@ while IFS="$(printf '\t')" read -r er27_loc er27_str er27_cnt; do
 done <<EOF
 $ER23_KEEPS
 EOF
-ER27_REACH="$(er22_count "$ER_R_R" "$ER_R_CTX" "$ER_R_MODEL" | cut -f1)"
+ER27_REACH="$(er22_count "$ER_R_R" "$ER22_RCTX" "$ER_R_MODEL" | cut -f1)"
 # The move control, in a subshell so the fixture text it swaps in never leaks.
 ER27_MCTX="$(er_sub1 "$(er_wsub1 "$ER_R_CTX" "$ER_R_R" 'someone')" '- **Mobility notes:** ' "- **Mobility notes:** $ER_R_R; ")"
 ER27_MOVE="$(
