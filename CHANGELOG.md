@@ -15,9 +15,9 @@ trip, and sends it back. It lands `Proposed`. What it decides:
 
 - **How it will work.** You paste what came back into `/trip-record profile <name>`. It says whose name
   is on the form and how many needs it states, and asks one question: is this that traveller, and did
-  they fill it in themselves? On your yes it saves their answers and connects them to the trip. On
-  anything else it saves nothing of that form. It asks a second question where a name does not match or
-  is already saved.
+  they fill it in themselves? On your yes it saves their answers and connects them to the trip, or names
+  the command that does. On anything else it saves nothing of that form. It asks more where a name does
+  not match or is already saved.
 - **What is checked first.** That it is the right form with a name on it, that nobody is already saved
   under that name, and that every line is one the form has. A question they left open is saved as open.
 - **A need that is not saved is reported.** A line that cannot be placed is named before you answer, and
@@ -27,14 +27,14 @@ trip, and sends it back. It lands `Proposed`. What it decides:
 
 **The honest limits.** Your yes is your word about what happened: the engine cannot check it, and a
 careless one keeps somebody's answers until you erase them. An allergy written under a question about
-tastes will be saved as a taste. The plan takes the answers in when the trip's traveller model is next
-rebuilt: in the same run where the trip form that came with them sets a rebuild off, and otherwise when
-you run `/trip-record travelers`. The report will say which. Nobody has yet tried either way with a real
-traveller.
+tastes will be saved as a taste. The plan takes the answers in when that person is connected and the
+trip's traveller model is next rebuilt: in the same run where the trip form that came with them sets a
+rebuild off, and otherwise when you run `/trip-record travelers`. The report will say which. Nobody has
+yet tried either way with a real traveller.
 
 **Size fence.** Read against `v0.93.0`, one row is raised and no other changes:
 `reference/adr/README.md` goes from 31,148 to 34,313 bytes. The index of decision records gains a row
-with every record, and with this one it stands at 31,193. The record itself carries no row: at 19,882
+with every record, and with this one it stands at 31,193. The record itself carries no row: at 19,959
 bytes it stands beneath the 20,000-byte on-demand floor.
 
 ## [0.93.0] — 2026-12-22 — What a plain yes may do, and what stays typed, is decided

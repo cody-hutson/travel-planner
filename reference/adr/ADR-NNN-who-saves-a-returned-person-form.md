@@ -37,7 +37,7 @@ by field, and names what does not match. The lasting half has none (`ADR-040` D2
   another person's say-so", and `ADR-014` one that rests on the organizer's word that somebody
   agrees. It admits one way in: "the person fills the person-intake template themselves".
 
-An audit found the gap. No traveller is on record as having met it.
+No traveller is on record as having met this gap.
 
 ## Decision drivers
 
@@ -113,9 +113,9 @@ person will ever answer for themselves.** For somebody who will, it goes on this
 constraint, through `/trip-record fact`: what the plan must do, with the traveller on its `Applies
 to:` line (`reference/data-model.md` § *A need that applies to one trip only*). A rebuild of the
 traveller model leaves it alone. No page may show it or say whose it is (`ADR-030` §§ 2 and 5), but
-the labels § 5 asks for, which name nobody, are not built, and no check stops a name. For somebody
-who never will, `ADR-006` keeps a need out of that file. It goes to `/trip-record person`, which
-holds it only while no trip form of theirs is on the trip.
+no check stops a name. For somebody who never will, `ADR-006` keeps a need out of that file. It goes
+to `/trip-record person`. Where a trip form of theirs, this paste's included, would end it there,
+the report says that nothing holds it until that form is off the trip.
 
 What the answer establishes, and what it does not:
 
@@ -128,8 +128,8 @@ What the answer establishes, and what it does not:
 
 | Check | Where it fails |
 |---|---|
-| The people store is there and can be listed | nothing of the form is saved: neither a second record of this person nor a free id can be ruled on |
-| There is one person form, and its `intake-form` block names the form and version the engine ships | nothing of it is saved, and the report says which |
+| The people store is there and can be listed | nothing of the form is saved, because no name or id can be checked |
+| There is one person form, and its `intake-form` block names the form and version the engine ships | nothing of it is saved, and the report says which, and what to send instead |
 | Its title line holds a name: not the form's placeholder, not one that is empty once normalized, and not one shaped like an erasure token | nothing of it is saved, because records are told apart by name |
 | It carries no `[THIRD-PARTY]` mark, which this store admits nowhere | nothing of it is saved |
 | No line outside `## Needs` carries `[OPERATOR-PROVIDED]`, which this store admits only there | that line is named and not saved, and the rest is |
@@ -142,11 +142,12 @@ The command draws the new id itself, until it has one the store does not hold.
 was given. A dash stays a dash, and a question nobody asked keeps its bracket, so *unknown* never
 turns into *none*. A need with only one of its two parts answered is saved with the other part open,
 and named, where the trip form's merge would leave it out. Nothing is worked out or filled in, and
-nothing below the form's end is saved. A line that will not be saved is named before the question is
-put, by its label, or by its place where it has none. **Wherever a need is not saved, the report
-says so and where it goes.** Where the form is somebody else's, that is to them, by running this
-again under their name. Otherwise it is into the saved record, through an interview, or on this trip
-as Decision 2 says.
+nothing below the form's end is saved. Words outside both forms are named too, all but the guide,
+the count and the rating. A line that will not be saved is named before the question is put, by its
+label, or by its place where it has none. **Wherever a need is not saved, the report says so and
+where it goes.** Where the form is somebody else's, that is to them, by running this again under
+their name. Otherwise it is into the saved record, through an interview, or on this trip as Decision
+2 says.
 
 **5. The trip half, and the link.**
 
@@ -157,7 +158,7 @@ as Decision 2 says.
   goes in as today.
 - On the yes, a traveller with no file on the trip gets the blank trip form, as `profile` makes it
   today. A blank trip form connected to a record that answers something is not a blank profile: the
-  rebuild of the traveller model reads the record. That rebuild's text does not say so today.
+  rebuild of the traveller model reads the record.
 - **Where the trip's file answers none of the person form's questions, the `person:` line is written
   in the same act, under the same yes.** Today's trip form asks none of them, so this is the usual
   case. `/trip-record link` would stop here to show each answer the trip gains. This act says what
@@ -177,9 +178,9 @@ answer, or the organizer can pass on a need, marked as such.
 **7. One way in, one new standing rule, and one rule widened.** `profile` has one branch for a
 person form, and two things to type. A traveller's name saves the form, then keeps the count and
 rating. A person's id keeps the count and rating alone, for a record saved by hand, and still writes
-nothing of the record. Rule 22 governs that write in both. For somebody already connected the id is
-the one on their `person:` line, and for the record this act made, the one the act drew. Rule 22's
-target gains both, because setup too writes that line, with an id nobody typed.
+nothing of the record. Rule 22 governs that write in both, and its target gains the id on a
+connected traveller's `person:` line, which setup too writes and nobody typed, and the id this act
+drew.
 
 No standing rule admits the save itself. Rule 9 bars every write outside the trip that no rule of
 its own admits. Rule 11 admits a creation only from values a file on the trip already holds, and
@@ -196,9 +197,10 @@ that no file there has, and run `/trip-record link` once they are on a trip.
 count and rating. A write that fails undoes nothing, and the report names the command that finishes
 it. A run nobody can answer puts the trip form in, unless a name does not match, and stops at the
 question (`ADR-051`). The report gives the new record's id and none of its answers. It says that the
-plan does not hold what they sent until the traveller model is rebuilt, and names `/trip-record
-travelers`, which rebuilds it. The save asks for no rebuild. Where the trip form in the same text
-sets one off, as today, it runs after the last write, and the report says that instead.
+plan does not hold what they sent until they are connected and the traveller model is rebuilt, and
+names `/trip-record travelers`, which rebuilds it. The save asks for no rebuild. Where the trip form
+in the same text sets one off, as today, it runs after the last write, and the report says that
+instead, unless the link waits.
 
 **10. What this supersedes, in part.**
 
@@ -211,8 +213,9 @@ sets one off, as today, it runs after the last write, and the report says that i
 
 ## Consequences
 
-**What changes for the organizer.** They paste what came back and answer one question, or two where
-a name does not match or is saved already. Three acts, or four with the count, become one.
+**What changes for the organizer.** They paste what came back and answer one question, or up to
+three where a name does not match or is saved already. Three acts, or four with the count, become
+one.
 
 **What changes for the traveller.** What they need is connected to the trip in that act, and is in
 the plan from the next rebuild. Their answers are kept for later trips, as the form told them, and
@@ -223,10 +226,12 @@ only the organizer can take them out (`/trip-record erase`).
 **What it costs, and is accepted.**
 
 - **A careless yes saves somebody who never asked.** By hand that can happen today, unasked.
-- **An allergy written under a question about tastes is saved as a taste.** Saying how the needs
-  question was answered is the only warning.
+- **An allergy written under a question about tastes is saved as a taste,** which the trip's private
+  site may show. Saying how the needs question was answered is the only warning.
 - **The answers stand in that session's transcript,** health needs and passport details among them,
-  where an erasure cannot reach. The hand route puts most of them there too.
+  where an erasure cannot reach.
+- **A need the organizer gives is less safe:** no check keeps a hard constraint's name off a page,
+  and a trip form can end one given through `person`.
 - **A second form from one person is not merged.** A new need in it is counted, and waits for that
   person or the organizer.
 
@@ -236,8 +241,7 @@ somebody expected to answer, is kept by the next rebuild only if it is given aga
 person's own answers are on the trip the rebuild is not asked to name the one they replaced. A
 filled trip form or a link made by hand does this today, so the save only makes it sooner. So for as
 long as a rebuild does not keep such a need, the report of a save that connects somebody says to
-give it again, or to write it on the trip as a hard constraint. Which needs it keeps is the
-rebuild's rule, and nothing here depends on it.
+give it again, or to write it on the trip as a hard constraint.
 
 **What the passport answer does: nothing new.** The record is its home. Which of a trip's files a
 rebuild copies it into is `ADR-061` Decision 2's, so this holds before and after the planning agents
