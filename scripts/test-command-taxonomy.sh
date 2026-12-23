@@ -6781,17 +6781,21 @@ cat > "$SV_LIMITS" <<'SVLIM'
 2 | line 2, alone | it is the record's `artifact:` line: read lines 3 to 10 together.
 2 | past line 10, the frontmatter still open | one line at a time, to the closing `---` | at the first line that is neither
 2 | after the closing `---` | one line at a time, where the title was not among the lines already read | at the first line with text: that is the title line |
+2 A blank line is none, and neither is one that starts with `-`, `#`, `>` or a space.
 2 the record stopped there.** Read no more of it, and take no name from the lines already read
 2 A name still in brackets is no name yet, and that record is not listed.
 2 **A record with a `merged-into:` line is not listed**, and its title line is not read.
 2 name it by its id, and repeat nothing that was read from it.
-2 Each bullet is one id. Read that person's title line as above.
+2 to the end of the bullets under `## Members`. Each bullet is one id. Read that person's title line as above.
+2 follow it one step, to the record it names. A member whose record is gone, could not be read or leads to a second `merged-into:` could not be followed.
 2 **A title line is read only once the person has given a name or asked to see who is saved.**
+2 say beside the question that the saved groups could not be looked at.
 2 **When they ask for the list,** show every saved person and every saved group by name, numbered, and nothing beside a name. Keep any names given in the same reply.
-2 a number alone is a pick, never a count of the party.
+2 a number alone is a pick, never a count of the party. Then put the question again without its last sentence
 2 **Once the trip's files are written, the roster stands:**
 2 Where a pick could be more than one traveller, ask which they are.
 2 For a group, name `/trip-record group-expand <group-id>`
+2 For a person not on the trip, name `/trip-record group <name>`.
 2 - the two keys are equal; or
 2 are the saved name's first words.
 2 but only where no person and no group is saved under the whole typed name.
@@ -6803,7 +6807,9 @@ cat > "$SV_LIMITS" <<'SVLIM'
 2 **Two travellers on one trip cannot carry one name.**
 2 Is everyone coming, and is the Sam you named Sam Ortiz?
 2 **Word its yes-or-no questions so that one *yes* answers them all,**
-2 A bare *no* does not say what is wrong: put the message again, once, and ask what is.
+2 A bare *no* does not say what is wrong, and a bare name answers no yes-or-no question: put the message again, once, and ask what is meant.
+2 A reply that changes one thing leaves the rest as the message put it, and setup says so.
+2 | a name that matches a person and a group, or more than one group | which is meant, with each group's members named |
 2 **What it says about who somebody is, or is not, stays settled,**
 2 **No answer to this message is a yes to connect anybody.**
 2 setup stops at this message and makes no trip.**
@@ -6811,14 +6817,15 @@ cat > "$SV_LIMITS" <<'SVLIM'
 2 To connect them I copy the blank trip form once for each of them, and this session may ask you to allow it.
 2 They stand in the first message that asks about a connection
 2 Never say who has given which, and never show a value.
-2 **Several matches:** name every one in full, ask which, and offer *none of these*.
+2 **Several matches:** name every one in full, numbered from 1, ask which, and offer *none of these*.
+2 Read a number against these alone. Where two names have choices, ask whose it is.
 2 Is that the same person? If not, say 'somebody else'.
 2 settle that before any other choice is put, the trip's names first:
 2 The other is not connected to that record.
 2 **A name with no a-z letter or digit** is not connected. Say that it needs a filename.
-2 Never say that a close name is saved.
+2 Never say that a close name is saved. Where the person then says who somebody on the trip is, offer to connect them the same way.
 2 and a no connects nobody
-2 like *just Sam*, is the yes for them and leaves out the rest.
+2 like *just Sam* or *yes, Sam*, is the yes for them and leaves out the rest.
 2 Where a yes leaves a choice open, connect the rest and ask about it once more.
 2 is the yes for that one and for nobody else.**
 2 A bare name that answers no such question is somebody to leave out

@@ -94,7 +94,7 @@ names from a small named party does not stop it identifying anybody.
 ## Expanding a group onto a trip
 
 **Name a group while you are setting up a new trip, and `/trip-new` puts its members on it**: it says
-who is in the group, asks who is not coming, and connects the rest on one approval.
+who is in the group, asks whether everyone is coming, and connects those who are on one approval.
 
 **`/trip-record group-expand <group-id>` puts the group's members on a trip you already have**, each
 linked to their own record exactly as if you had added them one at a time. It shows you what
