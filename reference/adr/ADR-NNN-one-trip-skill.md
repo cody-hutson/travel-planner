@@ -173,7 +173,7 @@ no switch-on file (documented).
 |---|---|---|---|
 | The assistant starting a command file | F1 | — | F10: a name in a sentence allows it |
 | Publishing or taking a site down, in a front-door turn | F3, F5 and F12: the script is denied | no typed act from talk | an agent it starts (F8); a call the denial does not spell, `git` and `gh` included |
-| The same, in any other turn | only the session's permission mode | the same rule | in bypass mode, the rule alone; true today |
+| The same, from talk elsewhere | only the session's permission mode | the same rule | in bypass mode, the rule alone; true today |
 | Putting up a changed page, in any turn | the script: only after `confirm` at a terminal | no agent writes `.approvals` or `.change-confirmed` | the live page can go up again; so can any page on a trip with no approvers and no publish record |
 | Deleting the repository, an unencrypted publish, `confirm` | the script asks at a terminal | `ADR-007` § 2 | `--yes` and `ALLOW_PLAINTEXT` skip the first two asks; the rule alone bars them |
 | Changing the key | every file's denials, in its own turn | `ADR-007` § 2 | the script asks nothing |
@@ -209,11 +209,11 @@ for the verbs it carries out, and none can publish. No yes admits `ALLOW_PLAINTE
 `unpublish`, or the overwrite or deletion § 2 forbids.
 
 `/trip-record` says its refusal sections may not be changed. This record allows two changes, in the four
-files that pick a verb. The sentence that the front door names a verb and runs none changes. And where
-`/trip` or `/trip-record` matches no verb to the words typed after it, the refusal still saves nothing,
-then starts the front door, which takes them as talk. The other two only point there: their grants of the
-publish script would still be live. The supersession is recorded in `ADR-007` in the change that ships the
-front door's first grant.
+files that pick a verb. The sentence that the front door names a verb and runs none changes. Where `/trip`
+or `/trip-record` matches no verb to the words typed after it, the refusal still saves nothing, then
+starts the front door, which takes them as talk. The other two only point there: the front door never
+shares a turn with their grants of the publish script. `ADR-007` records the supersession in the change
+that ships the front door's first grant.
 
 ## Consequences
 
