@@ -207,6 +207,7 @@ record until the change that lands the held one.
 062       ADR-062-where-a-trips-shape-is-chosen.md
 063       ADR-063-what-trip-setup-reads.md
 064       ADR-064-one-trip-skill.md
+065       ADR-065-who-saves-a-returned-person-form.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
