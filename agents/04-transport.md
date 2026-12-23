@@ -170,7 +170,8 @@ departure-day content — § *Arrival Transport*'s `Luggage handling:` and
 onto or off one stales them while touching no leg they own. Those dates are a
 **set**: one per origin from `## Logistics`, plus any traveler whose own window
 states its own (§ *Input* items 2–3) — never a single arrival day, the failure
-**The single-origin assumption** already names. Where a move lands an event on
+**The single-origin assumption** already names. On a trip with several stays,
+each day that changes lodging is in the set too. Where a move lands an event on
 a date in that set, or takes one off it, re-derive those lines for the streams
 whose own date it touched, `VERIFY` streams included. This narrows the sentence
 above rather than replacing it: outside this class, every other row stands.
@@ -195,7 +196,11 @@ Read trip-context.md fully before producing output. Read in this order:
    `Check-in time:` and `Check-out time:`. Take them as published; do not restate
    them as fields of this brief. They bound the two windows the brief has to plan:
    between a stream landing and check-in, and between check-out and a stream
-   leaving, the party is holding its luggage with no room to leave it in. **Read
+   leaving, the party is holding its luggage with no room to leave it in. On a trip
+   with several stays, take the check-in of the stay slept at on the night of landing
+   and the check-out of the one slept at the night before leaving, each stream by its
+   own passengers: `reference/data-model.md` → "Which stay a night is spent at". A time
+   that is a bracket is not known yet: say so, and plan no window against it. **Read
    them on every run, whatever the mode** — item 8's four move values are the whole
    of what a Mode Note supplies *about a move*, not a closing of this list, and a
    move onto the arrival or departure day is exactly when these two windows need
@@ -531,6 +536,12 @@ Matrix* records below applies here.
 -> [Transfer point] — unlocks [areas]
 
 [Repeat for each accessible line]
+
+[On a trip with several stays, repeat this reference per stay, each opening with a line that
+names it, and name the stay in every "Hotel to" route below. Each change of lodging is a leg
+of the matrix below, from the stay left to the stay reached, door to door with the bags. So is
+each journey to or from a stay that names people, for those people. Say where the bags are
+between check-out and check-in.]
 
 ### Point-to-Point Transit Matrix
 

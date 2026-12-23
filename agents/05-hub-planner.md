@@ -293,8 +293,8 @@ rows on setup). The hub both **reads** and **writes** it:
 - **Create it if no earlier writer has.** In DISCOVERY / ENRICHMENT, if
   `outputs/event-status.md` does not yet exist (the enrichment setup seed
   may already have created it), the hub **creates** it, seeding any
-  already-known `locked` events (held reservations, purchased tickets, a
-  confirmed hotel — including any `locked` rows the enrichment agent seeded
+  already-known `locked` events (held reservations, purchased tickets, each
+  confirmed stay — including any `locked` rows the enrichment agent seeded
   from `## Locked Elements`). On every later pass the file already exists —
   read it, then update in place; never re-create it.
 - **Event IDs are opaque and day-independent.** Mint a stable, opaque Event ID
@@ -517,6 +517,10 @@ or left out:
   *"sufficient divergence" threshold is left to design* — do not invent a score or
   cutoff; the structure is the trigger (stated-want OR sufficient-divergence), and
   a split fires only when one of the two holds.
+- **A night some of the group sleep elsewhere is a split already made.** Where the trip
+  file names people at a stay of their own, write their track from where they leave the
+  group until they rejoin it. It ends the first day at that stay and starts the next one
+  there. It needs none of the triggers above, and the whole-group bound below still holds.
 - **Express the split at single / small-group / full-group granularity.** Propose
   the structure at the right grain: a solo side-bar, a small-group track, or a
   full-group moment — read from where people-dynamics and overlap actually point,
@@ -680,7 +684,9 @@ Read all files fully before producing output. Do not begin pre-work until
 all inputs are read.
 
 Required inputs:
-1. trip-context.md
+1. trip-context.md (on a trip with several stays, "the hotel" is the stay
+   `reference/data-model.md` → "Which stay a night is spent at" gives for that
+   time of day)
 2. outputs/activities-list.md
 3. outputs/food-list.md (one consumption rule is specific to it: an entry marked
    `grazing/snack only` under **Anchor-meal eligibility** never satisfies a day's
@@ -1302,12 +1308,15 @@ class whose path no longer selects it.
 **TRIP OVERVIEW**
 Group, dates, hotel, confirmed logistics, hard constraints enforced throughout.
 4-5 sentences. Factual and operational.
+[On a trip with several stays, "hotel" is one line per stay, in date order: its place and its nights.]
 
 ---
 
 **Day [N] — [Date] — [Day of week] — [Day theme or anchor place]**
 *Energy:* [Low / Medium / High] | *Zone:* [Primary area] | *Type:* [Day type]
 *Theme:* [One editorial tagline. The headline above (the day theme or anchor place) and this tagline both conform to the **Day-Header Content Contract** in `reference/site-layout-spec.md`: editorial travel voice — concrete, with a point of view, in a magazine/friend register — and the meta/AI ban list B1–B6 (no "designed to…/optimized", no "we've curated/here's your…", no generator self-reference, no empty hype, no logistics-as-headline, no scaffold labels) is prohibited.]
+
+*Stay:* [Only on a trip with several stays, otherwise omit the line — that night's stay by its place, e.g. "Bled, north shore"; on a day that changes lodging, both, e.g. "Ljubljana to Bled, north shore"; on the last day, the one left that morning; where no stay holds the night, "no stay recorded for tonight"; where every stay that night names people, each stay with its names; where stays are on file and one has no dates, "stay for tonight not settled: [place] has no dates"]
 
 **Anchor**
 [Activity name — neighborhood — time — duration — what to know]
@@ -1332,6 +1341,13 @@ Group, dates, hotel, confirmed logistics, hard constraints enforced throughout.
 - Dinner: [Name — what to order — indoor/outdoor — booking status]
 
 **Transit Notes**
+[On a day that changes lodging, these lines first, in time order with the day's stops. A time
+the trip file does not hold reads "time not known yet", and nothing is planned against it.
+Where a night no stay holds lies between the two stays, each line stands on its own day.]
+- [time] — Check out of [stay left, by its place]
+- [time] — Travel to [stay reached, by its place] — [mode, group door-to-door time, where the bags go]
+- [time] — Check in at [stay reached, by its place]
+
 [Key transit or taxi guidance specific to this day's movement pattern.
 Line names, realistic times, first-timer cautions.]
 
@@ -1362,7 +1378,7 @@ which agent it came from, and the rationale. Omit if no deviations.]
 [If group split day — the computed side-bar (see Group split tracks). Omit when
 the day stays one group. One block per parallel track.]
 **Parallel Track — [Subgroup members] — [single / small-group / full-group]**
-*Trigger:* [stated want (whose, which people-dynamics field) OR interest divergence]
+*Trigger:* [stated want (whose, which people-dynamics field) OR interest divergence OR a stay of their own that night or the night before]
 *Whole-group bound:* [confirm no member marked this a `Whole-group moment` was peeled off]
 [Named venues with timing and logistics for rejoining the group]
 *Needs honored:* [confirm each member's needs hold within this track]

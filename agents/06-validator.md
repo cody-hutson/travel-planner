@@ -584,6 +584,14 @@ is still missing its anchor. Check that every alternative is pre-researched
 (hours, walk time, reservation status present in the itinerary). Flag any
 alternative listed without sufficient operational detail.
 
+On a trip with several stays, check each day against `reference/data-model.md` →
+"Which stay a night is spent at". A **Warning** where a day starts or ends at another
+stay than that rule gives, where a change of lodging lacks its check-out, its journey
+or its check-in, on the day that rule gives it, as a timed line or as a line that says
+its time is not known yet, or where a stop is timed against a check-in or check-out the
+trip file does not hold. Name the day and the stay. A venue near any of the stays is a
+proximity venue above.
+
 **Experiential arc integrity:**
 Audit the itinerary against the experience-balance signal the scheduler emits
 in `outputs/scheduling-framework.md` (the Experience Balance Signal — per-day
@@ -862,7 +870,7 @@ recovery, so wherever the hub may rebalance, this check runs.
 ## Input
 
 Read fully before producing output:
-1. trip-context.md (hard constraints, travel dates, calendar events; and
+1. trip-context.md (hard constraints, travel dates, calendar events, the stays; and
    § *Budget Posture* — its `Overall tier` and `Meals:` splurge appetite are the
    floor the price-tier preservation check reads. You read the floor; you never
    set it)

@@ -314,7 +314,12 @@ Read trip-context.md fully before producing output. Read in this order:
    stream's `Recommended hotel departure:` in `outputs/transport-brief.md`**, and at
    no time read from this block or from a leg's `Notes:`. Where the brief is absent
    or carries no anchor departure stream, the absent-brief rule below holds: say so
-   on that day and give its window no end time
+   on that day and give its window no end time. **On a trip with several stays,** "the
+   hotel" is the stay `reference/data-model.md` → "Which stay a night is spent at" gives:
+   a day's stop sequence opens at the stay of the night before and ends at that night's,
+   each named, and a change of lodging puts its three timed items under `Fixed time
+   constraints on this day:`. On any trip, a line here that holds a bracket or `recorded
+   for that day` means read the stays and legs themselves
 4. `outputs/traveler-presence.md`, read beside this file — who is present on which
    days, with each traveler's own window, timezone delta and partial days. **This is
    the window limb's source; the block above is not.** Where the file does not exist
