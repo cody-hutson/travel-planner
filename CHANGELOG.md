@@ -9,29 +9,34 @@ follows Keep a Changelog; versions follow Semantic Versioning.
 Your trips are planned after this release as they were before it.
 
 `reference/adr/ADR-NNN-when-the-group-and-one-traveller-differ.md` decides what a plan will do when the
-group's stated likes and one traveller's own answer differ. It lands `Proposed`. Today nothing says which
-one counts, and nobody is told that they differ. What it decides:
+group's stated likes and one traveller's own answer differ. It lands `Proposed`. Today only the budget
+says which one counts, and nobody is told that they differ. What it decides:
 
 - **What everybody does together will follow the group.** If the trip's file says one main event a day,
   the shared day will have one main event, even if Robin likes a packed day.
 - **What is one traveller's own will follow that traveller.** Their dish, their free hour, or time made
-  for something they asked for. The plan will look for a choice that suits both, then for room inside the
-  shared plan, then for time beside it.
-- **A must-do keeps its place.** Something a traveller marked `anchor` will be built for even where the
-  group's line points the other way, and anybody else may sit it out. A `wish` will be met where it takes
-  nobody else off the group's line.
-- **A need is never treated as a taste.** An allergy or a health limit will count as one wherever it is
-  typed. Where words only might be about health, safety, faith or a limit on money, that person will get a
-  safe choice, and the group keeps its plan.
+  for something they asked for. The plan will look for a choice that suits both, then for room inside
+  the shared plan, then for time beside it.
+- **A must-do comes before the group's line.** Something a traveller marked `anchor` will be built for
+  even where the group's line points the other way, and anybody else may sit it out. A `wish` will be
+  met where it takes nobody else off the group's line.
+- **A need is never treated as a taste.** An allergy or a health limit will count as one whichever
+  question it is typed under. The free box at the end of a traveller's form is the exception: no agent
+  is told to look there, so write a need under *Needs* on the person's own form. Where words only might
+  be about health, safety, faith or a limit on money, that person will get a safe choice, and the group
+  keeps its plan.
 - **The organizer will be told who differs, before anything is planned.** The note will give the
   traveller's name and which of their answers differs, and never what either side said. It covers money
-  too. It will never appear on the group's page or in the plan.
+  too. The plan will not wait for an answer. The note will never appear on the group's page or in the
+  plan, though time set aside for somebody will still show who is on it, as it does today.
+
+If you travel alone, what the trip's file says about this trip comes first.
 
 **The honest limits.** Once this is built, a line the organizer wrote will hold for the shared plan even
 where every traveller answered differently. The organizer will be told that first, and has to change the
-line. Spotting a difference is a judgement and not an exact match, so it can miss one, or name one that is
-not there. Where the plan finds no room for somebody, the organizer will hear it and that traveller will
-not hear it from the engine. No check can tell whether a plan really made room.
+line. Spotting a difference is a judgement and not an exact match, so it can miss one, or name one that
+is not there. Where the plan finds no room for somebody, the organizer will hear it and that traveller
+will not hear it from the engine. No check can tell whether a plan really made room.
 
 ## [0.93.0] — 2026-12-22 — What a plain yes may do, and what stays typed, is decided
 
