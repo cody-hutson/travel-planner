@@ -17567,6 +17567,22 @@ ex_st_code()  { ex_st EX-ST-code "a booking code written inside a stay" holds 'u
 ex_st_dates() { ex_st EX-ST-no-dates "one of the group's stays without dates" holds 'Stay dates: of Stay C' 'Wed, Jun 16 to Fri, Jun 18, 2 nights' '2 nights, dates not set'; }
 ex_st_count() { ex_st EX-ST-count "a stay whose nights do not agree with its dates" holds 'Stay dates: of Stay C' 'Wed, Jun 16 to Fri, Jun 18, 2 nights' 'Wed, Jun 16 to Fri, Jun 18, 3 nights'; }
 ex_st_two()   { ex_st EX-ST-two-sections "a second ## Accommodation section" holds '"## Accommodation"' '### Additional stays' $'## Accommodation\n- **Property name:** Another place\n\n### Additional stays'; }
+ex_st_bases() { # one verdict — with one of several group stays undated no night has a base, so `bases` names its dates and stops
+  local id=EX-ST-bases t c a b
+  s37_def "$id" _pd_perl || return 0
+  t="$(ex_trip three-stay-demo "$id-$RANDOM")"; [ -n "$t" ] || { FAIL "$id: the copy of three-stay-demo could not be made"; return 0; }
+  c="$t/trip-context.md"
+  a="$(_pd_perl bases "$c" | tail -n 1)"
+  s39_rep "$c" 'Wed, Jun 16 to Fri, Jun 18, 2 nights' '2 nights, dates not set'
+  b="$(_pd_perl bases "$c")"
+  if [ "$a" != 'night 8: C' ]; then
+    FAIL "$id: VERDICT WITHHELD — with every stay dated, the last night reads '$a', not 'night 8: C'"
+  elif [ "$b" != 'underivable Stay dates: of Stay C' ]; then
+    FAIL "$id: with one of the group's stays without dates, bases answers '$(printf '%s' "$b" | tr '\n' '|')', where it must name Stay dates: of Stay C and stop"
+  else
+    PASS "$id: with one of the group's stays without dates, bases names Stay dates: of Stay C and lists no night; control: with every stay dated, the last night reads Stay C"
+  fi
+}
 ex_pd_move() { # one verdict — the window comparison must be able to fail
   local id=EX-PD-move t c r w
   s37_def "$id" migration_apply || return 0
@@ -17987,7 +18003,7 @@ S39_ROWS='s39_rr s39_pin s39_m1 s39_m2 s39_m3 s39_mg s39_mu s39_cu s39_crcr s39_
 s39_gr s39_tl s39_er s39_ern s39_sw s39_swn s39_srs s39_srp s39_srt s39_srx s39_srn s39_pdm s39_pdu s39_pdg s39_km
 s39_r12a_late s39_r12a_del s39_r12a_mis s39_r12a_und s39_r12a_arch s39_r12a_own s39_r12a_ctl s39_r12a_enum
 ex_pd_so ex_pd_to ex_pd_tk ex_pd_da ex_pd_move ex_pd_wd ex_pd_ts
-ex_st_cin ex_st_cout ex_st_named ex_st_long ex_st_held ex_st_gap ex_st_drive ex_st_lower ex_st_inset ex_st_code ex_st_dates ex_st_count ex_st_two'
+ex_st_cin ex_st_cout ex_st_named ex_st_long ex_st_held ex_st_gap ex_st_drive ex_st_lower ex_st_inset ex_st_code ex_st_dates ex_st_count ex_st_two ex_st_bases'
 for s39r in $S39_ROWS; do "$s39r" </dev/null; done
 
 # The mutations, each evaluated in the probe's subshell.

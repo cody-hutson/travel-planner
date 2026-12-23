@@ -2056,10 +2056,10 @@ message before its first `Edit`, never first in a closing summary, which reaches
 note under its `### Effective Planning Days [DERIVED]` says which stay a night belongs to. This verb
 restates neither.
 
-- **Where a new stay goes.** On Stay A's lines while they are blank, then in the first
-  `#### Stay <letter>` block still blank, and otherwise in a block at the letter after the highest in the
-  file. Where the file has no `### Additional stays` heading, it goes in with the first block, directly
-  before `### Transit Access [ENRICH]`. No stay is re-lettered or moved.
+- **Where a new stay goes.** On Stay A's lines while they hold no answer, then in the first
+  `#### Stay <letter>` block that holds none, brackets and em dashes alike, and otherwise in a block at the
+  letter after the highest in the file. Where the file has no `### Additional stays` heading, it goes in with
+  the first block, directly before `### Transit Access [ENRICH]`. No stay is re-lettered or moved.
 - **A place only being weighed** ("we might", "or maybe"), for nights a stay already covers, is noted under
   `## Notes for All Agents`, and no block is written. Weighed for nights no stay covers, it is a stay, with
   that said on `Booking status:`. A place they say they will sleep at, have booked or are moving to is a
@@ -2082,8 +2082,10 @@ restates neither.
   `Who stays here:` and `Why this stay:` lines go. A further stay's block goes. Its code under
   `## Logistics` goes with it, echoed first. Several go in one act, and standing rule 21 runs once, after
   the last. A stay left alone in a block stays in it.
-- **In an interview,** ask whether there is another place to stay before a block is written. A no writes
-  nothing. A yes writes the stay whole once it is answered, and nothing of it where they stop before that.
+- **In an interview,** ask whether there is another place to stay before a block is written. A no on the
+  form's blank block is written as W4 of `skills/trip-record/interview-conduct.md` says; where the file has no
+  block, it writes nothing. A yes writes the stay whole once it is answered, and nothing of it where they
+  stop before that.
 
 After any of these, say each line below that holds, once, with the trip's own dates and letters. A shape
 not listed needs no words.

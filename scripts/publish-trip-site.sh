@@ -6558,9 +6558,10 @@ _carried_page_of() { printf '%s\n%s\n' "$_MIG_CARRIED_PAGE_DOMAIN" "$1" | _diges
 # waiting for, joined by ", " — a line or a heading that cannot be read as a stay first, by where it stands, then
 # Arrives:, Departs:, Stay dates:, Check-in time: and Check-out time:, each with ` of Stay <letter>` on a trip with a
 # further stay), `timezone` (not-recomputable <label>, or nothing), `lines` (the block's lines, a time nobody has given
-# as its bracket, or underivable <labels> where one cannot be read), `bases` (the group's stay each night, or none) and
-# `insert` (the file with the block added after the last line of ## Logistics, every other byte as it was). `state`
-# waits for every time because the block is written once. The dates carry no year, so they are placed by their weekdays:
+# as its bracket, or underivable <labels> where one cannot be read), `bases` (the group's stay each night, or none; or
+# underivable <labels> where one cannot be read or one of several group stays has no dates) and `insert` (the file with
+# the block added after the last line of ## Logistics, every other byte as it was). `state` waits for every time because
+# the block is written once. The dates carry no year, so they are placed by their weekdays:
 # the first leap/non-leap reading under which the departure falls on its own weekday is taken, and none is underivable.
 _PD_PROG='
 use strict; use warnings;
@@ -6647,7 +6648,8 @@ my @SN = grep { $ST{$_}{filled} } sort keys %ST; my $units = grep { $_ ne "A" } 
 sub nm { my ($lab, $x) = @_; return $units ? "$lab of Stay $x" : $lab; }
 sub said { my ($x, $lab) = @_; my $v = $ST{$x}{$lab}; return 0 unless $v; return scalar grep { $_ ne "" and $_ !~ /\A\[/ and $_ ne "\x{e2}\x{80}\x{94}" } @$v; }
 # A value is readable, not known yet (the bracket, an em dash or nothing), or not readable. `state` waits for every value a
-# line shows, because the block is written once: @miss. `lines` stops only on one that cannot be read: @bad.
+# line shows, because the block is written once: @miss. `lines` stops only on one that cannot be read: @bad. `bases` stops
+# there too, and on the dates of a group stay beside another, since without them no night has a base.
 my (@miss, @bad); sub wait_for { push @miss, $_[0]; push @bad, $_[0] if $_[1]; }
 my %RK = ("Arrives:" => 1, "Departs:" => 2, "Stay dates:" => 3, "Check-in time:" => 4, "Check-out time:" => 5);
 sub rk { return sprintf("0%07d", $AT{$_[0]}) if exists $AT{$_[0]}; my ($l, $x) = split / of Stay /, $_[0]; return $RK{$l} . (defined $x ? $x : ""); }
@@ -6669,7 +6671,7 @@ if (!@SN) { wait_for("Check-in time:", 0); wait_for("Check-out time:", 0) }
 elsif (@G == 1 and @U == 1) { $cin = tm($G[0], "Check-in time"); $cout = tm($G[0], "Check-out time") }
 else { $placed = 1; my %un = map { $_ => 1 } @U;
   for my $x (@G) {
-    if ($un{$x}) { wait_for(nm("Stay dates:", $x), 0); next }
+    if ($un{$x}) { wait_for(nm("Stay dates:", $x), $op eq "bases"); next }
     my $v = $ST{$x}{"Stay dates"}; wait_for(nm("Stay dates:", $x), 1) unless @$v == 1 and $v->[0] =~ /\A$DT to $DT, ([0-9]+) nights?\z/; } }
 if (!@A or !@D or @bad) { halt() }
 my @DIM = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
@@ -6718,7 +6720,7 @@ if ($placed) {
     if (defined $e and $iv{$e}[1] == $diff) { $cout = tm($e, "Check-out time") } else { $wout = "no group check-out recorded for that day" }
   }
 }
-if ($op eq "bases") { halt() if @bad or @U and $placed; my $p; for my $n (0 .. $diff - 1) { my $b = $placed ? $base->($n) : $G[0];
+if ($op eq "bases") { halt() if @bad; my $p; for my $n (0 .. $diff - 1) { my $b = $placed ? $base->($n) : $G[0];
   print "night ", $n + 1, ": ", (defined $b ? $b : "none"), (defined $b && defined $p && $b ne $p ? "  <- change of base from $p" : ""), "\n"; $p = $b if defined $b } exit 0 }
 halt();
 my $tin = defined $cin ? "check-in $cin" : $win; my $tout = defined $cout ? "check-out $cout" : $wout;
