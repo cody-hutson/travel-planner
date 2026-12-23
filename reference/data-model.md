@@ -1610,6 +1610,42 @@ not a second home for the placement matrix.
 
 ---
 
+## Which stay a night is spent at
+
+`trip-context.md` § *Accommodation* holds one stay or several. Whoever plans a day, prices a journey or
+writes "the hotel" picks the stay by this sentence and by no words of its own:
+
+> **The hotel is the stay the group sleeps at that night, and in the morning the one it slept at the
+> night before.**
+
+- **A stay counts** once a line of it other than `Booking status:` is answered. A block still blank is no
+  stay, and a trip where one stay counts is a trip with one stay.
+- **The stay the group sleeps at,** the night's *base*, is the one that names no one under
+  `Who stays here:` and whose `Stay dates:` hold that night. The only stay that names no one holds every
+  night until it is given dates. Where several fit, `templates/trip-context.template.md` § *Effective
+  Planning Days* says which, at *Whose check-in and check-out*, and the reader says the file does not
+  settle it.
+- **Someone named at a stay** sleeps there on the nights it holds, and the sentence above is read for them:
+  that day ends at their stay, and the next one starts there. From where they leave the group until they
+  rejoin it, they have a track of their own. Someone named at two stays on one night is read at the base,
+  and the reader says the file contradicts itself.
+- **A change of lodging** falls on the day whose night has another base than the last night that had one.
+  It shows as timed items: check-out from the stay left, the journey between the two, and check-in at the
+  stay reached. All stand on that day, unless a night no stay holds lies between the two. Then the
+  check-out stands on the morning after the last night at the stay left, and the journey on the days it
+  takes.
+- **A night no stay holds** is named. No local journey to or from it is priced; a change of lodging across
+  it still is.
+- **A night when every stay names people** has no base. Each person's day ends at their own stay, and all of
+  them are named.
+- **Where one of several group stays has no dates,** no night has a base yet. Say which stay has none.
+- **A time that is a bracket is not known yet.** Say so, plan nothing against it, and never put another
+  stay's time in its place. A planning-days line that holds a bracket or `recorded for that day` sends its
+  reader to the stays and legs themselves.
+- **`Booking status:` and the order the stays are written in** decide none of this.
+
+---
+
 ## Traveler presence — the window lines
 
 `outputs/traveler-presence.md` holds each traveler's planning-day window: one entry per
