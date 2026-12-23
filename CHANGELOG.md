@@ -6,32 +6,36 @@ follows Keep a Changelog; versions follow Semantic Versioning.
 ## [X.Y.Z] — 2026-12-23 — Who saves the lasting answers somebody sends back is decided
 
 **This release lands one decision record and builds nothing.** No command, form, agent or check changes.
-You still save a returned form by hand. The people you have saved and the trips you have made stay as
-they are.
+You still save a returned form by hand, the way `people/README.md` describes. The people you have saved
+and the trips you have made stay as they are.
 
 `reference/adr/ADR-NNN-who-saves-a-returned-person-form.md` decides what happens when somebody who is
 not at your computer fills in the form about their lasting answers, the ones that carry from trip to
 trip, and sends it back. It lands `Proposed`. What it decides:
 
-- **How it will work.** You paste what came back into `/trip-record profile <name>`. It says whose name is
-  on the form and how many needs it states, and asks one question: is this that traveller, and did they
-  fill it in themselves? On your yes it saves their answers and connects them to the trip. On anything
-  else it saves nothing of that form.
+- **How it will work.** You paste what came back into `/trip-record profile <name>`. It says whose name
+  is on the form and how many needs it states, and asks one question: is this that traveller, and did
+  they fill it in themselves? On your yes it saves their answers and connects them to the trip. On
+  anything else it saves nothing of that form. It asks a second question where a name does not match or
+  is already saved.
 - **What is checked first.** That it is the right form with a name on it, that nobody is already saved
   under that name, and that every line is one the form has. A question they left open is saved as open.
-- **A need is never dropped without a word.** A line that cannot be placed is named before you answer, and
-  a need that is not saved is reported with where to put it.
-- **What stays as it is.** A form never changes the record of somebody already saved. Saving by hand stays
-  for somebody who is on no trip.
+- **A need that is not saved is reported.** A line that cannot be placed is named before you answer, and
+  the report says where the need goes. An allergy written as a taste is the exception, below.
+- **What stays as it is.** A form never changes the record of somebody already saved. Saving by hand
+  stays for somebody who is on no trip, or on an archived one.
 
 **The honest limits.** Your yes is your word about what happened: the engine cannot check it, and a
 careless one keeps somebody's answers until you erase them. An allergy written under a question about
 tastes will be saved as a taste. The plan takes the answers in when the trip's traveller model is next
-rebuilt, not in the same act, and the report will say so. Nobody has yet tried either way with a real
+rebuilt: in the same run where the trip form that came with them sets a rebuild off, and otherwise when
+you run `/trip-record travelers`. The report will say which. Nobody has yet tried either way with a real
 traveller.
 
-**Size fence.** Read against `v0.93.0`, the record carries no row: at 19,749 bytes it stands beneath the
-20,000-byte on-demand floor. `reference/adr/README.md` stays beneath its row of 31,148.
+**Size fence.** Read against `v0.93.0`, one row is raised and no other changes:
+`reference/adr/README.md` goes from 31,148 to 34,313 bytes. The index of decision records gains a row
+with every record, and with this one it stands at 31,193. The record itself carries no row: at 19,882
+bytes it stands beneath the 20,000-byte on-demand floor.
 
 ## [0.93.0] — 2026-12-22 — What a plain yes may do, and what stays typed, is decided
 
