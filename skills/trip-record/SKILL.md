@@ -1977,7 +1977,7 @@ before it (§ *Removing a row*).
 
 ## fact <statement>
 
-**Reads:** `trips/<slug>/trip-context.md` — the one block the statement routes to, read before it is written because standing rule 4 tests a placeholder by value and so separates a fill from a replacement, because an outgoing value is echoed verbatim before it is replaced, and because a new repeat unit is appended under the units already in that block without renumbering or rewriting them. Where the statement records a declared input of `### Effective Planning Days`, it also reads, for the echo and the derivation standing rule 21 names, that block, the blocks holding its inputs — the anchor `### Outbound` and `### Return` legs and `## Accommodation` — and `templates/trip-context.template.md` § *Effective Planning Days [DERIVED]*, resolved against the engine root, because that rule recomputes the lines the input feeds and echoes each line it replaces. Reads no other block of that file. Reads `outputs/event-status.md` not at all — that file is `/trip-record event`'s, and reading it here would give `## Locked Elements` a second source it does not write. Dispatches no agent. **Non-interactive: the standing clause's *run nobody can answer*.**
+**Reads:** `trips/<slug>/trip-context.md` — the one block the statement routes to, read before it is written because standing rule 4 tests a placeholder by value and so separates a fill from a replacement, because an outgoing value is echoed verbatim before it is replaced, and because a new repeat unit is appended under the units already in that block without renumbering or rewriting them. Where the statement records a declared input of `### Effective Planning Days`, it also reads, for the echo and the derivation standing rule 21 names, that block, the blocks holding its inputs — the anchor `### Outbound` and `### Return` legs and `## Accommodation`, every stay in it — and `templates/trip-context.template.md` § *Effective Planning Days [DERIVED]*, resolved against the engine root, because that rule recomputes the lines the input feeds and echoes each line it replaces. Where the statement is about a stay, it also reads the names in `## Group`, `Confirmation code(s):` under `## Logistics`, and `## Notes for All Agents`. Reads no other block of that file. Reads `outputs/event-status.md` not at all — that file is `/trip-record event`'s, and reading it here would give `## Locked Elements` a second source it does not write. Dispatches no agent. **Non-interactive: the standing clause's *run nobody can answer*.**
 
 **The default-row verb.** § *Write ownership*'s default row assigns every untagged field not named
 on another row to this command; inside this command those fields are this verb's, except the ones
@@ -2020,11 +2020,12 @@ statement, name none, and stop** — the ask has no candidates to offer, and thi
 the block that would be the answer, so the refusal *is* the terminal disposition rather than a
 question with nothing in it. This verb never collapses the two. **Never write to more than one
 block** to be safe; standing rule 21's recompute of `### Effective Planning Days`, in the act that
-records one of its inputs, is that rule's write and not a second route. And **never create a new `##`
+records one of its inputs, is that rule's write and not a second route; nor is the booking code or the note that **Stays** below sends elsewhere. And **never create a new `##`
 block** — § *Write ownership* assigns a block it does not list to nobody, and requires that *a new
 block gets an owner in this table before it gets content*, so a command that created blocks would
 make that table a description of the past. Adding a `### [Constraint Name]` block under `## Hard
-Constraints`, a `#### Origin <letter>` block under `### Additional origins`, or a row under `##
+Constraints`, a `#### Origin <letter>` block under `### Additional origins`, a `#### Stay <letter>`
+block under `### Additional stays`, or a row under `##
 Possible Day Trips` is an **instance of a unit the template already defines** and is not creating a
 block.
 
@@ -2038,7 +2039,8 @@ message before its first `Edit`, never first in a closing summary, which reaches
   `### Effective Planning Days`, standing rule 21's recompute of the lines it feeds is that rule's write.
 - **A new unit is appended**, which is the shape **standing rule 7** admits and the tool it names,
   under the block's own repeat unit — a `### [Constraint Name]` block
-  under `## Hard Constraints`, a `#### Origin <letter>` block under `### Additional origins`, a row
+  under `## Hard Constraints`, a `#### Origin <letter>` block under `### Additional origins`, a
+  `#### Stay <letter>` block under `### Additional stays`, a row
   under `## Possible Day Trips` — and **no neighbouring unit is renumbered, reordered or
   rewritten**. A new `### [Constraint Name]` block is written with **all of the template's fields
   present**, the unanswered ones keeping their bracketed placeholders.
@@ -2048,6 +2050,57 @@ message before its first `Edit`, never first in a closing summary, which reaches
   em dash — the distinction standing rule 3 draws, and this verb never collapses it. *"None
   identified"* under `## Hard Constraints` is written only where the user confirms it, because the
   template asks for that confirmation.
+
+**Stays.** `## Accommodation` holds Stay A on its own lines and each further stay in a
+`#### Stay <letter>` block. The template says what a stay is and how its lines are written, and the
+note under its `### Effective Planning Days [DERIVED]` says which stay a night belongs to. This verb
+restates neither.
+
+- **Where a new stay goes.** On Stay A's lines while they are blank, then in the first
+  `#### Stay <letter>` block still blank, and otherwise in a block at the letter after the highest in the
+  file. Where the file has no `### Additional stays` heading, it goes in with the first block, directly
+  before `### Transit Access [ENRICH]`. No stay is re-lettered or moved.
+- **A place only being weighed** ("we might", "or maybe"), for nights a stay already covers, is noted under
+  `## Notes for All Agents`, and no block is written. Weighed for nights no stay covers, it is a stay, with
+  that said on `Booking status:`. A place they say they will sleep at, have booked or are moving to is a
+  stay, even while another stay covers those nights: write its block.
+- **Dates are asked for once, and last.** Write what is known first: a stay's nights as
+  `3 nights, dates not set`, and the bracket where not even those are known. One known date is not a shape
+  this file can hold: keep the bracket, note the date under `## Notes for All Agents`, and say so. Then ask
+  one question that names every stay still without dates: a group stay only where the group has two or
+  more, and a stay that names people always.
+- **Words that fit more than one stay** are asked about once, naming each by letter and place, and nothing
+  is written until they answer. First, second and last go by date. Two stays that trade places trade their
+  `Stay dates:` and nothing else; where their nights differ in number, ask.
+- **`Who stays here:` holds roster names only,** joined by commas. For anyone else, write no name: say who is
+  not on the roster, and that a party member kept off it stays off this line too.
+- **A booking code,** on a trip with several stays, is written under `## Logistics`, on
+  `Confirmation code(s):`, after the letter of its stay, as `Stay C: [code]`, and never in a stay: any line
+  there that the template does not give stops the planning days. Where a stay this act writes already holds
+  such a line, move it there in the same act, echoing it first.
+- **Taking stays out.** Stay A's lines go back to the form's brackets, and its `Stay dates:`,
+  `Who stays here:` and `Why this stay:` lines go. A further stay's block goes. Its code under
+  `## Logistics` goes with it, echoed first. Several go in one act, and standing rule 21 runs once, after
+  the last. A stay left alone in a block stays in it.
+- **In an interview,** ask whether there is another place to stay before a block is written. A no writes
+  nothing. A yes writes the stay whole once it is answered, and nothing of it where they stop before that.
+
+After any of these, say each line below that holds, once, with the trip's own dates and letters. A shape
+not listed needs no words.
+
+| What the file now holds | What this verb says |
+|---|---|
+| A night from the arrival date to the night before the departure date that no stay covers, with no note saying why | *No stay covers the night of Jun 1.* It is not a fault |
+| Two stays covering a night, with no one named | *Two stays cover the night of Jun 4: Stay A and Stay B. The file does not say who sleeps at which, so the plan puts everyone at Stay A.* |
+| Every stay on a night names people | *Every stay on the night of Jun 1 names who is there, so the group shares none. Leave the names off one to make it the group's.* |
+| One person named at two stays on one night | *The file puts Sam at Stay C and at Stay D on the night of Jun 4. The plan reads Sam at the group's stay until one is changed.* |
+| A name that is not in the roster | *Robbie, at Stay D, is not in the roster, so nobody is placed there.* |
+| A leg with a day and no time, or a check-in or check-out time not given, on the first or last day | *The check-out time of Stay C is not known yet, so the last day shows a gap for it.* |
+| Several group stays, one with no dates | *Stay C has no dates, so the first and last day show a gap for the check-in and the check-out.* |
+| A time or dates nobody can read | Rule 21's report, naming the label and its stay: *`Stay dates:` of Stay B* |
+| A further stay nobody can read, or a line that is not the template's | The heading or the line, and its line number: *`#### Stay b`, line 84, cannot be read as a stay, so the first and last day were not worked out* |
+| A place noted as one being weighed | *Stay A already covers those nights, so I noted this place as one you are weighing.* |
+| Stays taken out | The letter and place of each |
 
 **Link, don't copy.** A trip-level constraint lives in this file; the personal detail behind one
 traveler's need lives in that traveler's own `travelers/<name>.md`, and the link between them is the
@@ -2071,14 +2124,14 @@ Elements` once, at setup, to seed initial `locked` rows. Say that; do not act on
 
 | What was recorded | What this verb names |
 |---|---|
-| a booked transport or lodging anchor — a confirmation code, a flight leg, an accommodation booking status | **`/trip-record mode ENRICHMENT`**, and it does not run it: the mode is another row's cell and its evidence belongs to that act, not this one |
+| a booked transport or lodging anchor — a confirmation code, a leg the person says is booked, a stay's booking status | **`/trip-record mode ENRICHMENT`**, and it does not run it: the mode is another row's cell and its evidence belongs to that act, not this one |
 | a changed or added flight leg, or a new `#### Origin <letter>` block | `outputs/traveler-presence.md` is behind: name **`/trip-record travelers`**, and do not run it |
-| a changed `Check-in time:` or `Check-out time:` | `outputs/traveler-presence.md` is behind: name **`/trip-record travelers`**, and do not run it |
+| a changed check-in time, check-out time, `Stay dates:` or `Who stays here:`, or a stay added or taken out | `outputs/traveler-presence.md` is behind: name **`/trip-record travelers`**, and do not run it |
 | a new trip-level constraint | **`/trip-record travelers`**, and it does not run it — travelers' needs link to the constraint, and the link is the enrichment agent's |
 | an event that is now fixed | **`/trip-record event`**, and it does not run it — the note here is the summary, the row there is the truth |
 
-More than one row may fire on one statement: a newly booked flight leg is both an anchor and a
-change to the planning-day inputs.
+More than one row may fire on one statement: a leg the person says is booked, with its day, is both an
+anchor and a change to the planning-day inputs.
 
 `## Current Itinerary Status` carries the template's guidance that it is used in `ITERATION` and
 `RESEQUENCING` and left blank in `IDEATION` or `DISCOVERY`. That is guidance: **this verb does not
