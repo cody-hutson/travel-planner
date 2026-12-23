@@ -335,7 +335,7 @@ Structure:
 .act-body
   .act-links  — Website/Tickets pills (absolute top-right, via JS wrapping); the map link is the standard .map-link, a sibling of this cluster (see Map-Link Component) and exempt from the compact-hide
   .act-kicker — Category · Location (uppercase, muted)
-  .card-transit — Mode + time from hotel
+  .card-transit — Mode + time from hotel (the stay `reference/data-model.md` → "Which stay a night is spent at" gives for that time of day, where the plan names several)
   .act-name   — Venue name (display serif)
   .act-desc   — Description (hidden when compact)
   .act-meta   — Duration + cost (hidden when compact)
@@ -424,7 +424,7 @@ Used for alternative venue sections (coffee, nearby stops, outdoor/indoor):
 | Element | Collapsed | Expand | Click handler |
 |---|---|---|---|
 | `.prep-box` | 28px (header only) | `max-height:500px` | `.prep-open` class |
-| `.transport-box` | 40px (header only) | `max-height:200px` | `.prep-open` class |
+| `.transport-box` | 40px (header only) | `max-height:200px`, and `none` on a day that changes lodging | `.prep-open` class |
 | `.split-panel .warn-box` | 22px | `max-height:300px` | `.prep-open` class |
 
 ### Heat/Weather Strip
@@ -865,7 +865,7 @@ fact).
 | Every venue link — each `.map-link` href, plus website / tickets / booking links | `links-reference.md` | One URL per venue, everywhere it appears — resolved by venue key (§3) |
 | Day assignment + deduplication — which venue sits on which day, the appears-at-most-twice rule, anchor vs. alternative/bailout placement | `venue-matrix.md` | Placing a venue on the right day, not double-showing it |
 | Booking status, "needs booking" flags, checklist membership, per-card booking-tier pills | `event-status.md` | Whether an event is booked / to-book / settled (per §3's read-surface rule) |
-| Group (names and total only, below), dates, home base, trip-level hard constraints — hero + overview facts | `trip-context.md` | Trip-level header and constraint framing |
+| Group (names and total only, below), dates, home base (each stay and its nights, where there are several), trip-level hard constraints — hero + overview facts | `trip-context.md` | Trip-level header and constraint framing |
 | The destination shortlist — ranked candidates, vetoes, conflicts and coverage, in IDEATION with no destination recorded | `destination-shortlist.md` | The pre-plan shortlist section, rendered as its writer leaves it |
 
 **What a build takes from `## Group`, in every state:** each person's name and
@@ -956,13 +956,13 @@ is neither is a **silent drop** — the defect this contract forbids.
 |---|---|
 | Advance Booking Checklist | Booking Checklist — status ← `event-status.md`, links ← `links-reference.md` |
 | Trip Overview | Hero + Overview Dashboard |
-| Day header — energy / zone / type / theme | Day Hero Banner + energy-coded day nav |
+| Day header — energy / zone / type / theme, and the stay where the plan carries one | Day Hero Banner + energy-coded day nav |
 | Anchor | Featured Stop Card (`.act-card`) with its `.map-link` |
 | Supporting Experiences | Featured Stop Cards (side-by-side) or Mini Cards |
 | AC Bailout | Mini Card in a Section Toggle, bailout-flagged, with its `.map-link` |
 | Alternatives | Mini Cards in `.alt-grid` under a Section Toggle — Alt/B placement ← `venue-matrix.md` |
 | Food Anchors — breakfast / lunch / dinner + options | Food Cards under Meal Toggles |
-| Transit Notes | `.card-transit` field + collapsible transport-box |
+| Transit Notes | `.card-transit` field + collapsible transport-box, which opens with `.prep-open` on a day that changes lodging, its timed lines first |
 | Nightlife / later-tonight options | Night Cards (`.night-card`) in the nightlife band (`.night-zone`); on a split night each card carries its `.nc-who` members string |
 | Nightlife decline — the `No nightlife tonight` line | A stated line in the nightlife band (`.night-zone`), carrying its member slot verbatim in the same `.nc-who` form the cards use — `whole group` on an unsplit night, the subgroup's members string on a split one. A decline produces no `.night-card`, so this introduces **no new card type**; the band already renders whenever the block has content, and a decline is content. It is rendered rather than excluded because a *stated* decline and a *dropped* subgroup must not look alike on the page — which is the silent drop this contract forbids. |
 | Constraint Compliance | Heat/Weather Strip + constraint note |
