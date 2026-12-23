@@ -3,13 +3,13 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [X.Y.Z] — DATE — What a plain yes may do, and what stays typed, is decided
+## [0.93.0] — 2026-12-22 — What a plain yes may do, and what stays typed, is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, install step or check
 changes. Saying what you want still gets you a command to type, as before. Nothing in your trips changes
 with this version.
 
-`reference/adr/ADR-NNN-one-trip-skill.md` decides how you will plan and save by talking. It lands
+`reference/adr/ADR-064-one-trip-skill.md` decides how you will plan and save by talking. It lands
 `Proposed`. What it decides:
 
 - **How it will work.** You say what you want. The engine answers with one sentence that says what it will
@@ -32,8 +32,8 @@ record. It marks what is documented, what has been seen and what is neither, and
 seen working before anything is built on it. If the skill turns out not to be able to refuse the publish
 script while it works, it will go on naming commands and save nothing.
 
-**Size fence.** Read against `v0.91.0`, the record carries no row: at 19,980 bytes it stands beneath the
-20,000-byte on-demand floor. `reference/adr/README.md` grew 136 bytes to 30,762, beneath its row of
+**Size fence.** Read against `v0.92.0`, the record carries no row: at 19,978 bytes it stands beneath the
+20,000-byte on-demand floor. `reference/adr/README.md` grew 136 bytes to 30,970, beneath its row of
 31,148.
 
 ## [0.92.0] — 2026-12-22 — Setting up a trip offers the people and groups you have already saved

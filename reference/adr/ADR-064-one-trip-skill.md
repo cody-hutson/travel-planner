@@ -1,4 +1,4 @@
-# ADR-NNN: One trip skill — a plain yes plans and saves; publishing and erasing stay typed
+# ADR-064: One trip skill — a plain yes plans and saves; publishing and erasing stay typed
 
 - **Status:** Proposed
 - **Deciders:** repo maintainer
@@ -259,9 +259,8 @@ given the exact command. A direct edit or a site tweak, which runs at once today
 
 - `ADR-062` leaves open how a person starts an act. The step it adds starts agents, so it takes a yes, and
   so does recording the shape the person picks.
-- The design for #2788 takes one yes for everyone it connects, after the trip's files exist. From talk
-  that is a second yes. Where it names `/trip-record on-file` and `history`, the front door can answer
-  instead.
+- `ADR-063` takes one yes for everyone it connects, after the trip's files exist. From talk that is a
+  second yes. Where it names `/trip-record on-file` and `history`, the front door can answer instead.
 
 **What stays open.** Whether erasing moves to a script that asks at a terminal, a hold the runtime
 enforces.
@@ -284,11 +283,10 @@ behaviour.
 
 ## References
 
-- #1022 — the requirement and the ruling of 2026-12-21. #1524 — the live pass behind F4. #2819 — the
-  design for #2788.
+- #1022 — the requirement and the ruling of 2026-12-21. #1524 — the live pass behind F4.
 - [ADR-007](ADR-007-command-entry-point.md) §§ 1 to 4; [ADR-021](ADR-021-installable-capability.md);
   [ADR-026](ADR-026-channel-architecture.md) § 2; [ADR-049](ADR-049-what-a-rebuild-owes.md) Decision 1;
   [ADR-051](ADR-051-a-verb-runs-until-it-asks.md); [ADR-056](ADR-056-what-a-verb-reads-before-it-acts.md);
-  [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md).
+  [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md); [ADR-063](ADR-063-what-trip-setup-reads.md).
 - Claude Code documentation, under `https://code.claude.com/docs/en/`: `skills`, `permissions`,
   `permission-modes`, `hooks`.
