@@ -1,6 +1,6 @@
 # ADR-064: One trip skill — a plain yes plans and saves; publishing and erasing stay typed
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-23)
 - **Deciders:** repo maintainer
 - **Driving work:** #1022. On 2026-12-21 the operator ruled that planning and saving run on a plain yes to
   a stated action, that the typed commands stay, and that the aim is one skill.
