@@ -247,6 +247,7 @@ so each group stays in number order.
 | [ADR-021](ADR-021-installable-capability.md) | The trip engine is an installable capability, not a folder you open | Accepted |
 | [ADR-051](ADR-051-a-verb-runs-until-it-asks.md) | A verb runs until it asks — what a run nobody can answer writes, stated in each command file's standing clause, cited by every verb on the declared-intent side, and holding whether or not a session recognises print mode | Accepted |
 | [ADR-056](ADR-056-what-a-verb-reads-before-it-acts.md) | What a verb reads before it acts — the contract its citation line names, once per invocation; the charter on the step that names it; a dispatch roster counted one hop out | Accepted |
+| [ADR-NNN](ADR-NNN-one-trip-skill.md) | One trip skill — a plain yes plans and saves; publishing and erasing stay typed | Proposed |
 
 ### Planning — research, the itinerary and its cost
 
