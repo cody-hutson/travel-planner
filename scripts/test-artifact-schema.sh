@@ -2863,13 +2863,20 @@ if [ "$PS_OK" -eq 1 ]; then
   # mismatch. The directory holds return texts an interview gives back and no trip — no
   # trip-context.md and no outputs/ — so it is outside this predicate and lands in PS3's
   # derived list. The partition closed at 1 + 1 + 12 = 14. Only the denominator moved.
+  #
+  # It moved 14 -> 15 with examples/three-stay-demo/, and that re-read was performed against
+  # the failing run: PS1 still selects examples/tokyo-2026 ALONE and PS2 still names
+  # examples/data-architecture-demo ALONE, both observed in the run that reported the pin
+  # mismatch. The directory holds a trip file that changes lodging and no outputs/ yet, so it
+  # is outside this predicate and lands in PS3's derived list. The partition closed at
+  # 1 + 1 + 13 = 15. Only the denominator moved.
   if [ "$((PS_NFIRE + PS_NSIL + PS_NOUT))" -ne "$PS_NTRIP" ]; then
     FAIL "PS4: the partition does not close — $PS_NFIRE + $PS_NSIL + $PS_NOUT != $PS_NTRIP. A denominator that cannot be reconstructed is not a denominator"
     PS_OK=0
-  elif [ "$PS_NTRIP" -eq 14 ]; then
-    PASS "PS4: the partition closes over all $PS_NTRIP trips, and the denominator is the 14 pinned when this group was last re-read"
+  elif [ "$PS_NTRIP" -eq 15 ]; then
+    PASS "PS4: the partition closes over all $PS_NTRIP trips, and the denominator is the 15 pinned when this group was last re-read"
   else
-    FAIL "PS4: examples/ now carries $PS_NTRIP trip director(ies), not the 14 pinned when this group was last re-read. The partition still closes, so this is not a corruption — it is a NEW FIXTURE, and PS1/PS2's set assertions and PS3's declared-not-exercised list have to be re-read against it and the pin updated in the same commit"
+    FAIL "PS4: examples/ now carries $PS_NTRIP trip director(ies), not the 15 pinned when this group was last re-read. The partition still closes, so this is not a corruption — it is a NEW FIXTURE, and PS1/PS2's set assertions and PS3's declared-not-exercised list have to be re-read against it and the pin updated in the same commit"
     PS_OK=0
   fi
 fi

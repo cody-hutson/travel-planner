@@ -444,7 +444,7 @@ travel-planner/
 │   ├── 07-nightlife.md
 │   └── destination-ideation.md
 ├── assets/                   ← site-map/: the pinned MapLibre GL library, its licence and hashes, and site-map.js, which draws every map on a trip site
-├── examples/                 ← worked examples, sanitized: tokyo-2026, ideation-demo, two-origin-demo, data-architecture-demo, single-origin-demo, archived-trip-demo, erasure-reach-demo, evening-boundary-demo, people-library-demo, returning-party-demo, returning-party-first-demo, returning-party-second-demo, interview-conversations, interview-returns
+├── examples/                 ← worked examples, sanitized: tokyo-2026, ideation-demo, two-origin-demo, data-architecture-demo, single-origin-demo, three-stay-demo, archived-trip-demo, erasure-reach-demo, evening-boundary-demo, people-library-demo, returning-party-demo, returning-party-first-demo, returning-party-second-demo, interview-conversations, interview-returns
 ├── people/                   ← skeleton of the durable cross-trip person store — ships README.md only; real records live under <data-root>/people/, each beside an optional .<person-id>.interviews file of interview entries that only /trip-record writes
 ├── reference/                ← engine reference specs
 │   ├── adr/                       ← architecture decision records (one file per decision)
