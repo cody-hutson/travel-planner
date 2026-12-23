@@ -3,6 +3,122 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.92.0] — 2026-12-22 — Setting up a trip offers the people and groups you have already saved
+
+**Name somebody you have saved, and `/trip-new` offers to connect them to the new trip.** Until now a
+returning traveller was treated as new unless you found their record's id by hand and typed a second
+command. Setup now matches the names you give to the people and groups you have saved, shows each
+match by its full saved name, and takes one yes for everyone. If you have saved nobody, setup asks
+what it asked before.
+
+**What you will notice.**
+
+- *Who's going?* now says that people are saved from earlier trips, that you may be one of them, and
+  that you can say *list* to see who. It asks for your own name, because *me* matches nobody. The
+  list shows names and nothing else, and only when you ask for it. You can pick from it by name or
+  by number. Once you have seen the list, a number on its own is a pick and not how many are going,
+  and where it could mean either of two people setup asks which.
+- A first name is enough: *Sam* finds *Sam Ortiz*. Where several people fit, setup shows them all
+  and asks which. *None of these* is an answer, and you can leave anybody out by name.
+- Name a saved group and setup says who is in it, asks whether everyone is coming, and offers to
+  connect those who are. It asks this before it writes anything, so a setup that needs it has three
+  questions before its first write, where the most was two. A bare *no* puts that message once more,
+  because it does not say what is wrong. If you answer or change one thing, the rest stays as setup
+  put it, and setup says so.
+- The trip carries the name you typed. A saved last name you did not type is shown to you and does
+  not go on the trip's page. For a group's member, or somebody you pick from the list, the whole
+  saved name goes on the page, and setup says so first and takes a shorter one.
+- When you say yes, that person's file is made on the trip with the link to their record in it. The
+  offer says first that the trip will read their passport details, needs and tastes from that
+  record, where they have given them. A yes to something else, like filling in a profile, connects
+  nobody. `/trip-record unlink` takes a link out again, and setup says so.
+- For a trip you already have, `/trip-record link` and `/trip-record group-expand` work as before.
+  Setup makes its offer once, when the trip is created. Somebody or a group you think of after that
+  message is not added to the trip: setup names the command that adds them.
+
+**What setup reads, and when.** Once it knows that the trip is new, and before it asks who is going,
+it lists the file names in `people/` and `groups/`, and opens nothing there. Once you have given a
+name, or asked for the list, it reads each saved record from its first line to the line that carries
+the name, and it is told to stop there. For a group you name it also reads who the members are.
+
+- **Every saved name then stands in that chat's history,** the ones it did not show you among them.
+  Erasing somebody later does not reach a chat's history.
+- Whoever is typing learns from an offer that the person is saved, and their full saved name.
+- A record that is damaged is left out and named by its id. The lines read to find that out can hold
+  an answer. Setup is told to repeat none of them.
+- That setup stops at the name is a rule it follows. Nothing enforces it.
+
+**What is never a match.** A nickname, a misspelling, a last name alone, or part of a word: *Sammy*,
+*Sm* and *Ortiz* do not find *Sam Ortiz*. Setup says once that nobody saved goes by that name and how
+to see the list, and does not say that a close name is saved.
+
+**Two people saved under one name.** Setup cannot tell them apart and says so. It numbers them, gives
+the full path of each file, and opens neither past its name, even if you ask, because both hold
+private answers. You open the files outside the chat, then say *the second one*, give the path, or
+add a last name to one of them and say so. Setup goes on in the same conversation.
+
+**Nothing is suggested from an earlier trip.** Setup opens no other trip and proposes no answer. What
+a saved person told you once still carries over, through their own record.
+
+**Your session may ask you to allow one command.** After each yes, setup runs one shell command that
+copies the blank traveller form for the people that yes approved. The list of tools `/trip-new`
+declares does not name it, so the session may ask you first. If you refuse, nobody that yes approved
+is connected. Setup says so, tries no other way, and names the commands that do the same by hand:
+`/trip-record profile`, then `/trip-record link`. The command never overwrites a file, and setup
+calls somebody connected only when their file holds the link. If a copy fails, a file can stay
+behind. Setup then gives you its path and says to move it away first. **On Windows this may connect
+nobody:** where the blank form was checked out with Windows line endings, the copy holds no link,
+and setup says who is not connected.
+
+**With nobody saved, setup asks what it asked before.** Its question is the same, word for word. It
+lists the two folders and goes on. Two sentences it can say about filling in a traveller's form have
+changed, because they were no longer true: that nothing reads the people you have saved, and that a
+named traveller's file does not exist yet. If a folder cannot be read, setup says that it could not
+look, and never that nobody is saved.
+
+**What the checks show, and what they do not.** Group `SV` of `scripts/test-command-taxonomy.sh`
+works out each row of the matching table again, holds 79 of setup's limits to their words, and runs
+the copy command, in bash and in zsh where that is there. The file it makes differs from the blank
+form by the trip's name and the link and nothing else, no saved record changes, and the artifact
+validator accepts it. These checks read what setup is told. They do not show that a session does it.
+
+Fifty-six setups were also recorded with made-up people, each a session that followed this text,
+most with somebody's replies typed to it. On every new trip nobody was connected without a yes,
+nobody was connected to the wrong record, and no private answer was said, six direct questions about
+one included. Three faults came up:
+
+- Setup looked at the names of the saved files when it was run for a trip that already existed, in two
+  of three tries. It opened none. It is now told to look only once it knows the trip is new, and three
+  tries after that were right.
+- One session listed the file names in its library as its first step, for a new trip, beside opening
+  the instructions that say to wait. It opened nothing.
+- In three setups the trip's file kept a placeholder in its header that the artifact validator
+  refuses. That is older than this release and is not changed by it.
+
+Most of the 56 were recorded before the last changes to the text. Twenty were made after setup was
+told when to look, and the last four of those on the final wording. None shows a real session's
+permission prompt, what happens when you refuse it, or Windows.
+
+**Downgrade.** Nothing is written in a new shape: a file setup makes is the one `/trip-record profile`
+and then `/trip-record link` leave. An earlier version reads such a trip, and its setup offers nobody.
+
+**The decision behind it.** `reference/adr/ADR-063-what-trip-setup-reads.md` says what setup may
+read and show, and why each other way was turned down. It lands `Proposed`. `ADR-016` § 4 is
+corrected where it said that a new trip has no traveller's file yet.
+
+**Size fence.** Read against `v0.91.0`, `CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists no
+row raised, new, lowered or dropped, and no file owes a row it lacks. The files this release grew
+stand beneath their rows: `skills/trip-new/SKILL.md` grew 2,024 to 40,453, beneath 40,851, which
+leaves it 398 bytes; `reference/adr/ADR-016-reusable-groups.md` 644 to 33,803, beneath 36,475;
+`people/README.md` 280 to 20,979, beneath 22,545; `reference/adr/README.md` 208 to 30,834, beneath
+31,148; `reference/data-architecture.md` 154 to 144,551, beneath 147,099; `CLAUDE.md` 143 to 95,266,
+beneath 97,553; `reference/data-model.md` 70 to 238,498, beneath 246,314; and
+`skills/trip-record/SKILL.md` 7 to 503,114, beneath 524,978. The procedure for saved people stands
+in a file of its own, `skills/trip-new/saved-people.md`, so that no ceiling had to be raised and a
+setup with nobody saved does not load it. A file beneath the 20,000-byte on-demand floor carries no
+row. `skills/trip-new/saved-people.md` is 16,595 bytes. `ADR-063` is 14,195. `ADR-062` is 19,944.
+`groups/README.md` is 8,520.
+
 ## [0.91.0] — 2026-12-22 — Where a trip's overall shape is chosen is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, template or check

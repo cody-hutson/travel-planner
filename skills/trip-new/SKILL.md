@@ -11,7 +11,8 @@ disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh:*
 
 Scaffolds a new trip: the trip directory, `outputs/`, `travelers/`, `trip-context.md` from the
 template, and `trip-log.md` with its first session entry. Sets the starting mode from what the user
-has actually stated, records who is going, and hands off to traveler intake.
+has actually stated, records who is going, hands off to traveler intake, and offers to connect the
+people already saved from earlier trips.
 
 **Engine root — where every path in this file resolves from.** This engine's own assets — the
 agent prompts, the reference documents, the templates and the shell entry points — live under
@@ -47,23 +48,18 @@ rule above is the whole of what makes it hold.**
 **What `disallowed-tools` does at runtime was an open question here, and `ADR-007` has closed it.**
 Its 2026-09-11 amendment discharged the tool-list question by **quoting the published contract**
 rather than summarising it, and the account it confirms is the one `ADR-007` § *Context* had already
-given — **clause for clause**, so the question this file once left open is settled in § *Context*'s
-favour, and the sentence that called it unsettled is withdrawn rather than softened.
-`allowed-tools` is turn-scoped **pre-approval and not restriction**: every tool stays callable, and
-a tool left off the list routes through the usual permission settings rather than being forbidden.
-`disallowed-tools` is turn-scoped **removal** — the real restriction of the pair, and a firmer thing
-to say about these entries than this passage used to say. **Durable blocking still needs a
-permission-settings deny rule — a different artifact, and one this repo does not ship**, so the
-removal these entries carry ends at the next message. `scripts/test-command-taxonomy.sh` reads the
-line on a different axis: its invocation classifier walks the command directory and matches this
-file's `disallowed-tools:` line on the publish-script grant token that line carries, counting it
-into a **tool-grant tally** — one term of a parse-coverage identity that guard asserts and fails on.
-That reading is of what this file **declares**, so what it establishes is that the entry was
-written, and a green check there is **not a privilege guarantee** and must not be read as one. Where
-else the field appears is **re-derived from the tree rather than listed here**: the list this
-sentence used to carry named the five command files, one workflow note and the ADR, and was two
-short — it missed a second workflow note and the guard itself, which is what a written-down census
-does.
+given, **clause for clause**. `allowed-tools` is turn-scoped **pre-approval and not restriction**:
+every tool stays callable, and a tool left off the list routes through the usual permission settings
+rather than being forbidden. `disallowed-tools` is turn-scoped **removal** — the real restriction of
+the pair. **Durable blocking still needs a permission-settings deny rule — a different artifact, and
+one this repo does not ship**, so the removal these entries carry ends at the next message.
+`scripts/test-command-taxonomy.sh` reads the line on a different axis: its invocation classifier
+walks the command directory and matches this file's `disallowed-tools:` line on the publish-script
+grant token that line carries, counting it into a **tool-grant tally** — one term of a
+parse-coverage identity that guard asserts and fails on. That reading is of what this file
+**declares**, so what it establishes is that the entry was written, and a green check there is **not
+a privilege guarantee** and must not be read as one. Where else the field appears is **re-derived
+from the tree rather than listed here**.
 
 **What the settled account gives this file is narrower than enforcement, and that is all it relies
 on.** The declaration is turn-scoped and clears at the next message, and a tool left off
@@ -184,23 +180,44 @@ normal path for this command, not an error condition.
 - **A collision** → **Resume**, under the name **exactly as the population spelled it** — that is the
   directory that is actually there.
 
+**List neither `people/` nor `groups/` until this gate has answered,** not even in the same step: a
+trip that exists looks in neither.
+
 ## Create
 
 **Reads:** `templates/trip-context.template.md` — the copy source member 4 reads before it writes,
 and reading it before the write is what makes member 4's *keeps every other field exactly as it
-ships* rule checkable rather than merely asserted. It reads **no existing trip file**: the trip
+ships* rule checkable rather than merely asserted; `<store-root>/people/` and
+`<store-root>/groups/` — each the store listing, its entry names with nothing opened, taken with
+`Bash(ls:*)` as `ls -1 "<store-root>/people"` and `ls -1 "<store-root>/groups"`, the store root
+being the one `reference/data-model.md`'s store-root rule yields, which is `<data-root>` for a trip
+that does not exist yet; and, **only where the first listing names a record**,
+`skills/trip-new/saved-people.md` — the procedure for offering it, read whole before any record is
+opened — `<store-root>/people/psn-<token>.md` and `<store-root>/groups/grp-<token>.md`, **each from
+its first line to its title line and no further**, with the `## Members` ids of a group the person
+names or picks, and, once they approve a connection, `templates/traveler-intake.template.md`, the
+form a connected traveler's file is copied from. It reads **no existing trip file**: the trip
 population is carried by the block above, and on this branch no trip directory exists to read. In
 particular it does not read `trip-context.md` or `trip-log.md` — this branch is what creates them,
 and a read of either here would be a read of a file this command had just written. Dispatches no
 agent.
 
-Build all nine members, in this order.
+**First, see whether anybody is saved.** Take the two store listings side by side before this section
+asks anything.
+
+| The `people/` listing | What setup does |
+|---|---|
+| names a `psn-<token>.md` | reads `skills/trip-new/saved-people.md` whole and follows it: it governs *Who's going?* and everything said or written about a saved person or group |
+| names none, or fails with *No such file or directory* | nobody is saved. Everything below runs as it stands and adds nothing about saved people, whatever `groups/` holds, because a group is only a list of people's ids |
+| fails any other way | everything below runs as it stands, and beside *Who's going?* setup says that it could not look at the saved people and so can offer none. That is never reported as nobody saved |
+
+Build all nine members, in this order. Where somebody is saved, that file's offer follows member 9.
 
 | # | Member | How |
 |---|---|---|
 | 1 | `trips/<slug>/` | created by member 4's write |
 | 2 | `trips/<slug>/outputs/` | `mkdir -p` |
-| 3 | `trips/<slug>/travelers/` | `mkdir -p` — **the directory only. No file is ever created inside it.** |
+| 3 | `trips/<slug>/travelers/` | `mkdir -p` — **the directory only.** A file is made inside it for a connected traveler alone, after member 9 |
 | 4 | `trips/<slug>/trip-context.md` | `Read` `templates/trip-context.template.md`, then `Write` it with exactly five things filled: the title line, `Current mode`, `Mode notes`, the `## Group` roster, and `- **Total travelers:**` |
 | 5 | `trips/<slug>/trip-log.md` | `Write` — the frontmatter fence below, then one initial session entry, dated from the `date` call below |
 | 6 | the mode value | the three-rule ladder under *The starting mode* |
@@ -292,7 +309,8 @@ That is step 3's contract-conformance rule rather than a courtesy: this branch o
 **existence** only, and reading a field would change the depth this file declares in its contract
 header block. So it does not read an existing `trips/<slug>/trip-context.md` or
 `trips/<slug>/trip-log.md` — not for the mode, not for `Mode notes`, not for the roster, and not to
-decide anything here. Dispatches no agent.
+decide anything here. It looks in neither `people/` nor `groups/`: saved people are offered when a
+trip is created and at no other time. Dispatches no agent.
 
 The trip already exists. **Nothing is rewritten.**
 
@@ -401,11 +419,13 @@ Ask **one** question, after the mode is settled and before member 4's write:
 > total."*
 
 That is one question, not a questionnaire. Together with the mode-disambiguation question above,
-**this command asks at most two questions before it writes anything.**
+**this command asks at most two questions before it writes anything, and three where
+`skills/trip-new/saved-people.md` § *What is settled before the first write* has something to
+settle.** Where somebody is saved, that file words the question.
 
 | Input | Disposition | Basis |
 |---|---|---|
-| Traveler names → the `## Group` `Person` cells | **ASKED** | No derivation source exists at scaffold, and the roster is the only enumeration of who should have a profile |
+| Traveler names → the `## Group` `Person` cells | **ASKED** | The roster is the only enumeration of who should have a profile. It carries the name the person gave, and a saved name only where nobody typed one |
 | `- **Total travelers:**` | **DERIVED** — the stated total if one was given, otherwise the count of names | Never asked as a second question, and never allowed to disagree with the roster silently |
 | Roster row count | **DERIVED** — the template's four `[Name]` rows are resized to the named set: rows deleted below the count, rows added above it | The template ships a fixed four-row roster; leaving it at four is a party of four asserted by a template |
 | `Traveler file` cell → `travelers/<name>.md` | **DERIVED** from the name: lowercase it, replace every run of characters outside `A-Za-z0-9._-` with a single `-`, then trim leading and trailing `-` | Reuses Gate A's charset rather than inventing a second rule, which is also what keeps the path inside `travelers/`. It transforms a **filename** only — the `Person` cell carries the name **verbatim**. If the result is empty, leave the cell bracketed and say which name needs a filename |
@@ -450,8 +470,9 @@ party* rather than a field awaiting an answer.
 Creating `travelers/` does not discharge the intake obligation. An empty `travelers/` is
 indistinguishable from a group with no constraints, and those are not the same thing.
 
-**No file is ever created under `travelers/`.** The directory is created; the profiles are not. No
-name is invented, and the intake form's own rule is never to invent an answer.
+**Setup answers nothing in a profile.** It creates the directory, and a file inside it only for a
+traveler the person has agreed to connect: the blank form, with the link to their record. No name is
+invented, and the intake form's own rule is never to invent an answer.
 
 Tell the user all four of these:
 
@@ -460,8 +481,10 @@ Tell the user all four of these:
 2. **The four ways to fill one in**, offered in this order:
    - **Walk through it here** — about two to three minutes for the starred fields.
    - **Fill it in themselves** — copy `templates/traveler-intake.template.md` to the path above and
-     work through it. Point them at `examples/people-library-demo/travelers/noor.md` as well: it is
-     the same form with answers written into it, which is the comparison a blank one cannot give.
+     work through it. Where setup has connected somebody, their file is there: they fill that one
+     in, because a fresh copy over it would drop the link. Point them at
+     `examples/people-library-demo/travelers/noor.md` as well: it is the same form with answers
+     written into it, which is the comparison a blank one cannot give.
    - **Send it to someone who is not here** — send them three files: the form,
      `examples/people-library-demo/travelers/noor.md` and the portable interview card,
      `templates/interview-card.md`. They paste the form and the card into any assistant with the
@@ -477,14 +500,13 @@ Tell the user all four of these:
      again. It is two named steps, in this order: create the profile file by any of the three routes
      above, then **`/trip-record link <name> <person-id>`**. From then on this trip reads their
      standing answers from the record and the trip file carries only what is different this time.
-     The record's id comes from the library itself — `people/README.md` is its signpost — and **no
-     command lists the library for you**, which is deliberate: those are the most sensitive bytes in
-     the repository and nothing here reads them.
+     The record's id comes from the library itself — `people/README.md` is its signpost.
 3. **Where the profile ends** — only the content **above** the `# END OF PROFILE` line is the
    profile. The guide below that line is instructions for whoever is helping, not content.
 4. **The roster points at the gap on purpose.** With real names written, the roster reads
-   `travelers/dana.md` for a file that does not exist yet — a **named** standing reminder inside the
-   file rather than something to tidy away. That is the point of having filled it in.
+   `travelers/dana.md` for a file that does not exist until somebody begins it or setup connects
+   Dana — a **named** standing reminder inside the file rather than something to tidy away. That is
+   the point of having filled it in.
 
 ## What this command never does
 
@@ -498,11 +520,12 @@ establishes **nothing**: omission is not prohibition, so no bound below is claim
   so the deny grammar does not reach it and the allow side would forbid nothing either way; the bound
   is that no construct in this file dispatches one, and naming a command is not dispatching one.
 - **It runs no script, reaches `scripts/publish-trip-site.sh` by no route, and never sets
-  `ALLOW_PLAINTEXT`.** A **rule**, corroborated by **declared** denials of that script and of the
-  `bash` and `sh` wrappers. The wrapper denial is an enumeration, so a shell outside it is not denied
-  by it — which is why the rule, and not the list, is what carries this. `ALLOW_PLAINTEXT` rests
-  additionally on `ADR-007` § 2, **bound 3**, which forbids it to every command and is not negotiable
-  by a later slice.
+  `ALLOW_PLAINTEXT`.** The one command that copies the blank form, in
+  `skills/trip-new/saved-people.md`, runs no file of code. A **rule**, corroborated by **declared**
+  denials of that script and of the `bash` and `sh` wrappers. The wrapper denial is an enumeration,
+  so a shell outside it is not denied by it — which is why the rule, and not the list, is what
+  carries this. `ALLOW_PLAINTEXT` rests additionally on `ADR-007` § 2, **bound 3**, which forbids it
+  to every command and is not negotiable by a later slice.
 - **It writes no `[ENRICH]` block, no `[DERIVED]` block, and no lifecycle marker line.** A **rule**,
   resting on `CLAUDE.md` § *Write ownership*: the `[ENRICH]` fields belong to the enrichment agent,
   the `[DERIVED]` block to `/trip-record`, and the `**Lifecycle:**` line to `/trip-decommission`.
