@@ -249,8 +249,8 @@ traveller's answer could change what it writes for a plan. Today:
   nor `Novelty vs comfort` or `Interests`; and a candidate for whoever differs.
 - **`agents/02-food.md`:** its hard-filter sentence has to part needs from tastes, and it has to
   read the group's lines on food and `Cuisine appetite`. Its floor for a replaced meal, which each
-  traveller's `Splurge appetite` refines, is the group's alone where two or more share the meal. Its
-  example of one traveller's taste is a vegetarian, whose diet is a need.
+  traveller's `Splurge appetite` refines, is the group's alone where the meal is shared, except in a
+  party of one. Its example of one traveller's taste is a vegetarian, whose diet is a need.
 - **`agents/03-scheduling.md`:** the group's line on how full a day is and when it starts. What it
   reads from the model stays as it is, because a traveller's own hours are the hub's to place.
 - **`agents/04-transport.md`:** a group's line about getting around.
@@ -265,9 +265,9 @@ traveller's answer could change what it writes for a plan. Today:
   `ADR-001` § 3 leaves that to a traveller's desire or an occasion.
 - **`agents/destination-ideation.md`** owes nothing: it ranks places, before there is a plan.
 - **`reference/data-model.md`:** a home for the rule the prompts cite; its sentence that the section
-  a fact is written in sets how severe it is, which stays true of *Needs* alone; both "no trip-level
-  twin" claims; the report, beside the budget rule and among the dispositions; and what a `wish`
-  yields to, which gains the group's line in a shared part.
+  a fact is written in sets how severe it is, which stays true where needs are asked for; both "no
+  trip-level twin" claims; the report, beside the budget rule and among the dispositions; and what a
+  `wish` yields to, which gains the group's line in a shared part.
 - **`templates/traveler-intake.template.md`:** the same of a `wish`.
 - **`templates/trip-context.template.md`:** what its notes tell the organizer a line does.
 - **`skills/trip/SKILL.md`:** `plan` and `replan` show that block to nobody, no verb shows a name
