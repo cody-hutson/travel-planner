@@ -16,8 +16,8 @@ what it asked before.
 - *Who's going?* now says that people are saved from earlier trips, that you may be one of them, and
   that you can say *list* to see who. It asks for your own name, because *me* matches nobody. The
   list shows names and nothing else, and only when you ask for it. You can pick from it by name or
-  by number. A number on its own is never read as how many are going, and where it could mean two
-  people setup asks which.
+  by number. Once you have seen the list, a number on its own is a pick and not how many are going,
+  and where it could mean either of two people setup asks which.
 - A first name is enough: *Sam* finds *Sam Ortiz*. Where several people fit, setup shows them all
   and asks which. *None of these* is an answer, and you can leave anybody out by name.
 - Name a saved group and setup says who is in it, asks whether everyone is coming, and offers to
@@ -60,15 +60,15 @@ add a last name to one of them and say so. Setup goes on in the same conversatio
 **Nothing is suggested from an earlier trip.** Setup opens no other trip and proposes no answer. What
 a saved person told you once still carries over, through their own record.
 
-**Your session may ask you to allow one command.** After each yes, setup runs one shell command
-that copies the blank traveller form for the people that yes approved. The list of tools
-`/trip-new` declares does not name it, so the session may ask you first. If you refuse, nobody that
-yes approved is connected. Setup says so, tries no other way, and names the two commands that do
-the same by hand: `/trip-record profile`, then `/trip-record link`. The command never overwrites a
-file, and setup calls somebody connected only when their file holds the link. If a copy fails, a file
-can stay behind. Setup then gives you its path and says to move it away first. **On Windows this may
-connect nobody:** where the blank form was checked out with Windows line endings, the copy holds no
-link, and setup says who is not connected.
+**Your session may ask you to allow one command.** After each yes, setup runs one shell command that
+copies the blank traveller form for the people that yes approved. The list of tools `/trip-new`
+declares does not name it, so the session may ask you first. If you refuse, nobody that yes approved
+is connected. Setup says so, tries no other way, and names the commands that do the same by hand:
+`/trip-record profile`, then `/trip-record link`. The command never overwrites a file, and setup
+calls somebody connected only when their file holds the link. If a copy fails, a file can stay
+behind. Setup then gives you its path and says to move it away first. **On Windows this may connect
+nobody:** where the blank form was checked out with Windows line endings, the copy holds no link,
+and setup says who is not connected.
 
 **With nobody saved, setup asks what it asked before.** Its question is the same, word for word. It
 lists the two folders and goes on. Two sentences it can say about filling in a traveller's form have
@@ -115,9 +115,9 @@ leaves it 398 bytes; `reference/adr/ADR-016-reusable-groups.md` 644 to 33,803, b
 beneath 97,553; `reference/data-model.md` 70 to 238,498, beneath 246,314; and
 `skills/trip-record/SKILL.md` 7 to 503,114, beneath 524,978. The procedure for saved people stands
 in a file of its own, `skills/trip-new/saved-people.md`, so that no ceiling had to be raised and a
-setup with nobody saved does not load it. Four files stand beneath the 20,000-byte on-demand floor
-and carry no row: that one at 16,595, `ADR-063` at 14,195, `ADR-062` at 19,944 and
-`groups/README.md` at 8,520.
+setup with nobody saved does not load it. A file beneath the 20,000-byte on-demand floor carries no
+row. `saved-people.md` is 16,595 bytes. `ADR-063` is 14,195. `ADR-062` is 19,944. `groups/README.md`
+is 8,520.
 
 ## [0.91.0] — 2026-12-22 — Where a trip's overall shape is chosen is decided
 
