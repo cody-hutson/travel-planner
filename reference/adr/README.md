@@ -208,6 +208,7 @@ record until the change that lands the held one.
 063       ADR-063-what-trip-setup-reads.md
 064       ADR-064-one-trip-skill.md
 065       ADR-065-who-saves-a-returned-person-form.md
+066       ADR-066-when-the-group-and-one-traveller-differ.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
@@ -331,3 +332,4 @@ so each group stays in number order.
 | [ADR-046](ADR-046-interview-rating-and-engagement-record.md) | What comes back beside the profile — a rating asked at the end, an engagement record of identifiers and counts, a tagged return and a governed class, superseding ADR-040 D1 and ADR-022 D1.1 in part | Accepted |
 | [ADR-053](ADR-053-a-field-keeps-its-key.md) | A field keeps its key — an authored key on its row of the classification table, its former labels declared beside it, and a test that decides which readers name a field by it | Accepted |
 | [ADR-065](ADR-065-who-saves-a-returned-person-form.md) | Who saves a returned person form — a command, once the organizer says its subject filled it in | Accepted |
+| [ADR-066](ADR-066-when-the-group-and-one-traveller-differ.md) | A plan follows the group for what is shared and each traveller for what is theirs | Proposed |

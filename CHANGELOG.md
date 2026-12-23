@@ -3,6 +3,46 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.95.0] — 2026-12-23 — When a plan follows the group, and when it follows one traveller, is decided
+
+**This release lands one decision record and builds nothing.** No command, agent, form or check changes.
+Your trips are planned after this release as they were before it.
+
+`reference/adr/ADR-066-when-the-group-and-one-traveller-differ.md` decides what a plan will do when the
+group's stated likes and one traveller's own answer differ. It lands `Proposed`. Today only the budget
+says which one counts, and nobody is told that they differ. What it decides:
+
+- **What everybody does together will follow the group.** If the trip's file says one main event a day,
+  the shared day will have one main event, even if Robin likes a packed day.
+- **What is one traveller's own will follow that traveller.** Their dish, their free hour, or time made
+  for something they asked for. The plan will look for a choice that suits both, then for room inside
+  the shared plan, then for time beside it.
+- **A must-do will come before the group's line.** Something a traveller marked `anchor` will be built
+  for even where the group's line points the other way. Where that takes the group's time it will be
+  once, and anybody else may sit it out. A `wish` will be met where it takes nobody else off the group's
+  line.
+- **A need will never be treated as a taste.** An allergy or a health limit will count as one whichever
+  question it is typed under. The free box at the end of a traveller's form is the exception: no agent
+  is told to look there, so write a need under *Needs* on the form that person keeps from trip to trip.
+  The trip's own form has no such heading. Where words only might be about health, safety, faith,
+  conscience or a limit on money, that person will get a safe choice, and the group keeps its plan.
+- **The organizer will be told who differs, before anything is planned.** The note will give the
+  traveller's name and which of their answers differs, and never what either side said. It covers money
+  too. The plan will not wait for an answer. The note will never appear on the group's page or in the
+  plan, though time set aside for somebody will still show who is on it, as it does today.
+
+If you travel alone, what the trip's file says about this trip will come before your usual tastes. Your
+needs and must-dos will still come first, and a narrower answer, such as one splurge, will still count.
+
+**The honest limits.** Once this is built, a line the organizer wrote will hold for the shared plan even
+where every traveller answered differently. The organizer will be told that first, and has to change the
+line. Spotting a difference is a judgement and not an exact match, so it can miss one, or name one that
+is not there. Where the plan finds no room for somebody, the organizer will hear it and that traveller
+will not hear it from the engine. No check can tell whether a plan really made room.
+
+**Size fence.** Read against `v0.94.0`, no row moves. The record carries none: at 19,939 bytes it stands beneath the
+20,000-byte on-demand floor. `reference/adr/README.md` stands at 31,415 bytes, beneath its row of 34,313.
+
 ## [0.94.0] — 2026-12-23 — Who saves the lasting answers somebody sends back is decided
 
 **This release lands one decision record and builds nothing.** No command, form, agent or check changes.
