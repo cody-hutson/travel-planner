@@ -1316,7 +1316,7 @@ Group, dates, hotel, confirmed logistics, hard constraints enforced throughout.
 *Energy:* [Low / Medium / High] | *Zone:* [Primary area] | *Type:* [Day type]
 *Theme:* [One editorial tagline. The headline above (the day theme or anchor place) and this tagline both conform to the **Day-Header Content Contract** in `reference/site-layout-spec.md`: editorial travel voice — concrete, with a point of view, in a magazine/friend register — and the meta/AI ban list B1–B6 (no "designed to…/optimized", no "we've curated/here's your…", no generator self-reference, no empty hype, no logistics-as-headline, no scaffold labels) is prohibited.]
 
-*Stay:* [Only on a trip with several stays, otherwise omit the line — that night's stay by its place, e.g. "Bled, north shore"; on a day that changes lodging, both, e.g. "Ljubljana to Bled, north shore"; on the last day, the one left that morning; where no stay holds the night, "no stay recorded for tonight"; where every stay that night names people, each stay with its names; where stays are on file and one has no dates, "stay for tonight not settled: [place] has no dates"]
+*Stay:* [Only on a trip with several stays, otherwise omit the line — that night's stay by its place, e.g. "Hobart, harbor side"; on a day that changes lodging, both, e.g. "Launceston to Hobart, harbor side"; on the last day, the one left that morning; where no stay holds the night, "no stay recorded for tonight"; where every stay that night names people, each stay with its names; where stays are on file and one has no dates, "stay for tonight not settled: [place] has no dates"]
 
 **Anchor**
 [Activity name — neighborhood — time — duration — what to know]
