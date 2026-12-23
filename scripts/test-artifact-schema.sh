@@ -480,7 +480,8 @@
 #        for its number (TW1); the template declares each derived line's inputs as § 3 states or
 #        derives them, the times each line shows, and the clauses that say how it reads them (TW2);
 #        and the write-ownership row, `fact`'s route and every citation beside the recompute name
-#        that rule (TW3); and the surfaces the row change reconciled still say so (TW4). Text only,
+#        that rule (TW3); the surfaces the row change reconciled still say so (TW4); and the recorded
+#        plan of a trip with several stays follows the stays on its file (TW5). Text only,
 #        never behaviour. Each arm guards its population and has must-fire controls on a copy
 #   AS   the answer sheets, examples/interview-conversations/sheets/: a sheet for each traveller
 #        code (AS0); every line parses and agrees with itself, the header with the README (AS1);
@@ -40507,6 +40508,95 @@ TW3_C="$TW_WORK/tw3-rec9.md"
 tw_swap "$TW_A59" "$TW3_C" "§ 8's migration writes the block once." "§ 8 changes it."
 tw3_ctl CTL-TW3-REC9 "$TW_CH" "$TW_SK" record "ADR-059 § 9's bullet on ADR-028 § Decision 1 no longer naming § 8's migration" "$TW_IC" "$TW3_C"
 
+
+# ── TW5 — the recorded plan of a trip that changes lodging follows the stays on its file. ──
+# examples/three-stay-demo/outputs/final-itinerary.md was written by the planning agents, and its README says by which. What
+# is held here is what a program can read: each day's `*Stay:*` item names the stay the group sleeps at that night, both on a
+# day that changes lodging, and the one it leaves on the last day; a day that changes lodging carries its check-out, its
+# journey and its check-in as timed lines, in that order, the check-out no later and the check-in no earlier than the trip
+# file gives; no day checks in or out where the file does not; and day 5 carries a Parallel Track naming Robin and Sam, who
+# sleep at a stay of their own that night. A time may be written `11 AM`, `11:00`, `Noon` or as a range, and a timed line is
+# read up to the dash after its place. A line that names none of the group's stays or names an airport is not read, nor is what
+# a track says under its heading, so a day trip and what those two do are the plan's own. The stays are the publish script's own
+# reading (`bases`), so the plan and the planning days are held to one rule. TW5_PL says only by which words of its address each
+# stay is known. A plan whose stays are right and whose days are poor passes this: one whose day starts from the wrong place, or
+# that checks in at 11 PM. So the README's reader check is not replaced.
+TW_EX="$ROOT/examples/three-stay-demo"
+TW5_PL='A=Ljubljana|B=north shore|C=south shore'
+# shellcheck source=publish-trip-site.sh
+TW5_B="$(set +eu; source "$NC_PUBLISH" >/dev/null 2>&1; _pd_perl bases "$TW_EX/trip-context.md" 2>/dev/null | tr '\n' '|')"
+# tw5_verdict <plan> — `ok <days> <change days>`, or the first fault.
+tw5_verdict() {
+  [ -r "$1" ] || { printf 'population — no recorded plan'; return 0; }
+  LC_ALL=C awk -v B="$TW5_B" -v PL="$TW5_PL" -v TD=5 '
+    function mins(s,   h, m, p, x) { s = toupper(s); if (s ~ /NOON/ && s !~ /[0-9]/) return 720; if (!match(s, /[0-9]+(:[0-9][0-9])?/)) return -1
+      x = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH); m = index(x, ":") ? substr(x, index(x, ":") + 1) + 0 : 0; h = x + 0
+      if (!match(s, /[AP]\.?M/)) return index(x, ":") ? h * 60 + m : -1
+      p = substr(s, RSTART, 1); return (h % 12 + (p == "P" ? 12 : 0)) * 60 + m }
+    function stay(s,   i, at, x, l) { at = 0; l = ""; for (i = 1; i <= k; i++) { x = index(s, tolower(W[L[i]])); if (x && (!at || x < at)) { at = x; l = L[i] } } return l }
+    function bad(s) { if (f == "") f = s }
+    BEGIN { n = split(B, a, "|"); for (i = 1; i <= n; i++) if (match(a[i], /^night [0-9]+: [A-Z]/)) { split(a[i], w, /[: ]+/); N[w[2] + 0] = w[3]; nn++ }
+      k = split(PL, p, "|"); for (i = 1; i <= k; i++) { L[i] = substr(p[i], 1, 1); W[L[i]] = substr(p[i], 3) } }
+    FNR == NR { if (/^## /) sec = ($0 == "## Accommodation"); if (sec && /^#### Stay [A-Z]$/) l = substr($0, 11); else if ($0 == "## Accommodation") l = "A"
+      if (sec && index($0, "- **Check-in time:**") == 1) IN[l] = mins(substr($0, 21)); if (sec && index($0, "- **Check-out time:**") == 1) OUT[l] = mins(substr($0, 22)); next }
+    /^\*\*Day [0-9]+ / { d = $2 + 0; nd++; tr = 0; if (d != nd) bad("days — day " d " stands where day " nd " is owed"); next }
+    /^\*\*Parallel Track/ { tr = 1; if (index($0, "Robin") && index($0, "Sam")) HT[d] = 1 }
+    d && !tr && index($0, "*Stay:* ") == 1 { ns[d]++; S[d] = tolower(substr($0, 9)); next }
+    d && !tr && /^[-*] / && match($0, / (\342\200\224|\342\200\223|-) (Check out of|Travel to|Check in at) /) {
+      v = substr($0, RSTART, RLENGTH); s = tolower(substr($0, RSTART + RLENGTH)); sub(/ (\342\200\224|\342\200\223|-) .*/, "", s)
+      if (s ~ /airport/) next
+      q = (v ~ /Check out/) ? 1 : (v ~ /Travel/) ? 2 : 3; l = stay(s)
+      if (l != "") { c = ++nt[d]; Q[d, c] = q; T[d, c] = mins(substr($0, 1, RSTART - 1)); P[d, c] = l }
+      next }
+    END {
+      if (nn < 1 || nd < 1) { print "population — " nn + 0 " night(s) read from the trip file and " nd + 0 " day(s) from the plan"; exit }
+      if (nd != nn + 1) bad("days — " nd " day(s) for " nn " night(s)")
+      for (d = 1; d <= nd; d++) {
+        prev = (d > 1) ? N[d - 1] : ""; cur = (d <= nn) ? N[d] : ""; ch = (prev != "" && cur != "" && prev != cur); here = (cur != "") ? cur : prev
+        if (d == TD && !HT[d]) bad("track — day " d " carries no Parallel Track for Robin and Sam, who sleep at a stay of their own that night")
+        sub(/ljubljana airport/, "the airport", S[d])
+        if (ns[d] != 1) { bad("stay — day " d " carries " ns[d] + 0 " *Stay:* item(s), where one is owed"); continue }
+        for (i = 1; i <= k; i++) { at = index(S[d], tolower(W[L[i]])); own = (L[i] == here || (ch && L[i] == prev)); if (own && !at) bad("stay — day " d " reads [" S[d] "] and names no " W[L[i]]); if (!own && at) bad("stay — day " d " reads [" S[d] "] and names " W[L[i]] ", where the group does not sleep") }
+        if (ch && index(S[d], tolower(W[prev])) > index(S[d], tolower(W[cur]))) bad("stay — day " d " names its two stays the wrong way round")
+        o = m = n = 0
+        for (c = 1; c <= nt[d]; c++) {
+          if (Q[d, c] == 1) { if (prev == "" || prev == cur || P[d, c] != prev) bad("change — day " d " checks out of " W[P[d, c]] " and the file does not"); o = c }
+          if (Q[d, c] == 2 && o && !n && P[d, c] == cur) m = c
+          if (Q[d, c] == 3) { if (cur == "" || prev == cur || P[d, c] != cur) bad("change — day " d " checks in at " W[P[d, c]] " and the file does not"); n = c }
+        }
+        if (!ch) continue
+        nc++
+        if (!(o && m > o && n > m)) { bad("change — day " d " does not carry its check-out, its journey and its check-in, in that order"); continue }
+        if (T[d, o] < 0 || T[d, m] < T[d, o] || T[d, n] < T[d, m]) bad("change — day " d " does not run check-out, journey, check-in in time")
+        if (T[d, o] > OUT[prev] || T[d, n] < IN[cur]) bad("change — day " d " checks out later or in earlier than the trip file gives")
+      }
+      print (f == "") ? "ok " nd " " nc + 0 : f
+    }' "$TW_EX/trip-context.md" "$1"
+}
+TW5_P="$TW_EX/outputs/final-itinerary.md"; TW5_V="$(tw5_verdict "$TW5_P")"
+case "$TW5_V" in
+  'ok '*) PASS "TW5: the recorded plan of examples/three-stay-demo names, on each of its days, the stay the publish script reads from the trip file for that night, and each day that changes lodging gives its check-out, its journey and its check-in as timed lines the file's times allow, and day 5 carries a track for Robin and Sam — days and changes read: ${TW5_V#ok }" ;;
+  *) FAIL "TW5: ${TW5_V}. Each day of examples/three-stay-demo/outputs/final-itinerary.md is owed the stay reference/data-model.md § Which stay a night is spent at gives it. The plan is recorded by running the agents, as the example's README says, and never repaired by hand" ;;
+esac
+# tw5_ctl <id> <fault owed> <what changed> <perl substitution> — the plan with one planted fault.
+tw5_ctl() {
+  local c="$TW_WORK/$1.md" v
+  perl -0pe "$4" "$TW5_P" > "$c" 2>/dev/null; v="$(tw5_verdict "$c")"
+  local must="MUST FIRE"; [ "$2" = ok ] && must="MUST NOT FIRE"
+  if [ -s "$c" ] && ! cmp -s "$TW5_P" "$c" && [ "${v%% *}" = "$2" ]; then PASS "$1: $must — $3 in a copy, and TW5 reads '$v'"
+  else FAIL "$1: $must — $3 in a copy (copy differs: $(cmp -s "$TW5_P" "$c" && echo no || echo yes)); TW5 read '$v' where '$2' is owed"; fi
+}
+tw5_ctl CTL-TW5-STAY stay "the last day's stay put back to the first one" 's/(.*\*Stay:\* )[^\n]*/${1}Ljubljana/s'
+tw5_ctl CTL-TW5-MISSING stay "one day's *Stay:* item taken out" 's/\n\*Stay:\* [^\n]*//'
+tw5_ctl CTL-TW5-CHECKIN change "day 4's check-in line taken out" 's/(\*\*Day 4 .*?)\n[-*] [^\n]*Check in at [^\n]*/$1/s'
+tw5_ctl CTL-TW5-EARLY change "day 4's check-in put before the time the trip file gives" 's/(\*\*Day 4 .*?\n[-*] )[^\n]*?(Check in at )/${1}11:59 AM — $2/s'
+tw5_ctl CTL-TW5-UNOWED change "a check-in at the first stay written on a day that changes nothing" 's/(\*\*Day 3 .*?\n\*Stay:\* [^\n]*\n)/$1- 3:00 PM — Check in at Ljubljana\n/s'
+tw5_ctl CTL-TW5-OWN ok "a day trip, and the check-in of a night only part of the group spends elsewhere," 's/(\*\*Day 5 .*?\n\*Stay:\* [^\n]*\n)/$1- 9:30 AM — Travel to Lake Bohinj\n- 5:00 PM — Check in at the mountain hut\n/s'
+tw5_ctl CTL-TW5-WORDS ok "the journey names the place it leaves," 's/(\*\*Day 4 .*?— Travel to [^\n]*? — )/${1}from Ljubljana, /s'
+tw5_ctl CTL-TW5-TRACK track "day 5's track taken out" 's/\n\*\*Parallel Track[^\n]*//'
+TW5_ONE="$(grep -c '^\*Stay:\* ' "$ROOT/examples/data-architecture-demo/outputs/final-itinerary.md")"
+if [ "$TW5_ONE" = 0 ]; then PASS "TW5-ONE: the recorded plan of a trip with one stay, examples/data-architecture-demo, carries no *Stay:* item; CTL-TW5-MISSING shows the item is seen where it stands"
+else FAIL "TW5-ONE: examples/data-architecture-demo's plan carries $TW5_ONE *Stay:* item(s), where a trip with one stay carries none"; fi
 
 # ── TW4 — the surfaces the row change reconciled still say so. ──
 # The population is every tracked markdown file outside the records (`reference/adr/`, `CHANGELOG.md`)
