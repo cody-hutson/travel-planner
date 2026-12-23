@@ -40328,11 +40328,12 @@ tw2_ctl CTL-TW2-SOURCE "$TW2_C" source "the note's opening put back to reading t
 # ── TW3 — the writer is named, `fact` carries the recompute, and every citation names rule N. ──
 # The row's two pinned additions to § 1's cells, each compared whole and never as a prefix: the Writer cell names the
 # migration step as a second writer, once, where the block is absent, and the Condition cell closes with the clause that
-# bounds that write. The record that decided the write is ADR-059: its § 8 bullet on the planning days must carry each
+# bounds that write and TW3_CS, the sentence naming the two inputs a trip with several stays adds. The record that decided the write is ADR-059: its § 8 bullet on the planning days must carry each
 # term the Condition addition restates, and its § 9 bullet on ADR-028 § Decision 1 must name § 8's migration.
 TW3_A8='a gated verb'"'"'s first run|`### Effective Planning Days` block once|where it is absent|never rewrites a block that is present'
 TW3_WA="; and the publish script's migration step, once, where the block is absent"
-TW3_CA="Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and never rewrites a block that is present."
+TW3_CS="On a trip with several stays, a stay's \`Stay dates:\` and \`Who stays here:\` are inputs of those lines too."
+TW3_CA="Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and never rewrites a block that is present. $TW3_CS"
 # tw3_report <charter> <adr> <skill> <conduct> <N> [<adr-059>] — tab-separated records:
 #   A59 <§ 8 planning-days bullets> <of TW3_A8's terms, how many the first carries> <§ 9 bullets on ADR-028
 #        § Decision 1> <of them, naming § 8's migration>
@@ -40476,7 +40477,7 @@ tw3_ctl CTL-TW3-FLOOR-FACT "$TW_CH" "$TW3_C" cite "the replacement write shape's
 TW3_C="$TW_WORK/tw3-floor-conduct.md"
 tw_swap "$TW_IC" "$TW3_C" "as standing rule $TW_N's own write" "as its own write"
 tw3_ctl CTL-TW3-FLOOR-CONDUCT "$TW_CH" "$TW_SK" cite "the conduct sentence's second citation of standing rule $TW_N deleted" "$TW3_C"
-# CTL-TW3-WA-ALT, CTL-TW3-WA-DROP, CTL-TW3-CA-ALT, CTL-TW3-CA-DROP, CTL-TW3-THIRD — MUST FIRE: each pinned addition
+# CTL-TW3-WA-ALT, CTL-TW3-WA-DROP, CTL-TW3-CA-ALT, CTL-TW3-CA-DROP, CTL-TW3-CA-STAYS, CTL-TW3-THIRD — MUST FIRE: each pinned addition
 # altered and dropped, and a third writer appended, in a copy of the charter. The cells are compared whole, so none
 # of these reads as § 1's cell with an addition it may carry.
 TW3_C="$TW_WORK/tw3-wa-alt.md"
@@ -40486,11 +40487,14 @@ TW3_C="$TW_WORK/tw3-wa-drop.md"
 tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" " |"
 tw3_ctl CTL-TW3-WA-DROP "$TW3_C" "$TW_SK" row "the Writer cell's addition dropped"
 TW3_C="$TW_WORK/tw3-ca-alt.md"
-tw_swap "$TW_CH" "$TW3_C" "$TW3_CA |" "Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and may rewrite a block that is present. |"
+tw_swap "$TW_CH" "$TW3_C" "$TW3_CA |" "${TW3_CA/never rewrites/may rewrite} |"
 tw3_ctl CTL-TW3-CA-ALT "$TW3_C" "$TW_SK" row "the Condition cell's addition altered (never rewrites to may rewrite)"
 TW3_C="$TW_WORK/tw3-ca-drop.md"
 tw_swap "$TW_CH" "$TW3_C" " $TW3_CA |" " |"
 tw3_ctl CTL-TW3-CA-DROP "$TW3_C" "$TW_SK" row "the Condition cell's addition dropped"
+TW3_C="$TW_WORK/tw3-ca-stays.md"
+tw_swap "$TW_CH" "$TW3_C" " $TW3_CS |" " |"
+tw3_ctl CTL-TW3-CA-STAYS "$TW3_C" "$TW_SK" row "the sentence naming the two inputs several stays add dropped alone"
 TW3_C="$TW_WORK/tw3-third.md"
 tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" "$TW3_WA; and \`/trip plan\` |"
 tw3_ctl CTL-TW3-THIRD "$TW3_C" "$TW_SK" row "a third writer appended to the Writer cell"
