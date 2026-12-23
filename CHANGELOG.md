@@ -19,8 +19,8 @@ with this version.
   approve or the site's name. Other people can see the first three, an erasure cannot be put back, and the
   last two change what a publish checks or which site it reaches. You will be given each exact step.
 - **What keeps working.** Every command you can type today. Nothing is merged or renamed: the skill you
-  already talk to will do the work. Plain words typed after a command will get the same one-sentence
-  question, where today they get a list of commands.
+  already talk to will do the work. Plain words typed after `/trip` or `/trip-record` will be taken as if
+  you had simply said them, where today they get a list of commands.
 - **What an unattended run may do.** Nobody can say yes in one, so from talk it will save
   nothing and plan nothing.
 
@@ -32,7 +32,7 @@ record. It marks what is documented, what has been seen and what is neither, and
 seen working before anything is built on it. If the skill turns out not to be able to refuse the publish
 script while it works, it will go on naming commands and save nothing.
 
-**Size fence.** Read against `v0.91.0`, the record carries no row: at 19,962 bytes it stands beneath the
+**Size fence.** Read against `v0.91.0`, the record carries no row: at 19,977 bytes it stands beneath the
 20,000-byte on-demand floor. `reference/adr/README.md` grew 136 bytes to 30,762, beneath its row of
 31,148.
 

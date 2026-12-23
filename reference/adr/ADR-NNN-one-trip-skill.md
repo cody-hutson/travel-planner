@@ -67,7 +67,7 @@ front-door turn.
    files hold would go. A changed page would still wait for the organizer's `confirm` at a terminal.
    Taking a site down would rest on a written rule and the session's permission mode, and erasing on a
    written rule alone. A check inside the skill (F11) could put a prompt before the script. It has not
-   been seen to work,  and it sees an erase as ordinary edits.
+   been seen to work, and it sees an erase as ordinary edits.
 5. **Turn the switch off on each command file that plans or saves.** Not chosen. `erase` would have to
    leave its file and its typed name with it. Each spoken save would load the whole file. It would keep
    two things: the runtime loads the verb's whole text, and each file its own denials.
@@ -99,7 +99,7 @@ So deleting a reusable group takes a yes: its report prints the members. Withdra
 whose sentence lists the needs no other file holds. Erasing a person is typed: a report that could restore
 them would undo the erasure.
 
-Applied to what the 45 verbs of v0.90.0 do, the test gives:
+For the 45 verbs of v0.90.0 the test gives:
 
 - **Typed, 9:** `/trip-publish update` and `preview`; `/trip-decommission temporary` and `archive`;
   `/trip-publish erasure-prepare`, which takes previews down; `/trip-publish erasure-finish`, which
@@ -116,7 +116,7 @@ denies is handed over as a command to type; today that is `/trip-publish list`.
 today, and is still the declaration. So "one skill" here means one to talk to.
 
 Three of the 19 different denials, `bash`, `sh` and `NotebookEdit`, are in every command file, and the
-front door takes them. The other 16 all do work, and all stay:
+front door takes them. The other 16 all do work and stay:
 
 | Denial | What it holds | Afterwards |
 |---|---|---|
@@ -127,7 +127,7 @@ front door takes them. The other 16 all do work, and all stay:
 | `Edit` in `/trip-new` | setup only makes new files | typed setup; from talk, a written rule |
 
 **4. A file may leave the switch off only where all three hold:** it carries out no typed verb; it denies
-`bash`, `sh` and the whole publish script, by every path to it in the files it reads; and none of its
+`bash`, `sh` and the whole publish script, by every path to it in the engine's files; and none of its
 grants names that script. A check that reads the files goes red where a denial is missing or such a grant
 is there, for a file added later too. That it carries out no typed verb can be checked only as something
 the file declares. The front door's first grant, that denial and that check arrive in one change, because
@@ -204,15 +204,16 @@ The front door serves every free and yes verb under one set of grants. Two optio
 return for those verbs: one command with the union of the grants, and one that classifies a request and
 dispatches it. The ask, not construction, now catches a wrong verb.
 
-Every other part of `ADR-007` stands. That includes § 2's six bounds: the front door's grants are the
-minimum for the verbs it carries out, and none can publish. No yes admits `ALLOW_PLAINTEXT`, `--yes` to
+Every other part of `ADR-007` stands, § 2's six bounds included: the front door's grants are the minimum
+for the verbs it carries out, and none can publish. No yes admits `ALLOW_PLAINTEXT`, `--yes` to
 `unpublish`, or the overwrite or deletion § 2 forbids.
 
-`/trip-record` says its refusal sections may not be changed. This decision allows two changes, in every
-command file's refusal. The sentence that the front door names a verb and runs none goes. Where the words
-typed after a command name none of its verbs, the refusal still picks no verb and saves nothing, then
-starts the front door on those words, which asks. The supersession is recorded in `ADR-007` in the change
-that ships the front door's first grant.
+`/trip-record` says its refusal sections may not be changed. This record allows two changes, in the four
+files that pick a verb. The sentence that the front door names a verb and runs none changes. And where
+`/trip` or `/trip-record` matches no verb to the words typed after it, the refusal still saves nothing,
+then starts the front door, which takes them as talk. The other two only point there: their grants of the
+publish script would still be live. The supersession is recorded in `ADR-007` in the change that ships the
+front door's first grant.
 
 ## Consequences
 
@@ -252,9 +253,9 @@ given the exact command. A direct edit or a site tweak, which runs at once today
 - `ADR-026`'s command channel, whose crossing is a verb's invocation under its own grants: a yes crosses
   it too.
 
-**Unchanged.** No file changes load class: the front door stays `listed`, the command files stay `typed`.
+**Unchanged.** No file changes load class: the front door stays `listed`, the command files `typed`.
 
-**What changes for two neighbouring decisions.** Neither is contradicted.
+**What changes for two neighbouring decisions.**
 
 - `ADR-062` leaves open how a person starts an act. The step it adds starts agents, so it takes a yes, and
   so does recording the shape the person picks.
@@ -262,8 +263,8 @@ given the exact command. A direct edit or a site tweak, which runs at once today
   that is a second yes. Where it names `/trip-record on-file` and `history`, the front door can answer
   instead.
 
-**What stays open.** Whether erasing moves to a script that asks at a terminal, which would give it a hold
-the runtime enforces.
+**What stays open.** Whether erasing moves to a script that asks at a terminal, a hold the runtime
+enforces.
 
 **If a fact proves wrong.**
 
