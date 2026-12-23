@@ -174,9 +174,9 @@ comes after the trip's files, and no answer to that message counts as one.
 **So setup asks at most two questions before it writes anything, as today, and three where that
 message is needed.** Asking for the list puts *Who's going?* again, and a reply that does not answer
 that message, like a bare *no*, puts it again once. Neither is a new question. Anyone a reply makes
-clear goes on the roster, and a reply that changes one thing leaves the rest as the message put it.
-What is still open is treated as an unanswered *Who's going?* is: setup invents no name and no count,
-and says what is unrecorded. A run nobody can answer stops at the first
+clear goes on the roster, and a reply that answers or changes one thing leaves the rest as the
+message put it. What is still open is treated as an unanswered *Who's going?* is: setup invents no
+name and no count, and says what is unrecorded. A run nobody can answer stops at the first
 question it meets (`ADR-051`), so it connects nobody, and makes no trip where that message is needed.
 
 **7. Nothing is suggested from an earlier trip.** Setup opens no other trip's files and proposes no
