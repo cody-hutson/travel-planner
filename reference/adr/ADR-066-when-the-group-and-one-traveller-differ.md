@@ -1,4 +1,4 @@
-# ADR-NNN: A plan follows the group for what is shared and each traveller for what is theirs
+# ADR-066: A plan follows the group for what is shared and each traveller for what is theirs
 
 - **Status:** Proposed
 - **Deciders:** repo maintainer

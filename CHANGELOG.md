@@ -3,12 +3,12 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [X.Y.Z] — DATE — When a plan follows the group, and when it follows one traveller, is decided
+## [0.95.0] — 2026-12-23 — When a plan follows the group, and when it follows one traveller, is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, form or check changes.
 Your trips are planned after this release as they were before it.
 
-`reference/adr/ADR-NNN-when-the-group-and-one-traveller-differ.md` decides what a plan will do when the
+`reference/adr/ADR-066-when-the-group-and-one-traveller-differ.md` decides what a plan will do when the
 group's stated likes and one traveller's own answer differ. It lands `Proposed`. Today only the budget
 says which one counts, and nobody is told that they differ. What it decides:
 
@@ -39,6 +39,9 @@ where every traveller answered differently. The organizer will be told that firs
 line. Spotting a difference is a judgement and not an exact match, so it can miss one, or name one that
 is not there. Where the plan finds no room for somebody, the organizer will hear it and that traveller
 will not hear it from the engine. No check can tell whether a plan really made room.
+
+**Size fence.** Read against `v0.94.0`, no row moves. The record carries none: at 19,939 bytes it stands beneath the
+20,000-byte on-demand floor. `reference/adr/README.md` stands at 31,415 bytes, beneath its row of 34,313.
 
 ## [0.94.0] — 2026-12-23 — Who saves the lasting answers somebody sends back is decided
 
