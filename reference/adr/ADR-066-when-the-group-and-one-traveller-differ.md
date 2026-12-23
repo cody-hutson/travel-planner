@@ -1,6 +1,6 @@
 # ADR-066: A plan follows the group for what is shared and each traveller for what is theirs
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-23)
 - **Deciders:** repo maintainer
 - **Driving work:** #1459, under #1496, in the *A party's preferences meet each traveller's own*
   milestone.
