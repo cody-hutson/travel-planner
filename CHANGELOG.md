@@ -3,13 +3,13 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [X.Y.Z] — 2026-12-23 — Who saves the lasting answers somebody sends back is decided
+## [0.94.0] — 2026-12-23 — Who saves the lasting answers somebody sends back is decided
 
 **This release lands one decision record and builds nothing.** No command, form, agent or check changes.
 You still save a returned form by hand, the way `people/README.md` describes. The people you have saved
 and the trips you have made stay as they are.
 
-`reference/adr/ADR-NNN-who-saves-a-returned-person-form.md` decides what happens when somebody who is
+`reference/adr/ADR-065-who-saves-a-returned-person-form.md` decides what happens when somebody who is
 not at your computer fills in the form about their lasting answers, the ones that carry from trip to
 trip, and sends it back. It lands `Proposed`. What it decides:
 
