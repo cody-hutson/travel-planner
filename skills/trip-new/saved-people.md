@@ -37,7 +37,9 @@ Where somebody is saved, *Who's going?* is put in these words, in place of the o
 > earlier trips, and you may be one of them: say 'list' to see who. If you don't know everyone yet,
 > tell me how many there are in total."*
 
-**When they ask for the list,** show every saved person and every saved group by name, numbered, and nothing beside a name. Name by id any record that could not be read. Say that somebody picked from the list goes on the trip, and on its page, under the name shown, and that they can give a shorter one. They may pick by name or by number. Then put the question again, which is the same question and not a second one. Where the trip's files are already written, ask instead who on the trip is saved, and under which name. Where no name can be listed, say so in place of the list.
+**When they ask for the list,** show every saved person and every saved group by name, numbered, and nothing beside a name. Keep any names given in the same reply. Name by id any record that could not be read. Say that somebody picked from the list goes on the trip, and on its page, under the name shown, and that they can give a shorter one. They may pick by name or by number: a number alone is a pick, never a count of the party. Then put the question again, which is the same question and not a second one. Where no name can be listed, say so in place of the list.
+
+**Once the trip's files are written, the roster stands:** ask instead who on the trip is saved, and under which name. Where a pick could be more than one traveller, ask which they are. For a group, name `/trip-record group-expand <group-id>`, which adds its members.
 
 ## What a name matches
 
@@ -78,21 +80,23 @@ The roster and the total are written once, so whatever changes them is settled f
 
 | What was said | What the message asks |
 |---|---|
-| a saved group | who in it is not coming, and any shorter name to use. It names the members, says that the trip's page will show those names, and names by id any member it could not follow |
+| a saved group | whether everyone in it is coming, and any shorter name to use. It names the members, says that the trip's page will show those names, and names by id any member it could not follow |
 | a saved group, and a name that matches one of its members | whether they are the same person. If so they are one traveller, under the name that was typed |
 | a name that matches a person and a group, or more than one group | which is meant, with each group's members named |
 | two names with one key | what the trip should call each. It shows the full saved names that match, by § *Two people saved under one name* where those read alike |
 | a name that reads as a group's and matches none | who is in it |
 
 > *"Beach Crew is Sam Ortiz, Priya Nair and Theo Lund. One more member could not be found, so I've left
-> them out: `psn-0000`. Is anyone not coming? The trip's page will show these names, so tell me if you
-> want a shorter one for anyone. And is the Sam you named Sam Ortiz?"*
+> them out: `psn-0000`. The trip's page will show these names, so tell me if you want a shorter one for
+> anyone. Is everyone coming, and is the Sam you named Sam Ortiz?"*
+
+**Word its yes-or-no questions so that one *yes* answers them all,** as here. A bare *no* does not say what is wrong: put the message again, once, and ask what is. It is no new question.
 
 Whatever the reply makes clear goes on the roster. **What it says about who somebody is, or is not, stays settled,** and a name changed here keeps the matches it had as it was first typed. Neither is matched again under the new name. **No answer to this message is a yes to connect anybody.** The offer still comes once the trip's files are written, and takes its own yes. What it leaves open is treated as an unanswered *Who's going?* is: no name and no count is invented, `- **Total travelers:**` stays bracketed where the number is not known, and setup says what is unrecorded. Two travellers left with one name both count in the total, and neither gets a row. **Where nobody can answer, setup stops at this message and makes no trip.**
 
 ## The offer — one approval, after member 9
 
-The approval changes nothing on the roster, so it comes once the trip's files are written, and in the message that ends with the intake hand-off. It is one list and one question:
+The approval changes nothing on the roster, so it comes once the trip's files are written, **and last in its message, after the intake hand-off.** It is one list and one question:
 
 > *"I can connect these people to their saved records: Sam → Sam Ortiz, and Theo Lund. This trip will
 > then read their passport details, needs and tastes from their record, where they have given them.
@@ -104,11 +108,11 @@ The approval changes nothing on the roster, so it comes once the trip's files ar
 - **What the trip will read, and how the copy is made, are said once, in those words, for everyone.** They stand in the first message that asks about a connection, so where the question in § *Two people saved under one name* is the whole offer, they go there. Never say who has given which, and never show a value.
 - **Several matches:** name every one in full, ask which, and offer *none of these*.
 - **The saved name is the shorter:** *"Sam Ortiz: someone is saved as just Sam. Is that the same person? If not, say 'somebody else'."* A plain yes to the whole offer says that they are.
-- **Two names on the trip match one record:** ask which of them it is. The other is not connected to it.
+- **Two names on the trip match one record:** settle that before any other choice is put, the trip's names first: *"Is Priya, or Priya Nair, the saved Priya Nair?"* The answer is a name on the trip. The other is not connected to that record.
 - **A name with no a-z letter or digit** is not connected. Say that it needs a filename.
-- **Names that matched nobody:** one line for all of them, in these words whatever was typed: *"No saved person goes by Dana or Sammy. Say 'list' to see who is saved."* Never say that a close name is saved. Where the person then says who somebody on the trip is, offer to connect them in the same way. The trip's name for them stays.
+- **Names that matched nobody:** one line for all of them, in these words whatever was typed: *"No saved person goes by Dana or Sammy. Say 'list' to see who is saved."* Never say that a close name is saved. Where the person then says who somebody on the trip is, offer to connect them the same way.
 
-**A yes connects everyone settled.** Anybody named to be left out is left out, and a no connects nobody and leaves the trip as it stands. Where a yes leaves a choice open, connect the rest and ask once more about that choice. **Where setup asked which one is meant, the answer, by name, by number or by path, is the yes for that one and for nobody else.** A bare name that answers no such question is somebody to leave out, as the offer says, and never the yes for them. Where the others have no yes yet, ask for it. Where the answer to a choice is *both*, say that one name on the trip is one person, and ask which.
+**A yes connects everyone settled.** Anybody named to be left out is left out, and a no connects nobody and leaves the trip as it stands. A reply that says whom to connect, like *just Sam*, is the yes for them and leaves out the rest. Where a yes leaves a choice open, connect the rest and ask about it once more. **Where setup asked which one is meant, the answer, by name, by number or by path, is the yes for that one and for nobody else.** A bare name that answers no such question is somebody to leave out, as the offer says, and never the yes for them. Where the answer to a choice is *both*, say that one name on the trip is one person, and ask which. **Any other reply is no yes,** one about filling in a profile among them. Where somebody still has neither a yes nor a no, say so and ask once more.
 
 Where nobody matched and nobody was picked, there is nothing to approve: say the one line, where a name matched nobody, and end. **Where nobody can answer, setup stops at this offer.** The trip stands, nobody is connected, and setup says what it would have asked.
 
@@ -136,23 +140,23 @@ For each approved person, one file at the path in their roster row's `Traveler f
 - `<trip-slug>` in the frontmatter becomes the trip's slug; and
 - `person: psn-<token>` is added as the last line of the frontmatter, directly above the closing `---`. The id is that of the record whose title line was used: for a member followed through `merged-into:`, the record it led to.
 
-**One shell command makes the files, and each yes gets its own,** naming only the people that yes approved. Run it as it stands here:
+**One shell command makes the files, and each yes gets its own,** naming only the people that yes approved. Run it as it stands:
 
 ```bash
-set -o noclobber
-form="<engine-root>/templates/traveler-intake.template.md"
-to="<data-root>/trips/<slug>/travelers"
-while read -r file id; do
-  case $id in psn-????) test -s "$form" && awk -v id="$id" '/^---$/ && ++n == 2 && ($0 = "person: " id "\n" $0) || n == 1 && sub(/^trip: .*/, "trip: <slug>") || 1' "$form" > "$to/$file" && echo "made $file";; esac
-done <<'EOF'
+set -o noclobber; LC_ALL=C
+{ read -r form; read -r to; while read -r file id; do
+  case $id in psn-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]) test -s "$form" && awk -v id="$id" '/^---$/ && (n += NR == 1 || n) == 2 && ($0 = "person: " id "\n" $0) || n == 1 && sub(/^trip: .*/, "trip: <slug>") || 1' "$form" > "$to/$file" && grep -q "^person: $id\$" "$to/$file" && echo "made $file";; esac
+done; } <<'EOF'
+<engine-root>/templates/traveler-intake.template.md
+<data-root>/trips/<slug>/travelers
 sam.md psn-0a11
 theo-lund.md psn-0e55
 EOF
 ```
 
-- **Fill in** `<engine-root>`, the engine root named at the top of `skills/trip-new/SKILL.md`, its `..` segments kept as written; `<data-root>`; `<slug>`, both times; and a line for each person, the filename from their row and then the record's id. Change nothing else, and put in no name as it was typed.
-- **`set -o noclobber` stays first.** It is what keeps a file that is already there from being overwritten.
-- **Somebody is connected once `made` and their filename come back, and not before.** Where the command is refused or will not run, or that line does not come back for somebody, say who is not connected, and name the steps that connect them: `/trip-record profile <name>`, then `/trip-record link <name> <person-id>`. **Try no other way.** Unless the shell says that the file was already there, a copy cut short may have left part of one: give its path, and say that a file found there must be moved away before those steps.
+- **Fill in** `<engine-root>`, the engine root named at the top of `skills/trip-new/SKILL.md`; `<data-root>`; `<slug>`, both times; and a line for each person: the filename from their row, then the record's id. **Write each path from the root of the disk, its `..` kept, and escape nothing.** Change nothing else, and put in no name as it was typed.
+- **`set -o noclobber` stays first.** It keeps a file already there from being overwritten.
+- **Somebody is connected once `made` and their filename come back, and not before.** Where the command is refused or will not run, or that line does not come back for somebody, say who is not connected, and name the steps that connect them: `/trip-record profile <name>`, then `/trip-record link <name> <person-id>`. **Try no other way.** Unless the shell says the file was already there, a failed copy may have left one: give its path, and say that a file there must be moved away first.
 
 Each file is the one those two steps leave, so everything that reads a linked traveller reads this one. **No file of the trip names the group**, and setup writes nothing in either store.
 
@@ -160,4 +164,4 @@ Each file is the one those two steps leave, so everything that reads a linked tr
 
 - Who was connected, and who was not, by the trip's names. **Undo nothing that was made.**
 - `/trip-record travelers`, to see where everybody stands.
-- Where somebody was connected, `/trip-record on-file` and `/trip-record history`, the commands that draw on earlier trips. **Setup itself opens no earlier trip and suggests nothing from one.**
+- Where somebody was connected, `/trip-record unlink <name>`, which undoes it, and `/trip-record on-file` and `/trip-record history`, the commands that draw on earlier trips. **Setup itself opens no earlier trip and suggests nothing from one.**
