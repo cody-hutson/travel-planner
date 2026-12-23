@@ -34,7 +34,7 @@ yet tried either way with a real traveller.
 
 **Size fence.** Read against `v0.93.0`, one row is raised and no other changes:
 `reference/adr/README.md` goes from 31,148 to 34,313 bytes. The index of decision records gains a row
-with every record, and with this one it stands at 31,193. The record itself carries no row: at 19,959
+with every record, and with this one it stands at 31,193. The record itself carries no row: at 19,951
 bytes it stands beneath the 20,000-byte on-demand floor.
 
 ## [0.93.0] — 2026-12-22 — What a plain yes may do, and what stays typed, is decided

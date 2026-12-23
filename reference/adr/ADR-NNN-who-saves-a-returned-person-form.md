@@ -179,8 +179,7 @@ answer, or the organizer can pass on a need, marked as such.
 person form, and two things to type. A traveller's name saves the form, then keeps the count and
 rating. A person's id keeps the count and rating alone, for a record saved by hand, and still writes
 nothing of the record. Rule 22 governs that write in both, and its target gains the id on a
-connected traveller's `person:` line, which setup too writes and nobody typed, and the id this act
-drew.
+connected traveller's `person:` line, which setup too writes, untyped, and the id this act drew.
 
 No standing rule admits the save itself. Rule 9 bars every write outside the trip that no rule of
 its own admits. Rule 11 admits a creation only from values a file on the trip already holds, and
