@@ -116,8 +116,8 @@ beneath 97,553; `reference/data-model.md` 70 to 238,498, beneath 246,314; and
 `skills/trip-record/SKILL.md` 7 to 503,114, beneath 524,978. The procedure for saved people stands
 in a file of its own, `skills/trip-new/saved-people.md`, so that no ceiling had to be raised and a
 setup with nobody saved does not load it. A file beneath the 20,000-byte on-demand floor carries no
-row. `saved-people.md` is 16,595 bytes. `ADR-063` is 14,195. `ADR-062` is 19,944. `groups/README.md`
-is 8,520.
+row. `skills/trip-new/saved-people.md` is 16,595 bytes. `ADR-063` is 14,195. `ADR-062` is 19,944.
+`groups/README.md` is 8,520.
 
 ## [0.91.0] — 2026-12-22 — Where a trip's overall shape is chosen is decided
 
