@@ -162,11 +162,41 @@ All other days are locked."]
 
 - **Property name:** [Hotel / aparthotel / rental / hostel]
 - **Booking status:** [Confirmed / Under consideration / Not yet booked]
-- **Address:** [Full address]
+- **Address:** [Full address — or the town or area, until there is a property]
 - **Room type:** [Description — sleeps N, bed configuration]
 - **Key amenities:** [Kitchenette, laundry, pool — anything that affects planning]
 - **Check-in time:** [Time — affects Day 1 window]
 - **Check-out time:** [Time — affects final day window]
+
+### Additional stays
+
+> Omit this whole section for a trip with one stay — one stay is the default shape, and the
+> lines above are it.
+> One block per **stay**: a place where someone on the trip sleeps, from one check-in to one
+> check-out. A place left and come back to is two stays. A place kept while some of the group
+> sleep elsewhere is one.
+
+#### Stay B
+- **Stay dates:** [Day, Date to Day, Date, N nights]
+- **Who stays here:** [Only if part of the group — names exactly as they appear in the `## Group` roster — otherwise omit]
+- **Why this stay:** [Chosen by the group / Suggested by the planner / Forced by an event or full hotels — and what moving here gains]
+- **Property name:** [Hotel / aparthotel / rental / hostel]
+- **Booking status:** [Confirmed / Under consideration / Not yet booked]
+- **Address:** [Full address — or the town or area, until there is a property]
+- **Room type:** [Description — sleeps N, bed configuration]
+- **Key amenities:** [Kitchenette, laundry, pool — anything that affects planning]
+- **Check-in time:** [Time — affects the day the group arrives here]
+- **Check-out time:** [Time — affects the day the group leaves here]
+
+> Add one `#### Stay <letter>` block per further stay. The lines above this section are always
+> `Stay A`; once the group has a second stay, add a `Stay dates:` line to them too.
+> A letter is a name and not an order: the dates say which stay comes first.
+> A stay that names people is theirs alone. Leave the names off the one the group shares.
+> Keep to these headings and lines, from the left margin: anything else written here stops the
+> planning days. A note goes under `## Notes for All Agents`, and so does a place only being
+> weighed for nights a stay already covers.
+> On a trip with several stays, each `[ENRICH]` block below holds one group of lines per stay,
+> under a line reading `**Stay A**`, `**Stay B**` and so on.
 
 ### Transit Access [ENRICH]
 - [Station/stop name] — [X] min walk — [Line name(s)] — connects to [key areas]
