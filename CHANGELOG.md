@@ -32,7 +32,7 @@ record. It marks what is documented, what has been seen and what is neither, and
 seen working before anything is built on it. If the skill turns out not to be able to refuse the publish
 script while it works, it will go on naming commands and save nothing.
 
-**Size fence.** Read against `v0.91.0`, the record carries no row: at 19,988 bytes it stands beneath the
+**Size fence.** Read against `v0.91.0`, the record carries no row: at 19,980 bytes it stands beneath the
 20,000-byte on-demand floor. `reference/adr/README.md` grew 136 bytes to 30,762, beneath its row of
 31,148.
 

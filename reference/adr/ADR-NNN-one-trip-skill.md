@@ -208,12 +208,12 @@ Every other part of `ADR-007` stands, § 2's six bounds included: the front door
 for the verbs it carries out, and none can publish. No yes admits `ALLOW_PLAINTEXT`, `--yes` to
 `unpublish`, or the overwrite or deletion § 2 forbids.
 
-`/trip-record` says its refusal sections may not be changed. This record allows two changes, in the four
-files that pick a verb. The sentence that the front door names a verb and runs none changes. Where `/trip`
-or `/trip-record` matches no verb to the words typed after it, the refusal still saves nothing, then
-starts the front door, which takes them as talk. The other two only point there: the front door never
-shares a turn with their grants of the publish script. `ADR-007` records the supersession in the change
-that ships the front door's first grant.
+`/trip-record` says its refusal sections may not be changed. This record allows two changes, in the files
+that pick a verb. The sentence that the front door names a verb and runs none changes. Where `/trip` or
+`/trip-record` matches no verb to the words typed after it, the refusal still saves nothing, then starts
+the front door, which takes them as talk. The others only point there: the front door never shares a turn
+with their grants of the publish script. `ADR-007` records the supersession in the change that ships the
+front door's first grant.
 
 ## Consequences
 
