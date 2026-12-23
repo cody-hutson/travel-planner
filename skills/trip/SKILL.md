@@ -712,11 +712,12 @@ before it rebuilds that file so the rebuild can say what will not survive it; it
 setup seed read
 `trips/<slug>/trip-context.md` alone; each spoke reads `trips/<slug>/trip-context.md`,
 `trips/<slug>/trip-log.md`, `trips/<slug>/outputs/traveler-model.md` and its own accumulated
-output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well; the hub
+output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well, and
+transport `trips/<slug>/outputs/final-itinerary.md` where it exists; the hub
 reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/traveler-presence.md` and
 `trips/<slug>/outputs/event-status.md`; the validator reads the itinerary the hub produced,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md` and
-`trips/<slug>/outputs/event-status.md`.
+`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
+`trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** enrichment twice — its reconciler role, then its research role and setup seed,
 given `trips/<slug>/trip-context.md` and nothing else, not `trip-log.md` — then the spokes
 § *Modes* admits for the resolved mode, the hub, and the validator where that mode runs it —
@@ -814,11 +815,12 @@ file's `person:` line references, and the survivor where that record is a `merge
 about to replace, read for the reason `plan`'s line gives, and `trips/<slug>/outputs/traveler-presence.md`, read before it rebuilds that
 file; each affected spoke reads `trips/<slug>/trip-context.md`,
 `trips/<slug>/trip-log.md`, `trips/<slug>/outputs/traveler-model.md` and its own accumulated
-output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well; the hub
+output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well, and
+transport `trips/<slug>/outputs/final-itinerary.md` where it exists; the hub
 reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/traveler-presence.md` and
 `trips/<slug>/outputs/event-status.md`; the validator reads the itinerary the hub produced,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md` and
-`trips/<slug>/outputs/event-status.md`.
+`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
+`trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** enrichment where a changed profile is what triggered the run, in its reconciler
 role, writing `trips/<slug>/outputs/traveler-model.md` and `trips/<slug>/outputs/traveler-presence.md`
 and surfacing what that rebuild did not keep, and carrying the stand-in, as `plan`'s section
@@ -925,14 +927,16 @@ from that agent's own row in `CLAUDE.md`'s roster; `trips/<slug>/trip-context.md
 `## Mode` block alone, read before it is written, for the reason `plan`'s section gives. It
 reads no other block of that file, and otherwise only the traveller projection's reads
 (§ *Standing clause*), for the hub. **Agent reads, attributed:** transport reads `trips/<slug>/trip-context.md`,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md` and its own
-accumulated output file; scheduling reads `trips/<slug>/trip-context.md`,
+`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
+`trips/<slug>/outputs/final-itinerary.md` and its own accumulated output file; scheduling reads
+`trips/<slug>/trip-context.md`,
 `trips/<slug>/outputs/transport-brief.md`, `trips/<slug>/outputs/traveler-model.md`,
 `trips/<slug>/outputs/traveler-presence.md` and its own accumulated output file; the hub reads
-`trips/<slug>/outputs/scheduling-framework.md`, the traveller projection,
-`trips/<slug>/outputs/traveler-presence.md` and `trips/<slug>/outputs/event-status.md`; the
+`trips/<slug>/outputs/scheduling-framework.md`, `trips/<slug>/outputs/transport-brief.md`, the traveller
+projection, `trips/<slug>/outputs/traveler-presence.md` and `trips/<slug>/outputs/event-status.md`; the
 validator reads the itinerary the hub produced, `trips/<slug>/outputs/traveler-model.md`,
-`trips/<slug>/outputs/traveler-presence.md` and `trips/<slug>/outputs/event-status.md`.
+`trips/<slug>/outputs/traveler-presence.md`, `trips/<slug>/outputs/event-status.md` and
+`trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** transport, scheduling, the hub and the validator — each in the role its roster
 row states, each writing exactly the file or files that row names.
 **Non-interactive: the standing clause's *run nobody can answer*.**

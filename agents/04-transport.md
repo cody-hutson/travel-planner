@@ -237,6 +237,9 @@ Read trip-context.md fully before producing output. Read in this order:
    now occupies. Those four values are the whole of what a move-triggered
    re-run needs, and the note is their only source. Where the notes name no
    such change, this is not a move-triggered run
+9. `outputs/final-itinerary.md`, where it exists and the trip changes lodging — the
+   anchor event of each day that starts or ends at a stay reached, for § *Point-to-Point
+   Transit Matrix*, and nothing else
 
 **Versioned artifacts.** Every artifact you read may carry a `schema-version`.
 Apply the tolerant-read rule exactly as stated in `reference/data-architecture.md`
@@ -550,6 +553,13 @@ this is the number the scheduler's routing cost is built on, so it is group time
 for 4 with mixed ages, not a solo app estimate. List the consecutive-stop legs
 the itinerary actually uses, plus any credible alternative leg being weighed
 against one of them. This is not an all-pairs matrix — only the legs in play.
+
+On a trip that changes lodging, more legs are in play: to the anchor event of each day that
+starts or ends at the stay reached, from that stay and from every stay the group slept at
+before it. Where those days are not planned yet, take the possible day trips instead. Give
+them only for a change that `reference/data-model.md` → "When a change of lodging is explained"
+judges by its journeys. `ITERATION` prices them too, where the change touches a stay or one of
+those days, or where the dispatch names the journey.
 
 | Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag |
 |--------------------|------|-------------------------|--------------------|

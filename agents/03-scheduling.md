@@ -264,6 +264,12 @@ not the scheduler's.
 - **The neglected departure day:** Departure morning gets one line. Wrong.
   It is a real planning window with a real constraint and is treated with
   the same structural rigor as any other partial day.
+- **The move that gains nothing:** Sleeping the group at a stay the trip file does
+  not hold. Every night is spent where the file puts it. Where another stay would
+  shorten the journeys by `reference/data-model.md` → "When a change of lodging is explained",
+  suggest it to the hub in one line under § *Destination Scheduling Profile*, with the
+  days, and with both times for each where `outputs/transport-brief.md` has them. Name
+  each journey it does not have, and leave the nights as they are.
 - **Resequencing a locked event:** Moving or re-timing a `locked` or `firmed`
   event to land a tidier sequence. These are fixed anchors — a held reservation
   or a settled choice. Sequence around them; never reorder them to optimize the

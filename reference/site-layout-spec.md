@@ -955,7 +955,7 @@ is neither is a **silent drop** — the defect this contract forbids.
 | Itinerary element type | Renders as (site component, §3) |
 |---|---|
 | Advance Booking Checklist | Booking Checklist — status ← `event-status.md`, links ← `links-reference.md` |
-| Trip Overview | Hero + Overview Dashboard |
+| Trip Overview | Hero + Overview Dashboard. Its *Changes of lodging* lines are for whoever plans, and are left out |
 | Day header — energy / zone / type / theme, and the stay where the plan carries one | Day Hero Banner + energy-coded day nav |
 | Anchor | Featured Stop Card (`.act-card`) with its `.map-link` |
 | Supporting Experiences | Featured Stop Cards (side-by-side) or Mini Cards |
@@ -1128,6 +1128,7 @@ correct; dropping an *unlisted* plan element is the defect.
 | Spoke Deviations | wherever its artifact renders | The planner's trace of why the plan diverged from a specialist's recommendation. Audit-trail, not reader content. |
 | Open Decisions | wherever its artifact renders | Pre-decision options for the planner, not finalized plan. Not a reader-facing commitment. |
 | Itinerary Version Log | wherever its artifact renders | Document metadata. |
+| The Trip Overview's *Changes of lodging* lines | wherever its artifact renders | A count and an open question for whoever plans. The site shows each day's stay. |
 | Handoff to DISCOVERY | wherever its artifact renders | An instruction to whoever operates the engine, not reader content (`ADR-031` § 2). |
 | Per-traveler model + satisfaction metrics | wherever its artifact renders | Internal coverage view carrying personal detail; kept out of the published surface by design (see 9.1). |
 | Artifact frontmatter — the YAML block a plan artifact opens with | wherever its artifact renders | Machine-readable identity, lifecycle, provenance and publishability, read by the schema gate and by the agents. It is metadata *about* the artifact rather than plan content in it, and has no reader-facing form. Named here because 9.2's completeness rule is total over every element of `final-itinerary.md`, so once a migrated itinerary carries a block, an unlisted block would read as a silent drop on every build. |

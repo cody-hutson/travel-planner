@@ -592,6 +592,35 @@ its time is not known yet, or where a stop is timed against a check-in or check-
 trip file does not hold. Name the day and the stay. A venue near any of the stays is a
 proximity venue above.
 
+**Changes of lodging:**
+On every plan, whatever its number of stays, find each change of lodging in the trip file and
+judge it by `reference/data-model.md` → "When a change of lodging is explained". Take the
+journeys from `outputs/transport-brief.md`, and never from what the plan says of the change.
+Each unexplained change is a **Warning**, and an explained one is no finding. There is no Critical
+tier: the plan can still be travelled, and only the person can give up a stay.
+
+- **Issue type:** `Unexplained change of lodging`, one finding per change, under its day.
+- **Finding:** "On Day [N], [date], the group changes from [stay left] to [stay reached], and
+  nothing on file explains it."
+- **Evidence:** what `Why this stay:` says; then the time between the two stays, or each day with
+  its time from both; then each journey with no time on file.
+- **Suggested action:** where the two stays are too near each other for a journey to count, "Stay at
+  [stay left] for these nights, or take [stay reached] for the whole stay[, saving [amount on file]]."
+  Where they are farther apart, "Say whether the group wants this stop." Where only a missing time
+  stands in the way, "Run `/trip research transport` for [journey], then `/trip replan`, before giving
+  up a stay." Then, each time: "To keep the change, record it as chosen by the group with
+  `/trip-record fact`, then run `/trip replan`."
+
+A change the trip file holds is the person's to settle: the remediation instructions send it to
+**OPEN DECISIONS**, and never as a change to the days.
+
+The trip file governs. Where it holds one stay or none and the plan moves the group from one place to
+sleep to another, that is the same finding, and its action is to take the move out of the plan. Under
+the plan's `*Changes of lodging:*`, a number, a ground or a time that differs from what you found is
+a **Warning** of another type, `Changes of lodging misstated`. A missing number is one too, and is
+only a **Note** where the trip has no change. Where the changes cannot be counted, give the reason in
+the summary row and raise nothing.
+
 **Experiential arc integrity:**
 Audit the itinerary against the experience-balance signal the scheduler emits
 in `outputs/scheduling-framework.md` (the Experience Balance Signal — per-day
@@ -814,6 +843,8 @@ placed venue breaking the dedup rules is Venue deduplication.
     undeclared eligibility line, or an unnamed category is a selection-discipline
     finding on the research list, never a defect in the itinerary; this check has
     no Critical tier and never blocks finalization
+14. Changes of lodging — Warning only. An unexplained change is the group's to
+    settle; this check has no Critical tier and never blocks finalization
 
 ## Mode Behavior
 
@@ -832,6 +863,8 @@ Run the **booking feasibility at the horizon** check here as well — this is th
 mode a trip with nothing booked sits in, and a legacy plan stays in it because
 nothing wrote a later one, so a light pass that skipped the horizon read would
 miss the population most exposed to it.
+Run the **changes of lodging** check here as well — a plan can stay in this mode from
+its first synthesis, and a light pass that skipped the check would never reach it.
 
 **ENRICHMENT:** Full validation pass per output format.
 
@@ -853,6 +886,8 @@ The **recovery-equity check** is not day-scoped either — where this iteration 
 a disruption recovery, its population is the per-traveler loss distribution the
 hub rebalanced against, not the set of days that changed, so a changed-day
 narrowing would never reach it.
+The **changes of lodging** check is not day-scoped either — a change is weighed against
+every stay before it, so a day this run did not touch can still hold an unexplained one.
 
 **RESEQUENCING:** Full pass on all days after a resequence — the sequence change
 may have introduced new day-of-week conflicts even though no venues changed, so
@@ -913,6 +948,9 @@ Also read:
     read, never re-derived. Where it does not exist yet, report the windows as not yet
     derived and name `/trip-record travelers`; every traveler is then present every trip
     day, as an assumption, and nothing blocks on it)
+12. outputs/transport-brief.md (§ *Point-to-Point Transit Matrix* — the journeys the
+    changes-of-lodging check weighs. You read a time there and never estimate one.
+    Where the file or a journey is not there, say so in that finding)
 
 Write: outputs/satisfaction-metrics.md — **your owned sections only**
 (Needs-compliance + the needs↔constraint agreement check); read-merge-write,
@@ -996,6 +1034,7 @@ there is no file, so there is no frontmatter. Do not emit YAML into your respons
 | Bailout completeness | | | | |
 | Location-link completeness (every event has a Maps link) | | | | |
 | Structural integrity | | | | |
+| Changes of lodging (each one explained; no Critical tier) | | | | |
 | Experiential arc (stacked-peak + rest-need floors) | | | | |
 | Nightlife coverage (applicable nights; no Critical tier) | | | | |
 | Convenience-format anchor cap (per category; no Critical tier) | | | | |
