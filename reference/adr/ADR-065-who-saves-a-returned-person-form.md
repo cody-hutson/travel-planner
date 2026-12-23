@@ -1,6 +1,6 @@
 # ADR-065: Who saves a returned person form — a command, once the organizer says its subject filled it in
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-23)
 - **Deciders:** repo maintainer
 - **Driving work:** #2710, under #2617, in the *A remote traveller's lasting answers have one
   decided way into the store* milestone. The operator chose this answer on 2026-12-23.
