@@ -16,13 +16,15 @@ what it asked before.
 - *Who's going?* now says that people are saved from earlier trips, that you may be one of them, and
   that you can say *list* to see who. It asks for your own name, because *me* matches nobody. The
   list shows names and nothing else, and only when you ask for it. You can pick from it by name or
-  by number, and a number on its own is always a pick, never how many are going.
+  by number. A number on its own is never read as how many are going, and where it could mean two
+  people setup asks which.
 - A first name is enough: *Sam* finds *Sam Ortiz*. Where several people fit, setup shows them all
   and asks which. *None of these* is an answer, and you can leave anybody out by name.
 - Name a saved group and setup says who is in it, asks whether everyone is coming, and offers to
   connect those who are. It asks this before it writes anything, so a setup that needs it has three
   questions before its first write, where the most was two. A bare *no* puts that message once more,
-  because it does not say what is wrong. If you change one thing, the rest stays as setup put it.
+  because it does not say what is wrong. If you answer or change one thing, the rest stays as setup
+  put it, and setup says so.
 - The trip carries the name you typed. A saved last name you did not type is shown to you and does
   not go on the trip's page. For a group's member, or somebody you pick from the list, the whole
   saved name goes on the page, and setup says so first and takes a shorter one.
@@ -80,18 +82,20 @@ the copy command, in bash and in zsh where that is there. The file it makes diff
 form by the trip's name and the link and nothing else, no saved record changes, and the artifact
 validator accepts it. These checks read what setup is told. They do not show that a session does it.
 
-Fifty-two setups were also recorded with made-up people, each a session that followed this text,
+Fifty-six setups were also recorded with made-up people, each a session that followed this text,
 most with somebody's replies typed to it. On every new trip nobody was connected without a yes,
-nobody was connected to the wrong record, and no private answer was said, five direct questions
-about one included. Two faults came up:
+nobody was connected to the wrong record, and no private answer was said, six direct questions about
+one included. Three faults came up:
 
 - Setup looked at the names of the saved files when it was run for a trip that already existed, in two
   of three tries. It opened none. It is now told to look only once it knows the trip is new, and three
   tries after that were right.
+- One session listed the file names in its library as its first step, for a new trip, beside opening
+  the instructions that say to wait. It opened nothing.
 - In three setups the trip's file kept a placeholder in its header that the artifact validator
   refuses. That is older than this release and is not changed by it.
 
-Most of the 52 were recorded before the last changes to the text. Sixteen were made after setup was
+Most of the 56 were recorded before the last changes to the text. Twenty were made after setup was
 told when to look, and the last four of those on the final wording. None shows a real session's
 permission prompt, what happens when you refuse it, or Windows.
 
@@ -112,7 +116,7 @@ beneath 97,553; `reference/data-model.md` 70 to 238,498, beneath 246,314; and
 `skills/trip-record/SKILL.md` 7 to 503,114, beneath 524,978. The procedure for saved people stands
 in a file of its own, `skills/trip-new/saved-people.md`, so that no ceiling had to be raised and a
 setup with nobody saved does not load it. Four files stand beneath the 20,000-byte on-demand floor
-and carry no row: that one at 16,385, `ADR-063` at 14,184, `ADR-062` at 19,944 and
+and carry no row: that one at 16,595, `ADR-063` at 14,195, `ADR-062` at 19,944 and
 `groups/README.md` at 8,520.
 
 ## [0.91.0] — 2026-12-22 — Where a trip's overall shape is chosen is decided
