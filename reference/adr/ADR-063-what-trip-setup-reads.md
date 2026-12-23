@@ -10,12 +10,12 @@
 
 ## Context
 
-`/trip-new` reads neither `people/` nor `groups/`. Its own file says why: *"no command lists the
-library for you, which is deliberate: those are the most sensitive bytes in the repository and
-nothing here reads them."* So a returning traveller is treated as new, unless the operator finds an
-id by hand and types `/trip-record link` or `/trip-record group-expand`.
+Before this record, `/trip-new` read neither `people/` nor `groups/`. Its own file said why: *"no
+command lists the library for you, which is deliberate: those are the most sensitive bytes in the
+repository and nothing here reads them."* So a returning traveller was treated as new, unless the
+operator found an id by hand and typed `/trip-record link` or `/trip-record group-expand`.
 
-The rule guards a record's body: a passport's country and month, health needs, tastes. It also shuts
+That rule guarded a record's body: a passport's country and month, health needs, tastes. It also shut
 out the title line, which *"carries their display name and nothing else"* (`people/README.md`).
 `extract` and `group-list` read that line already.
 
@@ -149,8 +149,8 @@ record, where they have given them.
 For each person it then writes one file: the blank trip form, with the trip's slug in place of
 `<trip-slug>` and the `person:` line as the last line of its frontmatter. That is the file
 `/trip-record profile` and then `link` leave. Setup only ever writes a file that does not exist. It
-then says who was connected and who was not, and names `/trip-record travelers`. No file of the trip
-names the group.
+then says who was connected and who was not, and names `/trip-record travelers` and, where somebody
+was connected, `/trip-record unlink`. No file of the trip names the group.
 
 **5. The trip carries the name the person gave.** What was typed goes on the roster, and so into the
 traveller file's name and the group's page, and connecting changes none of them. A saved surname
@@ -172,11 +172,11 @@ means a person or a group; and two travellers with one name. The approval change
 comes after the trip's files, and no answer to that message counts as one.
 
 **So setup asks at most two questions before it writes anything, as today, and three where that
-message is needed.** Asking for the list puts *Who's going?* again, and is no new question. Anyone a
-reply makes clear goes on the roster. The rest is treated as an unanswered *Who's going?* is: setup
-invents no name and no count, and says what is unrecorded. A run nobody can answer stops at the
-first question it meets (`ADR-051`), so it connects nobody, and makes no trip where that message is
-needed.
+message is needed.** Asking for the list puts *Who's going?* again, and a bare *no* to that message
+puts it again once, because it does not say what is wrong. Neither is a new question. Anyone a reply
+makes clear goes on the roster. The rest is treated as an unanswered *Who's going?* is: setup invents
+no name and no count, and says what is unrecorded. A run nobody can answer stops at the first
+question it meets (`ADR-051`), so it connects nobody, and makes no trip where that message is needed.
 
 **7. Nothing is suggested from an earlier trip.** Setup opens no other trip's files and proposes no
 value. A person's lasting answers already carry over through their own record. When it has connected
