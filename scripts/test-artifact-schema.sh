@@ -480,9 +480,11 @@
 #        for its number (TW1); the template declares each derived line's inputs as § 3 states or
 #        derives them, the times each line shows, and the clauses that say how it reads them (TW2);
 #        and the write-ownership row, `fact`'s route and every citation beside the recompute name
-#        that rule (TW3); the surfaces the row change reconciled still say so (TW4); and the recorded
-#        plan of a trip with several stays follows the stays on its file (TW5). Text only,
-#        never behaviour. Each arm guards its population and has must-fire controls on a copy
+#        that rule (TW3); the surfaces the row change reconciled still say so (TW4); the recorded
+#        plan of a trip with several stays follows the stays on its file (TW5); and the rule for a
+#        change of lodging stands once, cited by four prompts and applied by that plan and its
+#        report (TW6, TW6P). Text only, never behaviour. Each arm guards its population and has
+#        must-fire controls on a copy
 #   AS   the answer sheets, examples/interview-conversations/sheets/: a sheet for each traveller
 #        code (AS0); every line parses and agrees with itself, the header with the README (AS1);
 #        one F line a field, a repeated field one an entry (AS2); every f-ref resolves (AS3);
@@ -40597,6 +40599,115 @@ tw5_ctl CTL-TW5-TRACK track "day 5's track taken out" 's/\n\*\*Parallel Track[^\
 TW5_ONE="$(grep -c '^\*Stay:\* ' "$ROOT/examples/data-architecture-demo/outputs/final-itinerary.md")"
 if [ "$TW5_ONE" = 0 ]; then PASS "TW5-ONE: the recorded plan of a trip with one stay, examples/data-architecture-demo, carries no *Stay:* item; CTL-TW5-MISSING shows the item is seen where it stands"
 else FAIL "TW5-ONE: examples/data-architecture-demo's plan carries $TW5_ONE *Stay:* item(s), where a trip with one stay carries none"; fi
+
+# ── TW6 — the rule for a change of lodging stands once, the prompts cite it, and the recorded plan and report apply it. ──
+# TW6 reads text: reference/data-model.md carries the section once, with its measure, and each prompt that plans, prices,
+# writes or judges a change names the section and puts no time of its own beside the name. TW6P reads the recorded example:
+# the plan's number is the count of days whose night has another stay than the last night that had one, by the publish
+# script's own reading (`bases`); its line for day 4 says the group chose that stay and its line for day 7 says unexplained,
+# with no line for another day and no amount of money on either; and the report warns of day 7 and not of day 4. A line may
+# wrap, and may give its day or its date. The first ground on it is its verdict, and the first block that is no list after
+# the lines ends them. The two verdicts are written here, because the trip file settles both: the group chose day 4's stay,
+# and day 7's is about ten minutes from the one before. A pass does not see a missing open decision for day 7, a wrong place
+# on a line, or a report whose action moves the day. Whether the words after a verdict are any good, and whether another
+# trip's journeys were weighed right, is a reader's to say.
+TW6_H='When a change of lodging is explained'
+TW6_OWED='4=chosen by the group|7=unexplained'
+TW6_D1='jun 10'
+# tw6_text <data model> <prompt>… — `ok <prompts>`, or the first fault.
+tw6_text() {
+  LC_ALL=C awk -v H="$TW6_H" -v NP="$(( $# - 1 ))" '
+    function bad(s) { if (f == "") f = s }
+    BEGIN { RS = "" }
+    FNR == 1 { nf++; P[nf] = FILENAME; sub(/.*\//, "", P[nf]) }
+    { gsub(/[ \t\n]+/, " ") }
+    nf == 1 { if (index($0, "## ") == 1) { on = ($0 == "## " H); h += on }; if (on && index($0, "more than 30 minutes nearer, each way,")) m++; next }
+    { while ((q = index($0, H)) > 0) { c[nf]++; x = substr($0, (q > 200) ? q - 200 : 1, 400 + length(H)); if (x ~ /([0-9] ?-?|half an |an |thirty |sixty )(minute|hour|min[^a-z])/) bad("number — " P[nf] " puts a time of its own beside the name of the rule"); $0 = substr($0, q + length(H)) } }
+    END {
+      if (h != 1 || m != 1) bad("rule — the section stands " h + 0 " time(s) and gives its measure " m + 0 " time(s), where once is owed")
+      for (i = 2; i <= NP + 1; i++) if (!c[i]) bad("citation — " (P[i] == "" ? "prompt " i - 1 : P[i]) " does not name the rule")
+      print (f == "") ? "ok " NP : f
+    }' "$@"
+}
+# tw6_plan <plan> <report> — `ok <changes>`, or the first fault.
+tw6_plan() {
+  { [ -r "$1" ] && [ -r "$2" ]; } || { printf 'population — no recorded plan and report'; return 0; }
+  LC_ALL=C awk -v B="$TW5_B" -v OWED="$TW6_OWED" -v D1="$TW6_D1" '
+    function bad(s) { if (f == "") f = s }
+    function num(s) { s = substr(s, RSTART, RLENGTH); gsub(/[^0-9]/, "", s); return s + 0 }
+    function day(s,   m) { m = substr(D1, 1, 3); if (match(s, /(^|[^a-z])day [0-9]+/)) return num(s)
+      if (match(s, "[0-9]+(st|nd|rd|th)? (of )?" m) || match(s, m "[a-z.]* [0-9]+")) return num(s) - substr(D1, 5) + 1; return 0 }
+    function ground(s,   i, n, g, p, at, b) { n = split("chosen by the group|forced|shorter journeys|unexplained", g, "|"); for (i = 1; i <= n; i++) { p = index(s, g[i]); if (p && (!at || p < at)) { at = p; b = g[i] } } G = at; return b }
+    function item(   s, d, g, li) {
+      s = tolower(I); I = ""; sub(/^[ \t]*[*][ \t]+/, "- ", s); li = (s ~ /^[ \t]*(-|[0-9]+[.)]) /); gsub(/\*/, "", s); gsub(/[ \t]+/, " ", s); sub(/^[ \t#]*(-|[0-9]+[.)])?[ \t]*/, "", s)
+      if (nf == 1 && index(s, "changes of lodging") == 1) { nl++; sub(/^[^0-9]*/, "", s); sub(/[^0-9].*/, "", s); got = s; return }
+      if (nf == 1 && nl && li && s !~ /(not a|no) change of lodging/ && (g = ground(s)) != "" && (d = day(substr(s, 1, G)))) { ng++; L[d] = g; if (!(d in C)) bad("line — day " d " changes no lodging in the trip file, and the overview gives it a line")
+        if (s ~ /[$]|\342\202\254|\302\243|[0-9] ?eur/) bad("money — the line for day " d " holds an amount") }
+      if (nf == 2 && !done && s ~ /^\[?[cwn][0-9]+\]?/ && index(s, "unexplained change of lodging")) { nr++; d = day(s); sub(/^\[/, "", s); R[d] = R[d] substr(s, 1, 1) } }
+    BEGIN { n = split(B, a, "|"); for (i = 1; i <= n; i++) if (match(a[i], /^night [0-9]+: [A-Z]/)) { split(a[i], w, /[: ]+/); if (p != "" && w[3] != p) { C[w[2] + 0] = 1; nc++ }; p = w[3] }
+      k = split(OWED, o, "|") }
+    FNR == 1 { item(); nf++; done = 0 }
+    nf == 1 && /^\*\*Day [0-9]/ { item(); done = 1 }
+    nf == 1 && ng && I == "" && /[^ \t]/ && !/^[ \t]*([-*]|[0-9]+[.)])[ \t]/ { done = 1 }
+    nf == 2 && /^#/ && tolower($0) ~ /remediation/ { item(); done = 1 }
+    nf == 1 && done { next }
+    /^[ \t]*$/ { item(); next }
+    /^[ \t]*([-*]|[0-9]+[.)])[ \t]/ || /^#/ || /^\*\*\[?[CWN][0-9]/ || tolower($0) ~ /^[*]*changes of lodging/ { item() }
+    { I = I " " $0 }
+    END {
+      item()
+      if (nc != k || k < 1) bad("population — the trip file has " nc + 0 " change(s), where " k + 0 " are owed a verdict")
+      if (nl != 1) bad("count — the overview carries " nl + 0 " number(s) of changes, where one is owed")
+      if (got != nc "") bad("count — the plan says [" got "], and the trip file has " nc + 0)
+      for (i = 1; i <= k; i++) {
+        d = o[i] + 0; v = substr(o[i], index(o[i], "=") + 1); if (v == "unexplained") nu++
+        if (!(d in C)) bad("population — day " d " changes no lodging in the trip file")
+        if (L[d] != v) bad("line — day " d " is given [" L[d] "], where [" v "] is owed")
+        if (R[d] != (v == "unexplained" ? "w" : "")) bad("report — day " d " is " v ", and the report has " (R[d] == "" ? "no finding" : "a finding") " for it")
+      }
+      if (nr != nu) bad("report — " nr + 0 " finding(s) of an unexplained change, where " nu + 0 " are owed")
+      print (f == "") ? "ok " nc : f
+    }' "$1" "$2"
+}
+TW6_D="$ROOT/reference/data-model.md"; TW6_A=("$ROOT/agents/03-scheduling.md" "$ROOT/agents/04-transport.md" "$ROOT/agents/05-hub-planner.md" "$ROOT/agents/06-validator.md")
+TW6_V="$(tw6_text "$TW6_D" "${TW6_A[@]}")"
+case "$TW6_V" in
+  'ok '*) PASS "TW6: reference/data-model.md § $TW6_H stands once and gives its measure once, and each of the ${TW6_V#ok } prompts that plan, price, write or judge a change of lodging names it and puts no time beside the name" ;;
+  *) FAIL "TW6: ${TW6_V}. The rule has one home, reference/data-model.md § $TW6_H, and a prompt cites it and never restates it" ;;
+esac
+TW6_V="$(tw6_plan "$TW_EX/outputs/final-itinerary.md" "$TW_EX/outputs/validation-report.md")"
+case "$TW6_V" in
+  'ok '*) PASS "TW6P: the recorded plan of examples/three-stay-demo gives its number of lodging changes, ${TW6_V#ok }, as the trip file has them, and says which is explained; the recorded report warns of the other and of no more" ;;
+  *) FAIL "TW6P: ${TW6_V}. The plan and the report under examples/three-stay-demo/outputs/ are owed what reference/data-model.md § $TW6_H gives. They are recorded by running the agents, as the example's README says, and never repaired by hand" ;;
+esac
+# The controls. TW6's change a copy of the tree's own files. TW6P's change a small plan and report written here, so its reader
+# is proven whether or not the run is recorded.
+TW6_FP="$TW_WORK/tw6-plan.md"; TW6_FR="$TW_WORK/tw6-report.md"
+printf '%s\n' '**TRIP OVERVIEW**' 'Four people, nine days.' '' '*Changes of lodging:* 2' '- Day 4, June 13, Ljubljana to Bled, north shore: chosen by the group — two days of shorter drives' '- Day 7, June 16, Bled, north shore to Bled, south shore: unexplained — no gain on file' '' '**Day 1 — June 10 — Thursday — A day**' > "$TW6_FP"
+printf '%s\n' '### Warnings' '' '**[W1] — Unexplained change of lodging — Day 7 — Bled, south shore**' '- **Finding:** x' > "$TW6_FR"
+# tw6_ctl <id> <fault owed> <what changed> <file changed: d, h, p or r> <perl substitution>
+tw6_ctl() {
+  local c="$TW_WORK/$1.md" src v must="MUST FIRE"
+  case "$4" in d) src="$TW6_D" ;; h) src="${TW6_A[2]}" ;; p) src="$TW6_FP" ;; *) src="$TW6_FR" ;; esac
+  perl -0pe "$5" "$src" > "$c" 2>/dev/null
+  case "$4" in d) v="$(tw6_text "$c" "${TW6_A[@]}")" ;; h) v="$(tw6_text "$TW6_D" "${TW6_A[0]}" "${TW6_A[1]}" "$c" "${TW6_A[3]}")" ;; p) v="$(tw6_plan "$c" "$TW6_FR")" ;; *) v="$(tw6_plan "$TW6_FP" "$c")" ;; esac
+  [ "$2" = ok ] && must="MUST NOT FIRE"
+  if [ -s "$c" ] && ! cmp -s "$src" "$c" && [ "${v%% *}" = "$2" ]; then PASS "$1: $must — $3 in a copy, and the reader says '$v'"
+  else FAIL "$1: $must — $3 in a copy (copy differs: $(cmp -s "$src" "$c" && echo no || echo yes)); the reader said '$v' where '$2' is owed"; fi
+}
+tw6_ctl CTL-TW6-RULE rule "the rule's measure taken out" d 's/more than\s+30 minutes\s+nearer/nearer/'
+tw6_ctl CTL-TW6-CITE citation "the hub prompt's mentions of the rule taken out" h 's/When a change of lodging is explained/the rule/g'
+tw6_ctl CTL-TW6-NUMBER number "a time of its own written beside the hub prompt's citation" h 's/("When a change of lodging is explained"\.)/$1 Over 60 minutes counts./'
+tw6_ctl CTL-TW6P-COUNT count "the plan's number put to 1" p 's/(lodging:\* )2/${1}1/'
+tw6_ctl CTL-TW6P-LINE line "day 7's change called shorter journeys" p 's/unexplained/shorter journeys/'
+tw6_ctl CTL-TW6P-QUIET report "the report's one finding taken out" r 's/\n\*\*\[W1\][^\n]*//'
+tw6_ctl CTL-TW6P-OVER report "a finding on day 4 added" r 's/$/\n**[W2] — Unexplained change of lodging — Day 4 — Bled, north shore**\n/'
+tw6_ctl CTL-TW6P-OTHER ok "a warning of another type on day 7 added" r 's/$/\n**[W2] — Changes of lodging misstated — Day 7 — Bled, south shore**\n/'
+tw6_ctl CTL-TW6P-WORDS ok "the lines worded another way" p 's/Day 4, June 13, /Day 4 (Sun, Jun 13): /; s/unexplained — /**Unexplained** — /; s/lodging:\* 2/lodging:* 2 in nine days/'
+tw6_ctl CTL-TW6P-WRAP ok "the lines wrapped and dated, as a recorded plan may write them," p 's/ chosen by/\n  chosen by/; s/- Day 7, June 16/- Wed, June 16/'
+tw6_ctl CTL-TW6P-DATED ok "the finding headed by its date" r 's/Day 7/Wednesday 16 June/'
+tw6_ctl CTL-TW6P-EXTRA line "a line for day 5 added" p 's/(no gain on file\n)/$1- Day 5, June 14, Bled to the hut: chosen by the group — sunrise\n/'
+tw6_ctl CTL-TW6P-AFTER ok "another list after the changes" p 's/(no gain on file\n)/$1\n**CONSTRAINTS**\n- Day 5: an early start, forced by the hut booking\n/'
 
 # ── TW4 — the surfaces the row change reconciled still say so. ──
 # The population is every tracked markdown file outside the records (`reference/adr/`, `CHANGELOG.md`)
