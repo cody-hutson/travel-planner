@@ -176,7 +176,8 @@ a date in that set, or takes one off it, re-derive those lines for the streams
 whose own date it touched, `VERIFY` streams included. This narrows the sentence
 above rather than replacing it: outside this class, every other row stands.
 
-**RESEQUENCING:** No new output unless day trip logistics change.
+**RESEQUENCING:** No new output unless day trip logistics change, or
+§ *Point-to-Point Transit Matrix* asks for the journeys of a change of lodging.
 
 ## Input
 
@@ -238,8 +239,8 @@ Read trip-context.md fully before producing output. Read in this order:
    re-run needs, and the note is their only source. Where the notes name no
    such change, this is not a move-triggered run
 9. `outputs/final-itinerary.md`, where it exists and the trip changes lodging — the
-   anchor event of each day that starts or ends at a stay reached, for § *Point-to-Point
-   Transit Matrix*, and nothing else
+   anchor event of each day that starts or ends at a stay reached, and on `RESEQUENCING`
+   of every day, for § *Point-to-Point Transit Matrix*, and nothing else
 
 **Versioned artifacts.** Every artifact you read may carry a `schema-version`.
 Apply the tolerant-read rule exactly as stated in `reference/data-architecture.md`
@@ -559,7 +560,8 @@ starts or ends at the stay reached, from that stay and from every stay the group
 before it. Where those days are not planned yet, take the possible day trips instead. Give
 them only for a change that `reference/data-model.md` → "When a change of lodging is explained"
 judges by its journeys. `ITERATION` prices them too, where the change touches a stay or one of
-those days, or where the dispatch names the journey.
+those days, or where the dispatch names the journey. `RESEQUENCING` prices them to every anchor
+event of the plan, because the new order is not made yet.
 
 | Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag |
 |--------------------|------|-------------------------|--------------------|

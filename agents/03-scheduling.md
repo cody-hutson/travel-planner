@@ -418,7 +418,8 @@ is never a reason to overwrite one.
 
 ### Destination Scheduling Profile
 4-5 sentences. Geographic structure, transit realities, climate frame,
-local time culture, and key scheduling risks for this specific group.
+local time culture, key scheduling risks for this specific group, and a stay
+worth suggesting, where there is one.
 Operational context for the hub — not promotional.
 
 ### Jet Lag & Travel Fatigue Model
