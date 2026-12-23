@@ -1,6 +1,6 @@
 # ADR-063: What trip setup reads from the people library — names, no answers
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-22)
 - **Deciders:** repo maintainer
 - **Driving work:** #2788, under #2780, in the *Whether trip setup may offer the people already
   saved is decided, and the offer is built if it may* milestone. On 2026-12-22 the operator ruled
