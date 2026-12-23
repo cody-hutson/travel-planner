@@ -205,6 +205,7 @@ record until the change that lands the held one.
 060       ADR-060-where-a-trips-own-look-is-made.md
 061       ADR-061-what-a-page-writer-can-come-to-hold.md
 062       ADR-062-where-a-trips-shape-is-chosen.md
+063       ADR-063-what-trip-setup-reads.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
@@ -258,6 +259,7 @@ so each group stays in number order.
 | [ADR-028](ADR-028-derived-planning-day-block-owners.md) | Owners for the derived planning-day blocks — the trip window to the verb that records its inputs, and each traveller's window to a presence file the reconciler rebuilds | Accepted |
 | [ADR-049](ADR-049-what-a-rebuild-owes.md) | What a rebuild owes — bound 5 read per unit: a unit no surviving input can rebuild is preserved or named before the write, and erasure is the bound's one exception | Accepted |
 | [ADR-054](ADR-054-a-roster-row-names-what-its-agent-writes.md) | A roster row names what its agent writes — the enrichment row's `Output File` cell names the presence file, superseding ADR-028 Decision 4 in part | Accepted |
+| [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md) | Where a trip's shape is chosen — a step of its own before the plan, settled once four facts are stated | Accepted |
 
 ### The published site and the publish path
 

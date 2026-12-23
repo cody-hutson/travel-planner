@@ -3,6 +3,43 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.91.0] — 2026-12-22 — Where a trip's overall shape is chosen is decided
+
+**This release lands one decision record and builds nothing.** No command, agent, template or check
+changes, and `/trip plan` runs after this release as it ran before it. Nothing in your trips changes
+with this version.
+
+`reference/adr/ADR-062-where-a-trips-shape-is-chosen.md` decides how a person will settle the overall
+shape of a trip before its days are planned: its dates, its length, whether they fly or drive, and
+where they sleep in what order. It lands `Proposed`. What it decides:
+
+- **Where.** In a step of its own, with its own command, between a chosen destination and the
+  day-by-day plan. It adds no mode.
+- **What the person sees.** A few whole trips that really differ, compared on the same facts, each with
+  its cost, its changes of stay and its trade-off, and one the step recommends. They pick one, combine
+  two, turn them all down, or say "you choose".
+- **What settled means.** All four facts are stated on the trip's own record. They need not be booked. A
+  person who already knows them states them in one act and sees no options.
+- **Where it is kept.** The options go in one file that is never shown on the group's page. The
+  choice goes in the trip's own record, each fact in one place, and the reason goes in the trip log.
+  An idea turned down is not offered again unless its reason has changed.
+- **What changes a settled shape.** Only the person. A replan or a reorder keeps to it.
+
+**The honest limits.** Once this is built, `/trip plan` will stop on a trip in DISCOVERY or
+ENRICHMENT until all four facts are stated, in an unattended run too. That includes a trip with its
+flights booked and nowhere to sleep stated. The stop will say what is missing and how to go on, and
+it may not ship before the step that clears it. `/trip replan` and `/trip reorder` will stop in the
+same way where there is no plan to change, and a new date or stay will be recorded before a replan
+uses it. Two gaps stay open after the destination changes: a flight or stay still booked for the old
+place counts as stated, and `/trip replan` and `/trip reorder` can still work from the old place's
+plan and are not stopped. How a trip records several stays or a drive is decided separately. How
+many options are a few, and whether the group sees them before the pick, are left open.
+
+**Size fence.** Read against `v0.90.0`, `CH_EMIT=growth ./scripts/test-corpus-hygiene.sh` lists
+no row raised, new, lowered or dropped, and no file owes a row it lacks. `ADR-062` carries no row: at
+19,931 bytes it stands beneath the 20,000-byte on-demand floor. `reference/adr/README.md` grew 174
+bytes to 30,626, beneath its row of 31,148.
+
 ## [0.90.0] — 2026-12-22 — The personal-data and publish checks grade every commit and every shape they declared
 
 **An open publish finds private values it used to miss, and a need you note in the roster stays off
