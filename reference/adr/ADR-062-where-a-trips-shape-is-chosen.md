@@ -1,6 +1,6 @@
 # ADR-062: Where a trip's shape is chosen — a step of its own before the plan, settled once four facts are stated
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-22)
 - **Deciders:** repo maintainer
 - **Driving work:** #2787, under #2781, in the *Where a trip's overall shape is chosen is decided*
   milestone. The operator approved #2781 on 2026-12-21.
