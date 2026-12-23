@@ -17598,6 +17598,7 @@ ex_pd_wd() { # one verdict — a weekday-inconsistent Arrives: holds on Departs:
   fi
 }
 ex_m_first() { _PD_PROG="$(s33_sub "$_PD_PROG" 'join(", ", @miss)' '$miss[0]')"; }
+ex_m_last() { _PD_PROG="$(s33_sub "$_PD_PROG" '($base->(0), $base->($diff - 1))' '($base->(0), $base->(0))')"; }
 ex_m_msg() { s39_srcrw _gate_migration_hold '${pd#underivable } cannot be read' 'an input cannot be read'; }
 ex_m_tz() { _PD_PROG="$(s33_sub "$_PD_PROG" 'else { push @lines, "- **Timezone delta:** [Origin TZ]' 'else { 0 and push @lines, "- **Timezone delta:** [Origin TZ]')"; }
 
@@ -18060,7 +18061,8 @@ S39-PDu-msg-mut|the unreadable trip-context.md hold naming /trip-record as its e
 S39-KM-mut|the keys hold not reading its cause|s39_m_km|s39_km
 EX-PD-first-mut|the hold naming only the first input the rule cannot read|ex_m_first|ex_pd_tk
 EX-PD-msg-mut|the hold naming no input|ex_m_msg|ex_pd_tk
-EX-PD-tz-mut|the timezone line that cannot be recomputed omitted|ex_m_tz|ex_pd_so'
+EX-PD-tz-mut|the timezone line that cannot be recomputed omitted|ex_m_tz|ex_pd_so
+EX-PD-last-mut|the last night read at the stay of the first night|ex_m_last|ex_pd_ts'
 s39_undefined() { # -> the first subject this group mutates that is not defined, or nothing
   local f
   for f in migration_read migration_apply staged_record_resolve erasure_snapshot erasure_carry_check erasure_carry_over \
