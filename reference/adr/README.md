@@ -311,6 +311,7 @@ so each group stays in number order.
 | [ADR-016](ADR-016-reusable-groups.md) | Reusable groups — a second cross-trip store, a one-directional membership edge, and an expansion that leaves no residue | Accepted |
 | [ADR-017](ADR-017-derived-trip-history.md) | Derived trip history — a resolution rather than a record, a match the operator makes, and a suggestion that is never written | Accepted |
 | [ADR-027](ADR-027-post-trip-preference-memory.md) | Post-trip preference memory — outcomes resolved where they were measured, a group view over the trips the operator confirms, one durable dislike field, and no group slot | Accepted |
+| [ADR-063](ADR-063-what-trip-setup-reads.md) | What trip setup reads from the people library — names, no answers | Proposed |
 
 ### Travellers, intake and the interview
 

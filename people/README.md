@@ -203,8 +203,12 @@ traveller; the trip simply answers everything itself, exactly as it did before t
 store existed. Nothing requires a person to have a record, and a first trip never
 needs one.
 
-**`/trip-record link <name> <person-id>` writes that line, and it shows you the
-consequence first.** Adding a reference changes which source a field is planned from,
+**Setting up a new trip can write that line for you.** `/trip-new` offers the people and
+groups you have saved, by name, and connects the ones you say yes to. It reads a person's
+record no further than its title line, and shows nothing from it but the name.
+
+**On a trip you already have, `/trip-record link <name> <person-id>` writes it, and it shows
+you the consequence first.** Adding a reference changes which source a field is planned from,
 so before it writes anything the command surveys the difference: every field whose
 value or whose disposition the link would change, each with **both** values side by
 side — what this trip says now, and what the record says. Where the survey finds

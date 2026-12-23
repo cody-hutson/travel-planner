@@ -93,8 +93,11 @@ names from a small named party does not stop it identifying anybody.
 
 ## Expanding a group onto a trip
 
-**`/trip-record group-expand <group-id>` puts the group's members on the trip you are working on**,
-each linked to their own record exactly as if you had added them one at a time. It shows you what
+**Name a group while you are setting up a new trip, and `/trip-new` puts its members on it**: it says
+who is in the group, asks whether everyone is coming, and connects those who are on one approval.
+
+**`/trip-record group-expand <group-id>` puts the group's members on a trip you already have**, each
+linked to their own record exactly as if you had added them one at a time. It shows you what
 the expansion would change before it writes anything, one line per member, and takes a single
 confirmation.
 
