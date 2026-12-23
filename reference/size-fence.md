@@ -63,7 +63,7 @@ same reader. Rows stand in byte order of the path.
 # ceiling  path
 97553      CLAUDE.md
 22215      CONTRIBUTING.md
-82813      agents/00-enrichment.md
+91467      agents/00-enrichment.md
 26506      agents/01-activities.md
 32180      agents/02-food.md
 39526      agents/03-scheduling.md
@@ -103,6 +103,7 @@ same reader. Rows stand in byte order of the path.
 78668      reference/adr/ADR-045-interview-conversation-conduct.md
 96483      reference/adr/ADR-046-interview-rating-and-engagement-record.md
 27702      reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md
+23883      reference/adr/ADR-065-a-trip-can-hold-several-stays.md
 31148      reference/adr/README.md
 147099     reference/data-architecture.md
 246314     reference/data-model.md
@@ -117,6 +118,7 @@ same reader. Rows stand in byte order of the path.
 118008     skills/trip/SKILL.md
 22014      templates/person-intake.template.md
 22110      templates/traveler-intake.template.md
+24539      templates/trip-context.template.md
 ```
 
 ## The verb-body line budget — recorded, not enforced

@@ -69,6 +69,9 @@ All other days are locked."]
 - **Confirmation code(s):** [Airline / hotel / rail confirmation codes]
 
 ### Outbound
+> Write a leg's day as soon as it is known; its time can follow. A journey only being weighed
+> is a note, not a leg.
+
 - **Leg 1:** [Origin airport code] -> [Connecting airport code]
   - Flight: [#] | Departs: [Day, Date, Time TZ] | Arrives: [Day, Date, Time TZ]
 - **Leg 2:** [Connecting airport code] -> [Destination airport code]
@@ -121,26 +124,53 @@ All other days are locked."]
 > the engine's own template and never from this copy: it recomputes a line in the act
 > that records a change to one of the inputs declared for it here, by the derivation
 > stated with them, and leaves every other line as it stands.
-> - *Arrival day* ← the last `### Outbound` leg's `Arrives:`, and `Check-in time:`. Its
->   date is that `Arrives:` date, and it shows that leg's arrival time and the check-in
->   time.
+> - *Arrival day* ← the last `### Outbound` leg's `Arrives:`, and `Check-in time:`, `Stay dates:`
+>   and `Who stays here:`. Its date is that `Arrives:` date, and it shows that leg's arrival time
+>   and the check-in time.
 > - *Full planning days* ← the `Arrives:` and `Departs:` dates the lines around it take:
 >   the days after the one and before the other, and how many there are.
-> - *Departure day* ← the first `### Return` leg's `Departs:`, and `Check-out time:`. Its
->   date is that `Departs:` date, and it shows that leg's departure time and the check-out
->   time. The hotel-departure time is not an input.
-> - *Total* ← `Arrives:`, `Check-in time:`, `Departs:` and `Check-out time:`, every input
->   of the lines above it: the full days, the arrival and departure days as two partial
->   days, and their sum.
+> - *Departure day* ← the first `### Return` leg's `Departs:`, and `Check-out time:`, `Stay dates:`
+>   and `Who stays here:`. Its date is that `Departs:` date, and it shows that leg's departure time
+>   and the check-out time. The word after the departure time is how the leg's line opens, in lower
+>   case: `flight`, or `drive` for a journey by road. The hotel-departure time is not an input.
+> - *Total* ← `Arrives:`, `Check-in time:`, `Departs:`, `Check-out time:`, `Stay dates:` and
+>   `Who stays here:`, every input of the lines above it: the full days, the arrival and departure
+>   days as two partial days, and their sum.
 > - *Timezone delta* ← the zone annotations of the first `### Outbound` leg's `Departs:`
 >   and the last one's `Arrives:`, and nothing else in those values: from the first zone to
 >   the second, the hours between them and the direction. It is computed only where both
 >   annotations carry an explicit UTC offset; where an annotation it did not change carries
 >   none, the line is not recomputable and that annotation is the input named.
 >
+> **Whose check-in and check-out.** The check-in is that of the base of the night of the
+> `Arrives:` date, and the check-out that of the base of the night before the `Departs:` date.
+> Only a group stay, one that names no one under `Who stays here:`, can be a base. A stay
+> covers a night when its check-in date is on or before that date and its check-out date
+> after it; the only group stay covers every night until it is given dates. Where several
+> cover one night, the base is the one with the most nights, then the earlier check-in date,
+> then the earlier letter. Where the trip has a stay and that night has no base, or its base's
+> dates begin before the `Arrives:` date or end after the `Departs:` date, the line says
+> `no group check-in recorded for that day` or `no group check-out recorded for that day`.
+> Booking status chooses nothing.
+>
+> **What is read as a stay.** The lines straight under `## Accommodation` are Stay A. A further
+> stay is a `#### Stay <letter>` block, from B on, under `### Additional stays`, with its lines at
+> the left margin. A further stay written in any other shape or place, or anything else answered
+> in that part, cannot be read: neither the arrival line nor the departure line is worked out,
+> and the heading or the line is named. While Stay A is the only stay, its own lines in another
+> shape, and a second name below its first, are passed over.
+>
+> **A time not known yet.** A day needs only its date. Where a leg gives a day and no time, or
+> a check-in or check-out time holds its bracket, an em dash or nothing, or no stay is
+> recorded, or one of several group stays has no dates, the line is worked out and keeps the
+> bracket below in that time's place. A value nobody can read governs: its line is not worked
+> out.
+>
 > A leg's `Departs:` and `Arrives:` are read in the shape its flight line declares,
-> `[Day, Date, Time TZ]`; `Check-in time:` and `Check-out time:` are read as the clock time
-> their value opens with. A derived line writes a date as the month's three-letter name,
+> `[Day, Date, Time TZ]`, or as its day and date alone; `Check-in time:` and `Check-out time:`
+> are read as the clock time their value opens with; `Stay dates:` is read as two dates and
+> the count of nights between them, or as a count and `dates not set`; and `Who stays here:`
+> is read as roster names. A derived line writes a date as the month's three-letter name,
 > the day and the weekday in brackets. A value in none of these shapes is not an input this
 > block can read.
 >

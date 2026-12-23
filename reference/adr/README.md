@@ -207,6 +207,7 @@ record until the change that lands the held one.
 062       ADR-062-where-a-trips-shape-is-chosen.md
 063       ADR-063-what-trip-setup-reads.md
 064       ADR-064-one-trip-skill.md
+065       ADR-065-a-trip-can-hold-several-stays.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
@@ -261,6 +262,7 @@ so each group stays in number order.
 | [ADR-049](ADR-049-what-a-rebuild-owes.md) | What a rebuild owes — bound 5 read per unit: a unit no surviving input can rebuild is preserved or named before the write, and erasure is the bound's one exception | Accepted |
 | [ADR-054](ADR-054-a-roster-row-names-what-its-agent-writes.md) | A roster row names what its agent writes — the enrichment row's `Output File` cell names the presence file, superseding ADR-028 Decision 4 in part | Accepted |
 | [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md) | Where a trip's shape is chosen — a step of its own before the plan, settled once four facts are stated | Accepted |
+| [ADR-065](ADR-065-a-trip-can-hold-several-stays.md) | A trip can hold several stays, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 in part | Proposed |
 
 ### The published site and the publish path
 
@@ -279,9 +281,9 @@ so each group stays in number order.
 | [ADR-037](ADR-037-group-snapshot.md) | The group snapshot — what travellers share with the group before a plan, whose it is, who writes it, and where it shows | Accepted |
 | [ADR-038](ADR-038-contact-emergency-group-visibility.md) | Contact and emergency information on the private site — what the group sees, the emergency contact as a third party, and the carrier | Accepted |
 | [ADR-050](ADR-050-reading-by-shape-as-a-fourth-arm.md) | Reading by shape as a fourth arm — the published projection the guard before 0.60.0 wrote, kept beside the one that replaced it, read and credited last, and named by a fourth projection value, superseding ADR-008 Decisions 3 and 4 in part | Accepted |
-| [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md) | A body ends where the browser ends it — the visible and joined readings of a script or style body ended at the browser's end tag, kept beside the readings that end it at the exact tag, read and credited after every earlier arm, and named by two further projection values, superseding ADR-050 Decisions 1, 2 and 3 in part | Accepted |
+| [ADR-052](ADR-052-a-body-ends-where-the-browser-ends-it.md) | A body ends where the browser ends it — two readings that end a script or style body there, added and credited after the four, with two more projection values, superseding ADR-050 Decisions 1, 2 and 3 in part | Accepted |
 | [ADR-055](ADR-055-a-publish-stands-on-the-live-site-and-runs-alone.md) | A publish stands on the live site and runs alone — the key is checked against the page the site serves, a failed rotation is finished only while its marker names the key file and the page, and the commands on one trip run under a per-trip lock | Accepted |
-| [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) | The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, and the joined reading over it with the elements its Decision 5 names written out, kept beside the six, read and credited after them, and named by a seventh, an eighth and a ninth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part | Accepted |
+| [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) | The guard reads the page as a browser tokenizes it — three readings of the browser-read copy, added and credited after the six, with three more projection values, superseding ADR-052 Decisions 1, 2 and 3 in part | Accepted |
 | [ADR-060](ADR-060-where-a-trips-own-look-is-made.md) | Where a trip's own look is made — a step of its own once the trip has a destination, its people and a plan mode; the organizer picks the look, it freezes at the pick, and once a destination is chosen the site is built in no other | Accepted |
 | [ADR-061](ADR-061-what-a-page-writer-can-come-to-hold.md) | What a page writer can come to hold — the passport and documents values leave the traveller model, a step that writes or feeds a file the site build reads opens only what it is named, and a step whose limit is not in force stops, superseding ADR-015 Decision 5 in part | Accepted |
 

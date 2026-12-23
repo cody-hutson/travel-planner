@@ -1644,6 +1644,8 @@ writes "the hotel" picks the stay by this sentence and by no words of its own:
   reader to the stays and legs themselves.
 - **`Booking status:` and the order the stays are written in** decide none of this.
 
+`reference/adr/ADR-065-a-trip-can-hold-several-stays.md` § 2 records the decision.
+
 ---
 
 ## When a change of lodging is explained
@@ -1703,7 +1705,8 @@ member whose entry carries `[THIRD-PARTY]`, whether or not that member holds a r
 - `- **Window basis:**` and `- **Origin basis:**` — one warrant token each, in a code span.
   `Window basis` governs the window and the count; `Origin basis` governs the delta.
 - `- **Effective window (local):**` — under `ASSERTED-DIFFERENT`,
-  `<Mon> <D>, ~<time> – <Mon> <D>, ~<time>`.
+  `<Mon> <D>, ~<time> – <Mon> <D>, ~<time>`. A day stated with no time keeps its day, with `[time]`
+  where the time would stand.
 - `- **Full + partial:**` — under `ASSERTED-DIFFERENT`, `<N> full + <N> partial`.
 - `- **Timezone delta:**` — under `ASSERTED-DIFFERENT`,
   `<origin zone> to <destination zone> = <+/- N hrs>, <eastbound or westbound>`. An origin sharing
@@ -1734,6 +1737,9 @@ re-derived. Only `ASSERTED-DIFFERENT` carries a value.
   legs and the trip dates into local instants. It keeps those instants as resolved, a date outside
   the trip-day set included, because transport reads it to tell who is not on their origin's
   booking.
+- **Check-in and check-out** — the check-in of the stay where this traveler sleeps on the night of their
+  own arrival, and the check-out of the one where they slept the night before they leave, by § *Which
+  stay a night is spent at*. Where there is none, the leg alone bounds the day.
 - **Full + partial** — counted over days of the trip-day set only: § *Presence* binds that a window
   reaching outside that set does not extend it. A trip day the window covers whole is a full day;
   a trip day it reaches for part of — the day of the traveler's own arrival, from that instant or
@@ -1747,14 +1753,14 @@ re-derived. Only `ASSERTED-DIFFERENT` carries a value.
 traveler's window when a line above is derived from it, whichever source its value composes from
 (`CLAUDE.md` § *Rules over an enumeration*). Each member's composed `Leaving from:` and
 `Arrive / leave:` are today's examples, beside the `## Group` roster, whether a member has a
-profile at all, `### Additional origins`, the anchor legs, the trip dates, and `Check-in time:` and
-`Check-out time:`. A change to one is rebuilt into the file on the next reconciler pass; a change
+profile at all, `### Additional origins`, the anchor legs, the trip dates, and each stay's `Check-in time:`,
+`Check-out time:`, `Stay dates:` and `Who stays here:`. A change to one is rebuilt into the file on the next reconciler pass; a change
 to any other label leaves it as it stood.
 
 **The allowlist bound.** An entry carries its heading and the lines above, and nothing else drawn
 from any per-traveler source: no facet, no `Passport`, no `Documents`, no engagement value and no
-need text. An `ASSERTED-DIFFERENT` statement that does not resolve to instants takes the line's
-bracketed placeholder, and the reconciler raises a `VERIFY` in the traveler model's
+need text. An `ASSERTED-DIFFERENT` statement that gives a day and no time keeps the day, and one that gives
+no day takes the line's bracketed placeholder. For either, the reconciler raises a `VERIFY` in the traveler model's
 `## Update signals` block that names the field label and never quotes the statement; a statement's
 text is never written onto a window line.
 

@@ -39998,7 +39998,7 @@ fi
 #   TW1  the standing clause carries § 7's rule exactly once, verbatim but for its number, as rule
 #        2's fourth admitted shape, in a numbering that runs without a gap;
 #   TW2  the template's trip-window note declares each derived line's inputs by label, each line's
-#        being the set ADR-028 § 3 states for it or derives by reference; every time a derived line
+#        being the set the stays record § 3 states for it or derives by reference; every time a derived line
 #        shows is one its entry says it shows; every label resolves in the template; the departure
 #        line carries no hotel clause (D-9); and the note reads each leg value in the one shape the
 #        template's `Flight:` lines declare and each check time as a clock time, in a sentence of its
@@ -40030,6 +40030,7 @@ echo "── Group TW — the trip window's recompute rule, its declaration and 
 TW_WORK="$WORK/tw"; mkdir -p "$TW_WORK"
 TW_ADR="$ROOT/reference/adr/ADR-028-derived-planning-day-block-owners.md"
 TW_A59="$ROOT/reference/adr/ADR-059-the-declared-approvers-approve-the-plan-only.md"
+TW_ST=""; for TW_F in "$ROOT"/reference/adr/ADR-*-a-trip-can-hold-several-stays.md; do TW_ST="$TW_F"; done
 TW_SK="$ROOT/skills/trip-record/SKILL.md"
 TW_TP="$ROOT/templates/trip-context.template.md"
 TW_CH="$ROOT/CLAUDE.md"
@@ -40150,7 +40151,7 @@ fi
 #   ENTRY <name> <labels>       a `> - *<name>* ←` entry and the backticked labels ending in `:` it names
 #   UNRES <entry> <label>       a label no line outside the block's quotes carries
 #   DEP <n> <hotel>             derived lines named `Departure day`, and how many of them say `hotel`
-#   ADR <line> <n> <labels>     ADR-028 § 3's arrival and departure bullets: found n times, their labels
+#   ADR <line> <n> <labels>     the stays record § 3's arrival and departure bullets: found n times, their labels
 #   ADRREF <line> <n> <worded>  § 3's full-days and total bullets: found n times, and whether each still
 #                               states its inputs by the reference the arm derives them from
 #   SHOWN <line> <times>        the `[… time]` placeholders a derived line shows
@@ -40256,39 +40257,39 @@ tw2_verdict() {
       if (bare != "") { print "inputs — entry(ies)" bare " name no backticked input label"; exit }
       if (un != "") { print "unresolved —" un " occur(s) on no line of the template outside the block'"'"'s quotes"; exit }
       if (dep != 1 || hot != 0) { print "D-9 — " dep + 0 " Departure day line(s), " hot + 0 " carrying a hotel clause, where one and none are owed"; exit }
-      if (an["arrival"] != 1 || an["departure"] != 1) { print "oracle — ADR-028 § 3 carries " an["arrival"] + 0 " arrival and " an["departure"] + 0 " departure bullet(s), where one each is owed"; exit }
-      if (srt(el["Arrival day"]) != srt(al["arrival"])) { print "under-declared — entry `Arrival day` names [" el["Arrival day"] "] and ADR-028 § 3 names [" al["arrival"] "]"; exit }
-      if (srt(el["Departure day"]) != srt(al["departure"])) { print "under-declared — entry `Departure day` names [" el["Departure day"] "] and ADR-028 § 3 names [" al["departure"] "]"; exit }
-      if (rn["full"] != 1 || rn["total"] != 1 || rw["full"] != 1 || rw["total"] != 1) { print "oracle — ADR-028 § 3 carries " rn["full"] + 0 " full-days and " rn["total"] + 0 " total bullet(s), " rw["full"] + rw["total"] " of them stating its inputs by the reference the two entries below are derived from, where one each, so stated, is owed"; exit }
+      if (an["arrival"] != 1 || an["departure"] != 1) { print "oracle — the stays record § 3 carries " an["arrival"] + 0 " arrival and " an["departure"] + 0 " departure bullet(s), where one each is owed"; exit }
+      if (srt(el["Arrival day"]) != srt(al["arrival"])) { print "under-declared — entry `Arrival day` names [" el["Arrival day"] "] and the stays record § 3 names [" al["arrival"] "]"; exit }
+      if (srt(el["Departure day"]) != srt(al["departure"])) { print "under-declared — entry `Departure day` names [" el["Departure day"] "] and the stays record § 3 names [" al["departure"] "]"; exit }
+      if (rn["full"] != 1 || rn["total"] != 1 || rw["full"] != 1 || rw["total"] != 1) { print "oracle — the stays record § 3 carries " rn["full"] + 0 " full-days and " rn["total"] + 0 " total bullet(s), " rw["full"] + rw["total"] " of them stating its inputs by the reference the two entries below are derived from, where one each, so stated, is owed"; exit }
       ef = ""; m = split(al["arrival"] "," al["departure"], xa, ","); for (i = 1; i <= m; i++) if ((xa[i] in fd) && !inl(ef, xa[i])) ef = ef (ef == "" ? "" : ",") xa[i]
-      if (ef == "") { print "oracle — no label of ADR-028 § 3'"'"'s arrival and departure bullets is one a Flight: line declares with a date, so its two dates name no label"; exit }
-      if (srt(el["Full planning days"]) != srt(ef)) { print "under-declared — entry `Full planning days` names [" el["Full planning days"] "] and ADR-028 § 3'"'"'s two dates are [" ef "]"; exit }
+      if (ef == "") { print "oracle — no label of the stays record § 3'"'"'s arrival and departure bullets is one a Flight: line declares with a date, so its two dates name no label"; exit }
+      if (srt(el["Full planning days"]) != srt(ef)) { print "under-declared — entry `Full planning days` names [" el["Full planning days"] "] and the stays record § 3'"'"'s two dates are [" ef "]"; exit }
       ex = ""; m = split(al["arrival"] "," al["departure"] "," ef, xa, ","); for (i = 1; i <= m; i++) if (xa[i] != "" && !inl(ex, xa[i])) ex = ex (ex == "" ? "" : ",") xa[i]
-      if (srt(el["Total"]) != srt(ex)) { print "under-declared — entry `Total` names [" el["Total"] "] and ADR-028 § 3'"'"'s every input of the other three lines is [" ex "]"; exit }
+      if (srt(el["Total"]) != srt(ex)) { print "under-declared — entry `Total` names [" el["Total"] "] and the stays record § 3'"'"'s every input of the other three lines is [" ex "]"; exit }
       if (nsn < 1) { print "shows — no derived line shows a [… time] placeholder, where the arrival and departure lines show their times"; exit }
       for (k in ln) if (srt(sn[k]) != srt(sw[k])) { print "shows — the `" k "` line shows [" sn[k] "] and its entry says it shows [" sw[k] "], where the two are owed equal"; exit }
       if (shn != 1) { print "shape — the template'"'"'s Flight: lines declare " shn + 0 " dated shape(s) for their leg values, where one is owed"; exit }
-      if (shs != 1 || shd != 0) { print "shape — " shs + 0 " sentence(s) of the note read each leg label ADR-028 § 3 names in that shape and each other label it names as a clock time, " shd + 0 " of them also saying how a derived line writes a date, where one such sentence, of its own, is owed"; exit }
+      if (shs != 1 || shd != 0) { print "shape — " shs + 0 " sentence(s) of the note read each leg label the stays record § 3 names in that shape and each other label it names as a clock time, " shd + 0 " of them also saying how a derived line writes a date, where one such sentence, of its own, is owed"; exit }
       if (ofn != 1 || ofl != 1) { print "offset — the Timezone delta entry stands " ofn + 0 " time(s) and limits the line to annotations that carry an explicit UTC offset " ofl + 0 " time(s), where once and once are owed"; exit }
       if (srn != 1 || srb != 1) { print "source — the note opens, before its first entry, with " srn + 0 " sentence(s) naming /trip-record and " srb + 0 " saying it reads the engine'"'"'s own template and never this copy, where one and one are owed"; exit }
       print "ok"
     }' <<<"$1"
 }
 
-TW2_R="$(tw2_report "$TW_TP" "$TW_ADR")"
+TW2_R="$(tw2_report "$TW_TP" "$TW_ST")"
 TW2_V="$(tw2_verdict "$TW2_R")"
 TW2_NL="$(LC_ALL=C awk -F'\t' '$1 == "LINE" { n++ } END { print n + 0 }' <<<"$TW2_R")"
 if [ "$TW2_V" = ok ]; then
-  PASS "TW2: the template's trip window carries $TW2_NL derived line(s) and one declaration entry for each, by name; every entry names its inputs by label and every label stands on a line of the template outside the note; the Arrival day and Departure day entries name exactly the labels ADR-028 § 3 names for those lines, read live, and the Full planning days and Total entries exactly the labels § 3's two dates and every input of the other lines derive from them; every time a derived line shows is one its entry says it shows; the departure line carries no hotel clause (D-9); and the note reads each leg value in the one shape the template's Flight: lines declare and each check time as a clock time, in a sentence of its own, limits the Timezone delta line to annotations with an explicit UTC offset, and opens by saying /trip-record reads the engine's own template and never this copy"
+  PASS "TW2: the template's trip window carries $TW2_NL derived line(s) and one declaration entry for each, by name; every entry names its inputs by label and every label stands on a line of the template outside the note; the Arrival day and Departure day entries name exactly the labels the stays record § 3 names for those lines, read live, and the Full planning days and Total entries exactly the labels § 3's two dates and every input of the other lines derive from them; every time a derived line shows is one its entry says it shows; the departure line carries no hotel clause (D-9); and the note reads each leg value in the one shape the template's Flight: lines declare and each check time as a clock time, in a sentence of its own, limits the Timezone delta line to annotations with an explicit UTC offset, and opens by saying /trip-record reads the engine's own template and never this copy"
 else
-  FAIL "TW2: $TW2_V. templates/trip-context.template.md § Effective Planning Days [DERIVED] declares, per line, the inputs rule $TW_N recomputes it from (ADR-028 § 3), and a line declared with fewer inputs goes stale with no mark in the file"
+  FAIL "TW2: $TW2_V. templates/trip-context.template.md § Effective Planning Days [DERIVED] declares, per line, the inputs rule $TW_N recomputes it from (the stays record § 3), and a line declared with fewer inputs goes stale with no mark in the file"
 fi
 
 # ── TW2's controls, each on a COPY of the template. ──
 # tw2_ctl <id> <file> <expected reason head> <what changed>
 tw2_ctl() {
   local v
-  v="$(tw2_verdict "$(tw2_report "$2" "$TW_ADR")")"
+  v="$(tw2_verdict "$(tw2_report "$2" "$TW_ST")")"
   if [ -s "$2" ] && ! cmp -s "$TW_TP" "$2" && [ "${v%% —*}" = "$3" ]; then
     PASS "$1: MUST FIRE — $4 in a copy of the template, and TW2 reads '$3': ${v#* — }"
   else
@@ -40301,15 +40302,17 @@ TW2_C="$TW_WORK/tw2-drop.md"; LC_ALL=C awk 'index($0, "> - *Total* ← ") == 1 {
 tw2_ctl CTL-TW2-DROP "$TW2_C" bijection "the *Total* entry deleted"
 TW2_C="$TW_WORK/tw2-phantom.md"; LC_ALL=C awk '!d && index($0, "> - *Arrival day* ← ") == 1 { sub(/`Check-in time:`/, "`Lands at:`"); d = 1 } { print }' "$TW_TP" > "$TW2_C"
 tw2_ctl CTL-TW2-PHANTOM "$TW2_C" unresolved "the Arrival day entry's \`Check-in time:\` renamed \`Lands at:\`"
-TW2_C="$TW_WORK/tw2-under.md"; LC_ALL=C awk '!d && index($0, "> - *Arrival day* ← ") == 1 { sub(/, and `Check-in time:`/, ""); d = 1 } { print }' "$TW_TP" > "$TW2_C"
+TW2_C="$TW_WORK/tw2-under.md"; LC_ALL=C awk '!d && index($0, "> - *Arrival day* ← ") == 1 { sub(/, and `Check-in time:`,/, ", and"); d = 1 } { print }' "$TW_TP" > "$TW2_C"
 tw2_ctl CTL-TW2-UNDER "$TW2_C" under-declared "\`Check-in time:\` removed from the Arrival day entry"
+TW2_C="$TW_WORK/tw2-under-who.md"; LC_ALL=C awk 'index($0, "> - *Arrival day* ← ") == 1 { d = 1 } d == 1 && index($0, ">   and `Who stays here:`. ") == 1 { sub(/and `Who stays here:`/, "and no other"); d = 2 } { print }' "$TW_TP" > "$TW2_C"
+tw2_ctl CTL-TW2-UNDER-WHO "$TW2_C" under-declared "\`Who stays here:\` removed from the Arrival day entry"
 TW2_C="$TW_WORK/tw2-hotel.md"; LC_ALL=C awk 'index($0, "- **[Date]:** Departure day — ") == 1 { $0 = "- **[Date]:** Departure day — must depart hotel by [time] for [departure time] flight" } { print }' "$TW_TP" > "$TW2_C"
 tw2_ctl CTL-TW2-HOTEL "$TW2_C" D-9 "the departure line restored to its hotel clause"
 TW2_C="$TW_WORK/tw2-under-full.md"
 tw_swap "$TW_TP" "$TW2_C" $'> - *Full planning days* ← the `Arrives:` and `Departs:` dates the lines around it take:' $'> - *Full planning days* ← the `Arrives:` date the lines around it take:'
 tw2_ctl CTL-TW2-UNDER-FULL "$TW2_C" under-declared "\`Departs:\` removed from the Full planning days entry"
 TW2_C="$TW_WORK/tw2-under-total.md"
-tw_swap "$TW_TP" "$TW2_C" $'> - *Total* ← `Arrives:`, `Check-in time:`, `Departs:` and `Check-out time:`, every input' $'> - *Total* ← `Arrives:`, `Check-in time:` and `Departs:`, every input'
+tw_swap "$TW_TP" "$TW2_C" $'> - *Total* ← `Arrives:`, `Check-in time:`, `Departs:`, `Check-out time:`, `Stay dates:` and' $'> - *Total* ← `Arrives:`, `Check-in time:`, `Departs:`, `Stay dates:` and'
 tw2_ctl CTL-TW2-UNDER-TOTAL "$TW2_C" under-declared "\`Check-out time:\` removed from the Total entry"
 TW2_C="$TW_WORK/tw2-shows.md"
 tw_swap "$TW_TP" "$TW2_C" "- **[Date]:** Departure day — [departure time] flight; check-out [check-out time]" "- **[Date]:** Departure day — [departure time] flight; check-out [check-out time]; leave by [time]"
@@ -40318,7 +40321,7 @@ tw2_ctl CTL-TW2-SHOWS "$TW2_C" shows "the departure line given a third, undeclar
 # back, alone, to the wording it replaced: the one universal shape sentence in place of the per-source
 # one; a delta line computed from the zones two abbreviations name; and a note that reads the trip's copy.
 TW2_C="$TW_WORK/tw2-shape.md"
-tw_swap "$TW_TP" "$TW2_C" $'> A leg\'s `Departs:` and `Arrives:` are read in the shape its flight line declares,\n> `[Day, Date, Time TZ]`; `Check-in time:` and `Check-out time:` are read as the clock time\n> their value opens with. A derived line writes a date as the month\'s three-letter name,\n> the day and the weekday in brackets. A value in none of these shapes is not an input this\n> block can read.' $'> A date is written as the month\'s three-letter name, the day and the weekday in\n> brackets; a time is the clock time a value opens with.\n> A value in no declared shape is not an input this block can read.'
+tw_swap "$TW_TP" "$TW2_C" $'> A leg\'s `Departs:` and `Arrives:` are read in the shape its flight line declares,\n> `[Day, Date, Time TZ]`, or as its day and date alone; `Check-in time:` and `Check-out time:`\n> are read as the clock time their value opens with; `Stay dates:` is read as two dates and\n> the count of nights between them, or as a count and `dates not set`; and `Who stays here:`\n> is read as roster names. A derived line writes a date as the month\'s three-letter name,\n> the day and the weekday in brackets. A value in none of these shapes is not an input this\n> block can read.' $'> A date is written as the month\'s three-letter name, the day and the weekday in\n> brackets; a time is the clock time a value opens with.\n> A value in no declared shape is not an input this block can read.'
 tw2_ctl CTL-TW2-SHAPE "$TW2_C" shape "the per-source shape sentence put back to one universal sentence"
 TW2_C="$TW_WORK/tw2-offset.md"
 tw_swap "$TW_TP" "$TW2_C" $'>   the second, the hours between them and the direction. It is computed only where both\n>   annotations carry an explicit UTC offset; where an annotation it did not change carries\n>   none, the line is not recomputable and that annotation is the input named.' $'>   the second, the hours between them and the direction, computed from the two zone\n>   abbreviations as the zones they name, whatever offset each\n>   implies on the leg\'s date.'
