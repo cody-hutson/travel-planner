@@ -2074,6 +2074,8 @@ restates neither.
   `Stay dates:` and nothing else; where their nights differ in number, ask.
 - **`Who stays here:` holds roster names only,** joined by commas. For anyone else, write no name: say who is
   not on the roster, and that a party member kept off it stays off this line too.
+  This verb reads the roster only to check a name on this line, and leaves `- **Total travelers:**` and
+  the rest of `## Group` as they are: a stay changes where someone sleeps, not who is on the trip.
 - **A booking code,** on a trip with several stays, is written under `## Logistics`, on
   `Confirmation code(s):`, after the letter of its stay, as `Stay C: [code]`, and never in a stay: any line
   there that the template does not give stops the planning days. Where a stay this act writes already holds
