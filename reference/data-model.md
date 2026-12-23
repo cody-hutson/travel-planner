@@ -1646,6 +1646,39 @@ writes "the hotel" picks the stay by this sentence and by no words of its own:
 
 ---
 
+## When a change of lodging is explained
+
+A change of lodging costs packing, the wait between check-out and check-in, and part of a day, so it has to
+gain something. § *Which stay a night is spent at* says which days change lodging, and the number of those
+days is the plan's count. A change is explained by the first of these that holds. Where none holds it is
+**unexplained**, and nothing else said for it changes that. A further ground is added to this list and
+nowhere else (`CLAUDE.md` § *Rules over an enumeration*).
+
+1. **Chosen.** `Why this stay:` on the stay reached opens `Chosen by the group`: someone asked for that stay
+   or picked it.
+2. **Forced.** That line opens `Forced by` and names the fixed event, or the full place, that kept the group
+   from staying where it was.
+3. **Shorter journeys.** The group sleeps at the stay reached for two nights or more, and at least two of the
+   days that start or end there count. **A day counts when the group's anchor event in the plan is more than
+   30 minutes nearer, each way, to that stay than to every stay the group slept at before it.**
+
+No one test replaces the list: the first two turn on who or what decided, and the third on the journeys.
+
+- **Price is no ground.** A cheaper, similar or better room is offered as a swap for the whole stay, with the
+  saving on file shown.
+- **The journeys** are the door-to-door group times of `outputs/transport-brief.md` § *Point-to-Point Transit
+  Matrix*, the shortest where one journey has several, and one direction on file serves both ways. Where the
+  stay reached is 30 minutes or less from a stay the group slept at before it, no day counts and no other
+  time is needed. Otherwise a day with a journey that has no time there does not count, and that journey is
+  named. No time is assumed, and nobody is told to give up a stay while such a journey is all that is missing.
+- **A return, a one-night stop and a move every day** are changes like any other, and each needs its ground.
+- **A plan changes lodging only where the trip file does.** A change worth making is suggested to the person,
+  with its ground. A change they want to keep, whatever it gains, is recorded as `Chosen by the group`
+  through `/trip-record fact`.
+- **Where no night has a base,** the changes cannot be counted. Say why, and never write `0`.
+
+---
+
 ## Traveler presence — the window lines
 
 `outputs/traveler-presence.md` holds each traveler's planning-day window: one entry per
