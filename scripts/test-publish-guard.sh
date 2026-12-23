@@ -13862,6 +13862,7 @@ echo "The itinerary key and the page key — version.read, the primitives alone:
 
 S35_DA="$ROOT/examples/data-architecture-demo"
 S35_ID="$ROOT/examples/ideation-demo"
+S35_TS="$ROOT/examples/three-stay-demo"
 s35_trip() { # <name> <example dir> -> a fresh copy under $WORK, never the tracked fixture; nothing if it failed
   local t="$WORK/s35/$1"
   rm -rf "$t"; mkdir -p "$WORK/s35"
@@ -13917,6 +13918,8 @@ s35_k7a() { s35_row S35-K7a holds "a ## Logistics leg date" "$S35_DA" 'trip-cont
 s35_k7b() { s35_row S35-K7b moves "an ### Effective Planning Days [DERIVED] line" "$S35_DA" 'trip-context.md=s/Full planning days \(2 days\)/Full planning days (3 days)/'; }
 s35_k8a() { s35_row S35-K8a moves "an Accommodation Check-in time: line, then an [ENRICH] sub-block line" "$S35_DA" 'trip-context.md=s/(Check-in time:\*\* )2:00 PM/${1}3:00 PM/' 'trip-context.md=s/(### Transit Access \[ENRICH\]\n)/${1}- An added stop, 2 min walk\n/'; }
 s35_k8c() { s35_row S35-K8c holds "an Accommodation Booking status: line" "$S35_DA" 'trip-context.md=s/(Booking status:\*\* )Confirmed/${1}Under consideration/'; }
+s35_k8g() { s35_row S35-K8g holds "the Booking status: line of Stay A, then of Stay C, then a booking code for Stay C" "$S35_TS" 'trip-context.md=s/(Booking status:\*\* )Confirmed/${1}Under consideration/' 'trip-context.md=s/(#### Stay C\n.*?Booking status:\*\* )Confirmed/${1}Under consideration/s' 'trip-context.md=s/(Confirmation code\(s\):\*\* ).*/${1}Stay C: [a changed illustrative code]/'; }
+s35_k8h() { s35_row S35-K8h moves "Stay C's Stay dates:, Who stays here: and an indented Booking status: line" "$S35_TS" 'trip-context.md=s/Wed, Jun 16 to Fri, Jun 18, 2 nights/Wed, Jun 16 to Thu, Jun 17, 1 night/' 'trip-context.md=s/(#### Stay C\n)/${1}- **Who stays here:** Robin\n/' 'trip-context.md=s/(#### Stay C\n)/${1}  - **Booking status:** Confirmed\n/'; }
 s35_k8d() { s35_row S35-K8d holds "a ## Hard Constraints line, and its Applies to:" "$S35_DA" 'trip-context.md=s/No stair-heavy routing/No steep routing/' 'trip-context.md=s/\*Applies to:\* Robin\./*Applies to:* Robin, Alex./'; }
 s35_k8e() { s35_row S35-K8e holds "a ## Logistics flight line, a Confirmation code(s): line and a Primary traveler: line" "$S35_DA" 'trip-context.md=s/(Leg 1:\*\* )Origin -> OPO/${1}Origin -> LIS/' 'trip-context.md=s/(Confirmation code\(s\):\*\* ).*/${1}[A changed illustrative code]/' 'trip-context.md=s/(Primary traveler:\*\* )Alex/${1}Robin/'; }
 s35_k8f() { s35_row S35-K8f moves "a ## Group roster name" "$S35_DA" 'trip-context.md=s/^\| Sam \|/| Samir |/m'; }
@@ -14025,7 +14028,7 @@ s35_k14b() { # one verdict
   fi
 }
 
-S35_ROWS='s35_k1 s35_k1c s35_k2 s35_k2c s35_k3 s35_k3c s35_k4 s35_k5 s35_k6 s35_k7a s35_k7b s35_k8a s35_k8c s35_k8d s35_k8e s35_k8f s35_k9 s35_k10 s35_k11 s35_k12 s35_k13 s35_k14a s35_k14b s35_p s35_iu s35_pk s35_ds'
+S35_ROWS='s35_k1 s35_k1c s35_k2 s35_k2c s35_k3 s35_k3c s35_k4 s35_k5 s35_k6 s35_k7a s35_k7b s35_k8a s35_k8c s35_k8g s35_k8h s35_k8d s35_k8e s35_k8f s35_k9 s35_k10 s35_k11 s35_k12 s35_k13 s35_k14a s35_k14b s35_p s35_iu s35_pk s35_ds'
 for s35fn in $S35_ROWS; do "$s35fn"; done
 
 # ── ARMED-RED: each row under the mutation of the primitive its line names must report pass=0 fail=1.
@@ -14053,6 +14056,8 @@ s33_mut "S35-K7b-mut" "the planning-days sub-block rule off (_IV_KEPT_SUBBLOCK e
 s33_mut "S35-K8a-mut" "## Accommodation added to the left-out list" 's35_m_lo_add "## Accommodation"' s35_k8a
 s33_mut "S35-K8c-mut" "the booking-status line rule off (_IV_DROPPED_LINE empty)" '_IV_DROPPED_LINE=""' s35_k8c
 s33_mut "S35-K8d-mut" "## Hard Constraints dropped from the left-out list" 's35_m_lo_drop "## Hard Constraints"' s35_k8d
+s33_mut "S35-K8g-mut" "the booking-status line rule off (_IV_DROPPED_LINE empty)" '_IV_DROPPED_LINE=""' s35_k8g
+s33_mut "S35-K8h-mut" "## Accommodation added to the left-out list" 's35_m_lo_add "## Accommodation"' s35_k8h
 s33_mut "S35-K8e-mut" "## Logistics dropped from the left-out list" 's35_m_lo_drop "## Logistics"' s35_k8e
 s33_mut "S35-K8f-mut" "## Group added to the left-out list" 's35_m_lo_add "## Group"' s35_k8f
 s33_mut "S35-K9-mut"  "the left-out list emptied" '_IV_LEFT_OUT_BLOCKS=""' s35_k9
@@ -17439,6 +17444,11 @@ EX_TO_LINES="- **Apr 9 (Thu):** Arrival day — arrives ~10:15 AM local; check-i
 - **Apr 15 (Wed):** Departure day — 11:20 AM flight; check-out 11:00 AM
 - **Total:** 5 full days + 2 partial days = 7 effective planning days
 $EX_TZ"
+EX_TS_LINES="- **Jun 10 (Thu):** Arrival day — arrives ~12:20 PM local; check-in 3:00 PM
+- **Jun 11 (Fri) – Jun 17 (Thu):** Full planning days (7 days)
+- **Jun 18 (Fri):** Departure day — 4:40 PM flight; check-out 11:30 AM
+- **Total:** 7 full days + 2 partial days = 9 effective planning days
+- **Timezone delta:** BST (UTC+1) to CEST (UTC+2) = +1 hours, eastbound"
 ex_has() { case "$1" in *"$2"*) return 0 ;; esac; return 1; }
 ex_items() { # <trip-context file> -> the item lines of its exact planning-days block
   awk '$0 == "### Effective Planning Days [DERIVED]" { b = 1; next } b && (/^#/ || $0 == "---") { exit } b && /^- \*\*/' "$1"
@@ -17515,6 +17525,48 @@ ex_pd_so() { ex_pd_a EX-PD-single-origin single-origin-demo "$EX_SO_LINES"; }
 ex_pd_to() { ex_pd_a EX-PD-two-origin two-origin-demo "$EX_TO_LINES"; }
 ex_pd_tk() { ex_pd_b EX-PD-tokyo tokyo-2026 'Arrives:, Departs:, Check-in time:, Check-out time:' ex_rw_tk; }
 ex_pd_da() { ex_pd_b EX-PD-data-architecture data-architecture-demo 'Arrives:, Departs:' ex_rw_da; }
+# EX-PD-three-stay and EX-ST — a trip that changes lodging. The first day shows the check-in of the stay the group sleeps
+# at that night, and the last day the check-out of the stay it slept at the night before. Each EX-ST row changes one thing
+# in a copy of three-stay-demo and reads either the state, which must hold naming what cannot be read or is not given, or
+# one line of the block migration writes. Every row reads otherwise under a reader that takes the first check-in and the
+# first check-out it meets.
+ex_pd_ts() { ex_pd_a EX-PD-three-stay three-stay-demo "$EX_TS_LINES"; }
+ex_st() { # <id> <what changed> <holds|writes> <text the state or the block must carry> [<old> <new>]…
+  local id="$1" what="$2" kind="$3" want="$4" t c st r got before; shift 4
+  s37_def "$id" migration_apply planning_days_state || return 0
+  t="$(ex_trip three-stay-demo "$id-$RANDOM")"; [ -n "$t" ] || { FAIL "$id: the copy of three-stay-demo could not be made"; return 0; }
+  c="$t/trip-context.md"
+  while [ "$#" -ge 2 ]; do
+    if ! grep -qF -- "$1" "$c"; then FAIL "$id: VERDICT WITHHELD — the copy holds no '$1' to change"; return 0; fi
+    s39_rep "$c" "$1" "$2"; shift 2
+  done
+  touch -r "$t/outputs/porto-travel-site.html" "$c"
+  st="$(planning_days_state "$t")"; before="$(s39_tree "$t")"; r="$(s39_mig "$t")"; got="$(ex_items "$c")"
+  if [ "$kind" = holds ]; then
+    if [ "${st%% *}" = underivable ] && ex_has "$st" "$want" && [ "$r" = 'held planning-days' ] && [ "$(s39_tree "$t")" = "$before" ]; then
+      PASS "$id: with $what, the planning days hold, name $want and write nothing"
+    else
+      FAIL "$id: with $what, the state reads '$st' and migration answered '$r', where it must hold, name $want and write nothing"
+    fi
+  elif [ "${r%% *}" = migrated ] && ex_has "$got" "$want"; then
+    PASS "$id: with $what, the block reads '$want'"
+  else
+    FAIL "$id: with $what, migration answered '$r' and the block does not read '$want': $(printf '%s' "$got" | tr '\n' '|')"
+  fi
+}
+ex_st_cin()   { ex_st EX-ST-first-blank "the first stay's check-in time not given and the next one's given" holds 'Check-in time: of Stay A' '- **Check-in time:** 3:00 PM' '- **Check-in time:** [Time — affects Day 1 window]'; }
+ex_st_cout()  { ex_st EX-ST-last-words "the last stay's check-out time in words" holds 'Check-out time: of Stay C' '- **Check-out time:** 11:30 AM' '- **Check-out time:** late morning'; }
+ex_st_named() { ex_st EX-ST-all-named "the last stay naming two people, so the group shares none that night" writes 'flight; no group check-out recorded for that day' '- **Why this stay:** Suggested by the planner' $'- **Who stays here:** Robin, Sam\n- **Why this stay:** Suggested by the planner'; }
+ex_st_long()  { ex_st EX-ST-named-longest "the hut's two people named there for all eight nights" writes 'flight; check-out 11:30 AM' 'Mon, Jun 14 to Tue, Jun 15, 1 night' 'Thu, Jun 10 to Fri, Jun 18, 8 nights'; }
+ex_st_held()  { ex_st EX-ST-held-before "the first room held from the night before the group lands" writes 'local; no group check-in recorded for that day' 'Thu, Jun 10 to Sun, Jun 13, 3 nights' 'Wed, Jun 9 to Sun, Jun 13, 4 nights'; }
+ex_st_gap()   { ex_st EX-ST-no-stay "no stay on the first night" writes 'local; no group check-in recorded for that day' 'Thu, Jun 10 to Sun, Jun 13, 3 nights' 'Fri, Jun 11 to Sun, Jun 13, 2 nights'; }
+ex_st_drive() { ex_st EX-ST-drive "a drive home" writes '4:40 PM drive; check-out 11:30 AM' '  - Flight: [illustrative] | Departs: Fri, Jun 18' '  - Drive: hire car | Departs: Fri, Jun 18'; }
+ex_st_lower() { ex_st EX-ST-small-letter "a further stay's heading in a small letter" holds '"#### Stay b"' '#### Stay B' '#### Stay b'; }
+ex_st_inset() { ex_st EX-ST-inset "a further stay's address line set in from the margin" holds 'under "#### Stay C"' '- **Address:** Bled, south shore' '  - **Address:** Bled, south shore'; }
+ex_st_code()  { ex_st EX-ST-code "a booking code written inside a stay" holds 'under "#### Stay C"' '- **Address:** Bled, south shore' $'- **Confirmation code:** [illustrative]\n- **Address:** Bled, south shore'; }
+ex_st_dates() { ex_st EX-ST-no-dates "one of the group's stays without dates" holds 'Stay dates: of Stay C' 'Wed, Jun 16 to Fri, Jun 18, 2 nights' '2 nights, dates not set'; }
+ex_st_count() { ex_st EX-ST-count "a stay whose nights do not agree with its dates" holds 'Stay dates: of Stay C' 'Wed, Jun 16 to Fri, Jun 18, 2 nights' 'Wed, Jun 16 to Fri, Jun 18, 3 nights'; }
+ex_st_two()   { ex_st EX-ST-two-sections "a second ## Accommodation section" holds '"## Accommodation"' '### Additional stays' $'## Accommodation\n- **Property name:** Another place\n\n### Additional stays'; }
 ex_pd_move() { # one verdict — the window comparison must be able to fail
   local id=EX-PD-move t c r w
   s37_def "$id" migration_apply || return 0
@@ -17933,7 +17985,8 @@ s39_m_km() { s39_srcrw _gate_migration_hold 'kr="$(itinerary_version_read "$t")"
 S39_ROWS='s39_rr s39_pin s39_m1 s39_m2 s39_m3 s39_mg s39_mu s39_cu s39_crcr s39_rt s39_c9 s39_pd s39_pdx s39_ar s39_sc s39_one s39_pr s39_ts
 s39_gr s39_tl s39_er s39_ern s39_sw s39_swn s39_srs s39_srp s39_srt s39_srx s39_srn s39_pdm s39_pdu s39_pdg s39_km
 s39_r12a_late s39_r12a_del s39_r12a_mis s39_r12a_und s39_r12a_arch s39_r12a_own s39_r12a_ctl s39_r12a_enum
-ex_pd_so ex_pd_to ex_pd_tk ex_pd_da ex_pd_move ex_pd_wd'
+ex_pd_so ex_pd_to ex_pd_tk ex_pd_da ex_pd_move ex_pd_wd ex_pd_ts
+ex_st_cin ex_st_cout ex_st_named ex_st_long ex_st_held ex_st_gap ex_st_drive ex_st_lower ex_st_inset ex_st_code ex_st_dates ex_st_count ex_st_two'
 for s39r in $S39_ROWS; do "$s39r" </dev/null; done
 
 # The mutations, each evaluated in the probe's subshell.
