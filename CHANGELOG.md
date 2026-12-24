@@ -3,6 +3,113 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.95.0] — 2026-12-23 — When a plan follows the group, and when it follows one traveller, is decided
+
+**This release lands one decision record and builds nothing.** No command, agent, form or check changes.
+Your trips are planned after this release as they were before it.
+
+`reference/adr/ADR-066-when-the-group-and-one-traveller-differ.md` decides what a plan will do when the
+group's stated likes and one traveller's own answer differ. It lands `Proposed`. Today only the budget
+says which one counts, and nobody is told that they differ. What it decides:
+
+- **What everybody does together will follow the group.** If the trip's file says one main event a day,
+  the shared day will have one main event, even if Robin likes a packed day.
+- **What is one traveller's own will follow that traveller.** Their dish, their free hour, or time made
+  for something they asked for. The plan will look for a choice that suits both, then for room inside
+  the shared plan, then for time beside it.
+- **A must-do will come before the group's line.** Something a traveller marked `anchor` will be built
+  for even where the group's line points the other way. Where that takes the group's time it will be
+  once, and anybody else may sit it out. A `wish` will be met where it takes nobody else off the group's
+  line.
+- **A need will never be treated as a taste.** An allergy or a health limit will count as one whichever
+  question it is typed under. The free box at the end of a traveller's form is the exception: no agent
+  is told to look there, so write a need under *Needs* on the form that person keeps from trip to trip.
+  The trip's own form has no such heading. Where words only might be about health, safety, faith,
+  conscience or a limit on money, that person will get a safe choice, and the group keeps its plan.
+- **The organizer will be told who differs, before anything is planned.** The note will give the
+  traveller's name and which of their answers differs, and never what either side said. It covers money
+  too. The plan will not wait for an answer. The note will never appear on the group's page or in the
+  plan, though time set aside for somebody will still show who is on it, as it does today.
+
+If you travel alone, what the trip's file says about this trip will come before your usual tastes. Your
+needs and must-dos will still come first, and a narrower answer, such as one splurge, will still count.
+
+**The honest limits.** Once this is built, a line the organizer wrote will hold for the shared plan even
+where every traveller answered differently. The organizer will be told that first, and has to change the
+line. Spotting a difference is a judgement and not an exact match, so it can miss one, or name one that
+is not there. Where the plan finds no room for somebody, the organizer will hear it and that traveller
+will not hear it from the engine. No check can tell whether a plan really made room.
+
+**Size fence.** Read against `v0.94.0`, no row moves. The record carries none: at 19,939 bytes it stands beneath the
+20,000-byte on-demand floor. `reference/adr/README.md` stands at 31,415 bytes, beneath its row of 34,313.
+
+## [0.94.0] — 2026-12-23 — Who saves the lasting answers somebody sends back is decided
+
+**This release lands one decision record and builds nothing.** No command, form, agent or check changes.
+You still save a returned form by hand, the way `people/README.md` describes. The people you have saved
+and the trips you have made stay as they are.
+
+`reference/adr/ADR-065-who-saves-a-returned-person-form.md` decides what happens when somebody who is
+not at your computer fills in the form about their lasting answers, the ones that carry from trip to
+trip, and sends it back. It lands `Proposed`. What it decides:
+
+- **How it will work.** You paste what came back into `/trip-record profile <name>`. It says whose name
+  is on the form and how many needs it states, and asks one question: is this that traveller, and did
+  they fill it in themselves? On your yes it saves their answers and connects them to the trip, or names
+  the command that does. On anything else it saves nothing of that form. It asks more where a name does
+  not match or is already saved.
+- **What is checked first.** That it is the right form with a name on it, that nobody is already saved
+  under that name, and that every line is one the form has. A question they left open is saved as open.
+- **A need that is not saved is reported.** A line that cannot be placed is named before you answer, and
+  the report says where the need goes. An allergy written as a taste is the exception, below.
+- **What stays as it is.** A form never changes the record of somebody already saved. Saving by hand
+  stays for somebody who is on no trip, or on an archived one.
+
+**The honest limits.** Your yes is your word about what happened: the engine cannot check it, and a
+careless one keeps somebody's answers until you erase them. An allergy written under a question about
+tastes will be saved as a taste. The plan takes the answers in when that person is connected and the
+trip's traveller model is next rebuilt: in the same run where the trip form that came with them sets a
+rebuild off, and otherwise when you run `/trip-record travelers`. The report will say which. Nobody has
+yet tried either way with a real traveller.
+
+**Size fence.** Read against `v0.93.0`, one row is raised and no other changes:
+`reference/adr/README.md` goes from 31,148 to 34,313 bytes. The index of decision records gains a row
+with every record, and with this one it stands at 31,193. The record itself carries no row: at 19,951
+bytes it stands beneath the 20,000-byte on-demand floor.
+
+## [0.93.0] — 2026-12-22 — What a plain yes may do, and what stays typed, is decided
+
+**This release lands one decision record and builds nothing.** No command, agent, install step or check
+changes. Saying what you want still gets you a command to type, as before. Nothing in your trips changes
+with this version.
+
+`reference/adr/ADR-064-one-trip-skill.md` decides how you will plan and save by talking. It lands
+`Proposed`. What it decides:
+
+- **How it will work.** You say what you want. The engine answers with one sentence that says what it will
+  save, replace or start, and your plain yes is enough. One yes covers what the sentence named and nothing
+  more.
+- **What stays typed.** Publishing, previewing, taking a site down, erasing someone, and changing who must
+  approve or the site's name. Other people can see the first three, an erasure cannot be put back, and the
+  last two change what a publish checks or which site it reaches. You will be given each exact step.
+- **What keeps working.** Every command you can type today. Nothing is merged or renamed: the skill you
+  already talk to will do the work. Plain words typed after `/trip` or `/trip-record` will be taken as if
+  you had simply said them, where today they get a list of commands.
+- **What an unattended run may do.** Nobody can say yes in one, so from talk it will save
+  nothing and plan nothing.
+
+**The honest limits.** Once this is built, a small change you ask for in passing, such as moving a dinner,
+will wait for a yes, where today it happens at once. Nothing the engine ships will stop a save that was
+not agreed to: that is a rule the assistant follows, and a very long chat can lose it. The same is true of
+someone's details removed through ordinary edits. No new live check of Claude Code could be run for this
+record. It marks what is documented, what has been seen and what is neither, and it names what must be
+seen working before anything is built on it. If the skill turns out not to be able to refuse the publish
+script while it works, it will go on naming commands and save nothing.
+
+**Size fence.** Read against `v0.92.0`, the record carries no row: at 19,978 bytes it stands beneath the
+20,000-byte on-demand floor. `reference/adr/README.md` grew 136 bytes to 30,970, beneath its row of
+31,148.
+
 ## [0.92.0] — 2026-12-22 — Setting up a trip offers the people and groups you have already saved
 
 **Name somebody you have saved, and `/trip-new` offers to connect them to the new trip.** Until now a
