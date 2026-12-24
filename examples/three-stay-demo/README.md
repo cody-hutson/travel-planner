@@ -33,4 +33,51 @@ The rules are in `templates/trip-context.template.md` → `### Effective Plannin
 
 | File | What it is |
 |---|---|
-| `trip-context.md` | The trip file, as a person and `/trip-record` would leave it before any planning |
+| `trip-context.md` | The trip file. A person's own lines, and the `[ENRICH]` blocks the planning run wrote |
+| `outputs/traveler-presence.md` | Which days each traveller is there, and their own first and last times |
+| `outputs/transport-brief.md` | Each journey, from the stay it starts at |
+| `outputs/scheduling-framework.md` | The shape of each day |
+| `outputs/final-itinerary.md` | The plan |
+| `outputs/event-status.md` | Whether each planned stop is still on |
+| `outputs/validation-report.md` | What the validator found |
+
+## How the plan was made
+
+The run was made on Wednesday, December 23 and Thursday, December 24, 2026. The agents wrote every file
+under `outputs/` and nobody edited one. Each was given its own prompt from `agents/` at commit `738706b`,
+this trip file and the earlier outputs its step needs, and was told nothing about what a check reads.
+From the activities agent on, each was also told to write no email address. They ran in the order
+`CLAUDE.md` § *Dispatching agents* gives, with the research agents one after another and not side by side.
+
+| Order | Agent | Written |
+|---|---|---|
+| First | Enrichment | The `[ENRICH]` blocks, the traveller model and the presence file |
+| Then, one after another | Activities, food, nightlife, transport | One research file each |
+| Then | Scheduling | The scheduling framework |
+| Then | Hub planner | The itinerary, its status file and its other files |
+| Then | Validator | A report that found one Critical |
+| Then | Hub planner, again | The corrected itinerary and status file |
+| Last | A fresh validator | The validation report, with no Critical |
+
+- **The Critical** was the supper at the mountain hut, where nobody had confirmed a vegetarian main. The
+  itinerary, the status file and the report kept here are the second ones.
+- **The hub planner** was given the traveller projection (`skills/trip/SKILL.md` § *Standing clause*) in
+  place of the traveller model.
+- **A person changed one thing**, in an `[ENRICH]` block of the trip file: "ask" and a business's email
+  address became "ask through vogel.si", because this repository carries no real address. It was done
+  before any later agent read the file.
+- **The Vintgar gorge** is a flat boardwalk that suits all four in the trip file, as a person wrote it. The
+  research found that it does not suit Jordan, and the plan sends only Robin and Sam. The trip file's line
+  is left as it was, on purpose.
+- **The mode** in the trip file still reads `ENRICHMENT`, with no plan made yet. It is left as it was when
+  the run began.
+
+The other research files, the traveller model and the hub's other files are not kept. This example is
+about the stays, and the kept files show those.
+
+No run before this one reached a plan. An earlier start was stopped before any file was written, because a
+prompt was about to change. Two agents were interrupted partway, by a restart of the machine and by a
+pause. Each was started again from the beginning, and nothing it had written was used. A run is repeated
+only after a prompt changes, never to get a better answer.
+
+To see whether the prompts have changed since, run `git diff 738706b -- agents/`.

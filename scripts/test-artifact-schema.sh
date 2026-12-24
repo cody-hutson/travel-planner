@@ -2805,10 +2805,10 @@ if [ "$PS_OK" -eq 1 ]; then
   fi
 
   # PS2 — the specificity arm's subject, named rather than left implicit.
-  if [ "$PS_SIL" = "examples/data-architecture-demo" ]; then
-    PASS "PS2: exactly one trip is synthesised AND carries outputs/event-status.md — examples/data-architecture-demo — so the check has a subject its predicate reaches and stays silent on"
+  if [ "$PS_SIL" = "examples/data-architecture-demo examples/three-stay-demo" ]; then
+    PASS "PS2: the trips that are synthesised AND carry outputs/event-status.md are examples/data-architecture-demo and examples/three-stay-demo — so the check has a subject its predicate reaches and stays silent on"
   else
-    FAIL "PS2: the silent set is '$PS_SIL' where examples/data-architecture-demo alone was expected"
+    FAIL "PS2: the silent set is '$PS_SIL' where examples/data-architecture-demo and examples/three-stay-demo were expected"
     PS_OK=0
   fi
 
@@ -2873,6 +2873,8 @@ if [ "$PS_OK" -eq 1 ]; then
   # mismatch. The directory holds a trip file that changes lodging and no outputs/ yet, so it
   # is outside this predicate and lands in PS3's derived list. The partition closed at
   # 1 + 1 + 13 = 15. Only the denominator moved.
+  # When its plan was recorded, with its per-event status beside it, the trip left PS3's list for PS2's
+  # silent set, and the partition closed at 1 + 2 + 12 = 15.
   if [ "$((PS_NFIRE + PS_NSIL + PS_NOUT))" -ne "$PS_NTRIP" ]; then
     FAIL "PS4: the partition does not close — $PS_NFIRE + $PS_NSIL + $PS_NOUT != $PS_NTRIP. A denominator that cannot be reconstructed is not a denominator"
     PS_OK=0
