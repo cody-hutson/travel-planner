@@ -3,6 +3,71 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.96.0] — 2026-12-24 — A trip records every stay, and a plan says what each change of lodging gains
+
+**A trip that changes lodging can now say where the group sleeps each night.** The trip file held one
+place to stay. A trip that moved showed the first hotel's check-out on its last day, measured every
+journey from that hotel, and had nowhere to say that some of the group slept elsewhere. A further place
+is now a `#### Stay <letter>` block under `### Additional stays`, with its dates, its booking status and
+its check-in and check-out times. It carries names where only part of the group sleeps there. A trip
+with one stay keeps the file it has.
+
+- **Tell `/trip-record fact` in your own words.** It asks for the dates once if you leave them out, adds
+  the block, and names any night that no stay holds or that two stays hold. A place you are only
+  weighing for nights you already have is kept as a note. A booking code for a further stay goes under
+  `## Logistics`, beside the others.
+- **The planning days follow the group.** The first day shows the check-in of the stay the group sleeps
+  at that night, and the last day the check-out of the stay it slept at the night before. `publish`
+  works them out by the same rule. A time nobody has given stays in brackets, and no other stay's time
+  is put in its place.
+- **A day of the plan names its stay.** A day that changes lodging shows check-out, the journey and
+  check-in as timed items, on the plan and on the site. A night some of the group spend elsewhere is a
+  track of their own, and is no change of lodging for the rest.
+- **A drive home reads as a drive.** The last day says `4:40 PM drive` where the leg does, and no longer
+  `flight`.
+- **A traveller who gives a day and no time keeps the day.** Only the time waits, in brackets.
+- **An erasure reaches the new names.** `/trip-record erase` rewrites a name on `Who stays here:`, as it
+  does in the lists of who flies on which leg.
+
+**A change of lodging has to gain something, and the plan says what.** A plan could move a group to
+another hotel ten minutes away, several times, and nothing looked at it. A change is now explained in one
+of three ways: the group chose that stay; a fixed event or a full place forces it; or the group sleeps
+there for two nights or more, and on at least two days the main stop is more than 30 minutes nearer, each
+way, than from anywhere it slept before. Any other change is unexplained. A lower price never explains one:
+a cheaper room nearby is offered as a swap for the whole stay.
+
+- **Every plan gives its number of lodging changes,** with one line for each that says what it gains. An
+  unexplained one is also an open decision. The site shows none of this.
+- **The validator warns of each unexplained change.** It stops no plan. To keep the change, tell
+  `/trip-record fact` that the group chose it, and replan.
+
+`examples/three-stay-demo/` is a trip that changes lodging, with the plan the agents wrote for it.
+
+**What nothing enforces.** The planning agents pick the stay by one sentence in
+`reference/data-model.md`, and a check reads the recorded example, not your plan. It holds which stay each
+day names and the times on a day that changes lodging. It does not judge whether a day is any good.
+The rule for a change of lodging is followed by the planning agents and read by the validator. Nothing holds
+an option talked over in conversation, before any agent runs, to it.
+
+**After upgrading.** A trip with one stay changes nowhere: its planning days, its version and its
+approvals stand. If your trip already moves and the later places are written as notes, tell
+`/trip-record fact` each one, and then run `/trip replan`. If you have typed a further stay into the
+file yourself in another shape, the planning days stop and name the heading or the line, and so does the
+next `publish` on a trip with approvers whose file does not have them yet.
+
+A plan made before this release has no number of lodging changes. `/trip check` says so, and the next replan
+writes it.
+
+**The decision behind it.** `reference/adr/ADR-067-a-trip-can-hold-several-stays.md` says how a trip holds
+several stays, which one each day follows and how a drive is recorded, and why each other way was turned
+down. It lands `Proposed`. It replaces parts of Decisions 1, 2, 3 and 6 of `ADR-028`, each marked where it
+stands.
+
+**Size fence:** the row for `agents/00-enrichment.md` is raised from 82,813 to 91,467. The file had 28
+bytes left, and it takes two rules it did not carry: a group of researched lines for each stay, and a
+stated day kept without its time. `templates/trip-context.template.md` passed 20,000 bytes and has its
+first row, and so has the new record. No other ceiling was raised.
+
 ## [0.95.0] — 2026-12-23 — When a plan follows the group, and when it follows one traveller, is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, form or check changes.
