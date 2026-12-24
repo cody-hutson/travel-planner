@@ -27,7 +27,9 @@ The rules are in `templates/trip-context.template.md` → `### Effective Plannin
 - **The hut is not a change of lodging for the group.** It names two people, so it is theirs alone, and
   Alex and Jordan keep the apartment that night.
 - **The group changes lodging twice.** The first change says what it gains: two days of shorter drives. The
-  second gives a similar room for a little less, about ten minutes away.
+  second gives a similar room for a little less, about ten minutes away. By `reference/data-model.md` §
+  *When a change of lodging is explained*, the first is explained, because the group chose it. The second
+  is not, so the plan and the validation report both say so.
 
 ## What is here
 
