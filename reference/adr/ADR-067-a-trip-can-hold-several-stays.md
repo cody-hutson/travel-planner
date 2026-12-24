@@ -138,7 +138,9 @@ carries this text, verbatim:
   are Stay A's: nothing in the file can be confused with it. Not where its letter or number says another stay
   comes first, or where the notes hold a further one with answers.
 - **A limit, as today:** while Stay A is the only stay, its lines in another shape, such as indented, are
-  passed over, and so is a second name straight below its first. Beside a further stay both are not readable.
+  passed over, and so is a second name straight below its first. Beside a further stay both are not readable. On any
+  trip, a stay in a block quote, and a place under a `##` heading of its own such as `## Second hotel`, are
+  not seen, and so not named.
 
 ### 2. Which stay a night belongs to
 
@@ -200,7 +202,8 @@ reads is in one of three states, and one that is not readable governs its line:
 - **Not readable:** any other words, a label answered twice, or, among several stays, a group stay's dates whose
   weekday or count is wrong. The line is not worked out, and `/trip-record` does what `ADR-028` § *Decision* 7 says. What
   Decision 1 calls not readable could be any night's stay, so it stops both lines, and is named by its
-  heading or its line number.
+  heading or its line number. The dates of a stay that names people stop no line: where nobody can read them,
+  those people are read at the base, and `/trip-record` names the label.
 
 **A bracket, or `recorded for that day`, sends its reader to the stays and legs themselves,** read by
 Decision 2. So a time or a stay typed by hand is used at once, though the line waits for the verb.
@@ -222,7 +225,7 @@ day. A day they state with no time stands, with the bracket for its time, and th
 
 | The file holds | First day's check-in | Last day's check-out | What is said, and by whom |
 |---|---|---|---|
-| One stay with no dates | that stay's | that stay's | nothing |
+| One stay with no dates | that stay's | that stay's | nothing, or where its nights are fewer than the trip's, `/trip-record` asks about the others |
 | Several in a row, in any order in the file, or the same place twice with another between | the first night's | the last night's | nothing |
 | A room held from the night before, or kept past the last day | none that day | none that day | nothing |
 | A night on a train, or a gap | none, if it is the first night | none, if it is the last | `/trip-record`: "No stay covers the night of Jun 1." It is not a fault |
@@ -262,12 +265,12 @@ it at most, as in `Night train:`:
 ### 6. What this supersedes, and what stands
 
 - **`ADR-028` § *Decision* 1,** as far as its row lists the lodging inputs as the check-in and check-out
-  times alone. The row gains a closing sentence, verbatim: *"On a trip with several stays, a stay's
-  `Stay dates:` and `Who stays here:` are inputs of those lines too."*
+  times alone. The row gains a closing sentence, verbatim: *"A stay's `Stay dates:` and
+  `Who stays here:` are inputs of those lines too."*
 - **`ADR-028` § *Decision* 2,** as far as a traveller's stated day with no time gives the whole line its
   bracket. Only the time takes it.
 - **`ADR-028` § *Decision* 3,** as far as its arrival and departure lines, and each traveller's window,
-  name a check-in and a check-out without saying whose.
+  name a check-in and a check-out without saying whose, and its list of what reaches which names no other.
 - **`ADR-028` § *Decision* 6,** as far as its list of a window's inputs stops at check-in and check-out.
 - **`ADR-022` D2.2,** as far as it reaches the stay on `## Accommodation`'s own lines. An interview writes each
   of its labels as it is answered (D2.1), so a trip with one stay keeps every answer given. A further stay is
@@ -300,7 +303,7 @@ The notes go into `ADR-028` only with the change that ships the new derivation.
 - **What a rule on lodging changes can read.** Rule 5 gives the change and its two stays; `Stay dates:` its
   dates; `Why this stay:`, on the stay moved to, the reason and who chose it. The driving time between two
   stays is worked out from their `Address:` lines.
-- **Accepted: where group stays overlap, the base is a guess.** The reader says so, and one line settles it.
+- **Accepted: where group stays overlap, the base is a guess.** `/trip-record` says so, and one line settles it.
 - **Accepted: a line of a person's own in a further stay,** such as a confirmation code, stops the planning
   days until it is moved: a code to `Confirmation code(s):`, anything else to the notes. A misspelt `Who stays here:` looks the same, and passing over that one
   would show the wrong time.
@@ -309,7 +312,8 @@ The notes go into `ADR-028` only with the change that ships the new derivation.
   times** before it can be published. A trip made from the template has the block from its first day.
 
 **Not decided here:** when a change of lodging is worth making; where a trip says it means to move, before
-any stay is recorded; and how the transport brief serves a group that arrives by car.
+any stay is recorded; and how the transport brief serves a group that arrives by car. In no
+form yet: a trip saying how it will travel before anything is booked, and a leg's booking status.
 
 ## References
 

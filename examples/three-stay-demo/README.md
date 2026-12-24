@@ -16,7 +16,7 @@ and Stays B, C and D under `### Additional stays`.
 | Sun, Jun 13 | Stay B, Bled north shore | nobody | yes, from Ljubljana |
 | Mon, Jun 14 | Stay B | Robin and Sam, at Stay D | no |
 | Tue, Jun 15 | Stay B | nobody | no |
-| Wed, Jun 16 and Thu, Jun 17 | Stay C, Bled south shore | nobody | yes, a few minutes' drive away |
+| Wed, Jun 16 and Thu, Jun 17 | Stay C, Bled south shore | nobody | yes, 25 minutes away, door to door |
 
 The rules are in `templates/trip-context.template.md` → `### Effective Planning Days [DERIVED]`, under
 *Whose check-in and check-out*. By them:
@@ -27,7 +27,7 @@ The rules are in `templates/trip-context.template.md` → `### Effective Plannin
 - **The hut is not a change of lodging for the group.** It names two people, so it is theirs alone, and
   Alex and Jordan keep the apartment that night.
 - **The group changes lodging twice.** The first change says what it gains: two days of shorter drives. The
-  second gives a similar room for a little less, a few minutes' drive away. By `reference/data-model.md` §
+  second gives a similar room for a little less, 25 minutes away, door to door. By `reference/data-model.md` §
   *When a change of lodging is explained*, the first is explained, because the group chose it. The second
   is not, so the plan and the validation report both say so.
 

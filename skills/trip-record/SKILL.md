@@ -2103,6 +2103,7 @@ not listed needs no words.
 | What the file now holds | What this verb says |
 |---|---|
 | A night from the arrival date to the night before the departure date that no stay covers, with no note saying why | *No stay covers the night of Jun 1.* It is not a fault |
+| The trip's one stay gives a number of nights, fewer than the trip has, and no dates | *Stay A is 3 nights and the trip is 7. Where does the group sleep on the others?* |
 | Two stays covering a night, with no one named | *Two stays cover the night of Jun 4: Stay A and Stay B. The file does not say who sleeps at which, so the plan puts everyone at Stay A.* |
 | Every stay on a night names people | *Every stay on the night of Jun 1 names who is there, so the group shares none. Leave the names off one to make it the group's.* |
 | One person named at two stays on one night | *The file puts Sam at Stay C and at Stay D on the night of Jun 4. The plan reads Sam at the group's stay until one is changed.* |

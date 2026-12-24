@@ -165,7 +165,8 @@ All other days are locked."]
 > the departure line is worked out, and the heading or the line is named. Outside that part, a
 > heading such as `### Stay 2` counts only with a stay's line answered under it, and never in
 > the notes. While Stay A is the only stay, its own lines in another shape, and a second name
-> below its first, are passed over.
+> below its first, are passed over. On any trip, a stay in a block quote, and a place under a
+> `##` heading of its own such as `## Second hotel`, are not seen, and so not named.
 >
 > **What is no answer.** On a stay's lines and under `### Additional stays`: a bracket, an em
 > dash, nothing, `No`, and `None` or `N/A` alone or with a remark. A blank copy of a line counts

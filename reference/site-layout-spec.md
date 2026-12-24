@@ -594,8 +594,8 @@ duplicates the day.
 **Structure.** A `.split-day` region — full-width, within the one-day viewport — containing:
 
 - `.split-point` — a shared lead-in naming the place and time the group divides (e.g.
-  "Hotel · ~1:30 PM"). The whole-group portion of the day that precedes the split renders normally in
-  the day grid above; when the entire day is split, the day grid is omitted and `.split-day` is the
+  "Hotel · ~1:30 PM", or the stay by its place, where the plan names several). The whole-group
+  portion of the day that precedes the split renders normally in the day grid above; when the entire day is split, the day grid is omitted and `.split-day` is the
   day body.
 - N `.track-col` columns, one per Parallel Track block, laid side by side. Each column holds:
   - `.track-label` — the subgroup members, verbatim (e.g. "Sam · Pat · Riley"). This is what makes
@@ -610,7 +610,8 @@ duplicates the day.
   - `.track-map` — the track's **own** map (a `.map-zone` instance; see Maps), plotting only
     this track's stops plus its rejoin point. Each track has its own map.
   - `.track-rejoin` — the named rejoin endpoint and timing, from the block's rejoin logistics (e.g.
-    "Rejoin: Hotel · ~noon next day"). Same-day or next-day.
+    "Rejoin: Hotel · ~noon next day", or the stay by its place, where the plan names several).
+    Same-day or next-day.
 
 **Named endpoints.** Every track states two named endpoints: the shared **split point** (where it
 starts) and its **rejoin point** (where and when it reconverges). Neither is a vague "meet up
@@ -1236,7 +1237,7 @@ Based on the quality bar established by previous trips:
 - **Tablet: 3-column fallback** — map goes full-width at bottom
 - Per-day sections: schedule timeline, featured stop cards (side-by-side, compact/expandable), food cards, transport notes
 - **Booking status indicators** on every card (advance/ahead/walkup/open)
-- **Transport field** on every card (mode + time from hotel)
+- **Transport field** on every card (mode + time from hotel, or from the stay by its place, where the plan names several)
 - **Featured card enrichments**: insider tips, best timing, group-fit tags
 - Heat/weather zone visualizations where relevant
 - Maps in dedicated grid column (desktop) or tap-to-show (mobile)

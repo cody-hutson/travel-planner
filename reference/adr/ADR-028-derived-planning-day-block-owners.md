@@ -9,7 +9,8 @@
   and every other part of this record, stands.
   **Superseded in part (2026-12-23, Wednesday)** — § *Decision* 1, 2, 3 and 6, as far as they name one check-in and one
   check-out, or need a time to know a traveller's day, by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md):
-  each line reads the stay the group shares that night. The rest of those decisions stands.
+  each line of the trip window reads the stay the group shares that night, and each line of a traveller's
+  window the stay that traveller sleeps at. The rest of those decisions stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the *derived blocks get an owner* milestone. This record is its gating decision.
 - **What this record is.** It decides the owner, inputs, repair and provenance of both derived
@@ -569,6 +570,9 @@ replaces (Decision 2).
 window only through its legs. A roster change, or a change to an origin other than the anchor,
 reaches each traveller's window only. Check-in and check-out reach both.
 
+*(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
+as this leaves out a stay's dates and who stays there: both reach both. The rest stands.)*
+
 *"Staleness is reported, never repaired in place"* survives for neither block; its descendant is
 Decision 6.
 
@@ -1053,6 +1057,8 @@ schema, a witness, a reach row and the reader re-points — and this record pays
   under populated trip-window lines (`:44-60`), so a recorded change of check-out would leave its
   departure and total lines computed from the old value.
 - **A pinned traveller's partial-day count trails check-in and check-out until the next pass.**
+  *(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
+  as this names those two alone: the count trails a stay's dates and who stays there too.)*
 - **The year question, now reachable** (`ADR-015`, above).
 - **Legacy blocks, and the `## Logistics` reach gap,** both routed outside this release, and the
   `## Update signals` block's reach, routed beside them (DD7).
@@ -1145,7 +1151,7 @@ On an active trip that declares approvers, the first run of a gated verb writes 
 This amendment records the decision and takes none: the `Status:` line carries it, and an inline
 marker follows the quoted row, which is retained verbatim.
 
-**Amendment (2026-12-23, Wednesday) — the `Status:` line and § *Decision* 1, 2, 3 and 6: the partial supersession by
-[ADR-067](ADR-067-a-trip-can-hold-several-stays.md) recorded; no decision changes here.** A trip can hold
-several stays, and the planning days read the one the group shares. The superseded text is retained as
+**Amendment (2026-12-23, Wednesday) — the `Status:` line, § *Decision* 1, 2, 3 and 6, and one of the § *Residuals*: the
+partial supersession by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) recorded; no decision changes here.** A trip
+can hold several stays, and the planning days read the one the group shares. The superseded text is retained as
 decided. The owner, the repair and § *Decision* 7's rule stand.

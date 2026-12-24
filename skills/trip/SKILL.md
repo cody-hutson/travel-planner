@@ -1085,8 +1085,8 @@ declared. It reads no content under that directory itself, and it reads no block
 `trip-context.md`: the audit is the validator's and the constraint set is the validator's read.
 **Agent reads, attributed:** the validator reads what **its own prompt** declares — at minimum
 the current itinerary, the constraint set in `trips/<slug>/trip-context.md`,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md` and
-`trips/<slug>/outputs/event-status.md`, which it never writes. **Dispatches** the validator alone, in the role its roster row states. **The
+`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
+`trips/<slug>/outputs/transport-brief.md` and `trips/<slug>/outputs/event-status.md`, which it never writes. **Dispatches** the validator alone, in the role its roster row states. **The
 dispatch names no output path and instructs the validator, in terms, to write neither of the
 two files its own prompt declares** — `outputs/validation-report.md` and
 `outputs/satisfaction-metrics.md` — **and to return its findings in the response instead.**

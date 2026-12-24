@@ -40337,11 +40337,11 @@ tw2_ctl CTL-TW2-SOURCE "$TW2_C" source "the note's opening put back to reading t
 # ── TW3 — the writer is named, `fact` carries the recompute, and every citation names rule N. ──
 # The row's two pinned additions to § 1's cells, each compared whole and never as a prefix: the Writer cell names the
 # migration step as a second writer, once, where the block is absent, and the Condition cell closes with the clause that
-# bounds that write and TW3_CS, the sentence naming the two inputs a trip with several stays adds. The record that decided the write is ADR-059: its § 8 bullet on the planning days must carry each
+# bounds that write and TW3_CS, the sentence naming the two inputs a stay adds. The record that decided the write is ADR-059: its § 8 bullet on the planning days must carry each
 # term the Condition addition restates, and its § 9 bullet on ADR-028 § Decision 1 must name § 8's migration.
 TW3_A8='a gated verb'"'"'s first run|`### Effective Planning Days` block once|where it is absent|never rewrites a block that is present'
 TW3_WA="; and the publish script's migration step, once, where the block is absent"
-TW3_CS="On a trip with several stays, a stay's \`Stay dates:\` and \`Who stays here:\` are inputs of those lines too."
+TW3_CS="A stay's \`Stay dates:\` and \`Who stays here:\` are inputs of those lines too."
 TW3_CA="Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and never rewrites a block that is present. $TW3_CS"
 # tw3_report <charter> <adr> <skill> <conduct> <N> [<adr-059>] — tab-separated records:
 #   A59 <§ 8 planning-days bullets> <of TW3_A8's terms, how many the first carries> <§ 9 bullets on ADR-028
@@ -40503,7 +40503,7 @@ tw_swap "$TW_CH" "$TW3_C" " $TW3_CA |" " |"
 tw3_ctl CTL-TW3-CA-DROP "$TW3_C" "$TW_SK" row "the Condition cell's addition dropped"
 TW3_C="$TW_WORK/tw3-ca-stays.md"
 tw_swap "$TW_CH" "$TW3_C" " $TW3_CS |" " |"
-tw3_ctl CTL-TW3-CA-STAYS "$TW3_C" "$TW_SK" row "the sentence naming the two inputs several stays add dropped alone"
+tw3_ctl CTL-TW3-CA-STAYS "$TW3_C" "$TW_SK" row "the sentence naming the two inputs a stay adds dropped alone"
 TW3_C="$TW_WORK/tw3-third.md"
 tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" "$TW3_WA; and \`/trip plan\` |"
 tw3_ctl CTL-TW3-THIRD "$TW3_C" "$TW_SK" row "a third writer appended to the Writer cell"
@@ -40527,8 +40527,13 @@ tw3_ctl CTL-TW3-REC9 "$TW_CH" "$TW_SK" record "ADR-059 § 9's bullet on ADR-028 
 # read up to the dash after its place. A line that names none of the group's stays or names an airport is not read, nor is what
 # a track says under its heading, so a day trip and what those two do are the plan's own. The stays are the publish script's own
 # reading (`bases`), so the plan and the planning days are held to one rule. TW5_PL says only by which words of its address each
-# stay is known. A plan whose stays are right and whose days are poor passes this: one whose day starts from the wrong place, or
-# that checks in at 11 PM. So the README's reader check is not replaced.
+# stay is known. A plan whose stays are right and whose days are poor passes this. Each of these, put into a copy of the recorded
+# plan, passed. Times: a check-in at 11 PM on day 4, or at 9 AM on day 1; a journey that starts at the check-in time; a visit
+# before the check-out; a last check-out later than the file's, or none. Places: a day that starts from the wrong shore, ends in
+# the town already left, or is priced from another stay; a "Move to" line on a day with no move. Who sleeps where: the hut
+# missing from the overview, or given wrong nights there; the hut's two put at the apartment; day 6's tracks taken out; day 5's
+# track heading reworded; day 5's item giving the hut as the group's. Reasons: a wrong gain on day 4. So the README's reader
+# check is not replaced.
 TW_EX="$ROOT/examples/three-stay-demo"
 TW5_PL='A=Ljubljana|B=north shore|C=south shore'
 # shellcheck source=publish-trip-site.sh
