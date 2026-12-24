@@ -647,8 +647,31 @@ hub-owned sections of `satisfaction-metrics.md` (desire-coverage + balance
 signals).
 
 **ITERATION:** Patch the existing final-itinerary.md. Update only the days
-in trip-context.md Mode Notes, and the overview's hotel and *Changes of lodging*
-lines, which a change to one stay can alter. Read `outputs/event-status.md` first and honor
+in trip-context.md Mode Notes or named in the dispatch, and the overview's hotel and
+*Changes of lodging* lines. **Where the trip file holds several stays, or the plan has a
+`*Stay:*` line, compare the two first, whatever days were named.** `reference/data-model.md`
+→ "Which stay a night is spent at" says how to read both, a plan without those lines too:
+- **A day that starts or ends at another stay than the plan gives it** is updated as well. So is
+  one the plan itself says is not planned from its stay yet.
+- **A day the plan already has right** keeps its outings, their order and their times, in
+  `ENRICHMENT` too, apart from what this run was asked to change. It gains only the lines it
+  lacks: its `*Stay:*` line and, where it changes lodging, the check-out, the journey and the
+  check-in.
+- **A day of a night the plan does not settle** keeps its outings and their order likewise. Set its
+  `*Stay:*` line, its first and last journey and any change of lodging from the trip file. One
+  row under **OPEN DECISIONS** names all such days and what no longer fits. Option A keeps
+  them and is the default; option B is `/trip replan` with what should change. The row goes
+  with the next version, unless something there still does not fit.
+
+A journey or a time not on file is written as not known yet, never made up. Where
+`outputs/transport-brief.md` holds no journey at all to or from the stay of a day of the first or
+the third kind, leave that day as it stands. Its `*Stay:*` line names the stay it is still
+planned from, or is left out where the plan does not settle that. Say so in the overview and
+under **OPEN DECISIONS**, with `/trip replan` as the way on: it finds the day again and prices
+the journeys first. A change's row there goes once the trip file settles it. A stay's own row
+in `outputs/event-status.md` follows the trip file.
+
+Read `outputs/event-status.md` first and honor
 it — including its `schema-version`, which the write-stop below binds you to:
 patch only `planned` events; preserve `locked`/`firmed` events unless the
 Mode Notes name them; leave `option` events as alternatives (never promote).
@@ -1312,9 +1335,9 @@ Group, dates, hotel, confirmed logistics, hard constraints enforced throughout.
 [On a trip with several stays, "hotel" is one line per stay, in date order: its place and its nights.]
 
 *Changes of lodging:* [On every plan, the number of days that change lodging: `0` where none does, or `cannot be counted — [why]`. What counts, and what explains a change: `reference/data-model.md` → "When a change of lodging is explained". Then one line per change, in date order:]
-- Day [N], [date], [stay left] to [stay reached]: [chosen by the group / forced / shorter journeys / unexplained] — [what it gains. Chosen: the gain on file, in words that name nobody's need, or "no gain on file". Forced: the event or the full place. Shorter journeys: each day that counts, with its time from both stays. Unexplained: "no gain on file", with the time between the two stays or the times that show it; or, where only a journey with no time stands in the way, "not priced yet", and that journey. No amount of money: a saving goes in the open decision]
+- Day [N], [date], [stay left] to [stay reached]: [chosen by the group / forced / shorter journeys / unexplained] — [what it gains, in words that name nobody's need. Chosen: the gain on file, or "no gain on file". Forced: the event or the full place. Shorter journeys: each day that counts, with its time from the stay reached and from the nearest stay before it. Unexplained: "no gain on file", with the time between the two stays or the times that show it; or, where only a journey with no time stands in the way, "not priced yet", and that journey. No amount of money: a saving goes in the open decision]
 
-[Each unexplained change stays on its day, as the trip file gives it, and is a row under **OPEN DECISIONS**. Option B keeps the change, recorded as chosen by the group. Where the stay left and the stay reached are too near each other for a journey to count, option A is one stay for all those nights: the stay left, or the stay reached where it is cheaper or much the same, with the saving on file. Recommended default: A. Where they are farther apart, option A leaves that stop out, and the default is B until the group says otherwise. Where only a journey with no time stands in the way, the default is B, then `/trip research transport` for that journey and `/trip replan`. Decide by: the last day the stay can be cancelled free, where that is on file. A stay the scheduling agent suggests is a row there too, and moves no night.]
+[Each unexplained change stays on its day, as the trip file gives it, and is a row under **OPEN DECISIONS**. Option B keeps the change, recorded as chosen by the group. Where the stay left and the stay reached are too near each other for a journey to count, option A is one stay for all those nights: the stay left, or the stay reached where it is cheaper or much the same, with the saving on file. Recommended default: A. Where they are farther apart, option A leaves that stop out, and the default is B until the group says otherwise. Where only a journey with no time stands in the way, the default is B, then `/trip research transport` for that journey and `/trip replan`. Both options go through `/trip-record fact`: tell it which stay goes, or that the group chose the change, then run what it names, `/trip replan` last. Decide by: the last day the stay can be cancelled free, where that is on file. A stay the scheduling agent suggests is a row there too, and moves no night.]
 
 ---
 

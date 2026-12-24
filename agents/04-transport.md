@@ -154,7 +154,9 @@ or car-dependent?
 **DISCOVERY / ENRICHMENT:** Full transport brief per output format.
 
 **ITERATION:** Update only the specific transport element in trip-context.md
-Mode Notes. Do not regenerate the full brief. **A move is such an element.**
+Mode Notes, or named in the dispatch. Do not regenerate the full brief. **A change of stay
+is such an element:** price the journeys to and from the stays of the days named, the
+arrival and the way home included where they are among them. **A move is such an element.**
 Where the Mode Notes name an event that changed day or venue, the element to
 update is the leg set that move touches — on the receiving day, the legs into
 and out of the new stop; on the day it left, the legs that close the gap it

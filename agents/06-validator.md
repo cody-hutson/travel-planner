@@ -603,13 +603,13 @@ tier: the plan can still be travelled, and only the person can give up a stay.
 - **Finding:** "On Day [N], [date], the group changes from [stay left] to [stay reached], and
   nothing on file explains it."
 - **Evidence:** what `Why this stay:` says; then the time between the two stays, or each day with
-  its time from both; then each journey with no time on file.
+  its time from the stay reached and from the nearest stay before it; then each journey with no time on file.
 - **Suggested action:** where the two stays are too near each other for a journey to count, "Stay at
   [stay left] for these nights, or take [stay reached] for the whole stay[, saving [amount on file]]."
   Where they are farther apart, "Say whether the group wants this stop." Where only a missing time
   stands in the way, "Run `/trip research transport` for [journey], then `/trip replan`, before giving
-  up a stay." Then, each time: "To keep the change, record it as chosen by the group with
-  `/trip-record fact`, then run `/trip replan`."
+  up a stay." Then, each time: "To give a stay up, tell `/trip-record fact` which one goes. To keep
+  the change, tell it that the group chose it. Then run what it names, `/trip replan` last."
 
 A change the trip file holds is the person's to settle: the remediation instructions send it to
 **OPEN DECISIONS**, and never as a change to the days.

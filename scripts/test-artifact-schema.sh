@@ -483,8 +483,9 @@
 #        that rule (TW3); the surfaces the row change reconciled still say so (TW4); the recorded
 #        plan of a trip with several stays follows the stays on its file (TW5); and the rule for a
 #        change of lodging stands once, cited by four prompts and applied by that plan and its
-#        report (TW6, TW6P). Text only, never behaviour. Each arm guards its population and has
-#        must-fire controls on a copy
+#        report (TW6, TW6P); and what a change of stay asks of a run, and what a trip with one hotel
+#        keeps, stand where they are read (TW7). Text only, never behaviour. Each arm but TW7's
+#        phrases guards its population and has must-fire controls on a copy
 #   AS   the answer sheets, examples/interview-conversations/sheets/: a sheet for each traveller
 #        code (AS0); every line parses and agrees with itself, the header with the README (AS1);
 #        one F line a field, a repeated field one an entry (AS2); every f-ref resolves (AS3);
@@ -40613,7 +40614,7 @@ else FAIL "TW5-ONE: examples/data-architecture-demo's plan carries $TW5_ONE *Sta
 # with no line for another day and no amount of money on either; and the report warns of day 7 and not of day 4. A line may
 # wrap, and may give its day or its date. The first ground on it is its verdict, and the first block that is no list after
 # the lines ends them. The two verdicts are written here, because the trip file settles both: the group chose day 4's stay,
-# and day 7's is about ten minutes from the one before. A pass does not see a missing open decision for day 7, a wrong place
+# and day 7's is about 25 minutes, door to door, from the one before. A pass does not see a missing open decision for day 7, a wrong place
 # on a line, or a report whose action moves the day. Whether the words after a verdict are any good, and whether another
 # trip's journeys were weighed right, is a reader's to say.
 TW6_H='When a change of lodging is explained'
@@ -40713,6 +40714,35 @@ tw6_ctl CTL-TW6P-WRAP ok "the lines wrapped and dated, as a recorded plan may wr
 tw6_ctl CTL-TW6P-DATED ok "the finding headed by its date" r 's/Day 7/Wednesday 16 June/'
 tw6_ctl CTL-TW6P-EXTRA line "a line for day 5 added" p 's/(no gain on file\n)/$1- Day 5, June 14, Bled to the hut: chosen by the group — sunrise\n/'
 tw6_ctl CTL-TW6P-AFTER ok "another list after the changes" p 's/(no gain on file\n)/$1\n**CONSTRAINTS**\n- Day 5: an early start, forced by the hut booking\n/'
+
+# ── TW7 — what a change of stay asks of a run, and what a trip with one hotel keeps, stand where they are read. Text only. ──
+tw7_flat() { LC_ALL=C perl -0777 -pe 's/\n>? ?/ /g; s/\s+/ /g' "$1"; }   # a file as one line, a quote mark at a line's start dropped
+tw7() { # <id> <file> <words> <what they settle>
+  if tw7_flat "$ROOT/$2" | LC_ALL=C grep -cF -- "$3" >/dev/null; then PASS "$1: $2 says that $4"; else FAIL "$1: $2 no longer says that $4: its words '$3' are gone"; fi; }
+tw7 TW7-FORCED reference/data-model.md "The event has to fall on a day that starts or ends at the stay reached" 'the rule for a forced change is decided by the date of the event'
+tw7 TW7-INTERVIEW skills/trip-record/interview-conduct.md "The stay on \`## Accommodation\`'s own lines is written so too" 'an interview saves the first hotel answer by answer'
+tw7 TW7-REPLAN skills/trip/SKILL.md "the journeys, windows and order of each day that starts or ends at such a stay | scheduling, transport |" 'a change of stay brings scheduling and transport into /trip replan'
+tw7 TW7-FACT skills/trip-record/SKILL.md "name **\`/trip replan\`** last, after every command another row names" '/trip-record fact names /trip replan last after a change of stay'
+tw7 TW7-TRANSPORT agents/04-transport.md "A change of stay is such an element" 'transport prices the journeys of a change of stay in ITERATION'
+tw7 TW7-HUB agents/05-hub-planner.md "compare the two first, whatever days were named" 'the hub planner compares the stays on file with the plan itself'
+tw7 TW7-ROAD-HUB agents/05-hub-planner.md "then run what it names, \`/trip replan\` last" 'the open decision names the way on'
+tw7 TW7-ROAD-VAL agents/06-validator.md "Then run what it names, \`/trip replan\` last" 'the Warning names the way on'
+tw7 TW7-NIGHT reference/data-model.md "a move counts only if a day shows it" 'a plan with no *Stay:* line is read from what its days show'
+tw7 TW7-SETTLE skills/trip/SKILL.md "the first and last journey of each day that night touches | transport |" 'a night the plan does not settle brings transport into /trip replan'
+tw7 TW7-RIGHT skills/trip/SKILL.md "**A day the plan already has right admits no agent,**" 'a day already planned from the right stay brings nobody into /trip replan'
+tw7 TW7-KEEP agents/05-hub-planner.md "It gains only the lines it lacks" 'a day already planned from the right stay keeps its outings'
+tw7 TW7-MODE skills/trip-record/SKILL.md "that mode would plan every day afresh" 'a booked stay does not send a planned trip back to ENRICHMENT'
+# The ways to travel are one list in three places: the template, ADR-067 § 5, and the program that writes the last day. (The program is read as text.)
+tw7_words() { # <file> -> the eight words the file's one sentence or pattern names, sorted; whatever else it names as well
+  LC_ALL=C perl -0777 -ne 's/\n>? ?/ /g; s/\s+/ /g; my @w; if (/\(drive\|([a-z|]+)\)\\b/) { @w = ("drive", split /\|/, $1) } elsif (/in lower case: (.*?)The hotel-departure/ or /In place of `Flight:` the line opens with (.*?), with one word/) { my $s = $1; push @w, lc $1 while $s =~ /`([A-Za-z]+):?`/g; @w = grep { !/^(?:flight|night)$/ } @w } my %h = map { $_ => 1 } @w; print join " ", sort keys %h' "$1"; }
+TW7_W='boat bus car coach drive ferry ship train'
+for tw7f in templates/trip-context.template.md reference/adr/ADR-067-a-trip-can-hold-several-stays.md scripts/publish-trip-site.sh; do
+  tw7g="$(tw7_words "$ROOT/$tw7f")"
+  if [ "$tw7g" = "$TW7_W" ]; then PASS "TW7-WORDS: $tw7f names the same eight ways to travel as the other two"; else FAIL "TW7-WORDS: $tw7f names '$tw7g' as the ways to travel, not '$TW7_W'"; fi
+done
+# The control: a copy with one word taken out must read as another list.
+tw7c="$TW_WORK/tw7-words.sh"; sed 's/(drive|car|train|bus/(drive|car|bus/' "$ROOT/scripts/publish-trip-site.sh" > "$tw7c"
+if [ "$(tw7_words "$tw7c")" = 'boat bus car coach drive ferry ship' ]; then PASS 'CTL-TW7-WORDS: a word taken out of a copy of the program is seen'; else FAIL 'CTL-TW7-WORDS: CONTROL did not fire — a word taken out of a copy of the program is not seen'; fi
 
 # ── TW4 — the surfaces the row change reconciled still say so. ──
 # The population is every tracked markdown file outside the records (`reference/adr/`, `CHANGELOG.md`)

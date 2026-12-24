@@ -268,7 +268,8 @@ not the scheduler's.
   not hold. Every night is spent where the file puts it. Where another stay would
   shorten the journeys by `reference/data-model.md` → "When a change of lodging is explained",
   suggest it to the hub in one line under § *Destination Scheduling Profile*, with the
-  days, and with both times for each where `outputs/transport-brief.md` has them. Name
+  days, and for each its time from that stay and from the nearest stay before it, where
+  `outputs/transport-brief.md` has them. Name
   each journey it does not have, and leave the nights as they are.
 - **Resequencing a locked event:** Moving or re-timing a `locked` or `firmed`
   event to land a tidier sequence. These are fixed anchors — a held reservation
@@ -286,7 +287,7 @@ how trip length affects what's possible. No day-by-day framework.
 **DISCOVERY / ENRICHMENT:** Full scheduling framework per output format.
 
 **ITERATION:** Update only the days affected by the change in trip-context.md
-Mode Notes. Produce updated framework sections only. Read
+Mode Notes, or named in the dispatch. Produce updated framework sections only. Read
 `outputs/event-status.md` first: resequence and re-time only `planned` events.
 `locked` and `firmed` events are preserved in place — do not move, re-time, or
 drop them unless the change in Mode Notes names them explicitly. `option`
