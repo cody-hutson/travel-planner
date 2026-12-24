@@ -6557,7 +6557,7 @@ _carried_page_of() { printf '%s\n%s\n' "$_MIG_CARRIED_PAGE_DOMAIN" "$1" | _diges
 # Operations, each on trip-context.md: `state` (derive, or underivable <labels>: every input it cannot read or is still
 # waiting for, joined by ", " — a line or a heading that cannot be read as a stay first, by where it stands, then
 # Arrives:, Departs:, Stay dates:, Check-in time: and Check-out time:, each with ` of Stay <letter>` on a trip with a
-# further stay), `timezone` (not-recomputable <label>, or nothing), `lines` (the block's lines, a time nobody has given
+# further stay; the dates of a trip's one stay stop nothing), `timezone` (not-recomputable <label>, or nothing), `lines` (the block's lines, a time nobody has given
 # as its bracket, or underivable <labels> where one cannot be read), `bases` (the group's stay each night, or none; or
 # underivable <labels> where one cannot be read or one of several group stays has no dates) and `insert` (the file with
 # the block added after the last line of ## Logistics, every other byte as it was). `state` waits for every time because
@@ -6601,9 +6601,11 @@ if ($op eq "timezone") {
 # heading for a further stay that is misspelt or stands elsewhere: %AT holds each such name with its line in the file.
 my %ST; my $acc; my %AT; my %ODD; my %SEEN;
 my $LAB = "Property name|Booking status|Address|Room type|Key amenities|Check-in time|Check-out time|Stay dates|Who stays here|Why this stay";
-# Does a line say anything? The brackets of the form, an em dash, a rule and a booking status alone do not.
+# Does a line say anything? The brackets of the form, an em dash, a rule and a booking status alone do not, nor does a plain no,
+# or none or n/a, with or without a remark after a mark such as a comma or a dash. A line that goes straight on is a name.
+sub blank { return $_[0] =~ /\A(?:\[.*|\x{e2}\x{80}\x{94}|no\.?|(?:none|n\/a)(?:\.?|(?:[ \t]*(?:[:;,(]|\x{e2}\x{80}[\x{93}\x{94}])|[ \t]+-).*))?[ \t]*\z/i ? 1 : 0; }
 sub says { my ($l) = @_; $l =~ s/\A[ \t]*(?:[-*+][ \t]+)?//; return 0 if $l =~ /\A\**Booking status\**[ \t]*:/i;
-  $l =~ s/\A\**(?:$LAB)\**[ \t]*:\**[ \t]*//i; return ($l !~ /\A(?:\[|\x{e2}\x{80}\x{94}[ \t]*\z)/ and $l =~ /[A-Za-z0-9\x{80}-\x{ff}]/) ? 1 : 0; }
+  $l =~ s/\A\**(?:$LAB)\**[ \t]*:\**[ \t]*//i; return (!blank($l) and $l =~ /[A-Za-z0-9\x{80}-\x{ff}]/) ? 1 : 0; }
 sub stray { my ($h, $i) = @_; $ODD{$h} = [$i, 0] unless $ODD{$h}; $ODD{$h}[1]++; }
 sub quoted { my ($l) = @_; $l =~ s/[\x{00}-\x{1f}\x{7f}]//g; $l =~ s/\A +| +\z//g; return "\"$l\""; }
 for my $i (0 .. $#L) { if ($L[$i] eq "## Accommodation") { $acc = $i; last } }
@@ -6612,41 +6614,49 @@ for my $i (0 .. $#L) { if ($L[$i] eq "## Accommodation") { $acc = $i; last } }
 # $SECH, $UNITH: headings that mean the section or a further stay, in any shape. "Stay A" and "Stay 2 nights" are neither.
 # $note: under the notes, where a place being weighed keeps its heading.
 my $SECH = qr/\A[ \t]*#+[ \t]*additional stays?\b/i; my $UNITH = qr/\A[ \t]*#+[ \t]*stay (?:[b-z]\b|[0-9]+\b(?![ \t]*nights?\b))/i;
+my $NOTH = qr/additional stays?[ \t]+(?:details?|notes?|info|ideas?|requests?)\b/i; my $LATER = qr/stay (?:[b-hj-z]\b|[2-9]\b(?![ \t]*(?:[\/.-][0-9]|${\join "|", @MN})))/i;
+sub scan { my ($one) = @_; %ST = %AT = %ODD = %SEEN = (); my $end = -1;
 my ($in, $sec, $cur, $odd, $top, $on, $note) = (0, 0, "", undef, 0, 0, 0);
 for my $i (0 .. $#L) {
-  my $l = $L[$i];
+  my $l = $L[$i]; $end = $i if $in;
   if ($l =~ /\A## / or ($in and $l =~ /\A### /) or $l =~ $SECH or $l =~ $UNITH or ($sec and $l =~ /\A[ \t]*#/)) {
     my $v = $l =~ /(#+)/ ? length $1 : 0; $on = 0;
     next if $odd and $v > $odd->[2];
     $odd = undef;
+    if ($i == $one) { $cur = "A"; $sec = 0; $top = $i; next }
     if ($l =~ /\A## /) { $in = (defined $acc and $i == $acc) ? 1 : 0; $sec = 0; $cur = $in ? "A" : ""; $top = $i; $note = $l =~ /\A## Notes for All Agents\b/ ? 1 : 0 }
     if ($in and $l =~ /\A### /) { $sec = $l =~ /\A### Additional stays[ \t]*\z/ ? 1 : 0; $cur = $sec ? "" : "A"; $top = $i; next if $sec }
     if ($sec and $l =~ /\A#### Stay ([B-Z])\b/) { $cur = $1; $top = $i; next }
     # A second ## Accommodation section counts once it answers one of the labels of a stay.
     my $again = (defined $acc and $i != $acc and $l =~ /\A##[ \t]+Accommodation\b/i) ? 1 : 0;
-    $odd = [quoted($l) . " (line " . ($i + 1) . ")", $i, $v, $again] if $sec or $again or $l =~ $SECH or (!$note and $l =~ $UNITH);
+    $odd = [quoted($l) . " (line " . ($i + 1) . ")", $i, $v, $again || !$in || $l =~ $NOTH] if $sec or $again or $l =~ $SECH or ((!$note or $one > 0) and $l =~ $UNITH);
     next;
   }
   if ($l =~ /\A[ \t]*(?:>|\z)/) { $on = 0; next }
   if ($odd) { $AT{$odd->[0]} = $odd->[1] if says($l) and (!$odd->[3] or $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i); next }
   next unless $in;
   if ($cur ne "" and $l =~ /\A- \*\*($LAB):\*\*[ \t]*(.*?)[ \t]*\z/) {
-    my ($k, $v) = ($1, $2); $on = ($v ne "" and $v !~ /\A\[/ and $v ne "\x{e2}\x{80}\x{94}") ? 1 : 0;
+    my ($k, $v) = ($1, $2); $on = blank($v) ? 0 : 1;
     # A second, different name in one stay is a second place that has no heading of its own.
     if ($on and $k eq "Property name") { stray($top, $i) if defined $SEEN{$cur} and $SEEN{$cur} ne $v; $SEEN{$cur} = $v unless defined $SEEN{$cur} }
-    push @{$ST{$cur}{$k}}, $v; $ST{$cur}{filled} = 1 if $on and $k ne "Booking status"; next;
+    # A blank line is no answer, so a copy of the form left standing beside the answers counts for nothing.
+    if ($on) { push @{$ST{$cur}{$k}}, $v; $ST{$cur}{filled} = 1 if $k ne "Booking status" } next;
   }
   next if $on and $l =~ /\A[ \t]+[^ \t*+|-]/ and $l !~ /\A[ \t]*(?:$LAB)[ \t]*:/i;
   $on = 0; next unless says($l) and ($sec or ($top == $acc and $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i));
   stray($top, $i);
-}
+} return $end }
+# Where one heading alone holds every answer about lodging in the section, that is the one stay, unless its letter or number says
+# that another comes before it, or the notes hold a further one with answers under it.
+my $end = scan(-1); my @one = (values %AT, keys %ODD);
+if (defined $acc and @one == 1 and !(grep { $ST{$_}{filled} } keys %ST) and $one[0] > $acc and $one[0] < $end and $L[$one[0]] !~ $LATER) { scan($one[0]); scan(-1) if %AT or %ODD or !$ST{A}{filled} }
 # Lines of stay A in another shape, and a second name straight below its first, are passed over in a trip with one stay, as
 # they always were, and named beside a further one.
 delete $ODD{$acc} if defined $acc and !%AT and !(grep { $_ != $acc } keys %ODD) and !(grep { $_ ne "A" and $ST{$_}{filled} } keys %ST);
 for my $h (keys %ODD) { my ($i, $n) = @{$ODD{$h}}; $AT{"line " . ($i + 1) . ($n > 1 ? " and " . ($n - 1) . " more" : "") . " under " . quoted($L[$h])} = $i }
 my @SN = grep { $ST{$_}{filled} } sort keys %ST; my $units = grep { $_ ne "A" } keys %ST;
 sub nm { my ($lab, $x) = @_; return $units ? "$lab of Stay $x" : $lab; }
-sub said { my ($x, $lab) = @_; my $v = $ST{$x}{$lab}; return 0 unless $v; return scalar grep { $_ ne "" and $_ !~ /\A\[/ and $_ ne "\x{e2}\x{80}\x{94}" } @$v; }
+sub said { my ($x, $lab) = @_; return scalar @{$ST{$x}{$lab} || []}; }
 # A value is readable, not known yet (the bracket, an em dash or nothing), or not readable. `state` waits for every value a
 # line shows, because the block is written once: @miss. `lines` stops only on one that cannot be read: @bad. `bases` stops
 # there too, and on the dates of a group stay beside another, since without them no night has a base.
@@ -6662,9 +6672,10 @@ sub tm { my ($x, $lab) = @_; my $v = $ST{$x}{$lab};
   if (@$v == 1 and $v->[0] =~ /\A([0-9]{1,2}:[0-9]{2} [AP]M)/) { return $1 }
   wait_for(nm("$lab:", $x), 1); return undef; }
 # A stay that names people is theirs alone, and is never read for the group: @G is the group stays.
-my @G = grep { !said($_, "Who stays here") } @SN;
+my $only = @SN == 1;
+my @G = grep { !(grep { !/\A(?:everyone|everybody|all|all of us|(?:the )?(?:whole )?(?:group|party))\.?\z/i } @{$ST{$_}{"Who stays here"} || []}) } @SN;
 my $DT = qr/(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([0-9]{1,2})/;
-my @U = grep { !said($_, "Stay dates") or (@{$ST{$_}{"Stay dates"}} == 1 and $ST{$_}{"Stay dates"}[0] =~ /\A[0-9]+ nights?, dates not set\z/) } @G;
+my @U = grep { my $v = $ST{$_}{"Stay dates"}; !said($_, "Stay dates") or (@$v == 1 and ($v->[0] =~ /\A[0-9]+ nights?, dates not set\z/ or ($only and $v->[0] !~ /\A$DT to $DT, [0-9]+ nights?\z/))) } @G;
 my ($cin, $cout); my ($win, $wout) = ("check-in [check-in time]", "check-out [check-out time]");
 my $placed = 0;
 if (!@SN) { wait_for("Check-in time:", 0); wait_for("Check-out time:", 0) }
@@ -6707,6 +6718,7 @@ if ($placed) {
       my $n = $7; my ($w2, $m2, $d2) = ($4, $5, $6); my $i = $place->($ly, $WD{$1}, $MON{$2}, $3); my $o = $place->($ly, $WD{$w2}, $MON{$m2}, $d2);
       if (!defined $i or !defined $o or $o - $i != $n or $n < 1) { push @b, $x } else { $t{$x} = [$i, $o, $n] } }
     if (!@b) { %iv = %t; @no = (); last } if (!@no) { @no = @b; %iv = %t } }
+  if ($only and @no) { $placed = 0; $cin = tm($G[0], "Check-in time"); $cout = tm($G[0], "Check-out time"); @no = () }
   wait_for(nm("Stay dates:", $_), 1) for @no;
   my $on = sub { my ($n) = @_; return grep { $iv{$_} and $iv{$_}[0] <= $n and $n < $iv{$_}[1] } @G; };
   $base = sub { my @c = sort { $iv{$b}[2] <=> $iv{$a}[2] or $iv{$a}[0] <=> $iv{$b}[0] or $a cmp $b } $on->($_[0]); return $c[0]; };
@@ -6714,7 +6726,7 @@ if ($placed) {
     # A group stay with no dates could be the base of any night, so no time is shown; one that cannot be read still stops the line.
     for my $q ([0, "Check-in time"], [$diff - 1, "Check-out time"]) { for my $x ($on->($q->[0]), @U) {
       my $v = $ST{$x}{$q->[1]}; wait_for(nm("$q->[1]:", $x), 1) if said($x, $q->[1]) and !(@$v == 1 and $v->[0] =~ /\A[0-9]{1,2}:[0-9]{2} [AP]M/); } }
-  } elsif (!@bad) {
+  } elsif ($placed and !@bad) {
     my ($s, $e) = ($base->(0), $base->($diff - 1));
     if (defined $s and $iv{$s}[0] == 0) { $cin = tm($s, "Check-in time") } else { $win = "no group check-in recorded for that day" }
     if (defined $e and $iv{$e}[1] == $diff) { $cout = tm($e, "Check-out time") } else { $wout = "no group check-out recorded for that day" }
@@ -6724,8 +6736,8 @@ if ($op eq "bases") { halt() if @bad; my $p; for my $n (0 .. $diff - 1) { my $b 
   print "night ", $n + 1, ": ", (defined $b ? $b : "none"), (defined $b && defined $p && $b ne $p ? "  <- change of base from $p" : ""), "\n"; $p = $b if defined $b } exit 0 }
 halt();
 my $tin = defined $cin ? "check-in $cin" : $win; my $tout = defined $cout ? "check-out $cout" : $wout;
-# The leg says how it is travelled, in a word or two and a colon. One that opens any other way is never called a flight.
-my $word = "departure"; if (@rd and $rd[0] =~ /\A[ \t]*- (?:\*\*)?([A-Za-z][A-Za-z-]*(?: [A-Za-z-]+)?):/ and lc $1 ne "departs") { $word = lc $1 }
+# The leg says how it is travelled where it opens with one of these words. One that opens any other way is a flight, as always.
+my $word = "flight"; if (@rd and $rd[0] =~ /\A[ \t]*- (?:\*\*)?(?:[A-Za-z]+ )?(drive|car|train|bus|coach|ferry|boat|ship)\b[^:|]*:/i) { $word = lc $1; $word = "drive" if $word eq "car" }
 if ($op eq "state") { print "derive\n"; exit 0 }
 my @ds; my ($cm, $cd, $cl) = ($A[1], $A[2], $la);
 for my $k (0 .. $diff) {

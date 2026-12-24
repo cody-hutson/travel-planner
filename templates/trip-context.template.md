@@ -132,7 +132,9 @@ All other days are locked."]
 > - *Departure day* ← the first `### Return` leg's `Departs:`, and `Check-out time:`, `Stay dates:`
 >   and `Who stays here:`. Its date is that `Departs:` date, and it shows that leg's departure time
 >   and the check-out time. The word after the departure time is how the leg's line opens, in lower
->   case: `flight`, or `drive` for a journey by road. The hotel-departure time is not an input.
+>   case: `drive`, also for `Car`, `train`, `bus`, `coach`, `ferry`, `boat` or `ship`, with one word
+>   before it at most, as in `Night train`. A line that opens any other way gives `flight`.
+>   The hotel-departure time is not an input.
 > - *Total* ← `Arrives:`, `Check-in time:`, `Departs:`, `Check-out time:`, `Stay dates:` and
 >   `Who stays here:`, every input of the lines above it: the full days, the arrival and departure
 >   days as two partial days, and their sum.
@@ -144,9 +146,10 @@ All other days are locked."]
 >
 > **Whose check-in and check-out.** The check-in is that of the base of the night of the
 > `Arrives:` date, and the check-out that of the base of the night before the `Departs:` date.
-> Only a group stay, one that names no one under `Who stays here:`, can be a base. A stay
-> covers a night when its check-in date is on or before that date and its check-out date
-> after it; the only group stay covers every night until it is given dates. Where several
+> Only a group stay can be a base: one that names no one under `Who stays here:`, or says
+> `Everyone`, `All` or `The whole group` there. A stay covers a night when its check-in date
+> is on or before that date and its check-out date after it; the only group stay covers every
+> night until it is given dates, and so does a trip's one stay whose dates nobody can read. Where several
 > cover one night, the base is the one with the most nights, then the earlier check-in date,
 > then the earlier letter. Where the trip has a stay and that night has no base, or its base's
 > dates begin before the `Arrives:` date or end after the `Departs:` date, the line says
@@ -155,13 +158,21 @@ All other days are locked."]
 >
 > **What is read as a stay.** The lines straight under `## Accommodation` are Stay A. A further
 > stay is a `#### Stay <letter>` block, from B on, under `### Additional stays`, with its lines at
-> the left margin. A further stay written in any other shape or place, or anything else answered
-> in that part, cannot be read: neither the arrival line nor the departure line is worked out,
-> and the heading or the line is named. While Stay A is the only stay, its own lines in another
-> shape, and a second name below its first, are passed over.
+> the left margin. Where one heading in that part, such as `### Stay 1`, holds every answer
+> there, its lines are Stay A's, unless its letter or number says another stay comes first, or
+> the notes hold a further stay with answers. A further stay written in any other shape or
+> place, or anything else answered in that part, cannot be read: neither the arrival line nor
+> the departure line is worked out, and the heading or the line is named. Outside that part, a
+> heading such as `### Stay 2` counts only with a stay's line answered under it, and never in
+> the notes. While Stay A is the only stay, its own lines in another shape, and a second name
+> below its first, are passed over.
+>
+> **What is no answer.** On a stay's lines and under `### Additional stays`: a bracket, an em
+> dash, nothing, `No`, and `None` or `N/A` alone or with a remark. A blank copy of a line counts
+> for nothing. A line answered twice in one stay is a value nobody can read.
 >
 > **A time not known yet.** A day needs only its date. Where a leg gives a day and no time, or
-> a check-in or check-out time holds its bracket, an em dash or nothing, or no stay is
+> a check-in or check-out time is not answered, or no stay is
 > recorded, or one of several group stays has no dates, the line is worked out and keeps the
 > bracket below in that time's place. A value nobody can read governs: its line is not worked
 > out.
@@ -204,7 +215,7 @@ All other days are locked."]
 > lines above are it.
 > One block per **stay**: a place where someone on the trip sleeps, from one check-in to one
 > check-out. A place left and come back to is two stays. A place kept while some of the group
-> sleep elsewhere is one.
+> sleep elsewhere is one, and so are bookings that follow on at one property.
 
 #### Stay B
 - **Stay dates:** [Day, Date to Day, Date, N nights]

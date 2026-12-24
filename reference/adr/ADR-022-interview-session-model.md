@@ -18,6 +18,12 @@
   stands. The supersession takes effect as that record states. The superseded text is retained as
   decided, with an inline marker at it pointing forward, per `reference/adr/README.md`
   § *Convention*.
+  **Superseded in part (2026-12-24, Thursday)** — D2.2, as far as it reaches the stay on
+  `trip-context.md` § *Accommodation*'s own lines, by
+  [ADR-067](ADR-067-a-trip-can-hold-several-stays.md). This amendment records a decision taken
+  there and takes none here: the rest of D2.2, and every other decision of this record, stands. The
+  superseded text is retained as decided, with an inline marker at it pointing forward, per
+  `reference/adr/README.md` § *Convention*.
 - **Deciders:** repo maintainer
 - **Driving work:** the *interviewer becomes a component* milestone. This record is one of that
   milestone's two Wave-0 gating records, in the shape `ADR-012-people-library.md` and
@@ -298,6 +304,9 @@ taken, and the grant union is unchanged.**
 
 **D2.2 — Cadence: one write per completed unit, for a `block`-scoped field.** A repeat unit is
 written **whole**, when the unit is complete, with **every label of the unit present**.
+*(Superseded in part (2026-12-24, Thursday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md)
+§ *Decision* 6, as far as it reaches the stay on `trip-context.md` § *Accommodation*'s own lines: each
+of its labels is written as it is answered. The rest of this decision stands.)*
 
 **In-place completion is the normal case and the append is the exception**, and the headline says
 *per completed unit* rather than *per append* for that reason. D1.2's seed writes the form whole, and
@@ -1003,3 +1012,5 @@ such a basis, and the sentence is removed.
 **Amendment (2026-11-21, Saturday) — *Two facts a small-looking change would hide*, item 1: the body-size budget's home re-pointed; no decision changes.** The budget left `CLAUDE.md` for `reference/size-fence.md` § *The verb-body line budget*; the item cited the charter as the place that records it and now cites the size fence.
 
 **Amendment (2026-11-22, Sunday) — § *Decision* 1, the 2026-09-27 account: the placeholder form's citation re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the account's pointer to where the engine states the placeholder form once now names that file. It replaces "`CLAUDE.md` § *Resolving a trip*".
+
+**Amendment (2026-12-24, Thursday) — the `Status:` line and D2.2: the partial supersession by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) recorded; no decision changes here.** The lodging labels of the trip form became `block`-scoped, and D2.2 would then have held back a trip's first stay until it was whole. That stay keeps D2.1's cadence, and a further stay takes D2.2's.

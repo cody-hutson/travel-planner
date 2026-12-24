@@ -2059,7 +2059,9 @@ restates neither.
 - **Where a new stay goes.** On Stay A's lines while they hold no answer, then in the first
   `#### Stay <letter>` block that holds none, brackets and em dashes alike, and otherwise in a block at the
   letter after the highest in the file. Where the file has no `### Additional stays` heading, it goes in with
-  the first block, directly before `### Transit Access [ENRICH]`. No stay is re-lettered or moved.
+  the first block, directly before `### Transit Access [ENRICH]`. No stay is re-lettered or moved. Where the
+  trip's one stay stands under a heading of its own, such as `### Stay 1`, say so and take that heading out in
+  the same act, so that its lines are Stay A's.
 - **A place only being weighed** ("we might", "or maybe"), for nights a stay already covers, is noted under
   `## Notes for All Agents`, and no block is written. Weighed for nights no stay covers, it is a stay, with
   that said on `Booking status:`. A place they say they will sleep at, have booked or are moving to is a
@@ -2077,7 +2079,8 @@ restates neither.
 - **Words that fit more than one stay** are asked about once, naming each by letter and place, and nothing
   is written until they answer. First, second and last go by date. Two stays that trade places trade their
   `Stay dates:` and nothing else; where their nights differ in number, ask.
-- **`Who stays here:` holds roster names only,** joined by commas. For anyone else, write no name: say who is
+- **`Who stays here:` holds roster names only,** joined by commas. Where everyone sleeps there, leave the line
+  off. For anyone else, write no name: say who is
   not on the roster, and that a party member kept off it stays off this line too.
   This verb reads the roster only to check a name on this line, and leaves `- **Total travelers:**` and
   the rest of `## Group` as they are: a stay changes where someone sleeps, not who is on the trip.
@@ -2106,7 +2109,8 @@ not listed needs no words.
 | A name that is not in the roster | *Robbie, at Stay D, is not in the roster, so nobody is placed there.* |
 | A leg with a day and no time, or a check-in or check-out time not given, on the first or last day | *The check-out time of Stay C is not known yet, so the last day shows a gap for it.* |
 | Several group stays, one with no dates | *Stay C has no dates, so the first and last day show a gap for the check-in and the check-out.* |
-| A time or dates nobody can read | Rule 21's report, naming the label and its stay: *`Stay dates:` of Stay B* |
+| A time or dates nobody can read | Rule 21's report, naming the label and its stay: *`Stay dates:` of Stay B*. Dates of a trip's one stay stop no line: *I can't read `Stay dates:`, so the days go by the one hotel* |
+| A leg home called a `flight` that is plainly none, by how its line opens | *The leg home opens `Taxi:`, so the last day calls it a flight. Tell me if I should write it as a drive.* |
 | A further stay nobody can read, or a line that is not the template's | The heading or the line, and its line number: *`#### Stay b`, line 84, cannot be read as a stay, so the first and last day were not worked out* |
 | A place noted as one being weighed | *Stay A already covers those nights, so I noted this place as one you are weighing.* |
 | Stays taken out | The letter and place of each |
@@ -2133,9 +2137,10 @@ Elements` once, at setup, to seed initial `locked` rows. Say that; do not act on
 
 | What was recorded | What this verb names |
 |---|---|
-| a booked transport or lodging anchor — a confirmation code, a leg the person says is booked, a stay's booking status | **`/trip-record mode ENRICHMENT`**, and it does not run it: the mode is another row's cell and its evidence belongs to that act, not this one |
+| a booked transport or lodging anchor — a confirmation code, a leg the person says is booked, a stay's booking status | **`/trip-record mode ENRICHMENT`**, and it does not run it: the mode is another row's cell and its evidence belongs to that act, not this one. Not named for a stay on a trip that now holds several and whose mode, in the record block above, is `ITERATION` or `RESEQUENCING`: a plan is on file, and that mode would plan every day afresh |
 | a changed or added flight leg, or a new `#### Origin <letter>` block | `outputs/traveler-presence.md` is behind: name **`/trip-record travelers`**, and do not run it |
 | a changed check-in time, check-out time, `Stay dates:` or `Who stays here:`, or a stay added or taken out | `outputs/traveler-presence.md` is behind: name **`/trip-record travelers`**, and do not run it |
+| on a trip that holds several stays, or held several until this act: a stay added, taken out, re-dated or moved to another place, or a `Why this stay:` that now gives a reason | a plan already made is behind: name **`/trip replan`** last, after every command another row names, and do not run it. Say that it finds the days itself, so none has to be named. Where a new stay is in a place no other stay is in, add that `/trip research activities <place>` and `/trip research food <place>` before it would give the plan more to choose from there, and that neither has to be run |
 | a new trip-level constraint | **`/trip-record travelers`**, and it does not run it — travelers' needs link to the constraint, and the link is the enrichment agent's |
 | an event that is now fixed | **`/trip-record event`**, and it does not run it — the note here is the summary, the row there is the truth |
 

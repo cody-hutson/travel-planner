@@ -645,7 +645,7 @@ Every member is the engine's own shipped equivalence rather than a new one:
 
 **The predicate is answered-ness, never line-presence, and the difference is the majority case rather than an edge.** The intake form **never omits a line** — *"keep the line and put a single em dash (`—`) where the answer would go"*, and *"a section you do not ask never leaves the output"*. A line-presence test therefore reads every skipped field as an answer, which is the wrong verdict for most of the form: measured over the two shipped traveller fixtures, **26 of 30 `DEFAULT` bullets carry a line and no answer**, and only 4 carry a value.
 
-**`none` is ANSWERED, uniformly.** The form makes it a deliberate answer — *"`none` means 'I have none', and only that. It is the one answer this form spells out where another field would take the em dash, because for needs the difference between 'I have none' and 'not asked yet' is load-bearing. If you'd rather not say, the em dash means 'no answer' here as it does everywhere else, and is read as unknown, never as none."* Its *"I have none"* reading is a `Needs`-scoped semantic downstream of this predicate, never a presence question, which is what keeps `ANSWERED()` section-independent and therefore total.
+**`none` is ANSWERED, uniformly.** The form makes it a deliberate answer — *"`none` means 'I have none', and only that. It is the one answer this form spells out where another field would take the em dash, because for needs the difference between 'I have none' and 'not asked yet' is load-bearing. If you'd rather not say, the em dash means 'no answer' here as it does everywhere else, and is read as unknown, never as none."* Its *"I have none"* reading is a `Needs`-scoped semantic downstream of this predicate, never a presence question, which is what keeps `ANSWERED()` section-independent and therefore total. **One reader asks another question:** whether a stay's line names a place or a time. There `No`, `None` and `N/A` name neither (§ *Which stay a night is spent at*), and the interview still never asks that line again.
 
 > **Do NOT reuse `scripts/publish-trip-site.sh`'s `stated()` as this predicate.** `stated()` returns 0 for `na`, `nil`, **`none`**, `tbd`, `unknown`, `unspecified` and `notstated`. It is correct for its own job — deciding whether a value is a *publishable string* — and wrong for this one. The reuse is the obvious move: it type-checks, it passes every existing test, and it silently converts *"I have no needs"* into *"not asked yet"*, inverting the one distinction the form calls load-bearing. **Two predicates, two purposes, one shared vocabulary; they legitimately disagree on seven tokens.** Assert both in one test, or the divergence is asserted nowhere.
 
@@ -1619,10 +1619,10 @@ writes "the hotel" picks the stay by this sentence and by no words of its own:
 > night before.**
 
 - **A stay counts** once a line of it other than `Booking status:` is answered. A block still blank is no
-  stay, and a trip where one stay counts is a trip with one stay.
+  stay, nor is one whose lines say `No`, `None` or `N/A`, and a trip where one stay counts is a trip with one stay.
 - **The stay the group sleeps at,** the night's *base*, is the one that names no one under
-  `Who stays here:` and whose `Stay dates:` hold that night. The only stay that names no one holds every
-  night until it is given dates. Where several fit, `templates/trip-context.template.md` § *Effective
+  `Who stays here:`, or says `Everyone` there, and whose `Stay dates:` hold that night. The only such stay
+  holds every night until it is given dates, and so does a trip's one stay whose dates nobody can read. Where several fit, `templates/trip-context.template.md` § *Effective
   Planning Days* says which, at *Whose check-in and check-out*, and the reader says the file does not
   settle it.
 - **Someone named at a stay** sleeps there on the nights it holds, and the sentence above is read for them:
@@ -1643,6 +1643,13 @@ writes "the hotel" picks the stay by this sentence and by no words of its own:
   stay's time in its place. A planning-days line that holds a bracket or `recorded for that day` sends its
   reader to the stays and legs themselves.
 - **`Booking status:` and the order the stays are written in** decide none of this.
+- **Where the plan on file sleeps** is read night by night, and only to compare it with the trip file. A
+  day's `*Stay:*` line says it. A day with none is read from the plan's own words, where a move counts only
+  if a day shows it: each person sleeps where they last check in or arrive to sleep, and someone who leaves
+  a place of their own sleeps where the group does again. A plan that names one place to sleep and no other
+  sleeps there every night. A town alone means the one stay on file there. Where the overview puts a night
+  at a place no day shows them reaching, or nothing says, that night is **not settled**, and is never taken
+  as right.
 
 `reference/adr/ADR-067-a-trip-can-hold-several-stays.md` § 2 records the decision.
 
@@ -1659,7 +1666,9 @@ nowhere else (`CLAUDE.md` § *Rules over an enumeration*).
 1. **Chosen.** `Why this stay:` on the stay reached opens `Chosen by the group`: someone asked for that stay
    or picked it.
 2. **Forced.** That line opens `Forced by` and names the fixed event, or the full place, that kept the group
-   from staying where it was.
+   from staying where it was. The event has to fall on a day that starts or ends at the stay reached: one
+   already over, or still to come after the group has left, forces nothing. Where no file gives the event's
+   date, the line is taken at its word.
 3. **Shorter journeys.** The group sleeps at the stay reached for two nights or more, and at least two of the
    days that start or end there count. **A day counts when the group's anchor event in the plan is more than
    30 minutes nearer, each way, to that stay than to every stay the group slept at before it.**
