@@ -1644,7 +1644,7 @@ writes "the hotel" picks the stay by this sentence and by no words of its own:
   reader to the stays and legs themselves.
 - **`Booking status:` and the order the stays are written in** decide none of this.
 
-`reference/adr/ADR-065-a-trip-can-hold-several-stays.md` § 2 records the decision.
+`reference/adr/ADR-067-a-trip-can-hold-several-stays.md` § 2 records the decision.
 
 ---
 

@@ -8,7 +8,7 @@
   gated verb's migration also writes the block, once, where it is absent. The rest of that decision,
   and every other part of this record, stands.
   **Superseded in part (2026-12-23, Wednesday)** — § *Decision* 1, 2, 3 and 6, as far as they name one check-in and one
-  check-out, or need a time to know a traveller's day, by [ADR-065](ADR-065-a-trip-can-hold-several-stays.md):
+  check-out, or need a time to know a traveller's day, by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md):
   each line reads the stay the group shares that night. The rest of those decisions stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the *derived blocks get an owner* milestone. This record is its gating decision.
@@ -409,7 +409,7 @@ far as the row names `/trip-record` the block's only writer: on an active trip t
 approvers, a gated verb's first run writes the whole block once, where it is absent, by the same
 derivation, and never rewrites a block that is present; the rest of this decision stands.)*
 
-*(Superseded in part (2026-12-23, Wednesday) by [ADR-065](ADR-065-a-trip-can-hold-several-stays.md), as far as the row
+*(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md), as far as the row
 lists the lodging inputs as the check-in and check-out times alone; the rest of this decision stands.)*
 
 It replaces the trip window's half of row 4. The per-traveller half leaves the table with its block
@@ -523,7 +523,7 @@ It replaces the trip window's half of row 4. The per-traveller half leaves the t
   window line; the free-text path it arrives by is the intake form's `Arrive / leave:`
   (`templates/traveler-intake.template.md`:113).
 
-  *(Superseded in part (2026-12-23, Wednesday) by [ADR-065](ADR-065-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
+  *(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
   as a stated day with no time gives the whole line its bracket: the day stands and only its time takes the
   bracket. The `VERIFY` is still raised, and the rest stands.)*
 - **The rebuild announces what will not survive.** Before writing, the reconciler reads the file it
@@ -555,7 +555,7 @@ It replaces the trip window's half of row 4. The per-traveller half leaves the t
 The hotel-departure time is not an input (D-9). *Trigger:* an act that records a change to a line's
 input. *Repair:* that line, in that act, under rule 15 (Decision 7).
 
-*(Superseded in part (2026-12-23, Wednesday) by [ADR-065](ADR-065-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
+*(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
 as the arrival and departure lines, and each traveller's window below, name a check-in and a check-out
 without saying whose; the rest of this decision stands.)*
 
@@ -607,7 +607,7 @@ repair happens in the act that changes its input, and a date line would be read 
   check-out; the trip dates.
 - An input of the trip window is recorded through `/trip-record fact`.
 
-*(Superseded in part (2026-12-23, Wednesday) by [ADR-065](ADR-065-a-trip-can-hold-several-stays.md), as far as the list
+*(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md), as far as the list
 stops at check-in and check-out: a stay's dates and who stays there are inputs too. The rest stands.)*
 
 ### 7. Standing rule 15, appended by the later slice, verbatim
@@ -1146,6 +1146,6 @@ This amendment records the decision and takes none: the `Status:` line carries i
 marker follows the quoted row, which is retained verbatim.
 
 **Amendment (2026-12-23, Wednesday) — the `Status:` line and § *Decision* 1, 2, 3 and 6: the partial supersession by
-[ADR-065](ADR-065-a-trip-can-hold-several-stays.md) recorded; no decision changes here.** A trip can hold
+[ADR-067](ADR-067-a-trip-can-hold-several-stays.md) recorded; no decision changes here.** A trip can hold
 several stays, and the planning days read the one the group shares. The superseded text is retained as
 decided. The owner, the repair and § *Decision* 7's rule stand.

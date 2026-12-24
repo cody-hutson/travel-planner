@@ -1,4 +1,4 @@
-# ADR-065: A trip can hold several stays — the planning days read the one the group sleeps at, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 in part
+# ADR-067: A trip can hold several stays — the planning days read the one the group sleeps at, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 in part
 
 - **Status:** Proposed (2026-12-23)
 - **Deciders:** repo maintainer
