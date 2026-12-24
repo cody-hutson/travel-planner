@@ -3,6 +3,30 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [X.Y.Z] — 2026-12-24 — What each check catches and costs is measured, and how to make them faster is decided
+
+**This release lands one decision record and builds nothing.** No command, agent, install step or check
+changes. Your trips are planned after this release as they were before it.
+
+`reference/adr/ADR-NNN-how-ci-gets-faster.md` decides how the engine's own checks will get faster. It lands
+`Proposed`. Every change to the engine waits for those checks, typically about 45 minutes. What it decides:
+
+- **Nothing will be checked less.** Every test will still run on every change. The time comes from doing
+  repeated work once, and from running the rest side by side.
+- **The slowest check is planned over four of the host's computers.** Once that is built, and two other
+  long checks run in parts too, a change is worked out to wait about 5 to 6 minutes.
+- **A test will go only on proof.** A planted mistake has to show that another test catches it, and
+  everything the two tests claim is compared first.
+- **A test that cannot fail will stop counting as a pass.** 18 of the 5,749 measured cannot. They will go
+  on printing what they print.
+
+**The honest limits.** No check is faster because of this release. The minutes are worked out from
+measured speeds, and no real split has been timed. 209 of the tests were never shown to catch what they
+name; they are kept, and the record says so. The figures are for 0.93.0. The tests 0.96.0 adds are listed
+on #2702 and were not measured.
+
+**Size fence.** [[FILL IN AFTER 0.96.0 IS ON MAIN]]
+
 ## [0.95.0] — 2026-12-23 — When a plan follows the group, and when it follows one traveller, is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, form or check changes.
