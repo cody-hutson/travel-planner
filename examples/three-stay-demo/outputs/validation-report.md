@@ -562,7 +562,7 @@ No passport country is on file for any traveler, so none of this can be applied 
 **If a traveler holds a UK passport** (gov.uk, last updated Dec 18, 2026, read Dec 24, 2026):
 
 - **Visa:** none for up to 90 days in any 180-day period in the Schengen area.
-- **Passport:** issued less than 10 years before arrival, and valid for at least 3 months after leaving the Schengen area.
+- **Passport validity:** issued less than 10 years before arrival, and valid for at least 3 months after leaving the Schengen area.
 - **Entry/Exit System:** in force. A first visit may mean registering fingerprints and a photo at the border, free of charge. Allow longer at passport control on Day 1 and Day 9; the plan's 30–45 minutes on arrival could run short at a busy time.
 - **ETIAS:** not known to be in operation. The EU's own page could not be read. News reports quoting the European Commission (imidaily.com, traveltomorrow.com) put the launch in April to June 2027, with at least six months when applying is optional. On that timetable it would not be compulsory in June 2027. Check travel-europe.europa.eu in May 2027.
 - **Safety and health:** gov.uk gives no warning against travel to Slovenia. It names tick bites, including tick-borne encephalitis, poor air quality in places, and altitude sickness. It asks travelers to check vaccines at least 8 weeks ahead, which is by Thu, Apr 15, 2027. Ticks matter most for the gorge trail, the pasture and the peat bog.

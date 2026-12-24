@@ -16,7 +16,7 @@ and Stays B, C and D under `### Additional stays`.
 | Sun, Jun 13 | Stay B, Bled north shore | nobody | yes, from Ljubljana |
 | Mon, Jun 14 | Stay B | Robin and Sam, at Stay D | no |
 | Tue, Jun 15 | Stay B | nobody | no |
-| Wed, Jun 16 and Thu, Jun 17 | Stay C, Bled south shore | nobody | yes, about ten minutes away |
+| Wed, Jun 16 and Thu, Jun 17 | Stay C, Bled south shore | nobody | yes, a few minutes' drive away |
 
 The rules are in `templates/trip-context.template.md` → `### Effective Planning Days [DERIVED]`, under
 *Whose check-in and check-out*. By them:
@@ -27,7 +27,7 @@ The rules are in `templates/trip-context.template.md` → `### Effective Plannin
 - **The hut is not a change of lodging for the group.** It names two people, so it is theirs alone, and
   Alex and Jordan keep the apartment that night.
 - **The group changes lodging twice.** The first change says what it gains: two days of shorter drives. The
-  second gives a similar room for a little less, about ten minutes away. By `reference/data-model.md` §
+  second gives a similar room for a little less, a few minutes' drive away. By `reference/data-model.md` §
   *When a change of lodging is explained*, the first is explained, because the group chose it. The second
   is not, so the plan and the validation report both say so.
 
@@ -46,8 +46,9 @@ The rules are in `templates/trip-context.template.md` → `### Effective Plannin
 ## How the plan was made
 
 The run was made on Wednesday, December 23 and Thursday, December 24, 2026. The agents wrote every file
-under `outputs/` and nobody edited one. Each was given its own prompt from `agents/` at commit `738706b`,
-this trip file and the earlier outputs its step needs, and was told nothing about what a check reads.
+under `outputs/`, and two small things were changed afterwards, both named below. Each agent was given its
+own prompt from `agents/` at commit `738706b`, this trip file and the earlier outputs its step needs, and
+was told nothing about what a check reads.
 From the activities agent on, each was also told to write no email address. They ran in the order
 `CLAUDE.md` § *Dispatching agents* gives, with the research agents one after another and not side by side.
 
@@ -65,9 +66,11 @@ From the activities agent on, each was also told to write no email address. They
   itinerary, the status file and the report kept here are the second ones.
 - **The hub planner** was given the traveller projection (`skills/trip/SKILL.md` § *Standing clause*) in
   place of the traveller model.
-- **A person changed one thing**, in an `[ENRICH]` block of the trip file: "ask" and a business's email
-  address became "ask through vogel.si", because this repository carries no real address. It was done
-  before any later agent read the file.
+- **Two things were changed after an agent wrote them**, for this repository's own rules. In an `[ENRICH]`
+  block of the trip file, "ask" and a business's email address became "ask through vogel.si", because no
+  real address is kept here. That was done before any later agent read the file. In the validation report,
+  one label became "Passport validity", because a line labelled with the bare word is refused here in case
+  it holds a traveller's own details. This one holds only a government's general rule.
 - **The Vintgar gorge** is a flat boardwalk that suits all four in the trip file, as a person wrote it. The
   research found that it does not suit Jordan, and the plan sends only Robin and Sam. The trip file's line
   is left as it was, on purpose.
