@@ -83,7 +83,7 @@ shows that: a rebuild would have moved it.
 
 **Derived**
 
-- **Documents:** unknown — no passport country on file · checked 2025-10-08
+- **Documents:** —
 
 ## per-9a3e `[ERASED]` `[OPERATOR-PROVIDED]`
 
@@ -103,7 +103,7 @@ never "no desires"**, so this entry contributes no row to a desire-coverage tabl
 
 **Derived**
 
-- **Documents:** unknown — no passport country on file · checked 2025-10-08
+- **Documents:** —
 
 ## per-b70d `[ERASED]` `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
 

@@ -29,7 +29,7 @@ entry's shared desire, in the need of the party member recorded `[OPERATOR-PROVI
 
 - Need → Hard Constraints "Level routes only" (Applies to: Odile, per-2c9e); specific: step-free routes and a seat after any long walk.
 - Desire (anchor): the Basilica at first light [architecture, mornings] — shared with Odile.
-- **Documents:** unknown — no passport country on file · checked 2025-11-14
+- **Documents:** —
 
 ## Companion `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
 

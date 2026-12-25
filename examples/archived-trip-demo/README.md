@@ -78,6 +78,7 @@ recomposed**, and that is checkable rather than promised:
 | `travelers/<stem>.md` — the filename stem | the display name | the token |
 | `travelers/<stem>.md` — frontmatter `person:` | a record reference | **the line is gone** |
 | `outputs/traveler-model.md` — the `##` entry heading | the display name | the token, marked `[ERASED]` |
+| `outputs/traveler-model.md` — a labelled line of that entry, here `Documents:` | the documents line | the label and `—` |
 | `trip-log.md` | the display name | the token |
 
 **The roster cell is the load-bearing one, and it is why a model-only erasure would not
@@ -167,7 +168,7 @@ survivor Dana
 marker examples/archived-trip-demo/trip-context.md ARCHIVED
 
 # pin <content-address> <path>
-pin 8b3af2b4d2be3753af82ad2e439fa70eadaedd87 examples/archived-trip-demo/outputs/traveler-model.md
+pin 44d2f67f232b05b9a1b08a988323b5026b3713fe examples/archived-trip-demo/outputs/traveler-model.md
 pin 9ea67a3071eb0419025ca178cc9cd312ca38d5f4 examples/archived-trip-demo/travelers/dana.md
 pin 2a6594c117d1cc2c614640ad8f68fc4aaa557c35 examples/archived-trip-demo/travelers/per-4f1c.md
 pin 9c61cb7b3966f370cbc97dd693eb89a9f31e76c8 examples/archived-trip-demo/trip-context.md
