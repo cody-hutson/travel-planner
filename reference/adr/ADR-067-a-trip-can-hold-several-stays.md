@@ -6,7 +6,7 @@
 - **What its words mean.** Decision 1 defines a *stay*. *Stay A* is what `## Accommodation` has
   always held. The *night of* a date begins that evening. The *planning days* are
   `### Effective Planning Days [DERIVED]`. An *unanswered* label holds the form's bracket, an em dash,
-  nothing, `No`, or `None` or `N/A`, alone or with a remark after `,` `:` `;` `(`, a dash or spaced hyphen.
+  nothing, `No` alone, or `None` or `N/A`, alone or with a remark after `,` `:` `;` `(`, a dash or spaced hyphen.
 
 ## Context
 
@@ -145,9 +145,9 @@ carries this text, verbatim:
   or below the first with only the form's lines between and no second name or address in that list. Elsewhere
   they may be another place's.
 - **A limit:** while Stay A is the only stay, such dates and names, its lines in another shape, and a second
-  name below its first under one heading are passed over. Beside a further stay none of these is readable,
-  nor `### Stay 1`. Not seen otherwise: a stay in a block quote, in another section such as
-  `## Second hotel`, with neither a name nor dates, or told in a sentence.
+  name under one heading are passed over. Beside a further stay none is readable, nor `### Stay 1`, but Stay A
+  in another shape under a `###` heading is not seen, nor ever is a stay in a quote, in a section such as
+  `## Second hotel`, without name or dates, or told in prose.
 
 ### 2. Which stay a night belongs to
 
