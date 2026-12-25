@@ -70,20 +70,39 @@ heading. You can meet these differences:
 - **A journey home that is no flight is called what it is,** as above.
 - **What may be a second answer or a second place can stop the planning days, and is then named.** They used
   the first and said nothing. In `## Accommodation` that is:
-  - a check-in or check-out time answered twice, or `Stay dates:` twice among your hotel's own lines;
+  - a check-in or check-out time answered twice, even where one stands on a line of its own in a comment, or
+    `Stay dates:` twice among your hotel's own lines;
   - a second, different `Property name:` under another `###` heading, even a backup's;
-  - a heading that opens like `### Stay 2` or `### Stay B`, with anything typed under it, even where it is
-    the only one, because another hotel may come first. `### Stay 9–16 June` reads as one too;
+  - a heading whose next word after `Stay` is a number from 2 to 9, or a letter from B on other than I, such
+    as `### Stay 2` or `### Stay B`, with anything typed under it, even where it is the only one, because
+    another hotel may come first. The number does not count where `nights`, the month, or a slash, a dot or a
+    hyphen with another number follows it at once. So `### Stay 9 June` stops nothing, and
+    `### Stay 9–16 June`, with a longer dash, does;
   - anything typed under `### Additional stays`, or a heading like it, but `None`, `No` or `N/A`.
     `None planned` counts as something.
 
-  In another section such a heading counts once a line such as `Address:` is answered below it, and so does
-  a second section that opens `## Accommodation`. Take out what is named, and of two answers the wrong one,
-  or move it to `## Notes for All Agents`, where nothing is read as a stay. Where your only hotel stands
-  under the heading named, take out the heading alone. Where it stands in a block such as `#### Stay B`, the
-  trip is read as one with several stays: if its planning days stop, move the hotel's lines straight under
-  `## Accommodation`. The first `publish` of a trip with approvers stops in the same places, where the file
-  has no planning days yet.
+  In another section such a heading counts once a line such as `Address:` is answered below it, even under a
+  later heading there, and so does a second section that opens `## Accommodation`.
+
+  This list is not complete. Any other heading or line you typed into `## Accommodation` by hand, in a shape
+  the form does not have, can still stop the planning days. The planner names it, or the answer it gives a
+  second time. This clears it, and you may have to do it more than once:
+  - **a heading over your only or first hotel,** `### Additional stays` too: take out the heading alone;
+  - **any other heading in `## Accommodation`, or a second section of that name:** take it out with the
+    lines you typed under it;
+  - **a heading in another section:** give it other words, without `stay` or `accommodation`;
+  - **a line, or the wrong one of two answers:** take it out, and where it is another place's, the rest of
+    that place too.
+
+  Then tell `/trip-record fact` about a place you will stay at, and about anything you took out that still
+  holds. A place you only want to remember can stand in `## Notes for All Agents`, its lines without the
+  heading. Or tell `/trip-record fact` which of these it is, and it does the rest, or gives you the new words
+  for a heading it may not change itself.
+
+  Where your only hotel stands in a block such as `#### Stay B`, the trip is read as one with several stays:
+  if its planning days stop, move the hotel's lines straight under `## Accommodation`. The first `publish` of
+  a trip with approvers stops in the same places, where the file has no planning days yet, and says how to
+  clear them.
 - **`Stay dates:` and `Who stays here:` are now read where they stand with your hotel's other lines:** above
   them, or below the first of them with nothing else typed between, and no second, different name or address
   in that list. If dates it can read there do not start and end with the trip, or `Who stays here:` says
@@ -105,8 +124,9 @@ gains a line that says where you sleep. Where the old plan does not say where yo
 around it keep their outings too: their first and last journeys follow the trip file, and the plan names
 them for you to look at. If you typed a further stay into the file yourself in another shape, the planning
 days can stop in the same way and name it. Not every shape is seen. A stay can be passed over without a word
-in a block quote, in another section such as `## Second hotel`, typed without a name of its own or straight
-below the first hotel's lines, or told only in a sentence. Tell `/trip-record fact` about those.
+in a block quote, in another section such as `## Second hotel`, under a `####` heading among the first
+hotel's lines, typed without a name of its own or straight below the first hotel's lines, or told only in a
+sentence. Tell `/trip-record fact` about those.
 
 A plan made before this release has no number of lodging changes. `/trip check` says so, and the next replan
 writes it.
