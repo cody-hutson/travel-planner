@@ -134,20 +134,20 @@ carries this text, verbatim:
   `#### Stay <letter>` headings from B on, and under each its labelled lines, at the left margin. An answer
   may run on to an indented line. Anything else there that says something is *not readable* (Decision 3). So
   is a heading that means this section or a further stay in another shape or place: in `## Accommodation` with
-  anything answered below it, elsewhere only with one of those lines answered, and never under `## Notes for
-  All Agents`. So is a second `## Accommodation` section that answers one of them, and a second, different
-  `Property name:` in a lettered stay or under a heading of its own in `## Accommodation`. An unanswered line
-  or a booking status alone says nothing.
-- **One heading that holds every answer about lodging is the one stay.** The lines under a lone `### Stay 1`
-  are Stay A's, unless its letter or number says another stay comes first, or the notes hold a further one
-  with answers.
+  anything typed below; elsewhere, or this section's titled as notes, only with one of those lines answered;
+  in `## Notes for All Agents` only this section's, beside a further stay. So is a second `## Accommodation`
+  section that answers one, and a second, different `Property name:` in a lettered stay or under another
+  `###` heading in `## Accommodation`. A blank line or a booking status says nothing.
+- **With one stay, `### Stay 1` is like any other heading:** its lines are Stay A's. `### Stay 2` is not,
+  even alone: another stay may come first. One heading for further stays holding every answer holds Stay
+  A's.
 - **On Stay A, `Stay dates:` and `Who stays here:` count where they stand with its other answers:** above them,
-  or below the first with only the form's lines between and no second name or address there. Elsewhere they may
-  be another place's.
-- **A limit, as today:** while Stay A is the only stay, such dates and names, its lines in another shape, such
-  as indented, and a second name straight below its first are passed over. Beside a further stay none of these
-  is readable. Never seen, and so not named: a stay in a block quote, under a `##` heading of its own such as
-  `## Second hotel`, typed with neither a name nor dates, or told in a sentence.
+  or below the first with only the form's lines between and no second name or address in that list. Elsewhere
+  they may be another place's.
+- **A limit:** while Stay A is the only stay, such dates and names, its lines in another shape, and a second
+  name below its first under one heading are passed over. Beside a further stay none of these is readable,
+  nor `### Stay 1`. Not seen otherwise: a stay in a block quote, in another section such as
+  `## Second hotel`, with neither a name nor dates, or told in a sentence.
 
 ### 2. Which stay a night belongs to
 

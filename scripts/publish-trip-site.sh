@@ -6616,21 +6616,24 @@ for my $i (0 .. $#L) { if ($L[$i] eq "## Accommodation") { $acc = $i; last } }
 # $note: under the notes, where a place being weighed keeps its heading.
 my $SECH = qr/\A[ \t]*#+[ \t]*additional stays?\b/i; my $UNITH = qr/\A[ \t]*#+[ \t]*stay (?:[b-z]\b|[0-9]+\b(?![ \t]*nights?\b))/i;
 my $NOTH = qr/additional stays?[ \t]+(?:details?|notes?|info|ideas?|requests?)\b/i; my $LATER = qr/stay (?:[b-hj-z]\b|[2-9]\b(?![ \t]*(?:[\/.-][0-9]|${\join "|", @MN})))/i;
-sub scan { my ($one) = @_; %ST = %AT = %ODD = %SEEN = %WHOSE = (); ($first, $gap, $two) = (undef, 0, 0); my $end = -1;
+# $own: read the file as a trip with one stay. A heading such as "### Stay 1" is then like any other, and only one of $LATER may mean
+# that another stay comes first. Lines of stay A in another shape, and a second name under the heading of the first, are passed
+# over, as they always were. Without $own each of these is named. $one: the line of a heading that is read as the place of stay A.
+sub scan { my ($own, $one) = (@_, -1); %ST = %AT = %ODD = %SEEN = %WHOSE = (); ($first, $gap, $two) = (undef, 0, 0);
 my ($in, $sec, $cur, $odd, $top, $on, $note) = (0, 0, "", undef, 0, 0, 0);
 for my $i (0 .. $#L) {
-  my $l = $L[$i]; $end = $i if $in;
+  my $l = $L[$i];
   if ($l =~ /\A## / or ($in and $l =~ /\A### /) or $l =~ $SECH or $l =~ $UNITH or ($sec and $l =~ /\A[ \t]*#/)) {
     my $v = $l =~ /(#+)/ ? length $1 : 0; $on = 0; $gap = $i;
     next if $odd and $v > $odd->[2];
     $odd = undef;
-    if ($i == $one) { $cur = "A"; $sec = 0; $top = $i; next }
     if ($l =~ /\A## /) { $in = (defined $acc and $i == $acc) ? 1 : 0; $sec = 0; $cur = $in ? "A" : ""; $top = $i; $note = $l =~ /\A## Notes for All Agents\b/ ? 1 : 0 }
+    if ($i == $one) { $cur = "A"; $sec = 0; $top = $i; next }
     if ($in and $l =~ /\A### /) { $sec = $l =~ /\A### Additional stays[ \t]*\z/ ? 1 : 0; $cur = $sec ? "" : "A"; $top = $i; next if $sec }
     if ($sec and $l =~ /\A#### Stay ([B-Z])\b/) { $cur = $1; $top = $i; next }
     # A second ## Accommodation section counts once it answers one of the labels of a stay.
     my $again = (defined $acc and $i != $acc and $l =~ /\A##[ \t]+Accommodation\b/i) ? 1 : 0;
-    $odd = [quoted($l) . " (line " . ($i + 1) . ")", $i, $v, $again || !$in || $l =~ $NOTH] if $sec or $again or $l =~ $SECH or ((!$note or $one > 0) and $l =~ $UNITH);
+    $odd = [quoted($l) . " (line " . ($i + 1) . ")", $i, $v, $again || !$in || $l =~ $NOTH] if $sec or $again or ($l =~ $SECH and !($own and $note)) or (!$note and $l =~ $UNITH and (!$own or $l =~ $LATER));
     next;
   }
   if ($l =~ /\A[ \t]*(?:>|\z)/) { $on = 0; $gap = $i if $l =~ />/; next }
@@ -6639,7 +6642,7 @@ for my $i (0 .. $#L) {
   if ($cur ne "" and $l =~ /\A- \*\*($LAB):\*\*[ \t]*(.*?)[ \t]*\z/) {
     my ($k, $v) = ($1, $2); $on = blank($v) ? 0 : 1;
     # A second, different name in one stay is a second place that has no heading of its own.
-    if ($on and $k eq "Property name") { stray($top, $i) if defined $SEEN{$cur} and $SEEN{$cur} ne $v; $SEEN{$cur} = $v unless defined $SEEN{$cur} }
+    if ($on and $k eq "Property name") { my $s = $SEEN{$cur} ||= [$v, $top]; stray($top, $i) if $s->[0] ne $v and !($own and $s->[1] == $top) }
     # The dates and the names on the lines of stay A count by where they stand, so %WHOSE holds each for the check below.
     # $first: the first of its other answers, bar the reason for the stay. $gap: the last line so far that is none of the form.
     # $two: a second, different name or address stands in the same unbroken list as the first of them.
@@ -6651,16 +6654,14 @@ for my $i (0 .. $#L) {
     if ($on) { push @{$ST{$cur}{$k}}, $v; $ST{$cur}{filled} = 1 if $k ne "Booking status" } next;
   }
   next if $on and $l =~ /\A[ \t]+[^ \t*+|#-]/ and $l !~ /\A[ \t]*(?:$LAB)[ \t]*:/i;
-  $on = 0; $gap = $i; next unless says($l) and ($sec or ($top == $acc and $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i));
+  $on = 0; $gap = $i; next unless says($l) and ($sec or (!$own and $top == $acc and $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i));
   stray($top, $i);
-} return $end }
-# Where one heading alone holds every answer about lodging in the section, that is the one stay, unless its letter or number says
-# that another comes before it, or the notes hold a further one with answers under it.
-my $end = scan(-1); my @one = (values %AT, keys %ODD);
-if (defined $acc and @one == 1 and !(grep { $ST{$_}{filled} } keys %ST) and $one[0] > $acc and $one[0] < $end and $L[$one[0]] !~ $LATER) { scan($one[0]); scan(-1) if %AT or %ODD or !$ST{A}{filled} }
-# Lines of stay A in another shape, and a second name straight below its first, are passed over in a trip with one stay, as
-# they always were, and named beside a further one.
-delete $ODD{$acc} if defined $acc and !%AT and !(grep { $_ != $acc } keys %ODD) and !(grep { $_ ne "A" and $ST{$_}{filled} } keys %ST);
+} }
+# A trip is read as one with one stay until a lettered stay holds an answer. Where stay A holds none and one heading for a further
+# stay holds them all, that is the one stay, unless the number or letter of the heading says that another comes first.
+scan(1); my @one = (values %AT, keys %ODD);
+if (@one == 1 and !(grep { $ST{$_}{filled} } keys %ST) and $L[$one[0]] !~ $LATER) { scan(1, $one[0]); scan(1) if %AT or %ODD or !$ST{A}{filled} }
+scan(0) if grep { $_ ne "A" and $ST{$_}{filled} } keys %ST;
 for my $h (keys %ODD) { my ($i, $n) = @{$ODD{$h}}; $AT{"line " . ($i + 1) . ($n > 1 ? " and " . ($n - 1) . " more" : "") . " under " . quoted($L[$h])} = $i }
 my @SN = grep { $ST{$_}{filled} } sort keys %ST; my $units = grep { $_ ne "A" } keys %ST;
 sub nm { my ($lab, $x) = @_; return $units ? "$lab of Stay $x" : $lab; }
@@ -6685,7 +6686,7 @@ my $only = @SN == 1;
 my $EV = qr/\A(?:everyone|everybody|all|all of us|(?:the )?(?:whole )?(?:group|party))\.?\z/i;
 my $DT = qr/(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([0-9]{1,2})/;
 # The dates and the names of stay A count where they stand with its other answers: above the first of them, or below it with
-# nothing but lines of the form between and no second name or address there. Anywhere else they may be about another place. A
+# nothing but lines of the form between and no second name or address in that list. Anywhere else they may be about another place. A
 # trip with one stay passes them over, as it always did. Beside a further stay each is named and stops both lines.
 for my $i (grep { defined $first and $_ > $first } keys %WHOSE) { my ($k, $h, $g) = @{$WHOSE{$i}}; next unless $two or $g > $first;
   pop @{$ST{A}{$k}} if $only or @{$ST{A}{$k}} > 1; next if $only;

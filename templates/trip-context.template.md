@@ -156,25 +156,25 @@ All other days are locked."]
 > `no group check-in recorded for that day` or `no group check-out recorded for that day`.
 > Booking status chooses nothing.
 >
-> **What is read as a stay.** The lines straight under `## Accommodation` are Stay A. A further
-> stay is a `#### Stay <letter>` block, from B on, under `### Additional stays`, with its lines at
-> the left margin. Where one heading in that part, such as `### Stay 1`, holds every answer
-> there, its lines are Stay A's, unless its letter or number says another stay comes first, or
-> the notes hold a further stay with answers. A further stay written in any other shape or
-> place, or anything else answered in that part, cannot be read: neither the arrival line nor
-> the departure line is worked out, and the heading or the line is named. Outside that part, a
-> heading such as `### Stay 2` counts only with a stay's line answered under it, and never in
-> the notes. While Stay A is the only stay, its own lines in another shape, and a second name
-> below its first, are passed over. Never seen, and so not named: a stay in a block quote, under
-> a `##` heading of its own such as `## Second hotel`, typed with neither a name nor dates, or
-> told only in a sentence.
+> **What is read as a stay.** The lines under `## Accommodation` are Stay A. A further stay is a
+> `#### Stay <letter>` block, from B on, under `### Additional stays`, its lines at the left margin.
+> While none holds an answer, Stay A is the only stay: a heading such as `### Stay 1` is like any
+> other, Stay A's lines in another shape and a second name below its first under one heading are
+> passed over, and one heading for further stays holding every answer holds Stay A's. Beside a
+> further stay none of these can be read. Nor, on any trip, can a heading such as `### Stay 2` with
+> anything under it, even alone; anything else under `### Additional stays` or a heading like it; a
+> second, different name under another `###` heading; or a second `## Accommodation` section with a
+> stay's line answered: no arrival or departure line is worked out, and the heading or line named.
+> Headings such as `### Stay 2` in another section or `### Additional stay notes` count only with a
+> stay's line answered, the first never in the notes. Not seen otherwise: a stay in a block quote, in
+> another section such as `## Second hotel`, with neither a name nor dates, or told in a sentence.
 >
 > **Dates and names stand with the stay's other lines.** On Stay A, `Stay dates:` and `Who stays
 > here:` count above its other answers, or below the first of them with only lines of this form
-> between and no second, different name or address there. Anywhere else, such as under a heading,
-> a line in bold or a line of a person's own, they may be about another place. While Stay A is the
-> only stay, they are passed over. Beside a further stay such a line cannot be read, and is named;
-> moved up, above Stay A's other lines, it counts.
+> between and no second, different name or address in that list. Anywhere else, such as under
+> another heading, a line in bold or a line of a person's own, they may be about another place.
+> While Stay A is the only stay, they are passed over. Beside a further stay such a line cannot be
+> read, and is named; moved up, above Stay A's other lines, it counts.
 >
 > **What is no answer.** On a stay's lines and under `### Additional stays`: a bracket, an em
 > dash, nothing, `No`, and `None` or `N/A` alone or with a remark. A blank copy of a line counts
