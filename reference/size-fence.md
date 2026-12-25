@@ -104,7 +104,7 @@ same reader. Rows stand in byte order of the path.
 78668      reference/adr/ADR-045-interview-conversation-conduct.md
 96483      reference/adr/ADR-046-interview-rating-and-engagement-record.md
 27702      reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md
-23883      reference/adr/ADR-067-a-trip-can-hold-several-stays.md
+28343      reference/adr/ADR-067-a-trip-can-hold-several-stays.md
 34313      reference/adr/README.md
 147099     reference/data-architecture.md
 271190     reference/data-model.md
