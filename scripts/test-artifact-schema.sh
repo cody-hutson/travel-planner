@@ -40479,7 +40479,7 @@ PAT_RESTS=(
   'agents/08-documents.md||never a name, never the month a passport runs out'
   'agents/08-documents.md||**You write no other file.**'
   'agents/08-documents.md||planning is given none of it'
-  'agents/08-documents.md||No part of your reply gives a passport'"'"'s country, its month, a nationality, or a line of the file'
+  'agents/08-documents.md||No part of your reply gives a passport'"'"'s country, its month, a nationality, or a `Passport` or `Documents` line of the file'
   'agents/08-documents.md||Do not begin a line of it with the word `Passport` or `Documents`'
   'agents/00-enrichment.md||**Write both files in every rebuild, one whose words stay the same too'
   'reference/model-rebuild.md||with `--model` and the `--since` that step 1 of this run printed'
@@ -40489,8 +40489,12 @@ PAT_RESTS=(
   'reference/model-rebuild.md||Ask whose it is'
   'reference/model-rebuild.md||**A name crosses whole**, with whatever tells two people of one name apart'
   'reference/model-rebuild.md||Say too that a plan made before the next rebuild goes through will not hold it'
-  'agents/08-documents.md||**A trip inside one country asks nobody for a passport**'
-  'agents/08-documents.md||its disposition and its remedy, whole, so that it says what to type and where, and never a value'
+  'agents/08-documents.md||**A trip inside one country needs no passport**, and this rule comes before the ones below'
+  'agents/08-documents.md||and their answer is `none` or `UNKNOWN`, whether blank, expired, unconfirmed, contested or not to be read, the line is `passport — not asked, the trip stays in one country'
+  'agents/08-documents.md||where the passport answer is `UNKNOWN`, but for a trip inside one country, above'
+  'agents/08-documents.md||On a trip inside one country leave out what asks only about the passport itself: `EXPIRED`, `HORIZON-UNCONFIRMED` and `CLASS-VIOLATION`'
+  'reference/model-rebuild.md|Before a step is given the model|On `none` it does what its own section says for a trip with no model, and tells the organizer that no traveller model is on file, so nobody'"'"'s needs reach that step from it, and that `/trip-record travelers` writes one'
+  'agents/08-documents.md||its disposition and its remedy, as the table words it, or, where the table gives none, which file to put right. Never a value'
   'agents/08-documents.md||or the second, and never its country'
 )
 # pat_folded <file> [<section>] — its text on one line, each run of blanks one space.
@@ -40518,8 +40522,8 @@ for PAT_N in "${!PAT_RESTS[@]}"; do   # the control: a copy that lacks the one s
 done
 PAT_T="${PAT_SAYS[0]}"; PAT_SAYS[0]="$PAT_T The chain goes on whatever its step 4 reads."; PAT_C="$(pat_unsaid)"
 PAT_S="${PAT_RESTS[0]##*|}"; PAT_SAYS[0]="${PAT_T%%"$PAT_S"*}The chain goes on whatever its step 4 reads${PAT_T#*"$PAT_S"}"; PAT_C="$PAT_C $(pat_unsaid)"; PAT_SAYS[0]="$PAT_T"
-if [ "${#PAT_RESTS[@]}" -ne 37 ]; then
-  FAIL "PA14: ${#PAT_RESTS[@]} sentence(s) were read, expected exactly 37"
+if [ "${#PAT_RESTS[@]}" -ne 41 ]; then
+  FAIL "PA14: ${#PAT_RESTS[@]} sentence(s) were read, expected exactly 41"
 elif [ -n "$PAT_U" ]; then
   FAIL "PA14: a sentence the rest rests on is gone, or a verb says that the run goes on all the same, at row(s) $PAT_U the first of them: ${PAT_RESTS[${PAT_U%%[; ]*}]}"
 elif [ -n "$PAT_BAD" ]; then
@@ -42096,7 +42100,7 @@ md_flips op_keep 'OP6' op6_assert "$ROOT"
 #   <file>|<the number of each sentence, in order>
 OP7_READ=(
   'agents/00-enrichment.md|2374709308 940469647 510375873 4006607790 3671817063 1508414006 2151359281 3757387071 360084253 653584517 3772603803 117007521 3168673386 3879945264 66217871 1102442997 3945306781 2578496569 894538929 922466984 957256405 3861646425 3348389343 3094191852 2212684810 1173781940 3756346791 4167783654 2009684236 2860042675 797814581 1476968650 602193856 2040001736 1800910326 221111475 1231252242 3388160049 3980176505 1856147586 3243890585 735432280 172233955 1259225216 655286149 4203764619 3890896569'
-  'reference/model-rebuild.md|3195600632 679371862'
+  'reference/model-rebuild.md|3195600632 1785477325'
   'skills/trip/SKILL.md|2950464481 2008623785 3082605430 3286189282 384276766 2192449342'
   'skills/trip-record/SKILL.md|3131842344 2697283171 3131842344 1441826188 4161827093 3939933066 787681798 3131842344 1050591612 3082605430 3286189282 126975561 3131842344 2059022828 3065779799 3506521647 2982392370 191847294 4284934913 3261596116 1706715897 3377217081 2993599970 361199920 291684974 110881305 2213969898 3985467859 792511811 1509533159'
   'agents/05-hub-planner.md|2094070797'
