@@ -58,8 +58,8 @@ The rule for a change of lodging is followed by the planning agents and read by 
 an option talked over in conversation, before any agent runs, to it.
 
 **After upgrading, a trip with one stay** keeps its file, its version, its approvals and the planning days
-it has. A hotel typed under its own heading, such as `### Stay 1`, is still the trip's one stay, and `None`
-under `### Additional stays` is no second one. You can meet these differences:
+it has. A hotel typed under a heading of its own, such as `### Stay 1`, reads as it does without the
+heading. You can meet these differences:
 
 - **A time nobody has given shows as a gap.** The next time the planning days are worked out, they are
   written with `check-in [check-in time]` where they used to wait. Tell `/trip-record fact` the time to fill
@@ -68,21 +68,32 @@ under `### Additional stays` is no second one. You can meet these differences:
   `3 nights, dates not set` and the trip is seven, `/trip-record fact` asks where the group sleeps on the
   others. The planning days go on using that hotel until you say.
 - **A journey home that is no flight is called what it is,** as above.
-- **Two answers stop the planning days, and are named.** That is a line such as `Check-in time:` answered
-  twice, in a second `## Accommodation` section too, or another place under a heading of its own there, even
-  a backup. The planning days used the first and said nothing. Take the second out, or move it to
-  `## Notes for All Agents`. A lone heading whose next word after `Stay` is a number from 2 to 9, or a letter
-  from B on, may mean another hotel comes first, such as `### Stay 2` or `### Stay 9–16 June`. It stops them
-  too: take the heading out. The first `publish` of a trip with approvers stops in the same places, where the
-  file has no planning days yet.
+- **What may be a second answer or a second place can stop the planning days, and is then named.** They used
+  the first and said nothing. In `## Accommodation` that is:
+  - a check-in or check-out time answered twice, or `Stay dates:` twice among your hotel's own lines;
+  - a second, different `Property name:` under another `###` heading, even a backup's;
+  - a heading that opens like `### Stay 2` or `### Stay B`, with anything typed under it, even where it is
+    the only one, because another hotel may come first. `### Stay 9–16 June` reads as one too;
+  - anything typed under `### Additional stays`, or a heading like it, but `None`, `No` or `N/A`.
+    `None planned` counts as something.
+
+  In another section such a heading counts once a line such as `Address:` is answered below it, and so does
+  a second section that opens `## Accommodation`. Take out what is named, and of two answers the wrong one,
+  or move it to `## Notes for All Agents`, where nothing is read as a stay. Where your only hotel stands
+  under the heading named, take out the heading alone. Where it stands in a block such as `#### Stay B`, the
+  trip is read as one with several stays: if its planning days stop, move the hotel's lines straight under
+  `## Accommodation`. The first `publish` of a trip with approvers stops in the same places, where the file
+  has no planning days yet.
 - **`Stay dates:` and `Who stays here:` are now read where they stand with your hotel's other lines:** above
-  them, or below them with nothing else typed between. If your dates there do not start and end with the trip,
-  or `Who stays here:` says anything but `Everyone`, `All` or `The whole group`, even all your names, the
-  first or last day says that no group check-in or check-out is recorded. Take the line off.
-- **Anywhere else, such a line is passed over, as before,** while the trip has one hotel: under a heading, a
-  line in bold or a line of your own, or below a second name or address. So the dates of a second hotel typed
-  by hand change nothing, unless they stand above your hotel's lines, or straight below with nothing between.
-  On a trip with several stays such a line stops the planning days, and is named with the step that clears it.
+  them, or below the first of them with nothing else typed between, and no second, different name or address
+  in that list. If dates it can read there do not start and end with the trip, or `Who stays here:` says
+  anything but a word such as `Everyone`, `All` or `The whole group`, even all your names, the first or last
+  day says that no group check-in or check-out is recorded. Take the line off.
+- **Anywhere else, such a line is passed over, as before,** while the trip has one hotel: under another
+  heading, a line in bold or a line of your own, or below them in one list with a second name or address. So
+  the dates of a second hotel typed by hand change nothing, unless they stand above your hotel's lines, or
+  straight below with nothing between. On a trip with several stays such a line stops the planning days, and
+  is named with the step that clears it.
 - **The plan's overview says `Changes of lodging: 0`.** A plan that sleeps the group anywhere but the hotel
   on file gets a Warning from the validator.
 - **A flight you mention without saying it is booked** no longer brings up `/trip-record mode ENRICHMENT`.
@@ -94,8 +105,8 @@ gains a line that says where you sleep. Where the old plan does not say where yo
 around it keep their outings too: their first and last journeys follow the trip file, and the plan names
 them for you to look at. If you typed a further stay into the file yourself in another shape, the planning
 days can stop in the same way and name it. Not every shape is seen. A stay can be passed over without a word
-in a block quote, under a `##` heading of its own such as `## Second hotel`, typed without a name of its own or
-straight below the first hotel's lines, or told only in a sentence. Tell `/trip-record fact` about those.
+in a block quote, in another section such as `## Second hotel`, typed without a name of its own or straight
+below the first hotel's lines, or told only in a sentence. Tell `/trip-record fact` about those.
 
 A plan made before this release has no number of lodging changes. `/trip check` says so, and the next replan
 writes it.
