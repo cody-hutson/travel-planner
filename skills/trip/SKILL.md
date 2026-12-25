@@ -785,11 +785,11 @@ operator's stand-in:** each need and desire the operator states, corrects or tak
 run for a traveller the roster names whose entry does not carry `[THIRD-PARTY]` goes to the
 reconciler as the operator-provided stand-in that section admits. So does their word on an entry
 the reconciler shows by its place — whose it is, that it is no row's, or what of it to correct or
-take back — and that a traveller is not travelling. A stand-in needs no restating: every rebuild
-keeps a need until the operator ends it or the traveller states the same one, which then stands as
-theirs, and a desire until the operator ends it or the traveller states one of their own. A member
-whose entry carries `[THIRD-PARTY]`, rostered or not, is `/trip-record person`'s, and this
-carries nothing for them.
+take back — and that a traveller is not travelling. A stand-in needs no restating, but for what the
+first rebuild of an older model names as not kept: a rebuild keeps a need until the operator ends it
+or the traveller states the same one, which then stands as theirs, and a desire until the operator
+ends it or the traveller states one of their own. A member whose entry carries `[THIRD-PARTY]`,
+rostered or not, is `/trip-record person`'s, and this carries nothing for them.
 
 **Append and replace discipline.** Each spoke appends to its own output file under a new dated
 section and rewrites, reorders and deletes nothing. Where the hub replaces

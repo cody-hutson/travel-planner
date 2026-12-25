@@ -41443,7 +41443,7 @@ op_pins 'OP1' 'the reconciler keeps each stand-in on every rebuild, and returns 
   'under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`' \
   'Only what follows changes one' \
   'write nothing, show each such entry as below, and ask' \
-  'solely to carry forward the `[THIRD-PARTY]` entry, which has **no source file by design**, and each stand-in' \
+  'to compare it with this run'"'"'s answers and to carry forward the `[THIRD-PARTY]` entry, which has **no source file by design**, and each stand-in' \
   'or the model you are about to replace holds them' \
   'return in your reply each stand-in you keep or end' \
   'with the entries § *Missing or blank profile* has you name' \
@@ -41840,7 +41840,7 @@ OP2_OWNP=(
   'changing|what changes one'
   'asking|Where the reconciler asks which row an entry is, it has written nothing'
   'taking-back|states, corrects or takes back in this run'
-  'no-restating|A stand-in needs no restating: every rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'no-restating|A stand-in needs no restating, but for what the first rebuild of an older model names as not kept: a rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
   'guard|with what the publish guard no longer does for a need whose person has now filed'
 )
 # The two sentence limbs each OWN region carries (Dev Testing F-19): <limb>|<the condition the
@@ -42086,7 +42086,8 @@ md_flips op_keep 'OP6' op6_assert "$ROOT"
 # ── OP7 — nothing else is said of a stand-in (#2725). OP6 finds the clauses that keep one; it cannot
 # see a new sentence, in words of its own, that ends one. No suite can tell what a sentence means, so
 # each sentence that names a stand-in was read against ADR-069 once and stands here by its number, and
-# with them each sentence of the reconciler's own paragraphs on one, whatever it names. Where this is
+# with them each sentence of the reconciler's own paragraphs on one, and of that record's § Decision,
+# whatever it names. Where this is
 # red it prints the sentence and its number: read it against that record. If it ends a need on
 # anything but the operator's word, the sentence is wrong. If it is right, put its number in.
 # MUST-FIRE CONTROLS, on copies: a sentence that ends one, planted in each of three places and once
@@ -42094,12 +42095,13 @@ md_flips op_keep 'OP6' op6_assert "$ROOT"
 # clause lost. Each must be seen, and as one sentence new or one gone.
 #   <file>|<the number of each sentence, in order>
 OP7_READ=(
-  'agents/00-enrichment.md|2374709308 940469647 3628470552 4006607790 3671817063 1508414006 2151359281 3757387071 360084253 653584517 3772603803 117007521 3168673386 3879945264 66217871 1102442997 3945306781 2578496569 894538929 922466984 957256405 3861646425 3348389343 3094191852 2212684810 1173781940 3756346791 4167783654 2009684236 2860042675 797814581 1476968650 602193856 2040001736 1800910326 221111475 1231252242 3388160049 3980176505 1856147586 3243890585 735432280 172233955 1259225216 655286149 4203764619 3890896569'
+  'agents/00-enrichment.md|2374709308 940469647 510375873 4006607790 3671817063 1508414006 2151359281 3757387071 360084253 653584517 3772603803 117007521 3168673386 3879945264 66217871 1102442997 3945306781 2578496569 894538929 922466984 957256405 3861646425 3348389343 3094191852 2212684810 1173781940 3756346791 4167783654 2009684236 2860042675 797814581 1476968650 602193856 2040001736 1800910326 221111475 1231252242 3388160049 3980176505 1856147586 3243890585 735432280 172233955 1259225216 655286149 4203764619 3890896569'
   'reference/model-rebuild.md|3195600632 679371862'
-  'skills/trip/SKILL.md|2950464481 2008623785 3082605430 157552482 384276766 2192449342'
-  'skills/trip-record/SKILL.md|3131842344 2697283171 3131842344 1441826188 4161827093 3939933066 787681798 3131842344 1050591612 3082605430 157552482 126975561 3131842344 2059022828 3065779799 3506521647 2982392370 191847294 4284934913 3261596116 1706715897 3377217081 2993599970 361199920 291684974 110881305 2213969898 3985467859 792511811 1509533159'
+  'skills/trip/SKILL.md|2950464481 2008623785 3082605430 3286189282 384276766 2192449342'
+  'skills/trip-record/SKILL.md|3131842344 2697283171 3131842344 1441826188 4161827093 3939933066 787681798 3131842344 1050591612 3082605430 3286189282 126975561 3131842344 2059022828 3065779799 3506521647 2982392370 191847294 4284934913 3261596116 1706715897 3377217081 2993599970 361199920 291684974 110881305 2213969898 3985467859 792511811 1509533159'
   'agents/05-hub-planner.md|2094070797'
   'agents/06-validator.md|4128493235'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|4285879728 2404448775 3803282158 197644669 2322512566 2248595462 3601921312 998215460 2241164945 3278532512 2306048463 823299565 4250232440 2403249382 4211756008 395325511 4288968166 2825387792 2266346288 1807769308 445008782 1711374139 1656613681 2284965672 2092310161 3879083550 2526375978 2864294921 2962235346 3258671267 3322521028 3844691313 3442845800 4165245473 3857626078 2356557516 793736402 2963163393 824154426 308535381 337538324 1804198923 493975942 4168840912 3205247591 778817339 346950058 3368817322 1296306090 934189954 3806428654 3665507354 1550171467 175123548 1533240385 3423593034 1551034056 2221684015 3729367646 4148095763 2449299933 3435186324 593544567 1302842580 2849747392 4094913893 1987347025 674586800 1217082128 2868496507 2687484852 2076858136 3275408046 437845217 3179401354 1028973232 1163158437 3641133101 95705613 1384701657 3039298218 285084005 198343506 3829359724 330192652 2322578542 2406912782 1673138213'
 )
 # <file>|<what stands there, or nothing to add at the end>|<what is put in its place>|<what must be seen: + new, - gone>
 OP7_PLANTS=(
@@ -42110,14 +42112,18 @@ OP7_PLANTS=(
   'reference/model-rebuild.md|| A stand-in is not carried from the outgoing model.|+'
   'agents/05-hub-planner.md|, those under a `**Stand-in needs**` or `**Stand-in desires**` line included||-'
   'agents/06-validator.md|, one under a `**Stand-in needs**` line included||-'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|keeps every stand-in, whoever the run|keeps every stand-in of whoever the run|+-'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|An answer of `none` ends no stand-in need|An answer of `none` ends every stand-in need|+-'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|each need the entry held stands under the marked line, in the same words|the needs of the entry end|+-'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|of an older model carries stand-ins too|of an older model does not carry stand-ins|+-'
 )
 op7_nums() {   # op7_nums <text> -> <number>\t<sentence>, one line each
   local s
   while IFS= read -r s; do
     [ -z "$s" ] || printf '%s\t%s\n' "$(cksum <<<"$s" | LC_ALL=C awk '{ print $1 }')" "$s"
   done <<<"$(LC_ALL=C awk '
-    index($0, "**A stand-in is kept on every pass") { on = 1 }
-    index($0, "**Never word a person record") { on = 0 }
+    index($0, "**A stand-in is kept on every pass") || index($0, "## Decision **1") { on = 1 }
+    index($0, "**Never word a person record") || index($0, "## Consequences") { on = 0 }
     on || tolower($0) ~ /stand-in/' <<<"$(op_sents "$1")")"
 }
 op7_diff() {   # op7_diff <text> <numbers> -> + <number>\t<sentence> for each that is not among them, - <number> for each that is gone
@@ -42145,11 +42151,11 @@ op7_assert() {   # op7_assert <root> — exactly one verdict
   if [ "$n" -lt 40 ]; then
     FAIL "OP7: measured nothing — $n sentence(s) were read in ${#OP7_READ[@]} file(s), and 40 or more name a stand-in"
   elif [ -n "$ctl" ]; then
-    FAIL "OP7: BROKEN PROBE — a sentence planted in a copy, or a clause taken out of one, was not seen as one sentence new or gone:$ctl"
+    FAIL "OP7: BROKEN PROBE — a sentence planted in a copy, or a clause taken out of one, was not seen as one sentence new or gone:$ctl${bad:+. The files as they stand:$bad}"
   elif [ -n "$bad" ]; then
     FAIL "OP7: a sentence that names a stand-in is not among those read against reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md (+, with its number), or one that was is gone (-). Read each against that record, which ends a need on the operator's word alone, then put its number in OP7_READ or take it out:$bad"
   else
-    PASS "OP7: each of the $n sentences that name a stand-in, or stand in the rule's own paragraphs, in ${#OP7_READ[@]} files is one that was read against ADR-069. CONTROL: ${#OP7_PLANTS[@]} of ${#OP7_PLANTS[@]} plants are seen, a sentence that drops one for another's run, for a \`none\` and in a rebuild among them, and the hub's and the validator's clause when it is lost"
+    PASS "OP7: each of the $n sentences that name a stand-in, or stand in the rule's own paragraphs or in the Decision of ADR-069, in ${#OP7_READ[@]} files is one that was read against that Decision. CONTROL: ${#OP7_PLANTS[@]} of ${#OP7_PLANTS[@]} plants are seen, a sentence that drops one for another's run, for a \`none\` and in a rebuild among them, the hub's and the validator's clause when it is lost, and four parts of that Decision turned round"
   fi
 }
 op7_assert "$ROOT"
@@ -42169,9 +42175,9 @@ op_pins 'OP7-VAL' 'the validator grades a need under the marked line' "$OP_VAL" 
 OP8_SAID=(
   'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|stays in the traveller model until the organizer ends it, or the traveller states the same need or a desire of their own'
   'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|**2 — A need ends on the organizer'"'"'s word alone; where the traveller states the same need, it stands as theirs from then on. A desire ends on that word, or on a desire of the traveller'"'"'s own.**'
-  'skills/trip-record/SKILL.md|every rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
-  'skills/trip/SKILL.md|every rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
-  'CLAUDE.md|kept by every rebuild, a need until the operator ends it or the traveller states the same one, and a desire until the operator does or the traveller states one'
+  'skills/trip-record/SKILL.md|a rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'skills/trip/SKILL.md|a rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'CLAUDE.md|kept by a rebuild, a need until the operator ends it or the traveller states the same one, and a desire until the operator does or the traveller states one'
   'reference/data-architecture.md|a need until the operator ends it or the traveller states the same one, and a desire until the operator does or the traveller states one of their own'
 )
 OP8_OLD=( 'own answer or the operator ends' 'own answer or the organizer'"'"'s word ends' )

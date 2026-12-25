@@ -1430,9 +1430,10 @@ dispatch carries the operator's stand-in:** each need and desire the operator st
 takes back in this run for a traveller the roster names whose entry does not carry `[THIRD-PARTY]`
 goes to the reconciler as the operator-provided stand-in that section admits. So does their word on
 an entry the reconciler shows by its place — whose it is, that it is no row's, or what of it to
-correct or take back — and that a traveller is not travelling. A stand-in needs no restating: every
-rebuild keeps a need until the operator ends it or the traveller states the same one, which then
-stands as theirs, and a desire until the operator ends it or the traveller states one of their own. A member whose entry carries
+correct or take back — and that a traveller is not travelling. A stand-in needs no restating, but for
+what the first rebuild of an older model names as not kept: a rebuild keeps a need until the
+operator ends it or the traveller states the same one, which then stands as theirs, and a desire
+until the operator ends it or the traveller states one of their own. A member whose entry carries
 `[THIRD-PARTY]`, rostered or not, is `## person`'s, and this carries nothing for them.
 
 **Render the `## Update signals` block enrichment produced, then name the next verb by signal class

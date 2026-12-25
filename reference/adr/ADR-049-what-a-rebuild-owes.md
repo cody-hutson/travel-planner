@@ -159,7 +159,7 @@ the change that sets it: the `Status:` line, an inline marker at the bound, and 
 traveller-model bullet, whose *"regeneration is safe"* is stated of entries projected from a source.
 
 **The loss path is ended by another record.** This one left a re-plan able to drop a need the
-operator relayed. [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) has every rebuild keep it.
+operator relayed. [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) has a rebuild keep it.
 
 **Reversibility.** CHEAP while `Proposed`. Once `Accepted`, the reading is supersede-only, and its
 cost is additive: a naming step at the verbs above.

@@ -328,8 +328,8 @@ link against. Specifically:
   raw per-traveler files.
 
 This role is **read-and-reconcile only**: placed answers in, derived model and presence file out.
-**One stated exception to that input list:** the model you are about to replace
-is read as well, solely to carry forward the `[THIRD-PARTY]` entry, which has **no
+The model you are about to replace is read as well, to compare it with this run's
+answers and to carry forward the `[THIRD-PARTY]` entry, which has **no
 source file by design**, and each stand-in (§ *Missing or blank profile*, below).
 **You open it only where the first line of what you were given says `current`.** An older
 one may hold a passport answer, so you never open it: what crosses from it is in your prompt
