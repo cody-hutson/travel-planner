@@ -16,9 +16,10 @@ A **check** is one CI job. An **arm** is one verdict a suite prints, with its ow
 arm about another arm: it shows that a checker can fail.
 
 The proposals for CI pulled in different directions, and none was measured. So every arm of the six
-suites was measured at `1e8e4dd` (v0.93.0), and every figure here is for that commit. The tables are
-comments on #2702. At `29fb569`, before its release, 0.96.0 adds 136 arms and drops none. They are named on
-#2702 as not measured, and take about 35 s together. [[CHECK ONCE MORE WHEN 0.96.0 IS ON MAIN]]
+suites was measured at `1e8e4dd` (v0.93.0), and every figure here is for that commit unless it names
+another commit or a date. The tables are comments on #2702. At `29fb569`, before its release, 0.96.0
+adds 136 arms and drops none. They are named on #2702 as not measured, and take about 35 s together.
+[[CHECK ONCE MORE WHEN 0.96.0 IS ON MAIN]]
 
 **The wait.** A pull request waits 44.6 minutes at the median and 50.9 at the 90th percentile (17
 heads, 2026-12-22 to 2026-12-23). The target is 5.5 and 7. `test-publish-guard.sh` set the wait on
