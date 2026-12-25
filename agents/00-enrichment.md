@@ -1115,6 +1115,11 @@ Station name + exit number where relevant + walking time (add 20% for
 group with luggage vs. solo app estimate) + all line names + one-line note
 on what each line connects to relative to this trip's likely activity zones.
 
+**Several stays:** in this block and in Walkable Proximity, write one group of lines per
+stay, in letter order, each under a line reading `**Stay A**`, `**Stay B**` and so on. With
+one stay, write no such line. Where `Address:` gives only a town or area, research from its
+centre and say so.
+
 **Walkable Proximity:**
 Named landmarks and areas only — no categories. Walking time in minutes.
 One-line relevance note for this trip's specific group and style.
@@ -1163,8 +1168,9 @@ first-party traveller on the roster and never one for a `[THIRD-PARTY]` member, 
 carrying its heading and the lines `reference/data-model.md` § *Traveler presence — the
 window lines* declares, in the shapes, vocabulary and by-reference forms it states, and nothing
 else — no facet, passport, documents, engagement value or need text. An
-`ASSERTED-DIFFERENT` statement that does not resolve to instants takes the line's
-bracketed placeholder, with a `VERIFY` in the model's `## Update signals` block that names
+`ASSERTED-DIFFERENT` statement that gives a day and no time keeps the day, with `[time]`
+for its time; one that gives no day takes the line's bracketed placeholder. Either comes
+with a `VERIFY` in the model's `## Update signals` block that names
 the field label and never quotes the statement. **Before you write it, read the file you
 are replacing and state what will not survive the rebuild** — every line whose value
 changes, outgoing then incoming, and every entry the rebuild removes, by its heading and

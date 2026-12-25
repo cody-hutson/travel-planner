@@ -293,8 +293,8 @@ rows on setup). The hub both **reads** and **writes** it:
 - **Create it if no earlier writer has.** In DISCOVERY / ENRICHMENT, if
   `outputs/event-status.md` does not yet exist (the enrichment setup seed
   may already have created it), the hub **creates** it, seeding any
-  already-known `locked` events (held reservations, purchased tickets, a
-  confirmed hotel — including any `locked` rows the enrichment agent seeded
+  already-known `locked` events (held reservations, purchased tickets, each
+  confirmed stay — including any `locked` rows the enrichment agent seeded
   from `## Locked Elements`). On every later pass the file already exists —
   read it, then update in place; never re-create it.
 - **Event IDs are opaque and day-independent.** Mint a stable, opaque Event ID
@@ -517,6 +517,10 @@ or left out:
   *"sufficient divergence" threshold is left to design* — do not invent a score or
   cutoff; the structure is the trigger (stated-want OR sufficient-divergence), and
   a split fires only when one of the two holds.
+- **A night some of the group sleep elsewhere is a split already made.** Where the trip
+  file names people at a stay of their own, write their track from where they leave the
+  group until they rejoin it. It ends the first day at that stay and starts the next one
+  there. It needs none of the triggers above, and the whole-group bound below still holds.
 - **Express the split at single / small-group / full-group granularity.** Propose
   the structure at the right grain: a solo side-bar, a small-group track, or a
   full-group moment — read from where people-dynamics and overlap actually point,
@@ -643,7 +647,31 @@ hub-owned sections of `satisfaction-metrics.md` (desire-coverage + balance
 signals).
 
 **ITERATION:** Patch the existing final-itinerary.md. Update only the days
-in trip-context.md Mode Notes. Read `outputs/event-status.md` first and honor
+in trip-context.md Mode Notes or named in the dispatch, and the overview's hotel and
+*Changes of lodging* lines. **Where the trip file holds several stays, or the plan has a
+`*Stay:*` line, compare the two first, whatever days were named.** `reference/data-model.md`
+→ "Which stay a night is spent at" says how to read both, a plan without those lines too:
+- **A day that starts or ends at another stay than the plan gives it** is updated as well. So is
+  one the plan itself says is not planned from its stay yet.
+- **A day the plan already has right** keeps its outings, their order and their times, in
+  `ENRICHMENT` too, apart from what this run was asked to change. It gains only the lines it
+  lacks: its `*Stay:*` line and, where it changes lodging, the check-out, the journey and the
+  check-in.
+- **A day of a night the plan does not settle** keeps its outings and their order likewise. Set its
+  `*Stay:*` line, its first and last journey and any change of lodging from the trip file. One
+  row under **OPEN DECISIONS** names all such days and what no longer fits. Option A keeps
+  them and is the default; option B is `/trip replan` with what should change. The row goes
+  with the next version, unless something there still does not fit.
+
+A journey or a time not on file is written as not known yet, never made up. Where
+`outputs/transport-brief.md` holds no journey at all to or from the stay of a day of the first or
+the third kind, leave that day as it stands. Its `*Stay:*` line names the stay it is still
+planned from, or is left out where the plan does not settle that. Say so in the overview and
+under **OPEN DECISIONS**, with `/trip replan` as the way on: it finds the day again and prices
+the journeys first. A change's row there goes once the change is explained. A stay's own row
+in `outputs/event-status.md` follows the trip file.
+
+Read `outputs/event-status.md` first and honor
 it — including its `schema-version`, which the write-stop below binds you to:
 patch only `planned` events; preserve `locked`/`firmed` events unless the
 Mode Notes name them; leave `option` events as alternatives (never promote).
@@ -680,7 +708,9 @@ Read all files fully before producing output. Do not begin pre-work until
 all inputs are read.
 
 Required inputs:
-1. trip-context.md
+1. trip-context.md (on a trip with several stays, "the hotel" is the stay
+   `reference/data-model.md` → "Which stay a night is spent at" gives for that
+   time of day)
 2. outputs/activities-list.md
 3. outputs/food-list.md (one consumption rule is specific to it: an entry marked
    `grazing/snack only` under **Anchor-meal eligibility** never satisfies a day's
@@ -1302,12 +1332,20 @@ class whose path no longer selects it.
 **TRIP OVERVIEW**
 Group, dates, hotel, confirmed logistics, hard constraints enforced throughout.
 4-5 sentences. Factual and operational.
+[On a trip with several stays, "hotel" is one line per stay, in date order: its place and its nights.]
+
+*Changes of lodging:* [On every plan, the number of days that change lodging: `0` where none does, or `cannot be counted — [why]`. What counts, and what explains a change: `reference/data-model.md` → "When a change of lodging is explained". Then one line per change, in date order:]
+- Day [N], [date], [stay left] to [stay reached]: [chosen by the group / forced / shorter journeys / unexplained] — [what it gains, in words that name nobody's need. Chosen: the gain on file, or "no gain on file". Forced: the event or the full place. Shorter journeys: each day that counts, with its time from the stay reached and from the nearest stay before it. Unexplained: "no gain on file", with the time between the two stays or the times that show it; or, where only a journey with no time stands in the way, "not priced yet", and that journey. No amount of money: a saving goes in the open decision]
+
+[Each unexplained change stays on its day, as the trip file gives it, and is a row under **OPEN DECISIONS**. Option B keeps the change, recorded as chosen by the group. Where the stay left and the stay reached are too near each other for a journey to count, option A is one stay for all those nights: the stay left, or the stay reached where it is cheaper or much the same, with the saving on file. Recommended default: A. Where they are farther apart, option A leaves that stop out, and the default is B until the group says otherwise. Where only a journey with no time stands in the way, the default is B, then `/trip research transport` for that journey and `/trip replan`. Both options go through `/trip-record fact`: tell it which stay goes, or that the group chose the change, then run what it names, `/trip replan` last. Decide by: the last day the stay can be cancelled free, where that is on file. A stay the scheduling agent suggests is a row there too, and moves no night.]
 
 ---
 
 **Day [N] — [Date] — [Day of week] — [Day theme or anchor place]**
 *Energy:* [Low / Medium / High] | *Zone:* [Primary area] | *Type:* [Day type]
 *Theme:* [One editorial tagline. The headline above (the day theme or anchor place) and this tagline both conform to the **Day-Header Content Contract** in `reference/site-layout-spec.md`: editorial travel voice — concrete, with a point of view, in a magazine/friend register — and the meta/AI ban list B1–B6 (no "designed to…/optimized", no "we've curated/here's your…", no generator self-reference, no empty hype, no logistics-as-headline, no scaffold labels) is prohibited.]
+
+*Stay:* [Only on a trip with several stays, otherwise omit the line — that night's stay by its place, e.g. "Hobart, harbor side"; on a day that changes lodging, both, e.g. "Launceston to Hobart, harbor side"; on the last day, the one left that morning; where no stay holds the night, "no stay recorded for tonight"; where a stay that night names people, each stay with the names of who sleeps there; where stays are on file and one has no dates, "stay for tonight not settled: [place] has no dates"]
 
 **Anchor**
 [Activity name — neighborhood — time — duration — what to know]
@@ -1332,6 +1370,13 @@ Group, dates, hotel, confirmed logistics, hard constraints enforced throughout.
 - Dinner: [Name — what to order — indoor/outdoor — booking status]
 
 **Transit Notes**
+[On a day that changes lodging, these lines first, in time order with the day's stops. A time
+the trip file does not hold reads "time not known yet", and nothing is planned against it.
+Where a night no stay holds lies between the two stays, each line stands on its own day.]
+- [time] — Check out of [stay left, by its place]
+- [time] — Travel to [stay reached, by its place] — [mode, group door-to-door time, where the bags go]
+- [time] — Check in at [stay reached, by its place]
+
 [Key transit or taxi guidance specific to this day's movement pattern.
 Line names, realistic times, first-timer cautions.]
 
@@ -1362,7 +1407,7 @@ which agent it came from, and the rationale. Omit if no deviations.]
 [If group split day — the computed side-bar (see Group split tracks). Omit when
 the day stays one group. One block per parallel track.]
 **Parallel Track — [Subgroup members] — [single / small-group / full-group]**
-*Trigger:* [stated want (whose, which people-dynamics field) OR interest divergence]
+*Trigger:* [stated want (whose, which people-dynamics field) OR interest divergence OR a stay of their own that night or the night before]
 *Whole-group bound:* [confirm no member marked this a `Whole-group moment` was peeled off]
 [Named venues with timing and logistics for rejoining the group]
 *Needs honored:* [confirm each member's needs hold within this track]
@@ -1407,6 +1452,7 @@ one.
 | Iteration change summary | a patch under `ITERATION` | version log — what changed, what was preserved, and any downstream implications |
 | Resequence rationale | a resequence under `RESEQUENCING` | version log — what was resequenced and why the new sequence is better |
 | Unwarranted venue merge declared | two mentions could not be decided on location evidence, so rung 5 minted separate keys | the open-decisions block — the pair named, as a table row |
+| Unexplained or suggested change of lodging raised | a change of lodging meets no ground of `reference/data-model.md` → "When a change of lodging is explained", or the scheduling agent suggests another stay | the open-decisions block — one row for each; the overview's *Changes of lodging* lines say what was found |
 | Unresolved venue key on a status row | a migrated row's venue did not resolve during the one-time key backfill | the row's `Notes` cell + the open-decisions block |
 | Recurring-desire shortfall named | the supplied lists cannot fill a recurring desire's slot on every honored day without breaching the two-appearance cap | the open-decisions block — the shortfall, with the days it misses |
 | Not-covered anchor noted | a traveler's anchor reads `not covered` on the coverage read | the open-decisions block — noted as a signal, never raised as a constraint failure |

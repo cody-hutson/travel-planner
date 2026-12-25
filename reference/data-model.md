@@ -363,7 +363,7 @@ Every field carries exactly one of four classes:
 
 ### The denominator — what counts as a field
 
-A **field** is a distinct `(section, label)` pair rendered as a body bullet of the form `- [⭐ ]**<Label>:**` **above** the `<!-- PROFILE-END -->` sentinel of **either** guided intake form — `templates/traveler-intake.template.md` (the trip form) or `templates/person-intake.template.md` (the durable person form) — **or** inside a region of the block-owned `templates/trip-context.template.md` that `reference/adr/ADR-024-form-contract-writer-boundary.md`'s disposition table predicts interviewable, **YES** or **CONDITIONAL**. **A field is identified by its key** — the `Key` column of the classification below, which a reword of its label leaves alone; the pair is how a field is counted and how a form's bullet finds its row. **The sentinel is a whole line:** the one line consisting of exactly `<!-- PROFILE-END -->`, trailing whitespace aside. Each guided form's `intake-form` fence names the same literal on its own `boundary:` line, and that line is never the sentinel. **All three, because the question set is the three forms together and any one of them alone is part of it.** Their pair sets are **disjoint** — the two guided forms share no label, and no trip-context section is a section of either — so their union is a plain sum with nothing double-counted. Repeated blocks (`Needs` ×3, `Desires` ×3; trip-context's `### [Constraint Name]` blocks, its journey legs and its `#### Origin <letter>` units) are **one** field each — the forms' own instructions are *"add as many as you like and delete the rest"*, *"Add or remove blocks as needed"* and *"Add one `#### Origin <letter>` block per additional origin"*, so block count is user data, not schema. **A label inside such a repeated block is `block`-scoped; every other label is `slot`-scoped.** That is the `Scope` column below and the axis `K3`/`K4` and `MALFORMED-SLOT` branch on — stated here as a rule rather than left to be inferred from this paragraph two sections later.
+A **field** is a distinct `(section, label)` pair rendered as a body bullet of the form `- [⭐ ]**<Label>:**` **above** the `<!-- PROFILE-END -->` sentinel of **either** guided intake form — `templates/traveler-intake.template.md` (the trip form) or `templates/person-intake.template.md` (the durable person form) — **or** inside a region of the block-owned `templates/trip-context.template.md` that `reference/adr/ADR-024-form-contract-writer-boundary.md`'s disposition table predicts interviewable, **YES** or **CONDITIONAL**. **A field is identified by its key** — the `Key` column of the classification below, which a reword of its label leaves alone; the pair is how a field is counted and how a form's bullet finds its row. **The sentinel is a whole line:** the one line consisting of exactly `<!-- PROFILE-END -->`, trailing whitespace aside. Each guided form's `intake-form` fence names the same literal on its own `boundary:` line, and that line is never the sentinel. **All three, because the question set is the three forms together and any one of them alone is part of it.** Their pair sets are **disjoint** — the two guided forms share no label, and no trip-context section is a section of either — so their union is a plain sum with nothing double-counted. Repeated blocks (`Needs` ×3, `Desires` ×3; trip-context's `### [Constraint Name]` blocks, its journey legs, its `#### Origin <letter>` units and its stays) are **one** field each — the forms' own instructions are *"add as many as you like and delete the rest"*, *"Add or remove blocks as needed"*, *"Add one `#### Origin <letter>` block per additional origin"* and *"Add one `#### Stay <letter>` block per further stay"*, so block count is user data, not schema. **A label inside such a repeated block is `block`-scoped; every other label is `slot`-scoped.** That is the `Scope` column below and the axis `K3`/`K4` and `MALFORMED-SLOT` branch on — stated here as a rule rather than left to be inferred from this paragraph two sections later.
 
 **A bullet's section is the `Section` cell that its enclosing `## ` heading begins with**, provided the rest of the heading is empty, or opens (after optional whitespace) on a character that is neither a letter, a digit nor whitespace — so `Needs` leads `Needs — the must-haves`, and `Destination` does not lead `Destination leanings`.
 
@@ -379,7 +379,7 @@ A **field** is a distinct `(section, label)` pair rendered as a body bullet of t
 | trip-context fields in a region `ADR-024` predicts **NO** — the five `[ENRICH]` blocks, the `[DERIVED]` block, and `## Mode` | **No row, deliberately.** A row would assert an interviewability that record refuses. `## Mode` carries its fields as bold lines rather than bullets, so the pair cannot see them whoever writes them (`ADR-024` R2) |
 | trip-context's unlabelled regions — the title line, the `## Group` roster table, `## Soft Preferences`, `## Trip Style`, `## Possible Day Trips`, `## Locked Elements`, `## Validation Requirements` and `## Notes for All Agents` | **Not classified in this revision — declared rather than silent.** Each is answerable and carries no `(section, label)` pair, so the pair the form contract joins on cannot address it. The guided forms' free-text tail is classified because composition could otherwise carry trip-specific text into a durable record; no trip-context region is composed with any record, so a class here would have no consumer |
 
-**The denominator is stated as a rule, not as a number.** A literal count in prose goes stale the first time a form gains or drops a line; the rule above does not — **provided it names every form that renders a field**, which is the failure mode the split demonstrated and the trip-context backfill met again, rather than a hypothetical one. Applied to the three shipped forms the rule measures **77 distinct labelled bullets — 19 on the trip form, 18 on the person form and 40 in trip-context's interviewable regions, disjoint.** Trip-context's 40 are the same whether its bullets are read line-initially (50 bullets) or at any indent (56, the instrument `ADR-024` counts with), because every indented bullet there repeats a pair already rendered line-initially. The classification table below carries one row per answerable slot, and it differs from the bullet count by exactly the three labels that are fields but not bullets: **`Name`**, borne by the H1 title line, the `Needs` block's **`Applies to`**, never asked because it is computed, and **`On the group's page`**, recorded only through `/trip-record profile`. **19 + 18 + 40 = 77 bullets, + `Name` + `Applies to` + `On the group's page` = 80 labelled fields, + 1 unlabelled free-text slot = 81 answerable slots.** That last figure is the table's **declared row count**: `scripts/test-artifact-schema.sh` group `FT` reads it from this sentence and grades it against the rows the table actually carries, so a row added or removed without this sentence moving with it turns the gate red. The same group grades the converse direction too: every labelled row must be reached by a bullet of a form this rule names, unless its own rationale declares it bullet-less, so a row that outlives its field turns the gate red as well. Every number here is reproducible from the three forms and the table rather than asserted, and the reconciliation is written out so that a future form change **moves a countable that can be re-derived** instead of silently invalidating one that cannot.
+**The denominator is stated as a rule, not as a number.** A literal count in prose goes stale the first time a form gains or drops a line; the rule above does not — **provided it names every form that renders a field**, which is the failure mode the split demonstrated and the trip-context backfill met again, rather than a hypothetical one. Applied to the three shipped forms the rule measures **80 distinct labelled bullets — 19 on the trip form, 18 on the person form and 43 in trip-context's interviewable regions, disjoint.** Trip-context's 43 are the same whether its bullets are read line-initially (60 bullets) or at any indent (66, the instrument `ADR-024` counts with), because every indented bullet there repeats a pair already rendered line-initially. The classification table below carries one row per answerable slot, and it differs from the bullet count by exactly the three labels that are fields but not bullets: **`Name`**, borne by the H1 title line, the `Needs` block's **`Applies to`**, never asked because it is computed, and **`On the group's page`**, recorded only through `/trip-record profile`. **19 + 18 + 43 = 80 bullets, + `Name` + `Applies to` + `On the group's page` = 83 labelled fields, + 1 unlabelled free-text slot = 84 answerable slots.** That last figure is the table's **declared row count**: `scripts/test-artifact-schema.sh` group `FT` reads it from this sentence and grades it against the rows the table actually carries, so a row added or removed without this sentence moving with it turns the gate red. The same group grades the converse direction too: every labelled row must be reached by a bullet of a form this rule names, unless its own rationale declares it bullet-less, so a row that outlives its field turns the gate red as well. Every number here is reproducible from the three forms and the table rather than asserted, and the reconciliation is written out so that a future form change **moves a countable that can be re-derived** instead of silently invalidating one that cannot.
 
 ### The classification — every answerable slot, exactly one class
 
@@ -456,13 +456,13 @@ A **field** is a distinct `(section, label)` pair rendered as a body bullet of t
 | 47 | `Leg 2` | Logistics | **TRIP** | n/a | `block` | `admissible` | As `Leg 1` | `leg-2` |
 | 48 | `Notes` | Logistics | **TRIP** | n/a | `block` | `admissible` | Per-journey notes — layover, bags, seat class — repeating with each journey, as `Leg 1` | `journey-notes` |
 | 49 | `Departing travelers` | Logistics | **TRIP** | n/a | `block` | `admissible` | Which roster members leave from an additional origin on this trip. **`block` although the template renders it once:** it belongs to the `#### Origin <letter>` unit the form tells its filler to repeat per additional origin, so a trip with two extra origins carries it twice, legitimately | `departing-travelers` |
-| 50 | `Property name` | Accommodation | **TRIP** | n/a | `slot` | `admissible` | The property booked or considered for this trip. The durable lean it answers is the person form's `Lodging style` (`DEFAULT`); this is the choice that lean informed, not a copy of it | `property-name` |
-| 51 | `Booking status` | Accommodation | **TRIP** | n/a | `slot` | `admissible` | The state of this trip's lodging booking. Not the per-event status model, which lives in `outputs/event-status.md` | `booking-status` |
-| 52 | `Address` | Accommodation | **TRIP** | n/a | `slot` | `admissible` | The address of this trip's property | `property-address` |
-| 53 | `Room type` | Accommodation | **TRIP** | n/a | `slot` | `admissible` | The room booked for this group's size and bed configuration | `room-type` |
-| 54 | `Key amenities` | Accommodation | **TRIP** | n/a | `slot` | `admissible` | Amenities of this trip's property that change the plan | `key-amenities` |
-| 55 | `Check-in time` | Accommodation | **TRIP** | n/a | `slot` | `admissible` | This booking's check-in time, which bounds the first day | `check-in-time` |
-| 56 | `Check-out time` | Accommodation | **TRIP** | n/a | `slot` | `admissible` | This booking's check-out time, which bounds the last day | `check-out-time` |
+| 50 | `Property name` | Accommodation | **TRIP** | n/a | `block` | `admissible` | The property booked or considered for this stay. The durable lean it answers is the person form's `Lodging style` (`DEFAULT`); this is the choice that lean informed, not a copy of it. **`block`, with every other label of a stay:** the section's own lines are Stay A, and each `#### Stay <letter>` unit carries them again | `property-name` |
+| 51 | `Booking status` | Accommodation | **TRIP** | n/a | `block` | `admissible` | The state of this stay's booking. Not the per-event status model, which lives in `outputs/event-status.md` | `booking-status` |
+| 52 | `Address` | Accommodation | **TRIP** | n/a | `block` | `admissible` | The address of this stay's property, or its town or area until there is one | `property-address` |
+| 53 | `Room type` | Accommodation | **TRIP** | n/a | `block` | `admissible` | The room at this stay for the size and bed configuration of the people in it | `room-type` |
+| 54 | `Key amenities` | Accommodation | **TRIP** | n/a | `block` | `admissible` | Amenities of this stay's property that change the plan | `key-amenities` |
+| 55 | `Check-in time` | Accommodation | **TRIP** | n/a | `block` | `admissible` | This stay's check-in time. Where the group sleeps here on the night it arrives, it bounds the first day | `check-in-time` |
+| 56 | `Check-out time` | Accommodation | **TRIP** | n/a | `block` | `admissible` | This stay's check-out time. Where the group slept here the night before it leaves, it bounds the last day | `check-out-time` |
 | 57 | `Total travelers` | Group | **TRIP** | n/a | `slot` | `admissible` | The size of this trip's party. **Its writer is conditional** — one command at creation, another thereafter — and that is a writer-partition fact the contract's `(region × condition)` key carries (`ADR-024` decision 1); the classification is unconditional | `total-travelers` |
 | 58 | `Travel mode` | Group | **TRIP** | n/a | `slot` | `admissible` | How this group moves on this trip — together, or in subgroups. Same conditional writer as `Total travelers` | `travel-mode` |
 | 59 | `Subgroup notes` | Group | **TRIP** | n/a | `slot` | `admissible` | Which members split off, on which days of this trip. Same conditional writer as `Total travelers` | `subgroup-notes` |
@@ -488,8 +488,11 @@ A **field** is a distinct `(section, label)` pair rendered as a body bullet of t
 | 79 | `Open for change` | Current Itinerary Status | **TRIP** | n/a | `slot` | `admissible` | What this trip's plan may still change | `open-for-change` |
 | 80 | `Specific change requested` | Current Itinerary Status | **TRIP** | n/a | `slot` | `admissible` | The change being requested of this trip's plan | `specific-change-requested` |
 | 81 | `On the group's page` | About you | **TRIP** | n/a | `slot` | `admissible` | The traveller's own refusal to be shown on this trip's group page, a choice about this group. Recorded through `/trip-record profile`, not by a bullet: no form carries it in this revision. `leave me off`, or any answer but `show me`, reads as a refusal; a placeholder, an em dash or no line reads as none | `group-page` |
+| 82 | `Stay dates` | Accommodation | **TRIP** | n/a | `block` | `admissible` | The nights this stay holds: its check-in date, its check-out date and the count between them. It says which stay a night belongs to | `stay-dates` |
+| 83 | `Who stays here` | Accommodation | **TRIP** | n/a | `block` | `admissible` | Which roster members sleep at this stay, where only part of the group does. A stay that names people is theirs alone; one that names no one is the group's | `who-stays-here` |
+| 84 | `Why this stay` | Accommodation | **TRIP** | n/a | `block` | `admissible` | How this stay came to be chosen: by the group, by the planner, or forced by an event or full hotels; and what moving there gains | `why-this-stay` |
 
-**Totals — `PERSON` 3 · `DEFAULT` 16 · `TRIP` 59 · `DEST` 2 across the labelled fields**, plus the free-text slot as `TRIP`. **Scope totals — `slot` 62 · `block` 19**, the nineteen being the three `Needs` and five `Desires` labels and trip-context's eleven repeated-unit labels: its six constraint labels, `Leg 1`, `Leg 2` and `Notes`, and the `#### Origin` unit's `Confirmation code(s)` and `Departing travelers`. **Horizon totals — `required` 1 · `admissible` 80, and 1 + 80 = 81**, reconciling against the same row count the denominator rule above derives; `Passport` is the sole `required` member. **No trip-context row is `PERSON`, `DEFAULT` or `DEST`:** T1 decides every one — each field's subject is this trip's party, bookings or choices, and trip-context is composed with no durable record, so none has a durable value beneath it. Every slot carries exactly one class, **exactly one scope and exactly one horizon**; none carries two of any, and none is unclassified. **Every row carries a key of its own, and no key is shared** — the `Key` column is graded by group `FT` with the other axes. **Sum each axis's column and assert equality with the row count the denominator rule above reconciles — never with a literal restated here.** Group `FT` asserts both halves: every row's cell on each axis inside that axis's closed vocabulary, and the row count equal to the one the denominator rule declares.
+**Totals — `PERSON` 3 · `DEFAULT` 16 · `TRIP` 62 · `DEST` 2 across the labelled fields**, plus the free-text slot as `TRIP`. **Scope totals — `slot` 55 · `block` 29**, the twenty-nine being the three `Needs` and five `Desires` labels and trip-context's twenty-one repeated-unit labels: its six constraint labels, `Leg 1`, `Leg 2` and `Notes`, the `#### Origin` unit's `Confirmation code(s)` and `Departing travelers`, and a stay's ten, which are every § *Accommodation* row. **Horizon totals — `required` 1 · `admissible` 83, and 1 + 83 = 84**, reconciling against the same row count the denominator rule above derives; `Passport` is the sole `required` member. **No trip-context row is `PERSON`, `DEFAULT` or `DEST`:** T1 decides every one — each field's subject is this trip's party, bookings or choices, and trip-context is composed with no durable record, so none has a durable value beneath it. Every slot carries exactly one class, **exactly one scope and exactly one horizon**; none carries two of any, and none is unclassified. **Every row carries a key of its own, and no key is shared** — the `Key` column is graded by group `FT` with the other axes. **Sum each axis's column and assert equality with the row count the denominator rule above reconciles — never with a literal restated here.** Group `FT` asserts both halves: every row's cell on each axis inside that axis's closed vocabulary, and the row count equal to the one the denominator rule declares.
 
 > **`Passport` acquires a third artifact scope, and the publish guard must follow it.** `Passport` is `PERSON`, so it lives in the durable person record as well as in a trip's traveler file. Per `reference/data-architecture.md` § 5.2 the non-publishable fence *does not inherit* — it is one row per spelling of a label **per artifact scope** — so the person-record scope needs its **own** non-publishable row for each spelling. A missing row there is fail-open on a passport.
 
@@ -642,7 +645,7 @@ Every member is the engine's own shipped equivalence rather than a new one:
 
 **The predicate is answered-ness, never line-presence, and the difference is the majority case rather than an edge.** The intake form **never omits a line** — *"keep the line and put a single em dash (`—`) where the answer would go"*, and *"a section you do not ask never leaves the output"*. A line-presence test therefore reads every skipped field as an answer, which is the wrong verdict for most of the form: measured over the two shipped traveller fixtures, **26 of 30 `DEFAULT` bullets carry a line and no answer**, and only 4 carry a value.
 
-**`none` is ANSWERED, uniformly.** The form makes it a deliberate answer — *"`none` means 'I have none', and only that. It is the one answer this form spells out where another field would take the em dash, because for needs the difference between 'I have none' and 'not asked yet' is load-bearing. If you'd rather not say, the em dash means 'no answer' here as it does everywhere else, and is read as unknown, never as none."* Its *"I have none"* reading is a `Needs`-scoped semantic downstream of this predicate, never a presence question, which is what keeps `ANSWERED()` section-independent and therefore total.
+**`none` is ANSWERED, uniformly.** The form makes it a deliberate answer — *"`none` means 'I have none', and only that. It is the one answer this form spells out where another field would take the em dash, because for needs the difference between 'I have none' and 'not asked yet' is load-bearing. If you'd rather not say, the em dash means 'no answer' here as it does everywhere else, and is read as unknown, never as none."* Its *"I have none"* reading is a `Needs`-scoped semantic downstream of this predicate, never a presence question, which is what keeps `ANSWERED()` section-independent and therefore total. **One reader asks another question:** whether a stay's line names a place or a time. There `No`, `None` and `N/A` name neither (§ *Which stay a night is spent at*), and the interview still never asks that line again.
 
 > **Do NOT reuse `scripts/publish-trip-site.sh`'s `stated()` as this predicate.** `stated()` returns 0 for `na`, `nil`, **`none`**, `tbd`, `unknown`, `unspecified` and `notstated`. It is correct for its own job — deciding whether a value is a *publishable string* — and wrong for this one. The reuse is the obvious move: it type-checks, it passes every existing test, and it silently converts *"I have no needs"* into *"not asked yet"*, inverting the one distinction the form calls load-bearing. **Two predicates, two purposes, one shared vocabulary; they legitimately disagree on seven tokens.** Assert both in one test, or the divergence is asserted nowhere.
 
@@ -1607,6 +1610,86 @@ not a second home for the placement matrix.
 
 ---
 
+## Which stay a night is spent at
+
+`trip-context.md` § *Accommodation* holds one stay or several. Whoever plans a day, prices a journey or
+writes "the hotel" picks the stay by this sentence and by no words of its own:
+
+> **The hotel is the stay the group sleeps at that night, and in the morning the one it slept at the
+> night before.**
+
+- **A stay counts** once a line of it other than `Booking status:` is answered. A block still blank is no
+  stay, nor is one whose lines say `No`, `None` or `N/A`, and a trip where one stay counts is a trip with one stay.
+- **The stay the group sleeps at,** the night's *base*, is the one that names no one under
+  `Who stays here:`, or says `Everyone` there, and whose `Stay dates:` hold that night. The only such stay
+  holds every night until it is given dates, and so does a trip's one stay whose dates, given once, nobody can read. Where several fit, `templates/trip-context.template.md` § *Effective
+  Planning Days* says which, at *Whose check-in and check-out*, and the reader says the file does not
+  settle it.
+- **Someone named at a stay** sleeps there on the nights it holds, and the sentence above is read for them:
+  that day ends at their stay, and the next one starts there. From where they leave the group until they
+  rejoin it, they have a track of their own. Someone named at two stays on one night is read at the base,
+  and the reader says the file contradicts itself.
+- **A change of lodging** falls on the day whose night has another base than the last night that had one.
+  It shows as timed items: check-out from the stay left, the journey between the two, and check-in at the
+  stay reached. All stand on that day, unless a night no stay holds lies between the two. Then the
+  check-out stands on the morning after the last night at the stay left, and the journey on the days it
+  takes.
+- **A night no stay holds** is named. No local journey to or from it is priced; a change of lodging across
+  it still is.
+- **A night when every stay names people** has no base. Each person's day ends at their own stay, and all of
+  them are named.
+- **Where one of several group stays has no dates,** no night has a base yet. Say which stay has none.
+- **A time that is a bracket is not known yet.** Say so, plan nothing against it, and never put another
+  stay's time in its place. A planning-days line that holds a bracket or `recorded for that day` sends its
+  reader to the stays and legs themselves.
+- **`Booking status:` and the order the stays are written in** decide none of this.
+- **Where the plan on file sleeps** is read night by night, and only to compare it with the trip file. A
+  day's `*Stay:*` line says it. A day with none is read from the plan's own words, where a move counts only
+  if a day shows it: each person sleeps where they last check in or arrive to sleep, and someone who leaves
+  a place of their own sleeps where the group does again. A plan that names one place to sleep and no other
+  sleeps there every night. A town alone means the one stay on file there. Where the overview puts a night
+  at a place no day shows them reaching, or nothing says, that night is **not settled**, and is never taken
+  as right.
+
+`reference/adr/ADR-067-a-trip-can-hold-several-stays.md` § 2 records the decision.
+
+---
+
+## When a change of lodging is explained
+
+A change of lodging costs packing, the wait between check-out and check-in, and part of a day, so it has to
+gain something. § *Which stay a night is spent at* says which days change lodging, and the number of those
+days is the plan's count. A change is explained by the first of these that holds. Where none holds it is
+**unexplained**, and nothing else said for it changes that. A further ground is added to this list and
+nowhere else (`CLAUDE.md` § *Rules over an enumeration*).
+
+1. **Chosen.** `Why this stay:` on the stay reached opens `Chosen by the group`: someone asked for that stay
+   or picked it.
+2. **Forced.** That line opens `Forced by` and names the fixed event, or the full place, that kept the group
+   from staying where it was. The event has to fall on a day that starts or ends at the stay reached: one
+   already over, or still to come after the group has left, forces nothing. Where no file gives the event's
+   date, the line is taken at its word.
+3. **Shorter journeys.** The group sleeps at the stay reached for two nights or more, and at least two of the
+   days that start or end there count. **A day counts when the group's anchor event in the plan is more than
+   30 minutes nearer, each way, to that stay than to every stay the group slept at before it.**
+
+No one test replaces the list: the first two turn on who or what decided, and the third on the journeys.
+
+- **Price is no ground.** A cheaper, similar or better room is offered as a swap for the whole stay, with the
+  saving on file shown.
+- **The journeys** are the door-to-door group times of `outputs/transport-brief.md` § *Point-to-Point Transit
+  Matrix*, the shortest where one journey has several, and one direction on file serves both ways. Where the
+  stay reached is 30 minutes or less from a stay the group slept at before it, no day counts and no other
+  time is needed. Otherwise a day with a journey that has no time there does not count, and that journey is
+  named. No time is assumed, and nobody is told to give up a stay while such a journey is all that is missing.
+- **A return, a one-night stop and a move every day** are changes like any other, and each needs its ground.
+- **A plan changes lodging only where the trip file does.** A change worth making is suggested to the person,
+  with its ground. A change they want to keep, whatever it gains, is recorded as `Chosen by the group`
+  through `/trip-record fact`.
+- **Where no night has a base,** the changes cannot be counted. Say why, and never write `0`.
+
+---
+
 ## Traveler presence — the window lines
 
 `outputs/traveler-presence.md` holds each traveler's planning-day window: one entry per
@@ -1631,7 +1714,8 @@ member whose entry carries `[THIRD-PARTY]`, whether or not that member holds a r
 - `- **Window basis:**` and `- **Origin basis:**` — one warrant token each, in a code span.
   `Window basis` governs the window and the count; `Origin basis` governs the delta.
 - `- **Effective window (local):**` — under `ASSERTED-DIFFERENT`,
-  `<Mon> <D>, ~<time> – <Mon> <D>, ~<time>`.
+  `<Mon> <D>, ~<time> – <Mon> <D>, ~<time>`. A day stated with no time keeps its day, with `[time]`
+  where the time would stand.
 - `- **Full + partial:**` — under `ASSERTED-DIFFERENT`, `<N> full + <N> partial`.
 - `- **Timezone delta:**` — under `ASSERTED-DIFFERENT`,
   `<origin zone> to <destination zone> = <+/- N hrs>, <eastbound or westbound>`. An origin sharing
@@ -1662,6 +1746,9 @@ re-derived. Only `ASSERTED-DIFFERENT` carries a value.
   legs and the trip dates into local instants. It keeps those instants as resolved, a date outside
   the trip-day set included, because transport reads it to tell who is not on their origin's
   booking.
+- **Check-in and check-out** — the check-in of the stay where this traveler sleeps on the night of their
+  own arrival, and the check-out of the one where they slept the night before they leave, by § *Which
+  stay a night is spent at*. Where there is none, the leg alone bounds the day.
 - **Full + partial** — counted over days of the trip-day set only: § *Presence* binds that a window
   reaching outside that set does not extend it. A trip day the window covers whole is a full day;
   a trip day it reaches for part of — the day of the traveler's own arrival, from that instant or
@@ -1675,14 +1762,14 @@ re-derived. Only `ASSERTED-DIFFERENT` carries a value.
 traveler's window when a line above is derived from it, whichever source its value composes from
 (`CLAUDE.md` § *Rules over an enumeration*). Each member's composed `Leaving from:` and
 `Arrive / leave:` are today's examples, beside the `## Group` roster, whether a member has a
-profile at all, `### Additional origins`, the anchor legs, the trip dates, and `Check-in time:` and
-`Check-out time:`. A change to one is rebuilt into the file on the next reconciler pass; a change
+profile at all, `### Additional origins`, the anchor legs, the trip dates, and each stay's `Check-in time:`,
+`Check-out time:`, `Stay dates:` and `Who stays here:`. A change to one is rebuilt into the file on the next reconciler pass; a change
 to any other label leaves it as it stood.
 
 **The allowlist bound.** An entry carries its heading and the lines above, and nothing else drawn
 from any per-traveler source: no facet, no `Passport`, no `Documents`, no engagement value and no
-need text. An `ASSERTED-DIFFERENT` statement that does not resolve to instants takes the line's
-bracketed placeholder, and the reconciler raises a `VERIFY` in the traveler model's
+need text. An `ASSERTED-DIFFERENT` statement that gives a day and no time keeps the day, and one that gives
+no day takes the line's bracketed placeholder. For either, the reconciler raises a `VERIFY` in the traveler model's
 `## Update signals` block that names the field label and never quotes the statement; a statement's
 text is never written onto a window line.
 

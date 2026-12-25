@@ -265,7 +265,10 @@ existing food-list.md.
 
 Read trip-context.md fully before producing output. Read in this order:
 1. Hard Constraints — dietary and health notes are hard filters
-2. Accommodation location — hotel-adjacent research, proximity cap awareness
+2. Accommodation location — hotel-adjacent research, proximity cap awareness. On a trip
+   with several stays, "the hotel" in this prompt is the stay `reference/data-model.md` →
+   "Which stay a night is spent at" gives for that time of day: research food around every
+   stay, breakfast above all, and name the stay each entry is near
 3. Events & Calendar — any holidays affecting restaurant hours or market schedules
 4. Weather Context — outdoor dining implications
 5. Budget Posture — calibrate across all tiers

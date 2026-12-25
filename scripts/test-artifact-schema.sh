@@ -480,8 +480,12 @@
 #        for its number (TW1); the template declares each derived line's inputs as § 3 states or
 #        derives them, the times each line shows, and the clauses that say how it reads them (TW2);
 #        and the write-ownership row, `fact`'s route and every citation beside the recompute name
-#        that rule (TW3); and the surfaces the row change reconciled still say so (TW4). Text only,
-#        never behaviour. Each arm guards its population and has must-fire controls on a copy
+#        that rule (TW3); the surfaces the row change reconciled still say so (TW4); the recorded
+#        plan of a trip with several stays follows the stays on its file (TW5); and the rule for a
+#        change of lodging stands once, cited by four prompts and applied by that plan and its
+#        report (TW6, TW6P); and what a change of stay asks of a run, and what a trip with one hotel
+#        keeps, stand where they are read (TW7). Text only, never behaviour. Each arm but TW7's
+#        phrases guards its population and has must-fire controls on a copy
 #   AS   the answer sheets, examples/interview-conversations/sheets/: a sheet for each traveller
 #        code (AS0); every line parses and agrees with itself, the header with the README (AS1);
 #        one F line a field, a repeated field one an entry (AS2); every f-ref resolves (AS3);
@@ -2802,10 +2806,10 @@ if [ "$PS_OK" -eq 1 ]; then
   fi
 
   # PS2 — the specificity arm's subject, named rather than left implicit.
-  if [ "$PS_SIL" = "examples/data-architecture-demo" ]; then
-    PASS "PS2: exactly one trip is synthesised AND carries outputs/event-status.md — examples/data-architecture-demo — so the check has a subject its predicate reaches and stays silent on"
+  if [ "$PS_SIL" = "examples/data-architecture-demo examples/three-stay-demo" ]; then
+    PASS "PS2: the trips that are synthesised AND carry outputs/event-status.md are examples/data-architecture-demo and examples/three-stay-demo — so the check has a subject its predicate reaches and stays silent on"
   else
-    FAIL "PS2: the silent set is '$PS_SIL' where examples/data-architecture-demo alone was expected"
+    FAIL "PS2: the silent set is '$PS_SIL' where examples/data-architecture-demo and examples/three-stay-demo were expected"
     PS_OK=0
   fi
 
@@ -2863,13 +2867,22 @@ if [ "$PS_OK" -eq 1 ]; then
   # mismatch. The directory holds return texts an interview gives back and no trip — no
   # trip-context.md and no outputs/ — so it is outside this predicate and lands in PS3's
   # derived list. The partition closed at 1 + 1 + 12 = 14. Only the denominator moved.
+  #
+  # It moved 14 -> 15 with examples/three-stay-demo/, and that re-read was performed against
+  # the failing run: PS1 still selects examples/tokyo-2026 ALONE and PS2 still names
+  # examples/data-architecture-demo ALONE, both observed in the run that reported the pin
+  # mismatch. The directory holds a trip file that changes lodging and no outputs/ yet, so it
+  # is outside this predicate and lands in PS3's derived list. The partition closed at
+  # 1 + 1 + 13 = 15. Only the denominator moved.
+  # When its plan was recorded, with its per-event status beside it, the trip left PS3's list for PS2's
+  # silent set, and the partition closed at 1 + 2 + 12 = 15.
   if [ "$((PS_NFIRE + PS_NSIL + PS_NOUT))" -ne "$PS_NTRIP" ]; then
     FAIL "PS4: the partition does not close — $PS_NFIRE + $PS_NSIL + $PS_NOUT != $PS_NTRIP. A denominator that cannot be reconstructed is not a denominator"
     PS_OK=0
-  elif [ "$PS_NTRIP" -eq 14 ]; then
-    PASS "PS4: the partition closes over all $PS_NTRIP trips, and the denominator is the 14 pinned when this group was last re-read"
+  elif [ "$PS_NTRIP" -eq 15 ]; then
+    PASS "PS4: the partition closes over all $PS_NTRIP trips, and the denominator is the 15 pinned when this group was last re-read"
   else
-    FAIL "PS4: examples/ now carries $PS_NTRIP trip director(ies), not the 14 pinned when this group was last re-read. The partition still closes, so this is not a corruption — it is a NEW FIXTURE, and PS1/PS2's set assertions and PS3's declared-not-exercised list have to be re-read against it and the pin updated in the same commit"
+    FAIL "PS4: examples/ now carries $PS_NTRIP trip director(ies), not the 15 pinned when this group was last re-read. The partition still closes, so this is not a corruption — it is a NEW FIXTURE, and PS1/PS2's set assertions and PS3's declared-not-exercised list have to be re-read against it and the pin updated in the same commit"
     PS_OK=0
   fi
 fi
@@ -14739,11 +14752,13 @@ ER_R_P="$(er_rfence third-party | cut -f1)"
 # state an erasure leaves; this reads the subject's name AS THIS TRIP WRITES IT — the
 # declaration's second subject field, never the record's name, because a row on a resolved trip
 # matches the name on that trip (skills/trip-record/SKILL.md § *The name every match reads*) —
-# over the six REACH regions: § *Group*'s body; in § *Dietary & Health* the `Mobility notes:`
+# over the seven REACH regions: § *Group*'s body; in § *Dietary & Health* the `Mobility notes:`
 # and `Other health notes:` bullets with the lines that continue them, and any line carrying
 # `Applies to:`; § *Hard Constraints*' `Applies to:` lines; § *Logistics*' `Primary traveler:`
-# and `Departing travelers:` lines; the derived model's body; and the model's `## ` lines that
-# carry `[ERASED]`. It requires zero there, beside a survivor control that must be found in the
+# and `Departing travelers:` lines; the derived model's body; the model's `## ` lines that
+# carry `[ERASED]`; and § *Accommodation*'s `Who stays here:` lines, a region of their own so that
+# a text which lost them reads as an EMPTY region and never as a clean one. It requires zero
+# there, beside a survivor control that must be found in the
 # same regions. The body leaves out every `## ` line, because another entry's heading that names
 # the subject is row 38's to report; the sixth region takes back, from the `## ` lines after the
 # frontmatter, those that carry the mark — by row 10 the subject's own entry heading, the only
@@ -14753,14 +14768,24 @@ ER_R_P="$(er_rfence third-party | cut -f1)"
 # REACH, because a fixture carrying no survivor proves nothing about a table that no longer
 # reaches the place it is clean in.
 #
-# THREE MUST-FIRE CONTROLS, planted through er_sub1 into an in-memory copy:
+# FOUR MUST-FIRE CONTROLS, planted through er_sub1 into an in-memory copy:
 #   the name planted in the both-marks entry's need -> exactly 1;
+#   THE STAY CONTROL — the name planted on the `Who stays here:` line -> exactly 1, the slot a
+#   further stay added to row 33;
 #   THE ALIAS CONTROL — the name planted in `Mobility notes:` -> exactly 1 keyed on the name on
 #   this trip, and exactly 0 keyed on the record's name: an arm keyed on the record's name
 #   misses a trip-local name, which is the miss CR-18 closes;
 #   THE NESTED CONTROL — the name planted in the line nested under `Other health notes:` ->
 #   exactly 1, which only an extractor that keeps a nested bullet inside its labelled line can
 #   see (#1654 FM-3). A continuation reader that stopped at the nested bullet reads 0 here.
+# er_stay <text> <token> — <text> with a further stay before its `## Group` line, <token> on that stay's
+# names line. The erasure-reach fixture records no lodging and the archived witness names nobody at a
+# stay, so row 33's third slot is graded on a stay planted in memory, and neither tracked file changes. A
+# text with no `## Group` line gains no stay, so region 7 below reads EMPTY rather than clean.
+er_stay() {
+  awk -v w="$2" '$0 == "## Group" && !d { d = 1; print "## Accommodation\n\n### Additional stays\n\n#### Stay B\n- **Who stays here:** Odile, " w "\n" } { print }' <<<"$1"
+}
+ER22_RCTX=""; [ -n "$ER_R_CTX" ] && ER22_RCTX="$(er_stay "$ER_R_CTX" "$ER_R_T")"
 # er22_reg <n> <ctx> <model> — REACH region <n> of the fixture, as above.
 er22_reg() {
   case "$1" in
@@ -14770,20 +14795,21 @@ er22_reg() {
     4) er_rx pick logistics '' 'Primary traveler:|Departing travelers:' "$2" ;;
     5) er_rx body '' '' '' "$3" ;;
     6) awk 'NR == 1 && $0 == "---" { fm = 1; next } fm { if ($0 == "---") fm = 0; next } /^## / && index($0, "[ERASED]") > 0 { print }' <<<"$3" ;;
+    7) er_rx pick accommodation '' 'Who stays here:' "$2" ;;
   esac
 }
 # er22_count <word> <ctx> <model> -> `<total>\t<per-region counts>`
 er22_count() {
   local i n t=0 per=""
-  for i in 1 2 3 4 5 6; do
+  for i in 1 2 3 4 5 6 7; do
     n="$(er_wcount "$1" "$(er22_reg "$i" "$2" "$3")")"
     t=$((t + n)); per="$per$n "
   done
   printf '%d\t%s\n' "$t" "${per% }"
 }
 ER22_NLS=""; ER22_EMPTY=0
-for i in 1 2 3 4 5 6; do
-  n="$(er22_reg "$i" "$ER_R_CTX" "$ER_R_MODEL" | grep -c '[^[:space:]]' || true)"
+for i in 1 2 3 4 5 6 7; do
+  n="$(er22_reg "$i" "$ER22_RCTX" "$ER_R_MODEL" | grep -c '[^[:space:]]' || true)"
   ER22_NLS="$ER22_NLS$n "; [ "$n" -gt 0 ] || ER22_EMPTY=$((ER22_EMPTY + 1))
 done
 ER22_READ=0
@@ -14813,8 +14839,8 @@ er22_mask() {
       print t
     }' <<<"$1"
 }
-ER22_CTX="$(er22_mask "$ER_R_CTX")"; ER22_MODEL="$(er22_mask "$ER_R_MODEL")"
-ER22_UNMASK="$(er22_count "$ER_R_A" "$ER_R_CTX" "$ER_R_MODEL" | cut -f1)"
+ER22_CTX="$(er22_mask "$ER22_RCTX")"; ER22_MODEL="$(er22_mask "$ER_R_MODEL")"
+ER22_UNMASK="$(er22_count "$ER_R_A" "$ER22_RCTX" "$ER_R_MODEL" | cut -f1)"
 ER22_BASE="$(er22_count "$ER_R_A" "$ER22_CTX" "$ER22_MODEL")"
 ER22_N="$(printf '%s' "$ER22_BASE" | cut -f1)"
 ER22_PER="$(printf '%s' "$ER22_BASE" | cut -f2)"
@@ -14824,14 +14850,14 @@ ER22_PT="$(er_wcount "$ER_R_T" "$ER22_PENT")"
 ER22_PA="$(er_wcount "$ER_R_A" "$ER22_PENT")"
 ER22_PN="$(printf '%s\n' "$ER22_PENT" | grep -c '[^[:space:]]' || true)"
 # Dev Testing F-04 — each `protect` line's OBSERVED occurrences, read word-bounded in the section
-# the line declares, as ER29 reads it. The unmask control below is held to what the six REACH
+# the line declares, as ER29 reads it. The unmask control below is held to what the seven REACH
 # regions observably hold inside the protected names, so it grades the mask alone. The declared
 # count is graded on a branch of its own, so a fixture where Phase B rewrote another person's name
 # — the failure AC10 guards — reads as that FAIL and never as a broken probe.
 er22_preg() {
   local txt=""
   case "${1%%#*}" in
-    trip-context.md) txt="$ER_R_CTX" ;;
+    trip-context.md) txt="$ER22_RCTX" ;;
     outputs/traveler-model.md) txt="$ER_R_MODEL" ;;
   esac
   [ -n "$txt" ] || return 0
@@ -14847,42 +14873,45 @@ while IFS= read -r er22_pl; do
   ER22_POBS="$ER22_POBS'$er22_nm' $er22_ob of $er22_dc in $er22_loc; "
   [ "$er22_ob" = "$er22_dc" ] || ER22_PBAD="$ER22_PBAD '$er22_nm' reads $er22_ob in $er22_loc, declared $er22_dc;"
   er22_w="$(er_wcount "$ER_R_A" "$er22_nm")"
-  for i in 1 2 3 4 5 6; do
-    er22_k="$(er_wcount "$er22_nm" "$(er22_reg "$i" "$ER_R_CTX" "$ER_R_MODEL")")"
+  for i in 1 2 3 4 5 6 7; do
+    er22_k="$(er_wcount "$er22_nm" "$(er22_reg "$i" "$ER22_RCTX" "$ER_R_MODEL")")"
     ER22_PINSIDE=$((ER22_PINSIDE + er22_w * er22_k))
   done
 done <<<"$ER22_PROT"
-# The three plants.
+# The four plants.
 ER22_K1="$(er22_count "$ER_R_A" "$ER22_CTX" "$(er_sub1 "$ER22_MODEL" "whenever $ER_R_T takes one" "whenever $ER_R_A takes one")" | cut -f1)"
 ER22_M2="$(er_sub1 "$ER22_CTX" "$ER_R_T needs step-free" "$ER_R_A needs step-free")"
 ER22_K2A="$(er22_count "$ER_R_A" "$ER22_M2" "$ER22_MODEL" | cut -f1)"
 ER22_K2R="$(er22_count "$ER_R_R" "$ER22_M2" "$ER22_MODEL" | cut -f1)"
 ER22_K3="$(er22_count "$ER_R_A" "$(er_sub1 "$ER22_CTX" "helps $ER_R_T rest" "helps $ER_R_A rest")" "$ER22_MODEL" | cut -f1)"
+ER22_K4="$(er22_count "$ER_R_A" "$(er_sub1 "$ER22_CTX" "Who stays here:** Odile, $ER_R_T" "Who stays here:** Odile, $ER_R_A")" "$ER22_MODEL" | cut -f1)"
 ER22_COK=0
-[ "$ER22_K1" -eq "$((ER22_N + 1))" ] && [ "$ER22_K2A" -eq "$((ER22_N + 1))" ] && [ "$ER22_K2R" -eq 0 ] && [ "$ER22_K3" -eq "$((ER22_N + 1))" ] && [ "$ER22_SURV" -ge 1 ] && [ "$ER22_UNMASK" -eq "$((ER22_N + ER22_PINSIDE))" ] && ER22_COK=1
-# The cross-check: every row this fixture's regions stand for must still be REACH.
+[ "$ER22_K4" -eq "$((ER22_N + 1))" ] && [ "$ER22_K1" -eq "$((ER22_N + 1))" ] && [ "$ER22_K2A" -eq "$((ER22_N + 1))" ] && [ "$ER22_K2R" -eq 0 ] && [ "$ER22_K3" -eq "$((ER22_N + 1))" ] && [ "$ER22_SURV" -ge 1 ] && [ "$ER22_UNMASK" -eq "$((ER22_N + ER22_PINSIDE))" ] && ER22_COK=1
+# The cross-check: every row this fixture's regions stand for must still be REACH, and a REACH row must
+# cite the stay's names line, because a row's disposition does not say which slots it names.
 ER22_XBAD=""
 for r in 1 2 3 4 6 10 32 33 35 36; do
   [ "$(er_row_disp "$r")" = "REACH" ] || ER22_XBAD="$ER22_XBAD $r"
 done
+grep -qxF "$(printf 'Accommodation\tWho stays here\tREACH')" <<<"$(er_cites "$ER_TROWS")" || ER22_XBAD="$ER22_XBAD 33(\`Who stays here:\` uncited)"
 if [ "$ER22_READ" -ne 1 ]; then
   FAIL "ER22: the erasure-reach fixture or its declaration could not be read — trip-context, model, and the subject's token, name on this trip, record name, survivor and both-marks label must all be present, and one was not. Every count below would be over nothing"
 elif [ "$ER22_PNUM" -lt 1 ] || [ "$ER22_PSUM" -lt 1 ]; then
   FAIL "ER22: the declaration carries $ER22_PNUM \`protect\` line(s) declaring $ER22_PSUM occurrence(s) — at least one is required, because Phase B's rule that it never rewrites another person's name has nothing to grade it in this fixture without one, and the mask below would be untested"
 elif [ "$ER22_EMPTY" -ne 0 ] || [ "$ER22_PN" -eq 0 ]; then
-  FAIL "ER22: a REACH region came back EMPTY — non-blank lines per region (Group, Dietary & Health lines, Hard Constraints Applies-to, Logistics slots, model body, erased entry heading) read ${ER22_NLS% } and the both-marks entry read $ER22_PN. A region that holds nothing holds no survivor for the wrong reason"
+  FAIL "ER22: a REACH region came back EMPTY — non-blank lines per region (Group, Dietary & Health lines, Hard Constraints Applies-to, Logistics slots, model body, erased entry heading, Accommodation slots) read ${ER22_NLS% } and the both-marks entry read $ER22_PN. A region that holds nothing holds no survivor for the wrong reason"
 elif [ "$ER22_COK" -ne 1 ]; then
-  FAIL "ER22: BROKEN PROBE — a must-fire control did not move as predicted: the both-marks plant read $ER22_K1, the alias plant read $ER22_K2A keyed on the name on this trip and $ER22_K2R keyed on the record's name, and the nested-bullet plant read $ER22_K3 (each must be one more than the fixture's $ER22_N, and the record-keyed count 0); the survivor control read $ER22_SURV (must be at least 1); and the unmasked count read $ER22_UNMASK against the masked $ER22_N plus the $ER22_PINSIDE occurrence(s) the REACH regions observably hold inside the protected name(s) ${ER22_PJ:-none}. Until each fires, a zero here is the instrument's rather than the fixture's"
+  FAIL "ER22: BROKEN PROBE — a must-fire control did not move as predicted: the both-marks plant read $ER22_K1, the alias plant read $ER22_K2A keyed on the name on this trip and $ER22_K2R keyed on the record's name, the nested-bullet plant read $ER22_K3 and the stay plant read $ER22_K4 (each must be one more than the fixture's $ER22_N, and the record-keyed count 0); the survivor control read $ER22_SURV (must be at least 1); and the unmasked count read $ER22_UNMASK against the masked $ER22_N plus the $ER22_PINSIDE occurrence(s) the REACH regions observably hold inside the protected name(s) ${ER22_PJ:-none}. Until each fires, a zero here is the instrument's rather than the fixture's"
 elif [ -n "$ER22_PBAD" ]; then
   FAIL "ER22: AC10 — another person's name does not stand as the fixture declares:$ER22_PBAD Phase B rewrote the subject's name inside another person's name, which § \`erase\` says it never does, and that person's roster cell, their key and the count read off them move with it. The mask and the plants all fired, so this is the fixture's failure and not the instrument's"
 elif [ -n "$ER22_XBAD" ]; then
   FAIL "ER22: the reach table does not reach the places this fixture is clean in — row(s)${ER22_XBAD} do not read REACH (the fixture's regions stand for rows 1, 2, 3, 4, 6, 10, 32, 33, 35 and 36; survivors in them read $ER22_N). A fixture whose post-state holds no survivor grades nothing about a table that no longer prescribes that post-state"
 elif [ "$ER22_N" -ne 0 ]; then
-  FAIL "ER22: the subject's name survives in a REACH location — $ER22_N occurrence(s) with the protected name(s) ${ER22_PJ} masked, per region (Group, Dietary & Health lines, Hard Constraints Applies-to, Logistics slots, model body, erased entry heading) ${ER22_PER}. A name left standing where the table says it is rewritten is exactly the erasure the receipt would report as total"
+  FAIL "ER22: the subject's name survives in a REACH location — $ER22_N occurrence(s) with the protected name(s) ${ER22_PJ} masked, per region (Group, Dietary & Health lines, Hard Constraints Applies-to, Logistics slots, model body, erased entry heading, Accommodation slots) ${ER22_PER}. A name left standing where the table says it is rewritten is exactly the erasure the receipt would report as total"
 elif [ "$ER22_PT" -lt 1 ] || [ "$ER22_PA" -ne 0 ]; then
   FAIL "ER22: CIAC-4 — the both-marks entry's text carries the subject's token $ER22_PT time(s) and the name on this trip $ER22_PA time(s); it must carry the token at least once and the name never. Row 35 substitutes the subject's name inside that entry's text and leaves its heading and needs, which are the party member's"
 else
-  PASS "ER22: the name on this trip reads 0 across the six REACH regions (${ER22_NLS% } non-blank line(s)), with the protected name(s) ${ER22_PJ} masked first — unmasked it reads $ER22_UNMASK, exactly the $ER22_PINSIDE occurrence(s) inside them, and each stands as declared (${ER22_POBS% }), the survivor control reads $ER22_SURV, the both-marks entry carries the token $ER22_PT time(s) and the name 0, and rows 1, 2, 3, 4, 6, 10, 32, 33, 35 and 36 read REACH. All three plants fired — the both-marks need, the alias in \`Mobility notes:\` (1 on the name on this trip, 0 on the record's), and the line nested under \`Other health notes:\` — so the zero is a measurement over regions that do reach the lines they name"
+  PASS "ER22: the name on this trip reads 0 across the seven REACH regions (${ER22_NLS% } non-blank line(s)), with the protected name(s) ${ER22_PJ} masked first — unmasked it reads $ER22_UNMASK, exactly the $ER22_PINSIDE occurrence(s) inside them, and each stands as declared (${ER22_POBS% }), the survivor control reads $ER22_SURV, the both-marks entry carries the token $ER22_PT time(s) and the name 0, and rows 1, 2, 3, 4, 6, 10, 32, 33, 35 and 36 read REACH. All four plants fired — the both-marks need, the alias in \`Mobility notes:\` (1 on the name on this trip, 0 on the record's), the line nested under \`Other health notes:\`, and the names line of a stay — so the zero is a measurement over regions that do reach the lines they name"
 fi
 
 # ── ER23 — THE BOUNDS HOLD: NO OVER-MATCH (#1457 AC-6, R-7, CR-16). Each `keep` line declares an
@@ -14989,13 +15018,16 @@ fi
 # Every `per-<token>` in every file the witness declaration pins must lie in a region whose
 # prescribing rows include a REACH row: § *Group* 1–4; a line carrying `Applies to:` in
 # § *Hard Constraints* or § *Dietary & Health* 6; the `Mobility notes:` / `Other health notes:`
-# bullets with their continuations 32; § *Logistics*' traveller-slot lines 33; a model `## `
+# bullets with their continuations 32; the traveller-slot lines of § *Logistics* and of
+# § *Accommodation* 33; a model `## `
 # line 10; the model's body 35 or 36; `trip-log.md` 15; a traveller file whose stem is a token 8
 # or 9. A traveller file whose stem is not a token, and anything else, is prescribed by no row.
 # THE SOURCE LIMB: an `[ERASED]` entry whose `**Source:**` line names a `travelers/` path must
 # name its own token's file; a `none` Source is not graded. THREE MUST-FIRE CONTROLS, each
 # exactly 1: a token planted in § *Trip Style*; a token appended to the survivor's traveller
-# file; a name-derived path on the erased entry's Source line. The Source limb's extraction is
+# file; a name-derived path on the erased entry's Source line. THE STAY CONTROL is a pair on one text,
+# a stay that er_stay plants: its token adds no fault under the table and exactly 1 with row 33 taken out
+# of the set, so it is row 33 that prescribes the slot. The Source limb's extraction is
 # proved by a Source line seen on a kept entry, the survivor's.
 # er24_scan <path> <text> <reach-set> -> `<tokens>\t<unprescribed>\t<where>` for one pinned file
 er24_scan() {
@@ -15048,6 +15080,7 @@ er24_scan() {
           else if ((sec == "hard-constraints" || sec == "dietary-health") && index(line, "Applies to:") > 0) cls = "applies"
           else if (sec == "dietary-health" && inlab) cls = "attrib"
           else if (sec == "logistics" && (index(line, "Primary traveler:") > 0 || index(line, "Departing travelers:") > 0)) cls = "slot"
+          else if (sec == "accommodation" && index(line, "Who stays here:") > 0) cls = "slot"
         }
       }
       s = line; n = 0
@@ -15101,12 +15134,15 @@ ER24_SBAD="$(printf '%s\n' "$ER24_SRC" | cut -f2)"
 ER24_SWHERE="$(printf '%s\n' "$ER24_SRC" | cut -f3)"
 ER24_WHERE="${ER24_WHERE# }"; ER24_SWHERE="${ER24_SWHERE# }"
 # The three plants, each graded as the change it makes to its own file's count.
-ER24_K1=0; ER24_K2=0; ER24_K3=0
+ER24_K1=0; ER24_K2=0; ER24_K3=0; ER24_K4=0; ER24_K4T=1
 if [ -n "$ER24_CTXP" ]; then
   t="$(cat "$ROOT/$ER24_CTXP")"
   b="$(er24_scan "$ER24_CTXP" "$t" "$ER24_REACH" | cut -f2)"
   m="$(er24_scan "$ER24_CTXP" "$(awk '{ print } $0 == "## Trip Style" { print "- per-4f1c planted" }' <<<"$t")" "$ER24_REACH" | cut -f2)"
   ER24_K1=$((m - b))
+  ER24_ST="$(er_stay "$t" per-4f1c)"; ER24_NO33="${ER24_REACH/ 33 / }"
+  ER24_K4T=$(( $(er24_scan "$ER24_CTXP" "$ER24_ST" "$ER24_REACH" | cut -f2) - b ))
+  ER24_K4=$(( $(er24_scan "$ER24_CTXP" "$ER24_ST" "$ER24_NO33" | cut -f2) - $(er24_scan "$ER24_CTXP" "$t" "$ER24_NO33" | cut -f2) ))
 fi
 if [ -n "$ER24_KEEPP" ]; then
   t="$(cat "$ROOT/$ER24_KEEPP")"
@@ -15126,12 +15162,12 @@ if [ "$ER24_NP" -eq 0 ] || [ -n "$ER24_UNREAD" ] || [ "$ER24_TOK" -eq 0 ]; then
   FAIL "ER24: the witness scan measured nothing — $ER24_NP pinned file(s) declared, unreadable:${ER24_UNREAD:- none}, and $ER24_TOK token(s) seen. A witness that yields no token grades no substitution"
 elif [ "$ER24_SKEPT" -lt 1 ]; then
   FAIL "ER24: the Source limb saw no \`**Source:**\` line on a kept entry, so its zero on the erased entries would be an extractor that reads nothing — the survivor's Source line is the extraction control"
-elif [ "$ER24_K1" -ne 1 ] || [ "$ER24_K2" -ne 1 ] || [ "$ER24_K3" -ne 1 ]; then
-  FAIL "ER24: BROKEN PROBE — a must-fire control did not move by exactly 1: a token planted in § *Trip Style* moved the count by $ER24_K1, a token appended to the survivor's traveller file by $ER24_K2, and a name-derived path on an erased entry's Source line moved the Source failures by $ER24_K3"
+elif [ "$ER24_K1" -ne 1 ] || [ "$ER24_K2" -ne 1 ] || [ "$ER24_K3" -ne 1 ] || [ "$ER24_K4T" -ne 0 ] || [ "$ER24_K4" -ne 1 ]; then
+  FAIL "ER24: BROKEN PROBE — a must-fire control did not move by exactly 1: a token planted in § *Trip Style* moved the count by $ER24_K1, a token appended to the survivor's traveller file by $ER24_K2, and a name-derived path on an erased entry's Source line moved the Source failures by $ER24_K3; or the token on a planted stay's names line moved the count by $ER24_K4T under the table (must be 0) and by $ER24_K4 with row 33 taken out of it (must be 1)"
 elif [ "$ER24_BAD" -ne 0 ] || [ "$ER24_SBAD" -ne 0 ]; then
   FAIL "ER24: the archived witness carries substitutions the table does not prescribe — $ER24_BAD of $ER24_TOK token(s) lie where no REACH row reaches (${ER24_WHERE:-none}), and $ER24_SBAD erased entr(y/ies) name a Source other than their own token's file (${ER24_SWHERE:-none}). A tracked witness showing a substitution the table does not prescribe is a copy of the name the table never reaches, or a table that has stopped describing its own witness"
 else
-  PASS "ER24: every one of $ER24_TOK token(s) across the $ER24_NP pinned witness file(s) lies in a region a REACH row prescribes, and every erased entry's Source names its own token's file ($ER24_SKEPT Source line(s) seen on kept entries). All three plants moved their count by exactly 1 — § *Trip Style*, the survivor's traveller file, and an erased entry's Source line — so the zero is a measurement over the whole witness"
+  PASS "ER24: every one of $ER24_TOK token(s) across the $ER24_NP pinned witness file(s) lies in a region a REACH row prescribes, and every erased entry's Source names its own token's file ($ER24_SKEPT Source line(s) seen on kept entries). All three plants moved their count by exactly 1 — § *Trip Style*, the survivor's traveller file, and an erased entry's Source line — and the token on a planted stay's names line adds 0 under the table and 1 with row 33 taken out of it, so the zero is a measurement over the whole witness"
 fi
 
 # ── ER25 — THE ROSTER'S TWO COLUMNS ARE FOUND BY WHAT THEY HOLD, NEVER BY THEIR HEADER (#1791,
@@ -15421,7 +15457,7 @@ fi
 #   (i)   THE OPERATIVE SENTENCES: each phrase below is present in § `erase`, flattened, once;
 #   (ii)  THE FIXTURE: the erasure-reach fixture carries a keep of the RECORD's name, it holds its
 #         count, and it stands in a location a REPORT row names, read as ER23 reads a scope keep;
-#         and the record's name reads 0 across ER22's six REACH regions;
+#         and the record's name reads 0 across ER22's seven REACH regions;
 #   (iii) MUST-FIRE CONTROLS: each phrase stripped drops the count by exactly 1; the record's name
 #         and its keep moved into `Mobility notes:` in memory keep their count of 1 and fail the
 #         location check; and the same move reads 1 across ER22's REACH regions.
@@ -15479,7 +15515,7 @@ while IFS="$(printf '\t')" read -r er27_loc er27_str er27_cnt; do
 done <<EOF
 $ER23_KEEPS
 EOF
-ER27_REACH="$(er22_count "$ER_R_R" "$ER_R_CTX" "$ER_R_MODEL" | cut -f1)"
+ER27_REACH="$(er22_count "$ER_R_R" "$ER22_RCTX" "$ER_R_MODEL" | cut -f1)"
 # The move control, in a subshell so the fixture text it swaps in never leaks.
 ER27_MCTX="$(er_sub1 "$(er_wsub1 "$ER_R_CTX" "$ER_R_R" 'someone')" '- **Mobility notes:** ' "- **Mobility notes:** $ER_R_R; ")"
 ER27_MOVE="$(
@@ -39965,7 +40001,7 @@ fi
 #   TW1  the standing clause carries § 7's rule exactly once, verbatim but for its number, as rule
 #        2's fourth admitted shape, in a numbering that runs without a gap;
 #   TW2  the template's trip-window note declares each derived line's inputs by label, each line's
-#        being the set ADR-028 § 3 states for it or derives by reference; every time a derived line
+#        being the set the stays record § 3 states for it or derives by reference; every time a derived line
 #        shows is one its entry says it shows; every label resolves in the template; the departure
 #        line carries no hotel clause (D-9); and the note reads each leg value in the one shape the
 #        template's `Flight:` lines declare and each check time as a clock time, in a sentence of its
@@ -39997,6 +40033,7 @@ echo "── Group TW — the trip window's recompute rule, its declaration and 
 TW_WORK="$WORK/tw"; mkdir -p "$TW_WORK"
 TW_ADR="$ROOT/reference/adr/ADR-028-derived-planning-day-block-owners.md"
 TW_A59="$ROOT/reference/adr/ADR-059-the-declared-approvers-approve-the-plan-only.md"
+TW_ST=""; for TW_F in "$ROOT"/reference/adr/ADR-*-a-trip-can-hold-several-stays.md; do TW_ST="$TW_F"; done
 TW_SK="$ROOT/skills/trip-record/SKILL.md"
 TW_TP="$ROOT/templates/trip-context.template.md"
 TW_CH="$ROOT/CLAUDE.md"
@@ -40117,7 +40154,7 @@ fi
 #   ENTRY <name> <labels>       a `> - *<name>* ←` entry and the backticked labels ending in `:` it names
 #   UNRES <entry> <label>       a label no line outside the block's quotes carries
 #   DEP <n> <hotel>             derived lines named `Departure day`, and how many of them say `hotel`
-#   ADR <line> <n> <labels>     ADR-028 § 3's arrival and departure bullets: found n times, their labels
+#   ADR <line> <n> <labels>     the stays record § 3's arrival and departure bullets: found n times, their labels
 #   ADRREF <line> <n> <worded>  § 3's full-days and total bullets: found n times, and whether each still
 #                               states its inputs by the reference the arm derives them from
 #   SHOWN <line> <times>        the `[… time]` placeholders a derived line shows
@@ -40223,39 +40260,39 @@ tw2_verdict() {
       if (bare != "") { print "inputs — entry(ies)" bare " name no backticked input label"; exit }
       if (un != "") { print "unresolved —" un " occur(s) on no line of the template outside the block'"'"'s quotes"; exit }
       if (dep != 1 || hot != 0) { print "D-9 — " dep + 0 " Departure day line(s), " hot + 0 " carrying a hotel clause, where one and none are owed"; exit }
-      if (an["arrival"] != 1 || an["departure"] != 1) { print "oracle — ADR-028 § 3 carries " an["arrival"] + 0 " arrival and " an["departure"] + 0 " departure bullet(s), where one each is owed"; exit }
-      if (srt(el["Arrival day"]) != srt(al["arrival"])) { print "under-declared — entry `Arrival day` names [" el["Arrival day"] "] and ADR-028 § 3 names [" al["arrival"] "]"; exit }
-      if (srt(el["Departure day"]) != srt(al["departure"])) { print "under-declared — entry `Departure day` names [" el["Departure day"] "] and ADR-028 § 3 names [" al["departure"] "]"; exit }
-      if (rn["full"] != 1 || rn["total"] != 1 || rw["full"] != 1 || rw["total"] != 1) { print "oracle — ADR-028 § 3 carries " rn["full"] + 0 " full-days and " rn["total"] + 0 " total bullet(s), " rw["full"] + rw["total"] " of them stating its inputs by the reference the two entries below are derived from, where one each, so stated, is owed"; exit }
+      if (an["arrival"] != 1 || an["departure"] != 1) { print "oracle — the stays record § 3 carries " an["arrival"] + 0 " arrival and " an["departure"] + 0 " departure bullet(s), where one each is owed"; exit }
+      if (srt(el["Arrival day"]) != srt(al["arrival"])) { print "under-declared — entry `Arrival day` names [" el["Arrival day"] "] and the stays record § 3 names [" al["arrival"] "]"; exit }
+      if (srt(el["Departure day"]) != srt(al["departure"])) { print "under-declared — entry `Departure day` names [" el["Departure day"] "] and the stays record § 3 names [" al["departure"] "]"; exit }
+      if (rn["full"] != 1 || rn["total"] != 1 || rw["full"] != 1 || rw["total"] != 1) { print "oracle — the stays record § 3 carries " rn["full"] + 0 " full-days and " rn["total"] + 0 " total bullet(s), " rw["full"] + rw["total"] " of them stating its inputs by the reference the two entries below are derived from, where one each, so stated, is owed"; exit }
       ef = ""; m = split(al["arrival"] "," al["departure"], xa, ","); for (i = 1; i <= m; i++) if ((xa[i] in fd) && !inl(ef, xa[i])) ef = ef (ef == "" ? "" : ",") xa[i]
-      if (ef == "") { print "oracle — no label of ADR-028 § 3'"'"'s arrival and departure bullets is one a Flight: line declares with a date, so its two dates name no label"; exit }
-      if (srt(el["Full planning days"]) != srt(ef)) { print "under-declared — entry `Full planning days` names [" el["Full planning days"] "] and ADR-028 § 3'"'"'s two dates are [" ef "]"; exit }
+      if (ef == "") { print "oracle — no label of the stays record § 3'"'"'s arrival and departure bullets is one a Flight: line declares with a date, so its two dates name no label"; exit }
+      if (srt(el["Full planning days"]) != srt(ef)) { print "under-declared — entry `Full planning days` names [" el["Full planning days"] "] and the stays record § 3'"'"'s two dates are [" ef "]"; exit }
       ex = ""; m = split(al["arrival"] "," al["departure"] "," ef, xa, ","); for (i = 1; i <= m; i++) if (xa[i] != "" && !inl(ex, xa[i])) ex = ex (ex == "" ? "" : ",") xa[i]
-      if (srt(el["Total"]) != srt(ex)) { print "under-declared — entry `Total` names [" el["Total"] "] and ADR-028 § 3'"'"'s every input of the other three lines is [" ex "]"; exit }
+      if (srt(el["Total"]) != srt(ex)) { print "under-declared — entry `Total` names [" el["Total"] "] and the stays record § 3'"'"'s every input of the other three lines is [" ex "]"; exit }
       if (nsn < 1) { print "shows — no derived line shows a [… time] placeholder, where the arrival and departure lines show their times"; exit }
       for (k in ln) if (srt(sn[k]) != srt(sw[k])) { print "shows — the `" k "` line shows [" sn[k] "] and its entry says it shows [" sw[k] "], where the two are owed equal"; exit }
       if (shn != 1) { print "shape — the template'"'"'s Flight: lines declare " shn + 0 " dated shape(s) for their leg values, where one is owed"; exit }
-      if (shs != 1 || shd != 0) { print "shape — " shs + 0 " sentence(s) of the note read each leg label ADR-028 § 3 names in that shape and each other label it names as a clock time, " shd + 0 " of them also saying how a derived line writes a date, where one such sentence, of its own, is owed"; exit }
+      if (shs != 1 || shd != 0) { print "shape — " shs + 0 " sentence(s) of the note read each leg label the stays record § 3 names in that shape and each other label it names as a clock time, " shd + 0 " of them also saying how a derived line writes a date, where one such sentence, of its own, is owed"; exit }
       if (ofn != 1 || ofl != 1) { print "offset — the Timezone delta entry stands " ofn + 0 " time(s) and limits the line to annotations that carry an explicit UTC offset " ofl + 0 " time(s), where once and once are owed"; exit }
       if (srn != 1 || srb != 1) { print "source — the note opens, before its first entry, with " srn + 0 " sentence(s) naming /trip-record and " srb + 0 " saying it reads the engine'"'"'s own template and never this copy, where one and one are owed"; exit }
       print "ok"
     }' <<<"$1"
 }
 
-TW2_R="$(tw2_report "$TW_TP" "$TW_ADR")"
+TW2_R="$(tw2_report "$TW_TP" "$TW_ST")"
 TW2_V="$(tw2_verdict "$TW2_R")"
 TW2_NL="$(LC_ALL=C awk -F'\t' '$1 == "LINE" { n++ } END { print n + 0 }' <<<"$TW2_R")"
 if [ "$TW2_V" = ok ]; then
-  PASS "TW2: the template's trip window carries $TW2_NL derived line(s) and one declaration entry for each, by name; every entry names its inputs by label and every label stands on a line of the template outside the note; the Arrival day and Departure day entries name exactly the labels ADR-028 § 3 names for those lines, read live, and the Full planning days and Total entries exactly the labels § 3's two dates and every input of the other lines derive from them; every time a derived line shows is one its entry says it shows; the departure line carries no hotel clause (D-9); and the note reads each leg value in the one shape the template's Flight: lines declare and each check time as a clock time, in a sentence of its own, limits the Timezone delta line to annotations with an explicit UTC offset, and opens by saying /trip-record reads the engine's own template and never this copy"
+  PASS "TW2: the template's trip window carries $TW2_NL derived line(s) and one declaration entry for each, by name; every entry names its inputs by label and every label stands on a line of the template outside the note; the Arrival day and Departure day entries name exactly the labels the stays record § 3 names for those lines, read live, and the Full planning days and Total entries exactly the labels § 3's two dates and every input of the other lines derive from them; every time a derived line shows is one its entry says it shows; the departure line carries no hotel clause (D-9); and the note reads each leg value in the one shape the template's Flight: lines declare and each check time as a clock time, in a sentence of its own, limits the Timezone delta line to annotations with an explicit UTC offset, and opens by saying /trip-record reads the engine's own template and never this copy"
 else
-  FAIL "TW2: $TW2_V. templates/trip-context.template.md § Effective Planning Days [DERIVED] declares, per line, the inputs rule $TW_N recomputes it from (ADR-028 § 3), and a line declared with fewer inputs goes stale with no mark in the file"
+  FAIL "TW2: $TW2_V. templates/trip-context.template.md § Effective Planning Days [DERIVED] declares, per line, the inputs rule $TW_N recomputes it from (the stays record § 3), and a line declared with fewer inputs goes stale with no mark in the file"
 fi
 
 # ── TW2's controls, each on a COPY of the template. ──
 # tw2_ctl <id> <file> <expected reason head> <what changed>
 tw2_ctl() {
   local v
-  v="$(tw2_verdict "$(tw2_report "$2" "$TW_ADR")")"
+  v="$(tw2_verdict "$(tw2_report "$2" "$TW_ST")")"
   if [ -s "$2" ] && ! cmp -s "$TW_TP" "$2" && [ "${v%% —*}" = "$3" ]; then
     PASS "$1: MUST FIRE — $4 in a copy of the template, and TW2 reads '$3': ${v#* — }"
   else
@@ -40268,15 +40305,17 @@ TW2_C="$TW_WORK/tw2-drop.md"; LC_ALL=C awk 'index($0, "> - *Total* ← ") == 1 {
 tw2_ctl CTL-TW2-DROP "$TW2_C" bijection "the *Total* entry deleted"
 TW2_C="$TW_WORK/tw2-phantom.md"; LC_ALL=C awk '!d && index($0, "> - *Arrival day* ← ") == 1 { sub(/`Check-in time:`/, "`Lands at:`"); d = 1 } { print }' "$TW_TP" > "$TW2_C"
 tw2_ctl CTL-TW2-PHANTOM "$TW2_C" unresolved "the Arrival day entry's \`Check-in time:\` renamed \`Lands at:\`"
-TW2_C="$TW_WORK/tw2-under.md"; LC_ALL=C awk '!d && index($0, "> - *Arrival day* ← ") == 1 { sub(/, and `Check-in time:`/, ""); d = 1 } { print }' "$TW_TP" > "$TW2_C"
+TW2_C="$TW_WORK/tw2-under.md"; LC_ALL=C awk '!d && index($0, "> - *Arrival day* ← ") == 1 { sub(/, and `Check-in time:`,/, ", and"); d = 1 } { print }' "$TW_TP" > "$TW2_C"
 tw2_ctl CTL-TW2-UNDER "$TW2_C" under-declared "\`Check-in time:\` removed from the Arrival day entry"
+TW2_C="$TW_WORK/tw2-under-who.md"; LC_ALL=C awk 'index($0, "> - *Arrival day* ← ") == 1 { d = 1 } d == 1 && index($0, ">   and `Who stays here:`. ") == 1 { sub(/and `Who stays here:`/, "and no other"); d = 2 } { print }' "$TW_TP" > "$TW2_C"
+tw2_ctl CTL-TW2-UNDER-WHO "$TW2_C" under-declared "\`Who stays here:\` removed from the Arrival day entry"
 TW2_C="$TW_WORK/tw2-hotel.md"; LC_ALL=C awk 'index($0, "- **[Date]:** Departure day — ") == 1 { $0 = "- **[Date]:** Departure day — must depart hotel by [time] for [departure time] flight" } { print }' "$TW_TP" > "$TW2_C"
 tw2_ctl CTL-TW2-HOTEL "$TW2_C" D-9 "the departure line restored to its hotel clause"
 TW2_C="$TW_WORK/tw2-under-full.md"
 tw_swap "$TW_TP" "$TW2_C" $'> - *Full planning days* ← the `Arrives:` and `Departs:` dates the lines around it take:' $'> - *Full planning days* ← the `Arrives:` date the lines around it take:'
 tw2_ctl CTL-TW2-UNDER-FULL "$TW2_C" under-declared "\`Departs:\` removed from the Full planning days entry"
 TW2_C="$TW_WORK/tw2-under-total.md"
-tw_swap "$TW_TP" "$TW2_C" $'> - *Total* ← `Arrives:`, `Check-in time:`, `Departs:` and `Check-out time:`, every input' $'> - *Total* ← `Arrives:`, `Check-in time:` and `Departs:`, every input'
+tw_swap "$TW_TP" "$TW2_C" $'> - *Total* ← `Arrives:`, `Check-in time:`, `Departs:`, `Check-out time:`, `Stay dates:` and' $'> - *Total* ← `Arrives:`, `Check-in time:`, `Departs:`, `Stay dates:` and'
 tw2_ctl CTL-TW2-UNDER-TOTAL "$TW2_C" under-declared "\`Check-out time:\` removed from the Total entry"
 TW2_C="$TW_WORK/tw2-shows.md"
 tw_swap "$TW_TP" "$TW2_C" "- **[Date]:** Departure day — [departure time] flight; check-out [check-out time]" "- **[Date]:** Departure day — [departure time] flight; check-out [check-out time]; leave by [time]"
@@ -40285,7 +40324,7 @@ tw2_ctl CTL-TW2-SHOWS "$TW2_C" shows "the departure line given a third, undeclar
 # back, alone, to the wording it replaced: the one universal shape sentence in place of the per-source
 # one; a delta line computed from the zones two abbreviations name; and a note that reads the trip's copy.
 TW2_C="$TW_WORK/tw2-shape.md"
-tw_swap "$TW_TP" "$TW2_C" $'> A leg\'s `Departs:` and `Arrives:` are read in the shape its flight line declares,\n> `[Day, Date, Time TZ]`; `Check-in time:` and `Check-out time:` are read as the clock time\n> their value opens with. A derived line writes a date as the month\'s three-letter name,\n> the day and the weekday in brackets. A value in none of these shapes is not an input this\n> block can read.' $'> A date is written as the month\'s three-letter name, the day and the weekday in\n> brackets; a time is the clock time a value opens with.\n> A value in no declared shape is not an input this block can read.'
+tw_swap "$TW_TP" "$TW2_C" $'> A leg\'s `Departs:` and `Arrives:` are read in the shape its flight line declares,\n> `[Day, Date, Time TZ]`, or as its day and date alone; `Check-in time:` and `Check-out time:`\n> are read as the clock time their value opens with; `Stay dates:` is read as two dates and\n> the count of nights between them, or as a count and `dates not set`; and `Who stays here:`\n> is read as roster names. A derived line writes a date as the month\'s three-letter name,\n> the day and the weekday in brackets. A value in none of these shapes is not an input this\n> block can read.' $'> A date is written as the month\'s three-letter name, the day and the weekday in\n> brackets; a time is the clock time a value opens with.\n> A value in no declared shape is not an input this block can read.'
 tw2_ctl CTL-TW2-SHAPE "$TW2_C" shape "the per-source shape sentence put back to one universal sentence"
 TW2_C="$TW_WORK/tw2-offset.md"
 tw_swap "$TW_TP" "$TW2_C" $'>   the second, the hours between them and the direction. It is computed only where both\n>   annotations carry an explicit UTC offset; where an annotation it did not change carries\n>   none, the line is not recomputable and that annotation is the input named.' $'>   the second, the hours between them and the direction, computed from the two zone\n>   abbreviations as the zones they name, whatever offset each\n>   implies on the leg\'s date.'
@@ -40298,11 +40337,12 @@ tw2_ctl CTL-TW2-SOURCE "$TW2_C" source "the note's opening put back to reading t
 # ── TW3 — the writer is named, `fact` carries the recompute, and every citation names rule N. ──
 # The row's two pinned additions to § 1's cells, each compared whole and never as a prefix: the Writer cell names the
 # migration step as a second writer, once, where the block is absent, and the Condition cell closes with the clause that
-# bounds that write. The record that decided the write is ADR-059: its § 8 bullet on the planning days must carry each
+# bounds that write and TW3_CS, the sentence naming the two inputs a stay adds. The record that decided the write is ADR-059: its § 8 bullet on the planning days must carry each
 # term the Condition addition restates, and its § 9 bullet on ADR-028 § Decision 1 must name § 8's migration.
 TW3_A8='a gated verb'"'"'s first run|`### Effective Planning Days` block once|where it is absent|never rewrites a block that is present'
 TW3_WA="; and the publish script's migration step, once, where the block is absent"
-TW3_CA="Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and never rewrites a block that is present."
+TW3_CS="A stay's \`Stay dates:\` and \`Who stays here:\` are inputs of those lines too."
+TW3_CA="Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and never rewrites a block that is present. $TW3_CS"
 # tw3_report <charter> <adr> <skill> <conduct> <N> [<adr-059>] — tab-separated records:
 #   A59 <§ 8 planning-days bullets> <of TW3_A8's terms, how many the first carries> <§ 9 bullets on ADR-028
 #        § Decision 1> <of them, naming § 8's migration>
@@ -40446,7 +40486,7 @@ tw3_ctl CTL-TW3-FLOOR-FACT "$TW_CH" "$TW3_C" cite "the replacement write shape's
 TW3_C="$TW_WORK/tw3-floor-conduct.md"
 tw_swap "$TW_IC" "$TW3_C" "as standing rule $TW_N's own write" "as its own write"
 tw3_ctl CTL-TW3-FLOOR-CONDUCT "$TW_CH" "$TW_SK" cite "the conduct sentence's second citation of standing rule $TW_N deleted" "$TW3_C"
-# CTL-TW3-WA-ALT, CTL-TW3-WA-DROP, CTL-TW3-CA-ALT, CTL-TW3-CA-DROP, CTL-TW3-THIRD — MUST FIRE: each pinned addition
+# CTL-TW3-WA-ALT, CTL-TW3-WA-DROP, CTL-TW3-CA-ALT, CTL-TW3-CA-DROP, CTL-TW3-CA-STAYS, CTL-TW3-THIRD — MUST FIRE: each pinned addition
 # altered and dropped, and a third writer appended, in a copy of the charter. The cells are compared whole, so none
 # of these reads as § 1's cell with an addition it may carry.
 TW3_C="$TW_WORK/tw3-wa-alt.md"
@@ -40456,11 +40496,14 @@ TW3_C="$TW_WORK/tw3-wa-drop.md"
 tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" " |"
 tw3_ctl CTL-TW3-WA-DROP "$TW3_C" "$TW_SK" row "the Writer cell's addition dropped"
 TW3_C="$TW_WORK/tw3-ca-alt.md"
-tw_swap "$TW_CH" "$TW3_C" "$TW3_CA |" "Migration writes the whole block once, on a gated verb's first run against an active trip with declared approvers that lacks it, by the same derivation, and may rewrite a block that is present. |"
+tw_swap "$TW_CH" "$TW3_C" "$TW3_CA |" "${TW3_CA/never rewrites/may rewrite} |"
 tw3_ctl CTL-TW3-CA-ALT "$TW3_C" "$TW_SK" row "the Condition cell's addition altered (never rewrites to may rewrite)"
 TW3_C="$TW_WORK/tw3-ca-drop.md"
 tw_swap "$TW_CH" "$TW3_C" " $TW3_CA |" " |"
 tw3_ctl CTL-TW3-CA-DROP "$TW3_C" "$TW_SK" row "the Condition cell's addition dropped"
+TW3_C="$TW_WORK/tw3-ca-stays.md"
+tw_swap "$TW_CH" "$TW3_C" " $TW3_CS |" " |"
+tw3_ctl CTL-TW3-CA-STAYS "$TW3_C" "$TW_SK" row "the sentence naming the two inputs a stay adds dropped alone"
 TW3_C="$TW_WORK/tw3-third.md"
 tw_swap "$TW_CH" "$TW3_C" "$TW3_WA |" "$TW3_WA; and \`/trip plan\` |"
 tw3_ctl CTL-TW3-THIRD "$TW3_C" "$TW_SK" row "a third writer appended to the Writer cell"
@@ -40473,6 +40516,241 @@ TW3_C="$TW_WORK/tw3-rec9.md"
 tw_swap "$TW_A59" "$TW3_C" "§ 8's migration writes the block once." "§ 8 changes it."
 tw3_ctl CTL-TW3-REC9 "$TW_CH" "$TW_SK" record "ADR-059 § 9's bullet on ADR-028 § Decision 1 no longer naming § 8's migration" "$TW_IC" "$TW3_C"
 
+
+# ── TW5 — the recorded plan of a trip that changes lodging follows the stays on its file. ──
+# examples/three-stay-demo/outputs/final-itinerary.md was written by the planning agents, and its README says by which. What
+# is held here is what a program can read: each day's `*Stay:*` item names the stay the group sleeps at that night, both on a
+# day that changes lodging, and the one it leaves on the last day; a day that changes lodging carries its check-out, its
+# journey and its check-in as timed lines, in that order, the check-out no later and the check-in no earlier than the trip
+# file gives; no day checks in or out where the file does not; and day 5 carries a Parallel Track naming Robin and Sam, who
+# sleep at a stay of their own that night. A time may be written `11 AM`, `11:00`, `Noon` or as a range, and a timed line is
+# read up to the dash after its place. A line that names none of the group's stays or names an airport is not read, nor is what
+# a track says under its heading, so a day trip and what those two do are the plan's own. The stays are the publish script's own
+# reading (`bases`), so the plan and the planning days are held to one rule. TW5_PL says only by which words of its address each
+# stay is known. A plan whose stays are right and whose days are poor passes this. Each of these, put into a copy of the recorded
+# plan, passed. Times: a check-in at 11 PM on day 4, or at 9 AM on day 1; a journey that starts at the check-in time; a visit
+# before the check-out; a last check-out later than the file's, or none. Places: a day that starts from the wrong shore, ends in
+# the town already left, or is priced from another stay; a "Move to" line on a day with no move. Who sleeps where: the hut
+# missing from the overview, or given wrong nights there; the hut's two put at the apartment; day 6's tracks taken out; day 5's
+# track heading reworded; day 5's item giving the hut as the group's. Reasons: a wrong gain on day 4. So the README's reader
+# check is not replaced.
+TW_EX="$ROOT/examples/three-stay-demo"
+TW5_PL='A=Ljubljana|B=north shore|C=south shore'
+# shellcheck source=publish-trip-site.sh
+TW5_B="$(set +eu; source "$NC_PUBLISH" >/dev/null 2>&1; _pd_perl bases "$TW_EX/trip-context.md" 2>/dev/null | tr '\n' '|')"
+# tw5_verdict <plan> — `ok <days> <change days>`, or the first fault.
+tw5_verdict() {
+  [ -r "$1" ] || { printf 'population — no recorded plan'; return 0; }
+  LC_ALL=C awk -v B="$TW5_B" -v PL="$TW5_PL" -v TD=5 '
+    function mins(s,   h, m, p, x) { s = toupper(s); if (s ~ /NOON/ && s !~ /[0-9]/) return 720; if (!match(s, /[0-9]+(:[0-9][0-9])?/)) return -1
+      x = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH); m = index(x, ":") ? substr(x, index(x, ":") + 1) + 0 : 0; h = x + 0
+      if (!match(s, /[AP]\.?M/)) return index(x, ":") ? h * 60 + m : -1
+      p = substr(s, RSTART, 1); return (h % 12 + (p == "P" ? 12 : 0)) * 60 + m }
+    function stay(s,   i, at, x, l) { at = 0; l = ""; for (i = 1; i <= k; i++) { x = index(s, tolower(W[L[i]])); if (x && (!at || x < at)) { at = x; l = L[i] } } return l }
+    function bad(s) { if (f == "") f = s }
+    BEGIN { n = split(B, a, "|"); for (i = 1; i <= n; i++) if (match(a[i], /^night [0-9]+: [A-Z]/)) { split(a[i], w, /[: ]+/); N[w[2] + 0] = w[3]; nn++ }
+      k = split(PL, p, "|"); for (i = 1; i <= k; i++) { L[i] = substr(p[i], 1, 1); W[L[i]] = substr(p[i], 3) } }
+    FNR == NR { if (/^## /) sec = ($0 == "## Accommodation"); if (sec && /^#### Stay [A-Z]$/) l = substr($0, 11); else if ($0 == "## Accommodation") l = "A"
+      if (sec && index($0, "- **Check-in time:**") == 1) IN[l] = mins(substr($0, 21)); if (sec && index($0, "- **Check-out time:**") == 1) OUT[l] = mins(substr($0, 22)); next }
+    /^\*\*Day [0-9]+ / { d = $2 + 0; nd++; tr = 0; if (d != nd) bad("days — day " d " stands where day " nd " is owed"); next }
+    /^\*\*Parallel Track/ { tr = 1; if (index($0, "Robin") && index($0, "Sam")) HT[d] = 1 }
+    d && !tr && index($0, "*Stay:* ") == 1 { ns[d]++; S[d] = tolower(substr($0, 9)); next }
+    d && !tr && /^[-*] / && match($0, / (\342\200\224|\342\200\223|-) (Check out of|Travel to|Check in at) /) {
+      v = substr($0, RSTART, RLENGTH); s = tolower(substr($0, RSTART + RLENGTH)); sub(/ (\342\200\224|\342\200\223|-) .*/, "", s)
+      if (s ~ /airport/) next
+      q = (v ~ /Check out/) ? 1 : (v ~ /Travel/) ? 2 : 3; l = stay(s)
+      if (l != "") { c = ++nt[d]; Q[d, c] = q; T[d, c] = mins(substr($0, 1, RSTART - 1)); P[d, c] = l }
+      next }
+    END {
+      if (nn < 1 || nd < 1) { print "population — " nn + 0 " night(s) read from the trip file and " nd + 0 " day(s) from the plan"; exit }
+      if (nd != nn + 1) bad("days — " nd " day(s) for " nn " night(s)")
+      for (d = 1; d <= nd; d++) {
+        prev = (d > 1) ? N[d - 1] : ""; cur = (d <= nn) ? N[d] : ""; ch = (prev != "" && cur != "" && prev != cur); here = (cur != "") ? cur : prev
+        if (d == TD && !HT[d]) bad("track — day " d " carries no Parallel Track for Robin and Sam, who sleep at a stay of their own that night")
+        sub(/ljubljana airport/, "the airport", S[d])
+        if (ns[d] != 1) { bad("stay — day " d " carries " ns[d] + 0 " *Stay:* item(s), where one is owed"); continue }
+        for (i = 1; i <= k; i++) { at = index(S[d], tolower(W[L[i]])); own = (L[i] == here || (ch && L[i] == prev)); if (own && !at) bad("stay — day " d " reads [" S[d] "] and names no " W[L[i]]); if (!own && at) bad("stay — day " d " reads [" S[d] "] and names " W[L[i]] ", where the group does not sleep") }
+        if (ch && index(S[d], tolower(W[prev])) > index(S[d], tolower(W[cur]))) bad("stay — day " d " names its two stays the wrong way round")
+        o = m = n = 0
+        for (c = 1; c <= nt[d]; c++) {
+          if (Q[d, c] == 1) { if (prev == "" || prev == cur || P[d, c] != prev) bad("change — day " d " checks out of " W[P[d, c]] " and the file does not"); o = c }
+          if (Q[d, c] == 2 && o && !n && P[d, c] == cur) m = c
+          if (Q[d, c] == 3) { if (cur == "" || prev == cur || P[d, c] != cur) bad("change — day " d " checks in at " W[P[d, c]] " and the file does not"); n = c }
+        }
+        if (!ch) continue
+        nc++
+        if (!(o && m > o && n > m)) { bad("change — day " d " does not carry its check-out, its journey and its check-in, in that order"); continue }
+        if (T[d, o] < 0 || T[d, m] < T[d, o] || T[d, n] < T[d, m]) bad("change — day " d " does not run check-out, journey, check-in in time")
+        if (T[d, o] > OUT[prev] || T[d, n] < IN[cur]) bad("change — day " d " checks out later or in earlier than the trip file gives")
+      }
+      print (f == "") ? "ok " nd " " nc + 0 : f
+    }' "$TW_EX/trip-context.md" "$1"
+}
+TW5_P="$TW_EX/outputs/final-itinerary.md"; TW5_V="$(tw5_verdict "$TW5_P")"
+case "$TW5_V" in
+  'ok '*) PASS "TW5: the recorded plan of examples/three-stay-demo names, on each of its days, the stay the publish script reads from the trip file for that night, and each day that changes lodging gives its check-out, its journey and its check-in as timed lines the file's times allow, and day 5 carries a track for Robin and Sam — days and changes read: ${TW5_V#ok }" ;;
+  *) FAIL "TW5: ${TW5_V}. Each day of examples/three-stay-demo/outputs/final-itinerary.md is owed the stay reference/data-model.md § Which stay a night is spent at gives it. The plan is recorded by running the agents, as the example's README says, and never repaired by hand" ;;
+esac
+# tw5_ctl <id> <fault owed> <what changed> <perl substitution> — the plan with one planted fault.
+tw5_ctl() {
+  local c="$TW_WORK/$1.md" v
+  perl -0pe "$4" "$TW5_P" > "$c" 2>/dev/null; v="$(tw5_verdict "$c")"
+  local must="MUST FIRE"; [ "$2" = ok ] && must="MUST NOT FIRE"
+  if [ -s "$c" ] && ! cmp -s "$TW5_P" "$c" && [ "${v%% *}" = "$2" ]; then PASS "$1: $must — $3 in a copy, and TW5 reads '$v'"
+  else FAIL "$1: $must — $3 in a copy (copy differs: $(cmp -s "$TW5_P" "$c" && echo no || echo yes)); TW5 read '$v' where '$2' is owed"; fi
+}
+tw5_ctl CTL-TW5-STAY stay "the last day's stay put back to the first one" 's/(.*\*Stay:\* )[^\n]*/${1}Ljubljana/s'
+tw5_ctl CTL-TW5-MISSING stay "one day's *Stay:* item taken out" 's/\n\*Stay:\* [^\n]*//'
+tw5_ctl CTL-TW5-CHECKIN change "day 4's check-in line taken out" 's/(\*\*Day 4 .*?)\n[-*] [^\n]*Check in at [^\n]*/$1/s'
+tw5_ctl CTL-TW5-EARLY change "day 4's check-in put before the time the trip file gives" 's/(\*\*Day 4 .*?\n[-*] )[^\n]*?(Check in at )/${1}11:59 AM — $2/s'
+tw5_ctl CTL-TW5-UNOWED change "a check-in at the first stay written on a day that changes nothing" 's/(\*\*Day 3 .*?\n\*Stay:\* [^\n]*\n)/$1- 3:00 PM — Check in at Ljubljana\n/s'
+tw5_ctl CTL-TW5-OWN ok "a day trip, and the check-in of a night only part of the group spends elsewhere," 's/(\*\*Day 5 .*?\n\*Stay:\* [^\n]*\n)/$1- 9:30 AM — Travel to Lake Bohinj\n- 5:00 PM — Check in at the mountain hut\n/s'
+tw5_ctl CTL-TW5-WORDS ok "the journey names the place it leaves," 's/(\*\*Day 4 .*?— Travel to [^\n]*? — )/${1}from Ljubljana, /s'
+tw5_ctl CTL-TW5-TRACK track "day 5's track taken out" 's/\n\*\*Parallel Track[^\n]*//'
+TW5_ONE="$(grep -c '^\*Stay:\* ' "$ROOT/examples/data-architecture-demo/outputs/final-itinerary.md")"
+if [ "$TW5_ONE" = 0 ]; then PASS "TW5-ONE: the recorded plan of a trip with one stay, examples/data-architecture-demo, carries no *Stay:* item; CTL-TW5-MISSING shows the item is seen where it stands"
+else FAIL "TW5-ONE: examples/data-architecture-demo's plan carries $TW5_ONE *Stay:* item(s), where a trip with one stay carries none"; fi
+
+# ── TW6 — the rule for a change of lodging stands once, the prompts cite it, and the recorded plan and report apply it. ──
+# TW6 reads text: reference/data-model.md carries the section once, with its measure, and each prompt that plans, prices,
+# writes or judges a change names the section and puts no time of its own beside the name. TW6P reads the recorded example:
+# the plan's number is the count of days whose night has another stay than the last night that had one, by the publish
+# script's own reading (`bases`); its line for day 4 says the group chose that stay and its line for day 7 says unexplained,
+# with no line for another day and no amount of money on either; and the report warns of day 7 and not of day 4. A line may
+# wrap, and may give its day or its date. The first ground on it is its verdict, and the first block that is no list after
+# the lines ends them. The two verdicts are written here, because the trip file settles both: the group chose day 4's stay,
+# and day 7's is about 25 minutes, door to door, from the one before. A pass does not see a missing open decision for day 7, a wrong place
+# on a line, or a report whose action moves the day. Whether the words after a verdict are any good, and whether another
+# trip's journeys were weighed right, is a reader's to say.
+TW6_H='When a change of lodging is explained'
+TW6_OWED='4=chosen by the group|7=unexplained'
+TW6_D1='jun 10'
+# tw6_text <data model> <prompt>… — `ok <prompts>`, or the first fault.
+tw6_text() {
+  LC_ALL=C awk -v H="$TW6_H" -v NP="$(( $# - 1 ))" '
+    function bad(s) { if (f == "") f = s }
+    BEGIN { RS = "" }
+    FNR == 1 { nf++; P[nf] = FILENAME; sub(/.*\//, "", P[nf]) }
+    { gsub(/[ \t\n]+/, " ") }
+    nf == 1 { if (index($0, "## ") == 1) { on = ($0 == "## " H); h += on }; if (on && index($0, "more than 30 minutes nearer, each way,")) m++; next }
+    { while ((q = index($0, H)) > 0) { c[nf]++; x = substr($0, (q > 200) ? q - 200 : 1, 400 + length(H)); if (x ~ /([0-9] ?-?|half an |an |thirty |sixty )(minute|hour|min[^a-z])/) bad("number — " P[nf] " puts a time of its own beside the name of the rule"); $0 = substr($0, q + length(H)) } }
+    END {
+      if (h != 1 || m != 1) bad("rule — the section stands " h + 0 " time(s) and gives its measure " m + 0 " time(s), where once is owed")
+      for (i = 2; i <= NP + 1; i++) if (!c[i]) bad("citation — " (P[i] == "" ? "prompt " i - 1 : P[i]) " does not name the rule")
+      print (f == "") ? "ok " NP : f
+    }' "$@"
+}
+# tw6_plan <plan> <report> — `ok <changes>`, or the first fault.
+tw6_plan() {
+  { [ -r "$1" ] && [ -r "$2" ]; } || { printf 'population — no recorded plan and report'; return 0; }
+  LC_ALL=C awk -v B="$TW5_B" -v OWED="$TW6_OWED" -v D1="$TW6_D1" '
+    function bad(s) { if (f == "") f = s }
+    function num(s) { s = substr(s, RSTART, RLENGTH); gsub(/[^0-9]/, "", s); return s + 0 }
+    function day(s,   m) { m = substr(D1, 1, 3); if (match(s, /(^|[^a-z])day [0-9]+/)) return num(s)
+      if (match(s, "[0-9]+(st|nd|rd|th)? (of )?" m) || match(s, m "[a-z.]* [0-9]+")) return num(s) - substr(D1, 5) + 1; return 0 }
+    function ground(s,   i, n, g, p, at, b) { n = split("chosen by the group|forced|shorter journeys|unexplained", g, "|"); for (i = 1; i <= n; i++) { p = index(s, g[i]); if (p && (!at || p < at)) { at = p; b = g[i] } } G = at; return b }
+    function item(   s, d, g, li) {
+      s = tolower(I); I = ""; sub(/^[ \t]*[*][ \t]+/, "- ", s); li = (s ~ /^[ \t]*(-|[0-9]+[.)]) /); gsub(/\*/, "", s); gsub(/[ \t]+/, " ", s); sub(/^[ \t#]*(-|[0-9]+[.)])?[ \t]*/, "", s)
+      if (nf == 1 && index(s, "changes of lodging") == 1) { nl++; sub(/^[^0-9]*/, "", s); sub(/[^0-9].*/, "", s); got = s; return }
+      if (nf == 1 && nl && li && s !~ /(not a|no) change of lodging/ && (g = ground(s)) != "" && (d = day(substr(s, 1, G)))) { ng++; L[d] = g; if (!(d in C)) bad("line — day " d " changes no lodging in the trip file, and the overview gives it a line")
+        if (s ~ /[$]|\342\202\254|\302\243|[0-9] ?eur/) bad("money — the line for day " d " holds an amount") }
+      if (nf == 2 && !done && s ~ /^\[?[cwn][0-9]+\]?/ && index(s, "unexplained change of lodging")) { nr++; d = day(s); sub(/^\[/, "", s); R[d] = R[d] substr(s, 1, 1) } }
+    BEGIN { n = split(B, a, "|"); for (i = 1; i <= n; i++) if (match(a[i], /^night [0-9]+: [A-Z]/)) { split(a[i], w, /[: ]+/); if (p != "" && w[3] != p) { C[w[2] + 0] = 1; nc++ }; p = w[3] }
+      k = split(OWED, o, "|") }
+    FNR == 1 { item(); nf++; done = 0 }
+    nf == 1 && /^\*\*Day [0-9]/ { item(); done = 1 }
+    nf == 1 && ng && I == "" && /[^ \t]/ && !/^[ \t]*([-*]|[0-9]+[.)])[ \t]/ { done = 1 }
+    nf == 2 && /^#/ && tolower($0) ~ /remediation/ { item(); done = 1 }
+    nf == 1 && done { next }
+    /^[ \t]*$/ { item(); next }
+    /^[ \t]*([-*]|[0-9]+[.)])[ \t]/ || /^#/ || /^\*\*\[?[CWN][0-9]/ || tolower($0) ~ /^[*]*changes of lodging/ { item() }
+    { I = I " " $0 }
+    END {
+      item()
+      if (nc != k || k < 1) bad("population — the trip file has " nc + 0 " change(s), where " k + 0 " are owed a verdict")
+      if (nl != 1) bad("count — the overview carries " nl + 0 " number(s) of changes, where one is owed")
+      if (got != nc "") bad("count — the plan says [" got "], and the trip file has " nc + 0)
+      for (i = 1; i <= k; i++) {
+        d = o[i] + 0; v = substr(o[i], index(o[i], "=") + 1); if (v == "unexplained") nu++
+        if (!(d in C)) bad("population — day " d " changes no lodging in the trip file")
+        if (L[d] != v) bad("line — day " d " is given [" L[d] "], where [" v "] is owed")
+        if (R[d] != (v == "unexplained" ? "w" : "")) bad("report — day " d " is " v ", and the report has " (R[d] == "" ? "no finding" : "a finding") " for it")
+      }
+      if (nr != nu) bad("report — " nr + 0 " finding(s) of an unexplained change, where " nu + 0 " are owed")
+      print (f == "") ? "ok " nc : f
+    }' "$1" "$2"
+}
+TW6_D="$ROOT/reference/data-model.md"; TW6_A=("$ROOT/agents/03-scheduling.md" "$ROOT/agents/04-transport.md" "$ROOT/agents/05-hub-planner.md" "$ROOT/agents/06-validator.md")
+TW6_V="$(tw6_text "$TW6_D" "${TW6_A[@]}")"
+case "$TW6_V" in
+  'ok '*) PASS "TW6: reference/data-model.md § $TW6_H stands once and gives its measure once, and each of the ${TW6_V#ok } prompts that plan, price, write or judge a change of lodging names it and puts no time beside the name" ;;
+  *) FAIL "TW6: ${TW6_V}. The rule has one home, reference/data-model.md § $TW6_H, and a prompt cites it and never restates it" ;;
+esac
+TW6_V="$(tw6_plan "$TW_EX/outputs/final-itinerary.md" "$TW_EX/outputs/validation-report.md")"
+case "$TW6_V" in
+  'ok '*) PASS "TW6P: the recorded plan of examples/three-stay-demo gives its number of lodging changes, ${TW6_V#ok }, as the trip file has them, and says which is explained; the recorded report warns of the other and of no more" ;;
+  *) FAIL "TW6P: ${TW6_V}. The plan and the report under examples/three-stay-demo/outputs/ are owed what reference/data-model.md § $TW6_H gives. They are recorded by running the agents, as the example's README says, and never repaired by hand" ;;
+esac
+# The controls. TW6's change a copy of the tree's own files. TW6P's change a small plan and report written here, so its reader
+# is proven whether or not the run is recorded.
+TW6_FP="$TW_WORK/tw6-plan.md"; TW6_FR="$TW_WORK/tw6-report.md"
+printf '%s\n' '**TRIP OVERVIEW**' 'Four people, nine days.' '' '*Changes of lodging:* 2' '- Day 4, June 13, Ljubljana to Bled, north shore: chosen by the group — two days of shorter drives' '- Day 7, June 16, Bled, north shore to Bled, south shore: unexplained — no gain on file' '' '**Day 1 — June 10 — Thursday — A day**' > "$TW6_FP"
+printf '%s\n' '### Warnings' '' '**[W1] — Unexplained change of lodging — Day 7 — Bled, south shore**' '- **Finding:** x' > "$TW6_FR"
+# tw6_ctl <id> <fault owed> <what changed> <file changed: d, h, p or r> <perl substitution>
+tw6_ctl() {
+  local c="$TW_WORK/$1.md" src v must="MUST FIRE"
+  case "$4" in d) src="$TW6_D" ;; h) src="${TW6_A[2]}" ;; p) src="$TW6_FP" ;; *) src="$TW6_FR" ;; esac
+  perl -0pe "$5" "$src" > "$c" 2>/dev/null
+  case "$4" in d) v="$(tw6_text "$c" "${TW6_A[@]}")" ;; h) v="$(tw6_text "$TW6_D" "${TW6_A[0]}" "${TW6_A[1]}" "$c" "${TW6_A[3]}")" ;; p) v="$(tw6_plan "$c" "$TW6_FR")" ;; *) v="$(tw6_plan "$TW6_FP" "$c")" ;; esac
+  [ "$2" = ok ] && must="MUST NOT FIRE"
+  if [ -s "$c" ] && ! cmp -s "$src" "$c" && [ "${v%% *}" = "$2" ]; then PASS "$1: $must — $3 in a copy, and the reader says '$v'"
+  else FAIL "$1: $must — $3 in a copy (copy differs: $(cmp -s "$src" "$c" && echo no || echo yes)); the reader said '$v' where '$2' is owed"; fi
+}
+tw6_ctl CTL-TW6-RULE rule "the rule's measure taken out" d 's/more than\s+30 minutes\s+nearer/nearer/'
+tw6_ctl CTL-TW6-CITE citation "the hub prompt's mentions of the rule taken out" h 's/When a change of lodging is explained/the rule/g'
+tw6_ctl CTL-TW6-NUMBER number "a time of its own written beside the hub prompt's citation" h 's/("When a change of lodging is explained"\.)/$1 Over 60 minutes counts./'
+tw6_ctl CTL-TW6P-COUNT count "the plan's number put to 1" p 's/(lodging:\* )2/${1}1/'
+tw6_ctl CTL-TW6P-LINE line "day 7's change called shorter journeys" p 's/unexplained/shorter journeys/'
+tw6_ctl CTL-TW6P-QUIET report "the report's one finding taken out" r 's/\n\*\*\[W1\][^\n]*//'
+tw6_ctl CTL-TW6P-OVER report "a finding on day 4 added" r 's/$/\n**[W2] — Unexplained change of lodging — Day 4 — Bled, north shore**\n/'
+tw6_ctl CTL-TW6P-OTHER ok "a warning of another type on day 7 added" r 's/$/\n**[W2] — Changes of lodging misstated — Day 7 — Bled, south shore**\n/'
+tw6_ctl CTL-TW6P-WORDS ok "the lines worded another way" p 's/Day 4, June 13, /Day 4 (Sun, Jun 13): /; s/unexplained — /**Unexplained** — /; s/lodging:\* 2/lodging:* 2 in nine days/'
+tw6_ctl CTL-TW6P-WRAP ok "the lines wrapped and dated, as a recorded plan may write them," p 's/ chosen by/\n  chosen by/; s/- Day 7, June 16/- Wed, June 16/'
+tw6_ctl CTL-TW6P-DATED ok "the finding headed by its date" r 's/Day 7/Wednesday 16 June/'
+tw6_ctl CTL-TW6P-EXTRA line "a line for day 5 added" p 's/(no gain on file\n)/$1- Day 5, June 14, Bled to the hut: chosen by the group — sunrise\n/'
+tw6_ctl CTL-TW6P-AFTER ok "another list after the changes" p 's/(no gain on file\n)/$1\n**CONSTRAINTS**\n- Day 5: an early start, forced by the hut booking\n/'
+
+# ── TW7 — what a change of stay asks of a run, and what a trip with one hotel keeps, stand where they are read. Text only. ──
+tw7_flat() { LC_ALL=C perl -0777 -pe 's/\n>? ?/ /g; s/\s+/ /g' "$1"; }   # a file as one line, a quote mark at a line's start dropped
+tw7() { # <id> <file> <words> <what they settle>
+  if tw7_flat "$ROOT/$2" | LC_ALL=C grep -cF -- "$3" >/dev/null; then PASS "$1: $2 says that $4"; else FAIL "$1: $2 no longer says that $4: its words '$3' are gone"; fi; }
+tw7 TW7-FORCED reference/data-model.md "The event has to fall on a day that starts or ends at the stay reached" 'the rule for a forced change is decided by the date of the event'
+tw7 TW7-INTERVIEW skills/trip-record/interview-conduct.md "The stay on \`## Accommodation\`'s own lines is written so too" 'an interview saves the first hotel answer by answer'
+tw7 TW7-REPLAN skills/trip/SKILL.md "the journeys, windows and order of each day that starts or ends at such a stay | scheduling, transport |" 'a change of stay brings scheduling and transport into /trip replan'
+tw7 TW7-FACT skills/trip-record/SKILL.md "name **\`/trip replan\`** last, after every command another row names" '/trip-record fact names /trip replan last after a change of stay'
+tw7 TW7-TRANSPORT agents/04-transport.md "A change of stay is such an element" 'transport prices the journeys of a change of stay in ITERATION'
+tw7 TW7-HUB agents/05-hub-planner.md "compare the two first, whatever days were named" 'the hub planner compares the stays on file with the plan itself'
+tw7 TW7-ROAD-HUB agents/05-hub-planner.md "then run what it names, \`/trip replan\` last" 'the open decision names the way on'
+tw7 TW7-ROAD-VAL agents/06-validator.md "Then run what it names, \`/trip replan\` last" 'the Warning names the way on'
+tw7 TW7-NIGHT reference/data-model.md "a move counts only if a day shows it" 'a plan with no *Stay:* line is read from what its days show'
+tw7 TW7-SETTLE skills/trip/SKILL.md "the first and last journey of each day that night touches | transport |" 'a night the plan does not settle brings transport into /trip replan'
+tw7 TW7-RIGHT skills/trip/SKILL.md "**A day the plan already has right admits no agent,**" 'a day already planned from the right stay brings nobody into /trip replan'
+tw7 TW7-KEEP agents/05-hub-planner.md "It gains only the lines it lacks" 'a day already planned from the right stay keeps its outings'
+tw7 TW7-MODE skills/trip-record/SKILL.md "that mode would plan every day afresh" 'a booked stay does not send a planned trip back to ENRICHMENT'
+tw7 TW7-RESEQ skills/trip-record/SKILL.md "is \`RESEQUENCING\`, name **\`/trip-record mode ITERATION\`** before it, and before any \`/trip research\` named here" 'a changed stay on a trip in RESEQUENCING names the mode /trip replan runs in first'
+tw7 TW7-PART agents/05-hub-planner.md "where a stay that night names people, each stay with the names" 'a night only some of the group spend elsewhere names who sleeps where'
+tw7 TW7-UNSETTLED skills/trip/SKILL.md "or its \`*Stay:*\` line says that the stay is not settled or not recorded, and the trip file now settles that night | the first and last journey" 'a night the plan calls not settled is taken up once the trip file settles it'
+# The ways to travel are one list in three places: the template, ADR-067 § 5, and the program that writes the last day. (The program is read as text.)
+tw7_words() { # <file> -> the eight words the file's one sentence or pattern names, sorted; whatever else it names as well
+  LC_ALL=C perl -0777 -ne 's/\n>? ?/ /g; s/\s+/ /g; my @w; if (/\(drive\|([a-z|]+)\)\\b/) { @w = ("drive", split /\|/, $1) } elsif (/in lower case: (.*?)The hotel-departure/ or /In place of `Flight:` the line opens with (.*?), with one word/) { my $s = $1; push @w, lc $1 while $s =~ /`([A-Za-z]+):?`/g; @w = grep { !/^(?:flight|night)$/ } @w } my %h = map { $_ => 1 } @w; print join " ", sort keys %h' "$1"; }
+TW7_W='boat bus car coach drive ferry ship train'
+for tw7f in templates/trip-context.template.md reference/adr/ADR-067-a-trip-can-hold-several-stays.md scripts/publish-trip-site.sh; do
+  tw7g="$(tw7_words "$ROOT/$tw7f")"
+  if [ "$tw7g" = "$TW7_W" ]; then PASS "TW7-WORDS: $tw7f names the same eight ways to travel as the other two"; else FAIL "TW7-WORDS: $tw7f names '$tw7g' as the ways to travel, not '$TW7_W'"; fi
+done
+# The control: a copy with one word taken out must read as another list.
+tw7c="$TW_WORK/tw7-words.sh"; sed 's/(drive|car|train|bus/(drive|car|bus/' "$ROOT/scripts/publish-trip-site.sh" > "$tw7c"
+if [ "$(tw7_words "$tw7c")" = 'boat bus car coach drive ferry ship' ]; then PASS 'CTL-TW7-WORDS: a word taken out of a copy of the program is seen'; else FAIL 'CTL-TW7-WORDS: CONTROL did not fire — a word taken out of a copy of the program is not seen'; fi
 
 # ── TW4 — the surfaces the row change reconciled still say so. ──
 # The population is every tracked markdown file outside the records (`reference/adr/`, `CHANGELOG.md`)

@@ -264,6 +264,13 @@ not the scheduler's.
 - **The neglected departure day:** Departure morning gets one line. Wrong.
   It is a real planning window with a real constraint and is treated with
   the same structural rigor as any other partial day.
+- **The move that gains nothing:** Sleeping the group at a stay the trip file does
+  not hold. Every night is spent where the file puts it. Where another stay would
+  shorten the journeys by `reference/data-model.md` → "When a change of lodging is explained",
+  suggest it to the hub in one line under § *Destination Scheduling Profile*, with the
+  days, and for each its time from that stay and from the nearest stay before it, where
+  `outputs/transport-brief.md` has them. Name
+  each journey it does not have, and leave the nights as they are.
 - **Resequencing a locked event:** Moving or re-timing a `locked` or `firmed`
   event to land a tidier sequence. These are fixed anchors — a held reservation
   or a settled choice. Sequence around them; never reorder them to optimize the
@@ -280,7 +287,7 @@ how trip length affects what's possible. No day-by-day framework.
 **DISCOVERY / ENRICHMENT:** Full scheduling framework per output format.
 
 **ITERATION:** Update only the days affected by the change in trip-context.md
-Mode Notes. Produce updated framework sections only. Read
+Mode Notes, or named in the dispatch. Produce updated framework sections only. Read
 `outputs/event-status.md` first: resequence and re-time only `planned` events.
 `locked` and `firmed` events are preserved in place — do not move, re-time, or
 drop them unless the change in Mode Notes names them explicitly. `option`
@@ -314,7 +321,12 @@ Read trip-context.md fully before producing output. Read in this order:
    stream's `Recommended hotel departure:` in `outputs/transport-brief.md`**, and at
    no time read from this block or from a leg's `Notes:`. Where the brief is absent
    or carries no anchor departure stream, the absent-brief rule below holds: say so
-   on that day and give its window no end time
+   on that day and give its window no end time. **On a trip with several stays,** "the
+   hotel" is the stay `reference/data-model.md` → "Which stay a night is spent at" gives:
+   a day's stop sequence opens at the stay of the night before and ends at that night's,
+   each named, and a change of lodging puts its three timed items under `Fixed time
+   constraints on this day:`. On any trip, a line here that holds a bracket or `recorded
+   for that day` means read the stays and legs themselves
 4. `outputs/traveler-presence.md`, read beside this file — who is present on which
    days, with each traveler's own window, timezone delta and partial days. **This is
    the window limb's source; the block above is not.** Where the file does not exist
@@ -407,7 +419,8 @@ is never a reason to overwrite one.
 
 ### Destination Scheduling Profile
 4-5 sentences. Geographic structure, transit realities, climate frame,
-local time culture, and key scheduling risks for this specific group.
+local time culture, key scheduling risks for this specific group, and a stay
+worth suggesting, where there is one.
 Operational context for the hub — not promotional.
 
 ### Jet Lag & Travel Fatigue Model

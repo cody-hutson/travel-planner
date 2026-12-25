@@ -283,7 +283,10 @@ Read trip-context.md fully before producing output. Read in this order:
    their own desire names the same thing, the desire governs. Never quote a
    `Dislikes` value in your output
 4. Accommodation location — the base for distance, last-service, and the
-   proximity appearance cap
+   proximity appearance cap. On a trip with several stays, "the hotel" in this
+   prompt is that night's stay, by `reference/data-model.md` → "Which stay a night
+   is spent at": name it in `Getting home:`, and name another where someone sleeps
+   elsewhere
 5. Events & Calendar — festivals, holidays, and closures that change the
    week's shape
 6. Budget Posture — calibrate across tiers, including cover charges and

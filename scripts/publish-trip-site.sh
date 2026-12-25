@@ -6554,11 +6554,16 @@ _carried_key_of() { printf '%s\n%s\n' "$_MIG_CARRIED_DOMAIN" "$1" | _digest_of; 
 _carried_page_of() { printf '%s\n%s\n' "$_MIG_CARRIED_PAGE_DOMAIN" "$1" | _digest_of; }  # <released digest> -> a page key
 
 # THE PLANNING-DAYS BLOCK, derived by templates/trip-context.template.md's rule for `### Effective Planning Days`.
-# Operations, each on trip-context.md: `state` (derive, or underivable <labels>: every input it cannot read, in the
-# template's order — Arrives:, Departs:, Check-in time:, Check-out time: — joined by ", "), `timezone` (not-recomputable <label>,
-# or nothing), `lines` (the block's lines) and `insert` (the file with the block added after the last line of
-# ## Logistics, every other byte as it was). The dates carry no year, so they are placed by their weekdays: the first
-# leap/non-leap reading under which the departure falls on its own weekday is taken, and none is underivable.
+# Operations, each on trip-context.md: `state` (derive, or underivable <labels>: every input it cannot read or is still
+# waiting for, joined by ", " — a line or a heading that cannot be read as a stay, and the dates or the names of the first
+# stay on a line that may be about another place, first, by where they stand, then
+# Arrives:, Departs:, Stay dates:, Check-in time: and Check-out time:, each with ` of Stay <letter>` on a trip with a
+# further stay; dates nobody can read, given once on a trip's one stay, stop nothing), `timezone` (not-recomputable <label>, or nothing), `lines` (the block's lines, a time nobody has given
+# as its bracket, or underivable <labels> where one cannot be read), `bases` (the group's stay each night, or none; or
+# underivable <labels> where one cannot be read or one of several group stays has no dates) and `insert` (the file with
+# the block added after the last line of ## Logistics, every other byte as it was). `state` waits for every time because
+# the block is written once. The dates carry no year, so they are placed by their weekdays:
+# the first leap/non-leap reading under which the departure falls on its own weekday is taken, and none is underivable.
 _PD_PROG='
 use strict; use warnings;
 my ($op, $f) = @ARGV;
@@ -6577,7 +6582,7 @@ sub val { my ($l, $lab) = @_; return undef unless defined $l; return undef unles
 my %MON; my @MN = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec); @MON{@MN} = (1 .. 12);
 my %WD; my @WN = qw(Mon Tue Wed Thu Fri Sat Sun); @WD{@WN} = (0 .. 6);
 sub leg { my ($v) = @_;
-  return () unless defined $v and $v =~ /\A(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([0-9]{1,2}), ([0-9]{1,2}:[0-9]{2} [AP]M) (.+)\z/;
+  return () unless defined $v and $v =~ /\A(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([0-9]{1,2})(?:, ([0-9]{1,2}:[0-9]{2} [AP]M) (.+))?\z/;
   return ($WD{$1}, $MON{$2}, $3 + 0, $4, $5); }
 my @out = block("### Outbound"); my @ret = block("### Return");
 my @oa = grep { /Arrives:/ } @out; my @od = grep { /Departs:/ } @out; my @rd = grep { /Departs:/ } @ret;
@@ -6592,21 +6597,113 @@ if ($op eq "timezone") {
   print "not-recomputable ", (defined $t1 ? "Arrives:" : "Departs:"), "\n" unless defined $t1 and defined $t2;
   exit 0;
 }
-my ($cin, $cout, $acc);
+# --- stays: the lines of ## Accommodation, split into stay A (its own lines) and one unit per "#### Stay <letter>" heading,
+# B on, under "### Additional stays". What stands under that heading is read or named, never passed over, and so is a
+# heading for a further stay that is misspelt or stands elsewhere, except in the notes, where only the heading of the section
+# counts, and only beside a further stay: %AT holds each such name with its line in the file.
+my %ST; my $acc; my %AT; my %ODD; my %SEEN; my %WHOSE; my ($first, $gap, $two);
+my $LAB = "Property name|Booking status|Address|Room type|Key amenities|Check-in time|Check-out time|Stay dates|Who stays here|Why this stay";
+# Does a line say anything? The brackets of the form, an em dash, a rule and a booking status alone do not, nor does a plain no,
+# or none or n/a, with or without a remark after a mark such as a comma or a dash. A line that goes straight on is a name.
+sub blank { return $_[0] =~ /\A(?:\[.*|\x{e2}\x{80}\x{94}|no\.?|(?:none|n\/a)(?:\.?|(?:[ \t]*(?:[:;,(]|\x{e2}\x{80}[\x{93}\x{94}])|[ \t]+-).*))?[ \t]*\z/i ? 1 : 0; }
+sub says { my ($l) = @_; $l =~ s/\A[ \t]*(?:[-*+][ \t]+)?//; return 0 if $l =~ /\A\**Booking status\**[ \t]*:/i;
+  $l =~ s/\A\**(?:$LAB)\**[ \t]*:\**[ \t]*//i; return (!blank($l) and $l =~ /[A-Za-z0-9\x{80}-\x{ff}]/) ? 1 : 0; }
+sub stray { my ($h, $i) = @_; $ODD{$h} = [$i, 0] unless $ODD{$h}; $ODD{$h}[1]++; }
+sub quoted { my ($l) = @_; $l =~ s/[\x{00}-\x{1f}\x{7f}]//g; $l =~ s/\A +| +\z//g; return "\"$l\""; }
 for my $i (0 .. $#L) { if ($L[$i] eq "## Accommodation") { $acc = $i; last } }
-if (defined $acc) {
-  for my $i ($acc + 1 .. $#L) {
-    last if $L[$i] =~ /\A## /;
-    if (!defined $cin and $L[$i] =~ /\A- \*\*Check-in time:\*\*[ \t]*([0-9]{1,2}:[0-9]{2} [AP]M)/) { $cin = $1 }
-    if (!defined $cout and $L[$i] =~ /\A- \*\*Check-out time:\*\*[ \t]*([0-9]{1,2}:[0-9]{2} [AP]M)/) { $cout = $1 }
+# $in: inside ## Accommodation. $sec: under "### Additional stays". $cur: the stay a line belongs to. $odd: the open heading
+# nobody can read, as [name, line, level]. $top: the line of the heading a stray line is named under. $on: an answer may run on.
+# $SECH, $UNITH: headings that mean the section or a further stay, in any shape. "Stay A" and "Stay 2 nights" are neither.
+# $LATER: such a heading whose letter or number says that another stay comes first. "Stay 9 June" is a date, "Stay 2 Marriott" is not.
+# $note: under the notes, where a place being weighed keeps its heading.
+my $SECH = qr/\A[ \t]*#+[ \t]*additional stays?\b/i; my $UNITH = qr/\A[ \t]*#+[ \t]*stay (?:[b-z]\b|[0-9]+\b(?![ \t]*nights?\b))/i;
+my $NOTH = qr/additional stays?[ \t]+(?:details?|notes?|info|ideas?|requests?)\b/i; my $LATER = qr/\A[ \t]*#+[ \t]*stay (?:[b-hj-z]\b|[2-9]\b(?![ \t]*(?:[\/.-][0-9]|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b)))/i;
+# $own: read the file as a trip with one stay. A heading such as "### Stay 1" is then like any other, and only one of $LATER may mean
+# that another stay comes first. Lines of stay A in another shape, and a second name under the heading of the first, are passed
+# over, as they always were. Without $own each of these is named. $one: the line of a heading that is read as the place of stay A.
+sub scan { my ($own, $one) = (@_, -1); %ST = %AT = %ODD = %SEEN = %WHOSE = (); ($first, $gap, $two) = (undef, 0, 0);
+my ($in, $sec, $cur, $odd, $top, $on, $note) = (0, 0, "", undef, 0, 0, 0);
+for my $i (0 .. $#L) {
+  my $l = $L[$i];
+  if ($l =~ /\A## / or ($in and $l =~ /\A### /) or $l =~ $SECH or $l =~ $UNITH or ($sec and $l =~ /\A[ \t]*#/)) {
+    my $v = $l =~ /(#+)/ ? length $1 : 0; $on = 0; $gap = $i;
+    next if $odd and $v > $odd->[2];
+    $odd = undef;
+    if ($l =~ /\A## /) { $in = (defined $acc and $i == $acc) ? 1 : 0; $sec = 0; $cur = $in ? "A" : ""; $top = $i; $note = $l =~ /\A## Notes for All Agents\b/ ? 1 : 0 }
+    if ($i == $one) { $cur = "A"; $sec = 0; $top = $i; next }
+    if ($in and $l =~ /\A### /) { $sec = $l =~ /\A### Additional stays[ \t]*\z/ ? 1 : 0; $cur = $sec ? "" : "A"; $top = $i; next if $sec }
+    if ($sec and $l =~ /\A#### Stay ([B-Z])\b/) { $cur = $1; $top = $i; next }
+    # A second ## Accommodation section counts once it answers one of the labels of a stay.
+    my $again = (defined $acc and $i != $acc and $l =~ /\A##[ \t]+Accommodation\b/i) ? 1 : 0;
+    $odd = [quoted($l) . " (line " . ($i + 1) . ")", $i, $v, $again || !$in || $l =~ $NOTH] if $sec or $again or ($l =~ $SECH and !($own and $note)) or (!$note and $l =~ $UNITH and (!$own or $l =~ $LATER));
+    next;
   }
-}
-my @miss;
-push @miss, "Arrives:" unless @A;
-push @miss, "Departs:" unless @D;
-push @miss, "Check-in time:" unless defined $cin;
-push @miss, "Check-out time:" unless defined $cout;
-if (@miss) { print "underivable ", join(", ", @miss), "\n"; exit 0 }
+  if ($l =~ /\A[ \t]*(?:>|\z)/) { $on = 0; $gap = $i if $l =~ />/; next }
+  if ($odd) { $AT{$odd->[0]} = $odd->[1] if says($l) and (!$odd->[3] or $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i); next }
+  next unless $in;
+  if ($cur ne "" and $l =~ /\A- \*\*($LAB):\*\*[ \t]*(.*?)[ \t]*\z/) {
+    my ($k, $v) = ($1, $2); $on = blank($v) ? 0 : 1;
+    # A second, different name in one stay is a second place that has no heading of its own.
+    if ($on and $k eq "Property name") { my $s = $SEEN{$cur} ||= [$v, $top]; stray($top, $i) if $s->[0] ne $v and !($own and $s->[1] == $top) }
+    # The dates and the names on the lines of stay A count by where they stand, so %WHOSE holds each for the check below.
+    # $first: the first of its other answers, bar the reason for the stay. $gap: the last line so far that is none of the form.
+    # $two: a second, different name or address stands in the same unbroken list as the first of them.
+    if ($on and $cur eq "A") {
+      if ($k eq "Stay dates" or $k eq "Who stays here") { $WHOSE{$i} = [$k, $top, $gap] }
+      elsif ($k ne "Why this stay") { $first = $i unless defined $first; $two = 1 if $gap < $first and $k =~ /\A(?:Property name|Address)\z/ and $ST{A}{$k} and $ST{A}{$k}[0] ne $v }
+    }
+    # A blank line is no answer, so a copy of the form left standing beside the answers counts for nothing.
+    if ($on) { push @{$ST{$cur}{$k}}, $v; $ST{$cur}{filled} = 1 if $k ne "Booking status" } next;
+  }
+  next if $on and $l =~ /\A[ \t]+[^ \t*+|#-]/ and $l !~ /\A[ \t]*(?:$LAB)[ \t]*:/i;
+  $on = 0; $gap = $i; next unless says($l) and ($sec or (!$own and $top == $acc and $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i));
+  stray($top, $i);
+} }
+# A trip is read as one with one stay until a lettered stay holds an answer. Where stay A holds none and one heading for a further
+# stay holds them all, that is the one stay, unless the number or letter of the heading says that another comes first.
+scan(1); my @one = (values %AT, keys %ODD);
+if (@one == 1 and !(grep { $ST{$_}{filled} } keys %ST) and $L[$one[0]] !~ $LATER) { scan(1, $one[0]); scan(1) if %AT or %ODD or !$ST{A}{filled} }
+scan(0) if grep { $_ ne "A" and $ST{$_}{filled} } keys %ST;
+for my $h (keys %ODD) { my ($i, $n) = @{$ODD{$h}}; $AT{"line " . ($i + 1) . ($n > 1 ? " and " . ($n - 1) . " more" : "") . " under " . quoted($L[$h])} = $i }
+my @SN = grep { $ST{$_}{filled} } sort keys %ST; my $units = grep { $_ ne "A" } keys %ST;
+sub nm { my ($lab, $x) = @_; return $units ? "$lab of Stay $x" : $lab; }
+sub said { my ($x, $lab) = @_; return scalar @{$ST{$x}{$lab} || []}; }
+# A value is readable, not known yet (the bracket, an em dash or nothing), or not readable. `state` waits for every value a
+# line shows, because the block is written once: @miss. `lines` stops only on one that cannot be read: @bad. `bases` stops
+# there too, and on the dates of a group stay beside another, since without them no night has a base. @W: the lines that may be
+# about another place, held back until every other value is read, so that all are named at once.
+my (@miss, @bad, @W); sub wait_for { push @miss, $_[0]; push @bad, $_[0] if $_[1]; }
+my %RK = ("Arrives:" => 1, "Departs:" => 2, "Stay dates:" => 3, "Check-in time:" => 4, "Check-out time:" => 5);
+sub rk { return sprintf("0%07d", $AT{$_[0]}) if exists $AT{$_[0]}; my ($l, $x) = split / of Stay /, $_[0]; return $RK{$l} . (defined $x ? $x : ""); }
+sub halt { wait_for($_, 1) for splice @W; @miss = @bad unless $op eq "state" or $op eq "insert"; return unless @miss; @miss = sort { rk($a) cmp rk($b) } @miss; print "underivable ", join(", ", @miss), "\n"; exit 0; }
+wait_for($_, 1) for keys %AT;
+wait_for("Arrives:", !@A) unless @A and defined $A[3];
+wait_for("Departs:", !@D) unless @D and defined $D[3];
+sub tm { my ($x, $lab) = @_; my $v = $ST{$x}{$lab};
+  if (!said($x, $lab)) { wait_for(nm("$lab:", $x), 0); return undef }
+  if (@$v == 1 and $v->[0] =~ /\A([0-9]{1,2}:[0-9]{2} [AP]M)/) { return $1 }
+  wait_for(nm("$lab:", $x), 1); return undef; }
+# A stay that names people is theirs alone, and is never read for the group: @G is the group stays.
+my $only = @SN == 1;
+my $EV = qr/\A(?:everyone|everybody|all|all of us|(?:the )?(?:whole )?(?:group|party))\.?\z/i;
+my $DT = qr/(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([0-9]{1,2})/;
+# The dates and the names of stay A count where they stand with its other answers: above the first of them, or below it with
+# nothing but lines of the form between and no second name or address in that list. Anywhere else they may be about another place. A
+# trip with one stay passes them over, as it always did. Beside a further stay each is named and stops both lines.
+for my $i (grep { defined $first and $_ > $first } keys %WHOSE) { my ($k, $h, $g) = @{$WHOSE{$i}}; next unless $two or $g > $first;
+  pop @{$ST{A}{$k}} if $only or @{$ST{A}{$k}} > 1; next if $only;
+  my $q = "$k: on line " . ($i + 1) . " under " . quoted($L[$h]); $AT{$q} = $i; push @W, $q }
+my @G = grep { !(grep { $_ !~ $EV } @{$ST{$_}{"Who stays here"} || []}) } @SN;
+my @U = grep { my $v = $ST{$_}{"Stay dates"}; !said($_, "Stay dates") or (@$v == 1 and ($v->[0] =~ /\A[0-9]+ nights?, dates not set\z/ or ($only and $v->[0] !~ /\A$DT to $DT, [0-9]+ nights?\z/))) } @G;
+my ($cin, $cout); my ($win, $wout) = ("check-in [check-in time]", "check-out [check-out time]");
+my $placed = 0;
+if (!@SN) { wait_for("Check-in time:", 0); wait_for("Check-out time:", 0) }
+elsif (@G == 1 and @U == 1) { $cin = tm($G[0], "Check-in time"); $cout = tm($G[0], "Check-out time") }
+else { $placed = 1; my %un = map { $_ => 1 } @U;
+  for my $x (@G) {
+    if ($un{$x}) { wait_for(nm("Stay dates:", $x), $op eq "bases"); next }
+    my $v = $ST{$x}{"Stay dates"}; wait_for(nm("Stay dates:", $x), 1) unless @$v == 1 and $v->[0] =~ /\A$DT to $DT, ([0-9]+) nights?\z/; } }
+if (!@A or !@D or @bad) { halt() }
 my @DIM = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
 sub dim { my ($m, $lp) = @_; return $DIM[$m - 1] + (($m == 2 and $lp) ? 1 : 0); }
 sub doy { my ($m, $d, $lp) = @_; my $n = $d; $n += dim($_, $lp) for 1 .. $m - 1; return $n; }
@@ -6619,7 +6716,47 @@ for my $c ([0, 0, 0], [1, 1, 0], [0, 0, 1], [0, 1, 1], [1, 0, 1]) {
   next unless $x >= 1 and $x < 366 and ($A[0] + $x) % 7 == $D[0];
   ($diff, $la, $ld) = ($x, $ya, $yd); last;
 }
-unless (defined $diff) { print "underivable Departs:\n"; exit 0 }
+unless (defined $diff) { halt(); print "underivable Departs:\n"; exit 0 }
+# --- which stay: the dates of a stay are placed on the day line of the trip, day 0 being the arrival date.
+my %iv; my $base = sub { return undef };
+if ($placed) {
+  my $place = sub { my ($ly, $wd, $m, $d) = @_; my $best;
+    for my $c (-1, 0, 1) { for my $lp ($c == 0 ? ($ly) : (0, 1)) {
+      next if $d < 1 or $d > dim($m, $lp);
+      my $x = doy($m, $d, $lp) - doy($A[1], $A[2], $ly) + ($c == 1 ? 365 + $ly : $c == -1 ? -365 - $lp : 0);
+      next unless ($A[0] + $x) % 7 == $wd; next if abs($x) > 200;
+      $best = $x if !defined $best or abs($x) < abs($best); } }
+    return $best; };
+  my %un = map { $_ => 1 } @U;
+  # The dates carry no year. Where the trip reads the same in a leap year and out of one, the stays are read both ways, together.
+  my @ly = ($la); my $z = 1 - $la;
+  push @ly, $z if $la == $ld and $A[2] <= dim($A[1], $z) and $D[2] <= dim($D[1], $z) and doy($D[1], $D[2], $z) - doy($A[1], $A[2], $z) == $diff;
+  my @no; for my $ly (@ly) { my (%t, @b);
+    for my $x (grep { !$un{$_} } @G) {
+      $ST{$x}{"Stay dates"}[0] =~ /\A$DT to $DT, ([0-9]+)/;
+      my $n = $7; my ($w2, $m2, $d2) = ($4, $5, $6); my $i = $place->($ly, $WD{$1}, $MON{$2}, $3); my $o = $place->($ly, $WD{$w2}, $MON{$m2}, $d2);
+      if (!defined $i or !defined $o or $o - $i != $n or $n < 1) { push @b, $x } else { $t{$x} = [$i, $o, $n] } }
+    if (!@b) { %iv = %t; @no = (); last } if (!@no) { @no = @b; %iv = %t } }
+  if ($only and @no) { $placed = 0; $cin = tm($G[0], "Check-in time"); $cout = tm($G[0], "Check-out time"); @no = () }
+  wait_for(nm("Stay dates:", $_), 1) for @no;
+  my $on = sub { my ($n) = @_; return grep { $iv{$_} and $iv{$_}[0] <= $n and $n < $iv{$_}[1] } @G; };
+  $base = sub { my @c = sort { $iv{$b}[2] <=> $iv{$a}[2] or $iv{$a}[0] <=> $iv{$b}[0] or $a cmp $b } $on->($_[0]); return $c[0]; };
+  if (@U) {
+    # A group stay with no dates could be the base of any night, so no time is shown; one that cannot be read still stops the line.
+    for my $q ([0, "Check-in time"], [$diff - 1, "Check-out time"]) { for my $x ($on->($q->[0]), @U) {
+      my $v = $ST{$x}{$q->[1]}; wait_for(nm("$q->[1]:", $x), 1) if said($x, $q->[1]) and !(@$v == 1 and $v->[0] =~ /\A[0-9]{1,2}:[0-9]{2} [AP]M/); } }
+  } elsif ($placed and !@bad) {
+    my ($s, $e) = ($base->(0), $base->($diff - 1));
+    if (defined $s and $iv{$s}[0] == 0) { $cin = tm($s, "Check-in time") } else { $win = "no group check-in recorded for that day" }
+    if (defined $e and $iv{$e}[1] == $diff) { $cout = tm($e, "Check-out time") } else { $wout = "no group check-out recorded for that day" }
+  }
+}
+if ($op eq "bases") { halt() if @bad or @W; my $p; for my $n (0 .. $diff - 1) { my $b = $placed ? $base->($n) : $G[0];
+  print "night ", $n + 1, ": ", (defined $b ? $b : "none"), (defined $b && defined $p && $b ne $p ? "  <- change of base from $p" : ""), "\n"; $p = $b if defined $b } exit 0 }
+halt();
+my $tin = defined $cin ? "check-in $cin" : $win; my $tout = defined $cout ? "check-out $cout" : $wout;
+# The leg says how it is travelled where it opens with one of these words. One that opens any other way is a flight, as always.
+my $word = "flight"; if (@rd and $rd[0] =~ /\A[ \t]*- (?:\*\*)?(?:[A-Za-z]+ )?(drive|car|train|bus|coach|ferry|boat|ship)\b[^:|]*:/i) { $word = lc $1; $word = "drive" if $word eq "car" }
 if ($op eq "state") { print "derive\n"; exit 0 }
 my @ds; my ($cm, $cd, $cl) = ($A[1], $A[2], $la);
 for my $k (0 .. $diff) {
@@ -6627,11 +6764,11 @@ for my $k (0 .. $diff) {
   $cd++; if ($cd > dim($cm, $cl)) { $cd = 1; $cm++; if ($cm > 12) { $cm = 1; $cl = $ld; } }
 }
 my $N = $diff - 1;
-my @lines = ("- **$ds[0]:** Arrival day — arrives ~$A[3] local; check-in $cin");
+my @lines = ("- **$ds[0]:** Arrival day — " . "arrives ~" . (defined $A[3] ? $A[3] : "[arrival time]") . " local" . "; $tin");
 if ($N >= 2) { push @lines, "- **$ds[1] – $ds[$diff - 1]:** Full planning days ($N days)" }
 elsif ($N == 1) { push @lines, "- **$ds[1]:** Full planning days (1 day)" }
 else { push @lines, "- **Full planning days:** none" }
-push @lines, "- **$ds[$diff]:** Departure day — $D[3] flight; check-out $cout";
+push @lines, "- **$ds[$diff]:** Departure day — " . (defined $D[3] ? $D[3] : "[departure time]") . " $word" . "; $tout";
 push @lines, "- **Total:** $N full days + 2 partial days = " . ($N + 2) . " effective planning days";
 my $o1 = @O ? off($O[4]) : undef; my $o2 = off($A[4]);
 if (defined $o1 and defined $o2) {
@@ -6650,7 +6787,7 @@ if ($op eq "insert") {
 }
 exit 2;
 '
-_pd_perl() { perl -e "$_PD_PROG" "$@"; }   # <state | timezone | lines | insert> <trip-context file>
+_pd_perl() { perl -e "$_PD_PROG" "$@"; }   # <state | timezone | lines | bases | insert> <trip-context file>
 
 # PLANNING_DAYS_STATE, one line: `present` where the block stands and the gate reads it; `derive` where it is absent
 # and can be derived; `misspelt <line>` where it is absent and can be derived and a heading like it stands at that
@@ -7417,7 +7554,7 @@ _gate_tmp() { # <verb> -> _GATE_TMP made; dies with nothing changed where it can
   return 0
 }
 _gate_migration_hold() { # <verb> <trip_dir> <migration's line> -> never returns
-  local v="$1" t="$2" c="${3#held }" pd kr
+  local v="$1" t="$2" c="${3#held }" pd kr how
   case "$c" in
     staged-record)
       die "$v held — a staged publish record stands beside the published one at $(staged_record_path "$t"), so which plan the live site carries is not recorded. Run  $(basename "$0") confirm $t  at a terminal: it asks you to look at the live site and answer PUBLISHED or STAGED, and it keeps both records. Nothing was written or pushed." ;;
@@ -7441,7 +7578,22 @@ _gate_migration_hold() { # <verb> <trip_dir> <migration's line> -> never returns
         "underivable Lifecycle:")
           die "$v held — this trip declares approvers and its trip-context.md has no ### Effective Planning Days [DERIVED] block, and the file's **Lifecycle:** line reads a value other than ACTIVE or ARCHIVED, so whether the block is derived for this trip cannot be read. Restore that one line to **Lifecycle:** ACTIVE or **Lifecycle:** ARCHIVED, whichever the trip is, and change nothing else, then run $v again. Nothing was written." ;;
         "underivable "*)
-          die "$v held — trip-context.md has no ### Effective Planning Days [DERIVED] block, and it cannot be derived: ${pd#underivable } cannot be read in the shape the template declares. Record that with /trip-record, then run $v again: that run writes the block. Nothing was written." ;;
+          how="Record that with /trip-record"
+          case "$pd" in
+            "underivable ## Logistics")
+              how="Type that heading again exactly as the template has it, with no space after it. Where the whole section is gone, put it back from the template and fill it in with /trip-record" ;;
+            "underivable Departs:")
+              how="$how. Where the first Departs: under ### Return stands there complete and right, with its day, date, time and time zone as the template has them, look at the last Arrives: under ### Outbound: its date or its day of the week may be wrong" ;;
+            *"line "[0-9]*)
+              how="Where no line reads exactly ## Accommodation, with no space after it, type that heading again and leave the rest for the next run. Else start with what has a line number. A heading over your first or only hotel, ### Additional stays too: take out the heading alone. Any other heading under ## Accommodation, or a second ## Accommodation: take it out with the lines typed under it. A heading in another section: give it other words, without stay or accommodation."
+              case "$pd" in *": on line "*) how="$how A Stay dates: or Who stays here: line about your first hotel, Stay A: move it up, straight under ## Accommodation, or take it off where one stands there already." ;; esac
+              how="$how Any other line: where it names the right place and a wrong one stands above it, keep it and take out the wrong one. Else take it out, and where it is another place, the rest of that place too. If a place there is one you will stay at, or something you took out still holds, tell /trip-record fact about it" ;;
+            *"Stay dates:"*|*"Check-in time:"*|*"Check-out time:"*)
+              how="Tell /trip-record fact the right answer. Where one is answered twice for one stay, anywhere under ## Accommodation, leave one, the right one; if the other is another place's, take out the rest of that place too, and tell /trip-record fact about it if you will stay there. Where no line reads exactly ## Accommodation, with no space after it, type that heading again"
+              case "$pd" in *" of Stay "*) how="$how. Where a stay in the file, named there or not, is no stay of this trip, take out its lines. A right date of a stay that is more than 200 days from a right arrival cannot be worked out yet, and no step here clears that. Where Stay dates: is named and stands there once, complete and right, with its days, dates and nights as the template has them, look at Arrives: and Departs:, whose date or day of the week may be wrong" ;; esac ;;
+          esac
+          case "$pd" in "underivable Arrives:"*|"underivable Departs:"*) how="$how. See too that ### Outbound and ### Return stand there once each, as the template has them: no space after, no other heading before their legs, no blank leg beside a filled one" ;; esac
+          die "$v held — trip-context.md has no ### Effective Planning Days [DERIVED] block, and it cannot be derived: ${pd#underivable } cannot be read in the shape the template declares, has no answer yet, or does not work out with the rest of the file. $how, then run $v again: that run writes the block, or names what is left. Nothing was written." ;;
         "n/a archived")
           die "$v held — this trip declares approvers and its trip-context.md has no ### Effective Planning Days [DERIVED] block, and the trip is archived, so the block is not derived for it. Reopen the trip with /trip-decommission reopen, then run $v again: that run writes the block. Nothing was pushed." ;;
         derive|"misspelt "*)

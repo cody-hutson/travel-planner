@@ -712,11 +712,12 @@ before it rebuilds that file so the rebuild can say what will not survive it; it
 setup seed read
 `trips/<slug>/trip-context.md` alone; each spoke reads `trips/<slug>/trip-context.md`,
 `trips/<slug>/trip-log.md`, `trips/<slug>/outputs/traveler-model.md` and its own accumulated
-output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well; the hub
+output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well, and
+transport `trips/<slug>/outputs/final-itinerary.md` where it exists; the hub
 reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/traveler-presence.md` and
 `trips/<slug>/outputs/event-status.md`; the validator reads the itinerary the hub produced,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md` and
-`trips/<slug>/outputs/event-status.md`.
+`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
+`trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** enrichment twice — its reconciler role, then its research role and setup seed,
 given `trips/<slug>/trip-context.md` and nothing else, not `trip-log.md` — then the spokes
 § *Modes* admits for the resolved mode, the hub, and the validator where that mode runs it —
@@ -799,7 +800,10 @@ verdict this run did not change.
 **Reads:** `agents/<name>.md` — the prompt of each agent this verb dispatches, the path taken
 from that agent's own row in `CLAUDE.md`'s roster; `trips/<slug>/trip-context.md` — the
 `## Mode` block alone, read before it is written, for the reason `plan`'s section gives. It
-reads no other block of that file. Where the resolved mode is not already `ITERATION`, it also
+reads one other block of that file, `## Accommodation`, and, where a plan is on file, the `*Stay:*` lines
+of `trips/<slug>/outputs/final-itinerary.md`. Where that block holds several stays, or the plan has such a
+line, it reads the plan's overview and days as well. All of it is for the two conditions below that speak
+of a stay or a night, and nothing else. Where the resolved mode is not already `ITERATION`, it also
 reads under `trips/<slug>/outputs/` itself, for the mode test below and nothing else:
 `final-itinerary.md`, for whether it exists, taken with `Bash(ls:*)`
 as `ls -1 "<data-root>/trips/<slug>/outputs/final-itinerary.md"` before the first dispatch;
@@ -814,11 +818,12 @@ file's `person:` line references, and the survivor where that record is a `merge
 about to replace, read for the reason `plan`'s line gives, and `trips/<slug>/outputs/traveler-presence.md`, read before it rebuilds that
 file; each affected spoke reads `trips/<slug>/trip-context.md`,
 `trips/<slug>/trip-log.md`, `trips/<slug>/outputs/traveler-model.md` and its own accumulated
-output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well; the hub
+output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well, and
+transport `trips/<slug>/outputs/final-itinerary.md` where it exists; the hub
 reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/traveler-presence.md` and
 `trips/<slug>/outputs/event-status.md`; the validator reads the itinerary the hub produced,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md` and
-`trips/<slug>/outputs/event-status.md`.
+`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
+`trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** enrichment where a changed profile is what triggered the run, in its reconciler
 role, writing `trips/<slug>/outputs/traveler-model.md` and `trips/<slug>/outputs/traveler-presence.md`
 and surfacing what that rebuild did not keep, and carrying the stand-in, as `plan`'s section
@@ -836,6 +841,24 @@ evidence that decided it, announced per the standing clause:
 | a **time-anchoring reservation** — the change adds, moves or drops a reservation the day's timing is pinned to | the day's timing framework and the slack around it | scheduling |
 | a **day move** — the change relocates an event to a different day | the day-of-week assumptions the placed selections were checked against, and the consecutive-stop legs both the day it left and the day it lands on are priced over | scheduling, transport |
 | a **venue substitution** — the change replaces a placed event's venue | the door-to-door leg the day's routing is priced over, and the matrix row carrying that stop | transport |
+| a **change of stay** — on some night the trip file and the plan on file put the group, or someone the trip file names at a stay, at different places: a stay was added, taken out, re-dated or moved. Both are read by `reference/data-model.md` § *Which stay a night is spent at* | the journeys, windows and order of each day that starts or ends at such a stay | scheduling, transport |
+| a **night the plan does not settle** — a day of the plan has no `*Stay:*` line, and by the same section the plan's words do not say where somebody sleeps that night; or its `*Stay:*` line says that the stay is not settled or not recorded, and the trip file now settles that night | the first and last journey of each day that night touches | transport |
+
+**A change of stay finds its own days,** so nobody has to name them. This verb compares, night by night,
+the stays the trip file holds with where the plan on file sleeps. The days that differ go into every
+dispatch, the hub's included, each with the stay left and the stay reached by place, and with nobody
+named. A day the plan itself says is not planned from its stay yet is one of them. A day whose `*Stay:*` line
+says that the stay is not settled or not recorded is not: it is of a night the plan does not settle. The days
+of such a night go to transport and to the hub, named as that.
+
+**A day the plan already has right admits no agent,** with its `*Stay:*` line or without one; another
+condition may still admit one for it. The hub is told, whatever the mode, that such a day keeps its outings,
+apart from what this run was asked to change, and gains the lines it lacks. The announcement says which
+days are which.
+
+**Where the trip file holds one stay and no day of the plan has a `*Stay:*` line,** there is nothing to
+compare: neither condition is evaluated and neither is announced. A stay that only gained its reason
+differs on no night, so neither condition admits anything for it.
 
 **The admitted set is a set.** Two rows naming the same agent admit it once — a reserved
 event relocated to another day satisfies both the time-anchoring-reservation row and the
@@ -902,7 +925,7 @@ first. A path no row names takes the standing clause's test: no artifact, no mod
 `/trip-record mode` is named because a transition with no artifact behind it rests on a
 statement only the operator can make, which is that command's evidence and its territory.
 Where the resolved mode already reads `ITERATION`, the value would not change: nothing is
-written, nothing further is named, and neither read under `outputs/` is taken.
+written, nothing further is named, and neither of the mode test's reads under `outputs/` is taken.
 
 **`outputs/event-status.md`.** Read through the agents this verb dispatches — the hub and the
 validator both read it — and on a disruption recovery a `locked → planned` regression in it
@@ -925,14 +948,16 @@ from that agent's own row in `CLAUDE.md`'s roster; `trips/<slug>/trip-context.md
 `## Mode` block alone, read before it is written, for the reason `plan`'s section gives. It
 reads no other block of that file, and otherwise only the traveller projection's reads
 (§ *Standing clause*), for the hub. **Agent reads, attributed:** transport reads `trips/<slug>/trip-context.md`,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md` and its own
-accumulated output file; scheduling reads `trips/<slug>/trip-context.md`,
+`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
+`trips/<slug>/outputs/final-itinerary.md` and its own accumulated output file; scheduling reads
+`trips/<slug>/trip-context.md`,
 `trips/<slug>/outputs/transport-brief.md`, `trips/<slug>/outputs/traveler-model.md`,
 `trips/<slug>/outputs/traveler-presence.md` and its own accumulated output file; the hub reads
-`trips/<slug>/outputs/scheduling-framework.md`, the traveller projection,
-`trips/<slug>/outputs/traveler-presence.md` and `trips/<slug>/outputs/event-status.md`; the
+`trips/<slug>/outputs/scheduling-framework.md`, `trips/<slug>/outputs/transport-brief.md`, the traveller
+projection, `trips/<slug>/outputs/traveler-presence.md` and `trips/<slug>/outputs/event-status.md`; the
 validator reads the itinerary the hub produced, `trips/<slug>/outputs/traveler-model.md`,
-`trips/<slug>/outputs/traveler-presence.md` and `trips/<slug>/outputs/event-status.md`.
+`trips/<slug>/outputs/traveler-presence.md`, `trips/<slug>/outputs/event-status.md` and
+`trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** transport, scheduling, the hub and the validator — each in the role its roster
 row states, each writing exactly the file or files that row names.
 **Non-interactive: the standing clause's *run nobody can answer*.**
@@ -1061,8 +1086,8 @@ declared. It reads no content under that directory itself, and it reads no block
 `trip-context.md`: the audit is the validator's and the constraint set is the validator's read.
 **Agent reads, attributed:** the validator reads what **its own prompt** declares — at minimum
 the current itinerary, the constraint set in `trips/<slug>/trip-context.md`,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md` and
-`trips/<slug>/outputs/event-status.md`, which it never writes. **Dispatches** the validator alone, in the role its roster row states. **The
+`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
+`trips/<slug>/outputs/transport-brief.md` and `trips/<slug>/outputs/event-status.md`, which it never writes. **Dispatches** the validator alone, in the role its roster row states. **The
 dispatch names no output path and instructs the validator, in terms, to write neither of the
 two files its own prompt declares** — `outputs/validation-report.md` and
 `outputs/satisfaction-metrics.md` — **and to return its findings in the response instead.**
