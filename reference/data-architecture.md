@@ -168,7 +168,8 @@ alone: an entry names its subject by key and counts turns, so it carries no Need
 documents step; `/trip-record erase` blanks an erased traveller's entry. Its shape is
 `reference/schemas/traveler-documents.md`: one `## ` heading for each first-party roster row and nothing
 else at that level, then `Passport` and `Documents`, each value whole on its own line, then the findings
-on the field, which carry no value. An archived trip gains none.
+on the field, which carry no value. An archived trip gains none. A model from before that decision may
+hold both labels, so § 5.6 keeps their rows on C12.
 
 ### 1.2 Out of model — explicit dispositions (6)
 
@@ -1317,10 +1318,10 @@ any versioned artifact**, and the citation site is *that prompt's input declarat
 one, and its equivalent where it does not*. This register is that statement made executable — it
 names the site per prompt, so the obligation can be discharged and audited rather than interpreted.
 
-**The uniform thing is a role, not a heading.** Eight prompts realize *declare what I read* as a
-heading; one realizes it as a named role. Measured across the nine prompts, the partition is
-`## Input` **7**, `## Inputs` **1**, neither **1** — so a rule keyed to the exact string `## Input`
-would be unexecutable in two of nine, and it is not the corpus's convention in any case: of the
+**The uniform thing is a role, not a heading.** Nine prompts realize *declare what I read* as a
+heading; one realizes it as a named role. Measured across the ten prompts, the partition is
+`## Input` **8**, `## Inputs` **1**, neither **1** — so a rule keyed to the exact string `## Input`
+would be unexecutable in two of ten, and it is not the corpus's convention in any case: of the
 existing `reference/data-model.md` citations across these prompts, all but one sit outside `## Input`
 altogether. **The anchor is the prompt's own read-declaration site**, enumerated here:
 
@@ -1335,6 +1336,7 @@ altogether. **The anchor is the prompt's own read-declaration site**, enumerated
 | 7 | `agents/06-validator.md` | `## Input` | |
 | 8 | `agents/07-nightlife.md` | `## Input` | |
 | 9 | `agents/destination-ideation.md` | `## Inputs` | **Plural. Cite in place; do not rename the heading.** The citation reads identically under either spelling, so a rename buys nothing — and agent section headings *are* cited by name elsewhere in the corpus, so a rename is not free either. |
+| 10 | `agents/08-documents.md` | `## Input` | |
 
 **The citation form is the corpus's own**, not one invented here: a backticked path, an arrow, and
 the section name in quotes — `` `reference/data-architecture.md` → "Tolerant read" `` — which is the

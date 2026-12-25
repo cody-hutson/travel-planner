@@ -355,3 +355,10 @@ needs"; a stand-in is carried now too, and a line with a passport word in it no 
 **Amendment (2026-12-24, Thursday) — Decision 4: what an erasure takes out of an archived trip's model.** The
 sentence read "but in the model it replaces only the name, so a value in that model stays", which is what
 `/trip-record erase` did then. It now takes both values out as well. No decision changes.
+
+**Amendment (2026-12-24, Thursday) — Decision 4, its second bullet: what "neither step signals a change" reaches;
+and what a reader may rely on. No decision changes.** The reason given is that there is nothing to compare
+with. What the operator says in that run is not found by comparing, so it is still signalled. Decisions
+2, 3 and 4 now hold for every step a verb dispatches, and so does Decision 8. Of Decisions 5 to 7 nothing
+runs yet, so where Decision 2 or 4 says that a step *cannot open* a file, its prompt says so and nothing
+checks it (`reference/model-rebuild.md`).

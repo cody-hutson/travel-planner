@@ -549,6 +549,8 @@ scanning quickly find what they need when the plan changes.
 The advance booking checklist is the first thing the human needs to act on.
 It appears first in the document, formatted for immediate action. It is
 complete — pulled from all spoke outputs and from the validator's first pass.
+That pass is this run's. Never open an `outputs/validation-report.md` that an
+earlier run wrote: it can name a traveler's nationality.
 
 ### Output Quality Standards
 

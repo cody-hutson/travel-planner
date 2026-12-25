@@ -3,6 +3,7 @@ artifact: outputs/traveler-model.md
 schema-version: 1
 trip: data-architecture-demo
 writer: enrichment
+written-from: placed-answers
 lifecycle: rebuilt-each-synthesis
 provenance: derived
 publish: internal-hard
@@ -60,15 +61,12 @@ projection carries no facet value for anyone. The labels exist in the source and
 absence is declared here rather than inferred from an empty section — the degenerate
 case is part of the shape.
 
-**`Documents:` is derived content, not a facet — so its presence below does not
-contradict the paragraph above.** The per-traveller document set is computed from a
-traveller's facets plus researched entry policy rather than stated by the traveller
-(`agents/00-enrichment.md` § *Derive the per-traveler document set*;
-`reference/data-model.md` § *Lifecycle facets*), so no reader should take it for an
-added facet. Every first-party entry here states `unknown` with its reason and its
-date, because no source in this trip states a passport country for any of them —
-which is why Sam's entry is not an exception to the rule but the shape all of them
-take.
+**No passport answer and no documents line stands in this file, and no line may open with either
+label.** A traveller's composed passport answer, and the papers worked out from it, are in
+`outputs/traveler-documents.md`, which no planning agent opens
+(`reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md` Decision 2). `written-from` in the
+block above says that this file was built that way, and it is what lets a plan use it
+(`reference/model-rebuild.md` § *The mark*).
 
 ## Alex
 
@@ -94,10 +92,6 @@ this fixture is `one-off`, so the column is shown here for the fixture's own
 readability and carries the same value throughout. The tier is a structural priority
 label, never a weight, and nothing here scores it.
 
-**Derived**
-
-- **Documents:** unknown — no passport country on file · checked 2026-08-29
-
 ## Robin
 
 **Source:** `travelers/robin.md`
@@ -118,10 +112,6 @@ label, never a weight, and nothing here scores it.
 | Watch a sunset from a rooftop | wish | one-off |
 | Hear live fado | nice-to-have | one-off |
 
-**Derived**
-
-- **Documents:** unknown — no passport country on file · checked 2026-08-29
-
 ## Sam `[OPERATOR-PROVIDED]`
 
 **Source:** none — no profile was filed. Needs supplied by the operator and marked as
@@ -140,15 +130,6 @@ such; this entry is the **fallback branch**, not a projection.
 absent profile *unknown* rather than *no constraints*. So Sam contributes **no** rows
 to `outputs/satisfaction-metrics.md` § *Desire-coverage*, and the absence is recorded
 here rather than inferred from an empty table there.
-
-**Derived**
-
-- **Documents:** unknown — no passport country on file · checked 2026-08-29
-
-  The profile-less form. A traveller with no filed profile still carries the line, so a
-  consumer reads *unknown* rather than *nothing required* — the same rule that makes an
-  absent profile *unknown* rather than *no constraints*. It is the declared absence, not
-  a derived set, which is why it is stated here where a real value would not be.
 
 This entry is **`[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`.** Sam is a party member
 who has simply not filed a profile yet, so the entry is a placeholder for a source

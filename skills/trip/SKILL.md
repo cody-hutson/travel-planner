@@ -3,7 +3,7 @@ name: trip
 description: Plan, research, check, replan or reorder a trip, capture ideas, build its site, validate its artifacts, report where it stands. The entry point.
 argument-hint: status|plan|replan|reorder|research|check|ideas|site|schema
 disable-model-invocation: true
-allowed-tools: Bash(ls:*), Bash(grep:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/validate-artifacts.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/check-round-trip.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/project-traveler-data.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/inline-site-map.sh:*), Read, Task, Edit, Write, Bash(touch:*)
+allowed-tools: Bash(ls:*), Bash(grep:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/validate-artifacts.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/check-round-trip.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/project-traveler-data.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/place-traveler-answers.sh:*), Bash(${CLAUDE_SKILL_DIR}/../../scripts/inline-site-map.sh:*), Read, Task, Edit, Write, Bash(touch:*)
 disallowed-tools: [Bash(${CLAUDE_SKILL_DIR}/../../scripts/publish-trip-site.sh:*), Bash(bash:*), Bash(sh:*), NotebookEdit, Bash(curl:*), Bash(wget:*), WebFetch]
 ---
 
@@ -281,12 +281,39 @@ ${CLAUDE_SKILL_DIR}/../../scripts/project-traveler-data.sh --trip <slug>
 ```
 
 with `--data-root <trip.data_root>` appended. Its reads — `reference/data-architecture.md` § 5.6's
-fence, the trip directory, and `trips/<slug>/outputs/traveler-model.md`, or
-`trips/<slug>/travelers/*.md` where none is on file — are the dispatching verb's own. Pass it
+fence, the trip directory, and `trips/<slug>/outputs/traveler-model.md`, or, where none is on file,
+what the placing script below reads — are the dispatching verb's own. Pass it
 through verbatim: never quote, summarise or write it to any file. Exit 0 and 3 are passed as
-printed; on any other outcome, a refused run included, relay it, dispatch nothing, and pass no
+printed, and what the script writes on stderr is shown to the operator on those too; on any other
+outcome, a refused run included, relay it, dispatch nothing, and pass no
 traveller file in its place. The dispatch tells the agent to open no
 `outputs/traveler-model.md`, `travelers/` file or `people/` record itself.
+
+**The traveller model.** `reference/model-rebuild.md` says how it is rebuilt and when a step may
+be given it. A verb that rebuilds it runs that file's § *The rebuild*, whole and in its order. A
+verb that dispatches an agent which reads it, and rebuilds nothing, takes § *Before a step is given
+the model* first: on `older`, or where the script stops, it dispatches nothing, shows the message
+and names `/trip-record travelers`. The commands are these, each with `--data-root <trip.data_root>`
+appended:
+
+```
+${CLAUDE_SKILL_DIR}/../../scripts/place-traveler-answers.sh --trip <slug>
+${CLAUDE_SKILL_DIR}/../../scripts/place-traveler-answers.sh --trip <slug> --model
+${CLAUDE_SKILL_DIR}/../../scripts/place-traveler-answers.sh --trip <slug> --model --since <n>:<n>
+```
+
+The first prints what each traveller answered. That goes into one dispatch, as that file says,
+and is never shown, quoted, summarised or written to any file. The last is step 4 of a rebuild,
+with the two numbers its step 1 printed for it. What any of them writes on stderr is shown to
+the operator, in its own words, on every run. On a trip with an older model the first stops
+once, and is run again with `--looked` when the operator has read what it shows and says to go
+on. Their reads are the dispatching verb's own: the trip's `travelers/*.md`, the person record
+each names and the survivor of a merged one, `trips/<slug>/outputs/traveler-model.md`,
+`reference/data-model.md`, § 5.6 of `reference/data-architecture.md`,
+`scripts/intake-form-lines.txt`, `scripts/passport-words.txt`, and the schemas of the two forms
+and the model. Every dispatch but the documents step's tells the agent to open no `travelers/`
+file, `people/` record or `outputs/traveler-documents.md`, and no `outputs/validation-report.md`
+that this run did not write.
 
 **Derived-state freshness — this file's relations, and which verbs observe them.** The
 contract's last gate is evaluated **after** resolution, never changes `trip.resolution`, and
@@ -702,10 +729,12 @@ written because `Current mode` and `Mode notes` are replaced in one act and the 
 re-read it for the trip's mode or destination — the record block above carries both by value.
 Its other reads are the traveller projection's reads (§ *Standing clause*), for the hub. Every other artifact under
 `trips/<slug>/outputs/` is read by the agents that consume it, and a read here would give the
-itinerary a second reader with no write to justify it. **Agent reads, attributed:** enrichment's reconciler reads `trips/<slug>/travelers/*.md`,
-`<store-root>/people/<person-id>.md`, the durable record a file's `person:` line references,
-and the survivor where that record is a `merged-into:` stub, `trips/<slug>/trip-context.md`
-and `trips/<slug>/outputs/traveler-model.md`, the model it is
+itinerary a second reader with no write to justify it. **Agent reads, attributed:** the documents step
+reads `trips/<slug>/travelers/*.md`, `<store-root>/people/<person-id>.md`, the durable record a
+file's `person:` line references, and the survivor where that record is a `merged-into:` stub,
+`trips/<slug>/trip-context.md` and `trips/<slug>/outputs/traveler-documents.md`, the file it is about to
+replace; enrichment's reconciler is given the placed answers and reads `trips/<slug>/trip-context.md`
+and, where the script calls it `current`, `trips/<slug>/outputs/traveler-model.md`, the model it is
 about to replace, read before it rebuilds it, for the `[THIRD-PARTY]` entry and each stand-in it
 carries forward, and `trips/<slug>/outputs/traveler-presence.md`, read
 before it rebuilds that file so the rebuild can say what will not survive it; its research role and
@@ -719,8 +748,8 @@ reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/travele
 `trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
 `trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** enrichment twice — its reconciler role, then its research role and setup seed,
-given `trips/<slug>/trip-context.md` and nothing else, not `trip-log.md` — then the spokes
-§ *Modes* admits for the resolved mode, the hub, and the validator where that mode runs it —
+given `trips/<slug>/trip-context.md` and nothing else, not `trip-log.md` — with the documents step
+ahead of the first of the two, then the spokes § *Modes* admits for the resolved mode, the hub, and the validator where that mode runs it —
 each in the role or roles its roster row states, each writing exactly the file or files that
 row names and nothing else.
 **Non-interactive: the standing clause's *run nobody can answer*.**
@@ -732,7 +761,11 @@ condition that admits each member, so the announcement names the mode, names eac
 names the members § *Modes* withholds at that mode. Enrichment's entry names each role its
 roster row states, and names `trips/<slug>/outputs/traveler-model.md` and
 `trips/<slug>/outputs/traveler-presence.md` as the files its reconciler role rebuilds, so a run
-that refreshes them says so before its first dispatch. **The reconciler leg returns what its
+that refreshes them says so before its first dispatch. The documents step and the reconciler are
+steps 2 and 3 of `reference/model-rebuild.md` § *The rebuild*, and its step 4 decides whether the
+chain goes on. Where the reconciler did not write both its files, or leaves a model that is not
+`current`, the chain halts there: no spoke, no hub and no validator is dispatched, whatever model is
+on file, and the operator is told what is not taken in. **The reconciler leg returns what its
 rebuild of the presence file did not keep** — every line whose value changed, outgoing then
 incoming, and every entry it removed, by its heading and with its lines, or that it created the
 file — stated before its own write; render it once that leg returns.
@@ -742,8 +775,8 @@ operator gave for a traveller — with what it holds and what ended it (`agents/
 § *Missing or blank profile*), and each row or line of `## Group` it says holds a need, by its
 place: render those with it, say what changes one as `/trip-record travelers` does, and where it
 names none, say nothing of it. Where the reconciler asks which row an entry is, it has written
-nothing: show the question the same way, and send the answer with the next dispatch.
-In a run nobody can answer this is a report and adds no stop
+nothing, so the chain halts as above: show the question the same way, and send the answer with the
+next dispatch. In a run nobody can answer, what it names is a report and adds no stop
 (`reference/adr/ADR-049-what-a-rebuild-owes.md` Decision 4). **The dispatch carries the
 operator's stand-in:** each need and desire the operator states, corrects or takes back in this
 run for a traveller the roster names whose entry does not carry `[THIRD-PARTY]` goes to the
@@ -815,10 +848,8 @@ and, on a run that dispatches the reconciler, the `## Update signals [DERIVED]` 
 `traveler-model.md` alone, immediately after that leg. That block names a field and never its
 value (`agents/00-enrichment.md` § *Profile-change detection*). Beyond that mode test, on a run
 whose chain reaches the hub, it takes the traveller projection's reads (§ *Standing clause*), for the hub.
-**Agent reads, attributed:** enrichment, where a changed profile is what triggered the run, reads
-`trips/<slug>/travelers/*.md`, `<store-root>/people/<person-id>.md`, the durable record a
-file's `person:` line references, and the survivor where that record is a `merged-into:` stub,
-`trips/<slug>/trip-context.md` and `trips/<slug>/outputs/traveler-model.md`, the model it is
+**Agent reads, attributed:** on a run that rebuilds the model, the documents step and enrichment's
+reconciler read what `plan`'s line gives for each, `trips/<slug>/outputs/traveler-model.md`, the model it is
 about to replace, read for the reason `plan`'s line gives, and `trips/<slug>/outputs/traveler-presence.md`, read before it rebuilds that
 file; each affected spoke reads `trips/<slug>/trip-context.md`,
 `trips/<slug>/trip-log.md`, `trips/<slug>/outputs/traveler-model.md` and its own accumulated
@@ -829,8 +860,8 @@ reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/travele
 `trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
 `trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** enrichment where a changed profile is what triggered the run, in its reconciler
-role, writing `trips/<slug>/outputs/traveler-model.md` and `trips/<slug>/outputs/traveler-presence.md`
-and surfacing what that rebuild did not keep, and carrying the stand-in, as `plan`'s section
+role, with the documents step ahead of it, writing `trips/<slug>/outputs/traveler-model.md` and
+`trips/<slug>/outputs/traveler-presence.md` and surfacing what that rebuild did not keep, and carrying the stand-in, as `plan`'s section
 states; the spokes the coupling
 conditions admit, the hub and the validator — each in the role its roster row states, each
 writing exactly the file or files that row names.
@@ -884,7 +915,12 @@ or the status-integrity guarantee unaudited. The announcement names the floor as
 
 **The reconciler leg.** A changed profile is what the operator states in this run's argument
 text. Nothing here looks for one, so a run that states none dispatches no reconciler, whatever
-the traveller files hold. Where one is stated, the reconciler runs first, ahead of any spoke.
+the traveller files hold — with one exception. This verb asks first what the model on file is
+(§ *Standing clause*, *The traveller model*), and an older one is rebuilt whether or not a change
+is stated, because no spoke and no hub may be given it. Where a change is stated or the model is
+older, the reconciler runs first, ahead of any spoke, as `reference/model-rebuild.md` § *The
+rebuild* orders it, and where its step 4 does not let the run go on, no spoke, no hub and no
+validator is dispatched, and no mode is written.
 
 **The mode.** The value is `ITERATION`: an existing plan the user wants changes to, with a
 changed-profile delta among § *Modes*' triggers. So the write needs a plan,
@@ -921,7 +957,7 @@ from either, so these are branches the verb enters rather than sentences it carr
 | what this run found | why nothing is observable | what the run names |
 |---|---|---|
 | no spoke admitted and no changed profile stated | the floor runs alone, so this run produced no artifact of its own before the hub leg | `/trip-record mode` |
-| no spoke admitted, a changed profile stated, and no qualifying line in a model the reconciler leg wrote | the reconciler ran, but its artifact shows no change for the hub to recover from: no composed value moved, an earlier reconcile already took the change in, the leg stopped or declined its write, or the lines are all a journey facet or `PROFILE MISSING` | `/trip-record mode`, and that where an earlier reconcile took the change in, its signal is gone until the next change, because this run's reconcile rebuilt the model without it; where the leg stopped or declined its write, say so, since no model was rebuilt and an earlier signal may still stand |
+| no spoke admitted, a changed profile stated, and no qualifying line in a model the reconciler leg wrote | the reconciler ran, but its artifact shows no change for the hub to recover from: no composed value moved, an earlier reconcile already took the change in, or the lines are all a journey facet or `PROFILE MISSING` | `/trip-record mode`, and that where an earlier reconcile took the change in, its signal is gone until the next change, because this run's reconcile rebuilt the model without it; where the model on file was an older one, that the rebuild had nothing to compare with, so a changed need this run rests on shows no signal and the mode is the operator's to set |
 | no `outputs/final-itinerary.md` on file when this run started, shown absent, not refused | `ITERATION` is an existing plan being changed, and there is none: the hub's patch and both recovery behaviours compare against a prior version | `/trip plan`, and `/trip-record mode` for a transition only the operator can state |
 
 Where more than one row holds, the lowest governs, because the plan is what the write needs
@@ -963,7 +999,8 @@ validator reads the itinerary the hub produced, `trips/<slug>/outputs/traveler-m
 `trips/<slug>/outputs/traveler-presence.md`, `trips/<slug>/outputs/event-status.md` and
 `trips/<slug>/outputs/transport-brief.md`.
 **Dispatches** transport, scheduling, the hub and the validator — each in the role its roster
-row states, each writing exactly the file or files that row names.
+row states, each writing exactly the file or files that row names. It asks first what the model on
+file is, and on an older one dispatches nothing (§ *Standing clause*, *The traveller model*).
 **Non-interactive: the standing clause's *run nobody can answer*.**
 
 **The chain: `transport → scheduling → hub → validator`.** Each link precedes the next because
@@ -1018,7 +1055,7 @@ because this chain reaches the hub; only `planned` events move.
 **Reads:** the rows of `reference/data-architecture.md` § 1.1's class table, taken with `Read`
 over a line range from its `### 1.1 ` heading and never the whole file, which the agent key is
 derived from; and `agents/<name>.md` — the prompt of the spoke the agent key selects, the path
-taken from that spoke's own row in `CLAUDE.md`'s roster. It reads nothing else: not
+taken from that spoke's own row in `CLAUDE.md`'s roster. Beyond the question below it reads nothing else: not
 `trip-context.md`, whose mode and destination the record block already carries by value, and
 nothing under `trips/<slug>/outputs/` — the spoke reads its own accumulated output file and
 appending to it is the spoke's write, not this verb's. **Agent reads, attributed:** the spoke
@@ -1030,7 +1067,8 @@ spokes more: `agents/03-scheduling.md` also declares, in `ITERATION` and `RESEQU
 is the spoke's, not this verb's, so it is cited rather than closed here — a spoke's reads are
 read from its prompt at dispatch time.
 **Dispatches** that one spoke, in the role its roster row states, appending to exactly the
-file its `researched` class names.
+file its `researched` class names. It asks first what the model on file is, and on an older one
+dispatches nothing (§ *Standing clause*, *The traveller model*).
 **Non-interactive: the standing clause's *run nobody can answer*.**
 
 **The agent key.** Positional — the first token of the argument string, ASCII-case-folded —
@@ -1094,7 +1132,8 @@ the current itinerary, the constraint set in `trips/<slug>/trip-context.md`,
 `trips/<slug>/outputs/transport-brief.md` and `trips/<slug>/outputs/event-status.md`, which it never writes. **Dispatches** the validator alone, in the role its roster row states. **The
 dispatch names no output path and instructs the validator, in terms, to write neither of the
 two files its own prompt declares** — `outputs/validation-report.md` and
-`outputs/satisfaction-metrics.md` — **and to return its findings in the response instead.**
+`outputs/satisfaction-metrics.md` — **and to return its findings in the response instead.** It asks first what the model on file is,
+and on an older one dispatches nothing (§ *Standing clause*, *The traveller model*).
 **Non-interactive: the standing clause's *run nobody can answer*.**
 
 **No output path, on purpose — and the dispatch has to say so.** § Step 1 states this audit
@@ -1143,33 +1182,34 @@ so the per-event status bound does not quantify over it.
 
 ## ideas
 
-**Reads:** `agents/<name>.md` — the Destination Ideation prompt and the Enrichment prompt, each
+**Reads:** `agents/<name>.md` — the Destination Ideation, Enrichment and Documents prompts, each
 path taken from its own row in `CLAUDE.md`'s roster; and the traveller projection's reads
 (§ *Standing clause*), for the ideation agent, taken once the reconcile below has written the
 model. It reads nothing else: not `trip-context.md`, whose mode and destination the record block
 already carries by value, and not the shortlist, which is the agent's to write and this verb
-never reads back. **Agent reads, attributed:** the enrichment agent, in its reconciler role,
-reads what `skills/trip-record/SKILL.md` § `travelers` declares for that role, cited rather than
-re-derived — `trips/<slug>/travelers/*.md`, `<store-root>/people/<person-id>.md`, the record a
-file's `person:` line references, and the survivor where that record is a `merged-into:` stub,
+never reads back. **Agent reads, attributed:** the documents step and the enrichment agent, in its
+reconciler role, read what `skills/trip-record/SKILL.md` § `travelers` declares for each, cited
+rather than re-derived: for the second, the placed answers it is given,
 `trips/<slug>/trip-context.md`, `outputs/traveler-model.md`, the model it is about to replace, read
 for the reason `travelers`'s line gives, and `outputs/traveler-presence.md`, the presence file it
 is about to replace; the ideation agent reads the traveller
 projection for the group's leanings, `trips/<slug>/trip-context.md` for the dates and party, and
 the frontmatter of `trips/<slug>/outputs/destination-shortlist.md`, read before it is replaced.
 **Dispatches, in this order:** Enrichment, in its reconciler role and never the `[ENRICH]`
-research role, writing `outputs/traveler-model.md` and `outputs/traveler-presence.md`; then
+research role, writing `outputs/traveler-model.md` and `outputs/traveler-presence.md`, with the
+documents step ahead of it, as `reference/model-rebuild.md` § *The rebuild* orders them; then
 Destination Ideation, in the role its roster row states, writing
 `outputs/destination-shortlist.md` alone. That artifact is `rebuilt-each-synthesis`: on a
 re-run the agent replaces it with the current ranking rather than appending to it.
 **The reconcile runs on every invocation**, so the shortlist ranks the answers on file now,
 whether a traveller gave them on this trip's form or on the lasting record that form references.
-Where the reconcile does not complete, the chain halts there and ideation is not dispatched.
+Where the reconciler did not write both its files, or leaves a model that is not `current`, step 4 of
+that rebuild halts the chain there and ideation is not dispatched.
 **Non-interactive: the standing clause's *run nobody can answer*.**
 
 **The announcement.** This verb dispatches more than one agent, so the standing clause's
-announcement binds it, before the first dispatch: the set is the enrichment agent in its
-reconciler role and then Destination Ideation, each admitted unconditionally; no coupling condition is evaluated; no
+announcement binds it, before the first dispatch: the set is the documents step, the enrichment
+agent in its reconciler role and then Destination Ideation, each admitted unconditionally; no coupling condition is evaluated; no
 mode transition is expected and none is written; and the per-event status bound does not apply,
 because the chain does not reach the hub.
 
@@ -1181,9 +1221,8 @@ planning verb for that block: this state holds no plan, so the `/trip replan` th
 table names for a changed need, desire or window is one this state refuses, and a `PROFILE
 MISSING` entry still names `/trip-record profile <name>`. Say once that a change this reconcile
 takes in will not signal again, because a later reconcile reads its changes against the model
-this one wrote. And say that each traveller's `Documents:` line reading `unknown`, with its
-`VERIFY` note, is expected while no destination is recorded: the reconciler derives that line
-from `## Destination`.
+this one wrote. And say that the documents step's reply calling each traveller's papers `unknown`
+is expected while no destination is recorded: it works them out from `## Destination`.
 
 **Why the row's destination cell reads `UNDECIDED`.** A decided destination means the ideation
 question is already answered, and running the pipeline anyway spends it re-ranking a settled

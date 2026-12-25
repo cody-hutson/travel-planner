@@ -348,6 +348,8 @@ name: Artifact schema
 #        forms and person records under its question and its side, holds back and names by number
 #        every line that is neither an answer nor the form's own, and stops with empty stdout
 #        where it cannot tell which is which
+#        And it tells what the traveller model on file is, hands on of an older one only what the
+#        organizer gave, and each verb that gives an agent the model rebuilds it or asks first
 #   RN   the roster edit's approver notice: § `group` reads the approver declaration on a removal,
 #        says before the echo whether it still names the removed row's key, asks nothing and writes
 #        neither sidecar, and names it in its closing note; the charter's Step 2 row restates the

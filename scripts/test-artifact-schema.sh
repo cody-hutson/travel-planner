@@ -39344,9 +39344,30 @@ fi
 #        with no script edit, the passport row taken off lets it through, no row at all stops, and
 #        each § 5.6 `field` selector a form asks under has its row
 #   PA8  --count prints fixed words and whole numbers alone
-#   PA9  no verb and not the reconciler's prompt names it: the projection alone runs it, where no
-#        model is on file. The change that connects it replaces this arm with one that grades the
-#        connection.
+#   PA9  the connection (#2798): both skills are granted it, every section of theirs whose agents
+#        read the traveller model says that it rebuilds the model or asks first what it is, and the
+#        reconciler's prompt opens no form
+#   PA10 what the model on file is: current, older or none, over each way a mark can be wrong and
+#        each shape of a line that opens with a kept-out label; and over the example trips' own
+#   PA11 an older model, whole: the run stops once, nothing handed on, with the account of every line in
+#        that stop, byte for byte; and after the organizer has looked, what is handed on. Run again with
+#        a fault planted at each fate a line can have, and red each time
+#   PA12 a model that cannot be read through, or that a newer engine wrote, stops the run each time
+#   PA13 every shape of line, alone and before every other, in each kind of entry, in nobody's and at the
+#        end of a section of the engine's own, under needs and under desires, and set in under a label that
+#        is a list item: handed on or shown whole; and with a word of scripts/passport-words.txt, or
+#        belonging to such a line, told by its number and never printed. Run again with a fault planted at
+#        what belongs to such a line, and at where that label speaks and ends
+#   PA14 the sentences that this rests on and that no script holds: step 4 of the rebuild, for every
+#        verb, and what the documents step and the model step may open, write and say; each with a copy
+#        that lacks it
+#   PA15 its control for the worst of them: a plan that goes on whatever step 4 reads
+#   PA16 that a rebuild wrote both its files, by the file system's time and not by the word of the step:
+#        both written, one, the other, and neither. Run again with times that say nothing
+#   PA17 beside PA11, the entry of somebody who was erased: where its heading has no organizer's mark, a
+#        list label with that mark, and what is indented under it, are told by their numbers and do not
+#        cross, while a bold block with the mark does; where the heading has the mark, both cross. Run
+#        again with the mark on the list label read in the first entry too
 # Every arm is a chain, one condition and one message a branch, PASS on the last `else` only.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
@@ -39651,6 +39672,8 @@ fi
 # ── PA8
 pat_trip count
 printf '%s\n' '---' 'person: psn-9f9f' '---' '# Zzname' 'zzstray' '## Getting there & back' "- **$PAT_W:** ZZVALUE" '- **Leaving from:** Zzcity' > "$PAT_D/trips/t/travelers/zzfile.md"
+mkdir -p "$PAT_D/trips/t/outputs"; printf '%s\n' '---' 'schema-version: 1' '---' '## Zzfile' "- $PAT_W: ZZVALUE" > "$PAT_D/trips/t/outputs/traveler-model.md"
+mkdir -p "$PAT_D/trips/zztrip/outputs"; printf '%s\n' '---' 'schema-version: 1' '---' '## Zzguest `[OPERATOR-PROVIDED]`' '- **Pace:** ZZVALUE' > "$PAT_D/trips/zztrip/outputs/traveler-model.md"
 mkdir -p "$PAT_D/trips/zztrip/travelers" "$PAT_D/trips/zzbad/travelers"; : > "$PAT_D/trips/zzbad/travelers/zz.md"
 PAT_C="$(pa_count "$ROOT" "$PAT_D" 2>&1)"
 PAT_CB="$(LC_ALL=C grep -v -x -E '[a-z-]+: [0-9]+' <<<"$PAT_C")"
@@ -39666,21 +39689,476 @@ else
 fi
 
 # ── PA9
-# pat_callers <tree> — every file of the verbs and the reconciler's prompt that names the script.
-pat_callers() { find "$1/skills" "$1/agents/00-enrichment.md" -type f -exec grep -l 'place-traveler-answers' {} + 2>/dev/null; }
-mkdir -p "$PAT_FX/tree/skills/trip" "$PAT_FX/tree/agents"; cp "$ROOT/agents/00-enrichment.md" "$PAT_FX/tree/agents/"
-printf 'scripts/place-traveler-answers.sh\n' > "$PAT_FX/tree/skills/trip/SKILL.md"
-if [ ! -s "$ROOT/agents/00-enrichment.md" ] || [ ! -d "$ROOT/skills" ]; then
-  FAIL "PA9: the verbs or the reconciler's prompt could not be read"
-elif [ -z "$(pat_callers "$PAT_FX/tree")" ]; then
-  FAIL "PA9: CONTROL — a copy whose verb names the script reads as naming it nowhere"
-elif [ -n "$(pat_callers "$ROOT")" ]; then
-  FAIL "PA9: a verb or the reconciler's prompt names scripts/place-traveler-answers.sh, and this arm still says none does. The change that connects it replaces this arm: $(pat_callers "$ROOT" | sed "s|^$ROOT/||" | tr '\n' ' ')"
+# pat_unwired <tree> — `n <count>`, the sections of the two skills whose agents read the traveller
+# model, then each of them that neither rebuilds it nor asks first what it is; and each skill that
+# is not granted the script.
+pat_unwired() {
+  LC_ALL=C awk '
+    function flush() {
+      if (index(t, "traveler-model.md") && (index(t, "Agent reads, attributed:") || index(r, "agents/00-enrichment.md"))) {
+        n++; if (!index(t, "asks first what the model on") && t !~ /reference\/model-rebuild\.md|step 3 of the rebuild/) print skill " " sec
+      }
+      t = r = ""
+    }
+    FNR == 1 { flush(); skill = FILENAME; sub(/\/SKILL\.md$/, "", skill); sub(/^.*\//, "", skill); fence = 0; granted[skill] = 0 }
+    /^allowed-tools:/ && index($0, "/scripts/place-traveler-answers.sh:*)") { granted[skill] = 1 }
+    /^```/ { fence = !fence }
+    !fence && /^## / { flush(); sec = $2 }
+    { t = t " " $0; reads = /^\*\*Reads:\*\*/ || (reads && NF); if (reads) r = r " " $0 }
+    END { flush(); print "n " n + 0; for (k in granted) if (!granted[k]) print k " is not granted the script" }
+  ' "$1/skills/trip/SKILL.md" "$1/skills/trip-record/SKILL.md" 2>/dev/null
+}
+mkdir -p "$PAT_FX/tree/skills/trip" "$PAT_FX/tree/skills/trip-record"
+sed 's/asks first what the model on/reads the model on/' "$ROOT/skills/trip/SKILL.md" > "$PAT_FX/tree/skills/trip/SKILL.md"
+sed 's/^allowed-tools:.*/allowed-tools: Read/' "$ROOT/skills/trip-record/SKILL.md" > "$PAT_FX/tree/skills/trip-record/SKILL.md"
+PAT_U="$(pat_unwired "$ROOT")"; PAT_UN="$(sed -n 's/^n //p' <<<"$PAT_U")"
+PAT_C="$(pat_unwired "$PAT_FX/tree" | sed '/^n /d' | LC_ALL=C sort | tr '\n' ';')"
+PAT_EN="$(LC_ALL=C awk '/^\*\*You open none of them\.\*\*/ { a++ } index($0, "`scripts/place-traveler-answers.sh`") { b = 1 }
+  END { print a + 0, b + 0 }' "$ROOT/agents/00-enrichment.md" 2>/dev/null)"
+if [ "${PAT_UN:-0}" -lt 10 ]; then
+  FAIL "PA9: ${PAT_UN:-0} section(s) of the two skills were read as giving an agent the traveller model, where 10 are owed at the least, so the reading is broken"
+elif [ "$PAT_U" != "n $PAT_UN" ]; then
+  FAIL "PA9: a verb gives an agent the traveller model without rebuilding it or asking first what it is, or a skill may not run the script: $(sed '/^n /d' <<<"$PAT_U" | tr '\n' ';')"
+elif [ "$PAT_C" != 'trip check;trip reorder;trip research;trip-record is not granted the script;' ]; then
+  FAIL "PA9: CONTROL — with the question taken out of the /trip verbs that ask it, and the grant out of /trip-record, on a copy, the reading is '$PAT_C'"
+elif [ "$PAT_EN" != '1 1' ]; then  # a shell test, never a command: no absent reader can reach PASS (MD2)
+  FAIL "PA9: agents/00-enrichment.md no longer says that the reconciler opens no form, or no longer names the script its answers come from"
 else
-  PASS "PA9: no verb and not the reconciler's prompt names scripts/place-traveler-answers.sh. CONTROL: a copy whose verb names it is found"
+  PASS "PA9: both skills are granted the script, each of the $PAT_UN sections whose agents read the traveller model rebuilds it or asks first what it is, and the reconciler's prompt opens no form. CONTROL: three verbs that do not ask, and a skill without the grant, are named on a copy"
 fi
 
-if [ "$PAT_LOADED" -eq 1 ]; then PAT_D="$PAT_FX/exact"; md_flips pa_place_file 'PA2' pat_pa2; fi
+# ── PA10
+# pat_model <mark line, or nothing> <body line>… — the model of the trip in PAT_D.
+pat_model() {
+  mkdir -p "$PAT_D/trips/t/outputs"
+  { printf '%s\n' '---' 'artifact: outputs/traveler-model.md' "schema-version: ${PAT_V:-1}"; [ -z "$1" ] || printf '%s\n' "$1"; shift; printf '%s\n' '---' '' '# Traveler Model [DERIVED]' '' "$@"; } > "$PAT_D/trips/t/outputs/traveler-model.md"
+}
+# pat_take [looked] — PA_MOUT and what the organizer is told of the model, in this process.
+pat_take() { pat_run 2>/dev/null; PA_CAUSE=""; pa_model "$ROOT" "$PAT_D/trips/t" "${1:-}"; PAT_RC=$?; PAT_ERR="$PA_MREPORT"; [ "$PAT_RC" -eq 0 ] || PAT_ERR="$PA_REPORT"; }
+pat_new() { pat_trip "$1"; printf '# Rowan\n' > "$PAT_D/trips/t/travelers/rowan.md"; }
+PAT_K='written-from: placed-answers'
+PAT_STATES=(   # <what> | <state> | <mark line> | <body line>
+  "the mark, and nothing kept out|current|$PAT_K|- Need: a lift"
+  "no mark|older||- Need: a lift" "another value|older|written-from: forms|- Need: a lift" "a quoted value|older|written-from: \"placed-answers\"|- Need: a lift"
+  "the mark twice|older|$PAT_K"$'\n'"$PAT_K|- Need: a lift" "the mark under the block|older||$PAT_K"
+  "a pasted answer|older|$PAT_K|- **$PAT_W:** PAV" "a pasted answer, no bullet|older|$PAT_K|$PAT_W PAV" "a pasted row|older|$PAT_K|  * $PAT_W number - PAV"
+  "a documents line|older|$PAT_K|- **Documents:** PAV" "the word inside a sentence|current|$PAT_K|- Need: a queue for the $PAT_W desk, sitting down"
+)
+pat_pa10() {
+  local bad="" n=0 s w want m b
+  for s in "${PAT_STATES[@]}"; do
+    n=$((n + 1)); w="${s%%|*}"; s="${s#*|}"; want="${s%%|*}"; s="${s#*|}"; m="${s%%|*}"; b="${s#*|}"
+    pat_new "model-$n"; pat_model "$m" '## Rowan' "$b"
+    PA_MSTATE=""; pat_take looked
+    [ "$PAT_RC $PA_MSTATE" = "0 $want" ] || bad="$bad [$w: '$PAT_RC $PA_MSTATE', not '0 $want']"
+    case "$PA_MOUT$PAT_ERR" in *PAV*) bad="$bad [$w: the value is on a stream]" ;; esac
+  done
+  pat_new model-none; PA_MSTATE=""; pat_take
+  [ "$PAT_RC $PA_MSTATE" = '0 none' ] || bad="$bad [no file: '$PAT_RC $PA_MSTATE', not '0 none']"
+  for s in 'data-architecture-demo current' 'erasure-reach-demo current' 'archived-trip-demo older'; do
+    PA_OUT=""; PA_MSTATE=""; pa_model "$ROOT" "$ROOT/examples/${s% *}" looked
+    [ "$? $PA_MSTATE" = "0 ${s#* }" ] || bad="$bad [examples/${s% *}: '$PA_MSTATE', not '${s#* }', or it does not go on]"
+  done
+  if [ "$n" -lt 11 ]; then
+    FAIL "PA10: $n model(s) were tried, where 11 are owed"
+  elif [ -n "$bad" ]; then
+    FAIL "PA10: the model on file is not told for what it is:$bad"
+  else
+    PASS "PA10: each of $n made-up models, no model, and the three example trips' own read as they are: only a mark set once, in the block, in the one spelling, over a body with no line that opens with a kept-out label, reads current; and each goes on once the organizer has looked"
+  fi
+}
+pat_pa10 2>/dev/null
+
+# ── PA11
+pat_trip older
+printf '%s\n' '# Rowan' '## Desires' '- **Desire:** the flower market' > "$PAT_D/trips/t/travelers/rowan.md"
+pat_model '' '**Needs:** no oysters for anybody' '' '## Rowan' '' "- **$PAT_W:** Zorvanian PAV1" '- **Documents:** visa — obtain PAV2 · checked 2026-01-02' '' '**Needs**' '' '- no shellfish, with a pen' 'in the hand bag' "- needs a chair at the $PAT_W desk PAV3" '' '**Desires**' '' '- the flower market' '' '**Derived**' '' '- **Pace:** slow' '- **Needs:** `[OPERATOR-PROVIDED]` a wide bed' '  - by the window' '' \
+  '**Stand-in needs** `[OPERATOR-PROVIDED]`' '' '- no lifts' '' \
+  '## Aspen `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`' '' '**Source:** the organizer' '' '**Needs**' '' '| Need | Category |' '|---|---|' '| cannot climb stairs | mobility |' '' "- **$PAT_W:** see below" '  - Zorvanian PAV4' '- a senior citizen' '' '**Desires**' '' 'a river walk' '' '**Derived**' '' '- **Pace:** slow' '' \
+  '## Birch' '' '> PROFILE MISSING' '' '- Need: insulin, kept cold' '' \
+  "## Cedar, on a Zorvanian PAV5 $PAT_W \`[OPERATOR-PROVIDED]\`" '' '- Need: shade at noon' '' \
+  '## Update signals [DERIVED]' '' '- Desires: Rowan now wants the pier' '' '**Needs:** no nuts for anybody' "- and one $PAT_W, Zorvanian PAV6"
+PAT_WANT='<!-- the traveller model this run replaces: older. Do not open it. What the organizer gave in it for a need or a wish follows, word for word, every line indented -->
+    ## Rowan
+    **Stand-in needs** `[OPERATOR-PROVIDED]`
+    - **Needs:** `[OPERATOR-PROVIDED]` a wide bed
+      - by the window
+    - no lifts
+    ## Aspen `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
+    **Needs**
+    | Need | Category |
+    |---|---|
+    | cannot climb stairs | mobility |
+    **Desires**
+    a river walk
+    ## Cedar `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: shade at noon
+<!-- end of the older model: 3 entries kept -->'
+PAT_HEAD='outputs/traveler-model.md was written by an earlier version of the engine, which kept passport answers in it, so no planning step is given it.'
+PAT_TOLD="Kept, word for word, because you gave it:
+  Rowan, line 28-29, 33
+      - **Needs:** \`[OPERATOR-PROVIDED]\` a wide bed
+        - by the window
+      - no lifts
+  Aspen, line 41-43, 51
+      | Need | Category |
+      |---|---|
+      | cannot climb stairs | mobility |
+      a river walk
+  line 65
+      - Need: shade at noon
+Not kept, because that person's form has it in other words or not at all. Check that the form says each of these:
+  Rowan, line 17-18
+      - no shellfish, with a pen
+      in the hand bag
+Not kept: of somebody with no form, and without the mark of what you gave. Say again now what still holds:
+  Birch, line 61
+      - Need: insulin, kept cold
+Not kept: under Needs or Desires, and in nobody's own entry. Say again now what still holds, and for whom:
+  line 8
+      **Needs:** no oysters for anybody
+  line 71
+      **Needs:** no nuts for anybody
+Not kept, and not shown here: the line has a word such as passport, visa or documents, or belongs to one that has. A passport answer goes in that person's own form. If it is a need or a wish, say it again now:
+  Rowan, line 19
+  Aspen, line 45-47
+  line 72
+Not kept, and not shown here: what is neither a need nor a wish, in an entry you gave or of somebody with no form. Most of it is the planner's own. If you typed something there that still holds, say it again now:
+  Aspen, line 37, 53-55
+  Birch, line 57-59
+  line 63
+All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept"
+pat_pa11() {
+  local held
+  pat_take 2>/dev/null; held="$PAT_RC $PA_CAUSE, handed on: ${PA_MOUT:-nothing}"$'\n'"$PAT_ERR"
+  pat_take looked 2>/dev/null
+  if [ "$held" != "2 entry, handed on: nothing"$'\n'"$PAT_HEAD It is about to be written again, and nothing is written yet. Read this, say again what has to be kept, and then say to go on."$'\n'"$PAT_TOLD. (PA0)" ]; then
+    FAIL "PA11: an older model does not stop the run once in the words written out by hand, first at: $(diff <(printf '%s\n' "$PAT_TOLD") <(printf '%s\n' "$held" | sed 1,2d) | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_RC" -ne 0 ] || [ "$PA_MSTATE" != older ]; then
+    FAIL "PA11: with the organizer having looked, an older model was read as '$PAT_RC $PA_MSTATE', expected '0 older'"
+  elif [ "$PA_MOUT" != "$PAT_WANT" ]; then
+    FAIL "PA11: what an older model hands on differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_WANT") <(printf '%s\n' "$PA_MOUT") | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_ERR" != "$PAT_HEAD"$'\n'"$PAT_TOLD." ]; then
+    FAIL "PA11: once the organizer has looked, they are not told the same again"
+  else
+    PASS "PA11: an older model stops the run once, with nothing handed on and the whole account in that stop, byte for byte as written out by hand; once the organizer has looked, what they gave for a need or a wish goes on word for word, and the account is the same. Each fate a line can have is in it, and six $PAT_W values are on neither stream"
+  fi
+}
+# pat_fault <arm> <from> <to> <arm function> [args…] — the arm again, over a reading of the model with
+# that one fault planted in it: exactly one FAIL, no PASS.
+pat_fault() {
+  local id="$1" src out was; was="$(declare -f pa_model_read)"; src="$(lit_replace "$2" "$3" <<<"$was")"; shift 3
+  if [ -z "$src" ] || [ "$src" = "$was" ]; then FAIL "$id-CTL: the fault was not planted, because the text it changes is gone from pa_model_read"; return 0; fi
+  out="$(eval "$src"; md_probe pat_nothing "$@")"
+  if [ "$out" != '0 1' ]; then
+    FAIL "$id-CTL: with a fault planted in the reading the arm reports '$out' (PASS and FAIL), expected '0 1': it cannot see what it is for"
+  else
+    PASS "$id-CTL: with a fault planted in the reading the arm reports exactly one FAIL and no PASS"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa11   # and once for each fate, with the line that gives it changed
+  pat_fault PA11-CROSS 'f = "cross"' 'f = "place"' pat_pa11
+  pat_fault PA11-SHOW '? "show" : "loose"' '? "none" : "loose"' pat_pa11
+  pat_fault PA11-LOOSE '? "show" : "loose"' '? "show" : "rest"' pat_pa11
+  pat_fault PA11-OTHER '? "other" : kd[k]' '? "none" : kd[k]' pat_pa11
+  pat_fault PA11-ENGINE 'kind = "out"' 'kind = "loose"' pat_pa11
+  pat_fault PA11-END '&& !(id(lead) in res)' '&& 0' pat_pa11
+  pat_fault PA11-WORD 'f = none ? "none" : "word"' 'f = "cross"' pat_pa11
+  pat_fault PA11-PLACE '&& !gi[k]) ? "rest" : "place"' '&& !gi[k]) ? "rest" : "none"' pat_pa11
+  pat_fault PA11-REST '&& !gi[k]) ? "rest" : "place"' '&& !gi[k]) ? "place" : "place"' pat_pa11
+  pat_fault PA11-NONE 'held(trim(tx[k]), ky[k])' '0' pat_pa11
+  pat_fault PA11-MARK 'gi[n] = hand' 'gi[n] = give' pat_pa11
+fi
+
+# ── PA17
+pat_new erased
+pat_model '' '## per-1a2b `[ERASED]`' '' '- **Stand-in needs** [OPERATOR-PROVIDED]' '  - no lifts' '' '**Stand-in needs** `[OPERATOR-PROVIDED]`' '' '- a step-free way in' '' \
+  '## per-3c4d `[ERASED]` `[OPERATOR-PROVIDED]`' '' '- **Stand-in needs** [OPERATOR-PROVIDED]' '  - no shellfish' '' '**Stand-in needs** `[OPERATOR-PROVIDED]`' '' '- an aisle seat'
+PAT_EWANT='<!-- the traveller model this run replaces: older. Do not open it. What the organizer gave in it for a need or a wish follows, word for word, every line indented -->
+    ## per-1a2b
+    **Stand-in needs** `[OPERATOR-PROVIDED]`
+    - a step-free way in
+    ## per-3c4d `[ERASED]` `[OPERATOR-PROVIDED]`
+    **Needs**
+    - **Stand-in needs** [OPERATOR-PROVIDED]
+      - no shellfish
+    - an aisle seat
+<!-- end of the older model: 2 entries kept -->'
+PAT_ETOLD="$PAT_HEAD
+Kept, word for word, because you gave it:
+  line 15
+      - a step-free way in
+  line 19-20, 24
+      - **Stand-in needs** [OPERATOR-PROVIDED]
+        - no shellfish
+      - an aisle seat
+Not kept, and not shown here: what is neither a need nor a wish, in an entry you gave or of somebody with no form. Most of it is the planner's own. If you typed something there that still holds, say it again now:
+  line 10-11
+All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept."
+pat_pa17() {
+  pat_take looked 2>/dev/null
+  if [ "$PAT_RC" -ne 0 ] || [ "$PA_MSTATE" != older ]; then
+    FAIL "PA17: a model with two erased people was read as '$PAT_RC $PA_MSTATE', expected '0 older'"
+  elif [ "$PA_MOUT" != "$PAT_EWANT" ]; then
+    FAIL "PA17: what crosses of two erased people differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_EWANT") <(printf '%s\n' "$PA_MOUT") | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_ERR" != "$PAT_ETOLD" ]; then
+    FAIL "PA17: what the organizer is told of two erased people differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_ETOLD") <(printf '%s\n' "$PAT_ERR") | sed -n '1,4p' | tr '\n' ' ')"
+  else
+    PASS "PA17: in the entry of somebody erased whose heading has no organizer's mark, a list label with that mark and the line indented under it are told by their numbers and do not cross, while a bold block with the same mark does; in an erased entry whose heading has the mark, both cross"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa17; pat_fault PA17 'hand = kind != "gone" && (' 'hand = (' pat_pa17
+fi
+
+# ── PA12
+PAT_BAD=""; PAT_SN=0
+pat_halts() {   # pat_halts <what> <cause> — the model in PAT_D stops the run for that cause, looked at or not.
+  local how
+  PAT_SN=$((PAT_SN + 1))
+  for how in '' looked; do
+    PA_MOUT=x; pat_take "$how" 2>/dev/null
+    [ "$PAT_RC $PA_CAUSE" = "2 $2" ] || PAT_BAD="$PAT_BAD [$1: '$PAT_RC $PA_CAUSE', not '2 $2']"
+    case "$PAT_ERR" in *PAV*) PAT_BAD="$PAT_BAD [$1: the words of a line are shown]" ;; esac
+  done
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_new halt-newer; PAT_V=2 pat_model "$PAT_K" '## Rowan' '- PAV'; pat_halts 'a file a newer engine wrote' model
+  pat_new halt-empty; mkdir -p "$PAT_D/trips/t/outputs"; : > "$PAT_D/trips/t/outputs/traveler-model.md"; pat_halts 'an empty file' model
+  pat_new halt-cut; pat_model '' '## Aspen `[OPERATOR-PROVIDED]`' '' '**Needs**' '' '- a lift PAV'; pat_take looked 2>/dev/null; PAT_WHOLE="$PAT_RC"
+  PAT_READER="$(declare -f pa_model_read)"
+  eval "$(lit_replace 'print "z\t" z + 0' 'exit' <<<"$PAT_READER")"; pat_halts 'a reading cut short' uncounted
+  eval "$(lit_replace 'print "z\t" z + 0' 'print "z\t" z + 1' <<<"$PAT_READER")"; pat_halts 'a reading with a line that got no fate' uncounted
+  eval "$PAT_READER"
+fi
+if [ "$PAT_SN" -ne 4 ]; then
+  FAIL "PA12: $PAT_SN cause(s) were tried, expected exactly 4"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA12: a model that must stop the run did not, stopped it for another reason, or showed what a line says:$PAT_BAD"
+elif [ "$PAT_WHOLE" -ne 0 ]; then
+  FAIL "PA12: CONTROL — the same model read whole gives '$PAT_WHOLE', expected 0"
+else
+  PASS "PA12: a model a newer engine wrote, an empty one, a reading cut short and a reading in which a line got no fate each stop the run, whether or not the organizer has looked, so part of a model is never handed on as all of it. CONTROL: the same model read whole goes on"
+fi
+
+# ── PA13
+# Each shape a line can have: @ stands for a word no other line has, ~ for a line end. A shape with no
+# @ is there for what it does to the line after it.
+PAT_LINES='- @
+* @
+1. @
+- [ ] @
+- **@**
+- Mobility: @
+- Need: @
+- Need → Hard "a"; specific: @
+- Need (rest): a chair, @ and shade, @. Applies to: `Hard Constraints → "HC-1 — no stairs"`
+- an old lighthouse — @
+| an old lighthouse | @ |
+- Desire: @
+- a boat [@]
+@
+They said @, always.
+  @
+      @
+  - @
+*@*
+**@**
+**Mobility:** @
+### @
+### Needs of @
+**Needs:** @
+| dietary-health | @ |
+| Need | Category |
+|---|---|
+> @
+None. @
+*None recorded.* @
+- none
+—
+```~@~```
+<!-- @~@ -->
+[@](a.md)
+'
+# A line with a word of the list, and what belongs to it. PAV stands for its value.
+PAT_OWNED="- **$PAT_W:** PAV~  - PAV
+- **$PAT_W:** PAV~PAV
+- **$PAT_W:**~- PAV
+**$PAT_W**~~- PAV~~PAV
+### $PAT_W~~| PAV | PAV |~> PAV
+| PAV | $PAT_W |~|---|---|~| PAV | PAV |
+**Documents:** visa PAV~  - PAV
+- Nationality: PAV
+- she is a PAV national, and her e-Visa~  runs out PAV
+- a PAV citizen
+- an entry~  permit for PAV"
+pat_pa13() {
+  local f="$PAT_FX/shapes.md" got n
+  { printf '%s\n' "$PAT_LINES"; printf '=\n%s\n' "$PAT_OWNED"; } | LC_ALL=C awk '
+    function put(k, b, a, c,   n, i, l) {
+      print head[k] "\n\n" (k == 3 ? "**Stand-in " tolower(b) "** `[OPERATOR-PROVIDED]`" : "**" b "**") "\n"
+      l = a (c == "" ? "" : "~" c); n = split(l, p, "~")
+      for (i = 1; i <= n; i++) { while (index(p[i], "@")) sub(/@/, "zq" ++w "k", p[i]); print p[i] }
+      print ""
+    }
+    # The same lines set in under a label that is a list item. % stands for a word that is under none.
+    function under(k, lab, a, c,   n, i) {
+      print head[k] "\n\n" lab; n = split(a "~~" a, p, "~")
+      for (i = 1; i <= n; i++) if (p[i] != "") p[i] = "  " p[i]
+      p[++n] = c; for (i = 1; i <= n; i++) { while (index(p[i], "@")) sub(/@/, "zq" ++w "k", p[i]); while (index(p[i], "%")) sub(/%/, "zp" ++w "k", p[i]); print p[i] }
+      print ""
+    }
+    $0 == "=" { own = 1; next }
+    own { o[++no] = $0; next }
+    { s[++ns] = $0 }
+    END {
+      head[1] = "## Aspen `[OPERATOR-PROVIDED]`"; head[2] = "## Rowan"; head[3] = "## Rowan"; head[4] = "## Birch"
+      head[5] = "# Notes"; head[6] = "## Needs of everybody"; head[7] = "## Desire overlap\n\n- the pier: Rowan"
+      print "---\nschema-version: 1\n---\n"
+      for (k = 1; k <= 7; k++) for (b = 1; b <= 2; b++) {
+        t = (b == 1 ? "Needs" : "Desires")
+        for (i = 1; i <= ns; i++) { put(k, t, s[i]); for (j = 1; j <= ns; j++) put(k, t, s[i], s[j]) }
+        for (i = 1; i <= no; i++) put(k, t, o[i])
+      }
+      m = split("- **Needs:**~1. Wishes: a boat~* **Stand-in needs**", lab, "~")
+      for (b = 1; b <= m; b++) for (k = 1; k <= 5; k++) if (k != 3) {
+        for (i = 1; i <= ns; i++) under(k, lab[b], s[i]); for (i = 1; i <= no; i++) under(k, lab[b], o[i])
+        under(k, lab[b], "- @", "- **Pace:** %\n  - %")
+      }
+      for (b = 1; b <= m; b++) under(7, lab[b], "- %")
+    }' > "$f"
+  got="$(printf 'rowan\tan old lighthouse\n' | pa_model_read "$(pa_model_words "$ROOT")" "$f" | LC_ALL=C awk -F '\t' '
+    FNR == 1 { file++ }
+    file == 1 { if ($1 == "f") { fate[$2] = $3; text[$2] = substr($0, length($1 $2 $3) + 4) }; if (/PAV/) out++; if ($1 == "z") whole = 1; next }
+    /PAV/ { kept++; if (fate[FNR] != "word") { lost++; if (lost == 1) first = " first at: " $0 } }
+    /zq[0-9]+k/ { n++; if (fate[FNR] !~ /^(cross|show|other|loose)$/ || text[FNR] != $0) { lost++; if (lost == 1) first = " first at: " $0 " (" fate[FNR] ")" } }
+    /zp[0-9]+k/ { past++; if (fate[FNR] !~ /^(rest|place)$/) { lost++; if (lost == 1) first = " first at: " $0 " (" fate[FNR] ")" } }
+    END { print whole + 0, (n > 9000 && kept > 100 && past == 30) + 0, lost + 0, out + 0 first }' - "$f")"
+  n="$(LC_ALL=C awk '/^##? / { n++ } END { print n + 0 }' "$f")"
+  if [ "$got" != '1 1 0 0' ]; then
+    FAIL "PA13: over $n entries the reading is '$got', expected '1 1 0 0': read to its end, over every line made for it, with none of a need or a wish that is neither handed on nor shown whole, and none past the end of a label that is, none with a word of the list or belonging to one that is not told by its number, and no line printed that holds such a value"
+  else
+    PASS "PA13: over $n entries, each shape of line alone and before every other, under needs and under desires, in an entry the organizer gave, in one with a form, in a stand-in block, in one of somebody with neither, in nobody's, and typed at the end of a section of the engine's own; and each set in under a label that is a list item, up to the next item no deeper, which nothing in a section of the engine's own begins: every line is handed on or shown whole, and a line with a word of scripts/passport-words.txt, or that belongs to one, is told by its number and never printed"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa13; pat_fault PA13 '(veil && dep[k] > from)' '0' pat_pa13
+  pat_fault PA13-LABEL 'under = d' 'under = 99' pat_pa13   # a label in a list that speaks for its own line alone
+  pat_fault PA13-LABEL-END '|| d <= under' '' pat_pa13     # and one that never ends
+fi
+
+# ── PA14 and PA15
+# <file> | <its section, or nothing for the whole file> | <a sentence the rest of this rests on>
+PAT_RESTS=(
+  'skills/trip/SKILL.md|plan|Where the reconciler did not write both its files, or leaves a model that is not `current`, the chain halts there: no spoke, no hub and no validator is dispatched, whatever model is on file'
+  'skills/trip/SKILL.md|replan|where its step 4 does not let the run go on, no spoke, no hub and no validator is dispatched'
+  'skills/trip/SKILL.md|ideas|Where the reconciler did not write both its files, or leaves a model that is not `current`, step 4 of that rebuild halts the chain there and ideation is not dispatched'
+  'skills/trip-record/SKILL.md|travelers|Where step 4 does not let the run go on, no plan may use the model'
+  'reference/model-rebuild.md||Where it says that it wrote nothing, or one of the two, where it asks a question, or where no reply came, **this run has no new model, whatever the file on disk says**'
+  'reference/model-rebuild.md||Go on only with both: that reply, and `current`. Otherwise dispatch nothing that plans, on any verb'
+  'reference/model-rebuild.md||tell the organizer what is not taken in'
+  'agents/00-enrichment.md||No plan goes on without `Wrote both files`'
+  'reference/model-rebuild.md||Never on an archived trip'
+  'reference/model-rebuild.md||On exit 2 stop: nothing has been written'
+  'reference/model-rebuild.md||Never show, quote, sum up or write down its stdout'
+  'reference/model-rebuild.md||Then go on: the plan does not use the file'
+  'reference/model-rebuild.md||what the organizer said in this run, without any passport answer in it'
+  'reference/model-rebuild.md||dispatch nothing: it was cut'
+  'reference/model-rebuild.md||run step 1 again with `--looked`**, and never before'
+  'reference/model-rebuild.md||On `older` or exit 2 it dispatches nothing'
+  'reference/model-rebuild.md||**Each dispatch names what its agent may not open**: a traveller'"'"'s form, a saved record, the documents file'
+  'agents/08-documents.md||A country, an expiry month, a nationality or a document'"'"'s detail stays in the file'
+  'agents/08-documents.md||Open these, and no other file of the trip'
+  'agents/08-documents.md||Never open `outputs/traveler-model.md`'
+  'agents/08-documents.md||with no form of their own they still have no entry, and you ask nobody for their passport'
+  'agents/08-documents.md||never a name, never the month a passport runs out'
+  'agents/08-documents.md||**You write no other file.**'
+  'agents/08-documents.md||planning is given none of it'
+  'agents/08-documents.md||No part of your reply gives a passport'"'"'s country, its month, a nationality, or a line of the file'
+  'agents/08-documents.md||Do not begin a line of it with the word `Passport` or `Documents`'
+  'agents/00-enrichment.md||**Write both files in every rebuild, one whose words stay the same too'
+  'reference/model-rebuild.md||with `--model` and the `--since` that step 1 of this run printed'
+  'skills/trip/SKILL.md||place-traveler-answers.sh --trip <slug> --model --since <n>:<n>'
+  'skills/trip-record/SKILL.md|travelers|its step 4 is the same line with `--model` and step 1'"'"'s `--since` after it'
+)
+# pat_folded <file> [<section>] — its text on one line, each run of blanks one space.
+pat_folded() { LC_ALL=C awk -v S="$2" 'S == "" || /^## / { on = (S == "" || $0 == "## " S || $0 == "## `" S "`") } on' "$ROOT/$1" | tr '\n' ' ' | tr -s ' '; }
+# pat_unsaid <text of each row, by its number> — each row of PAT_RESTS whose text lacks its sentence, and
+# each that says as well that the run goes on whatever step 4 found.
+pat_unsaid() {
+  local n
+  for n in "${!PAT_RESTS[@]}"; do
+    case "${PAT_SAYS[$n]}" in *"${PAT_RESTS[$n]##*|}"*) ;; *) printf '%s;' "$n"; continue ;; esac
+    if [ "$n" -lt 4 ] && [[ "${PAT_SAYS[$n]}" =~ goes?\ on\ (whatever|regardless|anyway|all\ the\ same) ]]; then printf '%s goes on;' "$n"; fi
+  done
+}
+PAT_SAYS=(); PAT_BAD=""; PAT_LAST=""
+for PAT_N in "${!PAT_RESTS[@]}"; do
+  PAT_S="${PAT_RESTS[$PAT_N]%|*}"
+  [ "$PAT_S" = "$PAT_LAST" ] || PAT_T="$(pat_folded "${PAT_S%%|*}" "${PAT_S#*|}" 2>/dev/null)"
+  PAT_SAYS[$PAT_N]="$PAT_T"; PAT_LAST="$PAT_S"
+done
+PAT_U="$(pat_unsaid)"
+for PAT_N in "${!PAT_RESTS[@]}"; do   # the control: a copy that lacks the one sentence reads as lacking that one
+  PAT_T="${PAT_SAYS[$PAT_N]}"; PAT_S="${PAT_RESTS[$PAT_N]##*|}"
+  PAT_SAYS[$PAT_N]="${PAT_T%%"$PAT_S"*}${PAT_T#*"$PAT_S"}"; PAT_C="$(pat_unsaid)"; PAT_SAYS[$PAT_N]="$PAT_T"
+  [ "$PAT_C" = "$PAT_N;" ] || PAT_BAD="$PAT_BAD [without '${PAT_S:0:60}…': '$PAT_C']"
+done
+PAT_T="${PAT_SAYS[0]}"; PAT_SAYS[0]="$PAT_T The chain goes on whatever its step 4 reads."; PAT_C="$(pat_unsaid)"
+PAT_S="${PAT_RESTS[0]##*|}"; PAT_SAYS[0]="${PAT_T%%"$PAT_S"*}The chain goes on whatever its step 4 reads${PAT_T#*"$PAT_S"}"; PAT_C="$PAT_C $(pat_unsaid)"; PAT_SAYS[0]="$PAT_T"
+if [ "${#PAT_RESTS[@]}" -ne 30 ]; then
+  FAIL "PA14: ${#PAT_RESTS[@]} sentence(s) were read, expected exactly 30"
+elif [ -n "$PAT_U" ]; then
+  FAIL "PA14: a sentence the rest rests on is gone, or a verb says that the run goes on all the same, at row(s) $PAT_U the first of them: ${PAT_RESTS[${PAT_U%%[; ]*}]}"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA14: CONTROL — a copy that lacks one of the sentences does not read as lacking that one:$PAT_BAD"
+else
+  PASS "PA14: the rebuild page, the documents step, the model step and the four verbs hold each of the ${#PAT_RESTS[@]} sentences the rest rests on. CONTROL: a copy that lacks any one of them reads as lacking exactly that one"
+fi
+if [ "$PAT_C" != '0 goes on; 0;' ]; then
+  FAIL "PA15: CONTROL — a plan that goes on whatever step 4 reads, beside the sentence that stops it and in place of it, reads '$PAT_C', expected '0 goes on; 0;'"
+else
+  PASS "PA15: where the model step wrote nothing, or one file of two, or did not answer, step 4 of the rebuild lets no verb go on, and plan, replan, ideas and travelers each say so. CONTROL: a plan that goes on whatever step 4 reads is named, with the sentence that stops it still there and with it gone"
+fi
+
+# ── PA16
+# pat_since [<file>…] — a rebuild over two files last written in 2020: step 1, then each file named is
+# written anew in the same words, then step 4. In PAT_SAID, its exit and all that it printed.
+pat_since() {
+  local d="$PAT_D/trips/t/outputs" since f was
+  printf 'x\n' > "$d/traveler-presence.md"; touch -t 202001010000 "$d/traveler-model.md" "$d/traveler-presence.md"
+  since="$(pa_main --data-root "$PAT_D" --trip t 2>/dev/null | sed -n 's/^<!-- step 4 asks with: --since \([0-9]*:[0-9]*\) -->$/\1/p')"
+  for f in "$@"; do was="$(cat "$d/$f")"; printf '%s\n' "$was" > "$d/$f"; done
+  PAT_SAID="$(pa_main --data-root "$PAT_D" --trip t --model --since "${since:-none}" 2>&1)"; PAT_SAID="$? $PAT_SAID"
+}
+pat_pa16() {
+  local m=traveler-model.md p=traveler-presence.md bad="" says='Not written since this rebuild began, whatever the step that writes it says: outputs/'
+  pat_since "$m" "$p"; [ "$PAT_SAID" = '0 current' ] || bad="$bad [both written: '$PAT_SAID', not '0 current']"
+  pat_since "$m"; case "$PAT_SAID" in "5 $says$p. "*$'\n'unwritten) ;; *) bad="$bad [the model alone: '$PAT_SAID']" ;; esac
+  pat_since "$p"; case "$PAT_SAID" in "5 $says$m. "*$'\n'unwritten) ;; *) bad="$bad [the presence file alone: '$PAT_SAID']" ;; esac
+  pat_since; case "$PAT_SAID" in "5 $says$m and outputs/$p. "*$'\n'unwritten) ;; *) bad="$bad [neither, which is the control: '$PAT_SAID']" ;; esac
+  if [ -n "$bad" ]; then
+    FAIL "PA16: whether a rebuild wrote both its files is not told by when they were written:$bad"
+  else
+    PASS "PA16: over two files last written long ago, a rebuild that writes both again in the same words leaves a current model. CONTROL: one that writes only one of them, or neither, does not, whatever it says, and the file it left untouched is named"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_new since; pat_model "$PAT_K" '## Rowan' '- Need: a lift'; pat_pa16
+  PAT_C="$(pa_times() { printf '%s:%s\n' "$RANDOM$RANDOM" "$RANDOM$RANDOM"; }; md_probe pat_nothing pat_pa16)"
+  if [ "$PAT_C" != '0 1' ]; then
+    FAIL "PA16-CTL: with times that say nothing the arm reports '$PAT_C' (PASS and FAIL), expected '0 1': it cannot see what it is for"
+  else
+    PASS "PA16-CTL: with times that say nothing the arm reports exactly one FAIL and no PASS"
+  fi
+fi
+
+if [ "$PAT_LOADED" -eq 1 ]; then
+  PAT_D="$PAT_FX/exact"; md_flips pa_place_file 'PA2' pat_pa2
+  PAT_D="$PAT_FX/older"; md_flips pa_model_read 'PA11' pat_pa11
+fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group PW — the presence file's window lines (#1469, #1504).

@@ -28,7 +28,7 @@ way.
 |---|---|---|---|
 | `trip-context.md` | C1 | 2 | block-owned writer; the single-origin degenerate case |
 | `trip-log.md` | C2 | 2 | `accumulate-append`; why `generated:` is optional on C1–C3 |
-| `travelers/alex.md` · `travelers/robin.md` | C3 | 1 | the **template's own section and field surface**, which is what `agents/00-enrichment.md` parses; needs vs desires; tier and recurrence orthogonal; `Applies to:` links rather than copies; the traveller's name in the **title line**, never in frontmatter. Two files for three roster members — Sam's absence is the operator-fallback branch |
+| `travelers/alex.md` · `travelers/robin.md` | C3 | 1 | the **template's own section and field surface**, which is what `scripts/place-traveler-answers.sh` places answers by; needs vs desires; tier and recurrence orthogonal; `Applies to:` links rather than copies; the traveller's name in the **title line**, never in frontmatter. Two files for three roster members — Sam's absence is the operator-fallback branch |
 | `outputs/activities-list.md` | C5 | 2 | migrated shape, and the fixture's **marker-transition witness** — two dated sections, `unminted` resolving to `ven-<token>` across a pass |
 | `outputs/nightlife-list.md` | C7 | 1 | the desire gate resolving *open*; alternatives varying on two axes |
 | `outputs/scheduling-framework.md` | C8 | 2 | a spoke emitting **its own two** signals — routing and experience — and not synthesizing |

@@ -3,6 +3,7 @@ artifact: outputs/traveler-model.md
 schema-version: 1
 trip: erasure-reach-demo
 writer: enrichment
+written-from: placed-answers
 lifecycle: rebuilt-each-synthesis
 provenance: derived
 publish: internal-hard
@@ -23,13 +24,11 @@ entry's shared desire, in the need of the party member recorded `[OPERATOR-PROVI
 - Need → Hard Constraints "Level routes only" (Applies to: Odile, per-2c9e); specific: level approaches, no long stair runs.
 - Desire (anchor): the Basilica at first light [architecture, mornings] — shared with per-2c9e.
 - Desire (wish): a long lunch by the river [food] — solo.
-- **Documents:** unknown — no passport country on file · checked 2025-11-14
 
 ## per-2c9e `[ERASED]`
 
 - Need → Hard Constraints "Level routes only" (Applies to: Odile, per-2c9e); specific: step-free routes and a seat after any long walk.
 - Desire (anchor): the Basilica at first light [architecture, mornings] — shared with Odile.
-- **Documents:** —
 
 ## Companion `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
 

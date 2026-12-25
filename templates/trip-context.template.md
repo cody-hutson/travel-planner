@@ -386,7 +386,7 @@ All other days are locked."]
 - **Payment norms:** [Cash vs. card by context — restaurants / markets / transit / taxis]
 - **Tipping culture:** [By context — restaurants / taxis / hotels / guides]
 - **Key etiquette:** [3-5 specific, actionable notes relevant to this group's activity profile]
-- **Visa / entry:** [Entry rules for visitors to the destination; any current restrictions — a traveller's own documents are their line in the traveller model]
+- **Visa / entry:** [Entry rules for visitors to the destination; any current restrictions — a traveller's own documents are in outputs/traveler-documents.md]
 - **Pre-arrival apps:** [5 max — each with one-line rationale specific to this destination]
 - **Connectivity:** [SIM / eSIM recommendation; local wifi norms]
 

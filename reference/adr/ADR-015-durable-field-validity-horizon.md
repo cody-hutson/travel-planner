@@ -1,6 +1,8 @@
 # ADR-015: The durable-field validity horizon — a trip-relative predicate, a declared axis, and no fifth write
 
-- **Status:** Accepted (2026-09-07)
+- **Status:** Accepted (2026-09-07). **Superseded in part (2026-12-24, Thursday)** — Decision 5, as far as it
+  routes the disposition on `Passport` to the enrichment reconciler, by
+  [ADR-061](ADR-061-what-a-page-writer-can-come-to-hold.md) Decision 2. The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the Person data lifecycle milestone. `reference/adr/ADR-012-people-library.md`
   § 7 routed *"the passport validity horizon"* to a later slice and decided nothing about it. This
@@ -187,6 +189,9 @@ none of them.
 5. **`HORIZON-UNCONFIRMED` joins the report's disposition set**, routed to the enrichment
    reconciler's composed-value-moved exit. No signal class is added to the command surface's router,
    because a passport is a journey facet and that class already reports without naming a command.
+   *(Superseded in part (2026-12-24, Thursday) by [ADR-061](ADR-061-what-a-page-writer-can-come-to-hold.md)
+   Decision 2: the documents step reports a disposition on `Passport`, on every run. The disposition, and
+   the route of every other field, stand.)*
 
 6. **No mechanical write is added, no command verb is created, and the person-record schema is not
    edited to admit one.** Re-confirmation is a human editing the record — the path the corpus

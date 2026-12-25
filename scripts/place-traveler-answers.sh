@@ -6,8 +6,13 @@
 # (reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md, Decision 3).
 #
 # Usage (from the engine root, or by full path):
-#   ./scripts/place-traveler-answers.sh --data-root <dir> --trip <slug>
+#   ./scripts/place-traveler-answers.sh --data-root <dir> --trip <slug> [--looked]
+#   ./scripts/place-traveler-answers.sh --data-root <dir> --trip <slug> --model
 #   ./scripts/place-traveler-answers.sh --data-root <dir> --count
+#
+# With --trip alone it also says what the traveller model on file is, and takes out of an older
+# one what the organizer gave for somebody (§ THE MODEL ON FILE). --model says only what the model
+# is.
 #
 # ── WHAT IS AN ANSWER ────────────────────────────────────────────────────────────
 # Every line of a form has one of four fates, and the first that fits it decides.
@@ -51,10 +56,46 @@
 # A line somebody typed that is, character for character, a line of the form is taken
 # for the form's.
 #
+# ── THE MODEL ON FILE ────────────────────────────────────────────────────────────
+# `outputs/traveler-model.md` is one of three things (ADR-061, Decision 4):
+#   none     no such file
+#   current  it carries the mark `written-from: placed-answers` once, in the block at its top,
+#            and no line of it opens with a word that a `field` row of
+#            reference/data-architecture.md § 5.6 names for it
+#   older    anything else: no mark, a mark twice or with another value, or such a line
+# A file whose `schema-version` is above the one reference/schemas/traveler-model.md declares was
+# written by a newer engine: it is none of the three, and the run stops before anything replaces it.
+# An older model may hold a passport answer anywhere in its text, and nothing can show that it
+# does not. So no step is given it, and the first rebuild that finds one stops once (exit 2) and
+# tells the organizer all of it that is about to go; --looked says that they have seen it. This
+# script judges no line of it. Each line gets one fate, by where it stands and by one list of
+# words, scripts/passport-words.txt (ADR-NNN, Decisions 5 and 6):
+#   cross  in what the organizer gave, under needs or desires, whatever its shape. That is an entry
+#          whose heading carries [OPERATOR-PROVIDED], or a block whose own line does. Handed on as
+#          it stands, and shown. A list item that opens with Needs, Desires or Wishes, or with
+#          Stand-in and one of them, is such a block too, with all that is indented under it
+#   show   the same in an entry with no mark and no form: shown whole, and not handed on
+#   loose  the same in no entry of a person, as in a block typed above them all or at the end of the
+#          file: as `show`. In the engine's own sections, by the reserved heading keys, such a block
+#          begins only at a line that opens with one of those words, and never at a list item or a
+#          row, for those are how the planner writes there
+#   other  the same in the entry of a person with a form, where no form of theirs has it word for
+#          word: shown whole, and not handed on, for the form is what counts
+#   word   any of these where it has a word of the list or opens with a label kept out of the model,
+#          and what belongs to such a line: told by its number, never shown, never handed on
+#   place  the rest of an entry the organizer gave or of somebody with no form: told by its number
+#   rest   the rest of the entry of a person with a form, of what stands in no entry, and of the
+#          engine's own sections: one sentence says that it is written again from the forms
+#   none   a block's own name, a label with a dash, or what a form has word for word
+# A false hit of the list ("senior citizen", "pays by Visa") costs one line to say again. A
+# passport answer in words that are not on it ("travels on a Dutch document") crosses, or is shown.
+# An entry is told by its name, unless its heading says more than a name or is an erased person's.
+#
 # ── WHAT IS PRINTED ──────────────────────────────────────────────────────────────
-# On stdout, the answers: per file a comment naming it, what became of the person record a form
-# names (the bearer states of reference/data-model.md § Composition) and the lines held back;
-# then `## <section> (trip form)` or `## <section> (saved record)`, and `- **<present label>:**
+# On stdout, first a comment that says what the model on file is, with the entries taken out of an
+# older one, each line indented. Then the answers: per file a comment naming it, what became of the
+# person record a form names (the bearer states of reference/data-model.md § Composition) and the
+# lines held back; then `## <section> (trip form)` or `## <section> (saved record)`, and `- **<present label>:**
 # <value>`, a continuing line as it was written. Both sides of a person are handed on, `none`
 # among them, and are never composed here: which of two answers a field is, and what a `none`
 # on either side ends, is for the reader, who is told whose each one is. A side that could not
@@ -63,17 +104,25 @@
 # comment or a heading of this script. The last line says how many forms and records there
 # were: without it, the output was cut.
 #
-# On stderr, what the organizer is told: each line held back, and each person record not read.
+# Below the model, one line gives the times at which the two files of a rebuild were last written:
+# `<!-- step 4 asks with: --since <n>:<n> -->`. With --model --since <n>:<n>, a model is `current` only
+# where both were written after that. It is the file system that dates them, not the step that writes.
+#
+# On stderr, what the organizer is told: what becomes of an older model, each line held back and
+# each person record not read. With --model, stdout is the one word above, and stderr says why
+# where it is not `current`.
 #
 # Nothing is written to any file, and no answer passes through a here-document, which this
 # bash keeps in a temporary file.
 #
 # Exit 0  handed on, whether or not a line was held back
 #      2  stopped, with the cause and `(PA0)` on stderr and nothing on stdout: a declaration, the
-#         record of the forms' lines, the trip or a traveller form could not be read. Which
-#         lines are answers is then unknown, and part of a group is never handed on as all of
-#         it. A person record that cannot be read is no stop: its answers are undetermined.
-#      3  no traveller form on file
+#         record of the forms' lines, the trip, a traveller form or the model on file could not
+#         be read: which lines are answers is then unknown, and part of a group is never handed
+#         on as all of it. Or the model on file is an older one, and the organizer has not looked.
+#         A person record that cannot be read is no stop: its answers are undetermined.
+#      3  no traveller form on file; what an older model held is handed on all the same
+#   With --model: 0 current, 3 none, 4 older, 5 unwritten (with --since), 2 stopped.
 #
 # ── WHEN A FORM'S TEXT CHANGES ───────────────────────────────────────────────────
 # scripts/intake-form-lines.txt only grows: a form sent out before the change stays readable.
@@ -88,6 +137,13 @@ PA_MODEL_REL='reference/data-model.md'
 PA_LINES_REL='scripts/intake-form-lines.txt'
 PA_FORM_SCHEMA_REL='reference/schemas/traveler-profile.md'
 PA_RECORD_SCHEMA_REL='reference/schemas/person-record.md'
+PA_CONTRACT_REL='reference/data-architecture.md'
+PA_TRIP_MODEL_REL='outputs/traveler-model.md'
+PA_PRESENCE_REL='outputs/traveler-presence.md'
+PA_MODEL_SCHEMA_REL='reference/schemas/traveler-model.md'
+PA_WORDS_REL='scripts/passport-words.txt'
+PA_MARK_KEY='written-from'
+PA_MARK_VALUE='placed-answers'
 
 # What both awk programs below read a label with.
 PA_AWK='
@@ -540,6 +596,278 @@ $PA_OUT
   return 0
 }
 
+# pa_model_words <engine-root> — what the model on file is read by: `l <label>` for each `field`
+# row of the declaration that names the model, `r <key>` for each reserved heading key, `f <label>`
+# for each question of the forms, and `w <word>` for each word of scripts/passport-words.txt. Any degenerate read returns 2.
+pa_model_words() {
+  local a b c d
+  [ -f "$1/$PA_CONTRACT_REL" ] && [ -r "$1/$PA_CONTRACT_REL" ] || return 2
+  a="$(M="$PA_TRIP_MODEL_REL" LC_ALL=C awk '
+    /^```/ { on = ($0 == "```publish-contract-values"); if (on) seen++; next }
+    on && $1 == "field" && $3 == ENVIRON["M"] { print "l\t" tolower($2); n++ }
+    END { exit (seen == 1 && n) ? 0 : 2 }' "$1/$PA_CONTRACT_REL")" || return 2
+  b="$(LC_ALL=C awk '
+    /^### / { on = ($0 == "### Reserved keys") }
+    on && /^> \| `[a-z]+` \|/ { split($0, c, "`"); print "r\t" c[2]; n++ }
+    END { exit n ? 0 : 2 }' "$1/$PA_MODEL_REL")" || return 2
+  c="$(pa_fields "$1")" || return 2
+  d="$(LC_ALL=C awk '/^#/ || $0 == "" { next } /^[a-z][a-z ]*$/ { print "w\t" $0; n++; next } { bad = 1 } END { exit (n && !bad) ? 0 : 2 }' "$1/$PA_WORDS_REL" 2>/dev/null)" || return 2
+  printf '%s\n%s\n%s\n' "$a" "$b" "$d"
+  printf '%s\n' "$c" | LC_ALL=C awk -F '\t' '{ print "f\t" $2 }'
+}
+
+# pa_said — PA_OUT as one line an answer: the key of the form's file name, a tab, the answer in
+# plain words, and one line with no answer for each form there is. What a saved record says is
+# said by the form that names it.
+pa_said() {
+  printf '%s\n' "$PA_OUT" | LC_ALL=C awk "$PA_AWK"'
+    function words(s) {
+      gsub(/\342\200[\223\224\246]/, " ", s); gsub(/[ -\/:-@\[-`{-~\t]+/, " ", s)
+      return tolower(trim(s))
+    }
+    function flush() { if (key != "" && a != "") print key "\t" words(a); a = "" }
+    /^<!-- answers of / {
+      flush(); key = $0; sub(/^.*travelers\//, "", key); sub(/\.md[, ].*$/, "", key)
+      key = tolower(key); gsub(/[^a-z0-9]/, "", key); print key "\t"; next
+    }
+    /^<!-- end of / { flush(); key = "" }
+    /^(<!--|## |$)/ { flush(); next }
+    /^- / { flush(); a = $0; sub(/^- (\*\*[^*]*:\*\*)?/, "", a); next }
+    { a = a " " $0 }
+    END { flush() }'
+}
+
+# pa_model_read <words> <file> — the model on file, read once, with what pa_said prints on stdin.
+# It judges nothing: each line of an older one that is not blank gets one fate, by where it stands
+# and by whether it holds a word of scripts/passport-words.txt or opens with a label kept out.
+#   s <state> <line>         current, or older; line, the first that opens with a label kept out
+#   e <name>                 an entry begins: its name, or nothing where that is not to be told
+#   h <text>                 a heading for the lines handed on after it
+#   f <line> <fate> <text>   cross, show, loose, other, word, place, rest or none, as the head has them
+#   z <lines>                the end, and how many lines were to get a fate
+pa_model_read() {
+  PA_WORDS="$1" PA_MK="$PA_MARK_KEY" PA_MV="$PA_MARK_VALUE" LC_ALL=C awk "$PA_AWK"'
+    BEGIN {
+      FS = "\n"; MARKS = "`?\\[(OPERATOR-PROVIDED|THIRD-PARTY|ERASED|ROSTERED|OFF-PAGE)\\]`?"
+      k = split(ENVIRON["PA_WORDS"], raw, "\n")
+      for (i = 1; i <= k; i++) { split(raw[i], c, "\t"); if (c[1] == "l") lab[++nl] = c[2]; else if (c[1] == "w") { sub(/y$/, "(y|ie)", c[2]); list = list (list == "" ? "" : "|") c[2] } else if (c[1] == "r") res[c[2]] = 1; else asked[c[2]] = 1 }
+    }
+    function words(s) { gsub(/\342\200[\223\224\246]/, " ", s); gsub(/[ -\/:-@\[-`{-~\t]+/, " ", s); return tolower(trim(s)) }
+    function letters(s) { gsub(/[^a-z]+/, " ", s); return trim(s) }
+    function id(s) { s = tolower(s); gsub(/[^a-z0-9]/, "", s); return s }
+    function dash(s) { return s ~ /:[*_` ]*(\342\200[\223\224]|-)$/ }
+    # Which label kept out of the model is the first word, whatever stands before it?
+    function kept(s,   i) {
+      s = fold(s)
+      do {
+        sub(/^[^a-z]+/, "", s)
+        for (i = 1; i <= nl; i++) if (index(s, lab[i]) == 1) return lab[i]
+      } while (sub(/^[a-z][a-z0-9]*[>;]/, "", s))
+      return ""
+    }
+    # Does the text hold a word of the list, or does it or a cell of it open with such a label?
+    # lone, whether it is a label with nothing after it, so that what follows is its answer.
+    function hot(s,   c, k, j, w, t, row) {
+      row = s ~ /^\|/; w = kept(s); if (row) { k = split(s, c, "|"); for (j = 2; j <= k; j++) if (kept(c[j]) != "") w = 1 }
+      t = letters(tolower(s)); lone = !row && !dash(s) && (s ~ /:[*_` ]*$/ || (t == w && s !~ /[0-9]/)); t = " " t " . " letters(fold(s)) " "
+      if (match(t, " (" list ")s? ")) {
+        w = 1; if (RSTART == 1 && !row && !dash(s) && s !~ /[0-9]/ && substr(t, RLENGTH + 1) ~ /^((and|or|number|no|country|expiry|details|status|visas?|passports?) )*\./) lone = 1
+      }
+      return w != ""
+    }
+    # Which block does the line open: need, desire or other? lead, by which words; more, whether it says anything else.
+    function opens(s,   big, j) {
+      big = s ~ /^(#|\*\*|__)/; gsub(/`?\[[A-Z-]+\]`?/, "", s); j = match(s, /^(\*\*|__)[^*_]+(\*\*|__)/) ? RLENGTH : index(s, ":")
+      lead = words(j ? substr(s, 1, j) : s); more = j && words(substr(s, j + 1)) != ""
+      if (lead ~ /^(stand in )?(needs?|desires?|wishes)$/ && (big || lead ~ /s$/)) return lead ~ /need/ ? "need" : "desire"
+      if (big && lead ~ /^(source|derived|party|facets|(trip level|lifecycle) facets)$/) return more = "other"
+      if (!big || (blk ~ /^[nd]/ && s !~ /^#/) || lead !~ /^(needs?|desires?|wish(es)?) | (needs?|desires?|wish(es)?)$/) return ""
+      more = 1; return lead ~ /(^| )needs?( |$)/ ? "need" : "desire"
+    }
+    # The heading of an entry: a name, which ends at a bracket, a stop, a dash or a long number, and
+    # marks. more, whether it says anything else. A deeper one opens an entry where it has the mark.
+    # One that names needs or wishes and nobody known ends the entry above, and opens a block in none.
+    function headed(s,   l, op, h, r, o) {
+      match(s, /^#+/); l = RLENGTH; op = index(s, "[OPERATOR-PROVIDED]"); o = opens(s)
+      if (l > 2 && ((!op && l > level) || o != "")) return 0
+      level = l > 2 ? l : 2; blk = name = marks = told = ""; whole = give = 0; kind = "loose"
+      h = r = trim(substr(s, l + 1)); gsub(MARKS, "", r); sub(/`?\[.*$/, "", h); h = trim(h); key = id(h)
+      if (match(h, /[(),:;\/|"<>=]|\342\200[\223\224\246]| - /)) h = trim(substr(h, 1, RSTART - 1))
+      if (hot(h)) h = ""; else if (h !~ /^per-[0-9a-f]+$/ && match(h, /[0-9][0-9][0-9]/)) h = trim(substr(h, 1, RSTART - 1))
+      if (!(key in form) && !(key in res)) key = id(h)
+      if (key in res) kind = "out"
+      else if (o ~ /^[nd]/ && key != "desire") { if (!(key in form) && (!op || key ~ /^(needs?|desires|wishes)$/)) return 0; blk = o }
+      more = 1; if (kind == "out" || (l == 1 && !op)) return 1
+      more = (h != trim(r))
+      while (match(s, MARKS)) { marks = marks " " substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH) }
+      name = h; whole = give = (op && h != ""); kind = (marks ~ /ERASED/ && !give) ? "gone" : (key in form) ? "filed" : "bare"
+      if (!more && marks !~ /ERASED/) told = h
+      return 1
+    }
+    # Is it word for word in a form of that person, or does it only say that there is none?
+    function held(s, key,   w, a, b, i) {
+      w = words(s); if (w ~ /^(none|unknown|unanswered|not stated)( (recorded|stated|given|supplied|on file))?$/) return 1
+      if (i = index(s, ":")) { b = substr(s, 1, i - 1); sub(/^[^A-Za-z]+/, "", b); if ((trim(fold(b)) in asked) || fold(b) ~ /^(needs?|desires?)$/) a = words(substr(s, i + 1)) }
+      for (i = 1; i <= ns; i++) if (sk[i] == key && (index(sw[i], " " w " ") || (a != "" && index(sw[i], " " a " ")))) return 1
+      return 0
+    }
+    NR == FNR { if ($0 != "") { split($0, c, "\t"); form[c[1]] = 1; sk[++ns] = c[1]; sw[ns] = " " c[2] " " }; next }
+    { sub(/\r$/, ""); if (FNR == 1) sub(/^\357\273\277/, ""); R[FNR] = $0; gsub(/\302\240/, " "); sub(/[ \t]+$/, ""); L[FNR] = $0; N = FNR }
+    END {
+      if (L[1] == "---") for (i = 2; i <= N && !top; i++) if (L[i] == "---") top = i
+      for (i = 2; i < top; i++) if (L[i] ~ ("^" ENVIRON["PA_MK"] "[ \t]*:")) { v = L[i]; sub(/^[^:]*:/, "", v); seen++; good += trim(v) == ENVIRON["PA_MV"] }
+      for (i = top + 1; i <= N && !at; i++) if (kept(L[i]) != "") at = i
+      if (seen == 1 && good == 1 && !at) { print "s\tcurrent\t0\nz\t0"; exit }
+      print "s\tolder\t" (seen == 1 && good == 1 ? at : 0); kind = "loose"; level = 2; gap = 1
+      # Each line joins an item: a heading, a list item, a row, or a paragraph and what runs on.
+      for (i = top + 1; i <= N; i++) {
+        s = trim(L[i]); if (s == "") { gap = 1; continue }
+        T = L[i]; gsub(/\t/, "    ", T); match(T, /^ */); d = RLENGTH; o = ""
+        is = s ~ /^([-*+]|[0-9]+[.)])[ \t]/ ? "list" : s ~ /^\|/ ? "row" : "text"
+        if (d < 4 && s ~ /^#+([ \t]|$)/ && headed(s)) is = "name"
+        else if (is == "text" && (o = opens(s)) != "") {
+          # In a section of the engine only a line that opens with the word begins one, and it is of nobody.
+          if (kind == "out" && lead ~ /^(stand in )?(needs?|desires?|wish(es)?)( |$)/ && !(id(lead) in res)) kind = "loose"
+          is = "block"; blk = kind == "out" ? "" : o; give = whole || (name != "" && index(s, "[OPERATOR-PROVIDED]"))
+        }
+        if (is != "text" || gap || (was != "text" && was != "list") || s ~ /^#/) {
+          ty[++n] = is; dep[n] = d; bl[n] = blk; gi[n] = give; kd[n] = kind; ky[n] = key; mo[n] = more; far[n] = gap || was != is
+          nm[n] = "## " name (whole ? marks : ""); st[n] = !whole; say[n] = told; v = letters(fold(s))
+          # Outside a block a list item that opens with the word is a label: for its line, and for all indented under it.
+          if (is ~ /^(name|block)$/ || d <= under) tag = ""
+          if (is == "list" && tag == "" && blk !~ /^[nd]/ && v ~ /^(stand in )?(needs?|desires?|wish(es)?)( |$)/) {
+            tag = v ~ /^(stand in )?need/ ? "need" : "desire"; under = d; hand = kind != "gone" && (give || (name != "" && index(s, "[OPERATOR-PROVIDED]"))) }
+          if (tag != "") { bl[n] = tag; gi[n] = hand }
+          ti[n] = s ~ /^#/ || (match(s, /^(\*\*|__)[^*_]+(\*\*|__)/) && hot(substr(s, 1, RLENGTH)))
+        }
+        it[i] = n; tx[n] = tx[n] " " s; if (hot(s)) ho[n] = 1; was = is; gap = 0
+      }
+      # An item with such a word owns what is indented under it, the rest of its table where it is the
+      # top row, and what follows where it is a label alone: the next item, or all up to the next block.
+      for (k = 1; k <= n; k++) {
+        t = trim(tx[k]); if (ty[k] ~ /^(name|block)$/) veil = nxt = 0; if (far[k]) tab = 0
+        if (ty[k] == "name") continue
+        if (hot(t) || ho[k]) {
+          own[k] = 1; if (far[k] && ty[k] == "row") tab = 1
+          if (veil != 2) { veil = (ty[k] !~ /^(list|row)$/ && (lone || (ti[k] && !dash(t)))) ? 2 : 1; from = dep[k]; nxt = lone }
+        } else if (veil == 2 || tab || (veil && dep[k] > from)) { own[k] = 1; nxt = 0 }
+        else if (nxt) { own[k] = 1; nxt = 0; tab = (ty[k] == "row") }
+        else veil = 0
+      }
+      was = 0
+      for (i = top + 1; i <= N; i++) if (k = it[i]) {
+        s = trim(L[i]); b = bl[k] ~ /^[nd]/; z++
+        if (k != was) { if (ty[k] == "name" || (kd[k] == "loose" && kd[was] != "loose")) { print "e\t" say[k]; put = ""; if (gi[k]) print "h\t" (put = nm[k]) }; was = k }
+        none = (ty[k] ~ /^(name|block)$/ && !mo[k] && (ty[k] != "name" || kd[k] != "bare" || gi[k])) || words(s) == "" || (dash(s) && (own[k] || !b))
+        if (kd[k] == "out" || ty[k] == "name") f = none ? "none" : kd[k] ~ /^[ofl]/ ? "rest" : "place"
+        else if (b && own[k]) f = none ? "none" : "word"
+        else if (b && gi[k] && !(ty[k] == "block" && !mo[k])) f = "cross"
+        else if (none || (b && kd[k] == "filed" && !gi[k] && held(trim(tx[k]), ky[k]))) f = "none"
+        else if (b && kd[k] ~ /^[fbl]/ && !gi[k]) f = kd[k] == "filed" ? "other" : kd[k] == "bare" ? "show" : "loose"
+        else f = (kd[k] ~ /^[fl]/ && !gi[k]) ? "rest" : "place"
+        if (f == "rest" && index(s, "[OPERATOR-PROVIDED]")) f = "place"
+        if (f == "cross") {
+          if (put == "") print "h\t" (put = nm[k])
+          v = st[k] ? "**Stand-in " bl[k] "s** `[OPERATOR-PROVIDED]`" : bl[k] == "need" ? "**Needs**" : "**Desires**"; if (v != put) print "h\t" (put = v)
+        }
+        print "f\t" i "\t" f "\t" (f ~ /^(cross|show|other|loose)$/ ? R[i] : "")
+      }
+      print "z\t" z + 0
+    }' - "$2"
+}
+
+# pa_told <fate> <heading> <with-text> — the lines of one fate, under a heading, by the name of
+# their entry and their numbers, with what they say where that is to be told. Nothing where there are none.
+pa_told() {
+  pa_got | K="$1" H="$2" W="${3:-}" LC_ALL=C awk -F '\t' '
+    function flush() { if (a) s = s (s == "" ? "" : ", ") a (b > a ? "-" b : ""); a = 0 }
+    function out() { flush(); if (s != "") { if (!n++) print ENVIRON["H"]; printf "  %sline %s\n%s", who, s, t }; s = t = "" }
+    $1 == "e" { out(); who = $2 (($2 == "") ? "" : ", ") }
+    $1 != "f" || ($3 == "none" && ENVIRON["W"] == "") { next }
+    $3 != ENVIRON["K"] { flush(); next }
+    { if (!a) a = $2; b = $2; if (ENVIRON["W"] != "") t = t "      " substr($0, length($1 $2 $3) + 4) "\n" }
+    END { out() }'
+}
+
+# What pa_model_read printed. Never a here-document: it holds what people wrote.
+pa_got() { printf '%s\n' "$PA_GOT"; }
+
+# pa_version <file> — the first `schema-version: <n>` of a file, or nothing.
+pa_version() { LC_ALL=C awk '{ sub(/\r$/, "") } v == "" && /^schema-version:[ \t]*[0-9]+[ \t]*$/ { v = $0; gsub(/[^0-9]/, "", v) } END { if (v != "") print v }' "$1" 2>/dev/null; }
+
+# pa_model <engine-root> <trip-dir> <how> — sets PA_MSTATE (none, current, older), PA_MOUT, what is
+# handed on of the model, and PA_MREPORT, what the organizer is told. how: `model`, only the state;
+# `looked`, the organizer has seen the account of an older one; anything else, an older one stops
+# the run. It uses PA_OUT as pa_place_trip left it. Returns 0, or 2 with the run stopped.
+pa_model() {
+  local f="$2/$PA_TRIP_MODEL_REL" words n old told PA_GOT
+  PA_MSTATE=none PA_MREPORT="" PA_MOUT="<!-- the traveller model this run replaces: none is on file -->"
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then return 0; fi
+  if ! pa_text "$f"; then
+    pa_stop model "$PA_TRIP_MODEL_REL is empty or cannot be read as text. Save it as plain UTF-8 text, or delete it if nobody typed anything into it, and run this again"
+    return 2
+  fi
+  if ! words="$(pa_model_words "$1")"; then
+    pa_stop declaration "$PA_CONTRACT_REL, $PA_MODEL_REL or $PA_WORDS_REL does not say what stays out of the traveller model"
+    return 2
+  fi
+  n="$(pa_version "$1/$PA_MODEL_SCHEMA_REL")" old="$(pa_version "$f")"
+  if [ -z "$n" ]; then pa_stop declaration "$PA_MODEL_SCHEMA_REL does not say its version"; return 2; fi
+  if [ "${#old}" -gt 9 ] || [ "${old:-0}" -gt "$n" ]; then
+    pa_stop model "$PA_TRIP_MODEL_REL was written by a newer version of the engine than this one. Nothing is written over it. Update the engine, then run this again"
+    return 2
+  fi
+  PA_GOT="$({ pa_said; echo; } | pa_model_read "$words" "$f")"
+  # Every line that is not blank has its fate, or the reading is not used.
+  n="$(pa_got | LC_ALL=C awk -F '\t' '$1 == "s" { s = $2 " " $3 } $1 == "f" { c++ } $1 == "z" { ok = ($2 == c + 0) } END { if (ok) print s }')"
+  PA_MSTATE="${n% *}" n="${n#* }"
+  case "$PA_MSTATE" in
+    current) PA_MOUT="<!-- the traveller model this run replaces: current. Read it before you write -->"; return 0 ;;
+    older) ;;
+    *) pa_stop uncounted "$PA_TRIP_MODEL_REL could not be read through, which is a fault of this script"; return 2 ;;
+  esac
+  if [ "$n" -gt 0 ]; then
+    PA_MREPORT="Line $n of $PA_TRIP_MODEL_REL opens with a word that is kept out of that file, so no planning step is given it."
+  else
+    PA_MREPORT="$PA_TRIP_MODEL_REL was written by an earlier version of the engine, which kept passport answers in it, so no planning step is given it."
+  fi
+  if [ "$3" = model ]; then return 0; fi
+  told="$(pa_told cross "Kept, word for word, because you gave it:" 1
+    pa_told other "Not kept, because that person's form has it in other words or not at all. Check that the form says each of these:" 1
+    pa_told show "Not kept: of somebody with no form, and without the mark of what you gave. Say again now what still holds:" 1
+    pa_told loose "Not kept: under Needs or Desires, and in nobody's own entry. Say again now what still holds, and for whom:" 1
+    pa_told word "Not kept, and not shown here: the line has a word such as passport, visa or documents, or belongs to one that has. A passport answer goes in that person's own form. If it is a need or a wish, say it again now:"
+    pa_told place "Not kept, and not shown here: what is neither a need nor a wish, in an entry you gave or of somebody with no form. Most of it is the planner's own. If you typed something there that still holds, say it again now:")"
+  told="$told${told:+
+}All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept"
+  if [ "$3" != looked ]; then
+    PA_MOUT=""
+    pa_stop entry "$PA_MREPORT It is about to be written again, and nothing is written yet. Read this, say again what has to be kept, and then say to go on.
+$told"
+    return 2
+  fi
+  PA_MREPORT="$PA_MREPORT
+$told."
+  PA_MOUT="<!-- the traveller model this run replaces: older. Do not open it. What the organizer gave in it for a need or a wish follows, word for word, every line indented -->
+$(pa_got | LC_ALL=C awk -F '\t' '
+    $1 == "h" { print "    " substr($0, 3); n += ($2 ~ /^## /) }
+    $1 == "f" && $3 == "cross" { print "    " substr($0, length($1 $2 $3) + 4) }
+    END { print "<!-- end of the older model: " n + 0 " entries kept -->" }')"
+  return 0
+}
+
+# pa_times <trip-dir> — when each of the two files of a rebuild was last written, in milliseconds where
+# the file system keeps them: `<model>:<presence>`, 0 for one that is not there. GNU's form comes
+# first: its `stat -f` is another option, which answers with something else.
+pa_times() {
+  local f t out=""
+  for f in "$PA_TRIP_MODEL_REL" "$PA_PRESENCE_REL"; do
+    t="$(stat -L -c %.3Y "$1/$f" 2>/dev/null || stat -L -f %.3Fm "$1/$f" 2>/dev/null)"
+    t="${t//[!0-9]/}" out="$out:${t:-0}"
+  done
+  printf '%s\n' "${out#:}"
+}
+
 # pa_count <engine-root> <data-root> — every trip of a data root, as whole numbers against a
 # fixed word each. It prints no line, name or path, whatever the forms hold: every byte that
 # reaches stdout is a word written here or a %d, and both streams of the reading are dropped.
@@ -572,37 +900,45 @@ pa_usage() {
   cat <<'USAGE'
 place-traveler-answers.sh — each traveller's answers, under the questions they answer
 
-  place-traveler-answers.sh --data-root <dir> --trip <slug>
+  place-traveler-answers.sh --data-root <dir> --trip <slug> [--looked]
+  place-traveler-answers.sh --data-root <dir> --trip <slug> --model [--since <n>:<n>]
   place-traveler-answers.sh --data-root <dir> --count
 
   --data-root  the directory whose trips/<slug>/ and people/ are read (required)
   --trip       the resolved trip slug
+  --looked     the organizer has seen what an older traveller model holds, and says to go on
+  --model      only what the traveller model on file is: current, older or none
+  --since      what step 1 of this rebuild printed for step 4: a model is then current only where it
+               and the presence file were both written after that step
   --count      every trip under --data-root, as numbers only: for whoever maintains the engine,
                to see how the rule falls over filled forms without reading one. No verb runs it.
 
 Exit 0 handed on, 2 stopped (stdout empty), 3 no traveller form on file.
+With --model: 0 current, 3 none, 4 older, 5 unwritten (with --since), 2 stopped.
 USAGE
 }
 
 pa_main() {
-  local data="" slug="" count=0 root rc
+  local data="" slug="" count=0 how="" since="" now left="" root rc
   while [ $# -gt 0 ]; do
     case "$1" in
-      --data-root|--trip)
+      --data-root|--trip|--since)
         if [ $# -lt 2 ] || [ -z "$2" ]; then
           printf 'PA0: the flag %s takes a value and none was given\n' "$1" >&2
           pa_usage >&2
           return 2
         fi
-        if [ "$1" = "--trip" ]; then slug="$2"; else data="$2"; fi
+        case "$1" in --trip) slug="$2" ;; --since) since="$2" ;; *) data="$2" ;; esac
         shift 2
         ;;
       --count) count=1; shift ;;
+      --looked|--model) how="$how${1#--}"; shift ;;
       *) printf 'PA0: unknown argument\n' >&2; pa_usage >&2; return 2 ;;
     esac
   done
-  if [ -z "$data" ] || { [ -z "$slug" ] && [ "$count" -eq 0 ]; } || { [ -n "$slug" ] && [ "$count" -eq 1 ]; }; then
-    printf 'PA0: --data-root is required, with either --trip or --count\n' >&2
+  if [ -z "$data" ] || { [ -z "$slug" ] && [ "$count" -eq 0 ]; } || { [ -n "$slug$how" ] && [ "$count" -eq 1 ]; } || [ "${#how}" -gt 6 ] ||
+    { [ -n "$since" ] && { [ "$how" != model ] || ! [[ "$since" =~ ^[0-9]+:[0-9]+$ ]]; }; }; then
+    printf 'PA0: --data-root is required, with either --trip or --count; --looked or --model goes with --trip, and --since <n>:<n> with --model\n' >&2
     pa_usage >&2
     return 2
   fi
@@ -611,10 +947,33 @@ pa_main() {
   case "$slug" in
     .|..|*/*|-*) printf 'PA0: the trip slug is not a single path segment\n' >&2; return 2 ;;
   esac
+  if [ "$how" = model ]; then
+    PA_OUT=""
+    if [ ! -d "$data/trips/$slug" ]; then printf 'the trip directory does not exist. (PA0)\n' >&2; return 2; fi
+    pa_model "$root" "$data/trips/$slug" model || { printf '%s\n' "$PA_REPORT" >&2; return 2; }
+    if [ "$PA_MSTATE" = current ] && [ -n "$since" ]; then
+      now="$(pa_times "$data/trips/$slug")"
+      case "${now%:*}" in 0|"${since%:*}") left="$PA_TRIP_MODEL_REL" ;; esac
+      case "${now#*:}" in 0|"${since#*:}") left="$left${left:+ and }$PA_PRESENCE_REL" ;; esac
+      if [ -n "$left" ]; then
+        printf 'Not written since this rebuild began, whatever the step that writes it says: %s. This run has no new model.\n' "$left" >&2
+        printf 'unwritten\n'; return 5
+      fi
+    fi
+    printf '%s\n' "$PA_MSTATE"
+    case "$PA_MSTATE" in
+      current) return 0 ;;
+      none) printf 'No traveller model is on file.\n' >&2; return 3 ;;
+      *) printf '%s\n' "$PA_MREPORT" >&2; return 4 ;;
+    esac
+  fi
   pa_place_trip "$root" "$data/trips/$slug" "$data"
   rc=$?
-  printf '%s\n' "$PA_REPORT" >&2
-  [ "$rc" -eq 2 ] || printf '%s\n' "$PA_OUT"
+  if [ "$rc" -ne 2 ]; then pa_model "$root" "$data/trips/$slug" "$how" || { rc=2; PA_MREPORT=""; }; fi
+  printf '%s\n' "${PA_MREPORT:+$PA_MREPORT
+
+}$PA_REPORT" >&2
+  [ "$rc" -eq 2 ] || printf '%s\n<!-- step 4 asks with: --since %s -->\n\n%s\n' "$PA_MOUT" "$(pa_times "$data/trips/$slug")" "$PA_OUT"
   return "$rc"
 }
 
