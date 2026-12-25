@@ -7,6 +7,10 @@
   trip window's only writer, by [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): a
   gated verb's migration also writes the block, once, where it is absent. The rest of that decision,
   and every other part of this record, stands.
+  **Superseded in part (2026-12-23, Wednesday)** — § *Decision* 1, 2, 3 and 6, as far as they name one check-in and one
+  check-out, or need a time to know a traveller's day, by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md):
+  each line of the trip window reads the stay the group shares that night, and each line of a traveller's
+  window the stay that traveller sleeps at. The rest of those decisions stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the *derived blocks get an owner* milestone. This record is its gating decision.
 - **What this record is.** It decides the owner, inputs, repair and provenance of both derived
@@ -406,6 +410,9 @@ far as the row names `/trip-record` the block's only writer: on an active trip t
 approvers, a gated verb's first run writes the whole block once, where it is absent, by the same
 derivation, and never rewrites a block that is present; the rest of this decision stands.)*
 
+*(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md), as far as the row
+lists the lodging inputs as the check-in and check-out times alone; the rest of this decision stands.)*
+
 It replaces the trip window's half of row 4. The per-traveller half leaves the table with its block
 (Decision 10).
 
@@ -516,6 +523,10 @@ It replaces the trip window's half of row 4. The per-traveller half leaves the t
   2 of that block (`agents/00-enrichment.md`:516-521). A statement's text is never written onto a
   window line; the free-text path it arrives by is the intake form's `Arrive / leave:`
   (`templates/traveler-intake.template.md`:113).
+
+  *(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
+  as a stated day with no time gives the whole line its bracket: the day stands and only its time takes the
+  bracket. The `VERIFY` is still raised, and the rest stands.)*
 - **The rebuild announces what will not survive.** Before writing, the reconciler reads the file it
   replaces and states everything that will not survive the rebuild: every line whose value changes,
   outgoing then incoming, and every entry the rebuild removes — a member who has left the roster, for
@@ -545,6 +556,10 @@ It replaces the trip window's half of row 4. The per-traveller half leaves the t
 The hotel-departure time is not an input (D-9). *Trigger:* an act that records a change to a line's
 input. *Repair:* that line, in that act, under rule 15 (Decision 7).
 
+*(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
+as the arrival and departure lines, and each traveller's window below, name a check-in and a check-out
+without saying whose; the rest of this decision stands.)*
+
 **Each traveller's window.** *Inputs:* the `## Group` roster; each member's composed `Leaving from:`
 and `Arrive / leave:`, and whether they have a profile at all; `### Additional origins`; the anchor
 legs and trip dates an `ASSERTED-DIFFERENT` statement resolves against; `Check-in time:` and
@@ -554,6 +569,9 @@ replaces (Decision 2).
 **What reaches which.** A destination change reaches neither. A change of dates reaches the trip
 window only through its legs. A roster change, or a change to an origin other than the anchor,
 reaches each traveller's window only. Check-in and check-out reach both.
+
+*(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
+as this leaves out a stay's dates and who stays there: both reach both. The rest stands.)*
 
 *"Staleness is reported, never repaired in place"* survives for neither block; its descendant is
 Decision 6.
@@ -592,6 +610,9 @@ repair happens in the act that changes its input, and a date line would be read 
   they have a profile at all; an `### Additional origins` block; an anchor leg; check-in or
   check-out; the trip dates.
 - An input of the trip window is recorded through `/trip-record fact`.
+
+*(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md), as far as the list
+stops at check-in and check-out: a stay's dates and who stays there are inputs too. The rest stands.)*
 
 ### 7. Standing rule 15, appended by the later slice, verbatim
 
@@ -1036,6 +1057,8 @@ schema, a witness, a reach row and the reader re-points — and this record pays
   under populated trip-window lines (`:44-60`), so a recorded change of check-out would leave its
   departure and total lines computed from the old value.
 - **A pinned traveller's partial-day count trails check-in and check-out until the next pass.**
+  *(Superseded in part (2026-12-23, Wednesday) by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) § *Decision* 3, as far
+  as this names those two alone: the count trails a stay's dates and who stays there too.)*
 - **The year question, now reachable** (`ADR-015`, above).
 - **Legacy blocks, and the `## Logistics` reach gap,** both routed outside this release, and the
   `## Update signals` block's reach, routed beside them (DD7).
@@ -1127,3 +1150,8 @@ On an active trip that declares approvers, the first run of a gated verb writes 
 `/trip-record`, and never rewrites a block that is present; `/trip-record` stays the block's owner.
 This amendment records the decision and takes none: the `Status:` line carries it, and an inline
 marker follows the quoted row, which is retained verbatim.
+
+**Amendment (2026-12-23, Wednesday) — the `Status:` line, § *Decision* 1, 2, 3 and 6, and one of the § *Residuals*: the
+partial supersession by [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) recorded; no decision changes here.** A trip
+can hold several stays, and the planning days read the one the group shares. The superseded text is retained as
+decided. The owner, the repair and § *Decision* 7's rule stand.

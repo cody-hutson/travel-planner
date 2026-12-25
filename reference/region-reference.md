@@ -50,36 +50,38 @@ conduct.
 |---|---|---|---|---|---|---|---|---|
 | `templates/trip-context.template.md` | 37 | 48 | `## Mode` | named | 2 | `## Mode` → `Current mode` and `Mode notes` | NO (writer-set) | — |
 | `templates/trip-context.template.md` | 49 | 56 | `## Destination` | named | 5 | `## Destination` | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 57 | 160 | `## Logistics` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 71 | 77 | `### Outbound` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 78 | 84 | `### Return` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 85 | 118 | `### Additional origins` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 95 | 118 | `#### Origin B — [City, Country ([airport code])]` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 119 | 160 | `### Effective Planning Days [DERIVED]` | named | 4 | `[DERIVED]` — `### Effective Planning Days` | NO (marked) | — |
-| `templates/trip-context.template.md` | 161 | 180 | `## Accommodation` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 171 | 174 | `### Transit Access [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
-| `templates/trip-context.template.md` | 175 | 180 | `### Walkable Proximity [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
-| `templates/trip-context.template.md` | 181 | 207 | `## Group` | named | 1 | Title line · `## Group` roster · `Total travelers` | CONDITIONAL (condition) | thereafter |
-| `templates/trip-context.template.md` | 208 | 239 | `## Hard Constraints` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 217 | 226 | `### [Constraint Name]` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 227 | 239 | `### [Constraint Name]` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 240 | 250 | `## Soft Preferences` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 251 | 262 | `## Trip Style` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 263 | 272 | `## Budget Posture` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 273 | 287 | `## Dietary & Health` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 288 | 301 | `## Weather Context [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
-| `templates/trip-context.template.md` | 302 | 314 | `## Destination Baseline [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
-| `templates/trip-context.template.md` | 315 | 328 | `## Events & Calendar [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
-| `templates/trip-context.template.md` | 329 | 336 | `## Possible Day Trips` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 337 | 348 | `## Locked Elements` | named | 6 | `## Locked Elements` · `## Current Itinerary Status` | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 349 | 362 | `## Current Itinerary Status` | named | 6 | `## Locked Elements` · `## Current Itinerary Status` | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 363 | 390 | `## Validation Requirements` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 369 | 372 | `### Known Closure Risks` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 373 | 376 | `### Reservation Status to Confirm` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 377 | 380 | `### Price Staleness Flags` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 381 | 384 | `### Travel Restriction Checks` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 385 | 390 | `### Venue Deduplication Watch` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
-| `templates/trip-context.template.md` | 391 | 403 | `## Notes for All Agents` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 57 | 210 | `## Logistics` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 71 | 80 | `### Outbound` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 81 | 87 | `### Return` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 88 | 121 | `### Additional origins` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 98 | 121 | `#### Origin B — [City, Country ([airport code])]` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 122 | 210 | `### Effective Planning Days [DERIVED]` | named | 4 | `[DERIVED]` — `### Effective Planning Days` | NO (marked) | — |
+| `templates/trip-context.template.md` | 211 | 260 | `## Accommodation` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 221 | 250 | `### Additional stays` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 229 | 250 | `#### Stay B` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 251 | 254 | `### Transit Access [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
+| `templates/trip-context.template.md` | 255 | 260 | `### Walkable Proximity [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
+| `templates/trip-context.template.md` | 261 | 287 | `## Group` | named | 1 | Title line · `## Group` roster · `Total travelers` | CONDITIONAL (condition) | thereafter |
+| `templates/trip-context.template.md` | 288 | 319 | `## Hard Constraints` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 297 | 306 | `### [Constraint Name]` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 307 | 319 | `### [Constraint Name]` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 320 | 330 | `## Soft Preferences` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 331 | 342 | `## Trip Style` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 343 | 352 | `## Budget Posture` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 353 | 367 | `## Dietary & Health` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 368 | 381 | `## Weather Context [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
+| `templates/trip-context.template.md` | 382 | 394 | `## Destination Baseline [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
+| `templates/trip-context.template.md` | 395 | 408 | `## Events & Calendar [ENRICH]` | named | 3 | `[ENRICH]` fields — `### Transit Access`, `### Walkable Proximity`, `## Weather Context`, `## Destination Baseline`, `## Events & Calendar` | NO (marked) | — |
+| `templates/trip-context.template.md` | 409 | 416 | `## Possible Day Trips` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 417 | 428 | `## Locked Elements` | named | 6 | `## Locked Elements` · `## Current Itinerary Status` | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 429 | 442 | `## Current Itinerary Status` | named | 6 | `## Locked Elements` · `## Current Itinerary Status` | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 443 | 470 | `## Validation Requirements` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 449 | 452 | `### Known Closure Risks` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 453 | 456 | `### Reservation Status to Confirm` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 457 | 460 | `### Price Staleness Flags` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 461 | 464 | `### Travel Restriction Checks` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 465 | 470 | `### Venue Deduplication Watch` | inherits | 8 | every untagged field **not named above** | YES (interviewer) | — |
+| `templates/trip-context.template.md` | 471 | 483 | `## Notes for All Agents` | default | 8 | every untagged field **not named above** | YES (interviewer) | — |
 <!-- /region-contract -->
 
 ## Where this fits

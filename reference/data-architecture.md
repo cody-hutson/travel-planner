@@ -1621,6 +1621,8 @@ with no site carries no row.
 6       examples/people-library-demo/travelers/noor.md
 1       examples/single-origin-demo/README.md
 1       examples/single-origin-demo/trip-context.md
+2       examples/three-stay-demo/outputs/final-itinerary.md
+13      examples/three-stay-demo/outputs/validation-report.md
 3       examples/tokyo-2026/outputs/activities-list.md
 1       examples/tokyo-2026/outputs/final-itinerary.md
 1       people/README.md

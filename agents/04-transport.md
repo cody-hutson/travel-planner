@@ -154,7 +154,9 @@ or car-dependent?
 **DISCOVERY / ENRICHMENT:** Full transport brief per output format.
 
 **ITERATION:** Update only the specific transport element in trip-context.md
-Mode Notes. Do not regenerate the full brief. **A move is such an element.**
+Mode Notes, or named in the dispatch. Do not regenerate the full brief. **A change of stay
+is such an element:** price the journeys to and from the stays of the days named, the
+arrival and the way home included where they are among them. **A move is such an element.**
 Where the Mode Notes name an event that changed day or venue, the element to
 update is the leg set that move touches — on the receiving day, the legs into
 and out of the new stop; on the day it left, the legs that close the gap it
@@ -170,12 +172,14 @@ departure-day content — § *Arrival Transport*'s `Luggage handling:` and
 onto or off one stales them while touching no leg they own. Those dates are a
 **set**: one per origin from `## Logistics`, plus any traveler whose own window
 states its own (§ *Input* items 2–3) — never a single arrival day, the failure
-**The single-origin assumption** already names. Where a move lands an event on
+**The single-origin assumption** already names. On a trip with several stays,
+each day that changes lodging is in the set too. Where a move lands an event on
 a date in that set, or takes one off it, re-derive those lines for the streams
 whose own date it touched, `VERIFY` streams included. This narrows the sentence
 above rather than replacing it: outside this class, every other row stands.
 
-**RESEQUENCING:** No new output unless day trip logistics change.
+**RESEQUENCING:** No new output unless day trip logistics change, or
+§ *Point-to-Point Transit Matrix* asks for the journeys of a change of lodging.
 
 ## Input
 
@@ -195,7 +199,11 @@ Read trip-context.md fully before producing output. Read in this order:
    `Check-in time:` and `Check-out time:`. Take them as published; do not restate
    them as fields of this brief. They bound the two windows the brief has to plan:
    between a stream landing and check-in, and between check-out and a stream
-   leaving, the party is holding its luggage with no room to leave it in. **Read
+   leaving, the party is holding its luggage with no room to leave it in. On a trip
+   with several stays, take the check-in of the stay slept at on the night of landing
+   and the check-out of the one slept at the night before leaving, each stream by its
+   own passengers: `reference/data-model.md` → "Which stay a night is spent at". A time
+   that is a bracket is not known yet: say so, and plan no window against it. **Read
    them on every run, whatever the mode** — item 8's four move values are the whole
    of what a Mode Note supplies *about a move*, not a closing of this list, and a
    move onto the arrival or departure day is exactly when these two windows need
@@ -232,6 +240,9 @@ Read trip-context.md fully before producing output. Read in this order:
    now occupies. Those four values are the whole of what a move-triggered
    re-run needs, and the note is their only source. Where the notes name no
    such change, this is not a move-triggered run
+9. `outputs/final-itinerary.md`, where it exists and the trip changes lodging — the
+   anchor event of each day that starts or ends at a stay reached, and on `RESEQUENCING`
+   of every day, for § *Point-to-Point Transit Matrix*, and nothing else
 
 **Versioned artifacts.** Every artifact you read may carry a `schema-version`.
 Apply the tolerant-read rule exactly as stated in `reference/data-architecture.md`
@@ -532,6 +543,12 @@ Matrix* records below applies here.
 
 [Repeat for each accessible line]
 
+[On a trip with several stays, repeat this reference per stay, each opening with a line that
+names it, and name the stay in every "Hotel to" route below. Each change of lodging is a leg
+of the matrix below, from the stay left to the stay reached, door to door with the bags. So is
+each journey to or from a stay that names people, for those people. Say where the bags are
+between check-out and check-in.]
+
 ### Point-to-Point Transit Matrix
 
 Door-to-door group times for the specific legs the itinerary strings together —
@@ -539,6 +556,14 @@ this is the number the scheduler's routing cost is built on, so it is group time
 for 4 with mixed ages, not a solo app estimate. List the consecutive-stop legs
 the itinerary actually uses, plus any credible alternative leg being weighed
 against one of them. This is not an all-pairs matrix — only the legs in play.
+
+On a trip that changes lodging, more legs are in play: to the anchor event of each day that
+starts or ends at the stay reached, from that stay and from every stay the group slept at
+before it. Where those days are not planned yet, take the possible day trips instead. Give
+them only for a change that `reference/data-model.md` → "When a change of lodging is explained"
+judges by its journeys. `ITERATION` prices them too, where the change touches a stay or one of
+those days, or where the dispatch names the journey. `RESEQUENCING` prices them to every anchor
+event of the plan, because the new order is not made yet.
 
 | Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag |
 |--------------------|------|-------------------------|--------------------|

@@ -28,6 +28,160 @@ The figures are for 0.93.0. The tests 0.96.0 adds are listed on #2702 and were n
 
 **Size fence.** [[FILL IN AFTER 0.96.0 IS ON MAIN]]
 
+## [0.96.0] — 2026-12-24 — A trip records every stay, and a plan says what each change of lodging gains
+
+**A trip that changes lodging can now say where the group sleeps each night.** The trip file held one
+place to stay. A trip that moved could show the first hotel's check-out on its last day and measure its
+journeys from that hotel, and it had no line of its own to say that some of the group slept elsewhere.
+A further place is now a `#### Stay <letter>` block under `### Additional stays`, with its dates, its
+booking status and its check-in and check-out times. It carries names where only part of the group sleeps there. A trip
+with one stay keeps the file it has.
+
+- **Tell `/trip-record fact` in your own words.** It asks for the dates once if you leave them out, adds
+  the block, and names a night that no stay holds and no note explains, or that two stays hold with no one
+  named. A place you are only weighing for nights you already have is kept as a note. A booking code for a
+  further stay goes under `## Logistics`, beside the others.
+- **The planning days follow the group.** The first day shows the check-in of the stay the group sleeps
+  at that night, and the last day the check-out of the stay it slept at the night before. `publish`
+  works them out by the same rule. A time nobody has given stays in brackets: the time of another
+  stay you recorded is not put in its place.
+- **A day of the plan names its stay.** A day that changes lodging shows check-out, the journey and
+  check-in as timed items, on the plan and on the site. A night some of the group spend elsewhere is a
+  track of their own, and is no change of lodging for the rest.
+- **A drive home reads as a drive.** The last day says `4:40 PM drive` where the leg does, and no longer
+  `flight`. The same goes for a train, a bus, a coach, a ferry, a boat and a ship. To record a drive, write
+  `Drive:` where the form says `Flight:`, on the way out too. The transport brief is still written as if you
+  flew.
+- **An interview asks once whether there is another place to stay.** It saves the first hotel answer by
+  answer, as before. A further place is written once you have answered all of it; if you stop before that,
+  it tells you what it did not keep.
+- **`/trip replan` finds the days a stay changed.** It compares the stays in the trip file with the places
+  the plan sleeps at, prices the new journeys and plans those days again. A stay changed for another in the
+  same town, or only renamed, is one it may not see: give it the days of that stay as what should change. A
+  day the plan already has right keeps its outings.
+- **A traveller who gives a day and no time keeps the day.** Only the time waits, in brackets.
+- **An erasure reaches the new names.** `/trip-record erase` rewrites a name on `Who stays here:`, as it
+  does in the lists of who flies on which leg.
+
+**A change of lodging has to gain something, and the plan says what.** A plan could move a group to
+another hotel ten minutes away, several times, and nothing looked at it. A change is now explained in one
+of three ways: the group chose that stay; a fixed event or a full place forces it; or the group sleeps
+there for two nights or more, and on at least two days the journey to the main stop is more than 30 minutes
+shorter, each way, than from every place it slept before. Any other change is unexplained. A lower price
+never explains one: a cheaper room nearby is offered as a swap for the whole stay.
+
+- **Every plan gives its number of lodging changes,** or says why they cannot be counted, with one line for
+  each that says what it gains, or that no gain is on file. An unexplained one is also an open decision.
+  The site shows none of this.
+- **The validator warns of each unexplained change.** It stops no plan. To keep the change, tell
+  `/trip-record fact` that the group chose it; to give a stay up, tell it which one goes. Then run what it
+  names, `/trip replan` last.
+
+`examples/three-stay-demo/` is a trip that changes lodging, with the plan the agents wrote for it.
+
+**What nothing enforces.** The planning agents pick the stay by one sentence in
+`reference/data-model.md`, and a check reads the recorded example, not your plan. It holds which stay each
+day names and the times on a day that changes lodging. It does not judge whether a day is any good.
+The rule for a change of lodging is followed by the planning agents and read by the validator. An option you
+talk over before any agent runs is not checked against this rule.
+
+**After upgrading, a trip with one stay** keeps its file, its version, its approvals and the planning days
+it has. Where its hotel stands in the lines the form had before, each answered once, and you typed no
+heading of your own about a stay, the upgrade gives you nothing to change. A hotel typed under a heading of
+its own, such as `### Stay 1`, reads as it does without the heading. You can meet these differences:
+
+- **A time nobody has given shows as a gap.** The next time the planning days are worked out, they are
+  written with `check-in [check-in time]` where they used to wait. Tell `/trip-record fact` the time to fill
+  it. The first `publish` of a trip with approvers, where the file has no planning days yet, still waits for
+  each time they show.
+- **A hotel with fewer nights than the trip brings a question.** Where your only hotel says
+  `3 nights, dates not set` and the trip is seven, `/trip-record fact` asks where the group sleeps on the
+  others. The planning days go on using that hotel until you say.
+- **A journey home that is no flight is called what it is,** as above.
+- **What may be a second answer or a second place can stop the planning days, and is then named.** They used
+  the first they could read and said nothing. In `## Accommodation` that is:
+  - a check-in or check-out time answered twice, even where one stands on a line of its own in a comment, or
+    `Stay dates:` twice among your hotel's own lines;
+  - a second, different `Property name:` under another `###` heading, even a backup's;
+  - a heading that opens with `Stay` and then a number from 2 to 9, or a letter from B on other than I, such
+    as `### Stay 2` or `### Stay B`, with anything typed under it but a quote, a booking status or a word
+    such as `No`, even where it is the only one, because another hotel may come first. The number does not
+    count where `nights`, the month, or a slash, a dot or a hyphen with another number follows it at once. So
+    `### Stay 9 June` is like any other heading while the trip has one hotel, and `### Stay 9–16 June`, with a
+    longer dash, is not;
+  - anything typed under `### Additional stays`, or a heading like it, but a quote, a booking
+    status, `None`, `No` or `N/A`. `None planned` counts as something. Under such a heading called notes, only
+    a line such as `Address:` counts.
+
+  In another section such a heading can count once a line such as `Address:` is answered below it, even under
+  a later heading there, and so can a second section that opens `## Accommodation`.
+
+  This list is not complete. Any other heading or line you typed into `## Accommodation` by hand, in a shape
+  the form does not have, can still stop the planning days. The planner names it, or the answer it gives a
+  second time. This clears it, and you may have to do it more than once:
+  - **a heading over your only or first hotel,** `### Additional stays` too: take out the heading alone;
+  - **any other heading in `## Accommodation`, or a second section of that name:** take it out with the
+    lines you typed under it;
+  - **a heading in another section:** give it other words, without `stay` or `accommodation`;
+  - **a line:** where it names the right place and a wrong one stands above it, keep it and take out the wrong
+    one. Else take it out, and where it is another place's, the rest of that place too;
+  - **one of two answers:** leave the right one. Where the other is another place's, take out the rest of that
+    place too.
+
+  Then tell `/trip-record fact` about a place you will stay at, and about anything you took out that still
+  holds. A place you only want to remember can stand in `## Notes for All Agents`, its lines without the
+  heading. Or tell `/trip-record fact` which of these it is, and it does the rest, or gives you the new words
+  for a heading it may not change itself.
+
+  Where your only hotel stands in a block such as `#### Stay B`, the file is read much as on a trip with several
+  stays: if its planning days stop, move the hotel's lines straight under `## Accommodation`. The first `publish` of
+  a trip with approvers stops in the same places, where the file has no planning days yet, and says how to
+  clear them.
+- **`Stay dates:` and `Who stays here:` are now read where they stand with your hotel's other lines:**
+  above every other answer in `## Accommodation`, or below the first one with nothing else typed between,
+  and no second, different name or address in that list. If dates it can read there do not start and end
+  with the trip, or `Who stays here:` holds other words than `Everyone`, `All` or `The whole
+  group`, even all your names or `All four`, the first or last day can say that no group check-in or check-out
+  is recorded.
+  Take the line off.
+- **Anywhere else, such a line is passed over, as before,** while the trip has one hotel: under a
+  heading not listed above, a line in bold or a line of your own, or below a name or an address in one list
+  that holds a second, different one. So the dates of a second hotel typed in one of these places change
+  nothing. On a trip with several stays such a
+  line stops the planning days, and is named with the step that clears it: where it is about your first
+  hotel, move it up, straight under `## Accommodation`.
+- **The plan's overview says `Changes of lodging: 0`,** or why they cannot be counted. A plan that moves the
+  group to another place to sleep gets a Warning from the validator.
+- **A flight you mention without saying it is booked** no longer brings up `/trip-record mode ENRICHMENT`.
+  Say it is booked.
+
+**If your trip already moves** and the later places are written as notes, tell `/trip-record fact` each
+one, then run the commands it names, `/trip replan` last. A day your plan already has right keeps its
+outings and gains a line that says where you sleep. Where the old plan does not say where you sleep on a
+night, the days around it keep their outings too: their first and last journeys follow the trip file, and
+the plan names them for you to look at. If you typed a further stay into the file yourself in another
+shape, the planning days can stop in the same way and name it. Not every shape is seen. A stay can be
+passed over without a word in a block quote, in another section such as `## Second hotel`, under a `####`
+heading among the first hotel's lines, typed without a name of its own or straight below the first hotel's
+lines, or told only in a sentence. So can your first hotel, beside a further stay: where its lines are set
+in, start with `*` or have no bold, under a `###` heading such as `### Our hotel`. Tell `/trip-record fact`
+about those. On a trip of more than 200 days with several stays, the planning days can stop at dates that
+are right: a stay's date more than 200 days from the arrival cannot be worked out yet.
+
+A plan made before this release has no number of lodging changes. `/trip check` says so, and the next replan
+writes it. With one hotel there is nothing to do.
+
+**The decision behind it.** `reference/adr/ADR-067-a-trip-can-hold-several-stays.md` says how a trip holds
+several stays, which one each day follows and how a drive is recorded, and why each other way was turned
+down. Its status is `Proposed`: the planner already works this way, and the record's wording can still
+change before it is accepted. That asks nothing of you. It replaces parts of Decisions 1, 2, 3 and 6 of
+`ADR-028`, and of D2.2 of `ADR-022`, each marked where it stands.
+
+**Size fence:** the row for `agents/00-enrichment.md` is raised from 82,813 to 91,467. The file had 28
+bytes left, and it takes two rules it did not carry: a group of researched lines for each stay, and a
+stated day kept without its time. `templates/trip-context.template.md` passed 20,000 bytes and has its
+first row, and so has the new record. No other ceiling was raised.
+
 ## [0.95.0] — 2026-12-23 — When a plan follows the group, and when it follows one traveller, is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, form or check changes.

@@ -198,7 +198,10 @@ Read trip-context.md fully before producing output. Read in this order:
 1. Hard Constraints — derive the constraint stack before generating anything
 2. Group composition — understand the full energy and interest range
 3. Weather Context — establish environmental parameters
-4. Destination and hotel location — geographic base and proximity zones
+4. Destination and hotel location — geographic base and proximity zones. On a trip with
+   several stays, "the hotel" in this prompt is the stay `reference/data-model.md` →
+   "Which stay a night is spent at" gives for that time of day: give each distance from
+   the stay it is measured from, named, and cover the area around every stay
 5. Events & Calendar — note any closures or events affecting activity scheduling
 6. Trip Style and Budget Posture — calibrate selection and framing
 7. `outputs/traveler-model.md` — the `[DERIVED]` per-traveler desires + the
