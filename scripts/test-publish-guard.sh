@@ -18117,10 +18117,12 @@ underivable Stay dates: on line 40 under "### Dates"|move it up, straight under 
 underivable Departs:|Where the first Departs: under ### Return stands there complete and right
 underivable "### Stay 2" (line 40)|take out the heading alone
 underivable line 40 under "### Backup"|the rest of that place too
+underivable line 40 under "### Backup"|where it names the right place and a wrong one stands above it, keep it and take out the wrong one
 underivable Check-in time:, Check-out time:|leave one, the right one
 underivable Check-in time:, Check-out time:|Where no line reads exactly ## Accommodation
 underivable Stay dates: of Stay A, Stay dates: of Stay B|is no stay of this trip, take out its lines
 underivable Stay dates: of Stay A, Stay dates: of Stay B|look at Arrives: and Departs:
+underivable Stay dates: of Stay A, Stay dates: of Stay B|stands there once, complete and right
 underivable Stay dates: of Stay A, Stay dates: of Stay B|more than 200 days from a right arrival cannot be worked out yet, and no step here clears that
 underivable trip-context.md|make it readable
 underivable Lifecycle:|**Lifecycle:** ACTIVE

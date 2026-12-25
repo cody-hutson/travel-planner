@@ -107,8 +107,8 @@ carries this text, verbatim:
 > `Stay A`; once the group has a second stay, add a `Stay dates:` line to them too.
 > A letter is a name and not an order: the dates say which stay comes first.
 > A stay that names people is theirs alone. Leave the names off the one the group shares.
-> Keep to these headings and lines, from the left margin: anything else written here stops the
-> planning days. A note goes under `## Notes for All Agents`, and so does a place only being
+> Keep to these headings and lines, from the left margin: anything else written here can stop
+> the planning days. A note goes under `## Notes for All Agents`, and so does a place only being
 > weighed for nights a stay already covers.
 > On a trip with several stays, each `[ENRICH]` block below holds one group of lines per stay,
 > under a line reading `**Stay A**`, `**Stay B**` and so on.
@@ -129,27 +129,28 @@ carries this text, verbatim:
 - **Taking stays out.** Stay A's lines go back to the form's brackets, and any new line on it goes; another
   stay's unit goes. An only stay left in Stay B stays there, and is read by its dates.
 - **The lodging labels become `block`-scoped,** the new ones included, because each now belongs to a
-  repeated unit. No key changes (`ADR-053`). A label answered twice in one stay cannot be read; a
-  blank copy of it counts for nothing.
-- **What stands under `### Additional stays` is read or named, never passed over.** It holds quoted notes,
+  repeated unit. No key changes (`ADR-053`). A time or dates answered twice in one stay cannot be
+  read; a blank copy of a label counts for nothing.
+- **What stands under `### Additional stays` is read or named, unless it is a quote or says nothing.** It holds quoted notes,
   `#### Stay <letter>` headings from B on, and under each its labelled lines, at the left margin. An answer
   may run on to an indented line. Anything else there that says something is *not readable* (Decision 3). So
   is a heading that means this section or a further stay in another shape or place: in `## Accommodation` with
-  anything typed below; elsewhere, or this section's titled as notes, only with one of those lines answered;
+  a line below that says something; elsewhere, or this section's titled as notes, only with one of those lines answered;
   in `## Notes for All Agents` only this section's, beside a further stay. So is a second `## Accommodation`
   section that answers one, and a second, different `Property name:` in a lettered stay or under another
-  `###` heading in `## Accommodation`. A blank line or a booking status says nothing.
+  `###` heading in `## Accommodation`. A blank line, a booking status, a label with no answer, a word such
+  as `None` and a heading with nothing under it say nothing.
 - **With one stay, `### Stay 1` is like any other heading:** its lines are Stay A's. `### Stay 2` is not,
-  even alone: another stay may come first. One heading for further stays holding every answer holds Stay
-  A's.
+  even alone: another stay may come first. `### Additional stays` with every answer straight under it
+  holds Stay A's.
 - **On Stay A, `Stay dates:` and `Who stays here:` count where they stand with its other answers:** above them,
   or below the first with only the form's lines between and no second name or address in that list. Elsewhere
   they may be another place's.
 - **A limit:** while Stay A is the only stay, such dates and names, its lines in another shape, and a second
   name under one heading are passed over. Beside a further stay none is readable, nor `### Stay 1`, but Stay A
-  in another shape under a `###` heading is not seen, nor ever is a stay in a quote, in a section such as
-  `## Second hotel`, without name or dates, or told in prose. Dates more than 200 days from the arrival are not
-  placed, so on a longer trip with several stays right dates can stop both lines.
+  in another shape under a `###` heading can go unseen. So can a stay in a quote, in a section such as
+  `## Second hotel`, with neither name nor dates, or told in prose. A stay's dates more than 200 days from the
+  arrival are not placed, so on a longer trip with several stays right dates can stop both lines.
 
 ### 2. Which stay a night belongs to
 
@@ -176,7 +177,7 @@ a reader says that changes cannot be counted, and never `0`.
 
 **A set of stays is complete** when every night from the arrival date to the night before the departure
 date has a base, or a note under `## Notes for All Agents` says why it has none, such as a night on a train.
-Nothing here waits for that: a night without a base is named, never refused.
+Nothing here waits for that: a night with neither is named, and not refused.
 
 "The hotel", in a prompt that plans a day, means that night's base, and in the morning the base of the
 night before.
@@ -207,20 +208,20 @@ reads is in one of three states, and one that is not readable governs its line:
 - **Not known yet:** a leg gives a day and no time, as `Mon, Jun 1`; a check-in or check-out time is
   unanswered; no stay is recorded; or one of several group stays has no dates, and so could be the base of
   any night. The line is worked out from its date and keeps the form's bracket where that time would stand,
-  as in `check-in [check-in time]`, never another stay's time. It still counts as a partial day.
-- **Not readable:** any other words, a label answered twice, even the one stay's dates, or, among several stays, a
-  group stay's dates whose weekday or count is wrong. The line is not worked out, and `/trip-record` does what `ADR-028` § *Decision* 7 says. What
+  as in `check-in [check-in time]`, never the time of another stay it reads. It still counts as a partial day.
+- **Not readable:** any other words, a time or dates answered twice, even the one stay's, or, among several stays, a
+  group stay's dates whose weekday or count is wrong. The line is not worked out, and `/trip-record` does what `ADR-028` § *Decision* 7 says. A heading or line
   Decision 1 calls not readable could be any night's stay, so it stops both lines, and is named by its
-  heading or its line number. The dates of a stay that names people stop no line, nor do those of a
-  trip's one stay, given once. Where nobody can read them, those people are read at the base, the one stay
+  heading or its line number. Where they stand with its other lines, the dates of a stay
+  that names people stop no line, nor do those of a trip's one stay, given once. Where nobody can read them, those people are read at the base, the one stay
   covers every night, and `/trip-record` names the label.
 
 **A bracket, or `recorded for that day`, sends its reader to the stays and legs themselves,** read by
 Decision 2. So a time or a stay typed by hand is used at once, though the line waits for the verb.
 
-**The publish script writes the block only once every time in it is known,** because it writes it once and
-never again (`ADR-059` § 8). Until then it holds, as it does today, and names each label it waits for and its
-stay: `Stay dates: of Stay B`.
+**The publish script writes the block only once every time in it is known,** because it writes the block
+where the file has none, and never changes one that stands (`ADR-059` § 8). Until then it holds, as it does
+today, and names each label it waits for and, among several, its stay: `Stay dates: of Stay B`.
 
 A leg that gives no day is as today: its line is not worked out. **Until a flight is picked,** the days go
 where these lines read them, on the last Outbound leg's `Arrives:` and the first Return leg's `Departs:`.
@@ -247,8 +248,8 @@ Unless its row says otherwise, no stay here names anyone, and every value is giv
 | No stay yet, or the stay that day shows does not give the time, as where only a town is known | the bracket | the bracket | `/trip-record`: which time is not known |
 | A leg with a day and no time | the stay's | the stay's | the leg's own time shows the bracket; `/trip-record`: which time is not known |
 | Several group stays, one with no dates | the bracket | the bracket | `/trip-record` asks once for the dates, then names the stay |
-| No reader can read the leg's day or time, or the time of the stay that day shows | not worked out | not worked out | the label and the stay |
-| No reader can read a stay's dates, among several stays, or the one stay's dates stand twice | not worked out | not worked out | the label and the stay |
+| No reader can read the leg's day or time, or the time of the stay that day shows | not worked out | not worked out | the label, and among several its stay |
+| No reader can read a stay's dates, among several stays, or the one stay's dates stand twice | not worked out | not worked out | the label, and among several its stay |
 | No reader can read the dates of a trip's one stay, given once, or of a stay that names people | as if that stay gave none | the same | `/trip-record` names the label |
 | A further stay no reader can read, as `#### Stay b`, or with its lines indented | not worked out | not worked out | the heading or the line, and where it stands |
 | A place weighed against a stay | the stay's | the stay's | `/trip-record`: "Stay A already covers those nights, so I noted this place as one you are weighing." |
@@ -303,9 +304,9 @@ it at most, as in `Night train:`:
   days are next worked out, these can differ: a time nobody gave shows as a gap where the line waited; the leg
   home is called by its way of travelling; dates or names typed with the one stay's lines are read, so a day can
   show no check-in or check-out where they do not start and end with the trip, or name some of the group; and what
-  Decision 1 calls not readable, such as a line answered twice or a lone `### Stay 2`, stops both lines and is
-  named. Elsewhere, the plan's overview says `Changes of lodging: 0`, the validator warns where the plan
-  sleeps the group at another place than the file, an interview asks once about a further stay, and a flight
+  Decision 1 calls not readable, such as a time answered twice or a lone `### Stay 2`, stops the lines it
+  feeds and is named. Elsewhere, the plan's overview says `Changes of lodging: 0`, or why they cannot be counted, the
+  validator warns where the plan moves the group to another place to sleep, an interview asks once about a further stay, and a flight
   counts as booked once the person says it is.
 - **A leg on file no longer shows that something is booked.** A reader goes by its words instead.
 - **`Who stays here:` puts names where an erasure only reports today.** The erase table must reach it
@@ -334,7 +335,8 @@ it at most, as in `Night train:`:
 any stay is recorded; and how the transport brief serves a group that arrives by car.
 
 **Decided above and not built yet:** no form shows a `Drive:` line, `Flight: Not yet booked` or a leg's
-booking status, so a person types them.
+booking status, so a person types them. `/trip-record` can offer to
+write a leg home that is no flight as a drive.
 
 ## References
 
