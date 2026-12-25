@@ -40563,8 +40563,8 @@ PAT_RESTS=(
   'reference/model-rebuild.md||Say too that a plan made before the next rebuild goes through will not hold it'
   'agents/08-documents.md||**A trip inside one country needs no passport**, and this rule comes before the ones below'
   'agents/08-documents.md||and their answer is `none` or `UNKNOWN`, whether blank, expired, unconfirmed, contested or not to be read, the line is `passport — not asked, the trip stays in one country'
-  'agents/08-documents.md||where the passport answer is `UNKNOWN`, but for a trip inside one country, above'
-  'agents/08-documents.md||On a trip inside one country leave out what asks only about the passport itself: `EXPIRED`, `HORIZON-UNCONFIRMED` and `CLASS-VIOLATION`'
+  'agents/08-documents.md||where the passport answer is `UNKNOWN`, and the rule above gives no line'
+  'agents/08-documents.md||documents line reads `passport — not asked`, leave out what asks only about their passport: `EXPIRED`, `HORIZON-UNCONFIRMED` and `CLASS-VIOLATION`'
   'reference/model-rebuild.md|Before a step is given the model|On `none` it does what its own section says for a trip with no model, and tells the organizer that no traveller model is on file, so nobody'"'"'s needs reach that step from it, and that `/trip-record travelers` writes one'
   'agents/08-documents.md||its disposition and its remedy, as the table words it, or, where the table gives none, which file to put right. Never a value'
   'agents/08-documents.md||or the second, and never its country'
@@ -41289,7 +41289,7 @@ fi
 #
 # A traveller with no profile whose needs the operator relayed is held in the traveller model as
 # an entry marked `[OPERATOR-PROVIDED]` alone, and nothing else holds what the operator gave.
-# reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md decides that every rebuild keeps a need until
+# reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md decides that a rebuild keeps a need until
 # the operator ends it or the traveller states the same one, and a desire until the operator does or
 # the traveller states one of their own, and says what it kept and what it ended. This group grades what a tree of files can show of that:
 #
