@@ -296,7 +296,7 @@ link against. Specifically:
   built — the group snapshot (`reference/adr/ADR-037-group-snapshot.md`) and
   the site (`reference/adr/ADR-031-site-phase-model.md`). A reader, when one
   is built, is named here (`CLAUDE.md` § *Rules over an enumeration*).
-- **Write no passport answer and no documents line.** Neither is in what you are given.
+- **Write no passport answer and no documents line.** Neither is handed to you under its own label.
   `agents/08-documents.md` holds both, in its own file. Begin no line of the model with the word
   `Passport` or `Documents`, a need included: the model would then read as one that holds an
   answer, and the run would stop (`reference/model-rebuild.md` § *The mark*). Where a need opens
@@ -647,8 +647,8 @@ in their own file — you are the one who computes it.
 said. It reads like this:
 
 - **The first line says what the outgoing model is.** `current`: read that file. `none`: there
-  is none. `older`: do not open it. Each entry the operator gave in it follows, indented, in its
-  own words with its marks. Every rule below for a carried entry and for a stand-in binds those
+  is none. `older`: do not open it. What is kept of each entry the operator gave in it follows,
+  indented, in its own words with its marks. Every rule below for a carried entry and for a stand-in binds those
   entries as if you had read them in the model you replace, and nothing else of it is carried.
 - **Then each form**, named in a comment, with its answers under `## <section> (trip form)` and
   those of the person record it names under `## <section> (saved record)`. You compose the two.
@@ -1203,8 +1203,8 @@ generated: <YYYY-MM-DD>
 ```
 
 **`written-from: placed-answers` is the mark that lets a plan use the file**
-(`reference/model-rebuild.md` § *The mark*). It says that you wrote every line below it from
-the placed answers and from nothing else. So write the block and the body in one single write, and
+(`reference/model-rebuild.md` § *The mark*). It says that you opened no form, no saved record
+and no older model to write what is below it. So write the block and the body in one single write, and
 where you opened a form, a person record or an older model after all, write nothing and say so.
 
 `trip` is the trip directory's own name under `trips/`, spelled exactly as it is

@@ -39722,13 +39722,13 @@ PAT_TOLD="Held back from planning. What a line says is not shown here.
 travelers/rowan.md
   line 14: with the passport answer, and it may hold more than a country and a date. Planning is given none of it. If it says anything else, move that. A wish goes under Desires. A must-have goes under Needs in that person's saved record. Where they have none, or for this trip alone, tell it to /trip-record travelers, which keeps it as given by you. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
   line 16-17, 25: free text, or not on the line of any question. If planning should know it, write it after the colon of the question it fits, and never with the passport answer, which planning is not given. A wish goes under Desires. A must-have goes under Needs in that person's saved record. Where they have none, or for this trip alone, tell it to /trip-record travelers, which keeps it as given by you. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
-  line 21: a question of the form that is not under its own heading. Put it back there, with the heading worded as the form has it.
+  line 21: a question of the form that is not under its own heading. Put it back there. That heading has to begin with the words it has in the blank form, templates/traveler-intake.template.md.
   line 22: still in brackets: in square ones, which mean not answered, or in the round ones of a label with nothing after its colon. If the words are that person's answer, write them after the colon of the question they answer, without the brackets. If they are the form's own example, delete them.
-  line 23: inside a comment or a code block. Take it out and put it on the line of the question it answers, or delete it.
+  line 23: inside a comment or a code block. Take it out and put it on the line of the question it answers. Delete it only if planning need not know it.
 people/psn-1a2b.md
   line 5: with the passport answer, and it may hold more than a country and a date. Planning is given none of it. If it says anything else, move that. A must-have goes under Needs. A wish goes under Desires on the form of the trip it is for. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
 travelers/rowan.md, people/psn-1a2b.md
-  The passport answer there reads as a country and a date, and planning is given none of it. A country's name cannot be told here from a few other words, so a need among them would not be seen. The documents step of a rebuild reads the whole answer, and says where there is more in it than a passport."
+  The passport answer there reads as a passport answer and nothing more, and planning is given none of it. A country's name cannot be told here from a few other words, so a need among them would not be seen. The documents step of a rebuild reads the whole answer, and says where there is more in it than a passport."
 pat_pa2() {
   pat_run 2>/dev/null
   if [ "$PAT_RC" -ne 0 ]; then
@@ -39848,6 +39848,7 @@ PAT_REFS=(
   'a capital key|Person: psn-1a2b|R|| MALFORMED:' 'a key in capitals|PERSON: psn-1a2b|R|| MALFORMED:' 'a list item|- person: psn-1a2b|R|| MALFORMED:' 'a bold key|**person:** psn-1a2b|R|| MALFORMED:'
   'an equals sign|person = psn-1a2b|R|| MALFORMED:' 'a full-width colon|person：psn-1a2b|R|| MALFORMED:' 'another word for the key|my record: psn-1a2b|R|| MALFORMED:' 'an id in capitals|person: PSN-1A2B|R|| MALFORMED:'
   'merged into itself|person: psn-1a2b|S|| MALFORMED:' 'a ring of two|person: psn-1a2b|M|B| MALFORMED:' 'a merge with a capital key|person: psn-1a2b|C|R| MALFORMED:'
+  'a capital key, and no id|Person: ab12|R|| MALFORMED:' 'the key alone before the token|person ab12|R|| MALFORMED:' 'a bold key, and a name|**Person:** Rowan|R|| MALFORMED:' 'a merge with no id|person: psn-1a2b|N|R| MALFORMED:'
 )
 # A record merged into itself must not hold the run: no arm may wait on it, so the reading of a file gives up
 # after twelve in one trip, which no trip here comes near.
@@ -39867,6 +39868,7 @@ for pat_s in "${PAT_REFS[@]}"; do
       R) printf '%s\n' '# Rowan' '## Needs' '- none' > "$PAT_D/people/$pat_n.md" ;;
       M) printf '%s\n' '---' "merged-into: $pat_x" '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
       C) printf '%s\n' '---' "Merged-into: $pat_x" '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
+      N) printf '%s\n' '---' 'Merged into 3c4d' '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
       S) printf '%s\n' '---' "merged-into: $pat_n" '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
       B) printf '%s\n' '---' 'merged-into: psn-1a2b' '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
       E) : > "$PAT_D/people/$pat_n.md" ;;
@@ -39886,6 +39888,7 @@ for pat_s in "${PAT_REFS[@]}"; do
         case "$PAT_OUT" in *'undetermined, never empty and never none'*) ;; *) PAT_BAD="$PAT_BAD [$pat_w: not said to be undetermined]" ;; esac ;;
     *) [ "$pat_side$pat_said" = 00 ] || PAT_BAD="$PAT_BAD [$pat_w: a record was read, or said to be missing]" ;;
   esac
+  case "$pat_st$PAT_ERR" in *:'Nothing was held back'*|*:'Only passport'*) PAT_BAD="$PAT_BAD [$pat_w: the first sentence says that nothing was held back, over a record that was not read]" ;; esac
   # Whoever must put the line right is told where it stands and what to write there.
   case "$pat_st $pat_l" in
     ' MALFORMED: person: psn-1a2b') ;;
@@ -39893,12 +39896,12 @@ for pat_s in "${PAT_REFS[@]}"; do
   esac
 done
 [ "$PAT_LOADED" -ne 1 ] || eval "$PAT_TEXT"
-if [ "$PAT_SN" -lt 20 ]; then
-  FAIL "PA5: $PAT_SN reference(s) were tried, where 20 are owed"
+if [ "$PAT_SN" -lt 24 ]; then
+  FAIL "PA5: $PAT_SN reference(s) were tried, where 24 are owed"
 elif [ -n "$PAT_BAD" ]; then
   FAIL "PA5: the step is not told rightly what became of a person record:$PAT_BAD"
 else
-  PASS "PA5: each of $PAT_SN reference(s) reads its state; a record that is read hands on its none under its own side, and one that is not is undetermined, told to the organizer, and never none. A line at the top that names a record in another way than the one plain key is told by its number, with what to write, and a record merged into itself ends the run no later than any other"
+  PASS "PA5: each of $PAT_SN reference(s) reads its state; a record that is read hands on its none under its own side, and one that is not is undetermined, told to the organizer, and never none. A line at the top that names a record in another way than the one plain key, or opens with that key and holds no id, is told by its number, with what to write, and a record merged into itself ends the run no later than any other"
 fi
 
 # ── PA6
@@ -39962,10 +39965,10 @@ if [ -n "$PAT_CB" ]; then
   FAIL "PA8: the counter prints more than a fixed word and a whole number on a line"
 elif [ -n "$(LC_ALL=C grep -i zz <<<"$PAT_C")" ]; then
   FAIL "PA8: the counter prints part of a form, a name or a path"
-elif [ "$PAT_CN" != 'trips: 3 trips-with-no-form: 1 forms: 1 person-records-read: 0 person-records-not-read: 1 lines-answer: 2 lines-kept: 1 lines-own: 4 lines-nothing: 0 lines-stray: 1 lines-heading: 0 lines-detail: 0 lines-record: 0 lines-moved: 0 lines-bracketed: 0 lines-hidden: 0 lines-header: 0 lines-beside: 0 stops-declaration: 0 stops-trip: 0 stops-unreadable-form: 1 stops-other: 0 ' ]; then
+elif [ "$PAT_CN" != 'trips: 3 trips-with-no-form: 1 forms: 1 person-records-read: 0 person-records-not-read: 1 lines-answer: 2 lines-kept: 1 lines-own: 4 lines-nothing: 0 lines-stray: 1 lines-heading: 0 lines-title: 0 lines-detail: 0 lines-record: 0 lines-moved: 0 lines-bracketed: 0 lines-hidden: 0 lines-header: 0 lines-beside: 0 stops-declaration: 0 stops-trip: 0 stops-unreadable-form: 1 stops-other: 0 ' ]; then
   FAIL "PA8: the counter's numbers are not the ones counted by hand: $PAT_CN"
 else
-  PASS "PA8: over three made-up trips the counter prints 22 fixed words, each with the number counted by hand, and no part of a form, a name or a path"
+  PASS "PA8: over three made-up trips the counter prints 23 fixed words, each with the number counted by hand, and no part of a form, a name or a path"
 fi
 
 # ── PA9
@@ -40077,7 +40080,7 @@ PAT_WANT='<!-- the traveller model this run replaces: older. Do not open it. Wha
     **Needs**
     - Need: shade at noon
 <!-- end of the older model: 3 entries kept -->'
-PAT_HEAD='outputs/traveler-model.md was written by an earlier version of the engine, which kept passport answers in it, so no planning step is given it.'
+PAT_HEAD="outputs/traveler-model.md does not carry this version's mark once, so it may hold passport answers, and no planning step is given it."
 PAT_TOLD="Kept, word for word, because you gave it:
   Rowan, line 28-29, 33
       - **Needs:** \`[OPERATOR-PROVIDED]\` a wide bed
@@ -40092,7 +40095,7 @@ PAT_TOLD="Kept, word for word, because you gave it:
       - Need: shade at noon
 The name in the heading is cut short, and the rest of it is not shown here: it has a word such as passport, visa or documents, a date, or a long number. If the rest says whose the lines under it are, say so now:
   Cedar, line 63
-Not kept, because that person's form has it in other words or not at all. Check that the form says each of these:
+Not kept, because that person's form does not say the same in the same place. Check that the form says each of these:
   Rowan, line 17-18
       - no shellfish, with a pen
       in the hand bag
@@ -40210,20 +40213,23 @@ pat_halts() {   # pat_halts <what> <cause> — the model in PAT_D stops the run 
 if [ "$PAT_LOADED" -eq 1 ]; then
   pat_new halt-newer; PAT_V=2 pat_model "$PAT_K" '## Rowan' '- PAV'; pat_halts 'a file a newer engine wrote' model
   pat_new halt-empty; mkdir -p "$PAT_D/trips/t/outputs"; : > "$PAT_D/trips/t/outputs/traveler-model.md"; pat_halts 'an empty file' model
+  pat_new halt-utf16; mkdir -p "$PAT_D/trips/t/outputs"; { printf '\377\376'; printf '## Gran `[OPERATOR-PROVIDED]`\n- Need: PAV\n' | LC_ALL=C sed 's/./&@/g' | tr '@' '\000'; } > "$PAT_D/trips/t/outputs/traveler-model.md"
+  pat_halts 'a file in another encoding, with a need in it' model
+  case "$PAT_ERR" in *'If it is empty, delete it. If not, save it as plain UTF-8 text, and do not delete it: what you said for somebody may stand only there.'*) ;; *) PAT_BAD="$PAT_BAD [a file in another encoding: not told to keep what stands in it]" ;; esac
   pat_new halt-cut; pat_model '' '## Aspen `[OPERATOR-PROVIDED]`' '' '**Needs**' '' '- a lift PAV'; pat_take looked 2>/dev/null; PAT_WHOLE="$PAT_RC"
   PAT_READER="$(declare -f pa_model_read)"
   eval "$(lit_replace 'print "z\t" z + 0' 'exit' <<<"$PAT_READER")"; pat_halts 'a reading cut short' uncounted
   eval "$(lit_replace 'print "z\t" z + 0' 'print "z\t" z + 1' <<<"$PAT_READER")"; pat_halts 'a reading with a line that got no fate' uncounted
   eval "$PAT_READER"
 fi
-if [ "$PAT_SN" -ne 4 ]; then
-  FAIL "PA12: $PAT_SN cause(s) were tried, expected exactly 4"
+if [ "$PAT_SN" -ne 5 ]; then
+  FAIL "PA12: $PAT_SN cause(s) were tried, expected exactly 5"
 elif [ -n "$PAT_BAD" ]; then
-  FAIL "PA12: a model that must stop the run did not, stopped it for another reason, or showed what a line says:$PAT_BAD"
+  FAIL "PA12: a model that must stop the run did not, stopped it for another reason, showed what a line says, or is not said to hold what must be kept:$PAT_BAD"
 elif [ "$PAT_WHOLE" -ne 0 ]; then
   FAIL "PA12: CONTROL — the same model read whole gives '$PAT_WHOLE', expected 0"
 else
-  PASS "PA12: a model a newer engine wrote, an empty one, a reading cut short and a reading in which a line got no fate each stop the run, whether or not the organizer has looked, so part of a model is never handed on as all of it. CONTROL: the same model read whole goes on"
+  PASS "PA12: a model a newer engine wrote, an empty one, one in another encoding, of which the organizer is told not to delete it, a reading cut short and a reading in which a line got no fate each stop the run, whether or not the organizer has looked, so part of a model is never handed on as all of it. CONTROL: the same model read whole goes on"
 fi
 
 # ── PA13
@@ -40413,7 +40419,7 @@ Not kept, though it has the mark of what you gave, because of where it stands. S
 Not kept: it opens by saying that there is none. If it says more than that, and that still holds, say it again now:
   Rowan, line 40
       - None. The pier, if dry
-Not kept, because that person's form has it in other words or not at all. Check that the form says each of these:
+Not kept, because that person's form does not say the same in the same place. Check that the form says each of these:
   Zoë, line 30
       - Desire (wish): a quiet morning, and no nuts [slow-pace] — solo.
   Rowan, line 34, 39
@@ -40597,6 +40603,32 @@ if [ "$PAT_LOADED" -eq 1 ]; then
   fi
 fi
 
+# ── PA24
+# A step knows that this output is whole by its last line. So it has to stand there too where nobody has filed
+# a form and the organizer alone has said what somebody needs: <the model on file>|<forms>|<asked>|<its exit>
+pat_pa24() {
+  local s model forms how want got rc bad="" n=0
+  for s in 'none|0||3' 'current|0||3' 'older|0|--looked|3' 'none|1||0'; do
+    IFS='|' read -r model forms how want <<<"$s"; n=$((n + 1)); pat_trip "noform$n"
+    [ "$forms" -eq 0 ] || printf '# Rowan\n' > "$PAT_D/trips/t/travelers/rowan.md"
+    case "$model" in current) pat_model "$PAT_K" '## Gran `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`' '- Need: a lift' ;; older) pat_model '' '## Gran `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`' '- Need: a lift' ;; esac
+    # shellcheck disable=SC2086
+    got="$(pa_main --data-root "$PAT_D" --trip t $how 2>/dev/null)"; rc=$?
+    [ "$rc" -eq "$want" ] || bad="$bad [$model model, $forms form(s): exit $rc, not $want]"
+    [ "${got##*$'\n'}" = "<!-- end of the placed answers: $forms traveller form(s), 0 person record(s) -->" ] || bad="$bad [$model model, $forms form(s): the last line is '${got##*$'\n'}']"
+    case "$forms$got" in 0*'no traveller form is on file'*'end of the placed answers'*) ;; 0*|1*'no traveller form is on file'*) bad="$bad [$model model, $forms form(s): that no form is on file is not said, or said over one]" ;; esac
+    case "$model$got" in older*'a lift'*|none*|current*) ;; *) bad="$bad [$model model: the need the organizer gave is gone]" ;; esac
+  done
+  if [ -n "$bad" ]; then
+    FAIL "PA24: what is handed on does not end with its count, so a step that asks for it stops:$bad"
+  else
+    PASS "PA24: with no form on file the output says so and still ends with the count, 0 and 0, in each of 3 states of the model, and with one form with 1 and 0"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa24; PAT_IN=pa_place_trip; pat_fault PA24 'end of the placed answers' 'done' pat_pa24; PAT_IN=""
+fi
+
 # ── PA18
 # Both blank forms, and at each question of each a word of its own in one of the places a line has. @ stands for
 # the word, # for the question's label, ^ for a line end. The word must be on stdout, or its line held back. What
@@ -40651,7 +40683,7 @@ pat_pa18() {
         FNR == 1 { file++ }
         file == 1 { if ($1 == "a") on = on " " $0 " "; if ($1 == "f") fate[$2] = $3; next }
         index($0, W) == 1 { next }
-        { t = $0; while (match(t, /zq[0-9]+k/)) { w = substr(t, RSTART, RLENGTH); t = substr(t, RSTART + RLENGTH); all++; if (!index(on, w) && fate[FNR] !~ /^(stray|heading|detail|record|moved|bracketed|hidden|header|beside)$/) { lost++; if (lost == 1) first = $0 } } }
+        { t = $0; while (match(t, /zq[0-9]+k/)) { w = substr(t, RSTART, RLENGTH); t = substr(t, RSTART + RLENGTH); all++; if (!index(on, w) && fate[FNR] !~ /^(stray|heading|title|detail|record|moved|bracketed|hidden|header|beside)$/) { lost++; if (lost == 1) first = $0 } } }
         END { print all + 0, lost + 0, first }' - "$at")"
       case "$got" in
         [1-9]*' 0 ') ;;
@@ -40764,15 +40796,21 @@ PAT_WHOSE=(
   "a category alone, the last|## Needs^- **Category:** Rest^- **Specific:** a lift^^- **Category:** Dietary-health||line 6: a need is begun there"
   "a need with no category|## Needs^- **Category:**^- **Specific:** a lift||"
   "needs in order|## Needs^- **Specific:** a lift^- **Category:** Rest^- **Specific:** no nuts||"
+  "a second title in a form|# Rowan^## Where you stay^- **Rooming:** alone^# Leo^## Needs^- **Category:** Rest^- **Specific:** a lift||line 4: a second title, or one below a heading. What was handed on from below it went on as this person's own. If the title names somebody else, move all of that to that person's file. If not, take the title out."
+  "a second title in a record|# Rowan|# Rowan^# Leo|people/psn-1a2b.md^  line 2: a second title, or one below a heading."
+  "words in the brackets of a label, off its own heading|## Where you stay^- **Specific (two pens):**||line 3: a question of the form that is not under its own heading. Put it back there. That heading has to begin with the words it has in the blank form, templates/traveler-intake.template.md."
+  "the form's own help line, its marks lost|# Rowan^> person: psn-<your token> — so this trip picks up the answers|# Rowan|travelers/rowan.md^  line 5: free text, or not on the line of any question."
+  "the same, and no saved record|# Rowan^> person: psn-<your token> — so this trip picks up the answers||travelers/rowan.md^  line 2: free text, or not on the line of any question."
   "a record with another name|# Rowan|# Leo|travelers/rowan.md and people/psn-1a2b.md^  The form names that saved record, and the names on the two are not the same."
   "a record of the same family|# Rowan Elm|# Leo Elm|the names on the two are not the same"
   "a form with no name, by its file|# |# Leo|the names on the two are not the same"
   "the same name|# Rowan|# rowan|" "a longer name|# Rowan|# Rowan J. Elm|" "a shorter one|# Your Travel Profile — Rowan Elm|# Elm|" "a record with no name|# Rowan|# |"
 )
-# <what> | <under Needs in the merged record> | <in the one it was merged into> | <1 where the first is to be named>
+# <what> | <under Needs in the merged record, @ for the blank form> | <in the one it was merged into, - where there is none> | <1 where a need of the first is to be told, 2 where a line held back on it is>
 PAT_STUBS=(
   'a need the other lacks|- **Category:** Rest^- **Specific:** a lift|- **Category:** Rest^- **Specific:** no nuts|1' 'a need the other has not begun|- **Category:** Rest^- **Specific:** a lift||1'
   'the same need|- **Category:** Rest^- **Specific:** A lift.|* Specific: a lift^* Category: rest|0' 'none|- none|- **Category:** Rest^- **Specific:** a lift|0' 'nothing||- **Category:** Rest^- **Specific:** a lift|0'
+  'a line held back|- **Category:** Rest^- **Specific:** a lift^- no stairs|- **Category:** Rest^- **Specific:** a lift|2' 'a line held back, and nothing where it was merged into|- no stairs|-|2' 'the blank form|@||0'
 )
 pat_pa21() {
   local s what form rec want n=0 bad="" got
@@ -40787,6 +40825,8 @@ pat_pa21() {
       case "$PAT_ERR" in 'Nothing was held back, in 1 traveller form(s) and '[01]' person record(s).') ;; *) bad="$bad [$what: something is said of it: $(tr '\n' ' ' <<<"$PAT_ERR")]" ;; esac
     else
       case "$PAT_ERR" in *"$want"*) ;; *) bad="$bad [$what: not told]" ;; esac
+      case "$PAT_ERR" in 'Nothing was held back'*|'Only passport'*) bad="$bad [$what: told under a first sentence that says that nothing is]" ;; esac
+      case "$what$PAT_ERR" in 'a second title'*'you can leave it'*) bad="$bad [$what: said to be nothing to act on]" ;; esac
     fi
     case "$form|$rec" in *'a lift'*|*'|'?*) case "$PAT_OUT" in *'a lift'*) ;; *) bad="$bad [$what: the need itself is gone]" ;; esac ;; esac
     case "$PAT_ERR" in *'a lift'*|*Leo*|*'two pens'*) bad="$bad [$what: what a line says is on the screen]" ;; esac
@@ -40795,9 +40835,12 @@ pat_pa21() {
     IFS='|' read -r what form rec want <<<"$s"; n=$((n + 1)); pat_trip "stub-$n"
     printf '%s\n' '---' 'person: psn-1a2b' '---' '# Rowan' > "$PAT_D/trips/t/travelers/rowan.md"
     { printf '%s\n' '---' 'merged-into: psn-3c4d' '---' '# Rowan' '## Needs'; tr '^' '\n' <<<"$form"; } > "$PAT_D/people/psn-1a2b.md"
-    { printf '%s\n' '# Rowan' '## Needs'; tr '^' '\n' <<<"$rec"; } > "$PAT_D/people/psn-3c4d.md"
+    [ "$form" != @ ] || LC_ALL=C awk '{ print } NR == 1 { print "merged-into: psn-3c4d" }' "$ROOT/templates/person-intake.template.md" > "$PAT_D/people/psn-1a2b.md"
+    [ "$rec" = - ] || { printf '%s\n' '# Rowan' '## Needs'; tr '^' '\n' <<<"$rec"; } > "$PAT_D/people/psn-3c4d.md"
     pat_run 2>/dev/null
     got=0; case "$PAT_ERR" in *$'\n''people/psn-1a2b.md'$'\n''  This record was merged into people/psn-3c4d.md, and only that one is handed on. Under Needs this one still has something'*) got=1 ;; esac
+    case "$PAT_ERR" in *$'\n''people/psn-1a2b.md'$'\n''  line '[0-9]*': held back, on a record that was merged into another, so nothing of it is handed on. If it still holds, write it in that other record'*) got=$((got + 2)) ;; esac
+    case "$got$PAT_ERR" in [12]'Nothing was held back'*|*stairs*) bad="$bad [a merged record, $what: the first sentence says that nothing was held back, or what a line says is on the screen]" ;; esac
     [ "$got" = "$want" ] || bad="$bad [a merged record, $what: named $got, not $want]"
   done
   n=$((n + 1)); pat_trip whose-two
@@ -40807,12 +40850,12 @@ pat_pa21() {
   case "$PAT_ERR" in *$'\n''travelers/ash.md, travelers/oak.md'$'\n''  These forms name one saved record, people/psn-1a2b.md, '*) ;; *) bad="$bad [two forms that name one record: not told]" ;; esac
   case "$PAT_ERR" in *birch*) bad="$bad [a form that names a record of its own is named with them]" ;; esac
   got="$(grep -c -F -e '- **Specific:** a lift' <<<"$PAT_OUT")"; [ "$got" -eq 3 ] || bad="$bad [two forms that name one record: the need was handed on $got time(s), not 3]"
-  if [ "$n" -ne 26 ]; then
-    FAIL "PA21: $n case(s) were tried, expected exactly 26"
+  if [ "$n" -ne 34 ]; then
+    FAIL "PA21: $n case(s) were tried, expected exactly 34"
   elif [ -n "$bad" ]; then
     FAIL "PA21: whose an answer is, or what a need is, is not said where it may be wrong, or is said where nothing is:$bad"
   else
-    PASS "PA21: each of 17 cases is said by its place, and by none of its words: words that say whose the needs are, a detail under a need, a record named in a sentence of a form or of another record, a need that is a category alone, a record with another name than the form's, one record that two forms name, and a need left on a merged record; of the 9 cases like them that are in order nothing is said; and every need is handed on"
+    PASS "PA21: each of 24 cases is said by its place, and by none of its words, and never under a first sentence that says that nothing was held back: words that say whose the needs are, a second title, a detail under a need, words in the brackets of a label off its heading, a record named in a sentence of a form or of another record, a need that is a category alone, a record with another name than the form's, one record that two forms name, and a need or a held line left on a merged record; the form's own line on saved records, its marks lost, names none; of the 10 cases like them that are in order nothing is said; and every need is handed on"
   fi
 }
 if [ "$PAT_LOADED" -eq 1 ]; then

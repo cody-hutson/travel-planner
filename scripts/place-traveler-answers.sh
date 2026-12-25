@@ -41,17 +41,17 @@
 #
 # A label is compared with its emphasis, a star before it and a note in round brackets after it
 # set aside, without regard to ASCII case or to how many spaces stand in it. Nothing else is
-# folded: a colon or a letter that only looks like the right one makes no label. A bullet is
-# `-`, `*` or `+`; a number, a quote mark, a task box or a table cell opens no answer. A
-# labelled bullet, for the end of an answer, is one whose label is emphasised or is any label
-# the forms have. What stands inside a comment or a code fence is never an answer.
+# folded: a colon or a letter that only looks like the right one makes no label, but a curly
+# apostrophe and a no-break space are read as the plain ones. A bullet is `-`, `*` or `+`; a
+# number, a quote mark, a task box or a table cell opens no answer. A labelled bullet, for the end
+# of an answer, is one whose label is emphasised or is any label the forms have. What stands in a
+# code fence, or in a comment that begins a line, is never an answer.
 #
 # THE FIELDS KEPT OUT OF THE MODEL are the rows of the `field-kept-out-of-model` fence in
 # reference/data-model.md. Their answers are found like any other and are not handed on, and a
 # line whose first word is the label of one, whatever marks stand before it, is never part of
-# another answer. An HTML tag is a mark, its attributes with it, and a character that nobody sees
-# is none at all, before the word or inside it. A field joins them by a row there; nothing here
-# names one.
+# another answer. An HTML tag is a mark, its attributes with it, and a character that visible()
+# lists is none at all, before the word or inside it. A field joins them by a row there.
 #
 # A NEED BESIDE A KEPT ANSWER reaches nobody who plans, so a line of such an answer that may say
 # more than a country and a date is named as held back, although the step that keeps the passport
@@ -67,17 +67,19 @@
 # at the top. A line that names one in any other way, by a key in capitals, in a list, in bold,
 # with another sign than the colon, or below the block, is a reference that cannot be read, never
 # the lack of one: the answers of that record are then undetermined, and the organizer is told by
-# line what to write. Any line of the block that holds a record's id counts as such a line; below
-# it, one with nothing but the key before the id does, and any other that is held back with an id in
-# it is said to name a record that was not read. A record says in the same way, by
-# `merged-into:`, that it was merged into another, and that is followed one step and no further.
+# line what to write. Any line of the block that holds a record's id, or opens with the key,
+# counts as such a line; below it, one with a whole id and nothing but the key before it does, and
+# any other that is held back as free text with an id in it is said to name a record that was not
+# read. A record says in the same way, by `merged-into:`, that it was merged into another, and
+# that is followed one step and no further.
 #
-# WHOSE AN ANSWER IS follows the file it stands in. So the organizer is told where that may be wrong,
-# and the answers go on all the same: a form and the record it names whose names have not the one
-# all the words of the other; two forms that name one record; and a heading, or a line under Needs,
-# that says more than the form does. They are told as well of a need that has other answers and none
-# to the question that says what it is, and of a need on a merged record that the one it was merged
-# into does not have.
+# WHOSE AN ANSWER IS follows the file it stands in. So the organizer is told where that may be
+# wrong, and the answers go on all the same: a form and the record it names whose names have not
+# the one all the words of the other; two forms that name one record; a second title; and a
+# heading, or a line under Needs, that says more than the form does. They are told as well of a
+# need that has other answers and none to the question that says what it is, of a need on a merged
+# record that the one it was merged into does not have, and of a line held back on a merged
+# record.
 #
 # WHAT THIS DOES NOT REACH. A value written inside another field's answer, in words of
 # which its label is not the first, goes on with that answer (ADR-061, What stays open: Prose).
@@ -88,16 +90,17 @@
 # `outputs/traveler-model.md` is one of three things (ADR-061, Decision 4):
 #   none     no such file
 #   current  it carries the mark `written-from: placed-answers` once, in the block at its top,
-#            and no line of it opens with a word that a `field` row of
+#            and no line below that block opens with a word that a `field` row of
 #            reference/data-architecture.md § 5.6 names for it
-#   older    anything else: no mark, a mark twice or with another value, or such a line
+#   older    no mark, a mark twice or with another value, or such a line
 # A file whose `schema-version` is above the one reference/schemas/traveler-model.md declares was
 # written by a newer engine: it is none of the three, and the run stops before anything replaces it.
 # An older model may hold a passport answer anywhere in its text, and nothing can show that it
 # does not. So no step is given it, and the first rebuild that finds one stops once (exit 2) and
-# tells the organizer all of it that is about to go; --looked says that they have seen it. This
-# script judges no line of it. Each line gets one fate, by where it stands and by one list of
-# words, scripts/passport-words.txt (ADR-069, Decisions 5 and 6):
+# tells the organizer all of it that is about to go; --looked says that they have seen it. Each
+# line gets one fate, by where it stands, by one list of words, scripts/passport-words.txt, by
+# whether it says that there is none, and by what that person's form says (ADR-069, Decisions 5
+# and 6):
 #   cross  in what the organizer gave, under needs or desires, whatever its shape. That is an entry
 #          whose heading carries [OPERATOR-PROVIDED], or a block or a line that does. Handed on as
 #          it stands, and shown. A list item that opens with Needs, Desires or Wishes, or with
@@ -122,38 +125,41 @@
 #   rest   the rest of the entry of a person with a form, of what stands in no entry, and of the
 #          engine's own sections: one sentence says that it is written again from the forms
 #   none   a block's own name, a label with a dash, what only says that there is none, or what a form has
-# A false hit of the list ("senior citizen", "pays by Visa") costs one line to say again. A
-# passport answer in words that are not on it ("travels on a Dutch document") crosses, or is shown.
-# A name is the whole heading, the marks aside, where the trip's roster has a row by it, or where nothing
-# in the heading can be a passport answer: no word of the list, no date, no number of four digits. Any
-# other heading is cut at its first bracket, stop or dash. An erased person's is told by its number alone.
+# A false hit of the list ("senior citizen", "pays by Visa") costs that line, and what belongs to
+# it, to say again. A passport answer in words that are not on it ("travels on a Dutch document")
+# crosses, or is shown. A name is the whole heading, the marks aside (a bracket all in capitals is
+# read as one), where the trip's roster has a row by it, or where nothing in the heading can be a
+# passport answer: no word of the list, no date, no number of four digits. Any other heading is
+# cut at its first bracket, stop or dash. An erased person's is told by its number alone.
 #
 # ── WHAT IS PRINTED ──────────────────────────────────────────────────────────────
 # On stdout, first a comment that says what the model on file is, with the entries taken out of an
-# older one, each line indented. Then the answers: per file a comment naming it, what became of the
-# person record a form names (the bearer states of reference/data-model.md § Composition) and the
-# lines held back; then `## <section> (trip form)` or `## <section> (saved record)`, and `- **<present label>:**
-# <value>`, a continuing line as it was written. Both sides of a person are handed on, `none`
-# among them, and are never composed here: which of two answers a field is, and what a `none`
-# on either side ends, is for the reader, who is told whose each one is. A side that could not
-# be read is said to be undetermined, and never reads as `none`.
-# Every line somebody wrote opens with `- **` or with a space or a tab, so none can pass for a
-# comment or a heading of this script. The last line says how many forms and records there
-# were: without it, the output was cut.
+# older one, each line indented. Then the answers: per file a comment naming it, what became of
+# the person record a form names (the bearer states of reference/data-model.md § Composition) and
+# the lines held back; then `## <section> (trip form)` or `## <section> (saved record)`, and `-
+# **<present label>:** <value>`, a continuing line as it was written. Both sides of a person are
+# handed on, `none` among them, and are never composed here: which of two answers a field is, and
+# what a `none` on either side ends, is for the reader, who is told whose each one is. A side that
+# could not be read is said to be undetermined, and never reads as `none`. Every line somebody
+# wrote opens with `- ` or with a space or a tab, so none can pass for a comment or a heading of
+# this script. The last line says how many forms and records there were: without it, the output
+# was cut.
 #
 # Below the model, one line gives the times at which the two files of a rebuild were last written:
-# `<!-- step 4 asks with: --since <n>:<n> -->`. With --model --since <n>:<n>, a model is `current` only
-# where both were written after that. It is the file system that dates them, not the step that writes.
+# `<!-- step 4 asks with: --since <n>:<n> -->`. With --model --since <n>:<n>, a model is `current`
+# only where both have another time than that. It is the file system that dates them, not the step
+# that writes.
 #
 # On stderr, what the organizer is told: what becomes of an older model, each line held back, what
-# this script cannot tell, and each person record not read. With --model, stdout is the one word above, and stderr says why
-# where it is not `current`.
+# this script cannot tell, and each person record not read. With --model, stdout is the one word
+# above, and stderr says why where it is not `current`.
 #
 # Nothing is written to any file, and no answer passes through a here-document, which this
 # bash keeps in a temporary file.
 #
 # Exit 0  handed on, whether or not a line was held back
-#      2  stopped, with the cause and `(PA0)` on stderr and nothing on stdout: a declaration, the
+#      2  stopped, with the cause and `PA0` on stderr and nothing on stdout: a wrong flag or a fault
+#         of this script; or a declaration, the
 #         record of the forms' lines, the trip, a traveller form or the model on file could not
 #         be read: which lines are answers is then unknown, and part of a group is never handed
 #         on as all of it. Or the model on file is an older one, and the organizer has not looked.
@@ -182,12 +188,12 @@ PA_WORDS_REL='scripts/passport-words.txt'
 PA_MARK_KEY='written-from'
 PA_MARK_VALUE='placed-answers'
 
-# What both awk programs below read a label with.
+# What the awk programs below read a label with.
 PA_AWK='
   function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
   function plain(s) { gsub(/[*_`]/, "", s); gsub(/\342\200\231/, "\047", s); gsub(/[ \t]+/, " ", s); return trim(s) }
   function fold(s) { return tolower(plain(s)) }
-  # Without the characters nobody sees: the soft hyphen, the joiners, the marks of direction, a selector.
+  # Without these characters nobody sees: the soft hyphen, the joiners, the marks of direction, a selector.
   function visible(s) { gsub(/\302\255|\315\217|\330\234|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\251]|\357\270[\200-\217]|\357\273\277/, "", s); return s }
   # Which of these labels is the first word of the line? No word is: a sign; an HTML tag or a character
   # entity, whole; what stands in brackets, or between two colons; one letter alone, but for the article
@@ -256,7 +262,7 @@ pa_keys() {
 }
 
 # pa_text <file> — 0 when the file's lines can be read as text: the test the publish guard
-# puts to every file it reads (_guard_source_bytes).
+# puts to the files it takes values from (_guard_source_bytes). Here an empty file does not pass either.
 pa_text() {
   [ -f "$1" ] && [ -r "$1" ] && [ -s "$1" ] || return 1
   LC_ALL=C perl -e 'open(my $f, "<:raw", $ARGV[0]) or exit 1; local $/; my $t = <$f>;
@@ -271,7 +277,7 @@ pa_text() {
 #   k <n>            a plain answer that is kept out of the model stands on line n
 #   p <n>            a need is begun on line n, and nothing says what it is
 #   f <n> <fate>     for every line n: own, nothing, answer, kept, or the reason it is held
-#                    back: stray, heading, detail, record, moved, bracketed, hidden, header, beside
+#                    back: stray, heading, title, detail, record, moved, bracketed, hidden, header, beside
 # and exits 0 only when every line has exactly one fate.
 pa_place_file() {
   PA_FIELDS="$1" PA_KEYS="$2" PA_REF="$3" PA_SIDE="$4" LC_ALL=C awk "$PA_AWK"'
@@ -321,13 +327,13 @@ pa_place_file() {
     function opens_kept(s) { return first_label(s, keptlab, mk) != "" }
     # Does the line name a person record in some way? Between the two --- lines at the top any line
     # that holds an id does, but for the id a record has itself; below them, one that has the
-    # reference key before the id and nothing else.
+    # reference key before a whole id and nothing else: the help text of a form has `psn-<your token>`.
     function refers(s, high,   p, h) {
       s = tolower(visible(s))
       while ((p = index(s, "psn-")) > 0) {
         h = h substr(s, 1, p - 1); s = substr(s, p)
         if (high && h !~ /[a-z0-9]$/ && substr(s, 1, 8) != SELF) return 1
-        gsub(/[^a-z0-9]/, "", h); if (h == REFW) return 1
+        gsub(/[^a-z0-9]/, "", h); if (h == REFW && (high || s ~ /^psn-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]/)) return 1
         h = h "psn"; s = substr(s, 4)
       }
       return 0
@@ -475,14 +481,15 @@ pa_place_file() {
     }
     END {
       SELF = FILENAME; sub(/^.*\//, "", SELF); sub(/\.md$/, "", SELF)
-      keyed = "^[ \t]*[\"\047]?" REF "[\"\047]?[ \t]*:"
+      # The reference key, first on its line, in any case and behind any marks, whatever comes after it.
+      keyed = REF; gsub(/-/, "[^a-z0-9]*", keyed); keyed = "^[^a-z0-9]*" keyed "([^a-z0-9]|$)"
       if (T[1] == "---") for (i = 2; i <= N && !top; i++) if (T[i] == "---") top = i
       for (i = 1; i <= N; i++) {
         t = T[i]; s = trim(t); ours = (t in own); w = indent(t); deeper = (open && w > aind)
         if (i <= top) {
           key = match(t, /^[a-z][a-z-]*:/) ? substr(t, 1, RLENGTH - 1) : ""; kv = trim(substr(t, RLENGTH + 1))
           v = (key == REF) ? kv : ""
-          if (v == "" && !ours && (t ~ keyed || refers(t, 1))) v = "!"
+          if (v == "" && !ours && (tolower(visible(t)) ~ keyed || refers(t, 1))) v = "!"
           if (v != "") print "r\t" i "\t" v
           if (i == 1 || i == top || v != "" || ((key in keys) && may(key, kv))) fate(i, "own"); else left(i, t, "header")
           continue
@@ -508,7 +515,7 @@ pa_place_file() {
           } else if (!titled && !headed) {
             titled = 1
             if (ours) fate(i, "own"); else title(i, s)
-          } else { sec = ""; left(i, s, "stray") }
+          } else { sec = ""; left(i, s, "title") }
           continue
         }
         if (!ours && !deeper && only_none(t)) { shut(); none(i); continue }
@@ -523,7 +530,7 @@ pa_place_file() {
           }
           if (!ours && ((head in asked) || (deeper && marked))) {
             shut()
-            fate(i, !(head in asked) ? (needs[sec] ? "detail" : "stray") : unsaid(val) ? "nothing" : "moved")
+            fate(i, !(head in asked) ? (needs[sec] ? "detail" : "stray") : (unsaid(val) && words(note) == "") ? "nothing" : "moved")
             continue
           }
         }
@@ -541,9 +548,9 @@ pa_place_file() {
       for (i = 1; i <= N; i++) {
         # What names a record is told of by itself, and a sentence with an id in it as that. An answer
         # the form lists, without its fellows, was chosen.
-        if (F[i] ~ /^(stray|heading|detail)$/) {
+        if (F[i] ~ /^(stray|heading|title|detail)$/) {
           s = tolower(visible(T[i])); while ((p = index(s, SELF)) > 0) s = substr(s, 1, p - 1) substr(s, p + length(SELF))
-          if (i in named) F[i] = "own"; else if (index(s, "psn-")) F[i] = "record"
+          if (i in named) F[i] = "own"; else if (s ~ /psn-[0-9a-z]/) F[i] = "record"
         }
         if (i in of) { g = choice[T[i]]; if (stand[of[i], g] < many[g] && !(valued[of[i]] && (quest[of[i]] in asks))) F[i] = "bracketed" }
         if (!(i in F)) wrong = 1
@@ -560,7 +567,7 @@ pa_stop() { PA_CAUSE="$1"; PA_OUT=""; PA_REPORT="$2. (PA0)"; }
 pa_ranges() {
   LC_ALL=C awk -v W="$1" '
     function flush() { if (n) s = s (s == "" ? "" : ", ") a (b > a ? "-" b : "") }
-    $2 !~ /^(stray|heading|detail|record|moved|bracketed|hidden|header|beside)$/ || (W != "" && $2 != W) { next }
+    $2 !~ /^(stray|heading|title|detail|record|moved|bracketed|hidden|header|beside)$/ || (W != "" && $2 != W) { next }
     { if (n && $1 == b + 1) b = $1; else { flush(); a = b = $1 }; n++ }
     END { flush(); print s }'
 }
@@ -581,6 +588,7 @@ pa_remedy() {
       esac
       printf '%s' " If there is nothing in it that planning should know, you can leave it: it is named here again each time." ;;
     heading)   printf '%s' "a heading that says more than the form's own. What stands under it was handed on as this person's own. If the heading says that it is somebody else's, move it to that person's file. If not, you can leave it: it is named here again each time." ;;
+    title)     printf '%s' "a second title, or one below a heading. What was handed on from below it went on as this person's own. If the title names somebody else, move all of that to that person's file. If not, take the title out." ;;
     detail)    printf '%s' "under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. The needs beside it were handed on as this person's own: if the line says that they are somebody else's, move them to that person's file." ;;
     record)
       case "$2" in
@@ -588,10 +596,12 @@ pa_remedy() {
         *) printf '%s' "words that name a saved record. No record is read for words like these. A form names its record by one line, \`person: psn-\` and the four characters its file name has there, between the two --- lines at the top, and /trip-record link writes it." ;;
       esac
       printf '%s' " Whatever else the line says is held back too: write it after the colon of the question it fits." ;;
-    moved)     printf '%s' "a question of the form that is not under its own heading. Put it back there, with the heading worded as the form has it." ;;
+    moved)
+      printf '%s' "a question of the form that is not under its own heading. Put it back there. That heading has to begin with the words it has in the blank form, "
+      case "$2" in people/*) printf '%s' "templates/person-intake.template.md." ;; *) printf '%s' "templates/traveler-intake.template.md." ;; esac ;;
     bracketed) printf '%s' "still in brackets: in square ones, which mean not answered, or in the round ones of a label with nothing after its colon. If the words are that person's answer, write them after the colon of the question they answer, without the brackets. If they are the form's own example, delete them." ;;
-    hidden)    printf '%s' "inside a comment or a code block. Take it out and put it on the line of the question it answers, or delete it." ;;
-    header)    printf '%s' "inside the block between the two --- lines at the top, which holds no answers. Move it to the question it answers, or delete it." ;;
+    hidden)    printf '%s' "inside a comment or a code block. Take it out and put it on the line of the question it answers. Delete it only if planning need not know it." ;;
+    header)    printf '%s' "inside the block between the two --- lines at the top, which holds no answers. Move it to the question it answers. Delete it only if planning need not know it." ;;
   esac
 }
 
@@ -628,7 +638,7 @@ $3
   [ -n "$held" ] || return 0
   PA_HELD="$PA_HELD
 $3"
-  for why in beside record heading detail stray moved bracketed hidden header; do
+  for why in beside record heading title detail stray moved bracketed hidden header; do
     held="$(pa_ranges "$why" <<<"$fates")"
     [ -z "$held" ] || PA_HELD="$PA_HELD
   line $held: $(pa_remedy "$why" "$3")"
@@ -636,7 +646,7 @@ $3"
   case "$text" in
     *'## '*) ;;
     *) PA_HELD="$PA_HELD
-  No answer in this file could be placed. An answer can be in any language, but the form's headings and labels have to stay as the form words them." ;;
+  No answer beside the name and the passport could be placed. An answer can be in any language, but the form's headings and labels have to stay as the form words them." ;;
   esac
   return 0
 }
@@ -722,8 +732,13 @@ $4 and people/$ref.md
       return 0
     fi
     # A record merged into another keeps its old answers as the receipt of the merge and no longer
-    # asserts them (ADR-012), so none is handed on and none is held back.
+    # asserts them (ADR-012), so none is handed on and none is held back. A line on it that is no
+    # answer is told all the same: it may stand nowhere else.
     PA_HELD="$held" PA_FATES="$fates" PA_NOTE="$note" PA_KEPT="$kept" stub="$PA_PART"
+    name="${stub%% -->*}"; name="${name#*here: }"
+    [ "$name" = nothing ] || PA_NOTE="$PA_NOTE
+people/$ref.md
+  $name: held back, on a record that was merged into another, so nothing of it is handed on. If it still holds, write it in that other record, after the colon of the question it answers."
     if [ "${PA_REFS#*	}" = "$ref" ]; then state=MALFORMED cause="line ${PA_REFS%%	*} of people/$ref.md says that it was merged into itself. Take that line out, or write there which record it was merged into"; break; fi
     if [ "$hops" -eq 1 ]; then state=MALFORMED cause="the record it was merged into was itself merged into another"; break; fi
     hops=1 where="people/$ref.md" key=merged-into
@@ -760,7 +775,7 @@ pa_place_trip() {
     pa_take "$root" "$f" "$name" "$PA_FORM_SCHEMA_REL" person 'trip form'
     rc=$?
     if [ "$rc" -eq 1 ]; then
-      pa_stop unreadable "$name is empty or cannot be read as text, so nothing was handed on for anyone. Save it as plain UTF-8 text, or take it out of travelers/, and run this again"
+      pa_stop unreadable "$name is empty or cannot be read as text, so nothing was handed on for anyone. Save it as plain UTF-8 text, or, if it is nobody's form, take it out of travelers/, and run this again"
       return 2
     fi
     [ "$rc" -eq 0 ] || return 2
@@ -776,16 +791,20 @@ $PA_RECORD_PART"
     fi
     PA_FORMS=$((PA_FORMS + 1))
   done
-  if [ "$PA_FORMS" -eq 0 ]; then
-    PA_OUT="<!-- placed answers: no traveller form is on file -->"
-    PA_REPORT="No traveller form is on file."
-    return 3
-  fi
-  PA_OUT="<!-- placed answers: each line below answers a question of the traveller forms, or continues that answer; made by scripts/place-traveler-answers.sh -->
-$PA_OUT
+  if [ "$PA_FORMS" -eq 0 ]; then name="no traveller form is on file -->"
+  else name="each line below answers a question of the traveller forms, or continues that answer; made by scripts/place-traveler-answers.sh -->
+$PA_OUT"; fi
+  # The count is the last line with no form on file too: a step knows by it that nothing was cut.
+  PA_OUT="<!-- placed answers: $name
 <!-- end of the placed answers: $PA_FORMS traveller form(s), $PA_RECORDS person record(s) -->"
+  if [ "$PA_FORMS" -eq 0 ]; then PA_REPORT="No traveller form is on file."; return 3; fi
+  PA_NOTE="$PA_NOTE$(printf '%s' "$PA_NAMED" | LC_ALL=C awk -F '\t' '
+    NF { if (!($1 in n)) o[++m] = $1; who[$1] = who[$1] (n[$1]++ ? ", " : "") $2 }
+    END { for (i = 1; i <= m; i++) if (n[o[i]] > 1) printf "\n%s\n  These forms name one saved record, people/%s.md, and its answers, needs among them, were handed on for each of them. A record is one person'"'"'s: /trip-record link shows whose it is and puts the others right.", who[o[i]], o[i] }')"
   if [ -n "$PA_HELD" ]; then
     PA_REPORT="Held back from planning. What a line says is not shown here.$PA_HELD"
+  elif [ -n "$PA_NOTE$PA_LOST" ]; then
+    PA_REPORT="Not all of it is in order. What follows says where."
   elif [ -n "$PA_KEPT" ]; then
     PA_REPORT="Only passport answers were held back, in $PA_FORMS traveller form(s) and $PA_RECORDS person record(s)."
   else
@@ -793,10 +812,7 @@ $PA_OUT
   fi
   [ -z "$PA_KEPT" ] || PA_REPORT="$PA_REPORT
 $PA_KEPT
-  The passport answer there reads as a country and a date, and planning is given none of it. A country's name cannot be told here from a few other words, so a need among them would not be seen. The documents step of a rebuild reads the whole answer, and says where there is more in it than a passport."
-  PA_NOTE="$PA_NOTE$(printf '%s' "$PA_NAMED" | LC_ALL=C awk -F '\t' '
-    NF { if (!($1 in n)) o[++m] = $1; who[$1] = who[$1] (n[$1]++ ? ", " : "") $2 }
-    END { for (i = 1; i <= m; i++) if (n[o[i]] > 1) printf "\n%s\n  These forms name one saved record, people/%s.md, and its answers, needs among them, were handed on for each of them. A record is one person'"'"'s: /trip-record link shows whose it is and puts the others right.", who[o[i]], o[i] }')"
+  The passport answer there reads as a passport answer and nothing more, and planning is given none of it. A country's name cannot be told here from a few other words, so a need among them would not be seen. The documents step of a rebuild reads the whole answer, and says where there is more in it than a passport."
   PA_REPORT="$PA_REPORT$PA_NOTE$PA_LOST"
   return 0
 }
@@ -869,8 +885,7 @@ pa_roster() {
 }
 
 # pa_model_read <words> <file> — the model on file, read once, with what pa_said and pa_roster print on stdin.
-# It judges nothing: each line of an older one that is not blank gets one fate, by where it stands
-# and by whether it holds a word of scripts/passport-words.txt or opens with a label kept out.
+# Each line of an older one that is not blank gets one fate, as THE MODEL ON FILE above says.
 #   s <state> <line>         current, or older; line, the first that opens with a label kept out
 #   e <name>                 an entry begins: its name, or nothing where that is not to be told
 #   h <text>                 a heading for the lines handed on after it
@@ -914,7 +929,7 @@ pa_model_read() {
       more = 1; return lead ~ /(^| )needs?( |$)/ ? "need" : "desire"
     }
     # The heading of an entry: a name, and marks. The name is the whole of it where the roster has a row
-    # by that name, and where none of it can be an answer. Else it ends before the first bracket, stop or
+    # by that name, and where none of it can be an answer; a bracket all in capitals is a mark. Else it ends before the first bracket, stop or
     # dash, or before the date or the long number (cut), and where a word of the list is left in it there
     # is no name to hand on. more, whether the heading says what is not handed on. A deeper heading opens
     # an entry where it has the mark. One that names needs or wishes and nobody known ends the entry
@@ -1087,7 +1102,7 @@ pa_model() {
   PA_MSTATE=none PA_MREPORT="" PA_MOUT="<!-- the traveller model this run replaces: none is on file -->"
   if [ ! -e "$f" ] && [ ! -L "$f" ]; then return 0; fi
   if ! pa_text "$f"; then
-    pa_stop model "$PA_TRIP_MODEL_REL is empty or cannot be read as text. Save it as plain UTF-8 text, or delete it if nobody typed anything into it, and run this again"
+    pa_stop model "$PA_TRIP_MODEL_REL is empty or cannot be read as text. If it is empty, delete it. If not, save it as plain UTF-8 text, and do not delete it: what you said for somebody may stand only there. Then run this again"
     return 2
   fi
   if ! words="$(pa_model_words "$1")"; then
@@ -1112,7 +1127,7 @@ pa_model() {
   if [ "$n" -gt 0 ]; then
     PA_MREPORT="Line $n of $PA_TRIP_MODEL_REL opens with a word that is kept out of that file, so no planning step is given it."
   else
-    PA_MREPORT="$PA_TRIP_MODEL_REL was written by an earlier version of the engine, which kept passport answers in it, so no planning step is given it."
+    PA_MREPORT="$PA_TRIP_MODEL_REL does not carry this version's mark once, so it may hold passport answers, and no planning step is given it."
   fi
   if [ "$3" = model ]; then return 0; fi
   told="$(pa_told cross "Kept, word for word, because you gave it:" 1
@@ -1121,7 +1136,7 @@ pa_model() {
     pa_told who "Not kept, though you gave it: its heading has a word such as passport, visa or documents, or no name, and the roster has nobody of that name. Say again now what still holds, and for whom:" 1
     pa_told given "Not kept, though it has the mark of what you gave, because of where it stands. Say again now what still holds, and for whom:" 1
     pa_told nil "Not kept: it opens by saying that there is none. If it says more than that, and that still holds, say it again now:" 1
-    pa_told other "Not kept, because that person's form has it in other words or not at all. Check that the form says each of these:" 1
+    pa_told other "Not kept, because that person's form does not say the same in the same place. Check that the form says each of these:" 1
     pa_told show "Not kept: of somebody no form on file is named for, and without the mark of what you gave. Say again now what still holds:" 1
     pa_told loose "Not kept: under Needs or Desires, and in nobody's own entry. Say again now what still holds, and for whom:" 1
     pa_told word "Not kept, and not shown here: the line has a word such as passport, visa or documents, or belongs to one that has. A passport answer goes in that person's own form. If it is a need or a wish, say it again now:"
@@ -1178,7 +1193,7 @@ pa_count() {
   done
   printf '%s: %d\n' trips "$trips" trips-with-no-form "$none" forms "$forms" \
     person-records-read "$records" person-records-not-read "$unread"
-  for w in answer kept own nothing stray heading detail record moved bracketed hidden header beside; do
+  for w in answer kept own nothing stray heading title detail record moved bracketed hidden header beside; do
     printf 'lines-%s: %d\n' "$w" "$(LC_ALL=C awk -v W="$w" '$2 == W { n++ } END { print n + 0 }' <<<"$all")"
   done
   printf 'stops-%s: %d\n' declaration "$sd" trip "$st" unreadable-form "$su" other "$sx"
@@ -1197,7 +1212,7 @@ place-traveler-answers.sh — each traveller's answers, under the questions they
   --looked     the organizer has seen what an older traveller model holds, and says to go on
   --model      only what the traveller model on file is: current, older or none
   --since      what step 1 of this rebuild printed for step 4: a model is then current only where it
-               and the presence file were both written after that step
+               and the presence file both have another time than that
   --count      every trip under --data-root, as numbers only: for whoever maintains the engine,
                to see how the rule falls over filled forms without reading one. No verb runs it.
 

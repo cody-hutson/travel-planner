@@ -112,8 +112,8 @@
 #
 # WHAT IS LEFT OUT IS NAMED, on stderr, by its place and never by its words: the lines of the
 # model, or, with no model on file, the form or record and the heading there. A model of today
-# holds no passport and no documents line, and neither do the placed answers, so a line named
-# may be somebody's need, worded so that a selector opens it.
+# opens no line with either word, so a line named may be somebody's need, worded so that a
+# selector opens it.
 #
 # KEPT, verbatim: everything else — the frontmatter, so the tolerant-read rule still
 # applies; every `entry`-limb entry, `[THIRD-PARTY]` included, with its marks, because the
@@ -543,7 +543,7 @@ pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir> [<data-roo
     return 0
   fi
   # No model on file: the placed answers stand in for it, and no form is printed (ADR-061,
-  # Decision 8). They pass through the omit rule too, so nothing it left out before comes back.
+  # Decision 8). They pass through the omit rule too.
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   # shellcheck source=place-traveler-answers.sh
   if ! . "$root/$PJ_PLACER_REL"; then

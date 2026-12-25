@@ -728,7 +728,8 @@ instructions; `trips/<slug>/trip-context.md` — the `## Mode` block alone, read
 written because `Current mode` and `Mode notes` are replaced in one act and the outgoing
 `Mode notes` is echoed before it goes. It reads no other block of that file and does not
 re-read it for the trip's mode or destination — the record block above carries both by value.
-Its other reads are the traveller projection's reads (§ *Standing clause*), for the hub. Every other artifact under
+Its other reads are the placing script's and the traveller projection's (§ *Standing clause*), the
+last for the hub. Every other artifact under
 `trips/<slug>/outputs/` is read by the agents that consume it, and a read here would give the
 itinerary a second reader with no write to justify it. **Agent reads, attributed:** the documents step
 reads `trips/<slug>/travelers/*.md`, `<store-root>/people/<person-id>.md`, the durable record a
@@ -1186,10 +1187,10 @@ so the per-event status bound does not quantify over it.
 ## ideas
 
 **Reads:** `agents/<name>.md` — the Destination Ideation, Enrichment and Documents prompts, each
-path taken from its own row in `CLAUDE.md`'s roster; and the traveller projection's reads
-(§ *Standing clause*), for the ideation agent, taken once the reconcile below has written the
-model. It reads nothing else: not `trip-context.md`, whose mode and destination the record block
-already carries by value, and not the shortlist, which is the agent's to write and this verb
+path taken from its own row in `CLAUDE.md`'s roster; the placing script's reads (§ *Standing
+clause*); and the traveller projection's reads (the same section), for the ideation agent, taken once
+the reconcile below has written the model. The verb itself does not open `trip-context.md`, whose mode
+and destination the record block already carries by value, or the shortlist, which is the agent's to write and this verb
 never reads back. **Agent reads, attributed:** the documents step and the enrichment agent, in its
 reconciler role, read what `skills/trip-record/SKILL.md` § `travelers` declares for each, cited
 rather than re-derived: for the second, the placed answers it is given,
