@@ -17528,8 +17528,8 @@ ex_pd_da() { ex_pd_b EX-PD-data-architecture data-architecture-demo 'Arrives:, D
 # EX-PD-three-stay and EX-ST — a trip that changes lodging. The first day shows the check-in of the stay the group sleeps
 # at that night, and the last day the check-out of the stay it slept at the night before. Each EX-ST row changes one thing
 # in a copy of three-stay-demo and reads either the state, which must hold naming what cannot be read or is not given, or
-# one line of the block migration writes. Every row reads otherwise under a reader that takes the first check-in and the
-# first check-out it meets.
+# one line of the block migration writes. Every row but EX-ST-everyone reads otherwise under a reader that takes the first
+# check-in and the first check-out it meets. That one is held by its altered copy, EX-ST-everyone-mut.
 ex_pd_ts() { ex_pd_a EX-PD-three-stay three-stay-demo "$EX_TS_LINES"; }
 ex_st() { # <id> <what changed> <holds|writes> <text the state or the block must carry> [<old> <new>]…
   local id="$1" what="$2" kind="$3" want="$4" ex="${EX_OF:-three-stay-demo}" t c st r got before; shift 4

@@ -6599,7 +6599,8 @@ if ($op eq "timezone") {
 }
 # --- stays: the lines of ## Accommodation, split into stay A (its own lines) and one unit per "#### Stay <letter>" heading,
 # B on, under "### Additional stays". What stands under that heading is read or named, never passed over, and so is a
-# heading for a further stay that is misspelt or stands elsewhere: %AT holds each such name with its line in the file.
+# heading for a further stay that is misspelt or stands elsewhere, except in the notes, where only the heading of the section
+# counts, and only beside a further stay: %AT holds each such name with its line in the file.
 my %ST; my $acc; my %AT; my %ODD; my %SEEN; my %WHOSE; my ($first, $gap, $two);
 my $LAB = "Property name|Booking status|Address|Room type|Key amenities|Check-in time|Check-out time|Stay dates|Who stays here|Why this stay";
 # Does a line say anything? The brackets of the form, an em dash, a rule and a booking status alone do not, nor does a plain no,
