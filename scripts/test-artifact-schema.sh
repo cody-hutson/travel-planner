@@ -16786,6 +16786,37 @@ elif [ "$ER40_NOW" != 21 ]; then
 else
   PASS "ER40: rows 45 and 46 read 'n/a' only where the file, the model or a value is absent, never because the subject has no entry; the paragraph above step 1 stops the trip where an entry nobody on the roster answers to stands there, and says so before the prompt; row 40's answer put back, or that condition taken out, reads red"
 fi
+# ── ER41 — A FILE MOVED IS NOT A FILE REMOVED (#2801). A machine can refuse to delete a file and offer
+# the Trash, where every answer in it can still be read. In a live trial the run moved the old
+# traveller file and the record there, and its receipt opened with "done" and read both as erased.
+# The rows the rule names are held to the table: each row whose disposition takes a whole file or
+# directory away is named, and row 9, the key that goes with row 8's file, is the one addition. The
+# rule rules out both clean outcomes, and it has the receipt open by saying the erasure is not
+# finished. MUST-FIRE: a new row that removes a file, and the rule without its opening line. This
+# grades what the verb is told to do; a live trial shows whether an agent does it.
+# er41_v <erase section> — <rows that take a file away> <rows the rule names, less row 9> <what the rule rules out and says first>
+er41_v() {
+  awk '
+    /^\|[ \t]*\*\*[0-9]+\*\*[ \t]*\|/ {
+      split($0, c, "|"); k = c[2]; gsub(/[^0-9]/, "", k); d = c[5]; gsub(/\*/, "", d); sub(/^[ \t]+/, "", d)
+      if (d ~ /^(delete it\.|delete the file|remove the file|remove each file|remove the directory)/ || index(d, "the old path removed")) t = t " " k
+    }
+    index($0, "**A file moved is not a file removed.** Rows ") == 1 {
+      p = $0; s = substr(p, length("**A file moved is not a file removed.** Rows ") + 1); s = substr(s, 1, index(s, " take") - 1)
+      gsub(/,| and/, "", s); n = split(s, R, " "); for (i = 1; i <= n; i++) if (R[i] == 9) nine = 1; else g = g " " R[i]
+    }
+    END { print t " /" g " / " (nine + 0) (index(p, "`UNDETERMINED`, never `ERASED` or `TOMBSTONED`") ? 1 : 0) (index(p, "**the receipt opens by saying that the erasure is not finished**") ? 1 : 0) }' <<<"$1"
+}
+ER41_NOW="$(er41_v "$ER_SEC")"; ER41_T="${ER41_NOW%% /*}"
+ER41_C1="$(er41_v "$(awk '{ print } /^\|[ \t]*\*\*44\*\*[ \t]*\|/ { print "| **99** | `outputs/planted.md` | REACH | **remove the file.** |" }' <<<"$ER_SEC")")"
+ER41_C2="$(er41_v "$(awk '{ w = "**the receipt opens by saying that the erasure is not finished**"; i = index($0, w); if (i) $0 = substr($0, 1, i - 1) substr($0, i + length(w)); print }' <<<"$ER_SEC")")"
+if [ -z "$ER41_T" ] || [ "$ER41_C1" = "$ER41_T /$ER41_T / 111" ] || [ "$ER41_C1" = "$ER41_NOW" ] || [ "$ER41_C2" = "$ER41_T /$ER41_T / 111" ]; then
+  FAIL "ER41: BROKEN PROBE — read [$ER41_NOW] on the section, [$ER41_C1] with a row planted that removes a file, and [$ER41_C2] with the opening line gone; neither control may read as the section should"
+elif [ "$ER41_NOW" != "$ER41_T /$ER41_T / 111" ]; then
+  FAIL "ER41: a file only moved to the Trash can read as erased — read [$ER41_NOW], expected [$ER41_T /$ER41_T / 111]: the rows that take a file away, the rows the rule names, and the rule naming row 9, ruling out both clean outcomes and having the receipt open by saying the erasure is not finished"
+else
+  PASS "ER41: every row that takes a whole file away ($ER41_T) is named by the rule on a file that was only moved; its row reads 'UNDETERMINED' and the receipt opens by saying the erasure is not finished; a new such row, or the rule without that opening, reads red"
+fi
 # ── ER-IE — THE INTERVIEW ENTRIES FILES ARE REACHED (rule 23; ADR-046 D3). The entries file beside a
 # traveller file and the store's entries file each stand as a REACH row whose disposition removes the
 # file and writes no tombstone — never a substitution, because a token in an entries file would be
