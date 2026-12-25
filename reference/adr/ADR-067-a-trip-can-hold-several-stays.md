@@ -158,7 +158,7 @@ the file.
    names no one. A stay that names people is theirs alone.
 2. **A stay covers a night** when its check-in date is on or before that date and its check-out date after
    it. The only group stay covers every night until it is given dates, and so does a trip's one
-   stay whose dates nobody can read.
+   stay whose dates, given once, nobody can read.
 3. **The base of a night** is the group stay covering it. Where several do, it is the one with the most
    nights, then the earlier check-in date, then the earlier letter, and the reader says that the file does
    not settle it. Where none does, the night has no base.

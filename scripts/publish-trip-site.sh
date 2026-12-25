@@ -6558,7 +6558,7 @@ _carried_page_of() { printf '%s\n%s\n' "$_MIG_CARRIED_PAGE_DOMAIN" "$1" | _diges
 # waiting for, joined by ", " — a line or a heading that cannot be read as a stay, and the dates or the names of the first
 # stay on a line that may be about another place, first, by where they stand, then
 # Arrives:, Departs:, Stay dates:, Check-in time: and Check-out time:, each with ` of Stay <letter>` on a trip with a
-# further stay; dates nobody can read on a trip's one stay stop nothing), `timezone` (not-recomputable <label>, or nothing), `lines` (the block's lines, a time nobody has given
+# further stay; dates nobody can read, given once on a trip's one stay, stop nothing), `timezone` (not-recomputable <label>, or nothing), `lines` (the block's lines, a time nobody has given
 # as its bracket, or underivable <labels> where one cannot be read), `bases` (the group's stay each night, or none; or
 # underivable <labels> where one cannot be read or one of several group stays has no dates) and `insert` (the file with
 # the block added after the last line of ## Logistics, every other byte as it was). `state` waits for every time because
