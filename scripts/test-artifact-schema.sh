@@ -39423,7 +39423,9 @@ fi
 #   PA3  both forms, blank: nothing handed on, nothing held back
 #   PA4  each shape on record as passing the projection, and a line with no ASCII letter in it,
 #        planted where no question is open: held back by its line, its value on neither stream.
-#        And a line that opens with a kept-out label behind each of 14 marks, inside another answer.
+#        And a line that opens with a kept-out label behind each of 28 marks, a ticked box, a letter or
+#        a number with its bracket among them, inside another answer; where a line that opens with
+#        another word behind the same marks, or with the article, goes on.
 #        And a need on or under a kept-out answer is named by its line, where an answer with only a
 #        country, a date and words about its validity is not. And the label behind a whole tag,
 #        attributes too, or with a character in it or before it that nobody sees
@@ -39472,6 +39474,10 @@ fi
 #        under a need, a record named in a sentence, a need with a category alone, a form and a record with
 #        two names, two forms with one record, a need left on a merged record. Each is said, by its place,
 #        and beside each stands the like of it that is in order, of which nothing is said
+#   PA22 whose a need of an older model is. A heading crosses whole, a name with a word of the list in it
+#        too where the roster has that name; one that is cut says so; two entries that come to one name
+#        are never handed on under it. A line with the organizer's mark crosses, or is shown. And a line is
+#        taken for what the form says only where it is that, whole. Run again with a fault at each
 # Every arm is a chain, one condition and one message a branch, PASS on the last `else` only.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
@@ -39645,7 +39651,10 @@ for pat_s in "${PAT_SHAPES[@]}"; do
   case "$PAT_ERR" in *$'\n''  line 5: '*) ;; *) PAT_BAD="$PAT_BAD [$PAT_SN: line 5 is not named]" ;; esac
   case "$PAT_OUT" in *'- **Rooming:** shares'*) ;; *) PAT_BAD="$PAT_BAD [$PAT_SN: the answer above it is gone]" ;; esac
 done
-PAT_MARKS=('' '- ' '**' '(' '[' '• ' '🛂 ' '“' '"' '<b>' '&nbsp;<i>' '– ' '1) ' '| ')
+PAT_MARKS=(
+  '' '- ' '**' '(' '[' '• ' '🛂 ' '“' '"' '<b>' '&nbsp;<i>' '– ' '1) ' '| '
+  '- [x] ' '[X] ' '- [done] ' 'a) ' 'b. ' '- (a) ' '- [ ] iv. ' 'A: ' 'x ' '2b) ' ':check: ' '- <span class="x">' '**c)** ' '{ok} '
+)
 PAT_MN=0
 for pat_s in "${PAT_MARKS[@]}"; do
   PAT_MN=$((PAT_MN + 1)); pat_trip "mark-$PAT_MN"
@@ -39691,16 +39700,16 @@ for pat_s in "${PAT_VEILED[@]}"; do
   case "$PAT_ERR" in *$'\n''  line 4: '*) ;; *) PAT_BAD="$PAT_BAD [veiled $PAT_VN, inside an answer: line 4 is not named]" ;; esac
 done
 pat_trip mark-other
-printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' '  (🛂 no queue) PAV' '  <span class="x">no stairs</span> PAV'$'\302\255' > "$PAT_D/trips/t/travelers/rowan.md"
+printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' '  (🛂 no queue) PAV' '  <span class="x">no stairs</span> PAV'$'\302\255' "  [x] a $PAT_W queue sitting down PAV" '  b) no lifts PAV' > "$PAT_D/trips/t/travelers/rowan.md"
 pat_run 2>/dev/null
-if [ "$PAT_SN" -lt 20 ] || [ "$PAT_MN" -lt 14 ] || [ "$PAT_KN" -lt 12 ] || [ "$PAT_VN" -lt 10 ]; then
-  FAIL "PA4: $PAT_SN shape(s), $PAT_MN mark(s), $PAT_KN passport answer(s) and $PAT_VN veiled label(s) were planted, where 20, 14, 12 and 10 are owed"
+if [ "$PAT_SN" -lt 20 ] || [ "$PAT_MN" -lt 28 ] || [ "$PAT_KN" -lt 12 ] || [ "$PAT_VN" -lt 10 ]; then
+  FAIL "PA4: $PAT_SN shape(s), $PAT_MN mark(s), $PAT_KN passport answer(s) and $PAT_VN veiled label(s) were planted, where 20, 28, 12 and 10 are owed"
 elif [ -n "$PAT_BAD" ]; then
   FAIL "PA4: a shape on record as passing the projection, or a kept-out label behind a mark, or a need beside a passport answer, was not held back and named as it must be:$PAT_BAD"
-elif [[ "$PAT_OUT" != *'(🛂 no queue) PAV'* ]] || [[ "$PAT_OUT" != *'<span class="x">no stairs</span> PAV'$'\302\255'* ]]; then
+elif [[ "$PAT_OUT" != *'(🛂 no queue) PAV'* ]] || [[ "$PAT_OUT" != *'<span class="x">no stairs</span> PAV'$'\302\255'* ]] || [[ "$PAT_OUT" != *"[x] a $PAT_W queue sitting down PAV"*'b) no lifts PAV'* ]]; then
   FAIL "PA4: CONTROL — a line behind the same marks that opens with another word was not handed on with its answer, character for character"
 else
-  PASS "PA4: each of $PAT_SN shape(s), planted under no question, is held back and named as line 5, its value on neither stream, and the answer above it is handed on. So is a kept-out label behind each of $PAT_MN mark(s) inside another answer, and in each of $PAT_VN spellings that hold a character nobody sees or stand behind a whole tag. Of $PAT_KN passport answers the six that hold only a country and its validity are not named, and in the six others the line with a need is. CONTROL: a line behind such marks that opens with another word goes on, character for character"
+  PASS "PA4: each of $PAT_SN shape(s), planted under no question, is held back and named as line 5, its value on neither stream, and the answer above it is handed on. So is a kept-out label behind each of $PAT_MN mark(s) inside another answer, and in each of $PAT_VN spellings that hold a character nobody sees or stand behind a whole tag. Of $PAT_KN passport answers the six that hold only a country and its validity are not named, and in the six others the line with a need is. CONTROL: a line behind such marks that opens with another word, or with the article and then that label, goes on, character for character"
 fi
 
 # ── PA5: <what> | <the line that names it> | <the record it names> | <the record that one names> | <state>
@@ -39886,6 +39895,8 @@ PAT_STATES=(   # <what> | <state> | <mark line> | <body line>
   "the mark twice|older|$PAT_K"$'\n'"$PAT_K|- Need: a lift" "the mark under the block|older||$PAT_K"
   "a pasted answer|older|$PAT_K|- **$PAT_W:** PAV" "a pasted answer, no bullet|older|$PAT_K|$PAT_W PAV" "a pasted row|older|$PAT_K|  * $PAT_W number - PAV"
   "a documents line|older|$PAT_K|- **Documents:** PAV" "the word inside a sentence|current|$PAT_K|- Need: a queue for the $PAT_W desk, sitting down"
+  "behind a ticked box|older|$PAT_K|- [x] $PAT_W: PAV" "behind a letter and its bracket|older|$PAT_K|- (a) $PAT_W: PAV" "behind a letter and a stop|older|$PAT_K|b. **$PAT_W:** PAV"
+  "in a tag with attributes|older|$PAT_K|- <span class=\"x\">$PAT_W</span>: PAV" "with a character nobody sees|older|$PAT_K|- Pass"$'\302\255'"port: PAV" "after the article|current|$PAT_K|- a $PAT_W queue sitting down"
 )
 pat_pa10() {
   local bad="" n=0 s w want m b
@@ -39902,8 +39913,8 @@ pat_pa10() {
     PA_OUT=""; PA_MSTATE=""; pa_model "$ROOT" "$ROOT/examples/${s% *}" looked
     [ "$? $PA_MSTATE" = "0 ${s#* }" ] || bad="$bad [examples/${s% *}: '$PA_MSTATE', not '${s#* }', or it does not go on]"
   done
-  if [ "$n" -lt 11 ]; then
-    FAIL "PA10: $n model(s) were tried, where 11 are owed"
+  if [ "$n" -lt 17 ]; then
+    FAIL "PA10: $n model(s) were tried, where 17 are owed"
   elif [ -n "$bad" ]; then
     FAIL "PA10: the model on file is not told for what it is:$bad"
   else
@@ -39949,13 +39960,15 @@ PAT_TOLD="Kept, word for word, because you gave it:
       |---|---|
       | cannot climb stairs | mobility |
       a river walk
-  line 65
+  Cedar, line 65
       - Need: shade at noon
+The name in the heading is cut short, and the rest of it is not shown here: it has a word such as passport, visa or documents, a date, or a long number. If the rest says whose the lines under it are, say so now:
+  Cedar, line 63
 Not kept, because that person's form has it in other words or not at all. Check that the form says each of these:
   Rowan, line 17-18
       - no shellfish, with a pen
       in the hand bag
-Not kept: of somebody with no form, and without the mark of what you gave. Say again now what still holds:
+Not kept: of somebody no form on file is named for, and without the mark of what you gave. Say again now what still holds:
   Birch, line 61
       - Need: insulin, kept cold
 Not kept: under Needs or Desires, and in nobody's own entry. Say again now what still holds, and for whom:
@@ -39967,10 +39980,9 @@ Not kept, and not shown here: the line has a word such as passport, visa or docu
   Rowan, line 19
   Aspen, line 45-47
   line 72
-Not kept, and not shown here: what is neither a need nor a wish, in an entry you gave or of somebody with no form. Most of it is the planner's own. If you typed something there that still holds, say it again now:
+Not kept, and not shown here: what stands under no Needs or Desires heading, in an entry you gave or of somebody no form on file is named for. Most of it is the planner's own. If you typed something there that still holds, say it again now:
   Aspen, line 37, 53-55
   Birch, line 57-59
-  line 63
 All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept"
 pat_pa11() {
   local held
@@ -40002,17 +40014,17 @@ pat_fault() {   # PAT_IN, where a caller sets it, is another function to plant t
 }
 if [ "$PAT_LOADED" -eq 1 ]; then
   pat_pa11   # and once for each fate, with the line that gives it changed
-  pat_fault PA11-CROSS 'f = "cross"' 'f = "place"' pat_pa11
-  pat_fault PA11-SHOW '? "show" : "loose"' '? "none" : "loose"' pat_pa11
-  pat_fault PA11-LOOSE '? "show" : "loose"' '? "show" : "rest"' pat_pa11
-  pat_fault PA11-OTHER '? "other" : kd[k]' '? "none" : kd[k]' pat_pa11
+  pat_fault PA11-CROSS ': "cross"' ': "place"' pat_pa11
+  pat_fault PA11-SHOW '? "other" : "show"' '? "other" : "none"' pat_pa11
+  pat_fault PA11-LOOSE '? "loose" : (ky' '? "rest" : (ky' pat_pa11
+  pat_fault PA11-OTHER '== "filed" ? "other"' '== "filed" ? "none"' pat_pa11
   pat_fault PA11-ENGINE 'kind = "out"' 'kind = "loose"' pat_pa11
   pat_fault PA11-END '&& !(id(lead) in res)' '&& 0' pat_pa11
   pat_fault PA11-WORD 'f = none ? "none" : "word"' 'f = "cross"' pat_pa11
   pat_fault PA11-PLACE '&& !gi[k]) ? "rest" : "place"' '&& !gi[k]) ? "rest" : "none"' pat_pa11
   pat_fault PA11-REST '&& !gi[k]) ? "rest" : "place"' '&& !gi[k]) ? "place" : "place"' pat_pa11
-  pat_fault PA11-NONE 'held(trim(tx[k]), ky[k])' '0' pat_pa11
-  pat_fault PA11-MARK 'gi[n] = hand' 'gi[n] = give' pat_pa11
+  pat_fault PA11-NONE 'held(tx[k], ky[k], bl[k] == "need")' '0' pat_pa11
+  pat_fault PA11-MARK 'gi[k] = 1' 'gi[k] = 0' pat_pa11
 fi
 
 # ── PA17
@@ -40037,7 +40049,7 @@ Kept, word for word, because you gave it:
       - **Stand-in needs** [OPERATOR-PROVIDED]
         - no shellfish
       - an aisle seat
-Not kept, and not shown here: what is neither a need nor a wish, in an entry you gave or of somebody with no form. Most of it is the planner's own. If you typed something there that still holds, say it again now:
+Not kept, and not shown here: what stands under no Needs or Desires heading, in an entry you gave or of somebody no form on file is named for. Most of it is the planner's own. If you typed something there that still holds, say it again now:
   line 10-11
 All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept."
 pat_pa17() {
@@ -40053,7 +40065,7 @@ pat_pa17() {
   fi
 }
 if [ "$PAT_LOADED" -eq 1 ]; then
-  pat_pa17; pat_fault PA17 'hand = kind != "gone" && (' 'hand = (' pat_pa17
+  pat_pa17; pat_fault PA17 'kd[k] ~ /^[fb]/ && nm' 'nm' pat_pa17
 fi
 
 # ── PA12
@@ -40129,6 +40141,8 @@ None. @
 PAT_OWNED="- **$PAT_W:** PAV~  - PAV
 - **$PAT_W:** PAV~PAV
 - **$PAT_W:**~- PAV
+- [x] **Documents:** PAV~  - PAV
+b) Documents: PAV
 **$PAT_W**~~- PAV~~PAV
 ### $PAT_W~~| PAV | PAV |~> PAV
 | PAV | $PAT_W |~|---|---|~| PAV | PAV |
@@ -40140,15 +40154,17 @@ PAT_OWNED="- **$PAT_W:** PAV~  - PAV
 pat_pa13() {
   local f="$PAT_FX/shapes.md" got n
   { printf '%s\n' "$PAT_LINES"; printf '=\n%s\n' "$PAT_OWNED"; } | LC_ALL=C awk '
+    # An entry that is handed on has a name of its own: two of one name are asked about, which PA22 reads.
+    function top(k,   s, n) { s = head[k]; if (k == 1 || k == 3) { for (n = ++who; n; n = int(n / 10)) sub(/(Aspen|Rowan)/, "&" substr("abcdefghij", n % 10 + 1, 1), s) } return s }
     function put(k, b, a, c,   n, i, l) {
-      print head[k] "\n\n" (k == 3 ? "**Stand-in " tolower(b) "** `[OPERATOR-PROVIDED]`" : "**" b "**") "\n"
+      print top(k) "\n\n" (k == 3 ? "**Stand-in " tolower(b) "** `[OPERATOR-PROVIDED]`" : "**" b "**") "\n"
       l = a (c == "" ? "" : "~" c); n = split(l, p, "~")
       for (i = 1; i <= n; i++) { while (index(p[i], "@")) sub(/@/, "zq" ++w "k", p[i]); print p[i] }
       print ""
     }
     # The same lines set in under a label that is a list item. % stands for a word that is under none.
     function under(k, lab, a, c,   n, i) {
-      print head[k] "\n\n" lab; n = split(a "~~" a, p, "~")
+      print top(k) "\n\n" lab; n = split(a "~~" a, p, "~")
       for (i = 1; i <= n; i++) if (p[i] != "") p[i] = "  " p[i]
       p[++n] = c; for (i = 1; i <= n; i++) { while (index(p[i], "@")) sub(/@/, "zq" ++w "k", p[i]); while (index(p[i], "%")) sub(/%/, "zp" ++w "k", p[i]); print p[i] }
       print ""
@@ -40172,11 +40188,11 @@ pat_pa13() {
       }
       for (b = 1; b <= m; b++) under(7, lab[b], "- %")
     }' > "$f"
-  got="$(printf 'rowan\tan old lighthouse\n' | pa_model_read "$(pa_model_words "$ROOT")" "$f" | LC_ALL=C awk -F '\t' '
+  got="$(LC_ALL=C awk '/^## Rowan[a-j]*$/ && !had[$2]++ { print tolower($2) "\tan old lighthouse\tn" }' "$f" | pa_model_read "$(pa_model_words "$ROOT")" "$f" | LC_ALL=C awk -F '\t' '
     FNR == 1 { file++ }
     file == 1 { if ($1 == "f") { fate[$2] = $3; text[$2] = substr($0, length($1 $2 $3) + 4) }; if (/PAV/) out++; if ($1 == "z") whole = 1; next }
     /PAV/ { kept++; if (fate[FNR] != "word") { lost++; if (lost == 1) first = " first at: " $0 } }
-    /zq[0-9]+k/ { n++; if (fate[FNR] !~ /^(cross|show|other|loose)$/ || text[FNR] != $0) { lost++; if (lost == 1) first = " first at: " $0 " (" fate[FNR] ")" } }
+    /zq[0-9]+k/ { n++; if (fate[FNR] !~ /^(cross|show|other|loose|nil|given)$/ || text[FNR] != $0) { lost++; if (lost == 1) first = " first at: " $0 " (" fate[FNR] ")" } }
     /zp[0-9]+k/ { past++; if (fate[FNR] !~ /^(rest|place)$/) { lost++; if (lost == 1) first = " first at: " $0 " (" fate[FNR] ")" } }
     END { print whole + 0, (n > 9000 && kept > 100 && past == 30) + 0, lost + 0, out + 0 first }' - "$f")"
   n="$(LC_ALL=C awk '/^##? / { n++ } END { print n + 0 }' "$f")"
@@ -40192,13 +40208,123 @@ if [ "$PAT_LOADED" -eq 1 ]; then
   pat_fault PA13-LABEL-END '|| d <= under' '' pat_pa13     # and one that never ends
 fi
 
+# ── PA22
+pat_trip whose-need
+printf '%s\n' '# Trip' '## Group' '| Traveler | Role | Form |' '|---|---|---|' "| Gran (Alder's) | guest | — |" "| Gran (Birch's) | guest | — |" '| Visa Oak | guest | `travelers/visa-oak.md` |' \
+  '| Robert "Bob" Elm | guest | — |' '| Elm, Rosa | guest | — |' '| Zoë | guest | `travelers/zoe.md` |' '| Rowan | guest | `travelers/rowan.md` |' '' '## Getting there' '| Visa Ash | the driver |' > "$PAT_D/trips/t/trip-context.md"
+printf '%s\n' '---' 'person: psn-1a2b' '---' '# Rowan' '## Desires' '- **Desire:** a boat on the river' > "$PAT_D/trips/t/travelers/rowan.md"
+printf '%s\n' '# Rowan' '## Needs' '- **Category:** Mobility' '- **Specific:** step-free ways in, and no doughnuts on the road' > "$PAT_D/people/psn-1a2b.md"
+printf '%s\n' '# Zoë' '## Desires' '- **Desire:** a quiet morning' > "$PAT_D/trips/t/travelers/zoe.md"
+pat_model '' "## Gran (Alder's) \`[OPERATOR-PROVIDED]\` \`[THIRD-PARTY]\`" '**Needs**' '- no stairs at all' "## Gran (Birch's) \`[OPERATOR-PROVIDED]\` \`[THIRD-PARTY]\`" '- Need: insulin, kept cold' \
+  '## Visa Oak `[OPERATOR-PROVIDED]`' '- Need: a lift' '## Visa Ash `[OPERATOR-PROVIDED]`' '- Need: an aisle seat' '## Robert "Bob" Elm `[OPERATOR-PROVIDED]`' '- Need: a bench' \
+  '## Elm, Rosa `[OPERATOR-PROVIDED]`' '- Need: shade at noon' '## Fir (since 2019) `[OPERATOR-PROVIDED]`' '- Need: a kettle' '## Holly `[OPERATOR-PROVIDED]`' '- Need: a late start' '## Holly, 4 May `[OPERATOR-PROVIDED]`' '- Need: an early start' \
+  '## Zoë' '**Desires**' '- Desire (wish): a quiet morning [slow-pace] — solo.' '- Desire (wish): a quiet morning, and no nuts [slow-pace] — solo.' \
+  '## Rowan' '**Needs**' '- Need → Hard Constraints "Level routes only" (Applies to: Rowan); specific: step-free ways in, and no doughnuts on the road.' '- nuts' '- no shellfish `[OPERATOR-PROVIDED]`' '  - nor mussels' \
+  '**Desires**' '- Desire (anchor, daily): a boat on the river [water, slow-pace] — shared with Zoë.' '- a boat on the river [nut allergy]' '- None. The pier, if dry' '**Derived**' '- **Pace:** slow `[OPERATOR-PROVIDED]`' \
+  '## Aspen `[OPERATOR-PROVIDED]`' '**Needs**' '- a chair' '**Desires**' '*None recorded.*'
+PAT_NWANT='<!-- the traveller model this run replaces: older. Do not open it. What the organizer gave in it for a need or a wish follows, word for word, every line indented -->
+    ## Gran (Alder'"'"'s) `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
+    **Needs**
+    - no stairs at all
+    ## Gran (Birch'"'"'s) `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
+    **Needs**
+    - Need: insulin, kept cold
+    ## Visa Oak `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: a lift
+    ## Robert "Bob" Elm `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: a bench
+    ## Elm, Rosa `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: shade at noon
+    ## Fir `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: a kettle
+    ## Rowan
+    **Stand-in needs** `[OPERATOR-PROVIDED]`
+    - no shellfish `[OPERATOR-PROVIDED]`
+      - nor mussels
+    ## Aspen `[OPERATOR-PROVIDED]`
+    **Needs**
+    - a chair
+<!-- end of the older model: 8 entries kept -->'
+PAT_NTOLD="$PAT_HEAD
+Kept, word for word, because you gave it:
+  Gran (Alder's), line 10
+      - no stairs at all
+  Gran (Birch's), line 12
+      - Need: insulin, kept cold
+  Visa Oak, line 14
+      - Need: a lift
+  Robert \"Bob\" Elm, line 18
+      - Need: a bench
+  Elm, Rosa, line 20
+      - Need: shade at noon
+  Fir, line 22
+      - Need: a kettle
+  Rowan, line 35-36
+      - no shellfish \`[OPERATOR-PROVIDED]\`
+        - nor mussels
+  Aspen, line 45
+      - a chair
+The name in the heading is cut short, and the rest of it is not shown here: it has a word such as passport, visa or documents, a date, or a long number. If the rest says whose the lines under it are, say so now:
+  Fir, line 21
+  Holly, line 25
+Not kept, because two entries of that file come to one name. Say again now what still holds, and for which of the two:
+  Holly, line 24
+      - Need: a late start
+  Holly, line 26
+      - Need: an early start
+Not kept, though you gave it: its heading has a word such as passport, visa or documents, or no name, and the roster has nobody of that name. Say again now what still holds, and for whom:
+  line 16
+      - Need: an aisle seat
+Not kept, though it has the mark of what you gave, because of where it stands. Say again now what still holds, and for whom:
+  Rowan, line 42
+      - **Pace:** slow \`[OPERATOR-PROVIDED]\`
+Not kept: it opens by saying that there is none. If it says more than that, and that still holds, say it again now:
+  Rowan, line 40
+      - None. The pier, if dry
+Not kept, because that person's form has it in other words or not at all. Check that the form says each of these:
+  Zoë, line 30
+      - Desire (wish): a quiet morning, and no nuts [slow-pace] — solo.
+  Rowan, line 34, 39
+      - nuts
+      - a boat on the river [nut allergy]
+Not kept, and not shown here: what stands under no Needs or Desires heading, in an entry you gave or of somebody no form on file is named for. Most of it is the planner's own. If you typed something there that still holds, say it again now:
+  line 15
+All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept."
+pat_pa22() {
+  pat_take looked 2>/dev/null
+  if [ "$PAT_RC" -ne 0 ] || [ "$PA_MSTATE" != older ]; then
+    FAIL "PA22: an older model with names of every kind was read as '$PAT_RC $PA_MSTATE', expected '0 older'"
+  elif [ "$PA_MOUT" != "$PAT_NWANT" ]; then
+    FAIL "PA22: whose the needs are that an older model hands on differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_NWANT") <(printf '%s\n' "$PA_MOUT") | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_ERR" != "$PAT_NTOLD" ]; then
+    FAIL "PA22: what the organizer is told of whose the needs of an older model are differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_NTOLD") <(printf '%s\n' "$PAT_ERR") | sed -n '1,4p' | tr '\n' ' ')"
+  else
+    PASS "PA22: of an older model, two people of one name told apart in brackets cross as two, a name with a listed word crosses where the roster has it, a name that is cut is said to be, and two entries that come to one name are asked about and not handed on. A line with the organizer's mark crosses or is shown, 'none recorded' is no wish, and a line is taken for the form's own only where it is that, whole. All of it byte for byte as written out by hand"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa22
+  pat_fault PA22-TWICE 'f = twin ? "twice" : "cross"' 'f = "cross"' pat_pa22
+  pat_fault PA22-ROSTER 'row = fold(h) in cell' 'row = 0' pat_pa22
+  pat_fault PA22-CUT 'out[e]) ? "cut"' 'out[e]) ? "none"' pat_pa22
+  pat_fault PA22-WHO 'f = "who"' 'f = "none"' pat_pa22
+  pat_fault PA22-MARK 'gi[k] = 1' 'gi[k] = 0' pat_pa22
+  pat_fault PA22-GIVEN 'f = own[k] ? "word" : "given"' 'f = "place"' pat_pa22
+  pat_fault PA22-NONE 'nil[k] == 2 ? "none" : "nil"' 'nil[k] == 2 ? "none" : "none"' pat_pa22
+  pat_fault PA22-WHOLE 'sw[i] == w' 'index(sw[i], w)' pat_pa22
+fi
+
 # ── PA14 and PA15
 # <file> | <its section, or nothing for the whole file> | <a sentence the rest of this rests on>
 PAT_RESTS=(
   'skills/trip/SKILL.md|plan|Where the reconciler did not write both its files, or leaves a model that is not `current`, the chain halts there: no spoke, no hub and no validator is dispatched, whatever model is on file'
   'skills/trip/SKILL.md|replan|where its step 4 does not let the run go on, no spoke, no hub and no validator is dispatched'
   'skills/trip/SKILL.md|ideas|Where the reconciler did not write both its files, or leaves a model that is not `current`, step 4 of that rebuild halts the chain there and ideation is not dispatched'
-  'skills/trip-record/SKILL.md|travelers|Where step 4 does not let the run go on, no plan may use the model'
+  'skills/trip-record/SKILL.md|travelers|Where step 4 does not let the run go on, this run plans nothing: say so, say what is not taken in and that a plan made before this verb has run again will not hold it'
   'reference/model-rebuild.md||Where it says that it wrote nothing, or one of the two, where it asks a question, or where no reply came, **this run has no new model, whatever the file on disk says**'
   'reference/model-rebuild.md||Go on only with both: that reply, and `current`. Otherwise dispatch nothing that plans, on any verb'
   'reference/model-rebuild.md||tell the organizer what is not taken in'
@@ -40225,6 +40351,13 @@ PAT_RESTS=(
   'reference/model-rebuild.md||with `--model` and the `--since` that step 1 of this run printed'
   'skills/trip/SKILL.md||place-traveler-answers.sh --trip <slug> --model --since <n>:<n>'
   'skills/trip-record/SKILL.md|travelers|its step 4 is the same line with `--model` and step 1'"'"'s `--since` after it'
+  'reference/model-rebuild.md||and of everybody the organizer says in this run will not fill in a form'
+  'reference/model-rebuild.md||Ask whose it is'
+  'reference/model-rebuild.md||**A name crosses whole**, with whatever tells two people of one name apart'
+  'reference/model-rebuild.md||Say too that a plan made before the next rebuild goes through will not hold it'
+  'agents/08-documents.md||**A trip inside one country asks nobody for a passport**'
+  'agents/08-documents.md||its disposition and its remedy, whole, so that it says what to type and where, and never a value'
+  'agents/08-documents.md||or the second, and never its country'
 )
 # pat_folded <file> [<section>] — its text on one line, each run of blanks one space.
 pat_folded() { LC_ALL=C awk -v S="$2" 'S == "" || /^## / { on = (S == "" || $0 == "## " S || $0 == "## `" S "`") } on' "$ROOT/$1" | tr '\n' ' ' | tr -s ' '; }
@@ -40251,8 +40384,8 @@ for PAT_N in "${!PAT_RESTS[@]}"; do   # the control: a copy that lacks the one s
 done
 PAT_T="${PAT_SAYS[0]}"; PAT_SAYS[0]="$PAT_T The chain goes on whatever its step 4 reads."; PAT_C="$(pat_unsaid)"
 PAT_S="${PAT_RESTS[0]##*|}"; PAT_SAYS[0]="${PAT_T%%"$PAT_S"*}The chain goes on whatever its step 4 reads${PAT_T#*"$PAT_S"}"; PAT_C="$PAT_C $(pat_unsaid)"; PAT_SAYS[0]="$PAT_T"
-if [ "${#PAT_RESTS[@]}" -ne 30 ]; then
-  FAIL "PA14: ${#PAT_RESTS[@]} sentence(s) were read, expected exactly 30"
+if [ "${#PAT_RESTS[@]}" -ne 37 ]; then
+  FAIL "PA14: ${#PAT_RESTS[@]} sentence(s) were read, expected exactly 37"
 elif [ -n "$PAT_U" ]; then
   FAIL "PA14: a sentence the rest rests on is gone, or a verb says that the run goes on all the same, at row(s) $PAT_U the first of them: ${PAT_RESTS[${PAT_U%%[; ]*}]}"
 elif [ -n "$PAT_BAD" ]; then
@@ -41753,7 +41886,7 @@ md_flips op_keep 'OP6' op6_assert "$ROOT"
 #   <file>|<the number of each sentence, in order>
 OP7_READ=(
   'agents/00-enrichment.md|2374709308 940469647 3628470552 4006607790 3671817063 1508414006 2151359281 3757387071 360084253 653584517 3772603803 117007521 3168673386 3879945264 66217871 1102442997 3945306781 2578496569 894538929 922466984 957256405 3861646425 3348389343 3094191852 2212684810 1173781940 3756346791 4167783654 2009684236 2860042675 797814581 1476968650 602193856 2040001736 1800910326 221111475 1231252242 3388160049 3980176505 1856147586 3243890585 735432280 172233955 1259225216 655286149 4203764619 3890896569'
-  'reference/model-rebuild.md|3195600632 2374072651'
+  'reference/model-rebuild.md|3195600632 3616920554'
   'skills/trip/SKILL.md|2950464481 2008623785 3082605430 157552482 384276766 2192449342'
   'skills/trip-record/SKILL.md|3131842344 2697283171 3131842344 1441826188 4161827093 3939933066 787681798 3131842344 1050591612 3082605430 157552482 126975561 3131842344 2059022828 3065779799 3506521647 2982392370 191847294 4284934913 3261596116 1706715897 3377217081 2993599970 361199920 291684974 501142684 2213969898 3985467859 2914900563 1509533159'
   'agents/05-hub-planner.md|2094070797'

@@ -142,20 +142,25 @@ an entry with no mark whose traveller has no form: the step cannot tell who gave
 its reply shows them.
 
 **The first rebuild of an older model stops once, whatever that model holds.** It has written nothing. It
-shows what it is about to replace: each need and desire that crosses, each one that a person's own form
-does not hold in the same words or that stands in nobody's entry, at the end of the file too, and the
-place of what it will not carry. Of the rest, what the planner wrote in its own sections among it, it
-says that it is written again. It goes on when the organizer has looked. Nothing in such a file tells a
-line somebody typed there from one the planner wrote, so the stop makes no guess about either.
+shows what it is about to replace: each need and desire that crosses; each one that does not and holds no
+passport word, with the reason, and whether it is somebody's to check or the organizer's to say again;
+and the place of what it does not show. Of the rest, what the planner wrote in its own sections among it,
+it says that it is written again. It goes on when the organizer has looked. Nothing in such a file tells
+a line somebody typed there from one the planner wrote, so the stop makes no guess about either.
 
 **6 — The first rebuild of an older model carries stand-ins too.** This supersedes `ADR-061`
 Decision 4 in part, in its first bullet: which entries leave an older model, and that a stand-in is
 left behind. The entries a script takes are every entry whose heading carries `[OPERATOR-PROVIDED]`,
 whether or not a form has since been filed for that person, and not only those with no form behind them.
 Where the heading has lost the mark and the line of Decision 3 carries it, that line's needs or desires
-are taken. And an entry the organizer supplied for a traveller expected to file is carried, by the same
-four things the bullet already names: its heading, its marks, its needs and its desires. It is no longer
-named and left behind.
+are taken, and so is a single need or desire whose own line carries it. And an entry the organizer
+supplied for a traveller expected to file is carried, by the same four things the bullet already names:
+its heading, its marks, its needs and its desires. It is no longer named and left behind.
+
+A heading crosses whole, so two people of one name stay two. It is cut only where it may hold a passport
+answer and the roster has nobody of that name, and the stop says that it was cut. An entry that comes to
+the same name as another, or whose heading leaves no name, is shown and not taken: the organizer says
+whose each need is.
 
 The rest of `ADR-061` stands, the ground of that decision among it: nothing in an older body shows that
 a passport value is absent, so nothing but those four things crosses. **And of the needs and desires, a

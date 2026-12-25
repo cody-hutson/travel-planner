@@ -285,7 +285,9 @@ never the second.
 
 **What is not a finding.** The check keys on a line about a *specific traveler*,
 or on that traveler's captured value, never on the word "passport". Destination-level guidance that belongs on
-a published plan — tax-free-shopping notes, a packing-list line, the entry
+a published plan — tax-free-shopping notes, a packing-list line that tells everybody the
+same (*check that your passport is valid six months past the return*), which is not one that can be
+read both ways, the entry
 rules for visitors enriched into `trip-context.md` `## Destination Baseline`
 (`Visa / entry`) — is correct content and is never flagged. A `Visa / entry` line
 that names a specific traveler's nationality or issuing country is not

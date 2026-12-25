@@ -308,7 +308,8 @@ with the two numbers its step 1 printed for it. What any of them writes on stder
 the operator, in its own words, on every run. On a trip with an older model the first stops
 once, and is run again with `--looked` when the operator has read what it shows and says to go
 on. Their reads are the dispatching verb's own: the trip's `travelers/*.md`, the person record
-each names and the survivor of a merged one, `trips/<slug>/outputs/traveler-model.md`,
+each names and the survivor of a merged one, `trips/<slug>/outputs/traveler-model.md`, where that is
+an older one the `## Group` table of `trips/<slug>/trip-context.md` too,
 `reference/data-model.md`, § 5.6 of `reference/data-architecture.md`,
 `scripts/intake-form-lines.txt`, `scripts/passport-words.txt`, and the schemas of the two forms
 and the model. Every dispatch but the documents step's tells the agent to open no `travelers/`

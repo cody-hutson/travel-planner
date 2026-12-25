@@ -79,7 +79,8 @@ result is `UNKNOWN` and an answer on the trip form was refused because the recor
 add ` [CONTESTED]`.
 
 **Write a `Finding` line for every finding composition makes on this field**, by the report table
-in § *The report*: its disposition and its remedy, and never a value. `CLASS-VIOLATION`,
+in § *The report*: its disposition and its remedy, whole, so that it says what to type and where,
+and never a value. `CLASS-VIOLATION`,
 `EXPIRED`, `HORIZON-UNCONFIRMED`, `MALFORMED-SLOT`, `DANGLING`, `MALFORMED` and
 `STORE-UNREADABLE` can fall here.
 
@@ -112,6 +113,14 @@ Compare that month yourself with what you find.
   `unknown — no passport country on file · checked <YYYY-MM-DD>`, whatever else you know. While the
   destination is not decided and the answer is known, it is
   `unknown — no destination yet · checked <YYYY-MM-DD>`.
+- **A trip inside one country asks nobody for a passport**, and the form tells them to skip that line.
+  Where a traveller sets out from the country that the whole trip stays in and gave no answer, the line
+  is `passport — not asked, the trip stays in one country · checked <YYYY-MM-DD>`, and it is nothing
+  that needs attention. Where you cannot tell that the trip stays in one country, it does not.
+- **`none` is an answer:** they hold no passport. Look nothing up by a country. Where the trip needs
+  one, the line opens `passport — obtain`.
+- **Two passports in one answer:** look up both, and write the line for the one that asks less of them:
+  `passport — have (the first of the two they gave)`, or the second, and never its country.
 
 ### 3. Compare, then write
 

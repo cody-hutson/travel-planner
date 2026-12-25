@@ -49,8 +49,9 @@ and it gains no documents file.
    Go on with 0 and with 3, which says that no form is on file. Never show, quote, sum up or write
    down its stdout. Keep one thing of it, the `--since` it gives for step 4. An older model stops this step once: § *An older model*.
 2. **Write the documents file.** Dispatch `agents/08-documents.md`, with the trip's path and slug,
-   today's date, and the name of everybody whose entry carries `[THIRD-PARTY]`: from the headings of
-   a `current` model or from those in step 1's stdout. Give nothing else, about them or anybody.
+   today's date, and the name of everybody whose entry carries `[THIRD-PARTY]`, from the headings of
+   a `current` model or from those in step 1's stdout, and of everybody the organizer says in this run
+   will not fill in a form. Give nothing else, about them or anybody.
    Show its whole reply. Where it did not run, failed, or wrote nothing, say so, say that the
    documents file is missing or out of date, that a publish can stop until it is there, and that
    `/trip-record travelers` tries again. Then go on: the plan does not use the file, and nobody's
@@ -70,7 +71,8 @@ and it gains no documents file.
    step 1 of this run printed: a reply that says "both" over a file nobody wrote gets `unwritten`. Go
    on only with both: that reply, and `current`. Otherwise dispatch nothing that plans, on any verb.
    Show the reply or the message, and tell the organizer what is not taken in: what they said in this
-   run, and whatever changed in a form since the last rebuild. Where the message names a line that is a
+   run, and whatever changed in a form since the last rebuild. Say too that a plan made before the next
+   rebuild goes through will not hold it. Where the message names a line that is a
    need, the remedy is one word in front of it, in the form it came from, or, for a need the organizer gave,
    the same need said again in this run in other words. A run nobody can answer ends
    there too.
@@ -89,14 +91,20 @@ other, for its own line and for all that is indented under it:
 
 | Where the line stands | What becomes of it |
 |---|---|
-| under Needs or Desires, in what the organizer gave for somebody | it is kept word for word, and shown |
-| under Needs or Desires of a person with a form | the form is what counts. Where the form does not have the line word for word it is shown, so that somebody checks that the form says it |
+| under Needs or Desires, in what the organizer gave for somebody: an entry, a block or a line with their mark | it is kept word for word, and shown with that person's name |
+| the same, where another entry comes to the same name, or where the heading has a word of that list and the roster has nobody of that name | it is not kept, and shown. Ask whose it is |
+| a line with the organizer's mark anywhere else in an entry | it is not kept, and shown |
+| under Needs or Desires, where it only says that there is none | it is no need and no wish. Where the line goes on after that, it is shown |
+| under Needs or Desires of a person with a form | the form is what counts. A line is shown, so that somebody checks that the form says it, unless what it says is an answer of theirs, whole |
 | under Needs or Desires of somebody with no form, and not marked as given | it is not kept, and shown |
 | under Needs or Desires in nobody's own entry, as in a block typed above them all, at the end of the file or under a heading of its own | it is not kept, and shown |
-| any of these, with a word of that list in it, or belonging to a line that has one | it is not kept, and not shown. It is told by its number, with the person's name where the heading is a plain name |
+| any of these, with a word of that list in it, or belonging to a line that has one | it is not kept, and not shown. It is told by its number, with the person's name |
 | anywhere else in an entry the organizer gave, or of somebody with no form | the same. Most of it is the planner's own |
 | anywhere else, and what the planner wrote in the engine's own sections, *Update signals* and *Desire overlap*. There a block of needs or wishes begins only at a line that opens with one of those words, and never at a list item or a table row | it is written again from the forms and `trip-context.md`, and one sentence says so |
 
+- **A name crosses whole**, with whatever tells two people of one name apart. It is cut only where the
+  heading has a word of that list, a date or a long number, and the roster has no such row. The account
+  gives the line and what is left of the name.
 - **Show it whole.** The organizer reads it, looks into the older file where a line is only told by
   its number, and says again what still holds. That is what they said in this run, and step 3 is given
   it. A passport answer goes on that person's own form instead.
@@ -109,7 +117,7 @@ other, for its own line and for all that is indented under it:
 - **That one run signals no change**, because nothing is there to compare with, and it says so. A
   need that changed since the last plan is not named either, so `/trip replan` then finds no
   signal; where a changed need is why it was run, `/trip-record mode` sets the mode by hand.
-- **Show the `Visa / entry requirements` line of `trip-context.md`**, and ask for it to be put in
+- **Show the `Visa / entry` line of `trip-context.md`**, and ask for it to be put in
   general words if it names a traveller's own country. An earlier version could have written one.
 
 An archived trip keeps its model as it is. If it is reopened, the first rebuild treats it like any

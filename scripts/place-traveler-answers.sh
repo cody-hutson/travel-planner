@@ -99,25 +99,34 @@
 # script judges no line of it. Each line gets one fate, by where it stands and by one list of
 # words, scripts/passport-words.txt (ADR-069, Decisions 5 and 6):
 #   cross  in what the organizer gave, under needs or desires, whatever its shape. That is an entry
-#          whose heading carries [OPERATOR-PROVIDED], or a block whose own line does. Handed on as
+#          whose heading carries [OPERATOR-PROVIDED], or a block or a line that does. Handed on as
 #          it stands, and shown. A list item that opens with Needs, Desires or Wishes, or with
 #          Stand-in and one of them, is such a block too, with all that is indented under it
-#   show   the same in an entry with no mark and no form: shown whole, and not handed on
+#   twice  the same, where two entries come to one name: shown whole, and not handed on
+#   who    the same, where the heading gives no name that may be handed on: shown whole, and not handed on
+#   given  a line with that mark that stands anywhere else in somebody's entry: as `who`
+#   nil    a line under needs or desires that opens by saying there is none, and goes on: as `who`
+#   show   under needs or desires, in an entry with no mark and no form: as `who`
 #   loose  the same in no entry of a person, as in a block typed above them all or at the end of the
 #          file: as `show`. In the engine's own sections, by the reserved heading keys, such a block
 #          begins only at a line that opens with one of those words, and never at a list item or a
 #          row, for those are how the planner writes there
-#   other  the same in the entry of a person with a form, where no form of theirs has it word for
-#          word: shown whole, and not handed on, for the form is what counts
+#   other  the same in the entry of a person with a form, unless what it says is an answer of theirs, or
+#          a line of one, whole: shown whole, and not handed on, for the form is what counts. What the
+#          engine writes around it does not count: its label, a wish's tags of one word each, and who
+#          else has the wish
 #   word   any of these where it has a word of the list or opens with a label kept out of the model,
 #          and what belongs to such a line: told by its number, never shown, never handed on
 #   place  the rest of an entry the organizer gave or of somebody with no form: told by its number
+#   cut    a heading whose name is not handed on whole: told by its number, with what is left of the name
 #   rest   the rest of the entry of a person with a form, of what stands in no entry, and of the
 #          engine's own sections: one sentence says that it is written again from the forms
-#   none   a block's own name, a label with a dash, or what a form has word for word
+#   none   a block's own name, a label with a dash, what only says that there is none, or what a form has
 # A false hit of the list ("senior citizen", "pays by Visa") costs one line to say again. A
 # passport answer in words that are not on it ("travels on a Dutch document") crosses, or is shown.
-# An entry is told by its name, unless its heading says more than a name or is an erased person's.
+# A name is the whole heading, the marks aside, where the trip's roster has a row by it, or where nothing
+# in the heading can be a passport answer: no word of the list, no date, no number of four digits. Any
+# other heading is cut at its first bracket, stop or dash. An erased person's is told by its number alone.
 #
 # ── WHAT IS PRINTED ──────────────────────────────────────────────────────────────
 # On stdout, first a comment that says what the model on file is, with the entries taken out of an
@@ -180,6 +189,24 @@ PA_AWK='
   function fold(s) { return tolower(plain(s)) }
   # Without the characters nobody sees: the soft hyphen, the joiners, the marks of direction, a selector.
   function visible(s) { gsub(/\302\255|\315\217|\330\234|\341\240\216|\342\200[\213-\217\252-\256]|\342\201[\240-\251]|\357\270[\200-\217]|\357\273\277/, "", s); return s }
+  # Which of these labels is the first word of the line? No word is: a sign; an HTML tag or a character
+  # entity, whole; what stands in brackets, or between two colons; one letter alone, but for the article
+  # `a`; and up to four letters, or a Roman number, with a bracket or a stop straight after them.
+  function first_label(s, set, n,   i, w, was, p) {
+    s = fold(visible(s))
+    do {
+      was = s; match(s, /^[^a-z<]*/); p = substr(s, 1, RLENGTH); s = substr(s, RLENGTH + 1)
+      w = s; sub(/^[^a-z]+/, "", w)
+      for (i = 1; i <= n; i++) if (index(w, set[i]) == 1) return set[i]
+      if (sub(/^<([^<>"\047]|"[^"]*"|\047[^\047]*\047)*>/, "", s) || sub(/^<[^<>]*>/, "", s) || sub(/^</, "", s)) continue
+      if (p ~ /[[({][^])}]*$/ && sub(/^[^][(){}]*[])}]/, "", s)) continue
+      if (p ~ /:$/ && sub(/^[a-z0-9+-]+:/, "", s)) continue
+      if (s ~ /^a[ \t]+[a-z]/) break
+      if (sub(/^[a-z][a-z0-9]*[>;]/, "", s) || sub(/^([a-z][a-z]?[a-z]?[a-z]?|[ivxlcdm]+)[0-9]*[])}.]/, "", s)) continue
+      sub(/^[a-z]([^a-z]|$)/, "", s)
+    } while (s != was)
+    return ""
+  }
 '
 
 # pa_fields <engine-root> — the forms' questions, one a line: section, folded label, present
@@ -290,16 +317,8 @@ pa_place_file() {
       if (keys[key] == "slug") return v ~ /^[a-z0-9][a-z0-9-]*$/
       return v !~ /[ \t,;]/
     }
-    # Is the label of a field kept out of the model the first word of the line? Whatever stands
-    # before the first ASCII letter is no word, and neither is an HTML tag, whole, or a character entity.
-    function opens_kept(s,   i, w) {
-      s = fold(visible(s))
-      do {
-        sub(/^[^a-z<]+/, "", s); w = s; sub(/^[^a-z]+/, "", w)
-        for (i = 1; i <= mk; i++) if (index(w, keptlab[i]) == 1) return 1
-      } while (sub(/^<([^<>"\047]|"[^"]*"|\047[^\047]*\047)*>/, "", s) || sub(/^<[^<>]*>/, "", s) || sub(/^</, "", s) || sub(/^[a-z][a-z0-9]*[>;]/, "", s))
-      return 0
-    }
+    # Is the label of a field kept out of the model the first word of the line?
+    function opens_kept(s) { return first_label(s, keptlab, mk) != "" }
     # Does the line name a person record in some way? Between the two --- lines at the top any line
     # that holds an id does, but for the id a record has itself; below them, one that has the
     # reference key before the id and nothing else.
@@ -802,55 +821,79 @@ pa_model_words() {
   printf '%s\n' "$c" | LC_ALL=C awk -F '\t' '{ print "f\t" $2 }'
 }
 
-# pa_said — PA_OUT as one line an answer: the key of the form's file name, a tab, the answer in
-# plain words, and one line with no answer for each form there is. What a saved record says is
-# said by the form that names it.
+# pa_said — PA_OUT as one line an answer, and one more for each line of a longer one: the key of the
+# form's file name, a tab, the words in plain letters, a tab, and `n` where they answer a question
+# about needs. For each form there is, one line with no words. What a saved record says is said by
+# the form that names it.
 pa_said() {
-  printf '%s\n' "$PA_OUT" | LC_ALL=C awk "$PA_AWK"'
+  printf '%s\n' "$PA_OUT" | PA_FIELDS="$PA_TABLE" LC_ALL=C awk "$PA_AWK"'
+    BEGIN { n = split(ENVIRON["PA_FIELDS"], raw, "\n"); for (i = 1; i <= n; i++) { split(raw[i], c, "\t"); if (c[5]) needs[c[1]] = 1 } }
     function words(s) {
-      gsub(/\342\200[\223\224\246]/, " ", s); gsub(/[ -\/:-@\[-`{-~\t]+/, " ", s)
+      gsub(/\342\200[\223\224\230\231\246]/, " ", s); gsub(/[ -\/:-@\[-`{-~\t]+/, " ", s)
       return tolower(trim(s))
     }
-    function flush() { if (key != "" && a != "") print key "\t" words(a); a = "" }
+    function say(s) { if (key != "" && words(s) != "") print key "\t" words(s) "\t" (sec in needs ? "n" : "") }
+    function flush() { if (m) say(a); for (i = 1; i <= m && m > 1; i++) say(part[i]); a = ""; m = 0 }
     /^<!-- answers of / {
       flush(); key = $0; sub(/^.*travelers\//, "", key); sub(/\.md[, ].*$/, "", key)
       key = tolower(key); gsub(/[^a-z0-9]/, "", key); print key "\t"; next
     }
     /^<!-- end of / { flush(); key = "" }
-    /^(<!--|## |$)/ { flush(); next }
-    /^- / { flush(); a = $0; sub(/^- (\*\*[^*]*:\*\*)?/, "", a); next }
-    { a = a " " $0 }
+    /^## / { flush(); sec = substr($0, 4); sub(/ \([^()]*\)$/, "", sec); next }
+    /^(<!--|$)/ { flush(); next }
+    /^- / { flush(); a = $0; sub(/^- (\*\*[^*]*:\*\*)?/, "", a); part[++m] = a; next }
+    { a = a " " $0; part[++m] = $0 }
     END { flush() }'
 }
 
-# pa_model_read <words> <file> — the model on file, read once, with what pa_said prints on stdin.
+# pa_roster <trip-dir> — one line for each row of the trip's roster: an empty field, the person's name as
+# the row has it, and the key of the file the row names, or nothing. The person column is the first; the
+# path column is the one after it with a cell that reads `travelers/<name>.md`, and with two such columns
+# there is none (skills/trip-record/SKILL.md § group, The roster's two columns). A trip with no roster
+# has no line, and then no name is known by it.
+pa_roster() {
+  [ -f "$1/trip-context.md" ] && [ -r "$1/trip-context.md" ] || return 0
+  LC_ALL=C awk "$PA_AWK"'
+    { sub(/\r$/, "") }
+    /^## / { on = ($0 ~ /^## Group[ \t]*$/); next }
+    !on || done || !/^[ \t]*\|/ { if (on && n) done = 1; next }
+    { n++; if (n < 3) next
+      m = split($0, c, "|"); who[++k] = plain(c[2])
+      for (i = 3; i <= m; i++) { v = plain(c[i]); if (v ~ /^travelers\/.*\.md$/) { if (!(i in col)) { col[i] = 1; cols++; at = i }; path[k, i] = v } } }
+    END {
+      for (i = 1; i <= k; i++) {
+        v = cols == 1 ? path[i, at] : ""; sub(/^travelers\//, "", v); sub(/\.md$/, "", v); v = tolower(v); gsub(/[^a-z0-9]/, "", v)
+        if (who[i] != "" && who[i] !~ /^\[.*\]$/) print "\t" who[i] "\t" v
+      }
+    }' "$1/trip-context.md" 2>/dev/null
+}
+
+# pa_model_read <words> <file> — the model on file, read once, with what pa_said and pa_roster print on stdin.
 # It judges nothing: each line of an older one that is not blank gets one fate, by where it stands
 # and by whether it holds a word of scripts/passport-words.txt or opens with a label kept out.
 #   s <state> <line>         current, or older; line, the first that opens with a label kept out
 #   e <name>                 an entry begins: its name, or nothing where that is not to be told
 #   h <text>                 a heading for the lines handed on after it
-#   f <line> <fate> <text>   cross, show, loose, other, word, place, rest or none, as the head has them
+#   f <line> <fate> <text>   one of the fates, as the head has them
 #   z <lines>                the end, and how many lines were to get a fate
 pa_model_read() {
   PA_WORDS="$1" PA_MK="$PA_MARK_KEY" PA_MV="$PA_MARK_VALUE" LC_ALL=C awk "$PA_AWK"'
     BEGIN {
       FS = "\n"; MARKS = "`?\\[(OPERATOR-PROVIDED|THIRD-PARTY|ERASED|ROSTERED|OFF-PAGE)\\]`?"
+      MONTH = "(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)"
+      DATE = "[0-9][0-9][0-9][0-9]|[0-9]+ *[\\/.-] *[0-9]|[0-9](st|nd|rd|th)? *" MONTH "([^a-z]|$)|(^|[^a-z])" MONTH "[ .]*[0-9]"
+      k = split("need category governing constraint constraints desire tier priority recurrence specific theme themes tags source overlap", raw, " "); for (i = 1; i <= k; i++) column[raw[i]] = 1
+      NONE = "^(declares )?(none|unknown|unanswered|not stated|no (needs?|desires?|wishes))( (recorded|stated|given|supplied|known|on file|yet))*$"
+      k = split("anchor|wish|nice to have|daily|one off|recurring|solo", raw, "|"); for (i = 1; i <= k; i++) engine[raw[i]] = 1
       k = split(ENVIRON["PA_WORDS"], raw, "\n")
       for (i = 1; i <= k; i++) { split(raw[i], c, "\t"); if (c[1] == "l") lab[++nl] = c[2]; else if (c[1] == "w") { sub(/y$/, "(y|ie)", c[2]); list = list (list == "" ? "" : "|") c[2] } else if (c[1] == "r") res[c[2]] = 1; else asked[c[2]] = 1 }
     }
-    function words(s) { gsub(/\342\200[\223\224\246]/, " ", s); gsub(/[ -\/:-@\[-`{-~\t]+/, " ", s); return tolower(trim(s)) }
+    function words(s) { gsub(/\342\200[\223\224\230\231\246]/, " ", s); gsub(/[ -\/:-@\[-`{-~\t]+/, " ", s); return tolower(trim(s)) }
     function letters(s) { gsub(/[^a-z]+/, " ", s); return trim(s) }
     function id(s) { s = tolower(s); gsub(/[^a-z0-9]/, "", s); return s }
     function dash(s) { return s ~ /:[*_` ]*(\342\200[\223\224]|-)$/ }
     # Which label kept out of the model is the first word, whatever stands before it?
-    function kept(s,   i) {
-      s = fold(s)
-      do {
-        sub(/^[^a-z]+/, "", s)
-        for (i = 1; i <= nl; i++) if (index(s, lab[i]) == 1) return lab[i]
-      } while (sub(/^[a-z][a-z0-9]*[>;]/, "", s))
-      return ""
-    }
+    function kept(s) { return first_label(s, lab, nl) }
     # Does the text hold a word of the list, or does it or a cell of it open with such a label?
     # lone, whether it is a label with nothing after it, so that what follows is its answer.
     function hot(s,   c, k, j, w, t, row) {
@@ -870,34 +913,73 @@ pa_model_read() {
       if (!big || (blk ~ /^[nd]/ && s !~ /^#/) || lead !~ /^(needs?|desires?|wish(es)?) | (needs?|desires?|wish(es)?)$/) return ""
       more = 1; return lead ~ /(^| )needs?( |$)/ ? "need" : "desire"
     }
-    # The heading of an entry: a name, which ends at a bracket, a stop, a dash or a long number, and
-    # marks. more, whether it says anything else. A deeper one opens an entry where it has the mark.
-    # One that names needs or wishes and nobody known ends the entry above, and opens a block in none.
-    function headed(s,   l, op, h, r, o) {
+    # The heading of an entry: a name, and marks. The name is the whole of it where the roster has a row
+    # by that name, and where none of it can be an answer. Else it ends before the first bracket, stop or
+    # dash, or before the date or the long number (cut), and where a word of the list is left in it there
+    # is no name to hand on. more, whether the heading says what is not handed on. A deeper heading opens
+    # an entry where it has the mark. One that names needs or wishes and nobody known ends the entry
+    # above, and opens a block in none.
+    function headed(s,   l, op, h, o, p, x, row) {
       match(s, /^#+/); l = RLENGTH; op = index(s, "[OPERATOR-PROVIDED]"); o = opens(s)
       if (l > 2 && ((!op && l > level) || o != "")) return 0
-      level = l > 2 ? l : 2; blk = name = marks = told = ""; whole = give = 0; kind = "loose"
-      h = r = trim(substr(s, l + 1)); gsub(MARKS, "", r); sub(/`?\[.*$/, "", h); h = trim(h); key = id(h)
-      if (match(h, /[(),:;\/|"<>=]|\342\200[\223\224\246]| - /)) h = trim(substr(h, 1, RSTART - 1))
-      if (hot(h)) h = ""; else if (h !~ /^per-[0-9a-f]+$/ && match(h, /[0-9][0-9][0-9]/)) h = trim(substr(h, 1, RSTART - 1))
-      if (!(key in form) && !(key in res)) key = id(h)
+      level = l > 2 ? l : 2; blk = name = marks = told = ""; whole = give = cut = 0; kind = "loose"
+      h = substr(s, l + 1); gsub(MARKS, "", h); x = gsub(/`?\[[A-Z][A-Z -]*\]`?/, "", h); gsub(/[ \t]+/, " ", h); h = p = trim(h)
+      key = id(h); row = fold(h) in cell; if (row && !(key in form) && (cell[fold(h)] in form)) key = cell[fold(h)]
+      if (match(h, /[][(),:;\/|"<>=]|\342\200[\223\224\246]| - /)) p = trim(substr(h, 1, RSTART - 1))
+      if (!(key in form) && !(key in res) && !row) key = id(p)
       if (key in res) kind = "out"
-      else if (o ~ /^[nd]/ && key != "desire") { if (!(key in form) && (!op || key ~ /^(needs?|desires|wishes)$/)) return 0; blk = o }
+      else if (o ~ /^[nd]/ && key != "desire" && !row) { if (!(key in form) && (!op || key ~ /^(needs?|desires|wishes)$/)) return 0; blk = o }
       more = 1; if (kind == "out" || (l == 1 && !op)) return 1
-      more = (h != trim(r))
+      if (!row && h !~ /^per-[0-9a-f]+$/ && (match(tolower(h), DATE) || hot(h))) {
+        cut = 1; h = p; if (match(tolower(h), DATE)) h = trim(substr(h, 1, RSTART - 1)); if (hot(h)) h = ""
+      }
+      more = x || cut
       while (match(s, MARKS)) { marks = marks " " substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH) }
       name = h; whole = give = (op && h != ""); kind = (marks ~ /ERASED/ && !give) ? "gone" : (key in form) ? "filed" : "bare"
-      if (!more && marks !~ /ERASED/) told = h
+      if (marks !~ /ERASED/) told = h
+      ent++; as[ent] = id(h) == "" ? h : id(h); if (h != "") twins[as[ent]]++; if (op && h == "") unnamed[ent] = 1; if (cut) short[ent] = 1; if (whole) out[ent] = 1
       return 1
     }
-    # Is it word for word in a form of that person, or does it only say that there is none?
-    function held(s, key,   w, a, b, i) {
-      w = words(s); if (w ~ /^(none|unknown|unanswered|not stated)( (recorded|stated|given|supplied|on file))?$/) return 1
-      if (i = index(s, ":")) { b = substr(s, 1, i - 1); sub(/^[^A-Za-z]+/, "", b); if ((trim(fold(b)) in asked) || fold(b) ~ /^(needs?|desires?)$/) a = words(substr(s, i + 1)) }
-      for (i = 1; i <= ns; i++) if (sk[i] == key && (index(sw[i], " " w " ") || (a != "" && index(sw[i], " " a " ")))) return 1
+    # What the line itself says, without what the engine puts round it: its bullet, its label, and after
+    # a wish the tags in square brackets, each one word, and who else has it. rest, whether more is left
+    # than that. A row is its first cell, where each other cell is a word of the engine, an answer, or nothing.
+    function core(s, key, need,   c, k, i, j, b, w) {
+      rest = 0; s = trim(s); sub(/^([-*+]|[0-9]+[.)])[ \t]+/, "", s); sub(/^\[[ xX]\][ \t]+/, "", s)
+      if (s ~ /^\|/) {
+        k = split(s, c, "|"); for (j = 3; j <= k; j++) { w = words(c[j]); if (w != "" && !(w in engine) && w !~ /^((hard )?constraints? )?hc [0-9]+$/ && !answered(c[j], key, need) && !answered(c[j], key, !need)) rest = 1 }
+        return c[2]
+      }
+      if (s ~ /^[Nn]eed \342\206\222 (Hard Constraints |\342\200\224 \()[^;]*; specific:/) { sub(/^[^;]*; specific:/, "", s); return s }
+      if (i = index(s, ":")) {
+        b = substr(s, 1, i - 1); w = ""; if (match(b, /\([^()]*\)/)) { w = substr(b, RSTART + 1, RLENGTH - 2); b = substr(b, 1, RSTART - 1) substr(b, RSTART + RLENGTH) }
+        if ((fold(b) in asked) || fold(b) ~ /^(stand-in )?(needs?|desires?|wish(es)?)$/) {
+          s = substr(s, i + 1); sub(/^[*_ \t]+/, "", s); k = split(w, c, ","); for (j = 1; j <= k; j++) if (!(words(c[j]) in engine) && !answered(c[j], key, need)) rest = 1
+        }
+      }
+      if (match(s, /[ \t]\[[^][]*\]([ \t]*(\342\200[\223\224]|-)?[ \t]*(solo|shared with [^;(]*))?[.]?[ \t]*$/)) {
+        w = substr(s, RSTART); s = substr(s, 1, RSTART - 1); b = w; sub(/^[^][]*\[/, "", b); sub(/\].*$/, "", b); sub(/^.*\]/, "", w)
+        k = answered(b, key, need) ? 0 : split(b, c, ","); for (j = 1; j <= k; j++) if (need || trim(c[j]) !~ /^[a-z]+(-[a-z]+)*$/) rest = 1
+        k = split(words(w), c, " "); for (j = 1; j <= k; j++) if (c[j] !~ /^(solo|shared|with|and|the|whole|group|everyone|per)$/ && !(c[j] in called)) rest = 1
+      }
+      return s
+    }
+    # Is it, whole, an answer of that person, or a line of one? A need is held only by an answer about needs.
+    function answered(s, key, need,   w, i) {
+      w = words(s); for (i = 1; i <= ns; i++) if (sk[i] == key && sw[i] == w && (!need || sn[i])) return 1
       return 0
     }
-    NR == FNR { if ($0 != "") { split($0, c, "\t"); form[c[1]] = 1; sk[++ns] = c[1]; sw[ns] = " " c[2] " " }; next }
+    # Does it say that there is none? 2 where it says so and nothing else, 1 where it goes on.
+    function nothing(s,   w, p) {
+      w = words(s); if (w ~ NONE) return 2
+      if (!match(s, /[.;:,(]|\342\200[\223\224]| - /)) return 0
+      return words(substr(s, 1, RSTART - 1)) ~ NONE ? 1 : 0
+    }
+    # Is the line in a form of that person, or is it the head of a table the engine writes?
+    function held(s, key, need,   c, k, j, w) {
+      if (s ~ /^[ \t]*\|/) { k = split(words(s), c, " "); for (j = 1; j <= k && (c[j] in column); j++) ; if (k && j > k) return 1 }
+      w = core(s, key, need); return !rest && answered(w, key, need)
+    }
+    NR == FNR { if ($0 != "") { split($0, c, "\t"); if (c[1] == "") cell[fold(c[2])] = c[3]; else { form[c[1]] = 1; sk[++ns] = c[1]; sw[ns] = c[2]; sn[ns] = c[3] == "n" } }; next }
     { sub(/\r$/, ""); if (FNR == 1) sub(/^\357\273\277/, ""); R[FNR] = $0; gsub(/\302\240/, " "); sub(/[ \t]+$/, ""); L[FNR] = $0; N = FNR }
     END {
       if (L[1] == "---") for (i = 2; i <= N && !top; i++) if (L[i] == "---") top = i
@@ -905,6 +987,7 @@ pa_model_read() {
       for (i = top + 1; i <= N && !at; i++) if (kept(L[i]) != "") at = i
       if (seen == 1 && good == 1 && !at) { print "s\tcurrent\t0\nz\t0"; exit }
       print "s\tolder\t" (seen == 1 && good == 1 ? at : 0); kind = "loose"; level = 2; gap = 1
+      for (i = top + 1; i <= N; i++) if (L[i] ~ /^#/) { m = split(words(L[i]), c, " "); for (j = 1; j <= m; j++) called[c[j]] = 1 }
       # Each line joins an item: a heading, a list item, a row, or a paragraph and what runs on.
       for (i = top + 1; i <= N; i++) {
         s = trim(L[i]); if (s == "") { gap = 1; continue }
@@ -918,12 +1001,12 @@ pa_model_read() {
         }
         if (is != "text" || gap || (was != "text" && was != "list") || s ~ /^#/) {
           ty[++n] = is; dep[n] = d; bl[n] = blk; gi[n] = give; kd[n] = kind; ky[n] = key; mo[n] = more; far[n] = gap || was != is
-          nm[n] = "## " name (whole ? marks : ""); st[n] = !whole; say[n] = told; v = letters(fold(s))
+          nm[n] = "## " name (whole ? marks : ""); st[n] = !whole; say[n] = told; en[n] = (kind == "out" || kind == "loose") ? 0 : ent; v = letters(fold(s))
           # Outside a block a list item that opens with the word is a label: for its line, and for all indented under it.
           if (is ~ /^(name|block)$/ || d <= under) tag = ""
           if (is == "list" && tag == "" && blk !~ /^[nd]/ && v ~ /^(stand in )?(needs?|desires?|wish(es)?)( |$)/) {
-            tag = v ~ /^(stand in )?need/ ? "need" : "desire"; under = d; hand = kind != "gone" && (give || (name != "" && index(s, "[OPERATOR-PROVIDED]"))) }
-          if (tag != "") { bl[n] = tag; gi[n] = hand }
+            tag = v ~ /^(stand in )?need/ ? "need" : "desire"; under = d }
+          if (tag != "") bl[n] = tag
           ti[n] = s ~ /^#/ || (match(s, /^(\*\*|__)[^*_]+(\*\*|__)/) && hot(substr(s, 1, RLENGTH)))
         }
         it[i] = n; tx[n] = tx[n] " " s; if (hot(s)) ho[n] = 1; was = is; gap = 0
@@ -940,23 +1023,37 @@ pa_model_read() {
         else if (nxt) { own[k] = 1; nxt = 0; tab = (ty[k] == "row") }
         else veil = 0
       }
+      # The mark on a line counts for that line and for what is indented under it. Under needs or desires,
+      # in the entry of somebody with a name, it is what the organizer gave, as it is on a label.
+      for (k = 1; k <= n; k++) {
+        if (ty[k] ~ /^(name|block)$/) mine = 0
+        else if (index(tx[k], "[OPERATOR-PROVIDED]")) { mine = 1; from = dep[k]; mk[k] = 1 }
+        else if (mine && dep[k] > from) mk[k] = 1
+        else mine = 0
+        if (mk[k] && bl[k] ~ /^[nd]/ && kd[k] ~ /^[fb]/ && nm[k] != "## ") gi[k] = 1
+        if (gi[k] && en[k] && bl[k] ~ /^[nd]/) out[en[k]] = 1
+      }
+      for (k = 1; k <= ent; k++) if (out[k]) comes[as[k]] = 1
       was = 0
       for (i = top + 1; i <= N; i++) if (k = it[i]) {
-        s = trim(L[i]); b = bl[k] ~ /^[nd]/; z++
-        if (k != was) { if (ty[k] == "name" || (kd[k] == "loose" && kd[was] != "loose")) { print "e\t" say[k]; put = ""; if (gi[k]) print "h\t" (put = nm[k]) }; was = k }
+        s = trim(L[i]); b = bl[k] ~ /^[nd]/; z++; e = en[k]; twin = e && twins[as[e]] > 1 && comes[as[e]]
+        if (k != was) { if (ty[k] == "name" || (kd[k] == "loose" && kd[was] != "loose")) { print "e\t" say[k]; put = ""; if (gi[k] && !twin) print "h\t" (put = nm[k]) }; was = k }
         none = (ty[k] ~ /^(name|block)$/ && !mo[k] && (ty[k] != "name" || kd[k] != "bare" || gi[k])) || words(s) == "" || (dash(s) && (own[k] || !b))
-        if (kd[k] == "out" || ty[k] == "name") f = none ? "none" : kd[k] ~ /^[ofl]/ ? "rest" : "place"
+        if (b && !own[k] && !(k in nil)) nil[k] = nothing(core(tx[k], ky[k], bl[k] == "need"))
+        if (kd[k] == "out" || ty[k] == "name") f = none ? "none" : (short[e] && out[e]) ? "cut" : kd[k] ~ /^[ofl]/ ? "rest" : "place"
         else if (b && own[k]) f = none ? "none" : "word"
-        else if (b && gi[k] && !(ty[k] == "block" && !mo[k])) f = "cross"
-        else if (none || (b && kd[k] == "filed" && !gi[k] && held(trim(tx[k]), ky[k]))) f = "none"
-        else if (b && kd[k] ~ /^[fbl]/ && !gi[k]) f = kd[k] == "filed" ? "other" : kd[k] == "bare" ? "show" : "loose"
+        else if (b && nil[k]) f = nil[k] == 2 ? "none" : "nil"
+        else if (b && gi[k] && !(ty[k] == "block" && !mo[k])) f = twin ? "twice" : "cross"
+        else if (none || (b && kd[k] ~ /^[fg]/ && !gi[k] && held(tx[k], ky[k], bl[k] == "need"))) f = "none"
+        else if (b && unnamed[e]) f = "who"
+        else if (b && !gi[k] && !mk[k]) f = kd[k] == "filed" ? "other" : kd[k] == "loose" ? "loose" : (ky[k] in form) ? "other" : "show"
         else f = (kd[k] ~ /^[fl]/ && !gi[k]) ? "rest" : "place"
-        if (f == "rest" && index(s, "[OPERATOR-PROVIDED]")) f = "place"
+        if (f ~ /^(rest|place)$/ && kd[k] != "gone" && (mk[k] || (ty[k] == "text" && index(s, "[OPERATOR-PROVIDED]")))) f = own[k] ? "word" : "given"
         if (f == "cross") {
           if (put == "") print "h\t" (put = nm[k])
           v = st[k] ? "**Stand-in " bl[k] "s** `[OPERATOR-PROVIDED]`" : bl[k] == "need" ? "**Needs**" : "**Desires**"; if (v != put) print "h\t" (put = v)
         }
-        print "f\t" i "\t" f "\t" (f ~ /^(cross|show|other|loose)$/ ? R[i] : "")
+        print "f\t" i "\t" f "\t" (f ~ /^(cross|twice|who|given|nil|other|show|loose)$/ ? R[i] : "")
       }
       print "z\t" z + 0
     }' - "$2"
@@ -1003,7 +1100,7 @@ pa_model() {
     pa_stop model "$PA_TRIP_MODEL_REL was written by a newer version of the engine than this one. Nothing is written over it. Update the engine, then run this again"
     return 2
   fi
-  PA_GOT="$({ pa_said; echo; } | pa_model_read "$words" "$f")"
+  PA_GOT="$({ pa_said; pa_roster "$2"; echo; } | pa_model_read "$words" "$f")"
   # Every line that is not blank has its fate, or the reading is not used.
   n="$(pa_got | LC_ALL=C awk -F '\t' '$1 == "s" { s = $2 " " $3 } $1 == "f" { c++ } $1 == "z" { ok = ($2 == c + 0) } END { if (ok) print s }')"
   PA_MSTATE="${n% *}" n="${n#* }"
@@ -1019,11 +1116,16 @@ pa_model() {
   fi
   if [ "$3" = model ]; then return 0; fi
   told="$(pa_told cross "Kept, word for word, because you gave it:" 1
+    pa_told cut "The name in the heading is cut short, and the rest of it is not shown here: it has a word such as passport, visa or documents, a date, or a long number. If the rest says whose the lines under it are, say so now:"
+    pa_told twice "Not kept, because two entries of that file come to one name. Say again now what still holds, and for which of the two:" 1
+    pa_told who "Not kept, though you gave it: its heading has a word such as passport, visa or documents, or no name, and the roster has nobody of that name. Say again now what still holds, and for whom:" 1
+    pa_told given "Not kept, though it has the mark of what you gave, because of where it stands. Say again now what still holds, and for whom:" 1
+    pa_told nil "Not kept: it opens by saying that there is none. If it says more than that, and that still holds, say it again now:" 1
     pa_told other "Not kept, because that person's form has it in other words or not at all. Check that the form says each of these:" 1
-    pa_told show "Not kept: of somebody with no form, and without the mark of what you gave. Say again now what still holds:" 1
+    pa_told show "Not kept: of somebody no form on file is named for, and without the mark of what you gave. Say again now what still holds:" 1
     pa_told loose "Not kept: under Needs or Desires, and in nobody's own entry. Say again now what still holds, and for whom:" 1
     pa_told word "Not kept, and not shown here: the line has a word such as passport, visa or documents, or belongs to one that has. A passport answer goes in that person's own form. If it is a need or a wish, say it again now:"
-    pa_told place "Not kept, and not shown here: what is neither a need nor a wish, in an entry you gave or of somebody with no form. Most of it is the planner's own. If you typed something there that still holds, say it again now:")"
+    pa_told place "Not kept, and not shown here: what stands under no Needs or Desires heading, in an entry you gave or of somebody no form on file is named for. Most of it is the planner's own. If you typed something there that still holds, say it again now:")"
   told="$told${told:+
 }All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept"
   if [ "$3" != looked ]; then

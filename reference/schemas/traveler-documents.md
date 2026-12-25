@@ -48,7 +48,7 @@ After the frontmatter: `# Traveller Documents [DERIVED]`, one `>` line saying th
 4. **Each value is whole on its label's own line.** Every reader reads one line, so a value that ran on would be read in part.
 5. **No value stands in the frontmatter, in a heading, in the `>` line or on a `Finding` line.**
 6. **A `Finding` line is a report line of `reference/data-model.md` § *The report — where it lands, and what it never says*, without the traveller's name,** which is the heading. Every disposition of that table that can fall on `Passport` is written so. `[CONTESTED]` stands on the `Passport` line, by that section's own rule.
-7. **A blank, expired or unconfirmed answer composes to `UNKNOWN`,** and its documents line reads `unknown — no passport country on file · checked <date>`.
+7. **A blank, expired or unconfirmed answer composes to `UNKNOWN`,** and its documents line reads `unknown — no passport country on file · checked <date>`. For a traveller whose whole trip stays in the country they set out from it reads `passport — not asked, the trip stays in one country · checked <date>`.
 8. **An erased row is blank:** where the roster cell is exactly `per-` and four lowercase hex digits, the entry is `## per-<token>` and the two lines, each a single em dash, with no finding. It is byte for byte what `/trip-record erase` leaves, so the next rebuild changes nothing and has no change to name.
 
 The entries below are the worked example. Alder's answer is a placeholder in square brackets, because no tracked file states a passport value, a made-up one included: `scripts/test-artifact-schema.sh` arm `HZ4` holds every one of them to that.
