@@ -178,7 +178,7 @@ tests the suite's own reader and not a document.
   get it back where it is started. The suite's stand-in signing programs do not read what git sends them.
 
 **6. On a pull request or a push, the publish guard's suite skips exactly `D` and `J1`, and no fewer.**
-Both need the live host. The weekly run that has it allows no skip (#2707). They are compared by name and
+Both need the live host. The weekly run, still to come, allows no skip. They are compared by name and
 never by count. A share declares which of the two it holds. No split, tool or runner adds a third. #2625
 had asked for the set to be emptied, against #2473 and #2481. It is kept, because an arm that is silent
 instead of skipped is an absence nobody stated.
@@ -189,7 +189,7 @@ instead of skipped is an absence nobody stated.
   match exactly suits an arm that is always vacuous, as `test-corpus-hygiene.sh` keeps for `B1`. It would
   have been wrong for `LG` of `test-adr-conformance.sh` on 9 of 25 runs, because `LG` had nothing to judge
   on the other 16, whenever no record was `Proposed`. `LG` itself falls under Decision 4.
-- **A `VACUOUS` from an arm that is not declared** fails the suite (#2625).
+- **A `VACUOUS` from an arm that is not declared** fails the suite.
 - **Linting the shipped scripts more deeply** neither needs nor touches the set.
 
 **7. A document is read once for each question asked of it.** In a shipped script, one call reads a
@@ -260,15 +260,15 @@ checked less.
 - `scripts/publish-trip-site.sh`: that a content-guard call, a plan-key read and a source check each
   read one document several times.
 
-**Couplings.** All are in the publish guard's suite, but for the rule on proofs.
+**Couplings.** But for the rule on proofs, these are the publish guard's.
 
 - `S16n` compares the count of failures where group `S` opens with the count after `T8a`. That stretch
-  stays in one process. Split, `S16n` counts nothing and passes.
+  stays in one process. Split, `S16n` fails, or counts nothing and passes.
 - `RV31-run` judges one log that every commit of the run writes to. In each job it reads the joined logs of
   that job's processes.
 - In every suite that is split, a proof runs in the process that ran the arm it proves, or first runs
-  that arm whole and needs it to pass. An arm whose pages were never built fails, and its proof would
-  pass and show nothing.
+  that arm whole and needs it to pass. An arm whose pages were never built fails, and a proof that
+  only wants it red then passes.
 - Branch protection drops the old name just before the change that splits the job merges, because that
   change no longer reports it. It takes the new names straight after the merge: earlier, every other open
   pull request would wait for a check that nothing reports. `scripts/pin-required-checks.py` adds no name
