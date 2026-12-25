@@ -110,6 +110,11 @@
 # `| Documents for insulin pens carried through security | … |`, is left out of what the
 # hub is given, while the validator still checks needs against the full model.
 #
+# WHAT IS LEFT OUT IS NAMED, on stderr, by its place and never by its words: the lines of the
+# model, or, with no model on file, the form or record and the heading there. A model of today
+# holds no passport and no documents line, and neither do the placed answers, so a line named
+# may be somebody's need, worded so that a selector opens it.
+#
 # KEPT, verbatim: everything else — the frontmatter, so the tolerant-read rule still
 # applies; every `entry`-limb entry, `[THIRD-PARTY]` included, with its marks, because the
 # hub applies a third-party need as a hard bound. An entry mark is non-publishable because
@@ -118,8 +123,8 @@
 #
 # ── THE EXIT CODES ───────────────────────────────────────────────────────────────
 #   0  projected: one header line naming the source, the selectors and how far leaving them out
-#      reaches, then the projected text. With no model on file, stderr then carries what the
-#      placement tells the organizer: each line it held back, or that it held back none.
+#      reaches, then the projected text. stderr then carries the place of each line left out, and,
+#      with no model on file, before that what the placement tells the organizer.
 #   2  UNDETERMINED, and stdout is EMPTY: the output is buffered and printed only at the
 #      end, so nothing partial is ever passed on. One `PJ0: <cause>` line goes to stderr.
 #      Every cause below is fail-closed:
@@ -249,8 +254,9 @@ pj_selectors() {   # pj_selectors <declaration-file>
 # One file, projected: every line the omit rule above takes is left out, every other line is
 # printed verbatim. <selectors> is pj_selectors' output, one per line. An empty selector set
 # is refused, never read as "omit nothing". `-` is standard input: the placed answers, whose
-# files the placement has already tested.
-pj_project_file() {   # pj_project_file <selectors> <file|->
+# files the placement has already tested. With `numbers` after them, what is printed of each line
+# kept is its number.
+pj_project_file() {   # pj_project_file <selectors> <file|-> [numbers]
   local sel="${1:-}" f="${2:-}"
   if [ -z "$sel" ]; then
     printf 'PJ0: no selector was given, so nothing would be omitted\n' >&2
@@ -270,7 +276,7 @@ pj_project_file() {   # pj_project_file <selectors> <file|->
     printf 'PJ0: a source holds a carriage return with no line feed after it\n' >&2
     return 2
   fi
-  PJ_SEL="$sel" LC_ALL=C awk '
+  PJ_SEL="$sel" PJ_NUMBERS="${3:-}" LC_ALL=C awk '
     BEGIN {
       k = split(ENVIRON["PJ_SEL"], raw, "\n")
       for (i = 1; i <= k; i++) if (raw[i] != "") sel[++m] = tolower(raw[i])
@@ -398,7 +404,7 @@ pj_project_file() {   # pj_project_file <selectors> <file|->
       return 0
     }
     {
-      t = norm($0); u = unquote(t)
+      t = norm($0); u = unquote(t); line = ENVIRON["PJ_NUMBERS"] == "" ? $0 : NR
       infm = fm; inf = fence; opened = 0; closed = 0
       if (NR == 1 && t == "---") fm = 1
       else if (fm) { if (t == "---") fm = 0 }
@@ -409,7 +415,7 @@ pj_project_file() {   # pj_project_file <selectors> <file|->
       # Blank lines inside a payload wait for the next line that is not blank: deeper, and
       # the payload goes on past them; no deeper, and they ended it.
       if (pend) {
-        if (blank(u)) { pbuf = pbuf $0 "\n"; next }
+        if (blank(u)) { pbuf = pbuf line "\n"; next }
         pend = 0
         if (width(u) > at) pbuf = ""
         else { printf "%s", pbuf; pbuf = ""; taking = 0 }
@@ -438,7 +444,7 @@ pj_project_file() {   # pj_project_file <selectors> <file|->
         if (para && item(u)) para = 0
         if (infm && t == "---") taking = 0
         else if (hitf && closed) taking = 0
-        else if (blank(u)) { pend = 1; pbuf = $0 "\n"; para = 0; next }
+        else if (blank(u)) { pend = 1; pbuf = line "\n"; para = 0; next }
         else if (para && setext(u)) { taking = 2; lvl = index(u, "=") ? 1 : 2; sq = hq; next }
         else if (!inf && !infm && hlevel(u) > 0 && width(u) <= at) taking = 0
         else if (!inf && !infm && lrow(u) && label(u)) { w = width(u); if (w < at) at = w; thd = 1; next }
@@ -458,10 +464,44 @@ pj_project_file() {   # pj_project_file <selectors> <file|->
       }
       # A row with a cell that opens with a selector but holds no label waits for the line
       # after it, which decides whether it is a header row.
-      if (!inf && !infm && hrow(u)) { hold = $0; thc = 1; next }
-      print
+      if (!inf && !infm && hrow(u)) { hold = line; thc = 1; next }
+      print line
     }
     END { if (pend) printf "%s", pbuf; if (thc) print hold }' "$f"
+}
+
+# What the operator is told of the lines left out: their places, as WHAT IS LEFT OUT IS NAMED above
+# has them. The text is on standard input; <name> is the file it was read from, or `-` for the placed
+# answers, whose own comments and headings say where each stands. Nothing is printed for none.
+pj_left_out() {   # pj_left_out <selectors> <name|-> <labels, comma-separated>
+  local text kept
+  text="$(cat)"
+  kept="$(printf '%s\n' "$text" | pj_project_file "$1" - numbers)" || return 2
+  printf '%s\n' "$text" | PJ_KEPT="$kept" PJ_NAME="$2" PJ_LABELS="$3" LC_ALL=C awk '
+    BEGIN {
+      n = split(ENVIRON["PJ_KEPT"], raw, "\n"); for (i = 1; i <= n; i++) kept[raw[i]] = 1
+      name = ENVIRON["PJ_NAME"]; labels = ENVIRON["PJ_LABELS"]; gsub(/,/, ", ", labels)
+    }
+    function told(place, i) {
+      if (!(place in said)) { order[++places] = place; said[place] = i; last[place] = i; return }
+      if (i == last[place] + 1) sub(/(-[0-9]+)?$/, "-" i, said[place]); else said[place] = said[place] ", " i
+      last[place] = i
+    }
+    name == "-" && /^<!-- answers of / { form = $4; sub(/,$/, "", form); next }
+    name == "-" && /^<!-- person record: / { record = match($0, /people\/[^ ]*, below/) ? substr($0, RSTART, RLENGTH - 7) : ""; next }
+    name == "-" && /^## .* \((trip form|saved record)\)$/ {
+      file = /\(saved record\)$/ ? record : form; head = substr($0, 4); sub(/ \([^()]*\)$/, "", head)
+    }
+    !(NR in kept) && /[^ \t\r]/ { if (name == "-") count[file "\n  under " head]++; else told(name, NR) }
+    END {
+      for (p in count) { order[++places] = p; said[p] = "" }
+      if (!places) exit
+      print "Left out of what the planning agent is given, because a line, a cell or a column there opens with one of the words " labels ". What it says is not shown here."
+      for (i = 1; i <= places; i++) {
+        p = order[i]
+        print (name == "-" ? p : p "\n  line " said[p]) ": if planning should know any of it, say it again so that it opens with none of those words, " (name == "-" ? "in the same place." : "in the form or saved record it comes from, or to /trip-record travelers where you gave it. Then rebuild.")
+      }
+    }'
 }
 
 pj_header() {   # pj_header <source> <selectors, comma-separated>
@@ -472,7 +512,7 @@ pj_header() {   # pj_header <source> <selectors, comma-separated>
 # nothing on stdout unless it returns 0 or 3. <data-root> holds people/; left off, it is the
 # directory whose trips/ holds <trip-dir>.
 pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir> [<data-root>]
-  local decl="${1:-}" trip="${2:-}" sel rc part f names root
+  local decl="${1:-}" trip="${2:-}" sel rc part told f names root
   sel="$(pj_selectors "$decl")"
   rc=$?
   if [ "$rc" -ne 0 ]; then
@@ -495,7 +535,7 @@ pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir> [<data-roo
     fi
     part="$(pj_project_file "$sel" "$f")"
     rc=$?
-    if [ "$rc" -ne 0 ]; then
+    if [ "$rc" -ne 0 ] || ! pj_left_out "$sel" "$PJ_MODEL_REL" "$names" < "$f" >&2; then
       return 2
     fi
     pj_header "$PJ_MODEL_REL" "$names"
@@ -512,6 +552,18 @@ pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir> [<data-roo
   fi
   pa_place_trip "$root" "$trip" "${3:-${trip%/trips/*}}"
   rc=$?
+  if [ "$rc" -eq 0 ]; then
+    if ! part="$(printf '%s\n' "$PA_OUT" | pj_project_file "$sel" -)" ||
+      ! told="$(printf '%s\n' "$PA_OUT" | pj_left_out "$sel" - "$names")"; then
+      rc=2
+    elif [ -n "$told" ]; then
+      # The placement speaks of what it held back itself. Where this script leaves something out, a
+      # report that nothing was held back, or passport answers alone, is not true of the whole.
+      case "$PA_REPORT" in 'Nothing was held back, '*|'Only passport answers were held back, '*) PA_REPORT="${PA_REPORT#*person record(s).}" ;; esac
+      PA_REPORT="${PA_REPORT#$'\n'}"
+      PA_REPORT="$PA_REPORT${PA_REPORT:+$'\n'}$told"
+    fi
+  fi
   printf '%s\n' "$PA_REPORT" >&2
   case "$rc" in
     0) ;;
@@ -521,9 +573,6 @@ pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir> [<data-roo
       ;;
     *) return 2 ;;
   esac
-  if ! part="$(printf '%s\n' "$PA_OUT" | pj_project_file "$sel" -)"; then
-    return 2
-  fi
   pj_header 'travelers/*.md and the person records they name, as answers (no traveller model on file)' "$names"
   printf '%s\n' "$part"
   return 0

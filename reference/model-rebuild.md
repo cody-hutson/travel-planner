@@ -130,8 +130,8 @@ part of it, or from its projection. Before the first of them is dispatched:
   validator was asked for advisories by a traveller's nationality, so an old report can name one.
   It stands until the next pass that runs the validator and writes it anew; `/trip check` writes none.
 
-`scripts/project-traveler-data.sh` reads an older model without a word, because the check before a
-publish must be able to. So it is this section that keeps an older model from a planning step.
+`scripts/project-traveler-data.sh` does not refuse an older model, because the check before a publish
+must be able to read one: it says only which lines it leaves out. So it is this section that keeps an older model from a planning step.
 
 ## What is only an instruction
 
