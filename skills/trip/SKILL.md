@@ -842,13 +842,14 @@ evidence that decided it, announced per the standing clause:
 | a **day move** — the change relocates an event to a different day | the day-of-week assumptions the placed selections were checked against, and the consecutive-stop legs both the day it left and the day it lands on are priced over | scheduling, transport |
 | a **venue substitution** — the change replaces a placed event's venue | the door-to-door leg the day's routing is priced over, and the matrix row carrying that stop | transport |
 | a **change of stay** — on some night the trip file and the plan on file put the group, or someone the trip file names at a stay, at different places: a stay was added, taken out, re-dated or moved. Both are read by `reference/data-model.md` § *Which stay a night is spent at* | the journeys, windows and order of each day that starts or ends at such a stay | scheduling, transport |
-| a **night the plan does not settle** — a day of the plan has no `*Stay:*` line, and by the same section the plan's words do not say where somebody sleeps that night | the first and last journey of each day that night touches | transport |
+| a **night the plan does not settle** — a day of the plan has no `*Stay:*` line, and by the same section the plan's words do not say where somebody sleeps that night; or its `*Stay:*` line says that the stay is not settled or not recorded, and the trip file now settles that night | the first and last journey of each day that night touches | transport |
 
 **A change of stay finds its own days,** so nobody has to name them. This verb compares, night by night,
 the stays the trip file holds with where the plan on file sleeps. The days that differ go into every
 dispatch, the hub's included, each with the stay left and the stay reached by place, and with nobody
-named. A day the plan itself says is not planned from its stay yet is one of them. The days of a night
-the plan does not settle go to transport and to the hub, named as that.
+named. A day the plan itself says is not planned from its stay yet is one of them. A day whose `*Stay:*` line
+says that the stay is not settled or not recorded is not: it is of a night the plan does not settle. The days
+of such a night go to transport and to the hub, named as that.
 
 **A day the plan already has right admits no agent,** with its `*Stay:*` line or without one; another
 condition may still admit one for it. The hub is told, whatever the mode, that such a day keeps its outings,

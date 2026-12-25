@@ -202,8 +202,8 @@ reads is in one of three states, and one that is not readable governs its line:
   unanswered; no stay is recorded; or one of several group stays has no dates, and so could be the base of
   any night. The line is worked out from its date and keeps the form's bracket where that time would stand,
   as in `check-in [check-in time]`, never another stay's time. It still counts as a partial day.
-- **Not readable:** any other words, a label answered twice, or, among several stays, a group stay's dates whose
-  weekday or count is wrong. The line is not worked out, and `/trip-record` does what `ADR-028` § *Decision* 7 says. What
+- **Not readable:** any other words, a label answered twice, even the one stay's dates, or, among several stays, a
+  group stay's dates whose weekday or count is wrong. The line is not worked out, and `/trip-record` does what `ADR-028` § *Decision* 7 says. What
   Decision 1 calls not readable could be any night's stay, so it stops both lines, and is named by its
   heading or its line number. The dates of a stay that names people stop no line: where nobody can read them,
   those people are read at the base, and `/trip-record` names the label.
