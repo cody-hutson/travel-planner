@@ -3,6 +3,32 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.97.0] — 2026-12-25 — What each check catches and costs is measured, and how to make them faster is decided
+
+**This release lands one decision record and builds nothing.** No command, agent, install step or check
+changes. Your trips are planned after this release as they were before it.
+
+`reference/adr/ADR-068-how-ci-gets-faster.md` decides how the engine's own checks will get faster. It lands
+`Proposed`. Every change to the engine waits for those checks, typically about 45 minutes. What it decides:
+
+- **Nothing will be checked less.** Every test that runs on a change today will still run on it, unless
+  another is shown to catch the same mistake. The time comes from doing repeated work once, and from
+  running the rest side by side.
+- **The slowest check is planned over as many as four of GitHub's computers.** Once that is built, and two
+  other long checks run in parts too, a change is worked out to wait about 5 to 7 minutes.
+- **A test will go only when another is shown to catch the same mistake.** The mistake is planted to show
+  it, and everything the two tests claim is compared first.
+- **A test that cannot fail will stop counting as a pass.** 18 were found among the 5,749 measured.
+  They will go on printing what they print.
+
+**The honest limits.** No check is faster because of this release. The minutes are worked out from
+measured speeds, and no real split has been timed. Eight tests claim more than they check, and will be
+corrected. Another 209 were never shown to catch what they name; they are kept, and the record says so.
+The figures are for 0.93.0. The tests 0.96.0 adds are listed on #2702 and were not measured.
+
+**Size fence.** Read against `v0.96.0`, no row moves. The record carries none: at 19,985 bytes it stands beneath the
+20,000-byte on-demand floor. `reference/adr/README.md` stands at 31,897 bytes, beneath its row of 34,313.
+
 ## [0.96.0] — 2026-12-24 — A trip records every stay, and a plan says what each change of lodging gains
 
 **A trip that changes lodging can now say where the group sleeps each night.** The trip file held one

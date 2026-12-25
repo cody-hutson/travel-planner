@@ -239,6 +239,7 @@ so each group stays in number order.
 | [ADR-047](ADR-047-rules-over-an-enumeration.md) | Rules over an enumeration — precedence at the rule, one owner for the members, a criterion where the list is what goes stale, and what no check can see | Accepted |
 | [ADR-048](ADR-048-guard-arm-falsifiability-rule.md) | The guard-arm falsifiability rule — no verdict guard reaches PASS through a disjunction, graded by group FZ in each guard suite over its own top-level code, with the tautological class declared out of reach | Accepted |
 | [ADR-057](ADR-057-required-check-run-limits-dispositioned.md) | What the census decides of a required check's run — a path filter and a branch pattern refused, a computed advisory context accepted with an owner, and every `uses:` line in a required job pinned to a commit, superseding ADR-043 D5 and D7 in part | Accepted |
+| [ADR-068](ADR-068-how-ci-gets-faster.md) | CI gets faster by doing its work once and side by side, and a test goes only on proof | Proposed |
 
 ### Data architecture
 
@@ -267,8 +268,8 @@ so each group stays in number order.
 | [ADR-049](ADR-049-what-a-rebuild-owes.md) | What a rebuild owes — bound 5 read per unit: a unit no surviving input can rebuild is preserved or named before the write, and erasure is the bound's one exception | Accepted |
 | [ADR-054](ADR-054-a-roster-row-names-what-its-agent-writes.md) | A roster row names what its agent writes — the enrichment row's `Output File` cell names the presence file, superseding ADR-028 Decision 4 in part | Accepted |
 | [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md) | Where a trip's shape is chosen — a step of its own before the plan, settled once four facts are stated | Accepted |
+| [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) | A trip can hold several stays, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 and ADR-022 D2.2 in part | Accepted |
 | [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) | A rebuild keeps a stand-in until the organizer ends it, or the traveller states the same need or a desire of their own | Proposed |
-| [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) | A trip can hold several stays, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 and ADR-022 D2.2 in part | Proposed |
 
 ### The published site and the publish path
 
