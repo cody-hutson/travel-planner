@@ -867,7 +867,8 @@ of them.
 
 **The fence has a second executable reader, the traveller projection.**
 `scripts/project-traveler-data.sh` reads every `field` row here, whatever its artifact scope, and
-prints a trip's traveller model — or its traveller files, where no model is on file — with the
+prints a trip's traveller model — or, where no model is on file, the answers
+`scripts/place-traveler-answers.sh` places out of its forms — with the
 lines those selectors label left out, in the shapes its header's criterion reaches, keeping the
 `entry` rows' content. It refuses, printing
 nothing, on zero `field` rows or a malformed row. A `field` row added here joins it with no edit,

@@ -344,6 +344,10 @@ name: Artifact schema
 #        field row labels in a shape its header's criterion reaches, keeps every line its
 #        criterion does not take, reads its selectors from the fence, and
 #        refuses with exit 2 and empty stdout on zero field rows or a malformed row
+#   PA   the placed answers — scripts/place-traveler-answers.sh hands on each answer of a trip's
+#        forms and person records under its question and its side, holds back and names by number
+#        every line that is neither an answer nor the form's own, and stops with empty stdout
+#        where it cannot tell which is which
 #   RN   the roster edit's approver notice: § `group` reads the approver declaration on a removal,
 #        says before the echo whether it still names the removed row's key, asks nothing and writes
 #        neither sidecar, and names it in its closing note; the charter's Step 2 row restates the

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# project-traveler-data.sh — the traveller projection: a trip's traveller data with every
-# line a non-publishable `field` row labels left out.
+# project-traveler-data.sh — the traveller projection: a trip's traveller model, or the
+# travellers' placed answers where no model is on file, with the lines a non-publishable
+# `field` row labels left out in the shapes THE GUARANTEE below reaches.
 #
 # THE SAFEGUARD. ADR-030 § 6 safeguard 7: no dispatched agent that writes a file the site
 # build reads receives a passport or documents value. `/trip` runs this script and puts its
@@ -25,8 +26,10 @@
 # ── WHAT IS READ, IN ORDER ───────────────────────────────────────────────────────
 #   1. the `publish-contract-values` fence of reference/data-architecture.md § 5.6, for the
 #      union of its `field` selectors, whatever each row's artifact scope;
-#   2. trips/<slug>/outputs/traveler-model.md where it exists; otherwise every
-#      trips/<slug>/travelers/*.md, each under a header naming it.
+#   2. trips/<slug>/outputs/traveler-model.md where it exists; otherwise the answers
+#      scripts/place-traveler-answers.sh places out of the trip's forms and the person records
+#      they name, with the declarations its header lists. A line it cannot place is not printed:
+#      it goes to stderr, by file and line.
 # Nothing else is opened.
 #
 # ── THE OMIT RULE ────────────────────────────────────────────────────────────────
@@ -114,8 +117,9 @@
 # its non-publication at every writer. A selector line inside such an entry is still omitted.
 #
 # ── THE EXIT CODES ───────────────────────────────────────────────────────────────
-#   0  projected: one header line naming the source and the omitted selectors, then the
-#      projected text.
+#   0  projected: one header line naming the source, the selectors and how far leaving them out
+#      reaches, then the projected text. With no model on file, stderr then carries what the
+#      placement tells the organizer: each line it held back, or that it held back none.
 #   2  UNDETERMINED, and stdout is EMPTY: the output is buffered and printed only at the
 #      end, so nothing partial is ever passed on. One `PJ0: <cause>` line goes to stderr.
 #      Every cause below is fail-closed:
@@ -124,8 +128,8 @@
 #        indistinguishable from a field limb that failed to read — data-architecture § 5.4,
 #        "an empty read is not an empty class"); the trip directory is missing; a source
 #        exists but is not a readable, non-empty file; a source holds a carriage return that
-#        no line feed follows, which would read as fewer lines than it holds; travelers/
-#        exists but cannot be read; a flag is missing, unknown or empty. They are tested in
+#        no line feed follows, which would read as fewer lines than it holds; the placement
+#        stops, with its own cause and `(PA0)`; a flag is missing, unknown or empty. They are tested in
 #        the order the script reaches them, and the first that holds is the one named. A
 #        failure this list does not name exits 2 as well, with stdout empty.
 #   3  NO SOURCE on file — no traveller model and no travelers/*.md. One header line saying
@@ -152,8 +156,9 @@
 # `| Passport | … |` header row), a paragraph line or a one-line comment — which prints while
 # the line itself is left out;
 # and a value written as prose under some other label. They are
-# residuals: this criterion names them, a follow-on card is to carry them, and milestone
-# 97's content check is their backstop. It does not cover trips/<slug>/trip-context.md or
+# residuals of the model's projection: this criterion names them, and milestone 97's content
+# check is their backstop. With no model on file the placement holds such a line back, unless it
+# stands inside another question's answer. It does not cover trips/<slug>/trip-context.md or
 # trip-log.md, which no § 5.6 row scopes.
 #
 # ── THE LIFTED FENCE READER, AND ITS DEBT ────────────────────────────────────────
@@ -173,7 +178,7 @@ PJ_DECL_REL='reference/data-architecture.md'
 PJ_DECL_HEADING='### 5.6 The declaration'
 PJ_DECL_FENCE='publish-contract-values'
 PJ_MODEL_REL='outputs/traveler-model.md'
-PJ_PROFILES_REL='travelers'
+PJ_PLACER_REL='scripts/place-traveler-answers.sh'
 
 # Lines of the first fenced block carrying <info> inside the section headed <heading>,
 # emitted verbatim. The lift named above; the algorithm is unchanged.
@@ -243,24 +248,25 @@ pj_selectors() {   # pj_selectors <declaration-file>
 
 # One file, projected: every line the omit rule above takes is left out, every other line is
 # printed verbatim. <selectors> is pj_selectors' output, one per line. An empty selector set
-# is refused, never read as "omit nothing".
-pj_project_file() {   # pj_project_file <selectors> <file>
+# is refused, never read as "omit nothing". `-` is standard input: the placed answers, whose
+# files the placement has already tested.
+pj_project_file() {   # pj_project_file <selectors> <file|->
   local sel="${1:-}" f="${2:-}"
   if [ -z "$sel" ]; then
     printf 'PJ0: no selector was given, so nothing would be omitted\n' >&2
     return 2
   fi
-  if [ -z "$f" ] || [ ! -f "$f" ] || [ ! -r "$f" ]; then
+  if [ "$f" != - ] && { [ -z "$f" ] || [ ! -f "$f" ] || [ ! -r "$f" ]; }; then
     printf 'PJ0: a source is not a readable file\n' >&2
     return 2
   fi
   # A carriage return that no line feed follows: the reader below would take the file as
   # fewer lines than it holds, and could not find a label in it. Refused, never read.
-  if LC_ALL=C awk 'index(substr($0, 1, length($0) - 1), "\r") { f = 1; exit } END { exit !f }' "$f"; then
+  if [ "$f" != - ] && LC_ALL=C awk 'index(substr($0, 1, length($0) - 1), "\r") { f = 1; exit } END { exit !f }' "$f"; then
     printf 'PJ0: a source holds a carriage return with no line feed after it\n' >&2
     return 2
   fi
-  if [ "$(LC_ALL=C tail -c 1 "$f")" = "$(printf '\r')" ]; then
+  if [ "$f" != - ] && [ "$(LC_ALL=C tail -c 1 "$f")" = "$(printf '\r')" ]; then
     printf 'PJ0: a source holds a carriage return with no line feed after it\n' >&2
     return 2
   fi
@@ -458,10 +464,15 @@ pj_project_file() {   # pj_project_file <selectors> <file>
     END { if (pend) printf "%s", pbuf; if (thc) print hold }' "$f"
 }
 
+pj_header() {   # pj_header <source> <selectors, comma-separated>
+  printf '<!-- projection: source=%s; left out: each line whose label begins with %s, in the shapes the criterion in the header of scripts/project-traveler-data.sh reaches, and what continues it. A value written any other way can still be here; generated by scripts/project-traveler-data.sh -->\n' "$1" "$2"
+}
+
 # A trip's projection: the source choice, the header, and the buffered output. Prints
-# nothing on stdout unless it returns 0 or 3.
-pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir>
-  local decl="${1:-}" trip="${2:-}" sel rc part buf="" n=0 f dir names src
+# nothing on stdout unless it returns 0 or 3. <data-root> holds people/; left off, it is the
+# directory whose trips/ holds <trip-dir>.
+pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir> [<data-root>]
+  local decl="${1:-}" trip="${2:-}" sel rc part f names root
   sel="$(pj_selectors "$decl")"
   rc=$?
   if [ "$rc" -ne 0 ]; then
@@ -487,42 +498,34 @@ pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir>
     if [ "$rc" -ne 0 ]; then
       return 2
     fi
-    printf '<!-- projection: source=%s; omitted: every line labelled %s; generated by scripts/project-traveler-data.sh -->\n%s\n' \
-      "$PJ_MODEL_REL" "$names" "$part"
+    pj_header "$PJ_MODEL_REL" "$names"
+    printf '%s\n' "$part"
     return 0
   fi
-  dir="$trip/$PJ_PROFILES_REL"
-  if [ -e "$dir" ] || [ -L "$dir" ]; then
-    if [ ! -d "$dir" ] || [ ! -r "$dir" ] || [ ! -x "$dir" ]; then
-      printf 'PJ0: %s/ exists but cannot be read\n' "$PJ_PROFILES_REL" >&2
-      return 2
-    fi
-    for f in "$dir"/*.md; do
-      if [ ! -e "$f" ] && [ ! -L "$f" ]; then
-        continue
-      fi
-      if [ ! -f "$f" ] || [ ! -r "$f" ] || [ ! -s "$f" ]; then
-        printf 'PJ0: a traveller file exists but is not a readable, non-empty file\n' >&2
-        return 2
-      fi
-      part="$(pj_project_file "$sel" "$f")"
-      rc=$?
-      if [ "$rc" -ne 0 ]; then
-        return 2
-      fi
-      buf="$buf<!-- projection of $PJ_PROFILES_REL/${f##*/} -->
-$part
-"
-      n=$((n + 1))
-    done
+  # No model on file: the placed answers stand in for it, and no form is printed (ADR-061,
+  # Decision 8). They pass through the omit rule too, so nothing it left out before comes back.
+  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  # shellcheck source=place-traveler-answers.sh
+  if ! . "$root/$PJ_PLACER_REL"; then
+    printf 'PJ0: %s could not be read\n' "$PJ_PLACER_REL" >&2
+    return 2
   fi
-  if [ "$n" -eq 0 ]; then
-    printf '<!-- projection: source=none; no traveller model and no traveller file is on file; generated by scripts/project-traveler-data.sh -->\n'
-    return 3
+  pa_place_trip "$root" "$trip" "${3:-${trip%/trips/*}}"
+  rc=$?
+  printf '%s\n' "$PA_REPORT" >&2
+  case "$rc" in
+    0) ;;
+    3)
+      printf '<!-- projection: source=none; no traveller model and no traveller file is on file; generated by scripts/project-traveler-data.sh -->\n'
+      return 3
+      ;;
+    *) return 2 ;;
+  esac
+  if ! part="$(printf '%s\n' "$PA_OUT" | pj_project_file "$sel" -)"; then
+    return 2
   fi
-  src="$PJ_PROFILES_REL/*.md (no traveller model on file)"
-  printf '<!-- projection: source=%s; omitted: every line labelled %s; generated by scripts/project-traveler-data.sh -->\n%s' \
-    "$src" "$names" "$buf"
+  pj_header 'travelers/*.md and the person records they name, as answers (no traveller model on file)' "$names"
+  printf '%s\n' "$part"
   return 0
 }
 
@@ -532,7 +535,7 @@ project-traveler-data.sh — the traveller projection (ADR-030 § 6 safeguard 7)
 
   project-traveler-data.sh --data-root <dir> --trip <slug>
 
-  --data-root  the TRIP root: the tree whose trips/<slug>/ is read (required)
+  --data-root  the TRIP root: the tree whose trips/<slug>/ and people/ are read (required)
   --trip       the resolved trip slug (required)
 
 The declaration is read from this script's own engine root, never from a flag.
@@ -566,7 +569,7 @@ pj_main() {
     .|..|*/*|-*) printf 'PJ0: the trip slug is not a single path segment\n' >&2; return 2 ;;
   esac
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-  out="$(pj_project_trip "$root/$PJ_DECL_REL" "$data_root/trips/$slug")"
+  out="$(pj_project_trip "$root/$PJ_DECL_REL" "$data_root/trips/$slug" "$data_root")"
   rc=$?
   case "$rc" in
     0|3) printf '%s\n' "$out"; return "$rc" ;;

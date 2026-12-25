@@ -514,6 +514,15 @@ A reword changes a field's `Field` cell and leaves its key. Answers written befo
 # key | former label
 ```
 
+### Kept out of the model
+
+`scripts/place-traveler-answers.sh` hands planning every answer but these, each a field's key and the record that keeps it out. A field with no row is handed on.
+
+```field-kept-out-of-model
+# key    | record
+passport | ADR-061
+```
+
 ### The update-signal route — what each section holds
 
 A composed change is classed for the update signal by what the section its label sits under **holds**, and this fence declares that once per section of the guided intake forms — the sections a traveller's composed source can carry. The block-owned trip-context form is no part of that source, so its sections take no row. `agents/00-enrichment.md` → "Map onto those four classes; never add a fifth" owns the rule that reads this fence, and that rule is not restated here.

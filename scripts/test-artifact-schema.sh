@@ -461,6 +461,11 @@
 #        malformed row; each control on a copy of the fence; and the `/trip ideas` declaration
 #        that decides which source the projection prints — the enrichment reconciler dispatched
 #        before the ideation agent, its reads cited, with a swapped and a dropped copy (PJ-IDEAS)
+#   PA   the placed answers, scripts/place-traveler-answers.sh: each answer of a form handed on
+#        under its question and its side, every other line held back and named by number; blank
+#        forms silent, the recorded shapes held back, each state of a person record told, each
+#        cause of a stop, the fields kept out of the model read from their fence, and a counter
+#        that prints numbers alone
 #   RN   the roster edit's approver notice (#1555): § `group` reads the approver declaration on a
 #        removal, says before the echo whether it still names the removed row's key, asks nothing,
 #        writes neither sidecar, and names the declaration in its closing note; the charter's
@@ -38200,9 +38205,10 @@ md_flips wtadr26_cell 'WT-ADR26' wtadr26_assert
 #        selectors are READ FROM the fence, row by row.
 #   PJ5  CONTROL: a synthetic `field Rooming` row added to a copy — the Rooming line is
 #        omitted with no script edit, so a new `field` row joins with no code change.
-#   PJ6  the fallback: with no model, the traveller files are projected under a per-file
-#        header with their Passport line omitted (exit exactly 0); with no model and an empty
-#        travelers/, exit exactly 3 and one header line.
+#   PJ6  the fallback: with no model, the placed answers are projected under a header that
+#        states how far the omission reaches and a comment naming each form, the Passport answer
+#        left out and a line under no question held back and named (exit exactly 0); with no
+#        model and an empty travelers/, exit exactly 3 and one header line.
 #   PJ7  fail closed: a fence row cut to three fields in a copy — exit exactly 2, empty stdout.
 #   PJ9, PJ10, PJ11  the markdown SHAPES a label can sit in, one arm per shape, written
 #        PJ<n>[<shape>]. Each shape is its own small trip, so no shape's rule can be met by
@@ -38344,8 +38350,12 @@ printf '%s\n' \
 printf '%s\n' \
   '# Rowan' \
   '' \
+  '## Destination leanings' \
   '- **Would love:** tide pools at dawn · KEEP-PJ-FALL' \
-  '- **Passport:** Zorvanian, valid to 2033 · CNRY-PJ11' > "$PJT_FALL/travelers/rowan.md"
+  '  - Documents: a visa · CNRY-PJ13' \
+  '## Getting there & back' \
+  '- **Passport:** Zorvanian, valid to 2033 · CNRY-PJ11' \
+  '🛂 Passport: Zorvanian · CNRY-PJ12' > "$PJT_FALL/travelers/rowan.md"
 
 # pjt_hits <text> <token…> — the tokens that occur in <text>, space-separated, by index().
 pjt_hits() {
@@ -38532,10 +38542,14 @@ fi
 
 # ── PJ6 — the fallback, and the no-source state.
 pjt_eval "$PJT_DECL" "$PJT_FALL"
-PJT_F11="$(pjt_hits "$PJT_OUT" CNRY-PJ11)"
+PJT_F11="$(pjt_hits "$PJT_OUT$PJT_ERR" CNRY-PJ11 CNRY-PJ12 CNRY-PJ13)"
 PJT_FKEEP="$(pjt_hits "$PJT_OUT" KEEP-PJ-FALL)"
 PJT_FHDR=0
-case "$PJT_OUT" in *'<!-- projection of travelers/rowan.md -->'*) PJT_FHDR=1 ;; esac
+case "$PJT_OUT" in *'<!-- answers of travelers/rowan.md, the trip form -->'*) PJT_FHDR=1 ;; esac
+PJT_FTOLD=0
+case "$PJT_ERR" in *'travelers/rowan.md   line 8: '*) PJT_FTOLD=1 ;; esac
+PJT_FBOUND=0
+case "$PJT_HEAD" in *'left out: each line whose label begins with'*'A value written any other way can still be here'*) PJT_FBOUND=1 ;; esac
 PJT_FSRC=0
 case "$PJT_HEAD" in '<!-- projection: source=travelers/*.md'*) PJT_FSRC=1 ;; esac
 PJT_FRC="$PJT_RC"
@@ -38546,9 +38560,13 @@ if [ "$PJT_FRC" -ne 0 ]; then
 elif [ "$PJT_FSRC" -ne 1 ]; then
   FAIL "PJ6: the fallback projection's header does not name travelers/*.md as its source"
 elif [ "$PJT_FHDR" -ne 1 ]; then
-  FAIL "PJ6: the fallback projection carries no per-file header for travelers/rowan.md"
+  FAIL "PJ6: the fallback projection carries no comment naming travelers/rowan.md"
+elif [ "$PJT_FBOUND" -ne 1 ]; then
+  FAIL "PJ6: the projection's header does not state how far leaving a line out reaches — it reads: $PJT_HEAD"
 elif [ -n "$PJT_F11" ]; then
-  FAIL "PJ6: the Passport line planted in travelers/rowan.md reached the fallback projection"
+  FAIL "PJ6: a passport or documents line planted in travelers/rowan.md reached the fallback projection or what the organizer is told: $PJT_F11"
+elif [ "$PJT_FTOLD" -ne 1 ]; then
+  FAIL "PJ6: the organizer is not told that line 8 of travelers/rowan.md, under no question, was held back: $PJT_ERR"
 elif [ -z "$PJT_FKEEP" ]; then
   FAIL "PJ6: the fallback projection dropped the traveller's Would love line"
 elif [ "$PJT_RC" -ne 3 ]; then
@@ -38556,7 +38574,7 @@ elif [ "$PJT_RC" -ne 3 ]; then
 elif [ "$PJT_NLINES" -ne 1 ]; then
   FAIL "PJ6: the no-source projection printed $PJT_NLINES line(s), expected its one header line"
 else
-  PASS "PJ6: with no model the traveller files are projected [rc=0, expected 0] under a source header and a per-file header, the planted Passport line omitted and the leaning kept; with no model and an empty travelers/ the projection exits 3 [rc=3, expected 3] with its one header line"
+  PASS "PJ6: with no model the placed answers are projected [rc=0, expected 0] under a header stating how far the omission reaches and a comment naming the form, the Passport answer left out, the leaning kept, and the passport line under no question held back and named as line 8, and a documents line inside another answer left out by the omit rule; with no model and an empty travelers/ the projection exits 3 [rc=3, expected 3] with its one header line"
 fi
 
 # ── PJ7 — fail closed on a malformed row.
@@ -38672,7 +38690,7 @@ printf '%s\n' '## Rowan' \
   '## Sam [OPERATOR-PROVIDED] [THIRD-PARTY]' \
   '- **Needs:** a step-free route · KEEP-PJS12' > "$PJT_SF"
 pjt_shape 'PJ10[heading-file]' shape-heading-file trav 'CNRY-PJS14' 'KEEP-PJS13' '### Passport:' - - 'a heading carrying the value in a traveller file, with no model on file'
-printf '%s\n' '# Rowan' '' \
+printf '%s\n' '# Rowan' '' '## Destination leanings' \
   '- **Would love:** tide pools at dawn · KEEP-PJS13' \
   '' \
   '### Passport: Zorvanian · CNRY-PJS14' > "$PJT_SF"
@@ -39088,9 +39106,10 @@ PJT_B12M="$PJT_FX/trips/bare-cr-model"; PJT_B12T="$PJT_FX/trips/bare-cr-trav"
 mkdir -p "$PJT_B12M/outputs" "$PJT_B12T/travelers"
 printf '## Rowan\r- **Passport:** Zorvanian · CNRY-PJS55\r- **Pace:** slow mornings\n' > "$PJT_B12M/outputs/traveler-model.md"
 printf '# Rowan\n\n- **Pace:** slow mornings\n- **Passport:** Zorvanian · CNRY-PJS56\r' > "$PJT_B12T/travelers/rowan.md"
-PJT_B12_TOK='PJ0: a source holds a carriage return with no line feed after it'
 for pjt_c in model trav; do
+  PJT_B12_TOK='travelers/rowan.md is empty or cannot be read as text, so nothing was handed on'
   if [ "$pjt_c" = model ]; then
+    PJT_B12_TOK='PJ0: a source holds a carriage return with no line feed after it'
     pjt_d="$PJT_B12M"; pjt_f="$PJT_B12M/outputs/traveler-model.md"; pjt_k='CNRY-PJS55'
     pjt_w='a model whose lines are parted by bare carriage returns, its last byte a line feed'
   else
@@ -39296,6 +39315,372 @@ if [ "$PJT_LOADED" -eq 1 ]; then
   md_flips pj_project_file 'PJ1' pjt_pj1
   md_flips pj_selectors    'PJ3' pjt_pj3
 fi
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group PA — the placed answers, scripts/place-traveler-answers.sh (#2796).
+#
+# ADR-061 Decision 3: each answer of a trip's forms, and of the person records they name, is
+# handed on under the question that declares it; every other line is held back and named by file
+# and line, without what it says. The rule is the script's header. The arms drive the script's
+# own functions over made-up people; its label values are written `Zorvanian PAVn`, and no
+# expected text below was taken from the script's output.
+#
+#   PA0  the script loads, and every bullet both forms ask has a question it can answer
+#   PA1  scripts/intake-form-lines.txt holds every line of both forms, and the lines it held when
+#        it was made still stand first, unchanged: it only grows. It prints what is missing.
+#   PA2  one form and one record, written loosely, read exactly as expected: stdout and stderr,
+#        byte for byte. Both sides' `none` are handed on, each under its own side. (registered: MD)
+#   PA3  both forms, blank: nothing handed on, nothing held back
+#   PA4  each shape on record as passing the projection, and a line with no ASCII letter in it,
+#        planted where no question is open: held back by its line, its value on neither stream.
+#        And a line that opens with a kept-out label behind each of 14 marks, inside another answer.
+#        And a need on or under a kept-out answer is named by its line, where an answer with only a
+#        country, a date and words about its validity is not.
+#   PA5  what became of the person record, in each state § Composition gives a bearer; a record
+#        not read is undetermined, said to the organizer, and never `none`; what a merged record
+#        keeps as its receipt (ADR-012) is neither handed on nor named
+#   PA6  each cause that stops, with nothing on stdout
+#   PA7  the fields kept out of the model are the fence's: a row added on a copy keeps `Pace` out
+#        with no script edit, the passport row taken off lets it through, no row at all stops, and
+#        each § 5.6 `field` selector a form asks under has its row
+#   PA8  --count prints fixed words and whole numbers alone
+#   PA9  no verb and not the reconciler's prompt names it: the projection alone runs it, where no
+#        model is on file. The change that connects it replaces this arm with one that grades the
+#        connection.
+# Every arm is a chain, one condition and one message a branch, PASS on the last `else` only.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "── Group PA — each answer placed under its question, and every other line held back and named."
+
+PAT_SCRIPT="$ROOT/scripts/place-traveler-answers.sh"
+PAT_REC="$ROOT/scripts/intake-form-lines.txt"
+PAT_FORMS="$ROOT/templates/traveler-intake.template.md $ROOT/templates/person-intake.template.md"
+PAT_FX="$WORK/pa"
+PAT_W='Pass''port'
+mkdir -p "$PAT_FX"
+PAT_LOADED=0
+if [ -f "$PAT_SCRIPT" ]; then
+  # shellcheck source=place-traveler-answers.sh
+  source "$PAT_SCRIPT" && declare -F pa_place_trip >/dev/null 2>&1 && PAT_LOADED=1
+fi
+# pat_trip <name> — a new trip of its own data root, its path in PAT_D.
+pat_trip() { PAT_D="$PAT_FX/$1"; mkdir -p "$PAT_D/trips/t/travelers" "$PAT_D/people"; }
+# pat_run [<engine-root>] — the trip in PAT_D, in this process.
+pat_run() { PAT_OUT=""; PAT_ERR=""; pa_place_trip "${1:-$ROOT}" "$PAT_D/trips/t" "$PAT_D"; PAT_RC=$?; PAT_OUT="$PA_OUT"; PAT_ERR="$PA_REPORT"; }
+# pat_missing <record> <form…> — each line of a form that says something, as the script has it,
+# and that the record does not hold.
+pat_missing() { LC_ALL=C awk 'NR == FNR { s[$0] = 1; next }
+  { sub(/[ \t\r]+$/, ""); w = $0; gsub(/\342\200[\223\224\246]/, "", w) }
+  w ~ /[A-Za-z0-9]|[^ -~\t]/ && !($0 in s) { s[$0] = 1; print }' "$@"; }
+
+# ── PA0
+PAT_Q=0; PAT_ASKED=0; PAT_HOMELESS=""
+if [ "$PAT_LOADED" -eq 1 ]; then
+  PAT_TAB="$(pa_fields "$ROOT")"
+  PAT_Q="$(LC_ALL=C awk 'NF { n++ } END { print n + 0 }' <<<"$PAT_TAB")"
+  # shellcheck disable=SC2086
+  PAT_HOMELESS="$(LC_ALL=C awk -F'\t' 'NR == FNR { q[$1 "\t" $3] = 1; s[$1] = 1; next }
+    FNR == 1 { sec = "" }
+    /^## / { sec = ""; for (x in s) if (index(substr($0, 4), x) == 1) sec = x }
+    match($0, /^- [^*]*\*\*[^*]+:\*\*/) { l = substr($0, RSTART, RLENGTH); sub(/^- [^*]*\*\*/, "", l); sub(/:\*\*$/, "", l); n++; if (!((sec "\t" l) in q)) print sec " / " l }
+    END { print n + 0 }' <(printf '%s\n' "$PAT_TAB") $PAT_FORMS)"
+  PAT_ASKED="${PAT_HOMELESS##*$'\n'}"
+  PAT_HOMELESS="$(sed '$d' <<<"$PAT_HOMELESS")"
+fi
+if [ "$PAT_LOADED" -ne 1 ]; then
+  FAIL "PA0: scripts/place-traveler-answers.sh is absent or did not load, so every arm of this group has nothing to grade"
+elif [ "$PAT_Q" -lt 1 ]; then
+  FAIL "PA0: the script read no question from reference/data-model.md"
+elif [ "$PAT_ASKED" -lt 1 ]; then
+  FAIL "PA0: no labelled bullet was read from either form, so nothing was compared"
+elif [ -n "$PAT_HOMELESS" ]; then
+  FAIL "PA0: a form asks what no question of reference/data-model.md answers, so its answers would be held back: $(tr '\n' ';' <<<"$PAT_HOMELESS")"
+else
+  PASS "PA0: the script loads and reads $PAT_Q question(s), and each of the $PAT_ASKED labelled bullet(s) the two forms ask is one of them"
+fi
+
+# ── PA1
+PAT_SUM='1867416135 65331'; PAT_N=766
+# shellcheck disable=SC2086
+PAT_MISS="$(pat_missing "$PAT_REC" $PAT_FORMS 2>/dev/null)"
+PAT_HAVE="$(LC_ALL=C awk -v n="$PAT_N" 'NR <= n' "$PAT_REC" 2>/dev/null | cksum)"
+sed 's/^- \*\*Trip length:\*\*/- **Trip length, roughly:**/' "$ROOT/templates/traveler-intake.template.md" > "$PAT_FX/reworded.md"
+PAT_CTL="$(pat_missing "$PAT_REC" "$PAT_FX/reworded.md" | LC_ALL=C awk 'END { print NR + 0 }')"
+if [ ! -s "$PAT_REC" ]; then
+  FAIL "PA1: scripts/intake-form-lines.txt is absent or empty"
+elif [ "$PAT_HAVE" != "$PAT_SUM" ]; then
+  FAIL "PA1: the first $PAT_N line(s) of scripts/intake-form-lines.txt read '$PAT_HAVE' where '$PAT_SUM' is owed. The record only grows: a form sent out before a change is read by the lines it was sent out with"
+elif [ -n "$PAT_MISS" ]; then
+  FAIL "PA1: a blank form would have line(s) held back, because scripts/intake-form-lines.txt does not hold them. Append each, as printed here:
+$PAT_MISS"
+elif [ "$PAT_CTL" -ne 1 ]; then
+  FAIL "PA1: CONTROL — a copy of the trip form with one line reworded reads $PAT_CTL line(s) missing, expected exactly 1"
+else
+  PASS "PA1: scripts/intake-form-lines.txt holds every line of both forms, and its first $PAT_N stand as they were made. CONTROL: one line reworded on a copy reads as 1 missing"
+fi
+
+# ── PA2
+pat_trip exact
+printf '%s\n' '---' 'artifact: traveler-profile' 'person: psn-1a2b' '---' '# Rowan' '' \
+  '## Destination leanings' '- **Trip vibe:** quiet coast' '  and a market' '- would  love (if it fits): tide pools' \
+  '## Getting there & back' "- **$PAT_W:** Zorvanian PAV1" '  valid to 2033-04' '  no stairs PAV2' '- **Arrive / leave**: Friday night' "  - $PAT_W number PAV3" '  after that PAV4' \
+  '## Needs' '- none' \
+  '## Interests & tastes' '- **Pace:** slow PAV5' '- **Already done:** [the tower PAV6]' '<!-- PAV7 -->' \
+  '## Anything else' 'call me PAV8' '# END OF PROFILE — the guide below is not part of your profile' > "$PAT_D/trips/t/travelers/rowan.md"
+printf '%s\r\n' '# Rowan Elm' '## Getting there & back' '* Leaving from: Austin' "* $(tr '[:lower:]' '[:upper:]' <<<"$PAT_W"): PAV9" '    PAV0' \
+  '## Needs' '- **Category:** Rest' '- **Specific:** None' > "$PAT_D/people/psn-1a2b.md"
+PAT_WANT="<!-- placed answers: each line below answers a question of the traveller forms, or continues that answer; made by scripts/place-traveler-answers.sh -->
+
+<!-- answers of travelers/rowan.md, the trip form -->
+<!-- person record: RESOLVED, people/psn-1a2b.md, below -->
+<!-- held back, and not shown here: line 14, 16-17, 21-23, 25 -->
+- **Name:** Rowan
+
+## Destination leanings (trip form)
+- **Trip vibe:** quiet coast
+  and a market
+- **Would love:** (if it fits) tide pools
+
+## Getting there & back (trip form)
+- **Arrive / leave:** Friday night
+
+## Needs (trip form)
+- none
+
+<!-- answers of the saved record travelers/rowan.md names -->
+<!-- held back, and not shown here: line 5 -->
+- **Name:** Rowan Elm
+
+## Getting there & back (saved record)
+- **Leaving from:** Austin
+
+## Needs (saved record)
+- **Category:** Rest
+- **Specific:** None
+
+<!-- end of the placed answers: 1 traveller form(s), 1 person record(s) -->"
+PAT_TOLD="Held back from planning. What a line says is not shown here.
+travelers/rowan.md
+  line 14: with the passport answer, and it may hold more than a country and a date. Planning is given none of it. If it says anything else, move that. A wish goes under Desires. A must-have goes under Needs in that person's saved record or, for this trip alone, in trip-context.md through /trip-record fact. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
+  line 16-17, 25: free text, or not on the line of any question. If planning should know it, write it after the colon of the question it fits, and never with the passport answer, which planning is not given. A wish goes under Desires. A must-have goes under Needs in that person's saved record or, for this trip alone, in trip-context.md through /trip-record fact. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
+  line 21: a question of the form that is not under its own heading. Put it back there, with the heading worded as the form has it.
+  line 22: an answer still inside square brackets, which mean not answered. Take the brackets off.
+  line 23: inside a comment or a code block. Take it out and put it on the line of the question it answers, or delete it.
+people/psn-1a2b.md
+  line 5: with the passport answer, and it may hold more than a country and a date. Planning is given none of it. If it says anything else, move that. A must-have goes under Needs. A wish goes under Desires on the form of the trip it is for. If there is nothing in it that planning should know, you can leave it: it is named here again each time."
+pat_pa2() {
+  pat_run 2>/dev/null
+  if [ "$PAT_RC" -ne 0 ]; then
+    FAIL "PA2: placing one form and its record returned $PAT_RC, expected exactly 0: $PAT_ERR"
+  elif [ "$PAT_OUT" != "$PAT_WANT" ]; then
+    FAIL "PA2: what is handed on differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_WANT") <(printf '%s\n' "$PAT_OUT") | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_ERR" != "$PAT_TOLD" ]; then
+    FAIL "PA2: what the organizer is told differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_TOLD") <(printf '%s\n' "$PAT_ERR") | sed -n '1,4p' | tr '\n' ' ')"
+  else
+    PASS "PA2: one form and its record read as written out by hand, byte for byte: each answer under its present label and its side, a none on both sides, the $PAT_W answer and what stands under it on neither stream, a need under it named and a wrapped date not, and 8 lines held back by number alone"
+  fi
+}
+pat_pa2
+
+# ── PA3
+pat_trip blank
+cp "$ROOT/templates/traveler-intake.template.md" "$PAT_D/trips/t/travelers/a.md"
+cp "$ROOT/templates/person-intake.template.md" "$PAT_D/people/psn-1a2b.md"
+printf '%s\n' '---' 'person: psn-1a2b' '---' '# B' > "$PAT_D/trips/t/travelers/b.md"
+pat_run 2>/dev/null
+PAT_ANS="$(LC_ALL=C awk '/^(- |#|[ \t])/ { n++ } END { print n + 0 }' <<<"$PAT_OUT")"
+printf 'one more\n' >> "$PAT_D/trips/t/travelers/a.md"
+PAT_B="$PAT_ERR"; PAT_BRC="$PAT_RC"; pat_run 2>/dev/null
+if [ "$PAT_BRC" -ne 0 ]; then
+  FAIL "PA3: the blank forms returned $PAT_BRC, expected exactly 0: $PAT_B"
+elif [ "$PAT_B" != 'Nothing was held back, in 2 traveller form(s) and 1 person record(s).' ]; then
+  FAIL "PA3: a blank form has line(s) held back: $(tr '\n' ' ' <<<"$PAT_B")"
+elif [ "$PAT_ANS" -ne 1 ]; then
+  FAIL "PA3: $PAT_ANS answer line(s) were handed on, expected exactly 1, the name of the form that names the blank record"
+elif [ "$PAT_ERR" = "$PAT_B" ]; then
+  FAIL "PA3: CONTROL — a line added under the blank form was not held back, so the reading above shows nothing"
+else
+  PASS "PA3: both forms, blank, have nothing held back and nothing handed on. CONTROL: one line added to the trip form is held back"
+fi
+
+# ── PA4
+PAT_SHAPES=(
+  "🛂 $PAT_W: PAV" "- 🛂 $PAT_W: PAV" "- **Рassport:** PAV" "<b>$PAT_W</b>: PAV" "&#80;assport: PAV" "<!-- x --> $PAT_W: PAV"
+  "### 1. $PAT_W: PAV" "$(tr '[:upper:]' '[:lower:]' <<<"$PAT_W")Number: PAV" "| Rowan | $PAT_W number PAV |" "- - $PAT_W number: PAV" "- > $PAT_W number: PAV"
+  "| | $PAT_W | PAV |" "- [ ] | $PAT_W | PAV |" "- - | $PAT_W | PAV |" "- > | $PAT_W | PAV |" "## $PAT_W | PAV" "my number is PAV" "- **${PAT_W}：** PAV" "- $PAT_W: PAV" "паспорт"
+)
+PAT_BAD=""; PAT_SN=0
+for pat_s in "${PAT_SHAPES[@]}"; do
+  PAT_SN=$((PAT_SN + 1)); pat_trip "shape-$PAT_SN"
+  printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' '' "$pat_s" > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  case "$PAT_RC $PAT_OUT $PAT_ERR" in *PAV*) PAT_BAD="$PAT_BAD [$PAT_SN: its value is on a stream]" ;; esac
+  case "$PAT_ERR" in *$'\n''  line 5: '*) ;; *) PAT_BAD="$PAT_BAD [$PAT_SN: line 5 is not named]" ;; esac
+  case "$PAT_OUT" in *'- **Rooming:** shares'*) ;; *) PAT_BAD="$PAT_BAD [$PAT_SN: the answer above it is gone]" ;; esac
+done
+PAT_MARKS=('' '- ' '**' '(' '[' '• ' '🛂 ' '“' '"' '<b>' '&nbsp;<i>' '– ' '1) ' '| ')
+PAT_MN=0
+for pat_s in "${PAT_MARKS[@]}"; do
+  PAT_MN=$((PAT_MN + 1)); pat_trip "mark-$PAT_MN"
+  printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' "  ${pat_s}${PAT_W}: PAV" > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  case "$PAT_RC $PAT_OUT $PAT_ERR" in *PAV*) PAT_BAD="$PAT_BAD [behind '$pat_s', inside an answer: its value is on a stream]" ;; esac
+  case "$PAT_ERR" in *$'\n''  line 4: '*) ;; *) PAT_BAD="$PAT_BAD [behind '$pat_s', inside an answer: line 4 is not named]" ;; esac
+done
+# <the line that must be named, or 0> | <the answer> | <the line under it>
+PAT_KEPT=(
+  '0|Zorvania, valid to 2032-04|' '0|Zorvania|  valid until April 2032' '0|U.S. passport, good through 4 May 2032|' '0|St. Zorva. Valid to 2032.|  (expires 2032-05-04)'
+  '0|The United Republic of Upper Zorvania|' '0|—|' '3|Zorvania. No stairs PAV|' '3|Zorvania 2032-04; nut allergy PAV|' '3|Zorvania 2032-04 and I can never climb the stairs PAV|'
+  '4|Zorvania|  - no stairs PAV' '4|Zorvania, valid to 2032-04|  東京 PAV' '4||  no stairs PAV'
+)
+PAT_KN=0
+for pat_s in "${PAT_KEPT[@]}"; do
+  IFS='|' read -r pat_n pat_l pat_k <<<"$pat_s"
+  PAT_KN=$((PAT_KN + 1)); pat_trip "beside-$PAT_KN"
+  printf '%s\n' '# Rowan' '## Getting there & back' "- **$PAT_W:** $pat_l" "$pat_k" '- **Leaving from:** Austin' > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  case "$PAT_RC $PAT_OUT $PAT_ERR" in *PAV*|*orva*) PAT_BAD="$PAT_BAD [beside $PAT_KN: its value is on a stream]" ;; esac
+  case "$pat_n $PAT_ERR" in
+    "0 Nothing was held back"*) ;;
+    [34]*$'\n'"  line $pat_n: with the passport answer"*) ;;
+    *) PAT_BAD="$PAT_BAD [beside $PAT_KN: line $pat_n is what must be named]" ;;
+  esac
+done
+pat_trip mark-other
+printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' '  (🛂 no queue) PAV' > "$PAT_D/trips/t/travelers/rowan.md"
+pat_run 2>/dev/null
+if [ "$PAT_SN" -lt 20 ] || [ "$PAT_MN" -lt 14 ] || [ "$PAT_KN" -lt 12 ]; then
+  FAIL "PA4: $PAT_SN shape(s), $PAT_MN mark(s) and $PAT_KN passport answer(s) were planted, where 20, 14 and 12 are owed"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA4: a shape on record as passing the projection, or a kept-out label behind a mark, or a need beside a passport answer, was not held back and named as it must be:$PAT_BAD"
+elif [[ "$PAT_OUT" != *'(🛂 no queue) PAV'* ]]; then
+  FAIL "PA4: CONTROL — a line behind the same marks that opens with another word was not handed on with its answer"
+else
+  PASS "PA4: each of $PAT_SN shape(s), planted under no question, is held back and named as line 5, its value on neither stream, and the answer above it is handed on. So is a kept-out label behind each of $PAT_MN mark(s) inside another answer. Of $PAT_KN passport answers the six that hold only a country and its validity are not named, and in the six others the line with a need is. CONTROL: a line behind such marks that opens with another word goes on"
+fi
+
+# ── PA5: <what> | <the line that names it> | <the record it names> | <the record that one names> | <state>
+PAT_REFS=(
+  'none|||| NOT-REFERENCING' 'followed|person: psn-1a2b|R|| RESOLVED, people/psn-1a2b.md, below' 'through a merge|person: psn-1a2b|M|R| REDIRECTED, psn-1a2b to people/psn-3c4d.md, below'
+  'two merges|person: psn-1a2b|M|M| MALFORMED:' 'no such record|person: psn-1a2b||| DANGLING:' 'a record that is no text|person: psn-1a2b|E|| STORE-UNREADABLE:'
+  'no people folder|person: psn-1a2b|X|| STORE-UNREADABLE:' 'a quoted id|person: "psn-1a2b"|R|| MALFORMED:' 'an empty line|person:|R|| MALFORMED:'
+)
+PAT_BAD=""; PAT_SN=0
+for pat_s in "${PAT_REFS[@]}"; do
+  IFS='|' read -r pat_w pat_l pat_1 pat_2 pat_st <<<"$pat_s"
+  PAT_SN=$((PAT_SN + 1)); pat_trip "ref-$PAT_SN"
+  printf '%s\n' '---' 'writer: traveller' "${pat_l:-publish: internal}" '---' '# Rowan' '## Needs' '- **Specific:** a lift' > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_n=psn-1a2b; pat_x=psn-3c4d
+  for pat_k in "$pat_1" "$pat_2"; do
+    case "$pat_k" in
+      R) printf '%s\n' '# Rowan' '## Needs' '- none' > "$PAT_D/people/$pat_n.md" ;;
+      M) printf '%s\n' '---' "merged-into: $pat_x" '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
+      E) : > "$PAT_D/people/$pat_n.md" ;;
+      X) rmdir "$PAT_D/people" ;;
+    esac
+    pat_n=psn-3c4d; pat_x=psn-5e6f
+  done
+  pat_run 2>/dev/null
+  case "$PAT_RC$PAT_OUT" in 0*"<!-- person record:$pat_st"*'## Needs (trip form)'*'- **Specific:** a lift'*) ;; *) PAT_BAD="$PAT_BAD [$pat_w: the state is not$pat_st, or the trip form's need is gone]" ;; esac
+  case "$PAT_OUT$PAT_ERR" in *PAV*|*$'\n''  line '*) PAT_BAD="$PAT_BAD [$pat_w: the receipt of a merge was handed on or named]" ;; esac
+  pat_side=0; case "$PAT_OUT" in *$'## Needs (saved record)\n- none'*) pat_side=1 ;; esac
+  pat_said=0; case "$PAT_ERR" in *'unknown to planning, not absent'*) pat_said=1 ;; esac
+  case "$pat_st" in
+    *below) [ "$pat_side$pat_said" = 10 ] || PAT_BAD="$PAT_BAD [$pat_w: the record's none is not handed on under its side]" ;;
+    *:) [ "$pat_side$pat_said" = 01 ] || PAT_BAD="$PAT_BAD [$pat_w: the organizer is not told, or a none was handed on]"
+        case "$PAT_OUT" in *'undetermined, never empty and never none'*) ;; *) PAT_BAD="$PAT_BAD [$pat_w: not said to be undetermined]" ;; esac ;;
+    *) [ "$pat_side$pat_said" = 00 ] || PAT_BAD="$PAT_BAD [$pat_w: a record was read, or said to be missing]" ;;
+  esac
+done
+if [ "$PAT_SN" -lt 9 ]; then
+  FAIL "PA5: $PAT_SN reference(s) were tried, where 9 are owed"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA5: the step is not told rightly what became of a person record:$PAT_BAD"
+else
+  PASS "PA5: each of $PAT_SN reference(s) reads its state; a record that is read hands on its none under its own side, and one that is not is undetermined, told to the organizer, and never none"
+fi
+
+# ── PA6
+PAT_BAD=""; PAT_SN=0
+pat_stops() {   # pat_stops <what> <cause> [<engine-root>]
+  PAT_SN=$((PAT_SN + 1)); pat_run "${3:-$ROOT}" 2>/dev/null
+  if [ "$PAT_RC" -ne 2 ] || [ -n "$PAT_OUT" ]; then PAT_BAD="$PAT_BAD [$1: returned $PAT_RC, stdout $([ -n "$PAT_OUT" ] && echo printed || echo empty)]"
+  elif [ "$PA_CAUSE" != "$2" ]; then PAT_BAD="$PAT_BAD [$1: stopped for '$PA_CAUSE', not '$2']"; fi
+}
+pat_trip stop-empty; printf '# Rowan\n' > "$PAT_D/trips/t/travelers/a.md"; : > "$PAT_D/trips/t/travelers/b.md"; pat_stops 'one empty form of two' unreadable
+pat_trip stop-cr; printf '# Rowan\r- **Pace:** slow\n' > "$PAT_D/trips/t/travelers/a.md"; pat_stops 'a lone carriage return' unreadable
+pat_trip stop-nul; printf '# Rowan\000\n' > "$PAT_D/trips/t/travelers/a.md"; pat_stops 'a NUL byte' unreadable
+pat_trip stop-wide; printf '\377\376#\000 \000R\000\n\000' > "$PAT_D/trips/t/travelers/a.md"; pat_stops 'UTF-16' unreadable
+pat_trip stop-none; rmdir "$PAT_D/trips/t/travelers" "$PAT_D/trips/t"; pat_stops 'no trip directory' trip
+# pat_engine <name> <sed expression> — an engine root of its own whose data model is edited.
+pat_engine() { PAT_E="$PAT_FX/$1"; mkdir -p "$PAT_E/reference/schemas" "$PAT_E/scripts"; cp "$ROOT/reference/schemas/traveler-profile.md" "$ROOT/reference/schemas/person-record.md" "$PAT_E/reference/schemas/"; cp "$PAT_REC" "$PAT_E/scripts/"; sed "$2" "$ROOT/reference/data-model.md" > "$PAT_E/reference/data-model.md"; }
+pat_trip stop-decl; printf '# Rowan\n' > "$PAT_D/trips/t/travelers/a.md"
+pat_engine eng-nofence 's/^```field-kept-out-of-model$/```text/'; pat_stops 'no list of the fields kept out' declaration "$PAT_E"
+pat_engine eng-norow '/^passport | ADR-061$/d'; pat_stops 'that list with no row' declaration "$PAT_E"
+pat_engine eng-unknown 's/^passport | ADR-061$/pasport | ADR-061/'; pat_stops 'a row naming no field' declaration "$PAT_E"
+pat_engine eng-lines ''; : > "$PAT_E/scripts/intake-form-lines.txt"; pat_stops 'no record of the forms'"'"' lines' declaration "$PAT_E"
+if [ "$PAT_SN" -ne 9 ]; then
+  FAIL "PA6: $PAT_SN cause(s) were tried, expected exactly 9"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA6: a cause that must stop did not, or stopped for another reason:$PAT_BAD"
+else
+  PASS "PA6: each of $PAT_SN cause(s) stops with status 2 and nothing on stdout, for the cause under test"
+fi
+
+# ── PA7
+pat_trip kept
+printf '%s\n' '# Rowan' '## Getting there & back' "- **$PAT_W:** PAV1" '## Travel style & pace' '- **Pace:** slow' '- **Day rhythm:** early' > "$PAT_D/trips/t/travelers/a.md"
+pat_run 2>/dev/null; PAT_K0="$(printf '%s\n' "$PAT_OUT" | grep -c -e 'PAV1' -e 'Pace:')"
+pat_engine eng-pace 's/^passport | ADR-061$/&\
+pace | ADR-061/'; pat_run "$PAT_E" 2>/dev/null; PAT_K1="$PAT_RC$(printf '%s\n' "$PAT_OUT" | grep -c -e 'PAV1' -e 'Pace:')$(printf '%s\n' "$PAT_OUT" | grep -c 'Day rhythm:')"
+pat_engine eng-swap 's/^passport | ADR-061$/pace | ADR-061/'; pat_run "$PAT_E" 2>/dev/null; PAT_K2="$PAT_RC$(printf '%s\n' "$PAT_OUT" | grep -c 'PAV1')$(printf '%s\n' "$PAT_OUT" | grep -c 'Pace:')"
+PAT_OWED="$(LC_ALL=C awk '/^```/ { on = ($0 == "```publish-contract-values"); next } on && $1 == "field" { print $2 }' "$ROOT/reference/data-architecture.md" | sort -u)"
+PAT_BAD="$([ "$PAT_LOADED" -eq 1 ] && pa_fields "$ROOT" | LC_ALL=C awk -F'\t' 'NR == FNR { w[tolower($0)] = 1; next } ($2 in w) { n++; if (!$4) print $3 } END { if (!n) print "no selector is a question of a form, so nothing was compared" }' <(printf '%s\n' "$PAT_OWED") -)"
+if [ "$PAT_K0" -ne 1 ]; then
+  FAIL "PA7: of the $PAT_W and Pace answers $PAT_K0 were handed on, expected exactly 1, the Pace answer"
+elif [ "$PAT_K1" != 001 ]; then
+  FAIL "PA7: with a row for pace added on a copy the reading is '$PAT_K1', expected '001': status 0, neither answer handed on, Day rhythm still handed on"
+elif [ "$PAT_K2" != 010 ]; then
+  FAIL "PA7: CONTROL — with the passport row changed to pace on a copy the reading is '$PAT_K2', expected '010': status 0, the $PAT_W answer handed on, Pace kept"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA7: § 5.6 keeps a field off every page and reference/data-model.md § Kept out of the model has no row for it: $PAT_BAD"
+else
+  PASS "PA7: the fields kept out of the model are the fence's rows: a row for pace on a copy keeps Pace out with no script edit, the passport row taken off lets its answer through, and each § 5.6 field selector a form asks under has its row"
+fi
+
+# ── PA8
+pat_trip count
+printf '%s\n' '---' 'person: psn-9f9f' '---' '# Zzname' 'zzstray' '## Getting there & back' "- **$PAT_W:** ZZVALUE" '- **Leaving from:** Zzcity' > "$PAT_D/trips/t/travelers/zzfile.md"
+mkdir -p "$PAT_D/trips/zztrip/travelers" "$PAT_D/trips/zzbad/travelers"; : > "$PAT_D/trips/zzbad/travelers/zz.md"
+PAT_C="$(pa_count "$ROOT" "$PAT_D" 2>&1)"
+PAT_CB="$(LC_ALL=C grep -v -x -E '[a-z-]+: [0-9]+' <<<"$PAT_C")"
+PAT_CN="$(tr '\n' ' ' <<<"$PAT_C")"
+if [ -n "$PAT_CB" ]; then
+  FAIL "PA8: the counter prints more than a fixed word and a whole number on a line"
+elif [ -n "$(LC_ALL=C grep -i zz <<<"$PAT_C")" ]; then
+  FAIL "PA8: the counter prints part of a form, a name or a path"
+elif [ "$PAT_CN" != 'trips: 3 trips-with-no-form: 1 forms: 1 person-records-read: 0 person-records-not-read: 1 lines-answer: 2 lines-kept: 1 lines-own: 4 lines-nothing: 0 lines-stray: 1 lines-moved: 0 lines-bracketed: 0 lines-hidden: 0 lines-header: 0 lines-beside: 0 stops-declaration: 0 stops-trip: 0 stops-unreadable-form: 1 stops-other: 0 ' ]; then
+  FAIL "PA8: the counter's numbers are not the ones counted by hand: $PAT_CN"
+else
+  PASS "PA8: over three made-up trips the counter prints 19 fixed words, each with the number counted by hand, and no part of a form, a name or a path"
+fi
+
+# ── PA9
+# pat_callers <tree> — every file of the verbs and the reconciler's prompt that names the script.
+pat_callers() { find "$1/skills" "$1/agents/00-enrichment.md" -type f -exec grep -l 'place-traveler-answers' {} + 2>/dev/null; }
+mkdir -p "$PAT_FX/tree/skills/trip" "$PAT_FX/tree/agents"; cp "$ROOT/agents/00-enrichment.md" "$PAT_FX/tree/agents/"
+printf 'scripts/place-traveler-answers.sh\n' > "$PAT_FX/tree/skills/trip/SKILL.md"
+if [ ! -s "$ROOT/agents/00-enrichment.md" ] || [ ! -d "$ROOT/skills" ]; then
+  FAIL "PA9: the verbs or the reconciler's prompt could not be read"
+elif [ -z "$(pat_callers "$PAT_FX/tree")" ]; then
+  FAIL "PA9: CONTROL — a copy whose verb names the script reads as naming it nowhere"
+elif [ -n "$(pat_callers "$ROOT")" ]; then
+  FAIL "PA9: a verb or the reconciler's prompt names scripts/place-traveler-answers.sh, and this arm still says none does. The change that connects it replaces this arm: $(pat_callers "$ROOT" | sed "s|^$ROOT/||" | tr '\n' ' ')"
+else
+  PASS "PA9: no verb and not the reconciler's prompt names scripts/place-traveler-answers.sh. CONTROL: a copy whose verb names it is found"
+fi
+
+if [ "$PAT_LOADED" -eq 1 ]; then PAT_D="$PAT_FX/exact"; md_flips pa_place_file 'PA2' pat_pa2; fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # Group PW — the presence file's window lines (#1469, #1504).
