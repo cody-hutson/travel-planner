@@ -36,10 +36,11 @@ said would never fill in a form, if they do after all. From then on the check be
 looks for their needs on the page, as it does for somebody who never files. A need that is over goes on
 limiting the plan until you say so.
 
-**Erasing a person now reaches their passport answer on an archived trip too.** Their passport and documents
-lines used to stay in that trip's traveller model. `/trip-record erase` now blanks them there, and in the
-new documents file. It also blanks the blocks of `outputs/validation-report.md` that may tell of their
-passport, for everybody such a block speaks of. It does this on active and archived trips alike.
+**Erasing a person now reaches their passport answer on an archived trip too.** Their passport and
+documents lines used to stay in that trip's traveller model. `/trip-record erase` now blanks them there,
+and in the new documents file. It also blanks the blocks of `outputs/validation-report.md` that may tell
+of their passport and its findings about their papers, each of them whole, whoever else it speaks of. It
+does this on active and archived trips alike.
 
 - **The needs in the traveller model stay, without the name.** The plan was built on them. On a trip that is
   still active, a need that stood only in the person's saved record goes with that record at the next
@@ -53,15 +54,18 @@ passport, for everybody such a block speaks of. It does this on active and archi
   as done.
 - **It changes nothing on a trip where it cannot tell whose entry is whose,** as where two people have one
   name. It says so, and what to put right first.
-- **The receipt lists places for you to read.** An answer can also stand in words of your own, in the trip's
-  `Visa / entry` line, its log or its notes, and the erasure does not take it out of those. Where the person
-  never sent a form for this trip, the receipt says that a saved record of theirs, if there is one, was not
-  touched, and which command erases it.
+- **The receipt lists places for you to read.** An answer can also stand in words of your own, in the
+  trip's `Visa / entry` line, its log or its notes, or in a finding of the validation report about
+  something else, and the erasure does not take it out of those. A second copy that a synced folder made
+  of a file, such as `traveler-documents 2.md`, is named and not changed. Where the person never sent a
+  form for this trip, the receipt says that a saved record of theirs, if there is one, was not touched,
+  and which command erases it.
 - **If you erased somebody from an archived trip with an earlier version,** look in that trip's
   `outputs/traveler-model.md` under the heading that says `[ERASED]`. A `Passport:` or `Documents:` line
-  there can still hold their answer. Delete the text after the colon. The trip's
-  `outputs/validation-report.md` can name their nationality as well, and running the erasure again changes
-  nothing there.
+  there can still hold their answer. Delete the text after the colon, and any line under it that goes on
+  with it. The trip's `outputs/validation-report.md` can still tell of it too. Take such lines out by
+  hand: under *Travel Restrictions & Advisories*, in each finding about papers, and beside a word such as
+  *passport*, *visa* or *citizen*. Running the erasure again changes nothing there.
 
 **After upgrading, each active trip that already has a traveller model stops once.** Run
 `/trip-record travelers` on it. The first rebuild writes nothing yet. It shows what you gave for somebody
@@ -82,13 +86,13 @@ commands stop on that trip.
 - An archived trip keeps its files as they are. If you reopen it, it stops once like the others.
 - `/trip` and `/trip-record` now pre-approve one more script, `scripts/place-traveler-answers.sh`.
 
-**What can newly stop a publish:** a documents file that is there and cannot be read; and a file the site is
-built from that repeats a passport answer, or the telling words of a documents line, which only that file
-holds. The check looks for a part with a number of three digits or more, such as a year, so it does not
-catch a country's name standing alone. A publish without encryption (`--plaintext`) can also stop where no
-passport answer or documents line is on file for the check to compare with, after a rebuild that wrote no
-documents file or the erasure of the one person who had given an answer. Where a rebuild left the file out,
-`/trip-record travelers` writes it.
+**What can newly stop a publish:** a documents file that is there and cannot be read; and a file the site
+is built from that repeats a passport answer, or the telling words of a documents line, which only that
+file holds. The check looks for a part with a number of three digits or more in it, such as *valid to
+2034*, so it does not catch a country's name, or a year, standing alone. A publish without encryption
+(`--plaintext`) can also stop where no passport answer or documents line is on file for the check to
+compare with, after a rebuild that wrote no documents file or the erasure of the one person who had given
+an answer. Where a rebuild left the file out, `/trip-record travelers` writes it.
 
 **What can newly stop a rebuild:** a form, the traveller model on file or one of the engine's own lists that
 is empty or cannot be read. It says what to mend.
