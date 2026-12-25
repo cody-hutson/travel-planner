@@ -3,6 +3,115 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.98.0] — 2026-12-25 — Passport answers leave the file the planning agents read, and erasing a person reaches archived trips too
+
+**A traveller's passport answer now stands in a file kept for you.** What passport each traveller holds, and
+the papers they need, used to stand in `outputs/traveler-model.md`, which the planning agents read. A
+rebuild now writes them to `outputs/traveler-documents.md` instead. One step reads the passport answers,
+looks up the papers each of those travellers needs, and tells you by name who has something to do. It looks
+nothing up for somebody you said will never send a form. Its reply is told not to repeat a country, a month
+or a nationality.
+
+- **You are told what planning is not given.** A script now takes the answers out of the forms, question by
+  question. A line that answers no question of the form is held back and named by its file and line, without
+  its words, on every run until it is moved or taken out. You are told too when a passport answer may say
+  more than a country and a date.
+- **You are told when a saved record may be the wrong one:** where a form and the record it names carry
+  names that do not fit together, where two forms name one record, and where a record's name is written so
+  that it cannot be read.
+- **The step searches the web** with the passport's country, the place the traveller sets out from and the
+  destination. It is told to put no name and no date in a search.
+- **On a trip that never leaves the country a traveller sets out from,** they are not chased for a passport:
+  an answer that is empty, out of date or `none` is not listed as something to do. Somebody who comes from
+  abroad still hears about theirs.
+- **If a rebuild writes nothing, the plan stops** and says what was not taken in. It used to go on with the
+  older file.
+
+**A need you gave for a traveller stays until you end it.** A rebuild used to drop "cannot manage long
+walks" unless you said it again each time. It is now kept word for word. It stays when that traveller sends
+in a form that does not mention it, and when they answer `none`. Where they state the same need themselves
+it becomes theirs, and goes if they take it back. A wish you gave ends when they state one of their own.
+Each rebuild lists what it kept and what it ended, and how to end a need. The same holds for somebody you
+said would never fill in a form, if they do after all. From then on the check before a publish no longer
+looks for their needs on the page, as it does for somebody who never files. A need that is over goes on
+limiting the plan until you say so.
+
+**Erasing a person now reaches their passport answer on an archived trip too.** Their passport and documents
+lines used to stay in that trip's traveller model. `/trip-record erase` now blanks them there, and in the
+new documents file. It also blanks the blocks of `outputs/validation-report.md` that may tell of their
+passport, for everybody such a block speaks of. It does this on active and archived trips alike.
+
+- **The needs in the traveller model stay, without the name.** The plan was built on them. On a trip that is
+  still active, a need that stood only in the person's saved record goes with that record at the next
+  rebuild.
+- **A line labelled just `Passport:` or `Documents:` is blanked wherever it stands,** among somebody's needs
+  too. The list you see before anything is erased says where each one is. If one is a need, stop there, word
+  it without that label and run the erasure again.
+- **A file that was only moved is not called erased.** Where your computer refuses to delete a file or moves
+  it to the Trash, the receipt opens by saying that the erasure is not finished. It names the file, says
+  that it still holds what it held, and gives the one step left. In 0.95.0 such an erasure could be reported
+  as done.
+- **It changes nothing on a trip where it cannot tell whose entry is whose,** as where two people have one
+  name. It says so, and what to put right first.
+- **The receipt lists places for you to read.** An answer can also stand in words of your own, in the trip's
+  `Visa / entry` line, its log or its notes, and the erasure does not take it out of those. Where the person
+  never sent a form for this trip, the receipt says that a saved record of theirs, if there is one, was not
+  touched, and which command erases it.
+- **If you erased somebody from an archived trip with an earlier version,** look in that trip's
+  `outputs/traveler-model.md` under the heading that says `[ERASED]`. A `Passport:` or `Documents:` line
+  there can still hold their answer. Delete the text after the colon. The trip's
+  `outputs/validation-report.md` can name their nationality as well, and running the erasure again changes
+  nothing there.
+
+**After upgrading, each active trip that already has a traveller model stops once.** Run
+`/trip-record travelers` on it. The first rebuild writes nothing yet. It shows what you gave for somebody
+and will be kept, and what will not be kept, some of it only by its line number, such as a line with the
+word *visa* or *citizen*. Read it, say again what still holds, and tell it to go on. Until then the planning
+commands stop on that trip.
+
+- A need typed into the old file with no *Needs* or *Desires* over it can get no more than a general
+  warning. So look through that file yourself if anybody ever typed into it.
+- A need on a line with a word such as *citizen* has to be said again.
+- The other way round, a passport answer in ordinary words, such as a country and a date, can be among the
+  lines kept. If you see one, take it out of the old file before you say to go on.
+- That first rebuild cannot say what changed since the last plan.
+- **A plan written before the upgrade can already repeat a passport answer,** and the transport step and
+  `/trip replan` read the plan on file. Look through `outputs/final-itinerary.md`,
+  `outputs/transport-brief.md` and the `Visa / entry` line of `trip-context.md` once and take such a line
+  out.
+- An archived trip keeps its files as they are. If you reopen it, it stops once like the others.
+- `/trip` and `/trip-record` now pre-approve one more script, `scripts/place-traveler-answers.sh`.
+
+**What can newly stop a publish:** a documents file that is there and cannot be read; and a file the site is
+built from that repeats a passport answer, or the telling words of a documents line, which only that file
+holds. The check looks for a part with a number of three digits or more, such as a year, so it does not
+catch a country's name standing alone. A publish without encryption (`--plaintext`) can also stop where no
+passport answer or documents line is on file for the check to compare with, after a rebuild that wrote no
+documents file or the erasure of the one person who had given an answer. Where a rebuild left the file out,
+`/trip-record travelers` writes it.
+
+**What can newly stop a rebuild:** a form, the traveller model on file or one of the engine's own lists that
+is empty or cannot be read. It says what to mend.
+
+**What nothing enforces.** A planning agent is told not to open the documents file, a form, a saved record
+or an older validation report. In this version nothing stops one that does. A passport answer typed into the
+answer to another question still goes along with that answer, whatever its words, and nothing says so. Look
+through the forms for one.
+
+**A need can still be lost, as in earlier versions:** typed on a trip form's `Party:` line; added to a form
+or saved record after the last rebuild; said while a trip is set up; held only in the saved record of
+somebody who is erased; or written as a loose sentence in a form that comes back. Until that is mended, put
+a need in the person's saved record, or in the trip's *Hard Constraints* if everyone who sees the trip's
+site may read it, run `/trip-record travelers` before you plan again after a form or record changed, and
+check needs by hand after an erasure.
+
+For maintainers: `reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md` is new, and `ADR-037` and `ADR-038`
+say how their writer now comes by the travellers' answers. Three size limits changed.
+`reference/data-model.md` goes to 271,190: it now says which answers are kept out of the shared model, and
+where a passport answer, its findings and a stand-in stand instead. `skills/trip-record/SKILL.md` goes to
+579,236: `/trip-record travelers` now says, for each verb that runs it, how an older model stops once and
+what a rebuild that wrote nothing means. `ADR-014` reached the size at which a file gets a row, and has one.
+
 ## [0.97.0] — 2026-12-25 — What each check catches and costs is measured, and how to make them faster is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, install step or check
