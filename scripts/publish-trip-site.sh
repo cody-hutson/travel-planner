@@ -6614,9 +6614,10 @@ for my $i (0 .. $#L) { if ($L[$i] eq "## Accommodation") { $acc = $i; last } }
 # $in: inside ## Accommodation. $sec: under "### Additional stays". $cur: the stay a line belongs to. $odd: the open heading
 # nobody can read, as [name, line, level]. $top: the line of the heading a stray line is named under. $on: an answer may run on.
 # $SECH, $UNITH: headings that mean the section or a further stay, in any shape. "Stay A" and "Stay 2 nights" are neither.
+# $LATER: such a heading whose letter or number says that another stay comes first. "Stay 9 June" is a date, "Stay 2 Marriott" is not.
 # $note: under the notes, where a place being weighed keeps its heading.
 my $SECH = qr/\A[ \t]*#+[ \t]*additional stays?\b/i; my $UNITH = qr/\A[ \t]*#+[ \t]*stay (?:[b-z]\b|[0-9]+\b(?![ \t]*nights?\b))/i;
-my $NOTH = qr/additional stays?[ \t]+(?:details?|notes?|info|ideas?|requests?)\b/i; my $LATER = qr/stay (?:[b-hj-z]\b|[2-9]\b(?![ \t]*(?:[\/.-][0-9]|${\join "|", @MN})))/i;
+my $NOTH = qr/additional stays?[ \t]+(?:details?|notes?|info|ideas?|requests?)\b/i; my $LATER = qr/\A[ \t]*#+[ \t]*stay (?:[b-hj-z]\b|[2-9]\b(?![ \t]*(?:[\/.-][0-9]|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b)))/i;
 # $own: read the file as a trip with one stay. A heading such as "### Stay 1" is then like any other, and only one of $LATER may mean
 # that another stay comes first. Lines of stay A in another shape, and a second name under the heading of the first, are passed
 # over, as they always were. Without $own each of these is named. $one: the line of a heading that is read as the place of stay A.

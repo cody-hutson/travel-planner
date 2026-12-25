@@ -17579,6 +17579,8 @@ ex_so_outside() { ex_so EX-SO-outside "a heading like a stay in another section,
 ex_so_outside_stay() { ex_so EX-SO-outside-stay "a further stay in another section" holds '"### Stay 2"' '## Accommodation' $'## Getting around\n\n### Stay 2\n- **Property name:** Another place\n\n## Accommodation'; }
 ex_so_two_headings() { ex_so EX-SO-two-headings "two hotels under ### Stay 1 and ### Stay 2" holds '"### Stay 2"' '- **Property name:** [Illustrative — central guesthouse]' $'### Stay 1\n- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Stay 2\n- **Property name:** Another place\n\n### Transit Access [ENRICH]'; }
 ex_so_later() { ex_so EX-SO-later "the only hotel under ### Stay 2" holds '"### Stay 2"' '- **Property name:** [Illustrative — central guesthouse]' $'### Stay 2\n- **Property name:** Central guesthouse'; }
+ex_so_headed_nights() { ex_so EX-SO-headed-nights "the only hotel under ### Stay 1 – we stay 7 nights" writes 'local; check-in 3:00 PM' '- **Property name:** [Illustrative — central guesthouse]' $'### Stay 1 – we stay 7 nights\n- **Property name:** Central guesthouse'; }
+ex_so_month_name() { ex_so EX-SO-month-name "a second hotel's address and dates under ### Stay 2 Marriott" holds '"### Stay 2 Marriott"' '- **Property name:** [Illustrative — central guesthouse]' '- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Stay 2 Marriott\n- **Address:** Triana\n- **Stay dates:** Sat, Jun 13 to Mon, Jun 15, 2 nights\n\n### Transit Access [ENRICH]'; }
 ex_so_notes() { ex_so EX-SO-notes "the only hotel under ### Stay 1 and a further one in the notes" writes 'local; check-in 3:00 PM' '- **Property name:** [Illustrative — central guesthouse]' $'### Stay 1\n- **Property name:** Central guesthouse' '## Accommodation' $'## Notes for All Agents\n\n### Stay 2\n- **Property name:** Another place\n\n## Accommodation'; }
 ex_so_above() { ex_so EX-SO-above "a hotel typed above ### Stay 1 and another under it" holds '"### Stay 1"' '- **Property name:** [Illustrative — central guesthouse]' '- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Stay 1\n- **Property name:** Another place\n\n### Transit Access [ENRICH]'; }
 ex_so_lettered() { ex_so EX-SO-lettered "the first hotel under ### Stay 1 beside a Stay B" holds '"### Stay 1"' '- **Property name:** [Illustrative — central guesthouse]' $'### Stay 1\n- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Additional stays\n\n#### Stay B\n- **Property name:** Another place\n\n### Transit Access [ENRICH]'; }
@@ -17695,6 +17697,8 @@ ex_m_msg() { s39_srcrw _gate_migration_hold '${pd#underivable } cannot be read' 
 ex_m_tz() { _PD_PROG="$(s33_sub "$_PD_PROG" 'else { push @lines, "- **Timezone delta:** [Origin TZ]' 'else { 0 and push @lines, "- **Timezone delta:** [Origin TZ]')"; }
 ex_m_so_heading() { _PD_PROG="$(s33_sub "$_PD_PROG" 'if (@one == 1' 'if (0 and @one == 1')"; }
 ex_m_so_later() { _PD_PROG="$(s33_sub "$_PD_PROG" ' and $L[$one[0]] !~ $LATER' '')"; }
+ex_m_so_start() { _PD_PROG="$(s33_sub "$_PD_PROG" '$LATER = qr/\A[ \t]*#+[ \t]*stay' '$LATER = qr/stay')"; }
+ex_m_so_month() { _PD_PROG="$(s33_sub "$_PD_PROG" '|dec(?:ember)?)\b)' '|dec(?:ember)?))')"; }
 ex_m_so_none() { _PD_PROG="$(s33_sub "$_PD_PROG" '|(?:none|n\/a)(?:' '|(?:zz)(?:')"; }
 ex_m_so_dates() { _PD_PROG="$(s33_sub "$_PD_PROG" 'my $only = @SN == 1;' 'my $only = 0;')"; }
 ex_m_so_outside() { _PD_PROG="$(s33_sub "$_PD_PROG" '$again || !$in || $l' '$again || $l')"; }
@@ -18105,7 +18109,7 @@ s39_gr s39_tl s39_er s39_ern s39_sw s39_swn s39_srs s39_srp s39_srt s39_srx s39_
 s39_r12a_late s39_r12a_del s39_r12a_mis s39_r12a_und s39_r12a_arch s39_r12a_own s39_r12a_ctl s39_r12a_enum
 ex_pd_so ex_pd_to ex_pd_tk ex_pd_da ex_pd_move ex_pd_wd ex_pd_ts
 ex_st_cin ex_st_cout ex_st_named ex_st_long ex_st_held ex_st_gap ex_st_drive ex_st_lower ex_st_inset ex_st_code ex_st_dates ex_st_count ex_st_two ex_st_bases
-ex_so_heading ex_so_none ex_so_remark ex_so_everyone ex_so_dates ex_so_blank_copy ex_so_outside ex_so_outside_stay ex_so_two_headings ex_so_later ex_so_notes ex_so_above ex_so_lettered ex_so_twice ex_so_backup ex_so_lone ex_so_headed_dates ex_so_headed_below ex_so_shape ex_so_section_notes
+ex_so_heading ex_so_none ex_so_remark ex_so_everyone ex_so_dates ex_so_blank_copy ex_so_outside ex_so_outside_stay ex_so_two_headings ex_so_later ex_so_headed_nights ex_so_month_name ex_so_notes ex_so_above ex_so_lettered ex_so_twice ex_so_backup ex_so_lone ex_so_headed_dates ex_so_headed_below ex_so_shape ex_so_section_notes
 ex_so_second_dated ex_so_second_below ex_so_second_inset ex_so_second_label ex_so_second_quoted ex_so_second_address ex_st_dates_end ex_st_dates_apart ex_st_moved ex_st_names_apart ex_st_off ex_st_everyone ex_st_airline ex_st_night_train'
 for s39r in $S39_ROWS; do "$s39r" </dev/null; done
 
@@ -18184,6 +18188,8 @@ EX-PD-tz-mut|the timezone line that cannot be recomputed omitted|ex_m_tz|ex_pd_s
 EX-PD-last-mut|the last night read at the stay of the first night|ex_m_last|ex_pd_ts
 EX-SO-heading-mut|one heading that holds every answer never read as the one stay|ex_m_so_heading|ex_so_lone
 EX-SO-later-mut|a lone heading read as the one stay whatever its number|ex_m_so_later|ex_so_later
+EX-SO-start-mut|the words of a further stay looked for anywhere in a heading|ex_m_so_start|ex_so_headed_nights
+EX-SO-month-mut|a name that opens like a month taken for one|ex_m_so_month|ex_so_month_name
 EX-SO-none-mut|none read as an answer|ex_m_so_none|ex_so_none
 EX-SO-dates-mut|dates nobody can read governing a trip of one stay|ex_m_so_dates|ex_so_dates
 EX-SO-outside-mut|a heading outside the section counted with no stay line under it|ex_m_so_outside|ex_so_outside

@@ -3,10 +3,10 @@
 - **Status:** Proposed (2026-12-23)
 - **Deciders:** repo maintainer
 - **Driving work:** #2786, in the *A trip records every stay* milestone.
-- **What its words mean.** A *stay* is defined in the template text of Decision 1, and *Stay A* is the
-  lodging `## Accommodation` has always held. The *night of* a date begins that evening. The *planning
-  days* are `### Effective Planning Days [DERIVED]`. A label is *unanswered* while it holds the form's
-  bracket, an em dash or nothing, or says `No`, or `None` or `N/A` with or without a remark.
+- **What its words mean.** Decision 1's template defines a *stay*. *Stay A* is what `## Accommodation` has
+  always held. The *night of* a date begins that evening. The *planning days* are
+  `### Effective Planning Days [DERIVED]`. An *unanswered* label holds the form's bracket, an em dash,
+  nothing, `No`, or `None` or `N/A`, alone or with a remark after `,` `:` `;` `(`, a dash or spaced hyphen.
 
 ## Context
 

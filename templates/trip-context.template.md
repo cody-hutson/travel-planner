@@ -176,15 +176,15 @@ All other days are locked."]
 > While Stay A is the only stay, they are passed over. Beside a further stay such a line cannot be
 > read, and is named; moved up, above Stay A's other lines, it counts.
 >
-> **What is no answer.** On a stay's lines and under `### Additional stays`: a bracket, an em
-> dash, nothing, `No`, and `None` or `N/A` alone or with a remark. A blank copy of a line counts
-> for nothing. A line answered twice in one stay is a value nobody can read.
+> **What is no answer.** On a stay's lines and under `### Additional stays`: a bracket, an em dash,
+> nothing, `No`, and `None` or `N/A`, alone or with a remark after a comma, a colon, a semicolon, a
+> dash, a round bracket, or a hyphen with a space before it. `None planned` is an answer. A blank
+> copy of a line counts for nothing. A line answered twice in one stay is a value nobody can read.
 >
-> **A time not known yet.** A day needs only its date. Where a leg gives a day and no time, or
-> a check-in or check-out time is not answered, or no stay is
-> recorded, or one of several group stays has no dates, the line is worked out and keeps the
-> bracket below in that time's place. A value nobody can read governs: its line is not worked
-> out.
+> **A time not known yet.** A day needs only its date. Where a leg gives a day and no time, or a
+> check-in or check-out time is not answered, or no stay is recorded, or one of several group stays
+> has no dates, the line is worked out and keeps the bracket below in that time's place. A value
+> nobody can read governs: its line is not worked out.
 >
 > A leg's `Departs:` and `Arrives:` are read in the shape its flight line declares,
 > `[Day, Date, Time TZ]`, or as its day and date alone; `Check-in time:` and `Check-out time:`
