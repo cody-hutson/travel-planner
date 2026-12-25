@@ -167,8 +167,8 @@ tests the suite's own reader and not a document.
   no `matrix` and no `needs:`. No job reads another's result.
 - **Every share names the required check that runs it.** The roster group compares the stretches that
   printed with that job's share. It still compares the workflow's list of groups, both ways, with the
-  groups of all the arms the shares declare. And it fails unless each share is run by exactly one job and
-  that job declares itself required. So all of them green means that every stretch ran.
+  groups of all the arms the shares declare. And it fails unless each share is run by exactly one job of
+  that workflow, which declares itself required. So all of them green means that every stretch ran.
 - **The stretch from `L1` to `M6`, in file order, stays in one job.** `M7` to `M10`, `N` and `O` stand
   inside it, and `L18` and later do not. `M6` judges every page graded in it, so the change that splits
   the stretch also joins their list before `M6` runs, and never between machines. Without that, `M6` would
@@ -184,7 +184,7 @@ never by count. A share declares which of the two it holds. No split, tool or ru
 had asked for the set to be emptied, against #2473 and #2481. It is kept, because an arm that is silent
 instead of skipped is an absence nobody stated.
 
-- **An arm with nothing to judge is not a skip.** It prints `VACUOUS`, and never enters that set.
+- **An arm with nothing to judge is not a skip.** It prints `VACUOUS`, or fails, and never enters that set.
 - **An arm that has something to judge on some days only** prints a verdict on those days and `VACUOUS`
   on the others. It is declared as one of that kind, and the suite passes either way. A list that must
   match exactly suits an arm that is always vacuous, as `test-corpus-hygiene.sh` keeps for `B1`. It would
@@ -194,9 +194,9 @@ instead of skipped is an absence nobody stated.
 - **Linting the shipped scripts more deeply** neither needs nor touches the set.
 
 **7. A document is read once for each question asked of it.** In a shipped script, one call reads a
-declaration once and hands what it read to every limb that needs it. The content guard's two raw reads
-stay apart: one counts the rows offered and the other the rows that parse, and a difference stops the
-publish. Nothing is kept from one call to the next: a publish must see the file as it stands.
+declaration once and hands what it read to every limb that needs it. Rows offered and rows that parse
+are each counted from the file's own lines, and a difference stops the publish. The content guard keeps
+its two raw reads. Nothing is kept from one call to the next: a publish must see the file as it stands.
 
 **8. A check's time is stated.** Each check declares what it may take. The publish guard's limit is set
 from measurement after tuning. The others start at what they take when theirs is declared, and come
@@ -261,14 +261,15 @@ checked less.
 - `scripts/publish-trip-site.sh`: that a content-guard call, a plan-key read and a source check each
   read one document several times.
 
-**Couplings in the publish guard's suite.**
+**Couplings.** The publish guard's suite, but for the third.
 
 - `S16n` compares the count of failures where group `S` opens with the count after `T8a`. That stretch
   stays in one process. Split, `S16n` counts nothing and passes.
 - `RV31-run` judges one log that every commit of the run writes to. In each job it reads the joined logs of
   that job's processes.
-- A proof runs in the process that ran the arm it proves, or first runs that arm whole and needs it to
-  pass. An arm whose pages were never built fails, and its proof would pass and show nothing.
+- In all three split suites, a proof runs in the process that ran the arm it proves, or first runs that
+  arm whole and needs it to pass. An arm whose pages were never built fails, and its proof would pass
+  and show nothing.
 - Branch protection drops the old name just before the change that splits the job merges, because that
   change no longer reports it. It takes the new names straight after the merge: earlier, every other open
   pull request would wait for a check that nothing reports. `scripts/pin-required-checks.py` adds no name
