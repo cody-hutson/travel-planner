@@ -1,6 +1,6 @@
 # ADR-067: A trip can hold several stays — the planning days read the one the group sleeps at, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 and ADR-022 D2.2 in part
 
-- **Status:** Proposed (2026-12-23)
+- **Status:** Accepted (2026-12-25)
 - **Deciders:** repo maintainer
 - **Driving work:** #2786, in the *A trip records every stay* milestone.
 - **What its words mean.** Decision 1 defines a *stay*. *Stay A* is what `## Accommodation` has
@@ -138,7 +138,7 @@ carries this text, verbatim:
   a line below that says something; elsewhere, or this section's titled as notes, only with one of those lines answered;
   in `## Notes for All Agents` only this section's, beside a further stay. So is a second `## Accommodation`
   section that answers one, and a second, different `Property name:` in a lettered stay or under another
-  `###` heading in `## Accommodation`. A blank line, a booking status, a label with no answer, a word such
+  `###` heading in `## Accommodation`. A blank line, a booking status, a lodging label with no answer, a word such
   as `None` and a heading with nothing under it say nothing.
 - **With one stay, `### Stay 1` is like any other heading:** its lines are Stay A's. `### Stay 2` is not,
   even alone: another stay may come first. `### Additional stays` with every answer straight under it
@@ -245,10 +245,10 @@ Unless its row says otherwise, no stay here names anyone, and every value is giv
 | Part of the group elsewhere, named, for a night or for the whole trip | the shared stay's | the shared stay's | nothing |
 | The same, or an overlap, with no one named | the base's | the base's | `/trip-record`: "Two stays cover the night of Jun 4: Stay A and Stay B. The file does not say who sleeps at which, so the plan puts everyone at Stay A." |
 | Every stay that night names people | none | none | `/trip-record`: "Every stay on the night of Jun 1 names who is there, so the group shares none. Leave the names off one to make it the group's." |
-| No stay yet, or the stay that day shows does not give the time, as where only a town is known | the bracket | the bracket | `/trip-record`: which time is not known |
+| No stay yet, or the stay shown that day does not give the time, as where only a town is known | the bracket | the bracket | `/trip-record`: which time is not known |
 | A leg with a day and no time | the stay's | the stay's | the leg's own time shows the bracket; `/trip-record`: which time is not known |
 | Several group stays, one with no dates | the bracket | the bracket | `/trip-record` asks once for the dates, then names the stay |
-| No reader can read the leg's day or time, or the time of the stay that day shows | not worked out | not worked out | the label, and among several its stay |
+| No reader can read the leg's day or time, or the time of the stay shown that day | not worked out | not worked out | the label, and among several its stay |
 | No reader can read a stay's dates, among several stays, or the one stay's dates stand twice | not worked out | not worked out | the label, and among several its stay |
 | No reader can read the dates of a trip's one stay, given once, or of a stay that names people | as if that stay gave none | the same | `/trip-record` names the label |
 | A further stay no reader can read, as `#### Stay b`, or with its lines indented | not worked out | not worked out | the heading or the line, and where it stands |
