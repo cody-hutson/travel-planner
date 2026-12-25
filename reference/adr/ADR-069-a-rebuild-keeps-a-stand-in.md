@@ -18,8 +18,9 @@
 ## Context
 
 The organizer says a stand-in in a conversation, a step writes it into the traveller model, and often no
-other file holds it. The model is written whole each time, from the travellers' forms and saved records.
-A stand-in has no form, so each rebuild dropped it unless the organizer said it again in that run.
+other file holds it. The model is written whole each time, from the travellers' forms and saved records
+and the `[THIRD-PARTY]` entries it holds. A stand-in is in none of these, so each rebuild dropped it
+unless the organizer said it again in that run.
 
 Seven verbs start a rebuild, and most are run for some other reason. Recording that one traveller
 withdraws an answer rebuilds the whole file, so it could cost a different traveller the need that
