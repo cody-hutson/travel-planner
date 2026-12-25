@@ -13,7 +13,8 @@ citizen
 citizenship
 visa
 entry permit
-# In a validation report, a word below this note counts only in a block that names the person.
+# In a validation report, a word below this note blanks only a block that names the person. The
+# receipt names every other block that has one.
 entry requirement
 travel document
 travel authorisation
