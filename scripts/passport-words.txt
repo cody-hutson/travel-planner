@@ -3,9 +3,10 @@
 # model that has one, and /trip-record erase reads by them (rows 46 and 47 of its reach table).
 # A line has one where it stands there as whole words: in any case, singular or plural (visas,
 # nationalities), with anything between two words that is not a letter.
-# A false hit ("senior citizen", "pays by Visa") costs one more line to look at: it is named, and
-# never lost in silence. An answer in other words ("a <country> national") is not found, and
-# whoever reads by this file says so.
+# A false hit ("senior citizen", "pays by Visa") is named, and never lost in silence. In an older
+# model it costs one more line to look at; in a validation report the whole block it stands in, when
+# somebody is erased, and the receipt names that block. An answer in other words ("a <country>
+# national") is not found, and whoever reads by this file says so.
 passport
 nationality
 citizen
