@@ -1081,7 +1081,7 @@ pa_version() { LC_ALL=C awk '{ sub(/\r$/, "") } v == "" && /^schema-version:[ \t
 # pa_model <engine-root> <trip-dir> <how> — sets PA_MSTATE (none, current, older), PA_MOUT, what is
 # handed on of the model, and PA_MREPORT, what the organizer is told. how: `model`, only the state;
 # `looked`, the organizer has seen the account of an older one; anything else, an older one stops
-# the run. It uses PA_OUT as pa_place_trip left it. Returns 0, or 2 with the run stopped.
+# the run. It uses PA_OUT and PA_TABLE as pa_place_trip left them. Returns 0, or 2 with the run stopped.
 pa_model() {
   local f="$2/$PA_TRIP_MODEL_REL" words n old told PA_GOT
   PA_MSTATE=none PA_MREPORT="" PA_MOUT="<!-- the traveller model this run replaces: none is on file -->"
@@ -1236,7 +1236,7 @@ pa_main() {
     .|..|*/*|-*) printf 'PA0: the trip slug is not a single path segment\n' >&2; return 2 ;;
   esac
   if [ "$how" = model ]; then
-    PA_OUT=""
+    PA_OUT="" PA_TABLE=""
     if [ ! -d "$data/trips/$slug" ]; then printf 'the trip directory does not exist. (PA0)\n' >&2; return 2; fi
     pa_model "$root" "$data/trips/$slug" model || { printf '%s\n' "$PA_REPORT" >&2; return 2; }
     if [ "$PA_MSTATE" = current ] && [ -n "$since" ]; then

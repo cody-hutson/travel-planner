@@ -39604,6 +39604,8 @@ fi
 #        too where the roster has that name; one that is cut says so; two entries that come to one name
 #        are never handed on under it. A line with the organizer's mark crosses, or is shown. And a line is
 #        taken for what the form says only where it is that, whole. Run again with a fault at each
+#   PA23 the script as a verb starts it, a process of its own: each way to ask exits as it should, and the
+#        shell has nothing of its own to say. Run again on a copy that leaves a name unset
 # Every arm is a chain, one condition and one message a branch, PASS on the last `else` only.
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
@@ -40554,6 +40556,44 @@ if [ "$PAT_LOADED" -eq 1 ]; then
     FAIL "PA16-CTL: with times that say nothing the arm reports '$PAT_C' (PASS and FAIL), expected '0 1': it cannot see what it is for"
   else
     PASS "PA16-CTL: with times that say nothing the arm reports exactly one FAIL and no PASS"
+  fi
+fi
+
+# ── PA23
+# Every other arm calls the script's functions in this process, where an earlier call may have set a name
+# that is unset in a process of its own. A verb starts it as its own, so each way to ask is started so here:
+# <the model on file> <what is asked>|<its exit>
+PAT_WAYS='none --trip t --model|3
+current --trip t --model|0
+older --trip t --model|4
+none --trip t|0
+current --trip t|0
+older --trip t|2
+older --trip t --looked|0
+none --count|0'
+# pat_own <script> — each of them that exits otherwise, or where the shell itself speaks: `<file>: line <n>: …`.
+pat_own() {
+  local way want said rc n=0 shell=': line [0-9]+: '
+  while IFS='|' read -r way want; do
+    n=$((n + 1)); pat_new "own$n"
+    case "$way" in current*) pat_model "$PAT_K" '## Rowan' '- Need: a lift' ;; older*) pat_model '' '## Rowan' '- Need: a lift' ;; esac
+    # shellcheck disable=SC2086
+    said="$("$BASH" "$1" --data-root "$PAT_D" ${way#* } 2>&1 >/dev/null </dev/null)"; rc=$?
+    if [ "$rc" -ne "$want" ] || [[ "$said" =~ $shell ]]; then printf '[%s] exit %s, %s;' "$way" "$rc" "${said%%$'\n'*}"; fi
+  done <<<"$PAT_WAYS"
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  PAT_U="$(pat_own "$PAT_SCRIPT")"
+  mkdir -p "$PAT_FX/unset/scripts"; cp "$ROOT"/scripts/*.txt "$PAT_FX/unset/scripts/"
+  for PAT_N in reference templates; do ln -s "$ROOT/$PAT_N" "$PAT_FX/unset/$PAT_N"; done
+  sed 's/^    PA_OUT="" PA_TABLE=""$/    PA_OUT=""/' "$PAT_SCRIPT" > "$PAT_FX/unset/scripts/place-traveler-answers.sh"
+  PAT_C="$(pat_own "$PAT_FX/unset/scripts/place-traveler-answers.sh")"
+  if [ -n "$PAT_U" ]; then
+    FAIL "PA23: started as a process of its own, the script does not answer as it should, or the shell reports a fault in it: $PAT_U"
+  elif [[ "$PAT_C" != '[current --trip t --model] exit 0, '*'PA_TABLE'*';[older --trip t --model] exit 4, '*'PA_TABLE'*';' ]]; then
+    FAIL "PA23: CONTROL — a copy that leaves a name unset where only the model's state is asked for reads '$PAT_C', expected those two runs named, each with the shell's own words"
+  else
+    PASS "PA23: started as a process of its own, as a verb starts it, the script exits as it should in each of $(LC_ALL=C awk 'END { print NR }' <<<"$PAT_WAYS") ways to ask, and the shell reports no fault. CONTROL: a copy that leaves a name unset is named in the two runs that read it"
   fi
 fi
 
@@ -42012,7 +42052,7 @@ md_flips op_keep 'OP6' op6_assert "$ROOT"
 #   <file>|<the number of each sentence, in order>
 OP7_READ=(
   'agents/00-enrichment.md|2374709308 940469647 3628470552 4006607790 3671817063 1508414006 2151359281 3757387071 360084253 653584517 3772603803 117007521 3168673386 3879945264 66217871 1102442997 3945306781 2578496569 894538929 922466984 957256405 3861646425 3348389343 3094191852 2212684810 1173781940 3756346791 4167783654 2009684236 2860042675 797814581 1476968650 602193856 2040001736 1800910326 221111475 1231252242 3388160049 3980176505 1856147586 3243890585 735432280 172233955 1259225216 655286149 4203764619 3890896569'
-  'reference/model-rebuild.md|3195600632 3616920554'
+  'reference/model-rebuild.md|3195600632 679371862'
   'skills/trip/SKILL.md|2950464481 2008623785 3082605430 157552482 384276766 2192449342'
   'skills/trip-record/SKILL.md|3131842344 2697283171 3131842344 1441826188 4161827093 3939933066 787681798 3131842344 1050591612 3082605430 157552482 126975561 3131842344 2059022828 3065779799 3506521647 2982392370 191847294 4284934913 3261596116 1706715897 3377217081 2993599970 361199920 291684974 110881305 2213969898 3985467859 792511811 1509533159'
   'agents/05-hub-planner.md|2094070797'

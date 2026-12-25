@@ -92,7 +92,7 @@ other, for its own line and for all that is indented under it:
 | Where the line stands | What becomes of it |
 |---|---|
 | under Needs or Desires, in what the organizer gave for somebody: an entry, a block or a line with their mark | it is kept word for word, and shown with that person's name |
-| the same, where another entry comes to the same name, or where the heading has a word of that list and the roster has nobody of that name | it is not kept, and shown. Ask whose it is |
+| the same, where another entry comes to the same name, or where the heading gives no name | it is not kept, and shown. Ask whose it is |
 | a line with the organizer's mark anywhere else in an entry | it is not kept, and shown |
 | under Needs or Desires, where it only says that there is none | it is no need and no wish. Where the line goes on after that, it is shown |
 | under Needs or Desires of a person with a form | the form is what counts. A line is shown, so that somebody checks that the form says it, unless what it says is an answer of theirs, whole |
@@ -104,7 +104,8 @@ other, for its own line and for all that is indented under it:
 
 - **A name crosses whole**, with whatever tells two people of one name apart. It is cut only where the
   heading has a word of that list, a date or a long number, and the roster has no such row. The account
-  gives the line and what is left of the name.
+  gives the line and what is left of the name. Where nothing is left, or such a word still stands in it,
+  the heading gives no name.
 - **Show it whole.** The organizer reads it, looks into the older file where a line is only told by
   its number, and says again what still holds. That is what they said in this run, and step 3 is given
   it. A passport answer goes on that person's own form instead.
