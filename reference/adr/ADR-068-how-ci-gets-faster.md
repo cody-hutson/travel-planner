@@ -1,4 +1,4 @@
-# ADR-NNN: CI gets faster by doing its work once and side by side, and a test goes only on proof
+# ADR-068: CI gets faster by doing its work once and side by side, and a test goes only on proof
 
 - **Status:** Proposed (2026-12-24)
 - **Deciders:** repo maintainer

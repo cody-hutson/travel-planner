@@ -8,7 +8,7 @@ follows Keep a Changelog; versions follow Semantic Versioning.
 **This release lands one decision record and builds nothing.** No command, agent, install step or check
 changes. Your trips are planned after this release as they were before it.
 
-`reference/adr/ADR-NNN-how-ci-gets-faster.md` decides how the engine's own checks will get faster. It lands
+`reference/adr/ADR-068-how-ci-gets-faster.md` decides how the engine's own checks will get faster. It lands
 `Proposed`. Every change to the engine waits for those checks, typically about 45 minutes. What it decides:
 
 - **Nothing will be checked less.** Every test that runs on a change today will still run on it, unless
