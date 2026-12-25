@@ -28,9 +28,10 @@ with one stay keeps the file it has.
 - **An interview asks once whether there is another place to stay.** It saves the first hotel answer by
   answer, as before. A further place is written once you have answered all of it; if you stop before that,
   it tells you what it did not keep.
-- **`/trip replan` finds the days a stay changed.** You name none: it compares the stays in the trip file
-  with the places the plan sleeps at, prices the new journeys and plans those days again. A day the plan
-  already has right keeps its outings.
+- **`/trip replan` finds the days a stay changed.** It compares the stays in the trip file with the places
+  the plan sleeps at, prices the new journeys and plans those days again. A stay changed for another in the
+  same town, or only renamed, is one it does not see: give it the days of that stay as what should change. A
+  day the plan already has right keeps its outings.
 - **A traveller who gives a day and no time keeps the day.** Only the time waits, in brackets.
 - **An erasure reaches the new names.** `/trip-record erase` rewrites a name on `Who stays here:`, as it
   does in the lists of who flies on which leg.
@@ -70,12 +71,16 @@ under `### Additional stays` is no second one. You can meet these differences:
 - **Two answers stop the planning days, and are named.** That is a line such as `Check-in time:` answered
   twice, in a second `## Accommodation` section too, or another place under a heading of its own there, even
   a backup. The planning days used the first and said nothing. Take the second out, or move it to
-  `## Notes for All Agents`. A lone heading that says another hotel comes first, such as `### Stay 2`, stops
-  them too: take the heading out. The first `publish` of a trip with approvers stops in the same places,
-  where the file has no planning days yet.
-- **`Stay dates:` and `Who stays here:` are now read.** If you typed either on your only hotel, and it leaves
-  out the first or last night or names some of the group, that day says no group check-in or check-out is
-  recorded. Take the line off.
+  `## Notes for All Agents`. A lone heading whose next word after `Stay` is a number from 2 to 9, or a letter
+  from B on, may mean another hotel comes first, such as `### Stay 2` or `### Stay 9–16 June`. It stops them
+  too: take the heading out. The first `publish` of a trip with approvers stops in the same places, where the
+  file has no planning days yet.
+- **`Stay dates:` and `Who stays here:` are now read.** If you typed either on your only hotel, and it does
+  not start and end with the trip, or says anything but that everyone sleeps there, that day says no group
+  check-in or check-out is recorded. Take the line off.
+- **Such a line stops the planning days where it may be about another place.** That is under another heading
+  than the hotel's name or address, or below a second one there. If it is about the same hotel, move it up,
+  directly above the hotel's name. If it is another place, tell `/trip-record fact` about it.
 - **The plan's overview says `Changes of lodging: 0`.** A plan that sleeps the group anywhere but the hotel
   on file gets a Warning from the validator.
 - **A flight you mention without saying it is booked** no longer brings up `/trip-record mode ENRICHMENT`.
@@ -86,9 +91,9 @@ then run the commands it names, `/trip replan` last. A day your plan already has
 gains a line that says where you sleep. Where the old plan does not say where you sleep on a night, the days
 around it keep their outings too: their first and last journeys follow the trip file, and the plan names
 them for you to look at. If you typed a further stay into the file yourself in another shape, the planning
-days stop in the same way and name it. Not every shape is seen: a stay in a block quote, or a place under a
-`##` heading of its own such as `## Second hotel`, is passed over without a word. Tell `/trip-record fact`
-about those.
+days stop in the same way and name it, or the line with its dates. Not every shape is seen. A stay is passed
+over without a word in a block quote, under a `##` heading of its own such as `## Second hotel`, typed with
+neither a name nor dates, or told only in a sentence. Tell `/trip-record fact` about those.
 
 A plan made before this release has no number of lodging changes. `/trip check` says so, and the next replan
 writes it.
