@@ -148,7 +148,8 @@ carries this text, verbatim:
 - **A limit:** while Stay A is the only stay, such dates and names, its lines in another shape, and a second
   name under one heading are passed over. Beside a further stay none is readable, nor `### Stay 1`, but Stay A
   in another shape under a `###` heading is not seen, nor ever is a stay in a quote, in a section such as
-  `## Second hotel`, without name or dates, or told in prose.
+  `## Second hotel`, without name or dates, or told in prose. Dates more than 200 days from the arrival are not
+  placed, so on a longer trip with several stays right dates can stop both lines.
 
 ### 2. Which stay a night belongs to
 
