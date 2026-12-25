@@ -30,7 +30,8 @@
 
 ## Decision drivers
 
-- **A trip with one stay changes nothing:** not its file, its key or any planning day it has.
+- **A trip with one stay needs no edit:** the change itself touches neither its file, its key nor a planning
+  day it has.
 - **Two readers never differ** on which stay is meant, and where the file does not say, both say so.
 - **Never a silent wrong time, and never a made-up one.** What is missing is named.
 - **Confirming a booking is never a change of plan,** on any stay.
@@ -209,8 +210,9 @@ reads is in one of three states, and one that is not readable governs its line:
 - **Not readable:** any other words, a label answered twice, even the one stay's dates, or, among several stays, a
   group stay's dates whose weekday or count is wrong. The line is not worked out, and `/trip-record` does what `ADR-028` § *Decision* 7 says. What
   Decision 1 calls not readable could be any night's stay, so it stops both lines, and is named by its
-  heading or its line number. The dates of a stay that names people stop no line: where nobody can read them,
-  those people are read at the base, and `/trip-record` names the label.
+  heading or its line number. The dates of a stay that names people stop no line, nor do those of a
+  trip's one stay, given once. Where nobody can read them, those people are read at the base, the one stay
+  covers every night, and `/trip-record` names the label.
 
 **A bracket, or `recorded for that day`, sends its reader to the stays and legs themselves,** read by
 Decision 2. So a time or a stay typed by hand is used at once, though the line waits for the verb.
@@ -230,6 +232,8 @@ day. A day they state with no time stands, with the bracket for its time, and th
 
 ### 4. What each shape gives
 
+Unless its row says otherwise, no stay here names anyone, and every value is given and can be read.
+
 | The file holds | First day's check-in | Last day's check-out | What is said, and by whom |
 |---|---|---|---|
 | One stay with no dates | that stay's | that stay's | nothing, or where its nights are fewer than the trip's, `/trip-record` asks about the others |
@@ -239,12 +243,15 @@ day. A day they state with no time stands, with the bracket for its time, and th
 | Part of the group elsewhere, named, for a night or for the whole trip | the shared stay's | the shared stay's | nothing |
 | The same, or an overlap, with no one named | the base's | the base's | `/trip-record`: "Two stays cover the night of Jun 4: Stay A and Stay B. The file does not say who sleeps at which, so the plan puts everyone at Stay A." |
 | Every stay that night names people | none | none | `/trip-record`: "Every stay on the night of Jun 1 names who is there, so the group shares none. Leave the names off one to make it the group's." |
-| Days and no times, no stay yet, or a stay with a town and no property | the bracket | the bracket | `/trip-record`: which time is not known |
+| No stay yet, or the stay that day shows does not give the time, as where only a town is known | the bracket | the bracket | `/trip-record`: which time is not known |
+| A leg with a day and no time | the stay's | the stay's | the leg's own time shows the bracket; `/trip-record`: which time is not known |
 | Several group stays, one with no dates | the bracket | the bracket | `/trip-record` asks once for the dates, then names the stay |
-| A time or dates no reader can read | not worked out | not worked out | the label and the stay |
+| No reader can read the leg's day or time, or the time of the stay that day shows | not worked out | not worked out | the label and the stay |
+| No reader can read a stay's dates, among several stays, or the one stay's dates stand twice | not worked out | not worked out | the label and the stay |
+| No reader can read the dates of a trip's one stay, given once, or of a stay that names people | as if that stay gave none | the same | `/trip-record` names the label |
 | A further stay no reader can read, as `#### Stay b`, or with its lines indented | not worked out | not worked out | the heading or the line, and where it stands |
 | A place weighed against a stay | the stay's | the stay's | `/trip-record`: "Stay A already covers those nights, so I noted this place as one you are weighing." |
-| Several stays taken out, one left | as its own dates say | the same | `/trip-record` names each it took out |
+| Several stays taken out, one left | that stay's, where its dates allow | the same | `/trip-record` names each it took out |
 | Several origins | the anchor's nights | the anchor's nights | each traveller's own window, from their own nights |
 | An archived trip | never worked out | never worked out | as today |
 
@@ -263,8 +270,10 @@ it at most, as in `Night train:`:
   group travels takes no answer from an untouched `Flight: [#]`.
 - **A leg may end `| Booking status: Confirmed`,** or `Not yet booked`. It feeds no planning day. A leg that
   does not say may be booked. A journey only being weighed is a note, and no leg.
-- **The departure line says that word** in lower case: `10:00 AM drive`, also for `Car:`. A leg that opens any
-  other way gives `10:00 AM flight`, as before, and `/trip-record fact` names it where it is plainly no flight.
+- **The departure line says that word** in lower case: `10:00 AM drive`, also for `Car:`. One word of plain
+  letters may stand before it, and anything after it up to the colon, so `Overnight car ferry:` gives `drive`.
+  A leg that opens any other way gives `10:00 AM flight`, as before, and `/trip-record fact` names it where it
+  is plainly no flight.
 - **A drive with a night on the way** is two legs and a stay. That night is before the arrival date, so it
   sets no first day.
 - **A car hired at the destination** is no leg.
@@ -300,8 +309,15 @@ it at most, as in `Night train:`:
 - **A leg on file no longer shows that something is booked.** A reader goes by its words instead.
 - **`Who stays here:` puts names where an erasure only reports today.** The erase table must reach it
   **before any file can hold one**, or an erased name stays in a file the site is built from.
-- **Couplings.** The template, the field table, the region reference, the write-ownership row, the verb and
-  the script move together.
+- **What reads the lodging block,** found by searching every tracked file for its name, its labels and its rule.
+  - *Its values:* `scripts/publish-trip-site.sh`; `skills/trip-record/SKILL.md` and
+    `skills/trip-record/interview-conduct.md`, which also write them; `skills/trip/SKILL.md`, for a replan; and
+    every prompt from `agents/00-enrichment.md` to `agents/07-nightlife.md`.
+  - *Its shape:* `templates/trip-context.template.md`, `reference/data-model.md`, which also holds the rule on
+    which stay a night is spent at, `reference/region-reference.md` and `CLAUDE.md` § *Write ownership*.
+  - *Its look on the site:* `reference/site-layout-spec.md`.
+  - *Its tests:* `scripts/test-artifact-schema.sh` and `scripts/test-publish-guard.sh`.
+- **Couplings.** What holds its shape, the verb and the script move together.
 - **What a rule on lodging changes can read.** Rule 5 gives the change and its two stays; `Stay dates:` its
   dates; `Why this stay:`, on the stay moved to, the reason and who chose it. The driving time between two
   stays is worked out from their `Address:` lines.
@@ -314,13 +330,17 @@ it at most, as in `Night train:`:
   times** before it can be published.
 
 **Not decided here:** when a change of lodging is worth making; where a trip says it means to move, before
-any stay is recorded; and how the transport brief serves a group that arrives by car. In no
-form yet: a trip saying how it will travel before anything is booked, and a leg's booking status.
+any stay is recorded; and how the transport brief serves a group that arrives by car.
+
+**Decided above and not built yet:** no form shows a `Drive:` line, `Flight: Not yet booked` or a leg's
+booking status, so a person types them.
 
 ## References
 
-- #2786, the card. Related: #2782, #2783, #2787.
+- #2786, the card. Related: #2782, #2783, #2787, #2891.
 - [ADR-028](ADR-028-derived-planning-day-block-owners.md) §§ *Decision* 1, 2, 3, 6, 7 and 13;
   [ADR-022](ADR-022-interview-session-model.md) § D2.2;
   [ADR-053](ADR-053-a-field-keeps-its-key.md);
-  [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) § 8.
+  [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) § 8;
+  [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md), which leaves where each stay and journey stands to this
+  record.
