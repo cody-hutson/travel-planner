@@ -1622,7 +1622,7 @@ writes "the hotel" picks the stay by this sentence and by no words of its own:
   stay, nor is one whose lines say `No`, `None` or `N/A`, and a trip where one stay counts is a trip with one stay.
 - **The stay the group sleeps at,** the night's *base*, is the one that names no one under
   `Who stays here:`, or says `Everyone` there, and whose `Stay dates:` hold that night. The only such stay
-  holds every night until it is given dates, and so does a trip's one stay whose dates nobody can read. Where several fit, `templates/trip-context.template.md` § *Effective
+  holds every night until it is given dates, and so does a trip's one stay whose dates, given once, nobody can read. Where several fit, `templates/trip-context.template.md` § *Effective
   Planning Days* says which, at *Whose check-in and check-out*, and the reader says the file does not
   settle it.
 - **Someone named at a stay** sleeps there on the nights it holds, and the sentence above is read for them:

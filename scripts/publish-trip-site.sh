@@ -6600,7 +6600,7 @@ if ($op eq "timezone") {
 # --- stays: the lines of ## Accommodation, split into stay A (its own lines) and one unit per "#### Stay <letter>" heading,
 # B on, under "### Additional stays". What stands under that heading is read or named, never passed over, and so is a
 # heading for a further stay that is misspelt or stands elsewhere: %AT holds each such name with its line in the file.
-my %ST; my $acc; my %AT; my %ODD; my %SEEN; my %WHOSE; my ($own, $first, $two);
+my %ST; my $acc; my %AT; my %ODD; my %SEEN; my %WHOSE; my ($first, $gap, $two);
 my $LAB = "Property name|Booking status|Address|Room type|Key amenities|Check-in time|Check-out time|Stay dates|Who stays here|Why this stay";
 # Does a line say anything? The brackets of the form, an em dash, a rule and a booking status alone do not, nor does a plain no,
 # or none or n/a, with or without a remark after a mark such as a comma or a dash. A line that goes straight on is a name.
@@ -6616,12 +6616,12 @@ for my $i (0 .. $#L) { if ($L[$i] eq "## Accommodation") { $acc = $i; last } }
 # $note: under the notes, where a place being weighed keeps its heading.
 my $SECH = qr/\A[ \t]*#+[ \t]*additional stays?\b/i; my $UNITH = qr/\A[ \t]*#+[ \t]*stay (?:[b-z]\b|[0-9]+\b(?![ \t]*nights?\b))/i;
 my $NOTH = qr/additional stays?[ \t]+(?:details?|notes?|info|ideas?|requests?)\b/i; my $LATER = qr/stay (?:[b-hj-z]\b|[2-9]\b(?![ \t]*(?:[\/.-][0-9]|${\join "|", @MN})))/i;
-sub scan { my ($one) = @_; %ST = %AT = %ODD = %SEEN = %WHOSE = (); ($own, $first, $two) = (); my %A1; my $hd = 0; my $end = -1;
+sub scan { my ($one) = @_; %ST = %AT = %ODD = %SEEN = %WHOSE = (); ($first, $gap, $two) = (undef, 0, 0); my $end = -1;
 my ($in, $sec, $cur, $odd, $top, $on, $note) = (0, 0, "", undef, 0, 0, 0);
 for my $i (0 .. $#L) {
-  my $l = $L[$i]; $end = $i if $in; $hd = $i if $l =~ /\A(?:#|\*\*[^*]+\*\*:?[ \t]*\z)/;
+  my $l = $L[$i]; $end = $i if $in;
   if ($l =~ /\A## / or ($in and $l =~ /\A### /) or $l =~ $SECH or $l =~ $UNITH or ($sec and $l =~ /\A[ \t]*#/)) {
-    my $v = $l =~ /(#+)/ ? length $1 : 0; $on = 0;
+    my $v = $l =~ /(#+)/ ? length $1 : 0; $on = 0; $gap = $i;
     next if $odd and $v > $odd->[2];
     $odd = undef;
     if ($i == $one) { $cur = "A"; $sec = 0; $top = $i; next }
@@ -6633,25 +6633,25 @@ for my $i (0 .. $#L) {
     $odd = [quoted($l) . " (line " . ($i + 1) . ")", $i, $v, $again || !$in || $l =~ $NOTH] if $sec or $again or $l =~ $SECH or ((!$note or $one > 0) and $l =~ $UNITH);
     next;
   }
-  if ($l =~ /\A[ \t]*(?:>|\z)/) { $on = 0; next }
+  if ($l =~ /\A[ \t]*(?:>|\z)/) { $on = 0; $gap = $i if $l =~ />/; next }
   if ($odd) { $AT{$odd->[0]} = $odd->[1] if says($l) and (!$odd->[3] or $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i); next }
   next unless $in;
   if ($cur ne "" and $l =~ /\A- \*\*($LAB):\*\*[ \t]*(.*?)[ \t]*\z/) {
     my ($k, $v) = ($1, $2); $on = blank($v) ? 0 : 1;
     # A second, different name in one stay is a second place that has no heading of its own.
     if ($on and $k eq "Property name") { stray($top, $i) if defined $SEEN{$cur} and $SEEN{$cur} ne $v; $SEEN{$cur} = $v unless defined $SEEN{$cur} }
-    # The dates and the names on the lines of stay A are its own only by where they stand, so %WHOSE holds each for the check below.
-    # $hd: the last heading of any level, or line in bold alone. $own: the one the first name or address of the stay stands under.
-    # $first: the line of that name or address. $two: a second, different one stands under $own as well.
+    # The dates and the names on the lines of stay A count by where they stand, so %WHOSE holds each for the check below.
+    # $first: the first of its other answers, bar the reason for the stay. $gap: the last line so far that is none of the form.
+    # $two: a second, different name or address stands in the same unbroken list as the first of them.
     if ($on and $cur eq "A") {
-      if ($k =~ /\A(?:Property name|Address)\z/) { ($own, $first) = ($hd, $i) unless defined $own; $A1{$k} = $v unless defined $A1{$k}; $two = 1 if $hd == $own and $A1{$k} ne $v }
-      $WHOSE{$i} = [$hd, $k, $v, $top] if $k eq "Stay dates" or $k eq "Who stays here";
+      if ($k eq "Stay dates" or $k eq "Who stays here") { $WHOSE{$i} = [$k, $top, $gap] }
+      elsif ($k ne "Why this stay") { $first = $i unless defined $first; $two = 1 if $gap < $first and $k =~ /\A(?:Property name|Address)\z/ and $ST{A}{$k} and $ST{A}{$k}[0] ne $v }
     }
     # A blank line is no answer, so a copy of the form left standing beside the answers counts for nothing.
     if ($on) { push @{$ST{$cur}{$k}}, $v; $ST{$cur}{filled} = 1 if $k ne "Booking status" } next;
   }
-  next if $on and $l =~ /\A[ \t]+[^ \t*+|-]/ and $l !~ /\A[ \t]*(?:$LAB)[ \t]*:/i;
-  $on = 0; next unless says($l) and ($sec or ($top == $acc and $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i));
+  next if $on and $l =~ /\A[ \t]+[^ \t*+|#-]/ and $l !~ /\A[ \t]*(?:$LAB)[ \t]*:/i;
+  $on = 0; $gap = $i; next unless says($l) and ($sec or ($top == $acc and $l =~ /\A[ \t]*(?:[-*+][ \t]+)?\**(?:$LAB)\**[ \t]*:/i));
   stray($top, $i);
 } return $end }
 # Where one heading alone holds every answer about lodging in the section, that is the one stay, unless its letter or number says
@@ -6683,18 +6683,14 @@ sub tm { my ($x, $lab) = @_; my $v = $ST{$x}{$lab};
 # A stay that names people is theirs alone, and is never read for the group: @G is the group stays.
 my $only = @SN == 1;
 my $EV = qr/\A(?:everyone|everybody|all|all of us|(?:the )?(?:whole )?(?:group|party))\.?\z/i;
-my @G = grep { !(grep { $_ !~ $EV } @{$ST{$_}{"Who stays here"} || []}) } @SN;
 my $DT = qr/(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([0-9]{1,2})/;
-# Dates or names may be about another place where they stand under another heading than the name or address of stay A, or below that
-# first one where a second stands there too. Such a line is named and stops both lines. On a trip with one stay it does so only where
-# a day would read otherwise: it opens with two dates that are not the first and last of the trip, or it names some of the group.
-my $trip = (@A and @D) ? "$MN[$A[1] - 1] $A[2] to $MN[$D[1] - 1] $D[2]" : undef;
-for my $i (defined $own ? keys %WHOSE : ()) {
-  my ($h, $k, $v, $t) = @{$WHOSE{$i}}; my $w = $v =~ /\A$DT to $DT\b/ ? "$2 " . ($3 + 0) . " to $5 " . ($6 + 0) : undef;
-  next if $ODD{$t} or ($h == $own ? (!$two or $i < $first) : $h == $acc);
-  next if $only and ($k eq "Stay dates" ? !(defined $w and defined $trip and $w ne $trip) : $v =~ $EV);
-  my $q = "$k: on line " . ($i + 1) . " under " . quoted($L[$h]); $AT{$q} = $i; push @W, $q;
-}
+# The dates and the names of stay A count where they stand with its other answers: above the first of them, or below it with
+# nothing but lines of the form between and no second name or address there. Anywhere else they may be about another place. A
+# trip with one stay passes them over, as it always did. Beside a further stay each is named and stops both lines.
+for my $i (grep { defined $first and $_ > $first } keys %WHOSE) { my ($k, $h, $g) = @{$WHOSE{$i}}; next unless $two or $g > $first;
+  pop @{$ST{A}{$k}} if $only or @{$ST{A}{$k}} > 1; next if $only;
+  my $q = "$k: on line " . ($i + 1) . " under " . quoted($L[$h]); $AT{$q} = $i; push @W, $q }
+my @G = grep { !(grep { $_ !~ $EV } @{$ST{$_}{"Who stays here"} || []}) } @SN;
 my @U = grep { my $v = $ST{$_}{"Stay dates"}; !said($_, "Stay dates") or (@$v == 1 and ($v->[0] =~ /\A[0-9]+ nights?, dates not set\z/ or ($only and $v->[0] !~ /\A$DT to $DT, [0-9]+ nights?\z/))) } @G;
 my ($cin, $cout); my ($win, $wout) = ("check-in [check-in time]", "check-out [check-out time]");
 my $placed = 0;
@@ -7580,7 +7576,7 @@ _gate_migration_hold() { # <verb> <trip_dir> <migration's line> -> never returns
           die "$v held — this trip declares approvers and its trip-context.md has no ### Effective Planning Days [DERIVED] block, and the file's **Lifecycle:** line reads a value other than ACTIVE or ARCHIVED, so whether the block is derived for this trip cannot be read. Restore that one line to **Lifecycle:** ACTIVE or **Lifecycle:** ARCHIVED, whichever the trip is, and change nothing else, then run $v again. Nothing was written." ;;
         "underivable "*)
           how="Record that with /trip-record"
-          case "$pd" in *": on line "*) how="A Stay dates: or Who stays here: line named there by its number may be about another place. If it is about the same hotel, move it up, directly above the hotel's name; if it is another place, tell /trip-record fact about it. Record anything else named there with /trip-record" ;; esac
+          case "$pd" in *": on line "*) how="A Stay dates: or Who stays here: line named there by its number does not stand with the other lines of the first hotel, Stay A, so it may be about another place. If it is about Stay A, move it up, above the hotel's other lines, or take it off where one stands there already; if it is another place, tell /trip-record fact about it. Record anything else named there with /trip-record" ;; esac
           die "$v held — trip-context.md has no ### Effective Planning Days [DERIVED] block, and it cannot be derived: ${pd#underivable } cannot be read in the shape the template declares, or has no answer yet. $how, then run $v again: that run writes the block. Nothing was written." ;;
         "n/a archived")
           die "$v held — this trip declares approvers and its trip-context.md has no ### Effective Planning Days [DERIVED] block, and the trip is archived, so the block is not derived for it. Reopen the trip with /trip-decommission reopen, then run $v again: that run writes the block. Nothing was pushed." ;;

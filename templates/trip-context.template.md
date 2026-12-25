@@ -149,10 +149,10 @@ All other days are locked."]
 > Only a group stay can be a base: one that names no one under `Who stays here:`, or says
 > `Everyone`, `All` or `The whole group` there. A stay covers a night when its check-in date
 > is on or before that date and its check-out date after it; the only group stay covers every
-> night until it is given dates, and so does a trip's one stay whose dates nobody can read. Where several
-> cover one night, the base is the one with the most nights, then the earlier check-in date,
-> then the earlier letter. Where the trip has a stay and that night has no base, or its base's
-> dates begin before the `Arrives:` date or end after the `Departs:` date, the line says
+> night until it is given dates, and so does a trip's one stay whose dates, given once, nobody can
+> read. Where several cover one night, the base is the one with the most nights, then the earlier
+> check-in date, then the earlier letter. Where the trip has a stay and that night has no base, or
+> its base's dates begin before the `Arrives:` date or end after the `Departs:` date, the line says
 > `no group check-in recorded for that day` or `no group check-out recorded for that day`.
 > Booking status chooses nothing.
 >
@@ -169,12 +169,12 @@ All other days are locked."]
 > a `##` heading of its own such as `## Second hotel`, typed with neither a name nor dates, or
 > told only in a sentence.
 >
-> **Dates or names that may be another place's.** `Stay dates:` or `Who stays here:` on Stay A's
-> lines may be about another place where it stands under another heading in `## Accommodation`
-> than Stay A's first name or address, or below that one where a second, different one stands
-> under the same heading. A line in bold alone counts as a heading. The line cannot be read, and
-> is named, unless Stay A is the only stay and no day would read otherwise. Moved directly above
-> the name, it is Stay A's.
+> **Dates and names stand with the stay's other lines.** On Stay A, `Stay dates:` and `Who stays
+> here:` count above its other answers, or below the first of them with only lines of this form
+> between and no second, different name or address there. Anywhere else, such as under a heading,
+> a line in bold or a line of a person's own, they may be about another place. While Stay A is the
+> only stay, they are passed over. Beside a further stay such a line cannot be read, and is named;
+> moved up, above Stay A's other lines, it counts.
 >
 > **What is no answer.** On a stay's lines and under `### Additional stays`: a bracket, an em
 > dash, nothing, `No`, and `None` or `N/A` alone or with a remark. A blank copy of a line counts

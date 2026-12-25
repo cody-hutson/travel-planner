@@ -56,6 +56,11 @@ an input. **Adopted: the stay the group shares that night** (Decision 2).
 named in `## Group`:* rejected, because that line is free prose. **Adopted: roster names on the stay,** as
 `Departing travelers:` does.
 
+**Whose dates a line on Stay A gives.** *By a list of headings that mean another place:* rejected, because a
+heading not listed is read in silence. *Nobody's, while it is the only stay:* rejected, because a stay left
+when another is cancelled keeps its dates. *Stay A's only above its name:* rejected, because people add the
+line at the end. **Adopted: by where the line stands** (Decision 1).
+
 **Where a trip's days stand before a flight is picked.** *A line of its own:* rejected, because the day
 would stand twice once a flight is picked. **Adopted: a leg may give a day and no time** (Decision 3).
 
@@ -121,8 +126,7 @@ carries this text, verbatim:
   the first lettered block that holds no answer, and otherwise the letter after the highest in the file. No
   stay is re-lettered or moved.
 - **Taking stays out.** Stay A's lines go back to the form's brackets, and any new line on it goes; another
-  stay's unit goes. Several may go in one act, and the planning days are worked out once, after the last. An
-  only stay left in Stay B stays there, and is read by its dates.
+  stay's unit goes. An only stay left in Stay B stays there, and is read by its dates.
 - **The lodging labels become `block`-scoped,** the new ones included, because each now belongs to a
   repeated unit. No key changes (`ADR-053`). A label answered twice in one stay cannot be read; a
   blank copy of it counts for nothing.
@@ -137,13 +141,13 @@ carries this text, verbatim:
 - **One heading that holds every answer about lodging is the one stay.** The lines under a lone `### Stay 1`
   are Stay A's, unless its letter or number says another stay comes first, or the notes hold a further one
   with answers.
-- **Dates or names under another heading in the section than Stay A's name or address,** or below it where a
-  second one stands there too, may be another place's: *not readable*, unless no day of a one-stay trip reads
-  otherwise.
-- **A limit, as today:** while Stay A is the only stay, its lines in another shape, such as indented, and a
-  second name straight below its first are passed over. Beside a further stay neither is readable. Never seen,
-  and so not named: a stay in a block quote, under a `##` heading of its own such as `## Second hotel`, typed
-  with neither a name nor dates, or told in a sentence.
+- **On Stay A, `Stay dates:` and `Who stays here:` count where they stand with its other answers:** above them,
+  or below the first with only the form's lines between and no second name or address there. Elsewhere they may
+  be another place's.
+- **A limit, as today:** while Stay A is the only stay, such dates and names, its lines in another shape, such
+  as indented, and a second name straight below its first are passed over. Beside a further stay none of these
+  is readable. Never seen, and so not named: a stay in a block quote, under a `##` heading of its own such as
+  `## Second hotel`, typed with neither a name nor dates, or told in a sentence.
 
 ### 2. Which stay a night belongs to
 
@@ -283,26 +287,21 @@ it at most, as in `Night train:`:
   home of the derivation and of the shapes it reads. A change of destination still reaches no planning day of
   itself; taking a stay out does. `ADR-059`'s one-time write stands, by this derivation.
 
-The notes go into `ADR-028` only with the change that ships the new derivation.
-
 ## Consequences
 
 - **A one-stay file is not touched.** It keeps every planning day it has, and its key does not move. When its
   days are next worked out, these can differ: a time nobody gave shows as a gap where the line waited; the leg
-  home is called by its way of travelling; dates or names typed on the one stay are read, so a day can show no
-  check-in or check-out where they do not start and end with the trip, or name some of the group; and what
+  home is called by its way of travelling; dates or names typed with the one stay's lines are read, so a day can
+  show no check-in or check-out where they do not start and end with the trip, or name some of the group; and what
   Decision 1 calls not readable, such as a line answered twice or a lone `### Stay 2`, stops both lines and is
   named. Elsewhere, the plan's overview says `Changes of lodging: 0`, the validator warns where the plan
   sleeps the group at another place than the file, an interview asks once about a further stay, and a flight
   counts as booked once the person says it is.
-- **An interview writes a further stay's lines together,** once the last is answered, and drops them if the
-  person stops before that.
 - **A leg on file no longer shows that something is booked.** A reader goes by its words instead.
 - **`Who stays here:` puts names where an erasure only reports today.** The erase table must reach it
   **before any file can hold one**, or an erased name stays in a file the site is built from.
 - **Couplings.** The template, the field table, the region reference, the write-ownership row, the verb and
-  the script move together. The test that reads `ADR-028` § *Decision* 3 as its standard then reads
-  Decision 3 here.
+  the script move together.
 - **What a rule on lodging changes can read.** Rule 5 gives the change and its two stays; `Stay dates:` its
   dates; `Why this stay:`, on the stay moved to, the reason and who chose it. The driving time between two
   stays is worked out from their `Address:` lines.
@@ -312,7 +311,7 @@ The notes go into `ADR-028` only with the change that ships the new derivation.
   here:` looks the same, and passing it over would show a wrong time.
 - **Accepted: a night when the whole group splits, everyone named, counts as no change of lodging.**
 - **Accepted: a trip that declares approvers, and whose file lacks the planning days, still waits for its
-  times** before it can be published. A trip made from the template has the block from its first day.
+  times** before it can be published.
 
 **Not decided here:** when a change of lodging is worth making; where a trip says it means to move, before
 any stay is recorded; and how the transport brief serves a group that arrives by car. In no

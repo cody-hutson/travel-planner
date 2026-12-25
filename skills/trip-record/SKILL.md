@@ -2061,7 +2061,8 @@ restates neither.
   letter after the highest in the file. Where the file has no `### Additional stays` heading, it goes in with
   the first block, directly before `### Transit Access [ENRICH]`. No stay is re-lettered or moved. Where the
   trip's one stay stands under a heading of its own, such as `### Stay 1`, say so and take that heading out in
-  the same act, so that its lines are Stay A's.
+  the same act, so that its lines are Stay A's. On Stay A, `Stay dates:`, `Who stays here:` and `Why this stay:`
+  go above its other lines, in the order the form of a further stay has.
 - **A place only being weighed** ("we might", "or maybe"), for nights a stay already covers, is noted under
   `## Notes for All Agents`, and no block is written. Weighed for nights no stay covers, it is a stay, with
   that said on `Booking status:`. A place they say they will sleep at, have booked or are moving to is a
@@ -2110,10 +2111,11 @@ not listed needs no words.
 | A name that is not in the roster | *Robbie, at Stay D, is not in the roster, so nobody is placed there.* |
 | A leg with a day and no time, or a check-in or check-out time not given, on the first or last day | *The check-out time of Stay C is not known yet, so the last day shows a gap for it.* |
 | Several group stays, one with no dates | *Stay C has no dates, so the first and last day show a gap for the check-in and the check-out.* |
-| A time or dates nobody can read | Rule 21's report, naming the label and its stay: *`Stay dates:` of Stay B*. Dates of a trip's one stay stop no line: *I can't read `Stay dates:`, so the days go by the one hotel* |
+| A time or dates nobody can read | Rule 21's report, naming the label and its stay: *`Stay dates:` of Stay B*. Dates of a trip's one stay, given once, stop no line: *I can't read `Stay dates:`, so the days go by the one hotel* |
 | A leg home called a `flight` that is plainly none, by how its line opens | *The leg home opens `Taxi:`, so the last day calls it a flight. Tell me if I should write it as a drive.* |
 | A further stay nobody can read, or a line that is not the template's | The heading or the line, and its line number: *`#### Stay b`, line 84, cannot be read as a stay, so the first and last day were not worked out* |
-| Dates or names on Stay A's lines that, by the template's note, may be another place's | The line, its number and the one step: *`Stay dates:`, line 64, under `### Second hotel`, may be about another place, so the first and last day were not worked out. If it is about the same hotel, move it up, directly above the hotel's name. If it is another place, tell `/trip-record fact` about it.* Once the person says which, this verb does it: the line moves, or the place becomes a further stay and the lines typed for it go, echoed first |
+| On a trip with several stays, dates or names that, by the template's note, do not stand with Stay A's other lines | The line, its number and the one step: *`Stay dates:`, line 64, does not stand with Stay A's other lines and may be about another place, so the first and last day were not worked out. If it is about Stay A, move it up, above Stay A's other lines, or take it off where one stands there already. If it is another place, tell `/trip-record fact` about it.* Once the person says which, this verb does it: the line moves or goes, or the place becomes a further stay and the lines typed for it go, echoed first |
+| The same on a trip with one stay | *I passed over `Stay dates:`, line 64, because it does not stand with the hotel's other lines. Tell me if it is about the hotel, or about another place.* It stops nothing. Once the person says which, do as in the row above |
 | A place noted as one being weighed | *Stay A already covers those nights, so I noted this place as one you are weighing.* |
 | Stays taken out | The letter and place of each |
 
