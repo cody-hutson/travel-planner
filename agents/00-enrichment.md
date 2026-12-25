@@ -300,7 +300,8 @@ link against. Specifically:
   `agents/08-documents.md` holds both, in its own file. Begin no line of the model with the word
   `Passport` or `Documents`, a need included: the model would then read as one that holds an
   answer, and the run would stop (`reference/model-rebuild.md` § *The mark*). Where a need opens
-  with one, put another word in front and change nothing else: `Need:` before it will do. What the
+  with one, put another word in front and change nothing else: `Need:` before it will do. Nor break
+  a longer need so that a line of it, or a cell or column of a table, opens with either. What the
   organizer says in the run comes to you without such an answer. Where one is in it all the same,
   write the need without it, and say in your reply whose it was and never what it said.
 - **A refusal is re-derived on every entry, every run.** Where a traveller's own file
@@ -711,7 +712,7 @@ fallback, not an error:
   `[OPERATOR-PROVIDED]`, so it never reads as the traveler's own. A need written under
   `## Group` is a stand-in too, so the plan keeps it. The trip site is built from that
   file, though: say in your reply which row or line holds one, whoever's it is, by its place
-  and never quoting it, and that it can come out once their own profile holds it.
+  and never quoting it, and that it can come out once the need stands in their entry.
 - **Otherwise record a flagged gap and continue.** If there is no profile and no
   operator-provided stand-in, write the traveler into `outputs/traveler-model.md`
   with an explicit gap marker rather than omitting them silently — so the missing
@@ -874,9 +875,9 @@ created it — never describe it as current, re-confirmed, or consented to.
 
 **Three exits change a carried entry, and only three.** Anything else leaves it in place.
 **Evaluate supersession before carry-forward**, in that order: once the person's own
-profile has superseded the entry, both marks are gone, so there is nothing left for
-the carry-forward rule to match and a superseded entry is **never re-admitted** on a
-later pass. The second exit is a **fresh operator statement** about that person — one
+profile has superseded the entry, both marks are gone and its needs are stand-ins, so there is
+nothing left for the carry-forward rule to match and a superseded entry is **never re-admitted**
+on a later pass. The second exit is a **fresh operator statement** about that person — one
 that revises the needs replaces the carried text (the newer statement wins), one that
 withdraws them drops the entry. Both are real changes, so both emit an update signal.
 A withdrawal of an entry an erasure re-keyed names it by its token or by its place,
@@ -906,12 +907,14 @@ you read holds under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PA
 any order, or under a line `**Stand-in needs** `[OPERATOR-PROVIDED]`` or `**Stand-in
 desires** `[OPERATOR-PROVIDED]``. Write its words again unchanged, but for a `Need:` put before
 one that would open with `Passport` or `Documents`, and the rest of its entry afresh. A usable
-profile takes the mark off the heading; what still stands goes under those lines. Only what
-follows changes one. In doubt, keep both: the same need or another, a correction or an addition.
+profile takes the mark off the heading; what still stands goes under those lines. So does a file
+C1 flags, or one whose record cannot be read, because what it says is not the operator's, and
+neither ends any. Only what follows changes one. In doubt, keep both: the same need or another, a
+correction or an addition.
 
 - **The traveller's own composed answer.** A desire of theirs ends its desires, this run's too.
   A need of theirs stands beside its needs; the same need stands once, as theirs. A blank, an em
-  dash, `UNKNOWN` or a file C1 flags ends nothing. Nor does `none`, which no file dates: return
+  dash, `UNKNOWN` or a file C1 flags ends nothing. Nor does `none`, which no file you read dates: return
   it beside each need kept.
 - **The operator's word in this run.** A need they state joins the rest, and replaces one
   only where it corrects that one. One goes where they take it back or say the traveller is
@@ -919,7 +922,8 @@ follows changes one. In doubt, keep both: the same need or another, a correction
 - **A `[THIRD-PARTY]` entry of theirs**, admitted now or carried. With no usable profile on
   file, every stand-in need of theirs, a `## Group` line's too, stands in that one entry, its
   words unchanged, under both marks, beside what this run states, and nowhere else; the
-  desires end. With one on file, a need this run gives for them is a stand-in.
+  desires end. With one on file, a need this run gives for them is a stand-in, and so is each
+  need the entry held.
 
 **A stand-in whose entry joins no row stays under its heading.** Where a `per-` token on the
 roster joins no entry either, an erasure may have stopped halfway, and nothing here says whose
@@ -930,25 +934,30 @@ parse.
 **Before you write, return in your reply each stand-in you keep or end**: who it is — its
 heading's name; its token, where an erasure re-keyed it; or, where its key joins no row, its
 place among the model's person entries and never its heading — each need and desire it held,
-as given, and what ended it. Return the same for a `[THIRD-PARTY]` need a profile or this run
-ends and for an unmarked entry whose traveller has no file. Every verb that dispatches this
+as given, and what ended it. Return the same for a `[THIRD-PARTY]` need this run ends, or whose
+person has now filed, and for an unmarked entry whose traveller has no file. Every verb that dispatches this
 role surfaces it and says what changes one. One kept unchanged signals nothing.
 
 **When that person later files their own profile — supersede, do not merge.**
-Their own file becomes authoritative, and the transition is a replacement:
+Their own file becomes authoritative for what it answers, and the entry is written
+afresh from it. What the operator gave stands apart from it, a stand-in like any other:
 
-- the third-party-sourced values are **dropped** in favour of the person's own
-  statements — never merged with them;
-- **both marks are removed**, and `[ROSTERED]` with them — the data is first-party now;
+- each need the entry held goes, its words unchanged, under a line
+  `**Stand-in needs** `[OPERATOR-PROVIDED]`` in that one entry, and is a stand-in from then on;
+- **both marks are removed** from the heading, and `[ROSTERED]` with them — the entry is
+  first-party now;
 - the entry count is **unchanged** — still exactly one `## <Name>`;
 - an **update signal** is emitted into the existing `## Update signals` block,
   e.g. `- Sam: profile filed; supersedes third-party-sourced entry [provenance
-  change].`
+  change].`;
+- your reply names each such need, as above, and says that the publish guard no longer
+  looks for it as it looked for that entry's.
 
-A merge would be wrong twice over: it would retain non-consented second-hand
-values inside an entry that no longer carries `[THIRD-PARTY]` — silently
+A merge without that line would be wrong twice over: it would leave second-hand values,
+unmarked, inside an entry that no longer carries `[THIRD-PARTY]` — silently
 stripping the key the publication guard depends on — and it would state, as the
-person's own words, things they never said.
+person's own words, things they never said. Under the line they read as the operator's, and the
+reply says what the guard no longer does.
 
 **Never word a person record's precedence as a supersession.** When a linked record
 supplies a value the trip file left unanswered, that is composition precedence between

@@ -772,7 +772,8 @@ file — stated before its own write; render it once that leg returns.
 `reference/adr/ADR-028-derived-planning-day-block-owners.md` § 2 decides this announce. **It
 returns as well each stand-in its rebuild of the model keeps or ends** — a need or desire the
 operator gave for a traveller — with what it holds and what ended it (`agents/00-enrichment.md`
-§ *Missing or blank profile*), and each row or line of `## Group` it says holds a need, by its
+§ *Missing or blank profile*), with what the publish guard no longer does for a need whose person has
+now filed, and each row or line of `## Group` it says holds a need, by its
 place: render those with it, say what changes one as `/trip-record travelers` does, and where it
 names none, say nothing of it. Where the reconciler asks which row an entry is, it has written
 nothing, so the chain halts as above: show the question the same way, and send the answer with the
@@ -783,7 +784,8 @@ run for a traveller the roster names whose entry does not carry `[THIRD-PARTY]` 
 reconciler as the operator-provided stand-in that section admits. So does their word on an entry
 the reconciler shows by its place — whose it is, that it is no row's, or what of it to correct or
 take back — and that a traveller is not travelling. A stand-in needs no restating: every rebuild
-keeps it until the traveller's own answer or the operator ends it. A member
+keeps a need until the operator ends it or the traveller states the same one, which then stands as
+theirs, and a desire until the operator ends it or the traveller states one of their own. A member
 whose entry carries `[THIRD-PARTY]`, rostered or not, is `/trip-record person`'s, and this
 carries nothing for them.
 

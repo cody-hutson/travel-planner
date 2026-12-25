@@ -71,7 +71,8 @@ and it gains no documents file.
    on only with both: that reply, and `current`. Otherwise dispatch nothing that plans, on any verb.
    Show the reply or the message, and tell the organizer what is not taken in: what they said in this
    run, and whatever changed in a form since the last rebuild. Where the message names a line that is a
-   need, the remedy is one word in front of it, in the form it came from. A run nobody can answer ends
+   need, the remedy is one word in front of it, in the form it came from, or, for a need the organizer gave,
+   the same need said again in this run in other words. A run nobody can answer ends
    there too.
 
 **A step that is told to stop has changed nothing before step 2**, and nothing the plan reads

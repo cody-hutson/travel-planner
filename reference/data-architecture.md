@@ -1060,12 +1060,13 @@ the last two has a source file to be re-derived from**, so for those entries thi
 a projection of an authoritative input — it is the only surviving record of one.
 
 **A rebuild keeps what the operator said in both, and each ends in its own way.** It **keeps** the
-needs and desires of the `operator-provided-only` entry until the traveller's own answer or the
-operator ends them, on a marked line once a filed form makes the entry `first-party`, naming each
-one kept or ended before its write, as `reference/adr/ADR-049-what-a-rebuild-owes.md` Decision 1
-asks of a unit no input can rebuild
-(`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`); and it **carries the `both-marks` entry
-forward verbatim**. `agents/00-enrichment.md` § *Missing or blank profile* states both. So a rebuild
+needs and desires of the `operator-provided-only` entry, a need until the operator ends it or the
+traveller states the same one, and a desire until the operator does or the traveller states one of
+their own, on a marked line once a filed form makes the entry `first-party`, and its reply names
+each one kept or ended (`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`;
+`reference/adr/ADR-049-what-a-rebuild-owes.md` Decision 1, of a unit no input can rebuild); and it
+**carries the `both-marks` entry forward verbatim** until that person files, when its needs are kept
+on such a line too. `agents/00-enrichment.md` § *Missing or blank profile* states both. So a rebuild
 run in place of an erasure would write the name back with the need. The freeze rule holds that
 substituting rather than regenerating is the whole of it. **The classification is unchanged**, exactly as `CLAUDE.md` § *Output Versioning*
 already says of this same artifact: the exception is per entry rather than per class, and it

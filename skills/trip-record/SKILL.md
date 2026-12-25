@@ -1306,14 +1306,15 @@ Once the reconcile returns, render what its rebuild did not keep, and carry the 
 
 **A need the operator had already given for them as a traveller joins this entry**, whether a row
 still names them or not: it keeps its words, beside the needs given now, and takes both marks, so
-nothing has to be said again and no need of theirs stands without `[THIRD-PARTY]`. Where one is
+nothing has to be said again, and until they file no need of theirs in the model stands without
+`[THIRD-PARTY]`. Where one is
 held, the user's word that they will never file is enough to run this verb, with no new need given.
 A desire given for them ends, because this entry holds needs only, and the reconcile returns it to
 be shown.
 **Where a usable profile of theirs is on file, they are a traveller and not such a member**: the
-reconciler keeps a need given here in their own entry as the operator's stand-in, marked
-`[OPERATOR-PROVIDED]` alone, and this verb says that it did, and that the publish guard does not
-look for such a need as it looks for this entry's.
+reconciler keeps a need given here, and each need this entry held before they filed, in their own
+entry as the operator's stand-in, marked `[OPERATOR-PROVIDED]` alone. This verb says that it did,
+and that the publish guard does not look for such a need as it looks for this entry's.
 
 **The total — once the reconcile has recorded them.** When the reconcile returns having written
 `outputs/traveler-model.md`, apply `## group [<name>]`'s reconciliation table to
@@ -1413,7 +1414,8 @@ nothing was replaced, and say that instead.
 `reference/adr/ADR-028-derived-planning-day-block-owners.md` § 2 decides this announce. **It returns
 as well each stand-in its rebuild of `outputs/traveler-model.md` keeps or ends** — a need or desire
 the operator gave for a traveller — with what it holds and what ended it
-(`agents/00-enrichment.md` § *Missing or blank profile*), and each row or line of `## Group` it
+(`agents/00-enrichment.md` § *Missing or blank profile*), with what the publish guard no longer does
+for a need whose person has now filed, and each row or line of `## Group` it
 says holds a need, by its place: render those beside it, and where it names none, render nothing
 for it. In a run nobody can answer this is a report and adds no stop
 (`reference/adr/ADR-049-what-a-rebuild-owes.md` Decision 4). **Say with it what changes one:** the
@@ -1428,7 +1430,8 @@ takes back in this run for a traveller the roster names whose entry does not car
 goes to the reconciler as the operator-provided stand-in that section admits. So does their word on
 an entry the reconciler shows by its place — whose it is, that it is no row's, or what of it to
 correct or take back — and that a traveller is not travelling. A stand-in needs no restating: every
-rebuild keeps it until the traveller's own answer or the operator ends it. A member whose entry carries
+rebuild keeps a need until the operator ends it or the traveller states the same one, which then
+stands as theirs, and a desire until the operator ends it or the traveller states one of their own. A member whose entry carries
 `[THIRD-PARTY]`, rostered or not, is `## person`'s, and this carries nothing for them.
 
 **Render the `## Update signals` block enrichment produced, then name the next verb by signal class
@@ -1626,7 +1629,7 @@ opens no traveller file: `/trip-record person <name>` for a party member recorde
 whether or not a row names them; `/trip-record profile <name>` for a traveller who has filed a
 profile; and `/trip-record travelers` for one who has not, or where the need is the user's word and not
 the traveller's, whose dispatch carries the need to the traveller model as the operator's
-stand-in, which every rebuild keeps.
+stand-in, which a rebuild keeps.
 
 **The roster's two columns are found by what they hold, never by their header.** The **person
 column** is the table's first column: it holds each traveller's display name, the name authority,
@@ -1809,13 +1812,13 @@ leave every count in the
 act that removes their row. Say so before the echo: their entry goes with the row — where the report
 said they still travel, the confirmed answer that they are leaving is what decides it — and
 `/trip-record person <name>` with their needs re-admits them. For a stand-in, say before the echo
-that each need and desire the report showed for them goes with the row and is kept in no file, and
+that each need and desire the report showed for them leaves the model with the row, and
 that `/trip-record travelers` takes it again if they come back. **A row that comes off as a
 duplicate or an error carries no such statement**: a stand-in under it stays, and where no other
 row shares its key, say to tell `/trip-record travelers` which row its entry is. **Where the report names their row as
 the stale half, and so says they still travel, and the user says they are leaving, ask once more
-before the echo**, naming what the carry deletes — their entry, and the needs recorded for them, go
-with the row and are kept in no file — and carry the statement only on a confirmed answer, otherwise
+before the echo**, naming what the carry deletes — their entry, and the needs recorded in it, leave
+the model with the row — and carry the statement only on a confirmed answer, otherwise
 treating the row as the stale row; a pending report says nothing about travel, so a pending
 departure keeps the notice alone. **Echo the whole row verbatim before writing** — the removed bytes
 survive in the transcript, which is what standing rule 2's bound asks of a write that will not
@@ -2013,7 +2016,7 @@ each has one disposition.
   not travelling to the reconcile it runs once the row is off, which drops their entry, so they
   leave every count in that act — though where the
   reconciler's report says they still travel, this verb asks once more, naming that their entry, and
-  the needs recorded for them, go with the row and are kept in no file, and carries the statement
+  the needs recorded in it, leave the model with the row, and carries the statement
   only on a confirmed answer, the row otherwise coming off as the stale row does; where that
   reconcile does not complete, the act says so and names their withdrawal through
   `## person <name>`, and until it runs their entry stands and re-enters the outside-roster count at
@@ -2022,7 +2025,7 @@ each has one disposition.
   unfilled** — they filed, and the standing is over. Where the roster does not already name them,
   add their row here first; `/trip-record travelers`, named above for after any roster change, then
   reconciles: the profile supersedes the entry (`agents/00-enrichment.md`, *supersede, do not
-  merge*), and they are a traveller like any other. The table leaves the total alone where it
+  merge*), its needs stay as the operator's stand-ins, and they are a traveller like any other. The table leaves the total alone where it
   already counts them and asks where it does not — and until that reconcile runs, their entry still
   counts them outside the roster, so the asking row names the reconcile rather than a new total. In
   this state a row is never stale.

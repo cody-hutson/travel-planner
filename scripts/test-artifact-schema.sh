@@ -40871,9 +40871,9 @@ fi
 #
 # A traveller with no profile whose needs the operator relayed is held in the traveller model as
 # an entry marked `[OPERATOR-PROVIDED]` alone, and nothing else holds what the operator gave.
-# reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md decides that every rebuild keeps it until the
-# traveller's own answer or the operator ends it, and says what it kept and what it ended. This
-# group grades what a tree of files can show of that:
+# reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md decides that every rebuild keeps a need until
+# the operator ends it or the traveller states the same one, and a desire until the operator does or
+# the traveller states one of their own, and says what it kept and what it ended. This group grades what a tree of files can show of that:
 #
 #   OP1   the reconciler's prompt states the rule — keep each stand-in on every pass, change one only
 #         on what it lists, return each before its write, citing ADR-069 — and names the entry by its
@@ -40899,6 +40899,14 @@ fi
 #         the verb that carries it. The rule is read off those sentences and applied to a stand-in on
 #         a tracked fixture; the old drop sentences stand nowhere, and planted back they turn the
 #         card's case to a drop.
+#   OP7   nothing else is said of a stand-in: every sentence that names one, in the reconciler, the
+#         rebuild's steps, the two verbs' files, the hub and the validator, and every sentence of the
+#         rule's own paragraphs, is one that was read against ADR-069 and registered by its number. A
+#         sentence added, changed or lost is red. OP7-RULE, OP7-HUB and OP7-VAL pin the rule's opening
+#         sentence to its full stop, and the clause by which the hub and the validator each read one.
+#   OP8   the six places that say in one sentence how long a stand-in lasts say both halves of it: a
+#         need ends on the operator's word alone, and the same need, once the traveller states it,
+#         stands as theirs. None of them says that a traveller's answer ends one.
 #   OP-U1 regression pin: the `[THIRD-PARTY]` carry-forward bullet stands, exactly once.
 #   OP-U2 regression pin: the `PROFILE MISSING` marker sentence and the flagged-gap marker stand,
 #         exactly once each.
@@ -41099,7 +41107,8 @@ op_pins 'OP1' 'the reconciler keeps each stand-in on every rebuild, and returns 
   'with the entries § *Missing or blank profile* has you name' \
   'never its heading' \
   'each need and desire it held' \
-  'Return the same for a `[THIRD-PARTY]` need a profile or this run ends and for an unmarked entry whose traveller has no file'
+  'Return the same for a `[THIRD-PARTY]` need this run ends, or whose person has now filed, and for an unmarked entry whose traveller has no file' \
+  'says that the publish guard no longer looks for it as it looked for that entry'"'"'s'
 OP_PINS_XBAD=""; OP_PINS_XMISS=""; OP_PINS_XSAY=""
 
 # ── OP-U1 and OP-U2 — regression pins of text a change to this rule must leave standing.
@@ -41489,7 +41498,8 @@ OP2_OWNP=(
   'changing|what changes one'
   'asking|Where the reconciler asks which row an entry is, it has written nothing'
   'taking-back|states, corrects or takes back in this run'
-  'no-restating|A stand-in needs no restating: every rebuild keeps it until the traveller'"'"'s own answer or the operator ends it'
+  'no-restating|A stand-in needs no restating: every rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'guard|with what the publish guard no longer does for a need whose person has now filed'
 )
 # The two sentence limbs each OWN region carries (Dev Testing F-19): <limb>|<the condition the
 # sentence carries>|<what that sentence then says>. "nothing" is what both render homes say at the
@@ -41554,7 +41564,7 @@ op2_assert() {   # op2_assert <root> — exactly one verdict
   if [ "$na" -lt 1 ] || [ -z "$cl" ]; then
     FAIL "OP2: measured nothing — OP0 admitted $na verb(s) and the classifier returned $(LC_ALL=C awk 'NF { n++ } END { print n + 0 }' <<<"$cl") line(s). A render check over no dispatching verb proves nothing"
   elif [ "$no" -lt 1 ] || [ "$nn" -ne 0 ] || [ "$nu" -ne 0 ] || [ -n "$ownbad" ]; then
-    FAIL "OP2: not every verb that dispatches the reconciler renders the naming — of $na admitted: OWN $no ($(op_cls "$cl" OWN)), CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), NEITHER $nn ($(op_cls "$cl" NEITHER)), UNRESOLVED $nu ($(op_cls "$cl" UNRESOLVED)); OWN regions missing a clause the return owes (names-none, no-stop, content, changing, asking, taking-back, no-restating):${ownbad:- none}. Each must carry the naming, its content and the stand-in, or cite one that does in a sentence carrying the obligation's own words"
+    FAIL "OP2: not every verb that dispatches the reconciler renders the naming — of $na admitted: OWN $no ($(op_cls "$cl" OWN)), CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), NEITHER $nn ($(op_cls "$cl" NEITHER)), UNRESOLVED $nu ($(op_cls "$cl" UNRESOLVED)); OWN regions missing a clause the return owes (names-none, no-stop, content, changing, asking, taking-back, no-restating, guard):${ownbad:- none}. Each must carry the naming, its content and the stand-in, or cite one that does in a sentence carrying the obligation's own words"
   elif [ "$ctl_a_ok" -ne 1 ] || [ -n "$rev_bad" ] || [ -n "$ownctl" ]; then
     FAIL "OP2: BROKEN PROBE — the naming stripped from a copy of § \`${cv:-<none cited>}\` read NEITHER/UNRESOLVED '${ctl_a:-not run}' (must be that region NEITHER and every region citing it UNRESOLVED), reverting a citing region's own change alone did not turn exactly that one region NEITHER:${rev_bad:- none}, and a content phrase stripped from a copy of § \`${v1:-<no OWN region>}\`, or a sentence limb's phrase stripped from inside its sentence there, did not drop its count by exactly 1:${ownctl:- none}. Until each fires, the verdict above is the instrument's"
   else
@@ -41654,19 +41664,22 @@ OP6_CASES=(
   'files-and-their-form-replaces-the-entry|kept|A usable profile takes the mark off the heading; what still stands goes under those lines'
   'states-another-need|kept|A need of theirs stands beside its needs'
   'the-same-need-or-another|kept|In doubt, keep both: the same need or another, a correction or an addition'
-  'answers-none|kept|Nor does `none`, which no file dates: return it beside each need kept'
+  'answers-none|kept|Nor does `none`, which no file you read dates: return it beside each need kept'
   'states-a-desire|ended|A desire of theirs ends its desires'
   'operator-adds|kept|A need they state joins the rest'
   'operator-takes-back|ended|One goes where they take it back'
   'recorded-as-a-party-member|kept|every stand-in need of theirs, a `## Group` line'"'"'s too, stands in that one entry, its words unchanged, under both marks'
   'desires-of-a-party-member|ended|and nowhere else; the desires end'
   'given-through-person-after-filing|kept|a need this run gives for them is a stand-in'
+  'never-to-file-and-files-after-all|kept|and so is each need the entry held'
+  'their-entry-is-written-afresh|kept|each need the entry held goes, its words unchanged, under a line `**Stand-in needs** `[OPERATOR-PROVIDED]`` in that one entry'
+  'files-under-a-name-that-does-not-match|kept|or one whose record cannot be read, because what it says is not the operator'"'"'s, and neither ends any'
   'joins-no-row|kept|A stand-in whose entry joins no row stays under its heading'
   'a-token-joins-no-entry-either|kept|write nothing, show each such entry as below, and ask'
   'cannot-be-parsed|kept|Copy whole an entry you cannot parse'
   'leaves-through-group|ended|or the report shows a stand-in of theirs (§ `travelers`), this verb carries the statement that they are not travelling'
   'leaves-and-the-second-run|ended|or the person leaving is recorded there or holds a stand-in, run that reconcile once more'
-  'shown-before-the-row-goes|ended|say before the echo that each need and desire the report showed for them goes with the row'
+  'shown-before-the-row-goes|ended|say before the echo that each need and desire the report showed for them leaves the model with the row'
   'row-was-a-duplicate|kept|duplicate or an error carries no such statement**: a stand-in under it stays'
   'recorded-with-no-new-need|kept|word that they will never file is enough to run this verb'
 )
@@ -41676,6 +41689,7 @@ OP6_OLD=(
   'nor replaces with a usable profile'
   'only entry its rebuild of the model drops'
   'which is how restating them keeps their entry'
+  'the third-party-sourced values are **dropped** in favour of the person'"'"'s own statements'
 )
 OP6_W="$ROOT/examples/data-architecture-demo/outputs/traveler-model.md"
 op_keep() {   # op_keep <folded section> <folded texts the old drop may stand in> -> <case> <kept|ended> per line
@@ -41726,6 +41740,116 @@ $(op_sec "$cmd" '## person <')")"
 }
 op6_assert "$ROOT"
 md_flips op_keep 'OP6' op6_assert "$ROOT"
+
+# ── OP7 — nothing else is said of a stand-in (#2725). OP6 finds the clauses that keep one; it cannot
+# see a new sentence, in words of its own, that ends one. No suite can tell what a sentence means, so
+# each sentence that names a stand-in was read against ADR-069 once and stands here by its number, and
+# with them each sentence of the reconciler's own paragraphs on one, whatever it names. Where this is
+# red it prints the sentence and its number: read it against that record. If it ends a need on
+# anything but the operator's word, the sentence is wrong. If it is right, put its number in.
+# MUST-FIRE CONTROLS, on copies: a sentence that ends one, planted in each of three places and once
+# with no name for it; the opening sentence going on with an exception; the hub's and the validator's
+# clause lost. Each must be seen, and as one sentence new or one gone.
+#   <file>|<the number of each sentence, in order>
+OP7_READ=(
+  'agents/00-enrichment.md|2374709308 940469647 3628470552 4006607790 3671817063 1508414006 2151359281 3757387071 360084253 653584517 3772603803 117007521 3168673386 3879945264 66217871 1102442997 3945306781 2578496569 894538929 922466984 957256405 3861646425 3348389343 3094191852 2212684810 1173781940 3756346791 4167783654 2009684236 2860042675 797814581 1476968650 602193856 2040001736 1800910326 221111475 1231252242 3388160049 3980176505 1856147586 3243890585 735432280 172233955 1259225216 655286149 4203764619 3890896569'
+  'reference/model-rebuild.md|3195600632 2374072651'
+  'skills/trip/SKILL.md|2950464481 2008623785 3082605430 157552482 384276766 2192449342'
+  'skills/trip-record/SKILL.md|3131842344 2697283171 3131842344 1441826188 4161827093 3939933066 787681798 3131842344 1050591612 3082605430 157552482 126975561 3131842344 2059022828 3065779799 3506521647 2982392370 191847294 4284934913 3261596116 1706715897 3377217081 2993599970 361199920 291684974 501142684 2213969898 3985467859 2914900563 1509533159'
+  'agents/05-hub-planner.md|2094070797'
+  'agents/06-validator.md|4128493235'
+)
+# <file>|<what stands there, or nothing to add at the end>|<what is put in its place>|<what must be seen: + new, - gone>
+OP7_PLANTS=(
+  'agents/00-enrichment.md|| A stand-in of a traveller this run is not about is left out of the model you write; say so.|+'
+  'agents/00-enrichment.md|| Where the trip form answers `none`, their stand-in needs end.|+'
+  'agents/00-enrichment.md|Copy whole an entry you cannot|Theirs go with the run that names another. Copy whole an entry you cannot|+'
+  'agents/00-enrichment.md|`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`).|`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`), but not where the run records a refusal.|+-'
+  'reference/model-rebuild.md|| A stand-in is not carried from the outgoing model.|+'
+  'agents/05-hub-planner.md|, those under a `**Stand-in needs**` or `**Stand-in desires**` line included||-'
+  'agents/06-validator.md|, one under a `**Stand-in needs**` line included||-'
+)
+op7_nums() {   # op7_nums <text> -> <number>\t<sentence>, one line each
+  local s
+  while IFS= read -r s; do
+    [ -z "$s" ] || printf '%s\t%s\n' "$(cksum <<<"$s" | LC_ALL=C awk '{ print $1 }')" "$s"
+  done <<<"$(LC_ALL=C awk '
+    index($0, "**A stand-in is kept on every pass") { on = 1 }
+    index($0, "**Never word a person record") { on = 0 }
+    on || tolower($0) ~ /stand-in/' <<<"$(op_sents "$1")")"
+}
+op7_diff() {   # op7_diff <text> <numbers> -> + <number>\t<sentence> for each that is not among them, - <number> for each that is gone
+  OP_R="$2" LC_ALL=C awk -F'\t' '
+    BEGIN { n = split(ENVIRON["OP_R"], r, " "); for (i = 1; i <= n; i++) left[r[i]]++ }
+    NF { if (left[$1] > 0) left[$1]--; else print "+ " $0 }
+    END { for (i = 1; i <= n; i++) if (left[r[i]] > 0) { print "- " r[i]; left[r[i]]-- } }' <<<"$(op7_nums "$1")"
+}
+op7_assert() {   # op7_assert <root> — exactly one verdict
+  local x f t d n=0 bad="" ctl="" was now see got
+  for x in "${OP7_READ[@]}"; do
+    f="${x%%|*}"; t="$(cat "$1/$f" 2>/dev/null)"
+    d="$(op7_diff "$t" "${x#*|}")"
+    [ -z "$d" ] || bad="$bad [$f: $(tr '\n\t' '  ' <<<"$d")]"
+    n=$((n + $(LC_ALL=C awk 'NF { c++ } END { print c + 0 }' <<<"$(op7_nums "$t")")))
+  done
+  for x in "${OP7_PLANTS[@]}"; do
+    IFS='|' read -r f was now see <<<"$x"
+    t="$(op_fold "$(cat "$1/$f" 2>/dev/null)")"
+    got="$(op7_nums "$t" | LC_ALL=C awk -F'\t' '{ printf "%s ", $1 }')"
+    if [ -z "$was" ]; then d="$t$now"; else d="$(er_sub1 "$t" "$was" "$now")"; fi
+    d="$(op7_diff "$d" "$got" | LC_ALL=C awk '/^[+-] / { s = s substr($0, 1, 1) } END { print s }')"
+    case "$see:$d" in +:+|-:-|-:+-|+-:+-) ;; *) ctl="$ctl [$f, '${now:-$was}': saw '$d']" ;; esac
+  done
+  if [ "$n" -lt 40 ]; then
+    FAIL "OP7: measured nothing — $n sentence(s) were read in ${#OP7_READ[@]} file(s), and 40 or more name a stand-in"
+  elif [ -n "$ctl" ]; then
+    FAIL "OP7: BROKEN PROBE — a sentence planted in a copy, or a clause taken out of one, was not seen as one sentence new or gone:$ctl"
+  elif [ -n "$bad" ]; then
+    FAIL "OP7: a sentence that names a stand-in is not among those read against reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md (+, with its number), or one that was is gone (-). Read each against that record, which ends a need on the operator's word alone, then put its number in OP7_READ or take it out:$bad"
+  else
+    PASS "OP7: each of the $n sentences that name a stand-in, or stand in the rule's own paragraphs, in ${#OP7_READ[@]} files is one that was read against ADR-069. CONTROL: ${#OP7_PLANTS[@]} of ${#OP7_PLANTS[@]} plants are seen, a sentence that drops one for another's run, for a \`none\` and in a rebuild among them, and the hub's and the validator's clause when it is lost"
+  fi
+}
+op7_assert "$ROOT"
+md_flips op7_nums 'OP7' op7_assert "$ROOT"
+op_pins 'OP7-RULE' 'the rule that keeps a stand-in has no exception in its own sentence' "$OP_ENR" \
+  '**A stand-in is kept on every pass, whoever the run is about** (`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`). It is each need and desire the model you read holds'
+op_pins 'OP7-HUB' 'the hub plans for a need or a desire under the marked line' "$OP_HUB" \
+  'each traveler'"'"'s needs and desires, those under a `**Stand-in needs**` or `**Stand-in desires**` line included'
+op_pins 'OP7-VAL' 'the validator grades a need under the marked line' "$OP_VAL" \
+  'For every traveler need in `outputs/traveler-model.md`, one under a `**Stand-in needs**` line included'
+
+# ── OP8 — how long a stand-in lasts, in the six places that say it in one sentence (#2725). A need
+# ends on the operator's word and on nothing else, and where the traveller states the same need it
+# stands as theirs from then on; a desire ends on that word, or on one of the traveller's own. MUST-FIRE CONTROLS, on copies: each sentence stripped is missed, and the old
+# claim planted is found.
+#   <file>|<what it says>
+OP8_SAID=(
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|stays in the traveller model until the organizer ends it, or the traveller states the same need or a desire of their own'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|**2 — A need ends on the organizer'"'"'s word alone; where the traveller states the same need, it stands as theirs from then on. A desire ends on that word, or on a desire of the traveller'"'"'s own.**'
+  'skills/trip-record/SKILL.md|every rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'skills/trip/SKILL.md|every rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'CLAUDE.md|kept by every rebuild, a need until the operator ends it or the traveller states the same one, and a desire until the operator does or the traveller states one'
+  'reference/data-architecture.md|a need until the operator ends it or the traveller states the same one, and a desire until the operator does or the traveller states one of their own'
+)
+OP8_OLD=( 'own answer or the operator ends' 'own answer or the organizer'"'"'s word ends' )
+op8_assert() {   # op8_assert <root> — exactly one verdict
+  local x f a t o n=0 bad="" ctl=""
+  for x in "${OP8_SAID[@]}"; do
+    f="${x%%|*}"; a="${x#*|}"; t="$(op_fold "$(cat "$1/$f" 2>/dev/null)")"; n=$((n + 1))
+    [ "$(op_cnt "$t" "$a")" -eq 1 ] || bad="$bad [$f does not say it once]"
+    [ "$(op_cnt "$(er_sub1 "$t" "$a" '')" "$a")" -eq 0 ] || ctl="$ctl [$f: stripped, it is still found]"
+    for o in "${OP8_OLD[@]}"; do
+      [ "$(op_cnt "$t" "$o")" -eq 0 ] || bad="$bad [$f says '$o' them]"
+      [ "$(op_cnt "$t $o" "$o")" -ge 1 ] || ctl="$ctl [$f: '$o' planted is not found]"
+    done
+  done
+  if [ -n "$ctl" ]; then FAIL "OP8: BROKEN PROBE —$ctl"
+  elif [ -n "$bad" ]; then FAIL "OP8: a place that says how long a stand-in lasts does not say both halves of it, or says that a traveller's answer ends a need:$bad"
+  else PASS "OP8: each of the $n places that say in one sentence how long a stand-in lasts says that a need ends on the operator's word, or stands as the traveller's own once they state the same one, and a desire on that word or on one of theirs, and none says that a traveller's answer ends both. CONTROL: each sentence stripped from a copy is missed, and each of ${#OP8_OLD[@]} wordings of the old claim planted in one is found"; fi
+}
+op8_assert "$ROOT"
+md_flips op_fold 'OP8' op8_assert "$ROOT"
 
 # ══════════════════════════════════════════════════════════════════
 # Group TW — the trip window's recompute rule, its declaration and its writer (#1520).

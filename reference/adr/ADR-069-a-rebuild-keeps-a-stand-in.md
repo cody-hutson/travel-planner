@@ -1,4 +1,4 @@
-# ADR-069: A rebuild keeps a stand-in — a need the organizer gave for a traveller stays in the traveller model until the organizer ends it, a desire until the traveller states their own, and every rebuild says what it kept and what it ended, superseding ADR-061 Decision 4 in part
+# ADR-069: A rebuild keeps a stand-in — what the organizer gave for a traveller stays in the traveller model until the organizer ends it, or the traveller states the same need or a desire of their own, and every rebuild says what it kept and what it ended, superseding ADR-061 Decision 4 in part
 
 - **Status:** Proposed
 - **Deciders:** repo maintainer
@@ -10,15 +10,15 @@
   step that writes that file. The *organizer* is the operator, speaking for the group.
 - **What this record is.** A decision about how long a stand-in lasts, what ends it, and what a
   rebuild says about it.
-- **What this record is not.** It does not change how a `[THIRD-PARTY]` entry is carried, kept out of
-  the site or ended, which `ADR-006` and `ADR-012` govern. It says only what a stand-in becomes when its
-  person is recorded as one. It decides nothing about what an erasure removes. It builds nothing: the
+- **What this record is not.** It does not change how a `[THIRD-PARTY]` entry is carried or kept out of
+  the site, which `ADR-006` and `ADR-012` govern. It says what a stand-in becomes when its person is
+  recorded as one, and what becomes of that entry's needs when its person files. It decides nothing about what an erasure removes. It builds nothing: the
   exact text a step follows is in `agents/00-enrichment.md` § *Missing or blank profile*.
 
 ## Context
 
-A stand-in has one home. The organizer says it in a conversation, a step writes it into the traveller
-model, and no other file holds it. The model is written whole each time, from the travellers' forms.
+The organizer says a stand-in in a conversation, a step writes it into the traveller model, and often no
+other file holds it. The model is written whole each time, from the travellers' forms and saved records.
 A stand-in has no form, so each rebuild dropped it unless the organizer said it again in that run.
 
 Seven verbs start a rebuild, and most are run for some other reason. Recording that one traveller
@@ -73,21 +73,23 @@ marks, needs and desires, and name a stand-in without carrying it. Its reason fo
 ## Decision
 
 **1 — A rebuild keeps every stand-in, whoever the run is about.** Its words are written again
-unchanged, but for one thing: a line that would open with the word `Passport` or `Documents` gets
-`Need:` in front, because a line that opens with either marks a model that may hold such an answer. No
-verb and no run is an exception, and the organizer does not have to say it again.
+unchanged, but for one thing: a line of it, the first or a later one, that would open with the word
+`Passport` or `Documents` gets `Need:` in front, because a line that opens with either marks a model that
+may hold such an answer. No verb and no run is an exception. The organizer says again only what
+Decision 6 leaves behind.
 
-**2 — The traveller's own answer or the organizer's word ends one, and nothing else does.**
+**2 — A need ends on the organizer's word alone; where the traveller states the same need, it stands as
+theirs from then on. A desire ends on that word, or on a desire of the traveller's own.**
 
-- **The traveller's own answer.** A desire of their own ends their stand-in desires, one the organizer
+- **What the traveller answers.** A desire of their own ends their stand-in desires, one the organizer
   states in the same run included: what a person says they want outranks it. A need of their own stands
   beside a stand-in need, even where the two seem to disagree, and only the same need is written once, as
   theirs. **An answer of `none` ends no stand-in need, whichever file holds it.** The question stands on
-  the saved record, which serves every trip, and no file says when it was answered. So the step cannot
-  tell an answer to the organizer's need from one older than it. It keeps the need, and the report shows
-  the two together. A blank, an unknown, an unfilled form, or a file that cannot be matched to a
-  traveller ends nothing either.
-- **The organizer's word, in that run:** that the need is corrected, that it is taken back, or that the
+  the saved record, which serves every trip, and no file the step reads says when it was answered. So the
+  step cannot tell an answer to the organizer's need from one older than it. It keeps the need, and the
+  report shows the two together. A blank, an unknown, an unfilled form, or a file that cannot be matched to a
+  traveller, or whose saved record cannot be read, ends nothing either.
+- **The organizer's word, in that run:** that the need or desire is corrected, that it is taken back, or that the
   person is not travelling. A new need joins the ones already there. Where the same words hold a
   passport answer, the need is kept, the answer is left out, and the run says so.
 
@@ -101,15 +103,18 @@ organizer's word: the verb that removes it passes that on in the same act.
 **3 — What is kept is the organizer's words. The rest of the entry is written afresh.** The marks stay
 while the entry is the organizer's. Once the traveller files a usable form the entry is theirs, its
 heading loses the mark, and what still stands is written under a line that carries the mark, so the
-organizer's words never read as the traveller's own. The overlap, the days and the update signals are
+organizer's words never read as the traveller's own. A file that cannot be matched to them, or whose
+saved record cannot be read, takes the mark off the same way: what it says is not the organizer's. The overlap, the days and the update signals are
 worked out again as for any entry, and a stand-in kept unchanged signals nothing.
 
 **A person recorded as someone who will never file has one entry, with both marks.** It holds every need
 the stand-in held, in the same words, beside the needs given now, whether or not a row still names them.
-None of those needs stands anywhere else, because `[THIRD-PARTY]` is what the check before a publish
-looks for. The stand-in's desires end and are shown, because such an entry holds needs only (`ADR-006`).
+In the model none of those needs stands outside that entry, because `[THIRD-PARTY]` is what the check
+before a publish looks for. The stand-in's desires end and are shown, because such an entry holds needs only (`ADR-006`).
 Someone whose own usable form is on file is a traveller and not such a person: a need the organizer
-gives for them is a stand-in, however it is given.
+gives for them is a stand-in, however it is given. **That holds as well for one who files after all.**
+Both marks leave the heading, and each need the entry held stands under the marked line, in the same
+words. The check before a publish then no longer looks for it, and the run says so.
 
 **4 — Where the step cannot tell whose an entry is, it never guesses.**
 
@@ -118,22 +123,23 @@ gives for them is a stand-in, however it is given.
 - **Where the roster also holds an erasure's token that no entry matches, the step writes nothing and
   asks which row the entry is, if any.** An erasure may have stopped halfway, and then keeping the entry
   as it stands would keep a name. Or the token may be someone else's, erased before any rebuild knew
-  them. Nothing the step reads tells the two apart, and a need written under the wrong person's token
+  them. The step does not try to tell the two apart, and a need written under the wrong person's token
   is lost to the one who needs it. The older file stands until the answer. Any answer settles it once,
   "none of them" included, because that rebuild gives the token's row an entry of its own.
 - An entry the step cannot read is copied whole, except from an older model (Decision 6).
 
 An erased person's stand-in is kept under their token on an active trip, and an archived trip is not
-rebuilt at all, so a stand-in there stands as it was until the trip is reopened, and after.
+rebuilt at all, so a stand-in there stays until the trip is reopened. On an older model the first rebuild
+after that is the one of Decision 6.
 
-**5 — Every rebuild says what it kept and what it ended,** before it writes: whose it is, each need and
-desire, and what ended it; and the verb says what changes one. An entry that matches no row is shown by
-its place and never by its name. This is a report. It adds no question but the one of Decision 4 and,
-on an older model, the one stop below. A run nobody can answer that meets either writes nothing and says
-so, as it does today at a row that shares its key with another, and no need is lost by it (`ADR-049`
-Decision 4). The report covers as well what a person's own form replaces in a `[THIRD-PARTY]` entry, and
-an entry with no mark whose traveller has no form: the step cannot tell who gave its needs, so it shows
-them before they go.
+**5 — Every rebuild says what it kept and what it ended,** in its reply: whose it is, each need and
+desire, and what ended it; and the verb says what changes one. In that report an entry that matches no
+row is shown by its place, never by its name. It adds no question but the one of Decision 4 and,
+on an older model, the one stop below. A run nobody can answer that meets either leaves the model as it
+stood, as it does today at a row that shares its key with another. It says so, and says what of this run
+is not taken in; no need the model held is lost by it (`ADR-049` Decision 4). The report covers as well each need of a `[THIRD-PARTY]` entry whose person has now filed, and
+an entry with no mark whose traveller has no form: the step cannot tell who gave its needs, so
+its reply shows them.
 
 **The first rebuild of an older model stops once, whatever that model holds.** It has written nothing. It
 shows what it is about to replace: each need and desire that crosses, each one that a person's own form
@@ -170,8 +176,9 @@ holds it.
 ## Consequences
 
 - **What the organizer sees on a trip that exists today.** A stand-in still in the model is kept from
-  the next rebuild on, with nothing to type. One that an earlier rebuild already dropped is gone from
-  the file, and this rule cannot bring it back: the organizer states it once more, and it then stays.
+  the next rebuild on. On an older model the organizer first looks, and says again what the stop says is
+  not kept. One that an earlier rebuild already dropped is gone from the file, and this rule cannot bring
+  it back: the organizer states it once more, and it then stays.
 - **An old need can outlive its truth** until the organizer reads the report and takes it back. A
   traveller who says they have no needs does not end it. The plan then holds to a limit nobody has, and
   one sentence from the organizer ends that.
@@ -179,22 +186,21 @@ holds it.
   whose it is or that they are not travelling. The plan stays inside that need until then.
 - **An erasure stopped halfway can hold the model still.** Until the organizer answers, no rebuild
   writes, and the older file keeps the name.
-- **A need moved into a both-marks entry ends as that entry ends.** Where the person later files after
-  all, their form replaces the entry (`ADR-006`). The report shows each need it replaces, and the
-  organizer can give it again.
-- **A passport detail typed into a stand-in crosses only in words that do not say so.** With a word that
-  Decision 6 names, its line is named and does not cross. In plain words with none of them it crosses,
-  as `ADR-061` § *Consequences* accepts: no list can tell a country from a place on the trip.
-- **Every trip that holds an older model is stopped once,** also where there is nothing to mend. The
-  organizer reads one list and says to go on.
+- **A need given for somebody who was never to file outlives that.** Where they file after all, it is a
+  stand-in like any other. The mark that kept it off the site is gone by then, so the report says that
+  the check before a publish no longer looks for it.
+- **Out of an older model, a passport detail typed into a stand-in crosses where its line has none of the
+  listed words,** as `ADR-061` § *Consequences* accepts: no list can tell a country from a place on the trip.
+- **An active trip that holds an older model is stopped until the organizer has looked,** also where there
+  is nothing to mend. They read one list and say to go on.
 - **The archived example no longer proves a substitution by its count of entries.** A rebuild used to
   drop one entry of three kinds, so a full count showed that no rebuild had run. It now keeps all three.
   The model's unchanged date still shows it.
 
 **What this makes false or necessary elsewhere:**
 
-- `agents/00-enrichment.md`: the paragraphs that state the drop and name it, and the reason it reads
-  the model it is about to replace.
+- `agents/00-enrichment.md`: the paragraphs that state the drop and name it, the replacement of a
+  `[THIRD-PARTY]` entry by its person's form, and the reason it reads the model it is about to replace.
 - `skills/trip/SKILL.md` § `plan` and `skills/trip-record/SKILL.md` § `travelers`, which the other
   verbs cite: what comes back from a rebuild, and that a need has to be said again in each run. In the
   second file also `person`, `group`, `erase` and standing rule 19.
