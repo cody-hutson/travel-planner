@@ -1,6 +1,6 @@
 # ADR-068: CI gets faster by doing its work once and side by side, and a test goes only on proof
 
-- **Status:** Proposed (2026-12-24)
+- **Status:** Accepted (2026-12-25)
 - **Deciders:** repo maintainer
 - **Driving work:** #2702, under #2465, in the *What each CI check catches and costs is measured, and
   a decision picks the route* milestone. On 2026-12-12 the operator ruled that the suites are tuned
