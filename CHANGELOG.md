@@ -75,12 +75,14 @@ under `### Additional stays` is no second one. You can meet these differences:
   from B on, may mean another hotel comes first, such as `### Stay 2` or `### Stay 9–16 June`. It stops them
   too: take the heading out. The first `publish` of a trip with approvers stops in the same places, where the
   file has no planning days yet.
-- **`Stay dates:` and `Who stays here:` are now read.** If you typed either on your only hotel, and it does
-  not start and end with the trip, or says anything but that everyone sleeps there, that day says no group
-  check-in or check-out is recorded. Take the line off.
-- **Such a line stops the planning days where it may be about another place.** That is under another heading
-  than the hotel's name or address, or below a second one there. If it is about the same hotel, move it up,
-  directly above the hotel's name. If it is another place, tell `/trip-record fact` about it.
+- **`Stay dates:` and `Who stays here:` are now read where they stand with your hotel's other lines:** above
+  them, or below them with nothing else typed between. If your dates there do not start and end with the trip,
+  or `Who stays here:` says anything but `Everyone`, `All` or `The whole group`, even all your names, the
+  first or last day says that no group check-in or check-out is recorded. Take the line off.
+- **Anywhere else, such a line is passed over, as before,** while the trip has one hotel: under a heading, a
+  line in bold or a line of your own, or below a second name or address. So the dates of a second hotel typed
+  by hand change nothing, unless they stand above your hotel's lines, or straight below with nothing between.
+  On a trip with several stays such a line stops the planning days, and is named with the step that clears it.
 - **The plan's overview says `Changes of lodging: 0`.** A plan that sleeps the group anywhere but the hotel
   on file gets a Warning from the validator.
 - **A flight you mention without saying it is booked** no longer brings up `/trip-record mode ENRICHMENT`.
@@ -91,9 +93,9 @@ then run the commands it names, `/trip replan` last. A day your plan already has
 gains a line that says where you sleep. Where the old plan does not say where you sleep on a night, the days
 around it keep their outings too: their first and last journeys follow the trip file, and the plan names
 them for you to look at. If you typed a further stay into the file yourself in another shape, the planning
-days stop in the same way and name it, or the line with its dates. Not every shape is seen. A stay is passed
-over without a word in a block quote, under a `##` heading of its own such as `## Second hotel`, typed with
-neither a name nor dates, or told only in a sentence. Tell `/trip-record fact` about those.
+days can stop in the same way and name it. Not every shape is seen. A stay can be passed over without a word
+in a block quote, under a `##` heading of its own such as `## Second hotel`, typed without a name of its own or
+straight below the first hotel's lines, or told only in a sentence. Tell `/trip-record fact` about those.
 
 A plan made before this release has no number of lodging changes. `/trip check` says so, and the next replan
 writes it.
