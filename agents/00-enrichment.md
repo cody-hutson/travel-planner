@@ -758,8 +758,9 @@ fallback, not an error:
 
   **A reference that cannot be resolved routes here, in two steps, and neither step is
   skippable.** A `person:` line that resolves to nothing, a value that is not a
-  well-formed token, a duplicated key, a second `merged-into:` hop, or a store that
-  cannot be listed — every one of these is *undetermined*, never *absent*.
+  well-formed token, a duplicated key, a line that names a record in any other way than
+  that key, a second `merged-into:` hop, or a store that cannot be listed — every one of
+  these is *undetermined*, never *absent*.
 
   Your prompt says which it was, in the comment on that person's record.
 

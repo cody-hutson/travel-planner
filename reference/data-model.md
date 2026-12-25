@@ -775,12 +775,12 @@ The reference is borne by the traveller file alone. **Five of the seven states a
 
 | # | Bearer state | Observed | Store read? | Availability `A` | Defect? |
 |---|---|---|---|---|---|
-| **L1** | `NOT-REFERENCING` | no `person:` key, and no tombstone evidence | **none** | `ABSENT-BY-DESIGN` | no — **the default path** |
+| **L1** | `NOT-REFERENCING` | no `person:` key and no line that names a record in another way (**L6**), and no tombstone evidence | **none** | `ABSENT-BY-DESIGN` | no — **the default path** |
 | **L2** | `TOMBSTONED` | no `person:` key **and** a derived-model entry keyed `per-[0-9a-f]{4}` carrying `[ERASED]` | **none** | `ABSENT-BY-DESIGN` | no — declared and intentional |
 | **L3** | `RESOLVED` | `person:` names a live record | yes, succeeds | `AVAILABLE` | no |
 | **L4** | `REDIRECTED` | `person:` names a `merged-into:` stub, followed one hop | yes, succeeds | `AVAILABLE` | no |
 | **L5** | `DANGLING` | a well-formed `person:` resolving to nothing | attempted, fails | `UNRESOLVED` | **yes** |
-| **L6** | `MALFORMED` | the value is not `psn-<token>`, or the key is duplicated, or a second `merged-into:` hop | not attempted | `UNRESOLVED` | **yes** |
+| **L6** | `MALFORMED` | the file names a record, and not by one plain `person: psn-<token>` line: the value is not `psn-<token>`, or the key is duplicated, or it is written otherwise — in capitals, in a list, in bold, with another sign than the colon — so that a line of the block at its top holds a `psn-` id that is not that key's; or a second `merged-into:` hop, which a record merged into itself is too | not attempted | `UNRESOLVED` | **yes** |
 | **L7** | `STORE-UNREADABLE` | the store is absent or unlistable **and** a `person:` key is present | attempted, fails | `UNRESOLVED` | maybe |
 
 **L7 must not degrade L1.** An unreadable store leaves a trip carrying **no** reference entirely unaffected — no read is attempted, so there is nothing to fail. Without that clause the first unreadable store would break every trip in the working directory rather than the ones that reference a record.
@@ -919,7 +919,7 @@ Three states share the observable *"the composed source has no library value"*, 
 
 | State | Bearer observation | `A` | Report | Defect? |
 |---|---|---|---|---|
-| `NOT-REFERENCING` | no `person:` key, no tombstone evidence | `ABSENT-BY-DESIGN` | **none** | no |
+| `NOT-REFERENCING` | no `person:` key, no line that names a record in another way, no tombstone evidence | `ABSENT-BY-DESIGN` | **none** | no |
 | `TOMBSTONED` | no `person:` key **and** a model entry keyed `per-[0-9a-f]{4}` carrying `[ERASED]` | `ABSENT-BY-DESIGN` | `TOMBSTONED`, informational | no |
 | `DANGLING` | a well-formed `person:` resolving to nothing | `UNRESOLVED` | `DANGLING`, verdict `UNDETERMINED` | **yes** |
 
