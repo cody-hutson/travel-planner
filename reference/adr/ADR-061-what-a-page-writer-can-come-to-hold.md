@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (2026-12-22). **Superseded in part (2026-12-24, Thursday)** — Decision 4, its first
   bullet: which entries and lines leave an older model, and that a stand-in is not carried, by
-  [ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md). The rest stands.
+  [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md). The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #2289, in the *A planning agent that writes a group page cannot come to hold a
   passport value: the decision* milestone. On 2026-12-21 the operator ruled that a mechanical read
@@ -151,7 +151,7 @@ was not written under this decision: the verb reconciles first, or stops.
   behind them, chosen by heading and mark, and of each only its heading, its marks, its needs and its
   desires. A `[THIRD-PARTY]` entry holds no more than that (`ADR-006`) and is carried. One the operator
   supplied for a traveller expected to file is named before the write and not carried (`ADR-049`).
-  *(Superseded in part by [ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md) Decision 6.)*
+  *(Superseded in part by [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) Decision 6.)*
 - That run has nothing to compare with, so neither step signals a change, and it says so. It also shows
   the operator the entry-rules line of `trip-context.md`, to restate if it names a traveller's country.
 - An archived trip is not reconciled: it keeps its model and gains no documents file. An erasure there

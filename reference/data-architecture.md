@@ -1064,7 +1064,7 @@ needs and desires of the `operator-provided-only` entry until the traveller's ow
 operator ends them, on a marked line once a filed form makes the entry `first-party`, naming each
 one kept or ended before its write, as `reference/adr/ADR-049-what-a-rebuild-owes.md` Decision 1
 asks of a unit no input can rebuild
-(`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md`); and it **carries the `both-marks` entry
+(`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`); and it **carries the `both-marks` entry
 forward verbatim**. `agents/00-enrichment.md` § *Missing or blank profile* states both. So a rebuild
 run in place of an erasure would write the name back with the need. The freeze rule holds that
 substituting rather than regenerating is the whole of it. **The classification is unchanged**, exactly as `CLAUDE.md` § *Output Versioning*

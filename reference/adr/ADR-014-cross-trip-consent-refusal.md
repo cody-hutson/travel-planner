@@ -239,4 +239,4 @@ that carried them. It was adjacent to this record's subject and was reconciled o
 
 ## Amendment history
 
-**Amendment (2026-12-24, Thursday) — *Consequences* and *References*: how an erasure fails for an entry with no file; no decision changes.** The passages read "run in opposite directions for this class", "an entry dropped by regeneration whose name re-enters from the roster" and "its two opposed erasure failure modes". [ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md) has a rebuild keep both entries, so what each still has is a way for the name to come back.
+**Amendment (2026-12-24, Thursday) — *Consequences* and *References*: how an erasure fails for an entry with no file; no decision changes.** The passages read "run in opposite directions for this class", "an entry dropped by regeneration whose name re-enters from the roster" and "its two opposed erasure failure modes". [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) has a rebuild keep both entries, so what each still has is a way for the name to come back.

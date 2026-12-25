@@ -13134,7 +13134,7 @@ fi
 # plan stops being the plan as it was planned. ADR-012 bounds that with a byte-length
 # delta on free-text classes. The entry census used to be a sharper instrument, while a
 # rebuild dropped the [OPERATOR-PROVIDED]-alone entry. A rebuild now keeps it, as it keeps the
-# both-marks one (reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md), so a full census shows
+# both-marks one (reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md), so a full census shows
 # that nobody was lost and no longer shows how the file was written. The model's `generated:`
 # date does: a rebuild moves it, and the erasure is dated in the trip log. AF12 reads both. A byte pin
 # on a counterfactual pre-erasure size was considered and rejected: on a single shipped
@@ -40535,12 +40535,12 @@ fi
 #
 # A traveller with no profile whose needs the operator relayed is held in the traveller model as
 # an entry marked `[OPERATOR-PROVIDED]` alone, and nothing else holds what the operator gave.
-# reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md decides that every rebuild keeps it until the
+# reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md decides that every rebuild keeps it until the
 # traveller's own answer or the operator ends it, and says what it kept and what it ended. This
 # group grades what a tree of files can show of that:
 #
 #   OP1   the reconciler's prompt states the rule — keep each stand-in on every pass, change one only
-#         on what it lists, return each before its write, citing ADR-NNN — and names the entry by its
+#         on what it lists, return each before its write, citing ADR-069 — and names the entry by its
 #         heading's name, its token, or its place, never its heading, with each need and desire it
 #         held; it bounds the stand-in by the marks; each anchor exactly once, whitespace folded; and
 #         the rule's opening clause, its bound and the return's opening clause each exactly once in
@@ -40556,7 +40556,7 @@ fi
 #   OP3   every admitted verb carries the operator's stand-in, bounded by the roster and the mark.
 #   OP4   the hub and the validator each hold exactly one sentence saying a `PROFILE MISSING`
 #         traveller's needs are unknown, never "no constraints", and in it what each then does.
-#   OP5   reference/data-architecture.md § 6's C12 note cites ADR-NNN in the same sentence as the
+#   OP5   reference/data-architecture.md § 6's C12 note cites ADR-069 in the same sentence as the
 #         keeping it records.
 #   OP6   the card's case and the cases beside it: a rebuild run about one traveller keeps another's
 #         stand-in, and each case that ends one or keeps one has its clause, in the reconciler or in
@@ -40699,7 +40699,7 @@ op_pins() {
   fi
 }
 
-# ── OP1 — the reconciler states the rule (ADR-NNN). Dev Testing F-02: the return carries each need
+# ── OP1 — the reconciler states the rule (ADR-069). Dev Testing F-02: the return carries each need
 # and desire the entry held. Dev Testing F-01: a stand-in is bounded by the marks its heading
 # carries, the third of PR-1's three homes. The section limb holds the rule where its citers look:
 # the texts that cite § *Missing or blank profile* send a reader to that section, so the rule's
@@ -40753,7 +40753,7 @@ OP_PINS_XSAY="and in § *Missing or blank profile*, read from its heading to the
 OP_PINS_XSAY="$OP_PINS_XSAY; and the section ends where the document renders its end: the text with its code sample's \`  ## [Name]\` de-indented reads it as ${#OP1_PSEC} folded byte(s) against ${#OP1_SEC}, and moves the rule's paragraph nowhere"
 op_pins 'OP1' 'the reconciler keeps each stand-in on every rebuild, and returns it before its write' "$OP_ENR" \
   'A stand-in is kept on every pass, whoever the run is about' \
-  '`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md`' \
+  '`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`' \
   'under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`' \
   'Only what follows changes one' \
   'write nothing, show each such entry as below, and ask' \
@@ -40837,7 +40837,7 @@ fi
 # count-free split control as OP4's (Dev Testing F-04): a same-sentence test read by a reader that
 # never splits is a same-file test.
 OP5_KEEP='**keeps** the needs and desires of the `operator-provided-only` entry'
-OP5_CITE='`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md`'
+OP5_CITE='`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`'
 OP5_T=""; [ -r "$OP_DA" ] && OP5_T="$(cat "$OP_DA")"
 OP5_ND="$(op_nsent "$OP5_T" "$OP5_KEEP")"
 OP5_N="$(op_nsent "$OP5_T" "$OP5_KEEP" "$OP5_CITE")"
@@ -41381,7 +41381,7 @@ $(op_sec "$cmd" '## person <')")"
   if [ "${#sec}" -lt 1000 ] || [ "$nw" -lt 1 ]; then
     FAIL "OP6: measured nothing — the rule's homes read ${#sec} folded byte(s), and the fixture holds $nw stand-in(s). A rule read off no text, or applied to nobody, proves nothing"
   elif [ -n "$bad" ] || [ "$oldn" -ne 0 ]; then
-    FAIL "OP6: a stand-in is not kept, or not ended, as reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md decides — case(s) that read otherwise:${bad:- none}; the old drop stands $oldn time(s) in the reconciler and the dispatching verbs (must be 0:${oldw:- none}). Where \`another-travellers-run\` reads ended, recording one traveller's refusal takes the needs of ${who}with it"
+    FAIL "OP6: a stand-in is not kept, or not ended, as reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md decides — case(s) that read otherwise:${bad:- none}; the old drop stands $oldn time(s) in the reconciler and the dispatching verbs (must be 0:${oldw:- none}). Where \`another-travellers-run\` reads ended, recording one traveller's refusal takes the needs of ${who}with it"
   elif [ -n "$stripbad" ] || [ -n "$plantbad" ]; then
     FAIL "OP6: BROKEN PROBE — a clause stripped from a copy did not flip its own case and no other:${stripbad:- none}; and an old drop sentence planted in a copy left a kept case kept:${plantbad:- none}. Until each fires, the verdict above is the instrument's"
   else

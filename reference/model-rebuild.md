@@ -5,7 +5,7 @@ and what a verb does when the model on file came from an earlier version. Every 
 the model runs § *The rebuild* whole. Every step that is to be given the model goes through
 § *Before a step is given the model*. So does work asked for in chat, with no verb.
 `reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md` decides it, in its Decisions 2 to 4;
-`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md` decides what becomes of what the
+`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md` decides what becomes of what the
 organizer said for somebody.
 
 **The one thing it protects.** A passport answer is in the traveller's own form, in their saved

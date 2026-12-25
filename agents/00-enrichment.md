@@ -900,7 +900,7 @@ the agents size the party from. `[THIRD-PARTY]` stays on the heading, so the nee
 exactly as non-publishable as it was.
 
 **A stand-in is kept on every pass, whoever the run is about**
-(`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md`). It is each need and desire the model
+(`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`). It is each need and desire the model
 you read holds under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`, in
 any order, or under a line `**Stand-in needs** `[OPERATOR-PROVIDED]`` or `**Stand-in
 desires** `[OPERATOR-PROVIDED]``. Write its words again unchanged, but for a `Need:` put before

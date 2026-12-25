@@ -69,7 +69,7 @@
 # does not. So no step is given it, and the first rebuild that finds one stops once (exit 2) and
 # tells the organizer all of it that is about to go; --looked says that they have seen it. This
 # script judges no line of it. Each line gets one fate, by where it stands and by one list of
-# words, scripts/passport-words.txt (ADR-NNN, Decisions 5 and 6):
+# words, scripts/passport-words.txt (ADR-069, Decisions 5 and 6):
 #   cross  in what the organizer gave, under needs or desires, whatever its shape. That is an entry
 #          whose heading carries [OPERATOR-PROVIDED], or a block whose own line does. Handed on as
 #          it stands, and shown. A list item that opens with Needs, Desires or Wishes, or with

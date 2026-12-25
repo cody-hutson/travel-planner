@@ -159,7 +159,7 @@ the change that sets it: the `Status:` line, an inline marker at the bound, and 
 traveller-model bullet, whose *"regeneration is safe"* is stated of entries projected from a source.
 
 **The loss path is ended by another record.** This one left a re-plan able to drop a need the
-operator relayed. [ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md) has every rebuild keep it.
+operator relayed. [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) has every rebuild keep it.
 
 **Reversibility.** CHEAP while `Proposed`. Once `Accepted`, the reading is supersede-only, and its
 cost is additive: a naming step at the verbs above.
@@ -182,4 +182,4 @@ cost is additive: a naming step at the verbs above.
 
 **Amendment (2026-11-21, Saturday) — *Consequences*: the citation of the archived-trip freeze rule re-pointed to `reference/trip-lifecycle.md`; no decision changes.** The *Unchanged* list named the rule as `CLAUDE.md` § *Archived trips — what the freeze binds*. The rule moved out of `CLAUDE.md` into `reference/trip-lifecycle.md` under the same heading, so the list now names its new home; the rule it names, and this record's leaving it unchanged, are as they were.
 
-**Amendment (2026-12-24, Thursday) — *Consequences*: the loss path is no longer open; no decision changes.** The paragraph read "**The loss path stays open.** A re-plan can still drop a need the operator relayed without saying so. Closing it is a build this record does not perform." [ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md) performs the preserving half of Decision 1 for that need: the outgoing model is now the input a rebuild writes it again from. Decision 2 and the table in *Context* are the measurement at this record's baseline, and stay as measured.
+**Amendment (2026-12-24, Thursday) — *Consequences*: the loss path is no longer open; no decision changes.** The paragraph read "**The loss path stays open.** A re-plan can still drop a need the operator relayed without saying so. Closing it is a build this record does not perform." [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) performs the preserving half of Decision 1 for that need: the outgoing model is now the input a rebuild writes it again from. Decision 2 and the table in *Context* are the measurement at this record's baseline, and stay as measured.

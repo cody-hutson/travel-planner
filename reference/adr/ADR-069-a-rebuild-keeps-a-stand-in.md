@@ -1,4 +1,4 @@
-# ADR-NNN: A rebuild keeps a stand-in — a need the organizer gave for a traveller stays in the traveller model until the organizer ends it, a desire until the traveller states their own, and every rebuild says what it kept and what it ended, superseding ADR-061 Decision 4 in part
+# ADR-069: A rebuild keeps a stand-in — a need the organizer gave for a traveller stays in the traveller model until the organizer ends it, a desire until the traveller states their own, and every rebuild says what it kept and what it ended, superseding ADR-061 Decision 4 in part
 
 - **Status:** Proposed
 - **Deciders:** repo maintainer
