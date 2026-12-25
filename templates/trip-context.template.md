@@ -144,37 +144,37 @@ All other days are locked."]
 >   annotations carry an explicit UTC offset; where an annotation it did not change carries
 >   none, the line is not recomputable and that annotation is the input named.
 >
-> **Whose check-in and check-out.** The check-in is that of the base of the night of the
-> `Arrives:` date, and the check-out that of the base of the night before the `Departs:` date.
-> Only a group stay can be a base: one that names no one under `Who stays here:`, or says
-> `Everyone`, `All` or `The whole group` there. A stay covers a night when its check-in date
-> is on or before that date and its check-out date after it; the only group stay covers every
-> night until it is given dates, and so does a trip's one stay whose dates, given once, nobody can
-> read. Where several cover one night, the base is the one with the most nights, then the earlier
-> check-in date, then the earlier letter. Where the trip has a stay and that night has no base, or
-> its base's dates begin before the `Arrives:` date or end after the `Departs:` date, the line says
-> `no group check-in recorded for that day` or `no group check-out recorded for that day`.
-> Booking status chooses nothing.
+> **Whose check-in and check-out.** The check-in is that of the base of the night of the `Arrives:`
+> date, and the check-out that of the base of the night before the `Departs:` date. Only a group stay
+> can be a base: one that names no one under `Who stays here:`, or says `Everyone`, `All` or `The
+> whole group` there. A stay covers a night when its check-in date is on or before that date and its
+> check-out date after it; the only group stay covers every night until it is given dates, and so
+> does a trip's one stay whose dates, given once, nobody can read. Where several cover one night, the
+> base is the one with the most nights, then the earlier check-in date, then the earlier letter.
+> Where the trip has a stay and that night has no base, or its base's dates begin before the
+> `Arrives:` date or end after the `Departs:` date, the line says `no group check-in recorded for
+> that day` or `no group check-out recorded for that day`. Booking status chooses nothing.
 >
 > **What is read as a stay.** The lines under `## Accommodation` are Stay A. A further stay is a
 > `#### Stay <letter>` block, from B on, under `### Additional stays`, its lines at the left margin.
 > While none holds an answer, Stay A is the only stay: a heading such as `### Stay 1` is like any
 > other, Stay A's lines in another shape and a second name below its first under one heading are
 > passed over, and one heading for further stays holding every answer holds Stay A's. Beside a
-> further stay none of these can be read. Nor, on any trip, can a heading such as `### Stay 2` with
-> anything under it, even alone; anything else under `### Additional stays` or a heading like it; a
-> second, different name under another `###` heading; or a second `## Accommodation` section with a
-> stay's line answered: no arrival or departure line is worked out, and the heading or line named.
-> Headings such as `### Stay 2` in another section or `### Additional stay notes` count only with a
+> further stay none of these can be read. Nor, on any trip, can a heading or line typed by hand, in a
+> shape this form lacks, that may be another stay, such as `### Stay 2` with anything under it, even
+> alone; anything else under `### Additional stays` or a heading like it; or a second, different name
+> under another `###` heading: no arrival or departure line is worked out, and it is named. Over the
+> first hotel, take out the heading alone; else the heading or line with its place, or reword it in
+> another section; tell `/trip-record fact` of a further stay. Headings such as `### Stay 2` in
+> another section, a second `## Accommodation` or `### Additional stay notes` count only with a
 > stay's line answered, the first never in the notes. Not seen otherwise: a stay in a block quote, in
 > another section such as `## Second hotel`, with neither a name nor dates, or told in a sentence.
 >
 > **Dates and names stand with the stay's other lines.** On Stay A, `Stay dates:` and `Who stays
 > here:` count above its other answers, or below the first of them with only lines of this form
-> between and no second, different name or address in that list. Anywhere else, such as under
-> another heading, a line in bold or a line of a person's own, they may be about another place.
-> While Stay A is the only stay, they are passed over. Beside a further stay such a line cannot be
-> read, and is named; moved up, above Stay A's other lines, it counts.
+> between and no second, different name or address in that list. Elsewhere, such as under another
+> heading, a line in bold or a person's own line, they may be about another place: passed over while
+> Stay A is the only stay, else not read, but named. Moved above Stay A's other lines, they count.
 >
 > **What is no answer.** On a stay's lines and under `### Additional stays`: a bracket, an em dash,
 > nothing, `No`, and `None` or `N/A`, alone or with a remark after a comma, a colon, a semicolon, a

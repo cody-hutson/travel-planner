@@ -7579,8 +7579,18 @@ _gate_migration_hold() { # <verb> <trip_dir> <migration's line> -> never returns
           die "$v held — this trip declares approvers and its trip-context.md has no ### Effective Planning Days [DERIVED] block, and the file's **Lifecycle:** line reads a value other than ACTIVE or ARCHIVED, so whether the block is derived for this trip cannot be read. Restore that one line to **Lifecycle:** ACTIVE or **Lifecycle:** ARCHIVED, whichever the trip is, and change nothing else, then run $v again. Nothing was written." ;;
         "underivable "*)
           how="Record that with /trip-record"
-          case "$pd" in *": on line "*) how="A Stay dates: or Who stays here: line named there by its number does not stand with the other lines of the first hotel, Stay A, so it may be about another place. If it is about Stay A, move it up, above the hotel's other lines, or take it off where one stands there already; if it is another place, tell /trip-record fact about it. Record anything else named there with /trip-record" ;; esac
-          die "$v held — trip-context.md has no ### Effective Planning Days [DERIVED] block, and it cannot be derived: ${pd#underivable } cannot be read in the shape the template declares, or has no answer yet. $how, then run $v again: that run writes the block. Nothing was written." ;;
+          case "$pd" in
+            "underivable Departs:")
+              how="$how. Where it is right there already, Arrives: does not fit it, by its date or its day of the week: record that one" ;;
+            *"line "[0-9]*)
+              how="Start with what has a line number. A heading over your first or only hotel, ### Additional stays too: take out the heading alone. Any other heading under ## Accommodation, or a second ## Accommodation: take it out with the lines typed under it. A heading in another section: give it other words, without stay or accommodation."
+              case "$pd" in *": on line "*) how="$how A Stay dates: or Who stays here: line about your first hotel, Stay A: move it up, above the hotel's other lines, or take it off where one stands there already." ;; esac
+              how="$how Any other line: take it out, and where it is another place, the rest of that place too. If a place there is one you will stay at, or something you took out still holds, tell /trip-record fact about it" ;;
+            *"Stay dates:"*|*"Check-in time:"*|*"Check-out time:"*)
+              how="Tell /trip-record fact the right answer. Where one is answered twice for one stay, anywhere under ## Accommodation, take out the wrong one; if that is another place's, take out the rest of that place too, and tell /trip-record fact about it if you will stay there"
+              case "$pd" in *" of Stay "*) how="$how. Where a stay in the file, named there or not, is no stay of this trip, take out its lines" ;; esac ;;
+          esac
+          die "$v held — trip-context.md has no ### Effective Planning Days [DERIVED] block, and it cannot be derived: ${pd#underivable } cannot be read in the shape the template declares, or has no answer yet. $how, then run $v again: that run writes the block, or names what is left. Nothing was written." ;;
         "n/a archived")
           die "$v held — this trip declares approvers and its trip-context.md has no ### Effective Planning Days [DERIVED] block, and the trip is archived, so the block is not derived for it. Reopen the trip with /trip-decommission reopen, then run $v again: that run writes the block. Nothing was pushed." ;;
         derive|"misspelt "*)
