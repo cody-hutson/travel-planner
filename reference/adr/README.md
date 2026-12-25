@@ -210,6 +210,7 @@ record until the change that lands the held one.
 065       ADR-065-who-saves-a-returned-person-form.md
 066       ADR-066-when-the-group-and-one-traveller-differ.md
 067       ADR-067-a-trip-can-hold-several-stays.md
+068       ADR-068-how-ci-gets-faster.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
