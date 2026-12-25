@@ -814,7 +814,7 @@ distinction § 5.4 protects one layer down, met again here.
 ### 5.2 Field classification
 
 A field is `publishable` (the default) or `non-publishable`. **The schema half is a declared gap:**
-the token `non-publishable` occurs zero times across the twenty-eight files in `reference/schemas/`, that
+the token `non-publishable` stands in no fence of the twenty-eight files in `reference/schemas/`, that
 directory's fence grammar is explicitly closed so a schema cannot express the marking, and no
 enforcement file reads it. What shipped is the repo-side fence at § 5.6, and it does **not**
 inherit — it carries one row per spelling of a label *per artifact scope*, so a passport value is
@@ -1323,7 +1323,7 @@ names the site per prompt, so the obligation can be discharged and audited rathe
 heading; one realizes it as a named role. Measured across the ten prompts, the partition is
 `## Input` **8**, `## Inputs` **1**, neither **1** — so a rule keyed to the exact string `## Input`
 would be unexecutable in two of ten, and it is not the corpus's convention in any case: of the
-existing `reference/data-model.md` citations across these prompts, all but one sit outside `## Input`
+existing `reference/data-model.md` citations across these prompts, most sit outside `## Input`
 altogether. **The anchor is the prompt's own read-declaration site**, enumerated here:
 
 | # | Agent prompt | Read-declaration site | Note |

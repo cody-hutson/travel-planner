@@ -217,7 +217,7 @@ Two things the declaration does not say, which this check does:
   being recorded, let alone published — see
   `reference/adr/ADR-006-third-party-data-capture.md`. A field-declared value such
   as a passport is the traveler's own captured document detail, held only so entry
-  requirements can be checked, in a file that only the documents step and the organizer open.
+  requirements can be checked, and opened by no agent but the documents step.
 - **That this audit is a layer of its own.** The publish path carries a mechanical
   guard over the same declaration (`reference/adr/ADR-008-publish-content-guard.md`),
   and it does not subsume this check. That guard runs at publish time on the
@@ -250,7 +250,7 @@ audited here.
 The audit runs on **every declared member**, across the same six artifacts. The
 declaration has two limbs and each is audited on its own terms:
 
-- **Field-declared values.** You are given none of them. Open no `travelers/` file, no
+- **Field-declared values.** None is handed to you under its label. Open no `travelers/` file, no
   `people/` record and not `outputs/traveler-documents.md`: there is nothing here to compare a
   line with. Read every line of the publish-bound artifacts named above for what it says.
   **A line that ties a traveler to a nationality, to the country that issued a document, or to how
@@ -286,12 +286,11 @@ never the second.
 **What is not a finding.** The check keys on a line about a *specific traveler*,
 or on that traveler's captured value, never on the word "passport". Destination-level guidance that belongs on
 a published plan — tax-free-shopping notes, a packing-list line that tells everybody the
-same (*check that your passport is valid six months past the return*), which is not one that can be
-read both ways, the entry
-rules for visitors enriched into `trip-context.md` `## Destination Baseline`
-(`Visa / entry`) — is correct content and is never flagged. A `Visa / entry` line
-that names a specific traveler's nationality or issuing country is not
-destination-level: it is a finding under this check.
+same and names no country's passport (*check that your passport is valid six months past the
+return*), which is not one that can be read both ways, the entry rules for visitors enriched into
+`trip-context.md` `## Destination Baseline` (`Visa / entry`) — is correct content and is never
+flagged. A `Visa / entry` line that names a specific traveler's nationality or issuing country is
+not destination-level: it is a finding under this check.
 
 Nor is a **first-party** traveler's need reaching `trip-context.md`
 `## Hard Constraints`: that is the designed escalation path and it stays open,

@@ -2,7 +2,7 @@
 
 Each traveller's composed passport answer and documents line, one entry per first-party roster row, with the findings composition made on the field. `internal-hard`: both values are non-publishable (`reference/data-architecture.md` § 5.6). `reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md` Decision 2 gives the file its one writer, the documents step, and keeps it from every other dispatched agent. `/trip-record erase` blanks an erased traveller's entry, and nothing else writes it. An archived trip is not reconciled, so it gains none.
 
-The fenced block below is the machine-readable half; `scripts/validate-artifacts.sh` reads it and holds no copy of it. Everything outside the fence is rationale.
+The fenced block below is the machine-readable half; `scripts/validate-artifacts.sh` reads it and holds no copy of it. The shape of the body stands below it.
 
 ```artifact-schema
 class-id: C27
@@ -27,7 +27,7 @@ field generated: required date
 - **`generated` is `required` here.** § 4.4 omits it only on human-authored classes, and this class is `provenance: derived`.
 - **`writer` is typed, not enumerated.** The writer assignment lives in `reference/data-architecture.md` § 1.1 and this schema does not restate it.
 - **The two `path-pattern:` lines are the two trip roots**, as [`traveler-model.md`](traveler-model.md) states for its own. Without this schema the residual targeted-research class would claim the file by its `trips/*/outputs/*.md` selector, which is why the class and its schema land together.
-- **Coverage.** This class declares `witness:`. `examples/data-architecture-demo/` supplies it: nobody on its roster has stated a passport, so every entry reads `UNKNOWN`. No tracked file carries a stated passport answer.
+- **Coverage.** This class declares `witness:`. `examples/data-architecture-demo/` supplies it: nobody on its roster has stated a passport, so every entry reads `UNKNOWN`. No tracked Markdown file has a `Passport:` line with a value (`scripts/test-artifact-schema.sh` arm `HZ4`).
 
 ## The body
 
@@ -51,7 +51,7 @@ After the frontmatter: `# Traveller Documents [DERIVED]`, one `>` line saying th
 7. **A blank, expired or unconfirmed answer composes to `UNKNOWN`,** and its documents line reads `unknown — no passport country on file · checked <date>`. For a traveller whose whole trip stays in the country they set out from it reads `passport — not asked, the trip stays in one country · checked <date>`.
 8. **An erased row is blank:** where the roster cell is exactly `per-` and four lowercase hex digits, the entry is `## per-<token>` and the two lines, each a single em dash, with no finding. It is byte for byte what `/trip-record erase` leaves, so the next rebuild changes nothing and has no change to name.
 
-The entries below are the worked example. Alder's answer is a placeholder in square brackets, because no tracked file states a passport value, a made-up one included: `scripts/test-artifact-schema.sh` arm `HZ4` holds every one of them to that.
+The entries below are the worked example. Alder's answer is a placeholder in square brackets, because no tracked Markdown file has a `Passport:` line with a value, a made-up one included: arm `HZ4` checks that.
 
 ```markdown
 ## Alder
