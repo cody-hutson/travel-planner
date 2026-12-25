@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [X.Y.Z] — 2026-12-24 — What each check catches and costs is measured, and how to make them faster is decided
+## [0.97.0] — 2026-12-25 — What each check catches and costs is measured, and how to make them faster is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, install step or check
 changes. Your trips are planned after this release as they were before it.
@@ -26,7 +26,8 @@ measured speeds, and no real split has been timed. Eight tests claim more than t
 corrected. Another 209 were never shown to catch what they name; they are kept, and the record says so.
 The figures are for 0.93.0. The tests 0.96.0 adds are listed on #2702 and were not measured.
 
-**Size fence.** [[FILL IN AFTER 0.96.0 IS ON MAIN]]
+**Size fence.** Read against `v0.96.0`, no row moves. The record carries none: at 19,985 bytes it stands beneath the
+20,000-byte on-demand floor. `reference/adr/README.md` stands at 31,897 bytes, beneath its row of 34,313.
 
 ## [0.96.0] — 2026-12-24 — A trip records every stay, and a plan says what each change of lodging gains
 
