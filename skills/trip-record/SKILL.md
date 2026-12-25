@@ -2070,7 +2070,9 @@ restates neither.
   that said on `Booking status:`. A place they say they will sleep at, have booked or are moving to is a
   stay, even while another stay covers those nights: write its block.
 - **Why a stay is there.** `Why this stay:` opens with the first of these that fits. `Forced by`, and the
-  event or full place, where one pushed them there. `Chosen by the group`, where the person names the stay
+  event or full place, where one kept them from staying where they slept before. A stay booked in place of
+  one in the same area that they have not slept at yet keeps the `Forced by` or `Chosen by the group` on
+  file, with what of its reason still holds. `Chosen by the group`, where the person names the stay
   as theirs, books it or picks it, with what they say it gains, and nothing after it where they gave no
   reason. `Suggested by the planner`, where they only let a suggestion stand. Where none fits, keep the
   bracket. Stay A takes the line too where the group sleeps there after another stay.
