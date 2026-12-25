@@ -336,7 +336,7 @@ location rather than a location of its own.
 > *a count carried forward without its derivation is a count that silently stops agreeing.* It stopped
 > agreeing here, in its own sentence, twice.
 
-#### Two entry classes, failing in opposite directions
+#### Two entry classes, and where a name comes back
 
 **This is where the spike's own reading was wrong**, and the correction is load-bearing rather than
 tidying. The spike gave `outputs/traveler-model.md` the disposition *active trip → regenerate,
@@ -352,9 +352,9 @@ separate times in that file, so it is a deliberate design property rather than a
 | Entry class | What a regeneration does to it | How erasure fails if it regenerates |
 |---|---|---|
 | carrying **both** `[OPERATOR-PROVIDED]` and `[THIRD-PARTY]` | **carried forward verbatim** — there is no source file to re-derive it from | the entry **survives the erasure**, name and need together. A person who asked to be deleted keeps their recorded need, under their own name, on every subsequent synthesis |
-| carrying `[OPERATOR-PROVIDED]` **alone** | **not** carried forward — the carry-forward predicate does not match it, and there is no usable profile to project from | the entry is **dropped**, and the display name **re-enters** from the roster on the next pass |
+| carrying `[OPERATOR-PROVIDED]` **alone** | its needs and desires are **kept** ([ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md)), under the name the roster gives | the display name **re-enters** from the roster on the next pass, with the need under it |
 
-**These are not one defect at two addresses; they are inverses**, and conflating them is precisely the
+**These are two defects at two addresses**, and conflating them is precisely the
 error the first reconciliation of this finding made. The both-marks class is the population `ADR-006`
 restricts to needs — a child, or a party member on someone else's booking — and it is the class least
 able to ask for its own deletion.
@@ -1588,3 +1588,5 @@ together. The subject path is stated in `skills/trip-record/SKILL.md` § `erase`
 **Amendment (2026-11-22, Sunday) — *The freeze boundary*, *Reference discovery*, the relevance table and § *References*: citations of the trip-resolution gate ladder re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the five present-tense pointers to it — the gate table the freeze rests on, the `E2` cross-trip read, the placeholder predicate quoted in the relevance table, and two *References* items — now name that file. Each replaces "`CLAUDE.md` § *Resolving a trip*". The blast-radius row that records the section as **Not touched** is kept as written: it states what this design changed at its date.
 
 **Amendment (2026-12-13, Sunday) — *Relevance is decided by answered-ness, never by presence*, the O18 row of the rejected alternatives and § *References*: quotations of the intake template's Step 2 re-pointed; no decision changes.** The template's Step 2 no longer carries the sentence these three sites quoted, "Skipping a section never removes it from the output: every field still ships, each with an em dash where the answer would go. Dropping the lines loses the labels the planner parses." It now reads that a section not asked never leaves the output, every field still shipping as the form has it, and the form's preamble tells a traveller to keep the line of a question that does not apply and put an em dash in it. Each site now quotes those sentences. The argument each makes is unchanged: a field nobody answered keeps its line, so the presence of a line discriminates nothing, and the O18 row is rejected for the reason it gave.
+
+**Amendment (2026-12-24, Thursday) — *Decision* § 6a, the entry-class table: what a regeneration does to an entry marked `[OPERATOR-PROVIDED]` alone; no decision changes.** The row read "**not** carried forward — the carry-forward predicate does not match it, and there is no usable profile to project from", and "the entry is **dropped**, and the display name **re-enters** from the roster on the next pass". [ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md) has a rebuild keep that entry's needs and desires, so the row says so. Neither entry is lost any more, so the heading, whose last words read "failing in opposite directions", and the sentence "These are not one defect at two addresses; they are inverses" are corrected with it. A rebuild can still bring a name back, from the entry's own heading or from the roster cell, so erasure still substitutes at both and never regenerates.

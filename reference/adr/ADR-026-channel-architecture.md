@@ -573,9 +573,9 @@ stands as defined, and every fail-closed path this section names is untouched.
 
 **The subject set is five,** and the arbiter is live rather than negotiated. `reference/trip-lifecycle.md` § *Archived trips*
 states *"Erasure must reach every model-entry class, and there are **exactly three**"* —
-`first-party`, `operator-provided-only` (**dropped** under regeneration, having no source to
-re-derive from) and `both-marks` (**carried forward verbatim**, the erasure silently undone) —
-adding that *"the two file-less classes fail in **opposite** directions."* Those three, plus the
+`first-party`, `operator-provided-only` (its needs and desires **kept** under regeneration, the rest
+written afresh) and `both-marks` (**carried forward verbatim**) —
+adding that each takes its name *"from a different place"*. Those three, plus the
 roster-only and the cross-trip-composed states, yield five:
 
 | Subject kind | What the engine holds | `reference/trip-lifecycle.md` § *Archived trips* class |
@@ -872,7 +872,7 @@ and its sibling ground the axis on a classification the engine already computes.
 file · Entry · Branch* — carrying, as of `edadfa9`, the observed `Branch` values `normal` and
 `[OPERATOR-PROVIDED]` and no others. `normal` merges `SELF-STATED` with `PERSON-LINKED`, and
 `[OPERATOR-PROVIDED]` merges `OPERATOR-STATED` with `THIRD-PARTY-STATED` — **the second is exactly
-the merge `reference/trip-lifecycle.md` § *Archived trips* says fails in opposite directions.** The other fixture carries **no
+the merge `reference/trip-lifecycle.md` § *Archived trips* keeps apart.** The other fixture carries **no
 `Branch` column at all**, and `K4b`'s flagged-gap arm is unexercised: probed at `edadfa9`,
 `PROFILE MISSING` measures **0 lines / 0 files across the 53 files under `examples/`**, against
 sensitivity arms `[OPERATOR-PROVIDED]` **13 / 5** and `[THIRD-PARTY]` **10 / 5** on the same
@@ -1010,3 +1010,5 @@ R-rule, CH-2's W-test cell and its marker are unchanged.
 **Amendment (2026-11-21, Saturday) — § *Decision* 4, *Findings and observations carried*, *Follow-on build slices* and *References*: citations of the archived-trip freeze rule re-pointed to `reference/trip-lifecycle.md`; no decision changes.** These passages cited the rule in `CLAUDE.md` by line — `:123-133`, `:123`, `:125`, `:130` and `:131-133` — and *References* also listed § *Archived trips* there. The line numbers had already drifted from the text they named, and the rule has since moved out of the charter into `reference/trip-lifecycle.md` under the same heading, so each now cites that section. The quotations beside them are unchanged.
 
 **Amendment (2026-11-22, Sunday) — § *Decision* 4: the citation of `G5`'s rule against inferring a mode re-pointed; no decision changes.** The passage cited the rule by line, as `CLAUDE.md`:355. § *Resolving a trip* has since moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, so it now cites gate `G5` of that section by name. It replaces "`CLAUDE.md`:355". The quotation beside it is unchanged.
+
+**Amendment (2026-12-24, Thursday) — § *Decision* 4 and finding 2: what a rebuild does to an `operator-provided-only` entry; no decision changes.** [ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md) has a rebuild keep that entry's needs and desires, and `reference/trip-lifecycle.md` § *Archived trips* now says so. Decision 4 quoted its earlier words, "`operator-provided-only` (**dropped** under regeneration, having no source to re-derive from)" and "the two file-less classes fail in **opposite** directions", and finding 2 relied on them. The entry classes are as they were, so the subject kinds stand.

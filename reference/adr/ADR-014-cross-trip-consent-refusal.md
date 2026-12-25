@@ -190,9 +190,9 @@ refuses a `[THIRD-PARTY]` trip-side value on this same ground.
   false negative.
 - The store's erasure reach does not widen to a class that cannot consent to being in it, and the
   declared reach accounting gains no location and loses none.
-- The two erasure failure modes that already run in opposite directions for this class — an entry
-  carried forward verbatim by regeneration, and an entry dropped by regeneration whose name re-enters
-  from the roster — are **not multiplied across trips**, because no cross-trip record exists to
+- The two erasure failure modes that already stand for an entry with no file — a name carried
+  forward with its entry by regeneration, and a name that re-enters from the roster — are **not
+  multiplied across trips**, because no cross-trip record exists to
   multiply them.
 
 **What remains a live cost, named rather than absorbed:** the per-trip re-statement above; and the
@@ -233,6 +233,10 @@ that carried them. It was adjacent to this record's subject and was reconciled o
   on which the revocation limb fails, its declared reach and the residues it names as out of reach,
   and the promotion verb that already refuses a `[THIRD-PARTY]` trip-side value
 - `agents/00-enrichment.md` — the carry-forward rule whose predicate is **both** marks, which is what
-  makes the trip-scoped entry durable and what gives this class its two opposed erasure failure modes
+  makes the trip-scoped entry durable and what gives its name a second way back after an erasure
 - Card #820 — the question this record answers. Epic #527 — the capability statement whose
   cross-trip reading this record closes, reconciled in the same change
+
+## Amendment history
+
+**Amendment (2026-12-24, Thursday) — *Consequences* and *References*: how an erasure fails for an entry with no file; no decision changes.** The passages read "run in opposite directions for this class", "an entry dropped by regeneration whose name re-enters from the roster" and "its two opposed erasure failure modes". [ADR-NNN](ADR-NNN-a-rebuild-keeps-a-stand-in.md) has a rebuild keep both entries, so what each still has is a way for the name to come back.

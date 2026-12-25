@@ -374,8 +374,8 @@ a fixed type:
 
 - **Needs-compliance — pass/fail, per need × per applicable day.** This is the
   *structured, recorded form* of the Constraint compliance audit above — not a
-  second judgement. For every traveler need in `outputs/traveler-model.md` (per its
-  need category),
+  second judgement. For every traveler need in `outputs/traveler-model.md`, one under a
+  `**Stand-in needs**` line included (per its need category),
   emit `pass` / `fail` for each day that need **applies** to. A traveller whose
   entry is marked `PROFILE MISSING` has needs that are unknown, never "no
   constraints" (`agents/00-enrichment.md` § *Missing or blank profile*): they have no

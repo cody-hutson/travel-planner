@@ -78,8 +78,8 @@ A traveler who left all three blank simply contributes no leanings yet; that is
 a normal state, not an error (see *Missing leanings* below).
 
 **Who may be named, and whose leanings count.** A traveler's leanings count
-only where they filled in their own form: their entry carries neither
-`[OPERATOR-PROVIDED]` nor `[THIRD-PARTY]`, is not a `PROFILE MISSING` gap and
+only where they filled in their own form: their entry's heading carries neither
+`[OPERATOR-PROVIDED]` nor `[THIRD-PARTY]`, and the entry is not a `PROFILE MISSING` gap and
 does not carry `[OFF-PAGE]`, the mark of a traveller who asked to be left off
 the group's page. Anyone else contributes nothing to this artifact, named or anonymized: their
 leanings enter no candidate set, veto, love-count, coverage line or equity note,

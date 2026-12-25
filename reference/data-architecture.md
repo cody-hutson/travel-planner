@@ -1047,15 +1047,15 @@ an entry carrying both `[OPERATOR-PROVIDED]` and `[THIRD-PARTY]` is `both-marks`
 the last two has a source file to be re-derived from**, so for those entries this artifact is not
 a projection of an authoritative input — it is the only surviving record of one.
 
-**They fail in opposite directions, which is why an assertion over either alone does not cover
-the pair.** A rebuild **drops** the `operator-provided-only` entry, losing what the operator
-supplied and nothing else holds, so the reconciler names each one it drops before its write
-and every verb that dispatches it surfaces that naming
-(`reference/adr/ADR-049-what-a-rebuild-owes.md` Decisions 1–2); and it **carries the `both-marks` entry forward verbatim** —
-`agents/00-enrichment.md` states that carry-forward in terms, as the entry class a pass preserves
-rather than regenerates — so a rebuild run after an erasure restores what the erasure removed,
-undoing it silently. The freeze rule holds that substituting rather than regenerating is the
-whole of it. **The classification is unchanged**, exactly as `CLAUDE.md` § *Output Versioning*
+**A rebuild keeps what the operator said in both, and each ends in its own way.** It **keeps** the
+needs and desires of the `operator-provided-only` entry until the traveller's own answer or the
+operator ends them, on a marked line once a filed form makes the entry `first-party`, naming each
+one kept or ended before its write, as `reference/adr/ADR-049-what-a-rebuild-owes.md` Decision 1
+asks of a unit no input can rebuild
+(`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md`); and it **carries the `both-marks` entry
+forward verbatim**. `agents/00-enrichment.md` § *Missing or blank profile* states both. So a rebuild
+run in place of an erasure would write the name back with the need. The freeze rule holds that
+substituting rather than regenerating is the whole of it. **The classification is unchanged**, exactly as `CLAUDE.md` § *Output Versioning*
 already says of this same artifact: the exception is per entry rather than per class, and it
 qualifies this row's reason without moving its assignment.
 
@@ -1591,8 +1591,8 @@ with no site carries no row.
 4       agents/06-validator.md
 2       agents/07-nightlife.md
 1       agents/destination-ideation.md
-2       examples/archived-trip-demo/README.md
-4       examples/archived-trip-demo/outputs/traveler-model.md
+1       examples/archived-trip-demo/README.md
+3       examples/archived-trip-demo/outputs/traveler-model.md
 1       examples/archived-trip-demo/travelers/dana.md
 2       examples/archived-trip-demo/travelers/per-4f1c.md
 2       examples/archived-trip-demo/trip-context.md

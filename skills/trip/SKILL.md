@@ -706,8 +706,8 @@ itinerary a second reader with no write to justify it. **Agent reads, attributed
 `<store-root>/people/<person-id>.md`, the durable record a file's `person:` line references,
 and the survivor where that record is a `merged-into:` stub, `trips/<slug>/trip-context.md`
 and `trips/<slug>/outputs/traveler-model.md`, the model it is
-about to replace, read before it rebuilds it, for the `[THIRD-PARTY]` entry it carries and the
-`[OPERATOR-PROVIDED]`-only entry it names, and `trips/<slug>/outputs/traveler-presence.md`, read
+about to replace, read before it rebuilds it, for the `[THIRD-PARTY]` entry and each stand-in it
+carries forward, and `trips/<slug>/outputs/traveler-presence.md`, read
 before it rebuilds that file so the rebuild can say what will not survive it; its research role and
 setup seed read
 `trips/<slug>/trip-context.md` alone; each spoke reads `trips/<slug>/trip-context.md`,
@@ -737,16 +737,20 @@ rebuild of the presence file did not keep** — every line whose value changed, 
 incoming, and every entry it removed, by its heading and with its lines, or that it created the
 file — stated before its own write; render it once that leg returns.
 `reference/adr/ADR-028-derived-planning-day-block-owners.md` § 2 decides this announce. **It
-returns as well each `[OPERATOR-PROVIDED]`-only entry its rebuild of the model drops**, with
-the needs and desires the entry held and how to keep them (`agents/00-enrichment.md`
+returns as well each stand-in its rebuild of the model keeps or ends** — a need or desire the
+operator gave for a traveller — with what it holds and what ended it (`agents/00-enrichment.md`
 § *Missing or blank profile*), and each row or line of `## Group` it says holds a need, by its
-place: render those with it, and where it names none, say nothing of it.
+place: render those with it, say what changes one as `/trip-record travelers` does, and where it
+names none, say nothing of it. Where the reconciler asks which row an entry is, it has written
+nothing: show the question the same way, and send the answer with the next dispatch.
 In a run nobody can answer this is a report and adds no stop
 (`reference/adr/ADR-049-what-a-rebuild-owes.md` Decision 4). **The dispatch carries the
-operator's stand-in:** each need and desire the operator states in this run for a traveller the
-roster names who has no usable profile, and whose entry does not carry `[THIRD-PARTY]`, goes to
-the reconciler as the operator-provided stand-in that section admits, which is how restating
-them keeps their entry, in each run that rebuilds the model, until the traveller files. A member
+operator's stand-in:** each need and desire the operator states, corrects or takes back in this
+run for a traveller the roster names whose entry does not carry `[THIRD-PARTY]` goes to the
+reconciler as the operator-provided stand-in that section admits. So does their word on an entry
+the reconciler shows by its place — whose it is, that it is no row's, or what of it to correct or
+take back — and that a traveller is not travelling. A stand-in needs no restating: every rebuild
+keeps it until the traveller's own answer or the operator ends it. A member
 whose entry carries `[THIRD-PARTY]`, rostered or not, is `/trip-record person`'s, and this
 carries nothing for them.
 

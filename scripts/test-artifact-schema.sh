@@ -469,13 +469,15 @@
 #   PW   the presence file's window lines: an ASSERTED-DIFFERENT entry's count holds only days of
 #        its trip's day set (PW1), each of the four readers names the file (PW2), and each closed
 #        read scope stands verbatim (PW3); each with a must-fire control on a copy
-#   OP   the operator-provided-only entry (#2073): the reconciler's prompt names each one a rebuild
-#        drops, before its write (OP1); the verbs that dispatch the reconciler are found by a test
-#        that fails closed (OP0), run on an active trip (OP-F), render the naming by their own text
-#        or a citation they resolve (OP2), and carry the operator's stand-in bounded by the roster
-#        and the mark (OP3); the hub and the validator read a `PROFILE MISSING` traveller's needs
-#        as unknown (OP4); the C12 note cites the obligation (OP5); and the carry-forward, drop and
-#        marker sentences stand (OP-U1, OP-U2). Each arm with a must-fire control on a copy
+#   OP   the operator-provided-only entry, a stand-in (#2073, #2725): the reconciler's prompt keeps
+#        each one on every rebuild and returns it before its write (OP1); the verbs that dispatch the
+#        reconciler are found by a test that fails closed (OP0), run on an active trip (OP-F), render
+#        the return by their own text or a citation they resolve (OP2), and carry the operator's
+#        stand-in bounded by the roster and the mark (OP3); the hub and the validator read a `PROFILE
+#        MISSING` traveller's needs as unknown (OP4); the C12 note cites the rule (OP5); a run about
+#        one traveller keeps another's stand-in, and each case that ends one is stated (OP6); and the
+#        `[THIRD-PARTY]` and marker sentences stand (OP-U1, OP-U2). Each arm with a must-fire control
+#        on a copy
 #   TW   the trip window's recompute: its standing rule stands once, verbatim from ADR-028 § 7 but
 #        for its number (TW1); the template declares each derived line's inputs as § 3 states or
 #        derives them, the times each line shows, and the clauses that say how it reads them (TW2);
@@ -13115,22 +13117,21 @@ fi
 # ── WHAT IT CAN AND CANNOT ASSERT, STATED SO THE LIMIT IS NOT MISTAKEN FOR COVER ──
 # This engine's agents are prompt files, not executable code, so no suite here can RUN an
 # erasure and watch what it does. What this group grades is the STATE a correct erasure
-# leaves behind — the tombstone in every location that held a name, an entry census a
-# rebuild could not have produced, an untouched marker, constraint rosters that are still
-# non-empty. It does not grade a future implementation's behaviour. That boundary is real
+# leaves behind — the tombstone in every location that held a name, a full entry census, a
+# composition date earlier than the erasure, an untouched marker, constraint rosters that are
+# still non-empty. It does not grade a future implementation's behaviour. That boundary is real
 # and is written into the fixture's README as well, so a reader meeting a green run does
 # not read more into it than it says.
 #
-# ── THE CENSUS IS WHAT TELLS SUBSTITUTION FROM REGENERATION ──────────────────────
+# ── THE DATE IS WHAT TELLS SUBSTITUTION FROM REGENERATION ────────────────────────
 # The obvious assertion — "the erased name is gone" — is satisfied by a regeneration too,
 # and a regeneration is the wrong mechanism: it rewrites the whole file, so the archived
 # plan stops being the plan as it was planned. ADR-012 bounds that with a byte-length
-# delta on free-text classes. The derived model admits a sharper instrument, because the
-# two file-less entry classes fail in OPPOSITE directions under a rebuild: the
-# [OPERATOR-PROVIDED]-alone entry is DROPPED (nothing to re-derive it from) while the
-# both-marks entry is CARRIED FORWARD VERBATIM, name and need intact. So a model still
-# holding every entry, with both file-less ones tombstoned rather than dropped or
-# preserved, could not have been produced by a rebuild. AF12 is that census. A byte pin
+# delta on free-text classes. The entry census used to be a sharper instrument, while a
+# rebuild dropped the [OPERATOR-PROVIDED]-alone entry. A rebuild now keeps it, as it keeps the
+# both-marks one (reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md), so a full census shows
+# that nobody was lost and no longer shows how the file was written. The model's `generated:`
+# date does: a rebuild moves it, and the erasure is dated in the trip log. AF12 reads both. A byte pin
 # on a counterfactual pre-erasure size was considered and rejected: on a single shipped
 # state that number can only be DECLARED, and a declared number chosen by the author to
 # make the arm pass is a tautological arm, not an assertion.
@@ -13421,7 +13422,20 @@ EOF
     FAIL "AF11: $AF_EMPTY of $AF_SEEN \`Applies to:\` site(s) carry an empty roster — this is the milestone's named risk, a compliant-looking unsafe plan"
   fi
 
-  # AF12 — THE CENSUS. The assertion that tells substitution from regeneration.
+  # AF12 — THE CENSUS AND THE DATE. The census says the erasure took a name out of an entry and
+  # lost nobody. The date tells substitution from regeneration: the model was last composed before
+  # the erasure the trip log records. MUST-FIRE: the erasure's own date planted as the composition
+  # date in a copy is not earlier, as a rebuild's would not be.
+  af_gen() { awk '/^---$/ { n++; next } n == 1 && /^generated: / { print $2; exit }' <<<"$1"; }
+  AF_MT="$(cat "$AF_MODEL")"
+  AF_GEN="$(af_gen "$AF_MT")"
+  AF_ERD="$(awk '/^## Session [0-9]/ && /erasure/ { d = $3 } END { print d }' "$AF_LOG")"
+  AF_GENX="$(af_gen "${AF_MT/generated: $AF_GEN/generated: $AF_ERD}")"
+  AF_DATED=0; AF_DATEX=1
+  if [[ "$AF_GEN" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ "$AF_ERD" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+    [[ "$AF_GEN" < "$AF_ERD" ]] && AF_DATED=1
+    [[ "$AF_GENX" < "$AF_ERD" ]] || AF_DATEX=0
+  fi
   AF_ENTRIES="$(awk '
     /^## / {
       k = tolower($0); gsub(/[^a-z0-9]/, "", k); sub(/^/, "", k)
@@ -13430,10 +13444,14 @@ EOF
     }
     END { print c + 0 }' "$AF_MODEL")"
   AF_WANT=$(( AF_NSUBJ + AF_NSURV ))
-  if [ "$AF_ENTRIES" -eq "$AF_WANT" ]; then
-    PASS "AF12: the model holds $AF_ENTRIES person entries against $AF_NSUBJ subject(s) + $AF_NSURV survivor — a census a rebuild could not produce. A regeneration DROPS the [OPERATOR-PROVIDED]-alone entry, having no source to re-derive it from, and CARRIES FORWARD the both-marks entry verbatim; the two fail in opposite directions, so neither alone detects the wrong mechanism and only the census does"
+  if [ "$AF_DATEX" -ne 0 ]; then
+    FAIL "AF12: BROKEN PROBE — the model's composition date read '${AF_GEN:-none}' and the trip log's erasure '${AF_ERD:-none}', and the second planted as the first in a copy read '${AF_GENX:-none}' (must be a date, a date, and not earlier). Until it fires, the date below is the instrument's"
+  elif [ "$AF_ENTRIES" -ne "$AF_WANT" ]; then
+    FAIL "AF12: the model holds $AF_ENTRIES person entries, expected $AF_WANT ($AF_NSUBJ subjects + $AF_NSURV survivor) — a short count is an entry the erasure lost with its need, a long one is an entry the declaration does not know about"
+  elif [ "$AF_DATED" -ne 1 ]; then
+    FAIL "AF12: the model was composed on $AF_GEN, which is not before the erasure of $AF_ERD — the regeneration signature: a rebuild moves the date, and a substitution does not"
   else
-    FAIL "AF12: the model holds $AF_ENTRIES person entries, expected $AF_WANT ($AF_NSUBJ subjects + $AF_NSURV survivor) — a short count is the regeneration signature (an entry with no source file was dropped), a long one is an entry the declaration does not know about"
+    PASS "AF12: the model holds $AF_ENTRIES person entries against $AF_NSUBJ subject(s) + $AF_NSURV survivor, so the erasure lost nobody; and it was composed on $AF_GEN, before the erasure of $AF_ERD, so the erasure substituted and did not rebuild. A rebuild keeps all three entry classes, so the count alone does not show that; the erasure's date planted in a copy reads as a rebuild"
   fi
 
   # ── HALF C — reopening, and the rule it depends on ─────────────────────────────
@@ -13472,8 +13490,8 @@ EOF
   # second source of truth AF0's design exists to refuse, free to drift from the fixture and
   # from the rule alike. The class trichotomy is not a fixture detail: it is a property of
   # the provenance model, and reference/trip-lifecycle.md § *Archived trips — what the freeze binds* states it
-  # as part of the rule — three classes, distinguished by their marks, failing in opposite
-  # directions under a regeneration, which is why "substitute, never regenerate" is the
+  # as part of the rule — three classes, distinguished by their marks, behaving in three
+  # ways under a regeneration, which is why "substitute, never regenerate" is the
   # whole of the rule. This arm reads the class set from the RULE and requires the fixture's
   # declaration to cover it exactly.
   #
@@ -14025,7 +14043,8 @@ if [ "$ER_OK" -eq 1 ]; then
   # measurement: inverting the block to model-first / roster-last left the entire build
   # green. The order is not tidiness. The roster cell is the name AUTHORITY and the model
   # heading is a projection of it, so on an active trip a run interrupted after the roster
-  # write is converged by the next reconcile onto the tombstone — while a
+  # write is converged by the next reconcile onto the tombstone, an entry that holds a stand-in
+  # once the operator has said whose it is — while a
   # run interrupted under the reverse order has the next pass restore the name into every
   # projection it just cleaned. A model-first erasure is not incomplete; it is undone BY
   # INSTRUCTION.
@@ -15906,7 +15925,7 @@ fi
 
 # ── ER31 — STANDING RULE 19 AND ITS PATH (#2116). A rostered traveller whose needs the operator
 # relayed before they filed holds no record either: their entry carries `[OPERATOR-PROVIDED]` alone,
-# or is the `PROFILE MISSING` entry a rebuild leaves once it drops those needs. Rule 19, appended
+# or is the `PROFILE MISSING` entry of one whose needs nobody has given. Rule 19, appended
 # under the Extension rule, widens rule 16's path to them, refuses wherever a traveller file joins no
 # roster row or another row shares the entry's key, and binds every verb. § `erase` carries the path
 # for its subject, CLAUDE.md's *Person erasure* row names it, and the Step 1 row's tombstone
@@ -15937,7 +15956,7 @@ ER31_PINS=(
   'For rule 19'"'"'s subject it is the roster cell their row joins'
   'and always for rule 19'"'"'s'
   'names it by its place, never its heading'
-  '**Rule 19'"'"'s subject is not carried:**'
+  '**Rule 19'"'"'s subject is carried too:**'
   'with no collection prompt and no profile route'
   'rule 19'"'"'s subject is first-party there and is reached'
   'and for rule 19'"'"'s subject prints the entry'"'"'s class beside the name'
@@ -15996,7 +16015,7 @@ elif [ "$ER31_STRIPBAD" -ne 0 ] || [ "$ER31_PLANTBAD" -ne 0 ]; then
 elif [ "$ER31_OK" -ne "$ER31_N" ] || [ "$ER31_OLDN" -ne 0 ]; then
   FAIL "ER31: rule 19 and its path are not the ones the texts state — $ER31_OK of the $ER31_N operative phrase(s) stand exactly once across skills/trip-record/SKILL.md and CLAUDE.md (each listed with its count:${ER31_MISS:- none}), and the clauses the path replaced stand $ER31_OLDN time(s) (must be 0:${ER31_OLDW:- none}). Without rule 19 a rostered traveller who filed no profile has no erasure path, and without its refusal an unjoined filed profile survives an erasure that reports total"
 else
-  PASS "ER31: rule 19 and its path stand as the texts state them — all $ER31_N operative phrase(s) once each across skills/trip-record/SKILL.md and CLAUDE.md: the rule and its class, clause by clause at rule 19 and at § \`erase\` item 1 — its marks, the template left unfilled, no joining file carrying \`person:\`, every traveller file joining a row, and at item 1 rule 16's both marks and the active-trip \`[ROSTERED]\` refusal — its fail-closed refusal on an unjoined file or a shared key, each such row named by its place at both sites and no file by its path, the whole-trimmed-cell predicate and the Step 1 row repaired with it, the Step 1 \`--third-party\` row, the name read from the roster cell, the order of writes and the interrupted state named by its place, the subject not carried, row 36 reaching the path their roster name derives at item 5 and in the row, row 40 reaching them and reading \`n/a\` for rule 16's subject, the class printed beside the name, the confirmation's rules, the discharge paragraph, the rules heading and CLAUDE.md's row; the two old clauses read 0. Every control fired: each phrase stripped drops its count by 1, and each old clause planted is counted"
+  PASS "ER31: rule 19 and its path stand as the texts state them — all $ER31_N operative phrase(s) once each across skills/trip-record/SKILL.md and CLAUDE.md: the rule and its class, clause by clause at rule 19 and at § \`erase\` item 1 — its marks, the template left unfilled, no joining file carrying \`person:\`, every traveller file joining a row, and at item 1 rule 16's both marks and the active-trip \`[ROSTERED]\` refusal — its fail-closed refusal on an unjoined file or a shared key, each such row named by its place at both sites and no file by its path, the whole-trimmed-cell predicate and the Step 1 row repaired with it, the Step 1 \`--third-party\` row, the name read from the roster cell, the order of writes and the interrupted state named by its place, the subject carried under its token, row 36 reaching the path their roster name derives at item 5 and in the row, row 40 reaching them and reading \`n/a\` for rule 16's subject, the class printed beside the name, the confirmation's rules, the discharge paragraph, the rules heading and CLAUDE.md's row; the two old clauses read 0. Every control fired: each phrase stripped drops its count by 1, and each old clause planted is counted"
 fi
 
 # ── ER32 — THE CLASS TESTS, AS THIS ARM ENCODES THEM, OVER THE WITNESSES (#2116; FM-6, PR-2). The
@@ -16162,8 +16181,8 @@ fi
 
 # ── ER33 — THE SEAM BETWEEN THE CARDS: AN ERASED RULE-19 SUBJECT AFTER THE NEXT RECONCILE (#2116
 # INT-3; FM-1, FM-2). Limb 1: a gap the reconciler writes from an erasure's token asks for nothing —
-# the reconciler's sub-case, the § `travelers` table's `PROFILE MISSING` row and the naming's
-# restatement-alone clause each name no profile route for it. Limb 2: an entry whose key joins no
+# the reconciler's sub-case, the § `travelers` table's `PROFILE MISSING` row and that section's
+# clause on what changes a stand-in each name no profile route for it. Limb 2: an entry whose key joins no
 # roster row, as an interrupted rule-19 run leaves it, is named by its place, never its heading, in
 # the reconciler's naming and in § `erase`'s order of writes. Each phrase exactly once in its file,
 # whitespace folded; MUST-FIRE: each stripped from a copy drops its count by exactly 1.
@@ -16187,8 +16206,8 @@ ER33_PINS=(
   'E|**A gap written from an erasure'"'"'s token asks for nothing.**'
   'E|name no profile route'
   'R|for an entry keyed to an erasure'"'"'s token'
-  'E|An entry an erasure re-keyed is offered the restatement alone, never a profile route'
-  'E|or, where its key joins no row of the roster, its place among the model'"'"'s person entries and never its heading'
+  'R|a route never offered for a person an erasure re-keyed'
+  'E|or, where its key joins no row, its place among the model'"'"'s person entries and never its heading'
   'R|names it by its place, never its heading'
   'E|without the `VERIFY:` sentence'
   'E|save one written from an erasure'"'"'s token, which names none'
@@ -39224,36 +39243,40 @@ else
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
-# Group OP — the operator-provided-only entry: named before a rebuild drops it, and read as
-# unknown downstream (#2073).
+# Group OP — the operator-provided-only entry, a stand-in: kept on every rebuild and returned
+# before the write (#2073, #2725), and a missing profile read as unknown downstream.
 #
 # A traveller with no profile whose needs the operator relayed is held in the traveller model as
-# an entry marked `[OPERATOR-PROVIDED]` alone, and a rebuild drops it: nothing else holds what the
-# operator gave. reference/adr/ADR-049-what-a-rebuild-owes.md Decisions 1–2 decide that such an
-# entry is named before the write. This group grades what a tree of files can show of that:
+# an entry marked `[OPERATOR-PROVIDED]` alone, and nothing else holds what the operator gave.
+# reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md decides that every rebuild keeps it until the
+# traveller's own answer or the operator ends it, and says what it kept and what it ended. This
+# group grades what a tree of files can show of that:
 #
-#   OP1   the reconciler's prompt states the obligation — name each such entry it drops, before
-#         its write, citing ADR-049 — and names the entry by its heading's name, its token, or its
-#         place, never its heading, with each need and desire it held; it excludes an entry the
-#         pass writes again from operator input, and bounds the stand-in by the roster and the mark;
-#         each anchor exactly once, whitespace folded; and the naming's opening clause and the
-#         stand-in's bound each exactly once in § *Missing or blank profile*, the section its
-#         citers name, with a move control, and a planted control on where that section ends.
+#   OP1   the reconciler's prompt states the rule — keep each stand-in on every pass, change one only
+#         on what it lists, return each before its write, citing ADR-NNN — and names the entry by its
+#         heading's name, its token, or its place, never its heading, with each need and desire it
+#         held; it bounds the stand-in by the marks; each anchor exactly once, whitespace folded; and
+#         the rule's opening clause, its bound and the return's opening clause each exactly once in
+#         § *Missing or blank profile*, the section its citers name, with a move control, and a
+#         planted control on where that section ends.
 #   OP0   the verbs that dispatch the reconciler, found by a test with no verb name in it, and
 #         failing closed: a region that names the reconciler is admitted, or declares that it
 #         dispatches no agent, or is red; and each admitted verb's declared read of the model says
 #         what it is for, by its own words or by citing a verb whose line has them.
 #   OP-F  every admitted verb runs only on an active trip.
-#   OP2   every admitted verb renders the naming, by its own text — carrying the needs and how to
-#         keep them — or by a citation it resolves.
+#   OP2   every admitted verb renders the return, by its own text — carrying what the stand-in holds
+#         and what changes it, and that nothing needs restating — or by a citation it resolves.
 #   OP3   every admitted verb carries the operator's stand-in, bounded by the roster and the mark.
 #   OP4   the hub and the validator each hold exactly one sentence saying a `PROFILE MISSING`
 #         traveller's needs are unknown, never "no constraints", and in it what each then does.
-#   OP5   reference/data-architecture.md § 6's C12 note carries the ADR-049 citation in the same
-#         sentence as the drop it records.
-#   OP-U1 regression pin: the `[THIRD-PARTY]` carry-forward bullet and the drop sentence stand,
-#         exactly once each — the drop sentence is what keeps this release a naming and never a
-#         carry-forward path (ADR-049's "name, not preserve" branch).
+#   OP5   reference/data-architecture.md § 6's C12 note cites ADR-NNN in the same sentence as the
+#         keeping it records.
+#   OP6   the card's case and the cases beside it: a rebuild run about one traveller keeps another's
+#         stand-in, and each case that ends one or keeps one has its clause, in the reconciler or in
+#         the verb that carries it. The rule is read off those sentences and applied to a stand-in on
+#         a tracked fixture; the old drop sentences stand nowhere, and planted back they turn the
+#         card's case to a drop.
+#   OP-U1 regression pin: the `[THIRD-PARTY]` carry-forward bullet stands, exactly once.
 #   OP-U2 regression pin: the `PROFILE MISSING` marker sentence and the flagged-gap marker stand,
 #         exactly once each.
 #
@@ -39271,7 +39294,7 @@ fi
 # file or a here-string; nothing is piped into a reader that can stop early (group PF).
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
-echo "── Group OP — the operator-provided-only entry: named before a rebuild drops it, read as unknown downstream."
+echo "── Group OP — the operator-provided-only entry: kept on every rebuild and returned before the write; a missing profile read as unknown downstream."
 
 OP_ENR="$ROOT/agents/00-enrichment.md"
 OP_HUB="$ROOT/agents/05-hub-planner.md"
@@ -39389,15 +39412,11 @@ op_pins() {
   fi
 }
 
-# ── OP1 — the reconciler states the obligation (ADR-049 Decisions 1–2). Dev Testing F-02: the
-# naming carries each need and desire the entry held. Dev Testing F-05: an entry this pass writes
-# again from operator input is not one it drops, which keeps #2073's criteria 2 and 4 apart.
-# Dev Testing F-01: the stand-in § *Missing or blank profile* admits is bounded by the mark as well
-# as by the roster, the third of PR-1's three homes. The anchor carries that section's own words
-# for the stand-in, but words that refer back to "the stand-in above" read as well below the
-# section as in it, so they do not hold it there (Dev Testing F-18). The section limb does: the
-# texts that cite § *Missing or blank profile* for the naming send a reader to that section, so
-# the naming paragraph's opening clause and the stand-in's bound must each stand exactly once in
+# ── OP1 — the reconciler states the rule (ADR-NNN). Dev Testing F-02: the return carries each need
+# and desire the entry held. Dev Testing F-01: a stand-in is bounded by the marks its heading
+# carries, the third of PR-1's three homes. The section limb holds the rule where its citers look:
+# the texts that cite § *Missing or blank profile* send a reader to that section, so the rule's
+# opening clause, its bound and the return's opening clause must each stand exactly once in
 # it, read by op_sec from its heading to the next heading of the same or a higher level. MUST-FIRE:
 # each, its paragraph moved into the next section in a copy, drops the section's count by exactly
 # 1 while the file's stays as it was — which a reader of the whole file would not show. The
@@ -39408,8 +39427,9 @@ op_pins() {
 # closed.
 OP1_SECH='### Missing or blank profile'
 OP1_SECP=(
-  'Name each one you drop, before you write'
-  'as the stand-in above for a traveller the roster names whose entry does not carry `[THIRD-PARTY]`'
+  'A stand-in is kept on every pass, whoever the run is about'
+  'under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`'
+  'return in your reply each stand-in you keep or end'
 )
 OP1_T=""; [ -r "$OP_ENR" ] && OP1_T="$(cat "$OP_ENR")"
 OP1_FLAT="$(op_fold "$OP1_T")"
@@ -39442,25 +39462,26 @@ OP_PINS_XBAD=""; OP_PINS_XMISS=""
 [ "$OP1_SBAD" -eq 0 ] || OP_PINS_XBAD="$OP1_SBAD of the ${#OP1_SECP[@]} section anchor(s) present, its paragraph moved into the next section in a copy, did not drop § *Missing or blank profile*'s count by exactly 1 with the file's left as it was"
 [ -z "$OP1_PBAD" ] || OP_PINS_XBAD="${OP_PINS_XBAD:+$OP_PINS_XBAD; and }$OP1_PBAD"
 [ "$OP1_SOK" -eq "${#OP1_SECP[@]}" ] || OP_PINS_XMISS="$OP1_SOK of the ${#OP1_SECP[@]} section anchor(s) stand exactly once in § *Missing or blank profile*, read from its heading to the next of the same or a higher level (${#OP1_SEC} folded byte(s)); each listed with its count:$OP1_SMISS"
-OP_PINS_XSAY="and in § *Missing or blank profile*, read from its heading to the next of the same or a higher level, the naming's opening clause and the stand-in's \`[THIRD-PARTY]\` bound — ${#OP1_SECP[@]} section anchor(s) — stand exactly once each, and each, its paragraph moved into the next section in a copy, drops the section's count by 1 and leaves the file's as it was"
-OP_PINS_XSAY="$OP_PINS_XSAY; and the section ends where the document renders its end: the text with its code sample's \`  ## [Name]\` de-indented reads it as ${#OP1_PSEC} folded byte(s) against ${#OP1_SEC}, and moves the naming's paragraph nowhere"
-op_pins 'OP1' 'the reconciler names each `[OPERATOR-PROVIDED]`-only entry its rebuild drops, before its write' "$OP_ENR" \
-  'Name each one you drop, before you write' \
-  '`reference/adr/ADR-049-what-a-rebuild-owes.md` Decisions 1–2' \
-  'A pass that drops none, or that stops or declines its write, names none' \
-  'and to name each `[OPERATOR-PROVIDED]`-only entry the rebuild drops' \
+OP_PINS_XSAY="and in § *Missing or blank profile*, read from its heading to the next of the same or a higher level, the rule's opening clause, the stand-in's \`[THIRD-PARTY]\` bound and the return's opening clause — ${#OP1_SECP[@]} section anchor(s) — stand exactly once each, and each, its paragraph moved into the next section in a copy, drops the section's count by 1 and leaves the file's as it was"
+OP_PINS_XSAY="$OP_PINS_XSAY; and the section ends where the document renders its end: the text with its code sample's \`  ## [Name]\` de-indented reads it as ${#OP1_PSEC} folded byte(s) against ${#OP1_SEC}, and moves the rule's paragraph nowhere"
+op_pins 'OP1' 'the reconciler keeps each stand-in on every rebuild, and returns it before its write' "$OP_ENR" \
+  'A stand-in is kept on every pass, whoever the run is about' \
+  '`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md`' \
+  'under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`' \
+  'Only what follows changes one' \
+  'write nothing, show each such entry as below, and ask' \
+  'solely to carry forward the `[THIRD-PARTY]` entry, which has **no source file by design**, and each stand-in' \
+  'or the model you are about to replace holds them' \
+  'return in your reply each stand-in you keep or end' \
   'with the entries § *Missing or blank profile* has you name' \
   'never its heading' \
-  'a verb whose every run dispatches this role' \
   'each need and desire it held' \
-  'writes again from operator input' \
-  'as the stand-in above for a traveller the roster names whose entry does not carry `[THIRD-PARTY]`'
+  'Return the same for a `[THIRD-PARTY]` need a profile or this run ends and for an unmarked entry whose traveller has no file'
 OP_PINS_XBAD=""; OP_PINS_XMISS=""; OP_PINS_XSAY=""
 
-# ── OP-U1 and OP-U2 — regression pins of text this release must leave standing.
-op_pins 'OP-U1' 'the `[THIRD-PARTY]` carry-forward bullet and the drop sentence stand, so no carry-forward path is added' "$OP_ENR" \
-  'Carried forward across a reconcile — preserved, not re-derived.' \
-  'is still **not** carried forward and is still dropped by regeneration; composition adds no carry-forward path for it either.'
+# ── OP-U1 and OP-U2 — regression pins of text a change to this rule must leave standing.
+op_pins 'OP-U1' 'the `[THIRD-PARTY]` carry-forward bullet stands' "$OP_ENR" \
+  'Carried forward across a reconcile — preserved, not re-derived.'
 op_pins 'OP-U2' 'the `PROFILE MISSING` marker sentence and the flagged-gap marker stand' "$OP_ENR" \
   'A `PROFILE MISSING` marker means *unknown*, not *no needs*' \
   'PROFILE MISSING — needs and desires unknown; this traveler is not yet'
@@ -39525,15 +39546,15 @@ else
   PASS "OP4: the hub and the validator each hold exactly one sentence saying a \`PROFILE MISSING\` traveller's needs are unknown, never \"no constraints\", and saying what each does then — the hub never confirms a need of theirs as honored, the validator never counts them compliant and raises a Warning ($OP4_OPN operative clauses, each in that sentence) — the sentence reader finds the traveller model named in both files and reads a planted \`$OP_SPLIT\` as 3 sentences, and each qualifying sentence, and each operative clause inside it, stripped from a copy, drops its count by exactly 1"
 fi
 
-# ── OP5 — the C12 note cites the obligation in the sentence that records the drop. The same
+# ── OP5 — the C12 note cites the rule in the sentence that records the keeping. The same
 # count-free split control as OP4's (Dev Testing F-04): a same-sentence test read by a reader that
 # never splits is a same-file test.
-OP5_DROP='**drops** the `operator-provided-only` entry'
-OP5_CITE='`reference/adr/ADR-049-what-a-rebuild-owes.md` Decisions 1–2'
+OP5_KEEP='**keeps** the needs and desires of the `operator-provided-only` entry'
+OP5_CITE='`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md`'
 OP5_T=""; [ -r "$OP_DA" ] && OP5_T="$(cat "$OP_DA")"
-OP5_ND="$(op_nsent "$OP5_T" "$OP5_DROP")"
-OP5_N="$(op_nsent "$OP5_T" "$OP5_DROP" "$OP5_CITE")"
-OP5_X="$(op_nsent "$(er_sub1 "$(op_fold "$OP5_T")" "$OP5_CITE" '')" "$OP5_DROP" "$OP5_CITE")"
+OP5_ND="$(op_nsent "$OP5_T" "$OP5_KEEP")"
+OP5_N="$(op_nsent "$OP5_T" "$OP5_KEEP" "$OP5_CITE")"
+OP5_X="$(op_nsent "$(er_sub1 "$(op_fold "$OP5_T")" "$OP5_CITE" '')" "$OP5_KEEP" "$OP5_CITE")"
 OP5_SPL="$(op_nsent "$OP5_T
 $OP_SPLIT" 'zz-split-')"
 if [ "${#OP5_T}" -lt 1000 ]; then
@@ -39541,13 +39562,13 @@ if [ "${#OP5_T}" -lt 1000 ]; then
 elif [ "$OP5_SPL" -ne 3 ]; then
   FAIL "OP5: BROKEN PROBE — a planted \`$OP_SPLIT\`, added to a copy of reference/data-architecture.md, read as $OP5_SPL sentence(s) (must be 3), so the reader does not split by the pinned rule and a same-sentence count below would be a same-file count"
 elif [ "$OP5_ND" -ne 1 ]; then
-  FAIL "OP5: BROKEN PROBE — the sentence reader found the C12 note's drop sentence $OP5_ND time(s) (must be exactly 1), so the same-sentence test has no one sentence to read"
+  FAIL "OP5: the C12 note does not say that a rebuild keeps the \`operator-provided-only\` entry's needs and desires — the sentence stands $OP5_ND time(s) (must be exactly 1), so the same-sentence test has no one sentence to read"
 elif [ "$OP5_N" -ge 1 ] && [ "$OP5_X" -ne $((OP5_N - 1)) ]; then
   FAIL "OP5: BROKEN PROBE — the citation stripped from a copy left $OP5_X qualifying sentence(s) against $OP5_N (must be one fewer)"
 elif [ "$OP5_N" -ne 1 ]; then
-  FAIL "OP5: the C12 note records that a rebuild drops the \`operator-provided-only\` entry and does not cite the obligation in that sentence — $OP5_N sentence(s) carry both the drop and \"$OP5_CITE\" (must be exactly 1)"
+  FAIL "OP5: the C12 note records that a rebuild keeps the \`operator-provided-only\` entry and does not cite the rule in that sentence — $OP5_N sentence(s) carry both the keeping and \"$OP5_CITE\" (must be exactly 1)"
 else
-  PASS "OP5: the C12 note's drop sentence cites \"$OP5_CITE\" in the same sentence, under the pinned split; the citation stripped from a copy leaves 0, and the reader reads a planted \`$OP_SPLIT\` as 3 sentences"
+  PASS "OP5: the C12 note's keeping sentence cites \"$OP5_CITE\" in the same sentence, under the pinned split; the citation stripped from a copy leaves 0, and the reader reads a planted \`$OP_SPLIT\` as 3 sentences"
 fi
 
 # ── OP0 — the verbs that dispatch the reconciler, found by a test and failing closed (#2073
@@ -39645,8 +39666,8 @@ OP0_BZZ="$(op0_list "$OP0_BR" red)"
 # The declared read's purpose (Dev Testing F-06). #2073's criterion 1 makes the read that finds
 # the entry the reconciler's declared read of the model it replaces, on the verb's `**Reads:**`
 # line. In each admitted region the sentence, under the pinned split, that carries P2's phrase must
-# say what the read is for: OWN where it names "the `[OPERATOR-PROVIDED]`-only entry it names" or
-# "… it drops"; CITE where it reads "about to replace, read for the reason `<verb>`'s line gives"
+# say what the read is for: OWN where it says "each stand-in it carries forward" or "carries each
+# stand-in forward"; CITE where it reads "about to replace, read for the reason `<verb>`'s line gives"
 # and that verb is OWN; UNRESOLVED where the verb it cites is not OWN; MISSING otherwise. The cited
 # verb is read from the sentence, so no verb is named here either. MUST-FIRE CONTROLS on an
 # in-memory copy of the regions: (d) the purpose stripped from the first OWN region another cites,
@@ -39664,7 +39685,7 @@ op_rdecl() {   # op_rdecl <stream> [<verb> <text>] -> <verb>\t<OWN|CITE|UNRESOLV
       k = sents(b, S)
       for (i = 1; i <= k; i++) {
         if (!index(S[i], "the model it is about to replace")) continue
-        if (index(S[i], "the `[OPERATOR-PROVIDED]`-only entry it names") || index(S[i], "the `[OPERATOR-PROVIDED]`-only entry it drops")) own = 1
+        if (index(S[i], "each stand-in it carries forward") || index(S[i], "carries each stand-in forward")) own = 1
         p = index(S[i], pre)
         if (p && tg == "") { r = substr(S[i], p + length(pre)); q = index(r, "`"); if (q > 1 && index(r, "`'"'"'s line gives") == q) tg = substr(r, 1, q - 1) }
       }
@@ -39697,7 +39718,7 @@ OP0_DT="$(LC_ALL=C awk -F'\t' '$2 == "CITE" { print $3; exit }' <<<"$OP0_RD")"
 OP0_DOK=0; OP0_DGOT="not run"
 if [ -n "$OP0_DT" ]; then
   OP0_DCN="$(LC_ALL=C awk -F'\t' -v t="$OP0_DT" '$2 == "CITE" && $3 == t { n++ } END { print n + 0 }' <<<"$OP0_RD")"
-  for op_rt in 'the `[OPERATOR-PROVIDED]`-only entry it names' 'the `[OPERATOR-PROVIDED]`-only entry it drops'; do
+  for op_rt in 'each stand-in it carries forward' 'carries each stand-in forward'; do
     op_y="$(op_rdecl "$OP0_RS" "$OP0_DT" "$op_rt")"
     [ "$(LC_ALL=C awk -F'\t' '$2 == "LANDED" { print $3 }' <<<"$op_y")" = 1 ] && break
   done
@@ -39726,7 +39747,7 @@ elif [ "$OP0_AMUT" -ne 0 ] || [ "${OP0_AP1:-0}" -ne $((OP0_FP1 - 1)) ] || [ "${O
 elif [ "${OP0_NA:-0}" -lt 1 ] || [ "${OP0_NRED:-1}" -ne 0 ] || [ "${OP0_DIS:-1}" -ne 0 ]; then
   FAIL "OP0: the dispatching verbs are not all found by the test — over $OP0_NR region(s), $OP0_NC candidate(s): admitted ${OP0_NA:-0} ($(op0_list "$OP0_R" admitted)), declaring $OP0_ND ($(op0_list "$OP0_R" declares)), red $OP0_NRED ($(op0_list "$OP0_R" red)); P1 $OP0_P1, P2 $OP0_P2, disagreements $OP0_DIS. A region that runs the reconciler must declare the read on its Reads line and name the role on its Dispatches line, or say it dispatches no agent"
 elif [ "$OP0_RN" -ne "$OP0_NA" ] || [ "$OP0_RMISS" -ne 0 ] || [ "$OP0_RUNR" -ne 0 ]; then
-  FAIL "OP0: not every dispatching verb's declared read of the model says what it is for — of the $OP0_NA admitted, $OP0_RN read: OWN $(op_rn "$OP0_RD" OWN) ($(op_rl "$OP0_RD" OWN)), CITE $OP0_RCITE ($(op_rl "$OP0_RD" CITE)), MISSING $OP0_RMISS ($(op_rl "$OP0_RD" MISSING)), UNRESOLVED $OP0_RUNR ($(op_rl "$OP0_RD" UNRESOLVED)). The sentence carrying \"the model it is about to replace\" must name the \`[OPERATOR-PROVIDED]\`-only entry the read finds, or cite a verb whose line does"
+  FAIL "OP0: not every dispatching verb's declared read of the model says what it is for — of the $OP0_NA admitted, $OP0_RN read: OWN $(op_rn "$OP0_RD" OWN) ($(op_rl "$OP0_RD" OWN)), CITE $OP0_RCITE ($(op_rl "$OP0_RD" CITE)), MISSING $OP0_RMISS ($(op_rl "$OP0_RD" MISSING)), UNRESOLVED $OP0_RUNR ($(op_rl "$OP0_RD" UNRESOLVED)). The sentence carrying \"the model it is about to replace\" must say that the read carries each stand-in forward, or cite a verb whose line does"
 elif [ "$OP0_DOK" -ne 1 ] || [ "$OP0_EOK" -ne 1 ]; then
   FAIL "OP0: BROKEN PROBE — the declared read's purpose stripped from a copy of § \`${OP0_DT:-<none>}\` read '$OP0_DGOT' (must be that region MISSING, every region citing it UNRESOLVED, and nothing else), and the citation stripped from a copy of § \`${OP0_ET:-<none>}\` read '$OP0_EGOT' (must be that one region MISSING, and nothing else). Until each fires, the declared-read verdict is the instrument's"
 else
@@ -39778,11 +39799,12 @@ fi
 # The verdict is a conjunction at top level: admitted ≥ 1, OWN ≥ 1, no NEITHER, no UNRESOLVED; and
 # each OWN region says, in the sentence that carries "where it names none", that it renders
 # nothing then (criterion 4), and, in the sentence that carries "In a run nobody can answer", that
-# the naming adds no stop (ADR-049 Decision 4) — OP2_OWNS below, each a sentence test under the
+# the return adds no stop (ADR-049 Decision 4) — OP2_OWNS below, each a sentence test under the
 # pinned split, held where at least one sentence carries the condition and every such sentence
-# carries what follows (Dev Testing F-19) — and carries the naming's content (Dev Testing F-02 and
-# F-07): the needs and desires the entry held, how to keep them, and that restating them keeps the
-# entry in each run that rebuilds the model, until the traveller files — OP2_OWNP below.
+# carries what follows (Dev Testing F-19) — and carries the return's content (Dev Testing F-02 and
+# F-07): what the stand-in holds and what ended it, what changes one, that a question wrote
+# nothing, that the dispatch carries a correction and a taking back, and that nothing needs
+# restating — OP2_OWNP below.
 # op_classify is registered with md_flips.
 # MUST-FIRE CONTROLS, each on an in-memory copy of the regions: the naming stripped from the first
 # OWN region that another region cites turns it NEITHER and every region citing it UNRESOLVED;
@@ -39790,7 +39812,7 @@ fi
 # region NEITHER and no other; each OP2_OWNP phrase stripped from a copy of the first OWN region
 # drops its count there by exactly 1; and each phrase of each OP2_OWNS limb, stripped from inside
 # the first sentence of that copy carrying both, drops the count of such sentences by exactly 1.
-OP_NAMING='It returns as well each `[OPERATOR-PROVIDED]`-only entry its rebuild of'
+OP_NAMING='It returns as well each stand-in its rebuild of'
 OP_SIHEAD="**The dispatch carries the operator's stand-in:**"
 OP_SIBOUND='whose entry does not carry `[THIRD-PARTY]`'
 op_stream() {   # op_stream <root> -> one line per admitted region: <verb>\t<folded body>
@@ -39840,9 +39862,11 @@ OP_REV=(
 )
 # The naming's content, which each OWN region carries (Dev Testing F-02, F-07): <limb>|<phrase>.
 OP2_OWNP=(
-  'needs|the needs and desires the entry held'
-  'how-to-keep|how to keep them'
-  'each-run|in each run that rebuilds the model, until the traveller files'
+  'content|with what it holds and what ended it'
+  'changing|what changes one'
+  'asking|Where the reconciler asks which row an entry is, it has written nothing'
+  'taking-back|states, corrects or takes back in this run'
+  'no-restating|A stand-in needs no restating: every rebuild keeps it until the traveller'"'"'s own answer or the operator ends it'
 )
 # The two sentence limbs each OWN region carries (Dev Testing F-19): <limb>|<the condition the
 # sentence carries>|<what that sentence then says>. "nothing" is what both render homes say at the
@@ -39907,11 +39931,11 @@ op2_assert() {   # op2_assert <root> — exactly one verdict
   if [ "$na" -lt 1 ] || [ -z "$cl" ]; then
     FAIL "OP2: measured nothing — OP0 admitted $na verb(s) and the classifier returned $(LC_ALL=C awk 'NF { n++ } END { print n + 0 }' <<<"$cl") line(s). A render check over no dispatching verb proves nothing"
   elif [ "$no" -lt 1 ] || [ "$nn" -ne 0 ] || [ "$nu" -ne 0 ] || [ -n "$ownbad" ]; then
-    FAIL "OP2: not every verb that dispatches the reconciler renders the naming — of $na admitted: OWN $no ($(op_cls "$cl" OWN)), CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), NEITHER $nn ($(op_cls "$cl" NEITHER)), UNRESOLVED $nu ($(op_cls "$cl" UNRESOLVED)); OWN regions missing a clause the naming owes (names-none, no-stop, needs, how-to-keep, each-run):${ownbad:- none}. Each must carry the naming, its content and the stand-in, or cite one that does in a sentence carrying the obligation's own words"
+    FAIL "OP2: not every verb that dispatches the reconciler renders the naming — of $na admitted: OWN $no ($(op_cls "$cl" OWN)), CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), NEITHER $nn ($(op_cls "$cl" NEITHER)), UNRESOLVED $nu ($(op_cls "$cl" UNRESOLVED)); OWN regions missing a clause the return owes (names-none, no-stop, content, changing, asking, taking-back, no-restating):${ownbad:- none}. Each must carry the naming, its content and the stand-in, or cite one that does in a sentence carrying the obligation's own words"
   elif [ "$ctl_a_ok" -ne 1 ] || [ -n "$rev_bad" ] || [ -n "$ownctl" ]; then
     FAIL "OP2: BROKEN PROBE — the naming stripped from a copy of § \`${cv:-<none cited>}\` read NEITHER/UNRESOLVED '${ctl_a:-not run}' (must be that region NEITHER and every region citing it UNRESOLVED), reverting a citing region's own change alone did not turn exactly that one region NEITHER:${rev_bad:- none}, and a content phrase stripped from a copy of § \`${v1:-<no OWN region>}\`, or a sentence limb's phrase stripped from inside its sentence there, did not drop its count by exactly 1:${ownctl:- none}. Until each fires, the verdict above is the instrument's"
   else
-    PASS "OP2: every one of the $na verb(s) that dispatch the reconciler renders the naming — OWN $no ($(op_cls "$cl" OWN)), each carrying the needs and desires the entry held and how to keep them, in each run that rebuilds the model, until the traveller files, and saying, in each sentence that carries \"where it names none\", that it renders nothing then, and, in each that carries \"In a run nobody can answer\", that it adds no stop; CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), each in a sentence carrying \"did not keep\" and the stand-in. Every control fired: the naming stripped from § \`$cv\` turns it NEITHER and its citers UNRESOLVED ($ctl_a), each of the $rev_n citing changes reverted alone turns that one region NEITHER, each of the ${#OP2_OWNP[@]} content phrases stripped from a copy of § \`$v1\` drops its count by 1, and each phrase of the ${#OP2_OWNS[@]} sentence limbs, stripped from inside its sentence there, drops that sentence count by 1"
+    PASS "OP2: every one of the $na verb(s) that dispatch the reconciler renders the naming — OWN $no ($(op_cls "$cl" OWN)), each carrying what a stand-in holds, what ended it and what changes one, a question that wrote nothing, a correction and a taking back, and that nothing needs restating, and saying, in each sentence that carries \"where it names none\", that it renders nothing then, and, in each that carries \"In a run nobody can answer\", that it adds no stop; CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), each in a sentence carrying \"did not keep\" and the stand-in. Every control fired: the naming stripped from § \`$cv\` turns it NEITHER and its citers UNRESOLVED ($ctl_a), each of the $rev_n citing changes reverted alone turns that one region NEITHER, each of the ${#OP2_OWNP[@]} content phrases stripped from a copy of § \`$v1\` drops its count by 1, and each phrase of the ${#OP2_OWNS[@]} sentence limbs, stripped from inside its sentence there, drops that sentence count by 1"
   fi
 }
 op2_assert "$ROOT"
@@ -39989,6 +40013,96 @@ op3_assert "$ROOT"
 if [ -n "$OP_ADM" ]; then
   md_flips op_classify 'OP3' op3_assert "$ROOT"
 fi
+
+# ── OP6 — a rebuild run about one traveller keeps another's stand-in (#2725), and each case that
+# ends one or keeps one has its clause. No suite can run the reconciler, so op_keep reads the rule
+# off its sentences: a case has its declared outcome where its clause stands exactly once in the
+# rule's homes — the reconciler's § *Missing or blank profile*, and § `group` and § `person` of the
+# verb file, which carry the operator's word to it — and no sentence of the old drop stands in the
+# reconciler or a dispatching verb's file; otherwise it has the other outcome. The first case is the
+# card's: the run is about someone else. It is applied to each stand-in on
+# examples/data-architecture-demo/, where Sam's needs are the operator's and Alex and Robin filed.
+# MUST-FIRE CONTROLS, each on an in-memory copy: a clause stripped flips its own case and no other;
+# each old drop sentence planted turns every kept case to ended, the card's among them.
+#   <case>|<outcome where the clause stands>|<the clause>
+OP6_CASES=(
+  'another-travellers-run|kept|A stand-in is kept on every pass, whoever the run is about'
+  'files-with-no-needs-answer|kept|A blank, an em dash, `UNKNOWN` or a file C1 flags ends nothing'
+  'files-and-their-form-replaces-the-entry|kept|A usable profile takes the mark off the heading; what still stands goes under those lines'
+  'states-another-need|kept|A need of theirs stands beside its needs'
+  'the-same-need-or-another|kept|In doubt, keep both: the same need or another, a correction or an addition'
+  'answers-none|kept|Nor does `none`, which no file dates: return it beside each need kept'
+  'states-a-desire|ended|A desire of theirs ends its desires'
+  'operator-adds|kept|A need they state joins the rest'
+  'operator-takes-back|ended|One goes where they take it back'
+  'recorded-as-a-party-member|kept|every stand-in need of theirs, a `## Group` line'"'"'s too, stands in that one entry, its words unchanged, under both marks'
+  'desires-of-a-party-member|ended|and nowhere else; the desires end'
+  'given-through-person-after-filing|kept|a need this run gives for them is a stand-in'
+  'joins-no-row|kept|A stand-in whose entry joins no row stays under its heading'
+  'a-token-joins-no-entry-either|kept|write nothing, show each such entry as below, and ask'
+  'cannot-be-parsed|kept|Copy whole an entry you cannot parse'
+  'leaves-through-group|ended|or the report shows a stand-in of theirs (§ `travelers`), this verb carries the statement that they are not travelling'
+  'leaves-and-the-second-run|ended|or the person leaving is recorded there or holds a stand-in, run that reconcile once more'
+  'shown-before-the-row-goes|ended|say before the echo that each need and desire the report showed for them goes with the row'
+  'row-was-a-duplicate|kept|duplicate or an error carries no such statement**: a stand-in under it stays'
+  'recorded-with-no-new-need|kept|word that they will never file is enough to run this verb'
+)
+OP6_OLD=(
+  'is still dropped by regeneration'
+  'Name each one you drop, before you write'
+  'nor replaces with a usable profile'
+  'only entry its rebuild of the model drops'
+  'which is how restating them keeps their entry'
+)
+OP6_W="$ROOT/examples/data-architecture-demo/outputs/traveler-model.md"
+op_keep() {   # op_keep <folded section> <folded texts the old drop may stand in> -> <case> <kept|ended> per line
+  local c id out cl old=0 o
+  for o in "${OP6_OLD[@]}"; do old=$((old + $(op_cnt "$2" "$o"))); done
+  for c in "${OP6_CASES[@]}"; do
+    id="${c%%|*}"; cl="${c#*|}"; out="${cl%%|*}"; cl="${cl#*|}"
+    if [ "$(op_cnt "$1" "$cl")" -ne 1 ]; then
+      if [ "$out" = kept ]; then out=ended; else out=kept; fi
+    elif [ "$old" -gt 0 ]; then
+      out=ended
+    fi
+    printf '%s %s\n' "$id" "$out"
+  done
+}
+op_sipop() { LC_ALL=C awk '/^## / && index($0, "[OPERATOR-PROVIDED]") && !index($0, "[THIRD-PARTY]") { print $2 }' <<<"$1"; }
+op6_assert() {   # op6_assert <root> — exactly one verdict
+  local sec cmd all want got c id cl x o who nw bad="" stripbad="" plantbad="" oldn=0 oldw=""
+  cmd="$(cat "$1/skills/trip-record/SKILL.md" 2>/dev/null)"
+  sec="$(op_fold "$(op_sec "$(cat "$1/agents/00-enrichment.md" 2>/dev/null)" "$OP1_SECH")
+$(op_sec "$cmd" '## group [')
+$(op_sec "$cmd" '## person <')")"
+  all="$(op_fold "$(cat "$1/agents/00-enrichment.md" "$1/skills/trip/SKILL.md" "$1/skills/trip-record/SKILL.md" 2>/dev/null)")"
+  who="$(op_sipop "$(cat "$OP6_W" 2>/dev/null)" | tr '\n' ' ')"
+  nw="$(wc -w <<<"$who" | tr -d ' ')"
+  want="$(for c in "${OP6_CASES[@]}"; do cl="${c#*|}"; printf '%s %s\n' "${c%%|*}" "${cl%%|*}"; done)"
+  got="$(op_keep "$sec" "$all")"
+  bad="$(diff <(printf '%s\n' "$want") <(printf '%s\n' "$got") | LC_ALL=C awk '/^>/ { printf " %s=%s", $2, $3 }')"
+  for o in "${OP6_OLD[@]}"; do
+    x="$(op_cnt "$all" "$o")"; oldn=$((oldn + x))
+    [ "$x" -eq 0 ] || oldw="$oldw [$o → $x]"
+    LC_ALL=C awk '$2 == "kept" { k++ } END { exit (k ? 1 : 0) }' <<<"$(op_keep "$sec" "$all | $o" | LC_ALL=C awk 'NR == FNR { w[$1] = $2; next } w[$1] == "kept"' <(printf '%s\n' "$want") -)" || plantbad="$plantbad [$o]"
+  done
+  for c in "${OP6_CASES[@]}"; do
+    id="${c%%|*}"; cl="${c#*|}"; cl="${cl#*|}"
+    x="$(diff <(printf '%s\n' "$got") <(op_keep "$(er_sub1 "$sec" "$cl" '')" "$all") | LC_ALL=C awk '/^>/ { printf "%s ", $2 }')"
+    [ "$x" = "$id " ] || stripbad="$stripbad $id"
+  done
+  if [ "${#sec}" -lt 1000 ] || [ "$nw" -lt 1 ]; then
+    FAIL "OP6: measured nothing — the rule's homes read ${#sec} folded byte(s), and the fixture holds $nw stand-in(s). A rule read off no text, or applied to nobody, proves nothing"
+  elif [ -n "$bad" ] || [ "$oldn" -ne 0 ]; then
+    FAIL "OP6: a stand-in is not kept, or not ended, as reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md decides — case(s) that read otherwise:${bad:- none}; the old drop stands $oldn time(s) in the reconciler and the dispatching verbs (must be 0:${oldw:- none}). Where \`another-travellers-run\` reads ended, recording one traveller's refusal takes the needs of ${who}with it"
+  elif [ -n "$stripbad" ] || [ -n "$plantbad" ]; then
+    FAIL "OP6: BROKEN PROBE — a clause stripped from a copy did not flip its own case and no other:${stripbad:- none}; and an old drop sentence planted in a copy left a kept case kept:${plantbad:- none}. Until each fires, the verdict above is the instrument's"
+  else
+    PASS "OP6: a rebuild run about one traveller keeps another's stand-in, as the clauses of the reconciler and of the verbs that carry the operator's word state it — an instruction read, never an agent run; the traveller named is ${who}from examples/data-architecture-demo/ — and all ${#OP6_CASES[@]} cases have their outcome: $(LC_ALL=C awk '{ printf "%s%s %s", (NR > 1 ? ", " : ""), $1, $2 }' <<<"$got"). The ${#OP6_OLD[@]} old drop sentences stand nowhere in the reconciler or the dispatching verbs. Every control fired: each clause stripped flips its own case alone, and each old sentence planted turns every kept case to ended"
+  fi
+}
+op6_assert "$ROOT"
+md_flips op_keep 'OP6' op6_assert "$ROOT"
 
 # ══════════════════════════════════════════════════════════════════
 # Group TW — the trip window's recompute rule, its declaration and its writer (#1520).

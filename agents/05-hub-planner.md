@@ -411,7 +411,8 @@ Metrics). This read **is the per-traveler coverage view the objective
 reconciliation above emits** — the single output showing who is served and
 where the plan is lopsided;
 the reconciliation does not compute a second one. Read
-`outputs/traveler-model.md` for each traveler's needs and desires; the read is a
+`outputs/traveler-model.md` for each traveler's needs and desires, those under a
+`**Stand-in needs**` or `**Stand-in desires**` line included; the read is a
 **coverage view, not a score**:
 
 - **Per-traveler desire-coverage — covered / not.** For each traveler, walk

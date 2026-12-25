@@ -357,22 +357,20 @@ link against. Specifically:
 - **Write `outputs/traveler-model.md` as `[DERIVED]`.** This is a derived
   projection refreshed from the current source files whenever they change; every
   entry projected from a `travelers/<traveler>.md` file holds no independent state
-  of its own (that source file is authoritative). **One stated per-entry
-  exception:** the `[THIRD-PARTY]` entry admitted through the operator fallback has
-  no source file to be refreshed from, and is carried forward instead — see
-  *A party member who will never file* below.
+  of its own (that source file is authoritative). **One stated exception:** what the
+  operator told you about a person — a `[THIRD-PARTY]` entry, or a stand-in — has no
+  source file to be refreshed from, and is carried forward instead
+  (§ *Missing or blank profile*, below).
   The engines read this file, and the hub its projection — neither parses the
   raw per-traveler files.
 
 This role is **read-and-reconcile only**: source files in, derived model and presence file out.
 **One stated exception to that input list:** the model you are about to replace
-is read as well, solely to carry forward the `[THIRD-PARTY]` entry admitted
-through the operator fallback, which has **no source file by design** — see
-*A party member who will never file* below — and to name each
-`[OPERATOR-PROVIDED]`-only entry the rebuild drops (§ *Missing or blank profile*,
-below). The classification is unchanged:
+is read as well, solely to carry forward the `[THIRD-PARTY]` entry, which has **no
+source file by design**, and each stand-in (§ *Missing or blank profile*, below).
+The classification is unchanged:
 the read is still read-and-reconcile, it grants no authoring, and the derived
-model remains that entry's record rather than its authority. The presence file you are
+model remains their record rather than their authority. The presence file you are
 about to replace is read the same way, solely to state before you write it what its
 rebuild will not keep (§ *Output*); that read grants no authoring either.
 It does not relax the [ENRICH]-only contract on trip-context.md in any way,
@@ -727,7 +725,8 @@ fallback, not an error:
   profile for one traveler never blocks the others; produce the model for the
   rest of the group regardless.
 - **Fall back to operator-provided info for the gap.** Where the operator has told this
-  run that traveler's needs or desires, use them as the stand-in source and mark the entry
+  run that traveler's needs or desires, or the model you are about to replace holds them
+  (below), use them as the stand-in source and mark the entry
   `[OPERATOR-PROVIDED]`, so it never reads as the traveler's own. A need written under
   `## Group` is a stand-in too, so the plan keeps it. The trip site is built from that
   file, though: say in your reply which row or line holds one, whoever's it is, by its place
@@ -879,14 +878,11 @@ needs through the same fallback path above, admit them:
   key, same need text, both marks — on any pass that supplies no operator input for
   that person. **The one mark such an entry never carries across is `[ROSTERED]`**:
   § *Traveler identity* below writes it afresh on every pass where a roster row
-  shares the entry's key, and omits it where none does. This is the one entry class
-  you **preserve** rather than regenerate, and the reason is exact: that person has
+  shares the entry's key, and omits it where none does. The reason: that person has
   **no source file by design**, and ADR-006
   refuses them any other durable home, so the model you last wrote is the **only
   surviving record** of what the operator stated. The operator's statement remains
-  the entry's authority; the derived model is its record, never its authority. You
-  are not re-reading the operator's input on this pass — it was a chat turn and it is
-  no longer there — you are declining to lose the only copy of it that still exists.
+  the entry's authority; the derived model is its record, never its authority.
   Carrying it **verbatim** is also what protects the marks: `[THIRD-PARTY]` is the
   non-publication key every downstream guard binds to, so an entry rewritten rather
   than carried could silently drop it and unbind that guard — the same failure the
@@ -896,9 +892,7 @@ needs through the same fallback path above, admit them:
 the described person's consent, and must never be written or described as
 though it does.** This holds unchanged for a carried entry: **carrying is not
 confirming.** A carried entry is exactly as old as the operator statement that
-created it — never describe it as current, re-confirmed, or consented to. A pass
-that carries it re-states nothing about that person; it only declines to lose what
-was already recorded.
+created it — never describe it as current, re-confirmed, or consented to.
 
 **Three exits change a carried entry, and only three.** Anything else leaves it in place.
 **Evaluate supersession before carry-forward**, in that order: once the person's own
@@ -928,27 +922,39 @@ the need the plan was built around from a member who still travels and lower the
 the agents size the party from. `[THIRD-PARTY]` stays on the heading, so the need stays
 exactly as non-publishable as it was.
 
-**Two provenance behaviours are unchanged by all of this, and saying which is which
-matters, because "preserved" reads as one behaviour when it is two.** A `[THIRD-PARTY]`
-entry is still **carried forward verbatim** and still survives regeneration — a
-composition pass adds no reference to it and no path by which one could be added, since
-that entry has no `travelers/<name>.md` on which the reference field could be written.
-An `[OPERATOR-PROVIDED]`-only entry is still **not** carried forward and is still
-dropped by regeneration; composition adds no carry-forward path for it either.
+**A stand-in is kept on every pass, whoever the run is about**
+(`reference/adr/ADR-NNN-a-rebuild-keeps-a-stand-in.md`). It is each need and desire the model
+you read holds under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`, in
+any order, or under a line `**Stand-in needs** `[OPERATOR-PROVIDED]`` or `**Stand-in
+desires** `[OPERATOR-PROVIDED]``. Write its words again unchanged, and the rest of its entry
+afresh. A usable profile takes the mark off the heading; what still stands goes under those
+lines. Only what follows changes one. In doubt, keep both: the same need or another, a
+correction or an addition.
 
-**Name each one you drop, before you write** (`reference/adr/ADR-049-what-a-rebuild-owes.md`
-Decisions 1–2). For every entry of the model you read that carries `[OPERATOR-PROVIDED]` and
-not `[THIRD-PARTY]`, and that this pass neither writes again from operator input nor
-replaces with a usable profile of that traveller's own, return in your reply who it is — its
-heading's name; its token, where an erasure re-keyed it; or, where its key joins no row of
-the roster, its place among the model's person entries and never its heading — each need and
-desire it held, as the operator gave them, and how to keep them: restate them in each run
-of a verb whose every run dispatches this role, `/trip-record travelers` among them, which
-passes them to you as the stand-in above for a traveller the roster names whose entry does
-not carry `[THIRD-PARTY]`, until the traveller files a profile, which
-`/trip-record profile <name>` can send them. An entry an erasure re-keyed is offered the
-restatement alone, never a profile route. Every verb that dispatches this role surfaces what
-you return. A pass that drops none, or that stops or declines its write, names none.
+- **The traveller's own composed answer.** A desire of theirs ends its desires, this run's too.
+  A need of theirs stands beside its needs; the same need stands once, as theirs. A blank, an em
+  dash, `UNKNOWN` or a file C1 flags ends nothing. Nor does `none`, which no file dates: return
+  it beside each need kept.
+- **The operator's word in this run.** A need they state joins the rest, and replaces one
+  only where it corrects that one. One goes where they take it back or say the traveller is
+  not travelling, and moves where they say whose entry it is.
+- **A `[THIRD-PARTY]` entry of theirs**, admitted now or carried. With no usable profile on
+  file, every stand-in need of theirs, a `## Group` line's too, stands in that one entry, its
+  words unchanged, under both marks, beside what this run states, and nowhere else; the
+  desires end. With one on file, a need this run gives for them is a stand-in.
+
+**A stand-in whose entry joins no row stays under its heading.** Where a `per-` token on the
+roster joins no entry either, an erasure may have stopped halfway, and nothing here says whose
+the entry is. Unless the operator says in this run which row it is, or that it is none of
+them, write nothing, show each such entry as below, and ask. Copy whole an entry you cannot
+parse.
+
+**Before you write, return in your reply each stand-in you keep or end**: who it is — its
+heading's name; its token, where an erasure re-keyed it; or, where its key joins no row, its
+place among the model's person entries and never its heading — each need and desire it held,
+as given, and what ended it. Return the same for a `[THIRD-PARTY]` need a profile or this run
+ends and for an unmarked entry whose traveller has no file. Every verb that dispatches this
+role surfaces it and says what changes one. One kept unchanged signals nothing.
 
 **When that person later files their own profile — supersede, do not merge.**
 Their own file becomes authoritative, and the transition is a replacement:
@@ -964,9 +970,7 @@ Their own file becomes authoritative, and the transition is a replacement:
 A merge would be wrong twice over: it would retain non-consented second-hand
 values inside an entry that no longer carries `[THIRD-PARTY]` — silently
 stripping the key the publication guard depends on — and it would state, as the
-person's own words, things they never said. Carrying an entry forward changes
-none of that: a carried entry is **never merged** into a later first-party
-profile, and a superseded one is **never resurrected** by a later pass.
+person's own words, things they never said.
 
 **Never word a person record's precedence as a supersession.** When a linked record
 supplies a value the trip file left unanswered, that is composition precedence between
@@ -975,11 +979,7 @@ of a declared entry class, and not a provenance change. Write what happened: the
 came from the linked person record. The word is reserved here for the provenance
 transition above, which is the event the publish guard's supersession check is built to
 recognise; borrowing it for an ordinary composed value asks a control built for one
-event to adjudicate another. The fix is to say the right thing, never to phrase around
-the detector.
-
-This fallback is part of the reader/reconciler role only; it changes nothing
-about the [ENRICH]-only contract on trip-context.md.
+event to adjudicate another.
 
 ### Traveler identity — the key, the roster, and what to do when they disagree
 
@@ -1043,7 +1043,8 @@ reach. Each has exactly one disposition, and none of them is silent:
   and a minted suffix would break the correspondence for both of them.
 
 **A pass that stops reports every stop it meets**, not only the first: C2 and C4
-here, and the stop below where a shared key carries differing display names.
+here, the stop below where a shared key carries differing display names, and the
+question above of whose a stand-in's entry is.
 
 **`unresolved` is a third condition, and it is not `PROFILE MISSING`.** The two
 fallbacks above are both *"no file"* — a profile not filed yet, and a party member
@@ -1215,8 +1216,8 @@ generated: <YYYY-MM-DD>
 `trip` is the trip directory's own name under `trips/`, spelled exactly as it is
 spelled there. `generated` is the date of this reconciliation pass. Because you
 rebuild this file wholesale on every pass you rewrite the whole block every time —
-there is nothing to preserve across a rebuild beyond the entries the carry-forward
-rule already names.
+there is nothing to preserve across a rebuild beyond what the rules above already
+keep.
 
 For `outputs/traveler-presence.md`, emit the same block above the
 `# Traveler Presence [DERIVED]` heading, with `artifact` and `publish` changed:
