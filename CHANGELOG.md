@@ -96,7 +96,8 @@ heading. You can meet these differences:
 
   Then tell `/trip-record fact` about a place you will stay at, and about anything you took out that still
   holds. A place you only want to remember can stand in `## Notes for All Agents`, its lines without the
-  heading. Or tell `/trip-record fact` which of these it is, and it does the rest.
+  heading. Or tell `/trip-record fact` which of these it is, and it does the rest, or gives you the new words
+  for a heading it may not change itself.
 
   Where your only hotel stands in a block such as `#### Stay B`, the trip is read as one with several stays:
   if its planning days stop, move the hotel's lines straight under `## Accommodation`. The first `publish` of
