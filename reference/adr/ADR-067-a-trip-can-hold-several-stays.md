@@ -65,7 +65,7 @@ because it runs after the page is built, reaches only trips that declare approve
 § 8. **Adopted: the form's own bracket,** which claims nothing (Decision 3).
 
 **Where a stay's place stands before there is a property.** *A new `Place:` line:* rejected, because the
-town would stand twice once there is an address. **Adopted: `Address:`, holding the town or area until then.**
+town would stand twice once there is an address. **Adopted: `Address:`** (Decision 1).
 
 ## Decision
 
@@ -113,34 +113,37 @@ carries this text, verbatim:
   `3 nights, dates not set`.
 - **`Why this stay:`** opens with one of its phrases. Any other words are the reason, and do not say who
   chose.
-- The new lines may stand on Stay A, and are optional there while it is the only stay.
+- The new lines may stand on Stay A too, and need not while it is the only stay.
 - **A stay with no property yet** has its place on `Address:`, as the town or area the person named.
   `Property name:` keeps the form's bracket. The full address replaces the town when there is one.
 - **A stay counts** when a line of it other than `Booking status:` is answered.
-- **A letter, once given, stays with its stay.** A new stay takes Stay A's lines while they are blank, then the
-  first lettered block that holds no answer, and otherwise the letter after the highest in the file. `/trip-record fact` re-letters and reorders nothing.
-- **Taking stays out.** Stay A's lines go back to the form's brackets, and any of the new lines on it goes;
-  another stay's unit goes. Several may go in one act, and the planning days are worked out once, after the
-  last. An only stay left in Stay B stays there, and is read by its dates.
+- **A letter, once given, stays with its stay.** A new stay takes Stay A's lines while they are blank, then
+  the first lettered block that holds no answer, and otherwise the letter after the highest in the file. No
+  stay is re-lettered or moved.
+- **Taking stays out.** Stay A's lines go back to the form's brackets, and any new line on it goes; another
+  stay's unit goes. Several may go in one act, and the planning days are worked out once, after the last. An
+  only stay left in Stay B stays there, and is read by its dates.
 - **The lodging labels become `block`-scoped,** the new ones included, because each now belongs to a
   repeated unit. No key changes (`ADR-053`). A label answered twice in one stay cannot be read; a
   blank copy of it counts for nothing.
 - **What stands under `### Additional stays` is read or named, never passed over.** It holds quoted notes,
   `#### Stay <letter>` headings from B on, and under each its labelled lines, at the left margin. An answer
-  may run on to an indented line. Anything else there that says something is *not readable* (Decision 3).
-  So is a heading that means this section or a further stay in another shape or place: in `## Accommodation`
-  with anything answered below it, elsewhere only with one of those lines answered. So is a second
-  `## Accommodation` section that answers one of them. The one exception
-  is a stay's heading under `## Notes for All Agents`, which is a place being weighed. Not readable too is a
-  second, different `Property name:` in a lettered stay, or under a heading of its own in `## Accommodation`.
-  An unanswered line or a booking status alone says nothing.
+  may run on to an indented line. Anything else there that says something is *not readable* (Decision 3). So
+  is a heading that means this section or a further stay in another shape or place: in `## Accommodation` with
+  anything answered below it, elsewhere only with one of those lines answered, and never under `## Notes for
+  All Agents`. So is a second `## Accommodation` section that answers one of them, and a second, different
+  `Property name:` in a lettered stay or under a heading of its own in `## Accommodation`. An unanswered line
+  or a booking status alone says nothing.
 - **One heading that holds every answer about lodging is the one stay.** The lines under a lone `### Stay 1`
-  are Stay A's: nothing in the file can be confused with it. Not where its letter or number says another stay
-  comes first, or where the notes hold a further one with answers.
-- **A limit, as today:** while Stay A is the only stay, its lines in another shape, such as indented, are
-  passed over, and so is a second name straight below its first. Beside a further stay both are not readable. On any
-  trip, a stay in a block quote, and a place under a `##` heading of its own such as `## Second hotel`, are
-  not seen, and so not named.
+  are Stay A's, unless its letter or number says another stay comes first, or the notes hold a further one
+  with answers.
+- **Dates or names under another heading in the section than Stay A's name or address,** or below it where a
+  second one stands there too, may be another place's: *not readable*, unless no day of a one-stay trip reads
+  otherwise.
+- **A limit, as today:** while Stay A is the only stay, its lines in another shape, such as indented, and a
+  second name straight below its first are passed over. Beside a further stay neither is readable. Never seen,
+  and so not named: a stay in a block quote, under a `##` heading of its own such as `## Second hotel`, typed
+  with neither a name nor dates, or told in a sentence.
 
 ### 2. Which stay a night belongs to
 
@@ -285,13 +288,13 @@ The notes go into `ADR-028` only with the change that ships the new derivation.
 ## Consequences
 
 - **A one-stay file is not touched.** It keeps every planning day it has, and its key does not move. When its
-  days are next worked out, these can differ: a time nobody gave shows as a gap where the line waited;
-  the leg home is called by its way of travelling; dates or names typed on the one stay are read, so a first
-  or last night it leaves out shows no check-in or check-out; and a line answered twice, in a second
-  `## Accommodation` section too, another place under a heading of its own in that section, or a lone heading
-  such as `### Stay 2` stops both lines and is named. Elsewhere, the plan's overview says `Changes of
-  lodging: 0`, the validator warns where the plan sleeps the group at another place than the file does, an
-  interview asks once about a further stay, and a flight counts as booked once the person says it is.
+  days are next worked out, these can differ: a time nobody gave shows as a gap where the line waited; the leg
+  home is called by its way of travelling; dates or names typed on the one stay are read, so a day can show no
+  check-in or check-out where they do not start and end with the trip, or name some of the group; and what
+  Decision 1 calls not readable, such as a line answered twice or a lone `### Stay 2`, stops both lines and is
+  named. Elsewhere, the plan's overview says `Changes of lodging: 0`, the validator warns where the plan
+  sleeps the group at another place than the file, an interview asks once about a further stay, and a flight
+  counts as booked once the person says it is.
 - **An interview writes a further stay's lines together,** once the last is answered, and drops them if the
   person stops before that.
 - **A leg on file no longer shows that something is booked.** A reader goes by its words instead.
@@ -305,8 +308,8 @@ The notes go into `ADR-028` only with the change that ships the new derivation.
   stays is worked out from their `Address:` lines.
 - **Accepted: where group stays overlap, the base is a guess.** `/trip-record` says so, and one line settles it.
 - **Accepted: a line of a person's own in a further stay,** such as a confirmation code, stops the planning
-  days until it is moved: a code to `Confirmation code(s):`, anything else to the notes. A misspelt `Who stays here:` looks the same, and passing over that one
-  would show the wrong time.
+  days until it is moved: a code to `Confirmation code(s):`, anything else to the notes. A misspelt `Who stays
+  here:` looks the same, and passing it over would show a wrong time.
 - **Accepted: a night when the whole group splits, everyone named, counts as no change of lodging.**
 - **Accepted: a trip that declares approvers, and whose file lacks the planning days, still waits for its
   times** before it can be published. A trip made from the template has the block from its first day.

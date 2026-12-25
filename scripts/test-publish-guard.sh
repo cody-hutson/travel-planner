@@ -17584,6 +17584,35 @@ ex_so_above() { ex_so EX-SO-above "a hotel typed above ### Stay 1 and another un
 ex_so_lettered() { ex_so EX-SO-lettered "the first hotel under ### Stay 1 beside a Stay B" holds '"### Stay 1"' '- **Property name:** [Illustrative — central guesthouse]' $'### Stay 1\n- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Additional stays\n\n#### Stay B\n- **Property name:** Another place\n\n### Transit Access [ENRICH]'; }
 ex_so_twice() { ex_so EX-SO-twice "the check-in time answered twice" holds 'Check-in time:' '- **Property name:** [Illustrative — central guesthouse]' $'- **Check-in time:** 4:00 PM\n- **Property name:** [Illustrative — central guesthouse]'; }
 ex_so_backup() { ex_so EX-SO-backup "a backup under a heading of its own" holds 'under "### Backup"' '- **Property name:** [Illustrative — central guesthouse]' '- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Backup\n- **Property name:** Another place\n\n### Transit Access [ENRICH]'; }
+# The dates of a second hotel typed by hand are never read as those of the first. They are its own under the heading its name
+# stands under, and above a second name there. The dates of the trip itself stop nothing, since no day then reads otherwise.
+ex_so_second_dated() { ex_so EX-SO-second-dated "a second hotel's dates and address under a heading of its own" holds 'under "### Second hotel"' '- **Property name:** [Illustrative — central guesthouse]' '- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Second hotel\n- **Stay dates:** Sat, Jun 13 to Mon, Jun 15, 2 nights\n- **Address:** Triana\n\n### Transit Access [ENRICH]'; }
+ex_so_second_below() { ex_so EX-SO-second-below "a second name, address and dates straight below the first" holds 'Stay dates: on line ' '- **Property name:** [Illustrative — central guesthouse]' '- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'- **Property name:** Another place\n- **Address:** Triana\n- **Stay dates:** Sat, Jun 13 to Mon, Jun 15, 2 nights\n\n### Transit Access [ENRICH]'; }
+ex_so_second_dates() { ex_so EX-SO-second-dates-only "dates that leave out a night, alone under another heading" holds 'under "### Second hotel"' '- **Property name:** [Illustrative — central guesthouse]' '- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Second hotel\n- **Stay dates:** Sat, Jun 13 to Mon, Jun 15, 2 nights\n\n### Transit Access [ENRICH]'; }
+ex_so_second_address() { ex_so EX-SO-second-address "dates on the hotel's own lines and another address under ### Parking" writes 'local; no group check-in recorded for that day' '- **Property name:** [Illustrative — central guesthouse]' '- **Property name:** Central guesthouse' '- **Address:** [Illustrative]' $'- **Address:** Santa Cruz\n- **Stay dates:** Sat, Jun 13 to Mon, Jun 15, 2 nights' '### Transit Access [ENRICH]' $'### Parking\n- **Address:** Triana\n\n### Transit Access [ENRICH]'; }
+ex_so_trip_dates() { ex_so EX-SO-trip-dates "the trip's own dates under a heading of their own" writes 'local; check-in 3:00 PM' '- **Property name:** [Illustrative — central guesthouse]' '- **Property name:** Central guesthouse' '### Transit Access [ENRICH]' $'### Dates\n- **Stay dates:** Thu, Jun 11 to Mon, Jun 15, 4 nights\n\n### Transit Access [ENRICH]'; }
+ex_so_moved() { # one verdict — dates that leave out a night, under a heading of their own: the hold names the step that clears it, and it does
+  local id=EX-SO-moved-up t c st msg r r2 got d='- **Stay dates:** Sat, Jun 13 to Mon, Jun 15, 2 nights' n='- **Property name:** Central guesthouse'
+  s37_def "$id" migration_apply planning_days_state _gate_migration_hold || return 0
+  t="$(ex_trip single-origin-demo "$id-$RANDOM")"; [ -n "$t" ] || { FAIL "$id: the copy of single-origin-demo could not be made"; return 0; }
+  c="$t/trip-context.md"
+  s39_rep "$c" '- **Property name:** [Illustrative — central guesthouse]' "$n"
+  s39_rep "$c" '### Transit Access [ENRICH]' $'### Dates\n'"$d"$'\n\n### Transit Access [ENRICH]'
+  touch -r "$t/outputs/porto-travel-site.html" "$c"
+  st="$(planning_days_state "$t")"; r="$(s39_mig "$t")"
+  msg="$( ( _gate_migration_hold publish "$t" "held planning-days" ) 2>&1 )"
+  s39_rep "$c" "$d"$'\n' ''; s39_rep "$c" "$n" "$d"$'\n'"$n"; touch -r "$t/outputs/porto-travel-site.html" "$c"
+  r2="$(s39_mig "$t")"; got="$(ex_items "$c")"
+  if [ "${st%% *}" != underivable ] || ! ex_has "$st" 'Stay dates: on line ' || ! ex_has "$st" 'under "### Dates"' || [ "$r" != 'held planning-days' ]; then
+    FAIL "$id: with the dates under ### Dates, the state reads '$st' and migration answered '$r', where it must hold and name that line"
+  elif ! ex_has "$msg" "move it up, directly above the hotel's name" || ! ex_has "$msg" 'tell /trip-record fact about it' || ! ex_has "$msg" 'run publish again'; then
+    FAIL "$id: the hold does not say what to do with the line for the same hotel and for another place, and then the verb again: $msg"
+  elif [ "${r2%% *}" != migrated ] || ! ex_has "$got" 'local; no group check-in recorded for that day'; then
+    FAIL "$id: with the line moved up, migration answered '$r2' and the block does not read the hotel's own dates: $(printf '%s' "$got" | tr '\n' '|')"
+  else
+    PASS "$id: dates that leave out a night, under a heading of their own, hold the planning days; the hold says to move the line up where it is the same hotel and to tell /trip-record fact where it is another place; moved up, the block is written from them"
+  fi
+}
 ex_st_everyone() { ex_st EX-ST-everyone "Everyone named at the first of three stays" writes 'local; check-in 3:00 PM' 'Thu, Jun 10 to Sun, Jun 13, 3 nights' $'Thu, Jun 10 to Sun, Jun 13, 3 nights\n- **Who stays here:** Everyone'; }
 ex_st_airline() { ex_st EX-ST-airline "a leg home that opens with a word that is no way to travel" writes '4:40 PM flight; check-out 11:30 AM' '  - Flight: [illustrative] | Departs: Fri, Jun 18' '  - Airline: [illustrative] | Departs: Fri, Jun 18'; }
 ex_st_night_train() { ex_st EX-ST-night-train "a night train home" writes '4:40 PM train; check-out 11:30 AM' '  - Flight: [illustrative] | Departs: Fri, Jun 18' '  - Night train: [illustrative] | Departs: Fri, Jun 18'; }
@@ -17644,6 +17673,9 @@ ex_m_so_dates() { _PD_PROG="$(s33_sub "$_PD_PROG" 'my $only = @SN == 1;' 'my $on
 ex_m_so_outside() { _PD_PROG="$(s33_sub "$_PD_PROG" '$again || !$in || $l' '$again || $l')"; }
 ex_m_so_notes() { _PD_PROG="$(s33_sub "$_PD_PROG" '(!$note or $one > 0)' '(!$note)')"; }
 ex_m_so_blank() { _PD_PROG="$(s33_sub "$_PD_PROG" 'if ($on) { push @{$ST{$cur}{$k}}, $v;' 'if (1) { push @{$ST{$cur}{$k}}, $v;')"; }
+ex_m_so_below() { _PD_PROG="$(s33_sub "$_PD_PROG" '(!$two or $i < $first)' '1')"; }
+ex_m_so_away() { _PD_PROG="$(s33_sub "$_PD_PROG" ' : $h == $acc)' ' : 1)')"; }
+ex_m_so_trip() { _PD_PROG="$(s33_sub "$_PD_PROG" 'next if $only and ($k eq' 'next if 0 and ($k eq')"; }
 ex_m_st_everyone() { _PD_PROG="$(s33_sub "$_PD_PROG" 'everyone|everybody|all|' 'everybody|')"; }
 ex_m_st_word() { _PD_PROG="$(s33_sub "$_PD_PROG" 'my $word = "flight"; if' 'my $word = "departure"; if')"; }
 
@@ -17981,13 +18013,14 @@ derive|Run update again: that run writes the block
 misspelt 3|Run update again: that run writes the block
 n/a archived|/trip-decommission reopen
 underivable Arrives:, Departs:|Arrives:, Departs: cannot be read
+underivable Stay dates: on line 40 under "### Dates"|move it up, directly above the hotel's name
 underivable trip-context.md|make it readable
 underivable Lifecycle:|**Lifecycle:** ACTIVE
 present|changed while this run read it
 n/a undeclared|changed while this run read it
 R12A_STATES
   if [ -z "$bad" ]; then
-    PASS "R12a-enum: every planning-days state that reaches row 12a's message names its own exit and none the removed fallback — derive and misspelt the next run, archived /trip-decommission reopen, underivable inputs /trip-record, an unreadable file making it readable, a Lifecycle: value restoring that line; present and n/a undeclared do not reach row 12a, and where a race brings one there the hold names the run again"
+    PASS "R12a-enum: every planning-days state that reaches row 12a's message names its own exit and none the removed fallback — derive and misspelt the next run, archived /trip-decommission reopen, underivable inputs /trip-record, dates that may be about another place the move that clears them, an unreadable file making it readable, a Lifecycle: value restoring that line; present and n/a undeclared do not reach row 12a, and where a race brings one there the hold names the run again"
   else
     FAIL "R12a-enum: $bad"
   fi
@@ -18033,7 +18066,8 @@ s39_gr s39_tl s39_er s39_ern s39_sw s39_swn s39_srs s39_srp s39_srt s39_srx s39_
 s39_r12a_late s39_r12a_del s39_r12a_mis s39_r12a_und s39_r12a_arch s39_r12a_own s39_r12a_ctl s39_r12a_enum
 ex_pd_so ex_pd_to ex_pd_tk ex_pd_da ex_pd_move ex_pd_wd ex_pd_ts
 ex_st_cin ex_st_cout ex_st_named ex_st_long ex_st_held ex_st_gap ex_st_drive ex_st_lower ex_st_inset ex_st_code ex_st_dates ex_st_count ex_st_two ex_st_bases
-ex_so_heading ex_so_none ex_so_remark ex_so_everyone ex_so_dates ex_so_blank_copy ex_so_outside ex_so_outside_stay ex_so_two_headings ex_so_later ex_so_notes ex_so_above ex_so_lettered ex_so_twice ex_so_backup ex_st_everyone ex_st_airline ex_st_night_train'
+ex_so_heading ex_so_none ex_so_remark ex_so_everyone ex_so_dates ex_so_blank_copy ex_so_outside ex_so_outside_stay ex_so_two_headings ex_so_later ex_so_notes ex_so_above ex_so_lettered ex_so_twice ex_so_backup
+ex_so_second_dated ex_so_second_below ex_so_second_dates ex_so_second_address ex_so_trip_dates ex_so_moved ex_st_everyone ex_st_airline ex_st_night_train'
 for s39r in $S39_ROWS; do "$s39r" </dev/null; done
 
 # The mutations, each evaluated in the probe's subshell.
@@ -18116,6 +18150,9 @@ EX-SO-dates-mut|dates nobody can read governing a trip of one stay|ex_m_so_dates
 EX-SO-outside-mut|a heading outside the section counted with no stay line under it|ex_m_so_outside|ex_so_outside
 EX-SO-notes-mut|a further stay in the notes not looked at beside a lone heading|ex_m_so_notes|ex_so_notes
 EX-SO-blank-mut|a blank copy of a line counted as an answer|ex_m_so_blank|ex_so_blank_copy
+EX-SO-below-mut|dates below a second name read as those of the first|ex_m_so_below|ex_so_second_below
+EX-SO-away-mut|dates under another heading read as those of the hotel|ex_m_so_away|ex_so_second_dates
+EX-SO-trip-mut|the dates of the trip itself stopping it under another heading|ex_m_so_trip|ex_so_trip_dates
 EX-ST-everyone-mut|Everyone read as a name|ex_m_st_everyone|ex_st_everyone
 EX-ST-word-mut|a leg in any other way called a departure|ex_m_st_word|ex_st_airline'
 s39_undefined() { # -> the first subject this group mutates that is not defined, or nothing
