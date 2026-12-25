@@ -18121,6 +18121,7 @@ underivable Check-in time:, Check-out time:|leave one, the right one
 underivable Check-in time:, Check-out time:|Where no line reads exactly ## Accommodation
 underivable Stay dates: of Stay A, Stay dates: of Stay B|is no stay of this trip, take out its lines
 underivable Stay dates: of Stay A, Stay dates: of Stay B|look at Arrives: and Departs:
+underivable Stay dates: of Stay A, Stay dates: of Stay B|more than 200 days from a right arrival cannot be worked out yet, and no step here clears that
 underivable trip-context.md|make it readable
 underivable Lifecycle:|**Lifecycle:** ACTIVE
 present|changed while this run read it
