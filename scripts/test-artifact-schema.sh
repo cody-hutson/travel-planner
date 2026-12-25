@@ -16402,12 +16402,13 @@ fi
 # the next rebuild has a change to name on a person who asked to be deleted. This grades what the
 # verb is told to do. Whether an agent does it is a live trial's to show.
 # er_lines45 <erase section> — the lines row 45 says the entry becomes: its code spans that open
-# with a labelled bullet, one per line; nothing where the row is absent or is not REACH.
+# with a labelled bullet, one per line; nothing where the row is absent, is not REACH, or does not
+# reach an archived trip.
 er_lines45() {
   awk -F'|' '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ {
     d = $4; gsub(/[^A-Za-z]/, "", d)
     if (d != "REACH" || index($3, "`outputs/traveler-documents.md`") == 0) exit
-    s = $5
+    s = $5; if (index(s, "on an active or an archived trip alike") == 0) exit
     while ((a = index(s, "`")) > 0) {
       s = substr(s, a + 1); b = index(s, "`"); if (b == 0) break
       span = substr(s, 1, b - 1); s = substr(s, b + 1)
@@ -16416,15 +16417,17 @@ er_lines45() {
   }' <<<"$1"
 }
 # er_blank45 <lines> <name> <token> <text> — the entry headed <name> with its body replaced by
-# <lines> and its heading by the token, every other line as it stands. No <lines>, no write.
+# <lines> and its heading by the token, every other line as it stands. No <lines>, no write. Where row
+# 45 does not say that anything else under the heading goes too, such a line stays.
 er_blank45() {
-  ER45_L="$1" LC_ALL=C awk -v n="## $2" -v t="## $3" '
+  ER45_L="$1" LC_ALL=C awk -v n="## $2" -v t="## $3" -v all="$(er_all45 "${5:-$ER_SEC}")" '
     BEGIN { L = ENVIRON["ER45_L"] }
     /^## / { if (on) print ""; on = 0 }
     L != "" && $0 == n { print t; print L; on = 1; next }
-    on { next }
+    on && (all || !NF || /^- \*\*(Passport|Documents):\*\*/) { next }
     { print }' <<<"$4"
 }
+er_all45() { awk '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ && index($0, "a `Finding` line, or anything written there by hand, goes with the values") { f = 1 } END { print f + 0 }' <<<"$1"; }
 er_entry45() { awk -v h="## $1" '/^## / { on = ($0 == h) } on && NF { print }' <<<"$2"; }
 er_rest45() { awk -v h="## $1" '/^## / { on = ($0 == h) } !on { print }' <<<"$2"; }
 ER35_SRC="$(awk '/^```markdown$/ { n++; on = 1; next } /^```$/ { on = 0 } on && n == 2 { print }' "$ROOT/reference/schemas/traveler-documents.md" 2>/dev/null)"
@@ -16432,7 +16435,7 @@ ER35_V="Zemb""lan $((7100 + 23))"
 ER35_DOC="$(awk -v v="$ER35_V" '
   /^## / { a = ($0 == "## Alder") }
   a && /^- \*\*Passport:\*\*/ { print "- **Passport:** " v " [CONTESTED]"; next }
-  a && /^- \*\*Documents:\*\*/ { print "- **Documents:** " v ", permit needed · checked 2026-03-02"; print "- **Finding:** Passport — DIVERGENT; name the source that holds."; next }
+  a && /^- \*\*Documents:\*\*/ { print "- **Documents:** " v ", permit needed · checked 2026-03-02"; print "- **Finding:** Passport — DIVERGENT; name the source that holds."; print "Renewed in " v ", by hand."; next }
   /^- \*\*Documents:\*\* unknown/ { print "- **Documents:** " v " · checked 2026-03-02"; next }
   { print }' <<<"$ER35_SRC")"
 ER35_L="$(er_lines45 "$ER_SEC")"
@@ -16443,42 +16446,48 @@ ER35_PRE="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_DOC")")"
 ER35_PST="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_AFT"; er_entry45 per-3fb0 "$ER35_AFT")")"
 ER35_KEEP="$(er_wcount "$ER35_V" "$(er_entry45 Dogwood "$ER35_AFT")")"
 ER35_SAME=0; [ "$(er_rest45 per-3fb0 "$ER35_AFT")" = "$(er_rest45 Alder "$ER35_DOC")" ] && ER35_SAME=1
-# Two faults planted in the table and read by the same two functions: the row turned to REPORT, and
-# the row naming its first line only.
+# Faults planted in the table and read by the same functions: the row turned to REPORT, the row for an
+# active trip alone, the row naming its first line only, and the row silent on what else stands there.
 ER35_T1="$(awk '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ { sub(/\| REACH \|/, "| REPORT |") } { print }' <<<"$ER_SEC")"
 ER35_M1="$(er_blank45 "$(er_lines45 "$ER35_T1")" Alder per-3fb0 "$ER35_DOC")"
 ER35_K1="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_M1"; er_entry45 per-3fb0 "$ER35_M1")")"
 ER35_M2="$(er_blank45 "$(sed -n 1p <<<"$ER35_L")" Alder per-3fb0 "$ER35_DOC")"
 ER35_K2=0; [ "$(er_entry45 per-3fb0 "$ER35_M2")" = "$ER35_WANT" ] && ER35_K2=1
-if [ "$ER35_PRE" -ne 2 ] || [ "$(grep -c . <<<"$ER35_WANT")" -ne 3 ]; then
-  FAIL "ER35: measured nothing — the schema's worked entries were not read as Alder, Dogwood and an erased row of three lines (the planted value reads $ER35_PRE in the subject's entry, expected 2)"
-elif [ "$ER35_K1" -ne 2 ] || [ "$ER35_K2" -ne 0 ]; then
-  FAIL "ER35: BROKEN PROBE — with row 45 turned to REPORT the planted value reads $ER35_K1 (expected 2), and with its second line dropped the entry still matched the erased row ($ER35_K2, expected 0)"
+ER35_K3="$(er_lines45 "$(er_sub1 "$ER_SEC" '**blank the entry, on an active or an archived trip alike.**' '**blank the entry, on an active trip.**')" | grep -c .)"
+ER35_M4="$(er_blank45 "$ER35_L" Alder per-3fb0 "$ER35_DOC" "$(er_sub1 "$ER_SEC" 'a `Finding` line, or anything written there by hand, goes with the values' '')")"
+ER35_K4="$(er_entry45 per-3fb0 "$ER35_M4" | grep -c .)"
+if [ "$ER35_PRE" -ne 3 ] || [ "$(grep -c . <<<"$ER35_WANT")" -ne 3 ]; then
+  FAIL "ER35: measured nothing — the schema's worked entries were not read as Alder, Dogwood and an erased row of three lines (the planted value reads $ER35_PRE in the subject's entry, expected 3)"
+elif [ "$ER35_K1" -ne 3 ] || [ "$ER35_K2" -ne 0 ] || [ "$ER35_K3" -ne 0 ] || { [ "$ER35_GOT" = "$ER35_WANT" ] && [ "$ER35_K4" -ne 5 ]; }; then
+  FAIL "ER35: BROKEN PROBE — with row 45 turned to REPORT the planted value reads $ER35_K1 (expected 3), with its second line dropped the entry still matched the erased row ($ER35_K2, expected 0), for an active trip alone it names $ER35_K3 line(s) for an archived one (expected 0), and with nothing said of a finding or a hand note the entry has $ER35_K4 lines (expected 5)"
 elif [ "$ER35_PST" -ne 0 ]; then
-  FAIL "ER35: an erasure leaves the erased traveller's value in outputs/traveler-documents.md — $ER35_PST occurrence(s) stand after the reach table's own write. Row 45 must read REACH, name the file, and name the lines the entry becomes"
+  FAIL "ER35: an erasure leaves the erased traveller's value in outputs/traveler-documents.md — $ER35_PST occurrence(s) stand after the reach table's own write. Row 45 must read REACH, name the file, reach an archived trip, and name the lines the entry becomes, with all else under the heading gone"
 elif [ "$ER35_GOT" != "$ER35_WANT" ]; then
   FAIL "ER35: what row 45 writes is not the erased row reference/schemas/traveler-documents.md shows, so the next rebuild changes an erased person's entry and has a change to name"
 elif [ "$ER35_SAME" -ne 1 ] || [ "$ER35_KEEP" -ne 1 ]; then
   FAIL "ER35: another traveller's entry changed (every other line the same: $ER35_SAME; the value in the other entry: $ER35_KEEP; expected 1 and 1)"
 else
-  PASS "ER35: row 45, applied as written to the documents file's worked entries, takes the erased traveller's planted value out of both places it stood and leaves exactly the erased row the file's schema shows; every other line is the same byte for byte, the same value in another traveller's entry included; the row turned to REPORT left the value standing, and the row with one line dropped did not match"
+  PASS "ER35: row 45, applied as written to the documents file's worked entries, takes the erased traveller's planted value out of all three places it stood, a note typed under the entry among them, and leaves exactly the erased row the file's schema shows; every other line is the same byte for byte, the same value in another traveller's entry included; the row turned to REPORT, or for an active trip alone, left the value standing, the row with one line dropped did not match, and the row silent on a finding or a hand note left both"
 fi
 
 # ── ER36 — AN ERASURE TAKES A STATED VALUE OUT OF THE MODEL, FOR EVERY KIND OF ENTRY (#2801). The
 # archived example's model is put back to what it was before its three erasures — three made-up
 # names on the three erased entries, one per kind — and each entry is given a passport value on a
 # labelled line, on a line that continues one, under a label somebody typed, on a line with no colon,
-# in a table row and in an update signal. The survivor is given two. Each entry is given needs and a
-# desire that open with one of the two words, in a table and in a list, and a signal about a need:
-# those are what a plan is built on, and an erasure that blanked one would lose it for good. Then the
+# in a table row, in a list straight under a label that stands alone, and in an update signal. The
+# survivor is given two. Each entry is given needs and a desire that open with one of the two words, in
+# a table and in a list, and a signal about a need: those are what a plan is built on, and an erasure
+# that blanked one would lose it for good. Beside them, among the same needs, stand a line and a table
+# row whose whole label is `Passport`: those are passport lines, and must go. Then the
 # three erasures are run again, each doing exactly what the reach table says: row 10 and row 35, the
 # token for the name; and row 46, where the table carries it, the value. Which lines row 46 means is
 # asked of scripts/project-traveler-data.sh itself, the rule the row cites, so this arm holds no
-# second copy of it; that a need is spared, that a signal is read and where a label with no colon ends
-# is asked of the row's own words. Controls run through the same functions: row 46 turned to REPORT,
+# second copy of it; that a need is spared and up to where, that a line labelled `Passport` among
+# the needs is not, that a signal is read, that a table row's later cells and a list under a lone label
+# go, and where a label with no colon ends, is asked of the row's own words. Controls run through the same functions: row 46 turned to REPORT,
 # which is the table as it stood before this card, must leave every value; a reading that stops at the
-# end of a label's own line must leave the continued one; and the row with each of those three things
-# taken out must lose the needs, leave the signals' values, and leave the values with no colon. This
+# end of a label's own line must leave the continued one; and the row with each of those things taken
+# out must lose needs or leave values. This
 # grades what the verb is told to do. Whether an agent does it is a live trial's to show.
 # er36_pj <file> — the file as the traveller projection gives it, the labelled lines left out.
 er36_pj() {
@@ -16495,8 +16504,12 @@ er36_says() {
 # er36_read <erase section> — what the row says of a need, of a signal, of a label with no colon and of
 # what continues a value.
 er36_read() {
-  ER36_SPARE="$(er36_says "$1" 'but no line of its needs or desires' '**No line of a need or a desire is ever blanked')"
+  ER36_SPARE="$(er36_says "$1" 'but, among its needs and desires, only a passport line' 'Any other line of a need or a desire is never blanked')"
   [ "$(er36_says "$1" '' 'Such a line stands under a heading or a bold label that names needs, desires or wishes')" = 1 ] || ER36_SPARE=0
+  ER36_END="$(er36_says "$1" '' 'up to the next heading or bold label that is in no list and no table')"
+  ER36_WHOLE="$(er36_says "$1" '' 'A line whose whole label is `Passport` or `Documents`, ended by a colon, or a table row whose key cell is that word alone, is a passport line wherever it stands, among the needs too, and is blanked.')"
+  ER36_CELLS="$(er36_says "$1" '' 'in a table row each later cell takes a dash of its own')"
+  ER36_ALONE="$(er36_says "$1" '' 'Where a label stands alone, the list straight under it is its value.')"
   ER36_LONG="$(er36_says "$1" '' 'takes the place of the value and of everything that continues it')"
   ER36_SIG="$(er36_says "$1" "in \`## Update signals\`, every line that opens with the subject's name and holds such a selector as a word")"
   ER36_SIGN="$(er36_says "$1" 'but none that tells of a need or a desire')"
@@ -16513,7 +16526,7 @@ er36_blank() {
   ER36_K="$kept" awk 'BEGIN { n = split(ENVIRON["ER36_K"], K, "\n"); k = 1 }
     k <= n && $0 == K[k] { k++; next } /[^ \t]/ { print "# L" NR; print }' "$f" > "$f.cand"
   lab="$(er36_pj "$f.cand")" || return 2
-  ER36_K="$kept" ER36_C="$lab" LC_ALL=C awk -v own="$own" -v spare="$ER36_SPARE" -v bare="$ER36_BARE" -v sel="$ER36_SEL" '
+  ER36_K="$kept" ER36_C="$lab" LC_ALL=C awk -v own="$own" -v spare="$ER36_SPARE" -v bare="$ER36_BARE" -v end_="$ER36_END" -v wh="$ER36_WHOLE" -v cells="$ER36_CELLS" -v alone="$ER36_ALONE" -v sel="$ER36_SEL" '
     function names(s) { s = tolower(s); return s ~ /(^|[^a-z])(needs?|desires?|wish(es)?)([^a-z]|$)/ }
     function own_label(s) { if (match(s, /^(\*\*[^*]+\*\*|__[^_]+__)/)) return substr(s, 1, RLENGTH); return index(s, ":") ? substr(s, 1, index(s, ":") - 1) : s }
     function opens(s) { return tolower(s) ~ ("^[^a-z]*(" sel ")s?([^a-z]|$)") }
@@ -16522,9 +16535,16 @@ er36_blank() {
       if (s !~ /[^ \t]/) return 0
       match(s, /^[ \t]*/); d = RLENGTH
       if (s ~ /^(#|\*\*|__)/) { tag = 0; return blk = names(own_label(s)) }
+      if (blk && !end_) { blk = 0; return 1 }
       if (tag && d > at_) return 1
       tag = 0; if (s ~ /^[ \t]*([-*+]|[0-9]+[.)])[ \t]/ && index(s, ":") && names(own_label(s))) { tag = 1; at_ = d }
       return blk || tag
+    }
+    # Is the whole label one of the two words, ended by a colon, or the key cell that word alone?
+    function whole(s,   c) {
+      s = tolower(s)
+      if (s ~ /^[ \t]*([-*+][ \t]+)?\|/) { split(s, c, "|"); return c[2] ~ ("^[ \t*_]*(" sel ")s?:?[ \t*_]*$") }
+      return s ~ ("^[ \t]*(([-*+]|[0-9]+[.)])[ \t]+)?(\\*\\*|__)?(" sel ")s?(\\*\\*|__)?:")
     }
     # The label, and an em dash for the value.
     function cut(s,   c, n, i, j, o) {
@@ -16532,7 +16552,7 @@ er36_blank() {
         n = split(s, c, "|"); o = c[1]; for (i = 2; i <= n && !opens(c[i]); i++) o = o "|" c[i]
         if (i > n) return s
         if (match(c[i], /:(\*\*|__)?/)) c[i] = substr(c[i], 1, RSTART + RLENGTH - 1) " — "; else if (!bare) return s
-        o = o "|" c[i]; for (j = i + 1; j < n; j++) o = o "| — "; return o "|"
+        o = o "|" c[i]; for (j = i + 1; j < n; j++) o = o "|" (cells ? " — " : c[j]); return o "|"
       }
       if (match(s, /:(\*\*|__)?/)) return substr(s, 1, RSTART + RLENGTH - 1) " —"
       if (bare && match(tolower(s), "(" sel ")s?([^a-z]|$)")) { i = RSTART + RLENGTH - 1; if (substr(s, i, 1) !~ /[A-Za-z]/) i--; return substr(s, 1, i) " —" }
@@ -16543,11 +16563,11 @@ er36_blank() {
       m = split(ENVIRON["ER36_C"], C, "\n")
       for (i = 1; i <= m; i++) { if (C[i] ~ /^# L[0-9]+$/) at = substr(C[i], 4) + 0; else if (C[i] != "") cont[at] = 1 }
     }
-    { is = need($0) }
-    k <= n && $0 == K[k] { k++; print; next }
+    { is = need($0) && !(wh && whole($0)); under = lone && $0 ~ /^[ \t]*([-*+]|[0-9]+[.)])[ \t]/; lone = under }
+    k <= n && $0 == K[k] { k++; if (!under) print; next }
     $0 !~ /[^ \t]/ || (spare && is) { print; next }
     NR in cont { if (own != "") print; next }
-    { print cut($0) }' "$f"
+    { lone = alone && $0 ~ /:(\*\*|__)?[ \t]*$/; print cut($0) }' "$f"
 }
 # er36_sigs <name> <text> — the lines of the update signals that open with the name and hold a
 # selector, cut to the name and an em dash: the row's second limb, where it is there.
@@ -16576,7 +16596,7 @@ er36_rest() { awk -v h="## $1" -v s="- $1:" '/^## / { on = ($0 == h || index($0,
 er36_on() {
   awk -F'|' '/^\|[ \t]*\*\*[0-9]+\*\*[ \t]*\|/ {
     d = $4; gsub(/[^A-Za-z]/, "", d)
-    if (d == "REACH" && index($3, "`outputs/traveler-model.md`") && index($3, "§ 5.6") && index($5, "`scripts/project-traveler-data.sh`") && index($5, "em dash") && index($5, "on an active or an archived trip alike, whatever marks the entry carries")) f = 1
+    if (d == "REACH" && index($3, "`outputs/traveler-model.md`") && index($3, "every line whose label begins with a `field` selector of `reference/data-architecture.md` § 5.6, `Passport:` and `Documents:` among them") && index($5, "`scripts/project-traveler-data.sh`") && index($5, "em dash") && index($5, "on an active or an archived trip alike, whatever marks the entry carries")) f = 1
   } END { print f + 0 }' <<<"$1"
 }
 # er36_erase <erase section> <name> <token> <model> [own-line] — one erasure of the model.
@@ -16600,19 +16620,19 @@ ER36_M="$(cat "$ROOT/examples/archived-trip-demo/outputs/traveler-model.md" 2>/d
 for er36_k in $ER36_KINDS; do
   er36_t="${er36_k%%|*}"; er36_n="${er36_k#*|}"; er36_n="${er36_n%|}"
   ER36_M="$(LC_ALL=C awk -v t="$er36_t" -v n="$er36_n" -v v="$ER36_V" -v n1="${ER36_NEEDS[0]}" -v n2="${ER36_NEEDS[1]}" -v n3="${ER36_NEEDS[2]}" -v n4="${ER36_NEEDS[3]}" -v n5="${ER36_NEEDS[4]}" '
-    function plant() { print "- **Passport:** " v; print "- **Documents:** entry permit for " v " holders,"; print "  asked for by " n "; " v " again · checked 2025-10-08"; print "* passport number (old): " v; print "- Passport " v; print ""; print "| Passport number | " v " |"; print "" }
+    function plant() { print "- **Passport:** " v; print "- **Documents:** entry permit for " v " holders,"; print "  asked for by " n "; " v " again · checked 2025-10-08"; print "* passport number (old): " v; print "- Passport " v; print ""; print "| Passport number | " v " |"; print ""; print "**Passport:**"; print "- " v ", in a list"; print "" }
     /^## / { if (on) plant(); on = 0 }
     index($0, "## " t " ") == 1 { sub(/ `\[ERASED\]`/, ""); on = 1 }
     on && /^- \*\*Documents:\*\*/ { next }
     on && /^\*\*Needs\*\*/ { tab = 1 }
-    on && tab && /^\|--/ { print; print n1; print n2; tab = 0; next }
-    on && /^\*\*Desires\*\*/ { print n3; print ""; print; print ""; print n4; next }
+    on && tab && /^\|--/ { print; print n1; print "| Passport | " v " | rest |"; print n2; tab = 0; next }
+    on && /^\*\*Desires\*\*/ { print "- **Passport:** " v; print n3; print ""; print; print ""; print n4; next }
     /^## Update signals/ { print; print ""; print "- " n ": revised Documents — " v; print "- " n ": " n5; next }
     { while ((i = index($0, t)) > 0) $0 = substr($0, 1, i - 1) n substr($0, i + length(t)); print }' <<<"$ER36_M")"
 done
 ER36_M="$(awk -v v="$ER36_VS" '/^## / { on = ($0 ~ /^## Dana/) } on && /^- \*\*Documents:\*\*/ { print "- **Documents:** entry permit for " v " holders, as Alder and Birch know · checked 2025-10-08"; next } { print } /^## Update signals/ { print ""; print "- Dana: revised Documents — " v }' <<<"$ER36_M")"
 # er36_run <erase section> [own-line] — the three erasures in turn. Prints
-#   <values left> <entries not blanked on 5 labels> <texts changed that no row changes> <needs lost>
+#   <values left> <entries not blanked on 8 labels> <texts changed that no row changes> <needs lost>
 er36_run() {
   local m="$ER36_M" b k t n left=0 lab=0 moved=0 kb ka
   for k in $ER36_KINDS; do
@@ -16620,9 +16640,9 @@ er36_run() {
     m="$(er36_erase "$1" "$n" "$t" "$b" "${2:-}")" || { echo "undetermined"; return; }
     [ "$(er36_rest "$t" "$m")" = "$(er36_sub "$n" "$t" "$(er36_rest "$n" "$b")")" ] || moved=$((moved + 1))
     er36_ent "$n" "$b" | sed 1d > "$WORK/er36.b"; er36_ent "$t" "$m" | sed 1d > "$WORK/er36.a"
-    kb="$(er36_sub "$n" "$t" "$(er36_pj "$WORK/er36.b")")"; ka="$(er36_pj "$WORK/er36.a")"
+    kb="$(er36_sub "$n" "$t" "$(er36_pj "$WORK/er36.b" | grep -vF ", in a list")")"; ka="$(er36_pj "$WORK/er36.a" | grep -vF ", in a list")"
     [ "$kb" = "$ka" ] || moved=$((moved + 1))
-    [ "$(grep -cE '(:(\*\*)?|^- Passport) —$|^\| Passport number \| — \|$' "$WORK/er36.a")" -eq 5 ] || lab=$((lab + 1))
+    [ "$(grep -cE '(:(\*\*)?|^- Passport) —$|^\| Passport( number)? \|( — \|)+$' "$WORK/er36.a")" -eq 8 ] || lab=$((lab + 1))
   done
   left="$(er_wcount "$ER36_V" "$m")"
   [ "$(er_wcount "$ER36_VS" "$m")" -eq 2 ] || moved=$((moved + 1))
@@ -16634,20 +16654,24 @@ ER36_NOW="$(er36_run "$ER_SEC")"
 ER36_OLD="$(er36_run "$(awk '/^\|[ \t]*\*\*46\*\*[ \t]*\|/ { sub(/\| REACH \|/, "| REPORT |") } { print }' <<<"$ER_SEC")")"
 ER36_OWN="$(er36_run "$ER_SEC" own-line)"
 # Each thing the row says, taken out of a copy of it.
-ER36_C1="$(er36_run "$(er_sub1 "$(er_sub1 "$ER_SEC" ', but no line of its needs or desires' '')" ', but none that tells of a need or a desire' '')")"
+ER36_C1="$(er36_run "$(er_sub1 "$(er_sub1 "$ER_SEC" ', but, among its needs and desires, only a passport line' '')" ', but none that tells of a need or a desire' '')")"
 ER36_C2="$(er36_run "$(er_sub1 "$ER_SEC" "every line that opens with the subject's name and holds such a selector as a word" '')")"
 ER36_C3="$(er36_run "$(er_sub1 "$ER_SEC" 'Where it has none, it is the selector' '')")"
 ER36_C4="$(er36_run "$(er_sub1 "$ER_SEC" '**blank the value, on an active or an archived trip alike, whatever marks the entry carries.**' '**blank the value, on an active trip.**')")"
-if [ "$ER36_PRE" -ne 21 ] || [ "$(er_wcount "$ER36_VS" "$ER36_M")" -ne 2 ] || [ "$ER36_NPRE" -ne 15 ]; then
-  FAIL "ER36: measured nothing — the three erased entries of examples/archived-trip-demo/outputs/traveler-model.md took $ER36_PRE planted value(s), expected 21 (seven for each), $ER36_NPRE planted need(s), expected 15 (five for each), and the survivor's $(er_wcount "$ER36_VS" "$ER36_M") value(s), expected 2"
-elif [ "$ER36_OLD" != "21 3 0 0" ]; then
-  FAIL "ER36: BROKEN PROBE — with row 46 turned to REPORT the run reads [$ER36_OLD], expected [21 3 0 0]: every value left, no entry blanked, and nothing else changed"
+ER36_C5="$(er36_run "$(er_sub1 "$ER_SEC" ', among the needs too, and is blanked.' '.')")"
+ER36_C6="$(er36_run "$(er_sub1 "$ER_SEC" ', up to the next heading or bold label that is in no list and no table' ', on the first line below it')")"
+ER36_C7="$(er36_run "$(er_sub1 "$ER_SEC" ', and in a table row each later cell takes a dash of its own' '')")"
+ER36_C8="$(er36_run "$(er_sub1 "$ER_SEC" 'Where a label stands alone, the list straight under it is its value.' '')")"
+if [ "$ER36_PRE" -ne 30 ] || [ "$(er_wcount "$ER36_VS" "$ER36_M")" -ne 2 ] || [ "$ER36_NPRE" -ne 15 ]; then
+  FAIL "ER36: measured nothing — the three erased entries of examples/archived-trip-demo/outputs/traveler-model.md took $ER36_PRE planted value(s), expected 30 (ten for each), $ER36_NPRE planted need(s), expected 15 (five for each), and the survivor's $(er_wcount "$ER36_VS" "$ER36_M") value(s), expected 2"
+elif [ "$ER36_OLD" != "30 3 0 0" ]; then
+  FAIL "ER36: BROKEN PROBE — with row 46 turned to REPORT the run reads [$ER36_OLD], expected [30 3 0 0]: every value left, no entry blanked, and nothing else changed"
 elif [ "$ER36_NOW" != "0 0 0 0" ]; then
-  FAIL "ER36: an erasure on an archived trip reads [$ER36_NOW] — values left in the model, entries whose five labelled lines are not each a label and an em dash, texts changed that no reach row changes, and needs or desires blanked; each must be 0. A value left here outlives the person's request to be deleted, and a need blanked here is lost for good to the plan that was built on it"
-elif [ "${ER36_OWN%% *}" != 3 ] || [ "$ER36_C1" != "0 3 0 15" ] || [ "$ER36_C2" != "3 0 0 0" ] || [ "$ER36_C3" != "6 3 0 0" ] || [ "$ER36_C4" != "$ER36_OLD" ]; then
-  FAIL "ER36: BROKEN PROBE — a reading that stops at the label's own line reads [$ER36_OWN], expected 3 values left; with the row's words taken out one at a time: that spare a need [$ER36_C1], expected [0 3 0 15], the lost needs' own dashes among the labels'; that reach a signal [$ER36_C2], expected [3 0 0 0]; on a label with no colon [$ER36_C3], expected [6 3 0 0]; on an archived trip [$ER36_C4], expected [$ER36_OLD]"
+  FAIL "ER36: an erasure on an archived trip reads [$ER36_NOW] — values left in the model, entries whose eight labelled lines are not each a label and an em dash, texts changed that no reach row changes, and needs or desires blanked; each must be 0. A value left here outlives the person's request to be deleted, and a need blanked here is lost for good to the plan that was built on it"
+elif [ "${ER36_OWN%% *}" != 3 ] || [ "$ER36_C1" != "0 3 0 15" ] || [ "$ER36_C2" != "3 0 0 0" ] || [ "$ER36_C3" != "9 3 0 0" ] || [ "$ER36_C4" != "$ER36_OLD" ] || [ "$ER36_C5" != "6 3 0 0" ] || [ "${ER36_C6##* }" -lt 3 ] || [ "$ER36_C7" != "6 3 0 0" ] || [ "$ER36_C8" != "3 0 0 0" ]; then
+  FAIL "ER36: BROKEN PROBE — a reading that stops at the label's own line reads [$ER36_OWN], expected 3 values left; with the row's words taken out one at a time: that spare a need [$ER36_C1], expected [0 3 0 15], the lost needs' own dashes among the labels'; that reach a signal [$ER36_C2], expected [3 0 0 0]; on a label with no colon [$ER36_C3], expected [9 3 0 0]; on an archived trip [$ER36_C4], expected [$ER36_OLD]; on a passport line among the needs [$ER36_C5], expected [6 3 0 0]; on where the needs end [$ER36_C6], expected 3 or more needs lost; on a row's later cells [$ER36_C7], expected [6 3 0 0]; on a list under a lone label [$ER36_C8], expected [3 0 0 0]"
 else
-  PASS "ER36: the reach table, applied as written to three kinds of entry, takes all $ER36_PRE planted passport values out of the archived example's model, the continued line, the typed label, the line with no colon, the table row and the update signal included; all $ER36_NPRE needs and desires that open with one of the words, or are told in a signal, stand word for word, as do the survivor's values and the text of every other entry but for the name; with row 46 turned to REPORT, or for an active trip alone, all $ER36_PRE stand, a reading that stops at the line's end leaves 3, and the row without its words on a need, on a signal or on a label with no colon loses 15 needs, leaves 3 values and leaves 6"
+  PASS "ER36: the reach table, applied as written to three kinds of entry, takes all $ER36_PRE planted passport values out of the archived example's model, the continued line, the typed label, the line with no colon, the table row, the list under a lone label, the update signal and the two lines labelled Passport among the needs included; all $ER36_NPRE needs and desires that open with one of the words, or are told in a signal, stand word for word, as do the survivor's values and the text of every other entry but for the name; with row 46 turned to REPORT, or for an active trip alone, all $ER36_PRE stand, a reading that stops at the line's end leaves 3, and the row without its words on a need, on where the needs end, on a passport line among them, on a signal, on a label with no colon, on a table row's later cells or on a list under a lone label loses needs or leaves values"
 fi
 
 # ── ER37 — NO TRACKED EXAMPLE SHOWS AN ERASED ENTRY THAT STATES A VALUE (#2801). Each `[ERASED]` entry
@@ -16683,9 +16707,13 @@ fi
 # instrument: the heading is read out of its Location cell, and the words out of the file that cell
 # names. The heading is held to agents/06-validator.md, so a renamed section turns this red rather
 # than leaving the row aimed at a heading no report carries. A value in words the file does not have
-# is planted too: it must stand, and row 47 must say that such a value is not found. Read from the
+# is planted too: it must stand, and row 47 must say that such a value is not found. Then a second person
+# is erased from what the first erasure left, and a run that stopped between a table's heading row and
+# the subject's own row is started again: each must still find its row by that heading. Read from the
 # text as well: a line that rows 11 to 15 rewrite and that has such a word is listed by file and line.
 er38_row() { awk -F'|' '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ { d = $4; gsub(/[^A-Za-z]/, "", d); if (d == "REACH") print $3 }' <<<"$1"; }
+# er38_says <erase section> <phrase> — 1 where what row 47 does says it.
+er38_says() { awk -F'|' -v p="$2" '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ && index($5, p) { f = 1 } END { print f + 0 }' <<<"$1"; }
 er38_head() { sed -n 's/.*section headed \*\([^*]*\)\*.*/\1/p' <<<"$1"; }
 # er38_table <location cell> — 1 where a row that names the subject goes for a word in its heading row.
 er38_table() { case "$1" in *'in a table whose heading row holds any word of that file, every row that names the subject'*) echo 1 ;; *) echo 0 ;; esac; }
@@ -16702,13 +16730,13 @@ er38_words() {
 er38_left() { awk '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ && index($0, "**A block that names another traveller of this trip and not the subject is left**") { f = 1 } END { print f + 0 }' <<<"$1"; }
 # er38_blank <location cell> <subject> <others, |-separated> <report> [any-block-only]
 er38_blank() {
-  ER38_W="$(er38_words "$1" "${5:-}")" LC_ALL=C awk -v H="$(er38_head "$1")" -v S="$2" -v O="$3" -v T="$(er38_table "$1")" '
+  ER38_W="$(er38_words "$1" "${5:-}")" LC_ALL=C awk -v H="$(er38_head "$1")" -v S="$2" -v O="$3" -v T="$(er38_table "$1")" -v HR="${ER38_HR:-0}" '
     function whole(t, w,   i, p, q, b) { b = 0; while (length(w) && (i = index(substr(t, b + 1), w)) > 0) { i += b; p = i > 1 ? substr(t, i - 1, 1) : ""; q = substr(t, i + length(w), 1); if (p !~ /[A-Za-z0-9_]/ && q !~ /[A-Za-z0-9_]/) return 1; b = i } return 0 }
     function word(t,   i, l, w, c) { l = " " tolower(t) " "; gsub(/[^a-z]+/, " ", l); for (i = 1; i <= nw; i++) { split(W[i], c, "\t"); w = c[2]; if (c[1] && !any && !whole(t, S)) continue; if (index(l, " " w " ") || index(l, " " w "s ") || (w ~ /y$/ && index(l, " " substr(w, 1, length(w) - 1) "ies "))) return 1 }; return 0 }
     function other(t,   i) { if (whole(t, S)) return 0; for (i = 1; i <= no; i++) if (whole(t, N[i])) return 1; return 0 }
     function flush(   d) {
       if (B == "") return
-      if (kind != "row") head = 0; else if (!head) { any = 1; head = word(B) ? 2 : 1; any = 0 }
+      if (kind != "row") head = 0; else if (!head) { any = 1; head = word(B) ? 2 : 1; any = 0; if (HR) { print B; B = ""; return } }
       if ((sec || word(B) || (T && kind == "row" && head == 2 && whole(B, S))) && !other(B)) {
         if (kind == "find") { match(B, /^\*\*\[[CWN][0-9]+\]/); print substr(B, 1, RLENGTH) "** —" }
         else if (kind == "row") { d = B; gsub(/[^|]+/, " — ", d); print d }
@@ -16782,7 +16810,21 @@ A strike is called for Day 3.
 
 A boat festival on Day 2."
 er38_n() { er_wcount "$ER38_V" "$1"; }
-er38_run() { local r o=''; r="$(er38_row "$1")"; [ "$(er38_left "$1")" = 1 ] && o='Dana|Birch'; if [ -n "$r" ]; then er38_blank "$r" Alder "$o" "$ER38_R" "${2:-}"; else printf '%s\n' "$ER38_R"; fi; }
+# er38_run <erase section> [any-block-only, or nothing] [<subject> <the other names> <report>]
+er38_run() {
+  local r o='' t="${5:-$ER38_R}"; r="$(er38_row "$1")"; [ "$(er38_left "$1")" = 1 ] && o="${4:-Dana|Birch}"
+  [ "$(er38_says "$1" 'on an active or an archived trip alike')" = 1 ] || r=''
+  ER38_HR="$(er38_says "$1" "a heading stays, a table's heading row included")"
+  if [ -n "$r" ]; then er38_blank "$r" "${3:-Alder}" "$o" "$t" "${2:-}"; else printf '%s\n' "$t"; fi
+}
+# er38_again <erase section> — <values of the second person left once both are erased> <values of the
+# first left by a run that stopped after a table's heading row and was started again>
+er38_again() {
+  local a two cut; a="$(er38_run "$1")"
+  two="$(er38_run "$1" '' Dana 'per-3fb0|Birch' "${a//Alder/per-3fb0}")"
+  cut="$(awk '/^\|---\|---\|---\|$/ { exit } { print }' <<<"$a"; awk '/^\|---\|---\|---\|$/ { on = 1 } on { print }' <<<"$ER38_R")"
+  echo "$(er_wcount "$ER38_VS" "$two") $(er38_n "$(er38_run "$1" '' Alder 'Dana|Birch' "$cut")")"
+}
 # er38_said <erase section> — 1 where row 47 says what its words do not find, then 1 where the lines
 # of rows 11 to 15 are listed by file and line.
 er38_said() {
@@ -16799,14 +16841,19 @@ ER38_FEW="$(er38_run "$ER_SEC" any-block-only)"
 ER38_NOT="$(er38_run "$(er_sub1 "$ER_SEC" ', in a table whose heading row holds any word of that file, every row that names the subject' '')")"
 ER38_ANY="$(er38_run "$(er_sub1 "$ER_SEC" 'every block that holds a word `scripts/passport-words.txt` has above its second note, ' '')")"
 ER38_LEFT="$(er38_run "$(er_sub1 "$ER_SEC" '**A block that names another traveller of this trip and not the subject is left**' '')")"
+ER38_TWO="$(er38_again "$ER_SEC")"
+ER38_TWOC="$(er38_again "$(er_sub1 "$ER_SEC" "a heading stays, a table's heading row included" 'a heading stays')")"
+ER38_ACT="$(er38_run "$(awk '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ { sub(/on an active or an archived trip alike/, "on an active trip") } { print }' <<<"$ER_SEC")")"
 ER38_SAID="$(er38_said "$ER_SEC")"
 ER38_MUTE="$(er38_said "$(sed -e 's/an answer in words that file does not have is not found//' -e 's/rows 11 to 15//' <<<"$ER_SEC")")"
 ER38_KOK=0
-[[ "$ER38_A" == *"$ER38_KEEP"* && "$ER38_A" == *"$ER38_OTHER"* && "$ER38_A" == *"$ER38_NOBODY"* && "$ER38_A" == *"$ER38_ELSE"* && "$ER38_A" == *"A boat festival on Day 2."* && "$ER38_A" == *"| Closures | none |"* && "$ER38_A" == *"| Dana | $ER38_VS | yes |"* && "$ER38_A" == *"critical-count: 1"* && "$ER38_A" == *"**[C1]** —"* && "$ER38_A" == *"### Travel Restrictions & Advisories"* ]] && ER38_KOK=1
-if [ "$(er38_n "$ER38_R")" -ne 7 ] || [ "$(er38_n "$ER38_OLD")" -ne 7 ] || { [ "$(er38_n "$ER38_A")" -eq 0 ] && { [ "$(er38_n "$ER38_FEW")" -ne 1 ] || [ "$(er38_n "$ER38_NOT")" -ne 1 ] || [ "$(er38_n "$ER38_ANY")" -ne 1 ] || { [ "$ER38_KOK" -eq 1 ] && [[ "$ER38_LEFT" == *"$ER38_OTHER"* ]]; }; }; }; then
-  FAIL "ER38: BROKEN PROBE — the built report carries $(er38_n "$ER38_R") planted value(s); with row 47 taken out of the table $(er38_n "$ER38_OLD") stand, with the words below the file's second note taken out $(er38_n "$ER38_FEW"), with the row's words on a table taken out $(er38_n "$ER38_NOT"), and with those on any block that has a word $(er38_n "$ER38_ANY"); expected 7, 7, 1, 1 and 1; and without the row's words on another traveller's block the finding about that traveller must go"
+[[ "$ER38_A" == *"$ER38_KEEP"* && "$ER38_A" == *"$ER38_OTHER"* && "$ER38_A" == *"$ER38_NOBODY"* && "$ER38_A" == *"$ER38_ELSE"* && "$ER38_A" == *"A boat festival on Day 2."* && "$ER38_A" == *"| Closures | none |"* && "$ER38_A" == *"| Dana | $ER38_VS | yes |"* && "$ER38_A" == *"| Traveler | Passport | Ready |"* && "$ER38_A" == *"critical-count: 1"* && "$ER38_A" == *"**[C1]** —"* && "$ER38_A" == *"### Travel Restrictions & Advisories"* ]] && ER38_KOK=1
+if [ "$(er38_n "$ER38_R")" -ne 7 ] || [ "$(er38_n "$ER38_OLD")" -ne 7 ] || [ "$(er38_n "$ER38_ACT")" -ne 7 ] || { [ "$ER38_TWO" = '0 0' ] && [ "$ER38_TWOC" != '1 1' ]; } || { [ "$(er38_n "$ER38_A")" -eq 0 ] && { [ "$(er38_n "$ER38_FEW")" -ne 1 ] || [ "$(er38_n "$ER38_NOT")" -ne 1 ] || [ "$(er38_n "$ER38_ANY")" -ne 1 ] || { [ "$ER38_KOK" -eq 1 ] && [[ "$ER38_LEFT" == *"$ER38_OTHER"* ]]; }; }; }; then
+  FAIL "ER38: BROKEN PROBE — the built report carries $(er38_n "$ER38_R") planted value(s); with row 47 taken out of the table $(er38_n "$ER38_OLD") stand, with the row for an active trip alone $(er38_n "$ER38_ACT"), with the words below the file's second note taken out $(er38_n "$ER38_FEW"), with the row's words on a table taken out $(er38_n "$ER38_NOT"), and with those on any block that has a word $(er38_n "$ER38_ANY"); expected 7, 7, 7, 1, 1 and 1; without the row's words on another traveller's block the finding about that traveller must go; and without those on a table's heading row a second erasure and a run started again leave [$ER38_TWOC], expected [1 1]"
 elif [ "$(er38_n "$ER38_A")" -ne 0 ]; then
   FAIL "ER38: an erasure leaves $(er38_n "$ER38_A") planted passport value(s) in outputs/validation-report.md. Row 47 must read REACH and name the advisories section and scripts/passport-words.txt ($ER38_NW word(s) read there)"
+elif [ "$ER38_TWO" != '0 0' ]; then
+  FAIL "ER38: a passport value outlives an erasure in outputs/validation-report.md — [$ER38_TWO] value(s) stand, expected [0 0]: the second person's, once a first has been erased from the same report, and the first's, where the run stopped between a table's heading row and their own row and was started again. Row 47 finds a row by its table's heading row, so that row must stay"
 elif [ "${ER38_TPL:-0}" -ne 1 ]; then
   FAIL "ER38: row 47 names the section '$ER38_HEAD', and agents/06-validator.md writes it as a heading $ER38_TPL time(s), expected 1 — the row is aimed at a section no report carries"
 elif [ "$ER38_KOK" -ne 1 ]; then
@@ -16816,7 +16863,7 @@ elif [ "$ER38_MUTE" != 00 ]; then
 elif [ "$ER38_SAID" != 11 ]; then
   FAIL "ER38: the receipt is not told to say what an erasure leaves — read [$ER38_SAID], expected [11]: row 47 on an answer in other words, and the paragraph above the order of writes on a line of rows 11 to 15 that holds a passport word. The person would be told less than what stays"
 else
-  PASS "ER38: row 47, applied as written, takes all 7 planted values out of a report — three findings, one of them without the word passport and one that names nobody, a table row, a row of a table with the word in its heading row alone, and the advisories section — and leaves the finding that speaks of no document, the block that names another traveller, that traveller's row of the same table, the one that names nobody, the other sections, the frontmatter and the finding's tag; the section it names is the one agents/06-validator.md writes; what its words do not find it says, and so it does of a line of rows 11 to 15 that holds one; without the row all 7 stand, and without its words on a table, on any block or on a block that names the person one does"
+  PASS "ER38: row 47, applied as written, takes all 7 planted values out of a report — three findings, one of them without the word passport and one that names nobody, a table row, a row of a table with the word in its heading row alone, and the advisories section — and leaves the finding that speaks of no document, the block that names another traveller, that traveller's row of the same table, the one that names nobody, the table's heading row, the other sections, the frontmatter and the finding's tag; a second person erased from what is left, and a run started again after that heading row, leave no value; the section it names is the one agents/06-validator.md writes; what its words do not find it says, and so it does of a line of rows 11 to 15 that holds one; without the row, or for an active trip alone, all 7 stand, and without its words on a table, on any block or on a block that names the person one does"
 fi
 
 # ── ER39 — A STATED VALUE GOES BEFORE THE NAME (#2801, #2795). Once step 1 has written the token, a
@@ -16881,9 +16928,33 @@ fi
 # traveller file and the record there, and its receipt opened with "done" and read both as erased.
 # The rows the rule names are held to the table: each row whose disposition takes a whole file or
 # directory away is named, and row 9, the key that goes with row 8's file, is the one addition. The
-# rule rules out both clean outcomes, and it has the receipt open by saying the erasure is not
-# finished. MUST-FIRE: a new row that removes a file, one that says 'delete.' and no more, and the rule without its opening line. This
-# grades what the verb is told to do; a live trial shows whether an agent does it.
+# rule rules out every clean outcome, and it has the receipt open by saying the erasure is not
+# finished. What else the rule must say is a list below, one part of a sentence each. MUST-FIRE: a new row
+# that removes a file, one that says 'delete.' and no more, the rule without its opening line, and each
+# part of the list taken out of a copy. This grades what the verb is told to do; a live trial shows
+# whether an agent does it.
+#   <what it is for>|<the part of the sentence that carries it>
+ER41_SAID=(
+  'no way round a refusal|Where this machine refuses to delete one, never try to delete it another way.'
+  'each move said when it is made|move it there and say so at once: a run that stops prints no receipt'
+  'where it is, and what it holds|says where it is and that it still holds every value it held'
+  'the step left|names the one step left: the operator deletes it there for good'
+  'the names Finder hides|Some of these names begin with a dot, which Finder hides: Command-Shift-full stop shows them, and emptying the Trash removes them all.'
+  'a run started again|A run started again after one that stopped says that the earlier one may have left files in the Trash.'
+  'the two entries files|`ERASED`, `n/a`, or `UNDETERMINED` where the file was moved and not removed'
+)
+# er_unsaid <erase section> <part>… — the name of each part that does not stand there exactly once.
+er_unsaid() {
+  local x t="$1"; shift
+  for x in "$@"; do
+    ER42_P="${x#*|}" LC_ALL=C awk '{ s = $0; while (i = index(s, ENVIRON["ER42_P"])) { n++; s = substr(s, i + 1) } } END { exit n != 1 }' <<<"$t" || printf ' [%s]' "${x%%|*}"
+  done
+}
+# er_unsaid_ctl <erase section> <part>… — the name of each part that, taken out of a copy, is not the one missed.
+er_unsaid_ctl() {
+  local x t="$1"; shift
+  for x in "$@"; do [ "$(er_unsaid "$(er_sub1 "$t" "${x#*|}" '')" "$@")" = " [${x%%|*}]" ] || printf ' [%s]' "${x%%|*}"; done
+}
 # er41_v <erase section> — <rows that take a file away> <rows the rule names, less row 9> <what the rule rules out and says first>
 er41_v() {
   awk '
@@ -16895,18 +16966,23 @@ er41_v() {
       p = $0; s = substr(p, length("**A file moved is not a file removed.** Rows ") + 1); s = substr(s, 1, index(s, " take") - 1)
       gsub(/,| and/, "", s); n = split(s, R, " "); for (i = 1; i <= n; i++) if (R[i] == 9) nine = 1; else g = g " " R[i]
     }
-    END { print t " /" g " / " (nine + 0) (index(p, "`UNDETERMINED`, never `ERASED` or `TOMBSTONED`") ? 1 : 0) (index(p, "**the receipt opens by saying that the erasure is not finished**") ? 1 : 0) }' <<<"$1"
+    END { print t " /" g " / " (nine + 0) (index(p, "`UNDETERMINED`, never `ERASED`, `TOMBSTONED` or `ALREADY-ERASED`") ? 1 : 0) (index(p, "**the receipt opens by saying that the erasure is not finished**") ? 1 : 0) }' <<<"$1"
 }
 ER41_NOW="$(er41_v "$ER_SEC")"; ER41_T="${ER41_NOW%% /*}"
 ER41_C1="$(er41_v "$(awk '{ print } /^\|[ \t]*\*\*44\*\*[ \t]*\|/ { print "| **99** | `outputs/planted.md` | REACH | **remove the file.** |" }' <<<"$ER_SEC")")"
 ER41_C3="$(er41_v "$(awk '{ print } /^\|[ \t]*\*\*44\*\*[ \t]*\|/ { print "| **99** | `outputs/planted.md` | REACH | delete. |" }' <<<"$ER_SEC")")"
 ER41_C2="$(er41_v "$(awk '{ w = "**the receipt opens by saying that the erasure is not finished**"; i = index($0, w); if (i) $0 = substr($0, 1, i - 1) substr($0, i + length(w)); print }' <<<"$ER_SEC")")"
+ER41_MISS="$(er_unsaid "$ER_SEC" "${ER41_SAID[@]}")"; ER41_CTL=""; [ -n "$ER41_MISS" ] || ER41_CTL="$(er_unsaid_ctl "$ER_SEC" "${ER41_SAID[@]}")"
 if [ -z "$ER41_T" ] || [ "$ER41_C1" = "$ER41_T /$ER41_T / 111" ] || [ "$ER41_C1" = "$ER41_NOW" ] || [ "$ER41_C3" != "$ER41_C1" ] || [ "$ER41_C2" = "$ER41_T /$ER41_T / 111" ]; then
   FAIL "ER41: BROKEN PROBE — read [$ER41_NOW] on the section, [$ER41_C1] with a row planted that removes a file, [$ER41_C3] with one that says 'delete.' and no more, and [$ER41_C2] with the opening line gone; neither control may read as the section should"
 elif [ "$ER41_NOW" != "$ER41_T /$ER41_T / 111" ]; then
-  FAIL "ER41: a file only moved to the Trash can read as erased — read [$ER41_NOW], expected [$ER41_T /$ER41_T / 111]: the rows that take a file away, the rows the rule names, and the rule naming row 9, ruling out both clean outcomes and having the receipt open by saying the erasure is not finished"
+  FAIL "ER41: a file only moved to the Trash can read as erased — read [$ER41_NOW], expected [$ER41_T /$ER41_T / 111]: the rows that take a file away, the rows the rule names, and the rule naming row 9, ruling out each clean outcome and having the receipt open by saying the erasure is not finished"
+elif [ -n "$ER41_MISS" ]; then
+  FAIL "ER41: the rule on a file that was only moved does not say:$ER41_MISS. A file that holds every answer could stand in the Trash with nobody told, or with no word on what to do"
+elif [ -n "$ER41_CTL" ]; then
+  FAIL "ER41: BROKEN PROBE — taken out of a copy, these are not the one thing missed:$ER41_CTL"
 else
-  PASS "ER41: every row that takes a whole file away ($ER41_T) is named by the rule on a file that was only moved; its row reads 'UNDETERMINED' and the receipt opens by saying the erasure is not finished; a new such row, one that says 'delete.' and no more among them, or the rule without that opening, reads red"
+  PASS "ER41: every row that takes a whole file away ($ER41_T) is named by the rule on a file that was only moved; its row reads 'UNDETERMINED' and the receipt opens by saying the erasure is not finished; a new such row, one that says 'delete.' and no more among them, or the rule without that opening, reads red. The rule says each of ${#ER41_SAID[@]} more things on such a file; each taken out of a copy is the one missed"
 fi
 # ── ER42 — THE RECEIPT SAYS WHAT IS LEFT (#2801). The person was told that their answers are gone, so
 # each place where one can still stand, and each thing the run took or kept that a reader would not
@@ -16923,18 +16999,14 @@ ER42_SAID=(
   'a record the trip does not point at|a saved record of theirs, if there is one, is untouched and still holds what it held, and `/trip-record erase <person-id>` is what erases it.'
   'a name in another record|No row reads their saved record, so a name there is not named, and it comes back at the next rebuild'
   'a file in the Trash|This receipt may be the last that names it: a later run does not look in the Trash'
-  'two of one name|Where two share the name, the operator gives one of them another, in the roster and in the heading.'
+  'two of one name|Where two share the name, the operator gives one of them another, in the roster, in the heading, and mention by mention in the signals and the report'
+  'a saved record nobody pointed at|They can hold a saved record all the same, from another trip or never linked'
+  'what an earlier erasure left|**What an earlier erasure or an outdated heading left, this run names and does not write.**'
+  'a passport line among the needs|names each passport line that stands among needs or desires by its place and label, never its words, and says: if it is a need, stop here, word it without that label, and run this again. The receipt names it once more.'
+  'what went with a label|The receipt names each line by its label, with how many lines went with it'
+  'the case of a name|which the subject'"'"'s name, whole, word-bounded and case-sensitive, helps to find'
 )
-er42_miss() {   # er42_miss <erase section> — what is not said exactly once
-  local x
-  for x in "${ER42_SAID[@]}"; do
-    ER42_P="${x#*|}" LC_ALL=C awk '{ s = $0; while (i = index(s, ENVIRON["ER42_P"])) { n++; s = substr(s, i + 1) } } END { exit n != 1 }' <<<"$1" || printf ' [%s]' "${x%%|*}"
-  done
-}
-ER42_NOW="$(er42_miss "$ER_SEC")"; ER42_CTL=""
-for er42_x in "${ER42_SAID[@]}"; do
-  [ "$(er42_miss "$(er_sub1 "$ER_SEC" "${er42_x#*|}" '')")" = " [${er42_x%%|*}]" ] || ER42_CTL="$ER42_CTL [${er42_x%%|*}]"
-done
+ER42_NOW="$(er_unsaid "$ER_SEC" "${ER42_SAID[@]}")"; ER42_CTL="$(er_unsaid_ctl "$ER_SEC" "${ER42_SAID[@]}")"
 if [ -n "$ER42_NOW" ]; then
   FAIL "ER42: the receipt of an erasure is not told to say what is left:$ER42_NOW. The person would be told that more is gone than is"
 elif [ -n "$ER42_CTL" ]; then

@@ -155,8 +155,8 @@ was not written under this decision: the verb reconciles first, or stops.
 - That run has nothing to compare with, so neither step signals a change, and it says so. It also shows
   the operator the entry-rules line of `trip-context.md`, to restate if it names a traveller's country.
 - An archived trip is not reconciled: it keeps its model and gains no documents file. An erasure there
-  takes the `Passport` answer out of the form, takes both values out of the model, and deletes the
-  person record where there is one.
+  takes the `Passport` answer out of the form, blanks the lines that hold both values in the model,
+  and deletes the person record where there is one.
 
 **5 — A step under the limit can open only what it is named.** It has the tools and the files its step
 names, and every other tool call is refused.
@@ -354,7 +354,7 @@ needs"; a stand-in is carried now too, and a line with a passport word in it no 
 
 **Amendment (2026-12-24, Thursday) — Decision 4: what an erasure takes out of an archived trip's model.** The
 sentence read "but in the model it replaces only the name, so a value in that model stays", which is what
-`/trip-record erase` did then. It now takes both values out as well. No decision changes.
+`/trip-record erase` did then. It now blanks the lines that hold either value as well. No decision changes.
 
 **Amendment (2026-12-24, Thursday) — Decision 4, its second bullet: what "neither step signals a change" reaches;
 and what a reader may rely on. No decision changes.** The reason given is that there is nothing to compare
