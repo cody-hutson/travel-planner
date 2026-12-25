@@ -132,7 +132,8 @@ passed over without a word in a block quote, in another section such as `## Seco
 heading among the first hotel's lines, typed without a name of its own or straight below the first hotel's
 lines, or told only in a sentence. So can your first hotel, beside a further stay: where its lines are set
 in, start with `*` or have no bold, under a `###` heading such as `### Our hotel`. Tell `/trip-record fact`
-about those.
+about those. On a trip of more than 200 days with several stays, the planning days can stop at dates that
+are right, and nothing clears that yet.
 
 A plan made before this release has no number of lodging changes. `/trip check` says so, and the next replan
 writes it. With one hotel there is nothing to do.
