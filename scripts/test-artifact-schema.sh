@@ -16702,14 +16702,20 @@ fi
 # ── ER38 — AN ERASURE REACHES THE VALIDATION REPORT (#2801). A report is built at run time with a
 # value in the advisories section, in a finding outside it, in one that names nobody, in a table row,
 # in a row of a table that has the word in its heading row alone, and in a finding that says it without
-# the word passport, beside a finding about another traveller, one about nobody's passport, one that names nobody, and a
-# section with no such word. Row 47's own text is the
-# instrument: the heading is read out of its Location cell, and the words out of the file that cell
-# names. The heading is held to agents/06-validator.md, so a renamed section turns this red rather
-# than leaving the row aimed at a heading no report carries. A value in words the file does not have
-# is planted too: it must stand, and row 47 must say that such a value is not found. Then a second person
+# the word passport. It stands as well in findings that hold no word of the file and are about papers by
+# their issue type alone: one about the subject, one that names two people, one whose type is spelled
+# another way, one whose type runs on to a second line, and the item of the list of fixes that points at
+# the first. Beside them stand a finding about another traveller, one about nobody's passport, one that
+# names nobody, and findings of other types about the subject: pacing, a timed entry, an open question
+# and one with no type. Row 47's own text is the
+# instrument: the heading is read out of its Location cell, the words out of the file that cell
+# names, and the types out of the examples it gives. The row states a test, which a reader applies; the
+# arm stands in for that reader with the examples, so it cannot show how a type like none of them is read. The heading is held to agents/06-validator.md, so a renamed section turns this red rather
+# than leaving the row aimed at a heading no report carries. A value in words the file does not have,
+# in a finding that is not about papers, is planted too: it must stand, and row 47 must say that such a value is not found. Then a second person
 # is erased from what the first erasure left, and a run that stopped between a table's heading row and
-# the subject's own row is started again: each must still find its row by that heading. Read from the
+# the subject's own row is started again: each must still find its row by that heading. So is one that
+# stopped between the list of fixes and the findings, in the order the row gives them. Read from the
 # text as well: a line that rows 11 to 15 rewrite and that has such a word is listed by file and line.
 er38_row() { awk -F'|' '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ { d = $4; gsub(/[^A-Za-z]/, "", d); if (d == "REACH") print $3 }' <<<"$1"; }
 # er38_says <erase section> <phrase> — 1 where what row 47 does says it.
@@ -16728,19 +16734,43 @@ er38_words() {
 }
 # er38_left <erase section> — 1 where row 47 leaves a block that names another traveller alone.
 er38_left() { awk '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ && index($0, "**A block that names another traveller of this trip and not the subject is left**") { f = 1 } END { print f + 0 }' <<<"$1"; }
-# er38_blank <location cell> <subject> <others, |-separated> <report> [any-block-only]
+# er38_papers <erase section> <subject> <report> — the tag of each finding that names the subject and
+# whose issue type is about papers: it has the words of one of the row's examples, in any case, singular
+# or plural, where the row says that case and spelling do not count, and else letter for letter.
+er38_papers() {
+  case "$(er38_row "$1")" in *'every finding that names the subject and whose issue type is about papers'*) ;; *) return 0 ;; esac
+  LC_ALL=C awk -v S="$2" -v any="$(er38_says "$1" 'in whatever case or spelling')" -v X="$(sed -n '/^|[ \t]*\*\*47\*\*/s/.*decides any type[^:]*: \(.*\) are examples.*/\1/p' <<<"$1")" '
+    function whole(t, w,   i, p, q, b) { b = 0; while (length(w) && (i = index(substr(t, b + 1), w)) > 0) { i += b; p = i > 1 ? substr(t, i - 1, 1) : ""; q = substr(t, i + length(w), 1); if (p !~ /[A-Za-z0-9_]/ && q !~ /[A-Za-z0-9_]/) return 1; b = i } return 0 }
+    function plain(s) { if (!any) return s; s = " " tolower(s) " "; gsub(/[^a-z]+/, " ", s); gsub(/s /, " ", s); return s }
+    function flush(   g, i, k) {
+      if (B == "" || !whole(B, S)) { B = ""; return }
+      match(B, /\[[CWN][0-9]+\]/); g = substr(B, RSTART + 1, RLENGTH - 2); B = substr(B, RSTART + RLENGTH)
+      if (index(B, " — ") == 1) { B = substr(B, length(" — ") + 1); if (i = index(B, "**")) B = substr(B, 1, i - 1); if (i = index(B, " — ")) B = substr(B, 1, i - 1)
+        for (k = 2; k <= n; k += 2) if (index(plain(B), plain(E[k]))) { print g; break } }
+      B = ""
+    }
+    BEGIN { n = split(X, E, "*") }
+    /^\*\*\[[CWN][0-9]+\]/ { flush(); B = $0; next }
+    $0 == "" || /^#/ { flush(); next }
+    B != "" { sub(/^[ \t]+/, ""); B = B " " $0 }
+    END { flush() }' <<<"$3"
+}
+# er38_blank <location cell> <subject> <others, |-separated> <report> [any-block-only]; ER38_G holds the
+# tags of the findings that are about papers, and ER38_ONLY, where it is set, the one kind of block written.
 er38_blank() {
-  ER38_W="$(er38_words "$1" "${5:-}")" LC_ALL=C awk -v H="$(er38_head "$1")" -v S="$2" -v O="$3" -v T="$(er38_table "$1")" -v HR="${ER38_HR:-0}" '
+  ER38_W="$(er38_words "$1" "${5:-}")" LC_ALL=C awk -v H="$(er38_head "$1")" -v S="$2" -v O="$3" -v T="$(er38_table "$1")" -v HR="${ER38_HR:-0}" -v G="$ER38_G" -v IT="$ER38_IT" -v ONLY="${ER38_ONLY:-}" '
     function whole(t, w,   i, p, q, b) { b = 0; while (length(w) && (i = index(substr(t, b + 1), w)) > 0) { i += b; p = i > 1 ? substr(t, i - 1, 1) : ""; q = substr(t, i + length(w), 1); if (p !~ /[A-Za-z0-9_]/ && q !~ /[A-Za-z0-9_]/) return 1; b = i } return 0 }
     function word(t,   i, l, w, c) { l = " " tolower(t) " "; gsub(/[^a-z]+/, " ", l); for (i = 1; i <= nw; i++) { split(W[i], c, "\t"); w = c[2]; if (c[1] && !any && !whole(t, S)) continue; if (index(l, " " w " ") || index(l, " " w "s ") || (w ~ /y$/ && index(l, " " substr(w, 1, length(w) - 1) "ies "))) return 1 }; return 0 }
     function other(t,   i) { if (whole(t, S)) return 0; for (i = 1; i <= no; i++) if (whole(t, N[i])) return 1; return 0 }
+    function papers(t,   i, g) { if (kind == "find") { match(t, /\[[CWN][0-9]+\]/); t = substr(t, RSTART, RLENGTH) } else if (kind != "item" || !IT) return 0; for (i = split(G, g, " "); i > 0; i--) if (whole(t, g[i])) return 1; return 0 }
     function flush(   d) {
       if (B == "") return
+      if (ONLY != "" && kind != ONLY) { print B; B = ""; return }
       if (kind != "row") head = 0; else if (!head) { any = 1; head = word(B) ? 2 : 1; any = 0; if (HR) { print B; B = ""; return } }
-      if ((sec || word(B) || (T && kind == "row" && head == 2 && whole(B, S))) && !other(B)) {
+      if ((sec || word(B) || papers(B) || (T && kind == "row" && head == 2 && whole(B, S))) && !other(B)) {
         if (kind == "find") { match(B, /^\*\*\[[CWN][0-9]+\]/); print substr(B, 1, RLENGTH) "** —" }
         else if (kind == "row") { d = B; gsub(/[^|]+/, " — ", d); print d }
-        else if (kind == "item") print "- —"
+        else if (kind == "item") { match(B, /^[^ ]+ /); print substr(B, 1, RLENGTH) "—" }
         else print "—"
       } else print B
       B = ""
@@ -16752,7 +16782,7 @@ er38_blank() {
     kind == "find" { if ($0 == "" ) { flush(); kind = ""; print; next } B = B "\n" $0; next }
     $0 == "" || $0 == "---" { flush(); kind = ""; head = 0; print; next }
     /^\|/ { flush(); kind = "row"; B = $0; if ($0 ~ /^[|: -]+$/) { print; B = "" } next }
-    /^[-*] / { flush(); kind = "item"; B = $0; next }
+    /^([-*]|[0-9]+[.)]) / { flush(); kind = "item"; B = $0; next }
     B != "" { B = B "\n" $0; next }
     { kind = "para"; B = $0 }
     END { flush() }' <<<"$4"
@@ -16764,8 +16794,20 @@ ER38_OTHER="**[W2] — Documents — Day 1 — Arrivals hall**
 - **Finding:** Dana holds a $ER38_VS passport and has no permit on file."
 ER38_NOBODY="**[N2] — Documents — Day 1 — Arrivals hall**
 - **Finding:** entry requirements were looked up for the group."
-ER38_ELSE="**[N3] — Documents — Day 1 — Arrivals hall**
+# No word of the file, and not about papers by the type: a value here is found by nothing, and named for reading.
+ER38_ELSE="**[N9] — Open question — Day 1 — Arrivals hall**
 - **Finding:** Alder is to ask the consulate of $ER38_VO."
+# About papers, and about somebody else.
+ER38_DANA="**[N6] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Dana is to ask the consulate of $ER38_VS."
+# What names the subject and is about no papers: a timed entry, a heading with no type, and an item of the list.
+ER38_NEAR="**[N7] — Timed entry — Day 3 — Museum**
+- **Finding:** Alder needs a seat while the ten o'clock entry queues; see N3 for the day before.
+
+**[N8]**
+- **Finding:** Alder is to have a room on the ground floor."
+ER38_LIST="3. [W1] Give Alder a bench on the harbour walk.
+4. [N6] Ask Dana again on Friday."
 ER38_R="---
 artifact: outputs/validation-report.md
 critical-count: 1
@@ -16780,7 +16822,7 @@ $ER38_KEEP
 
 $ER38_OTHER
 
-**[N1] — Documents — Day 1 — Arrivals hall**
+**[N1] — Open question — Day 1 — Arrivals hall**
 - **Finding:** Alder is a $ER38_V national, and the travel authorisation takes ten days.
 
 $ER38_NOBODY
@@ -16789,6 +16831,30 @@ $ER38_NOBODY
 - **Finding:** one $ER38_V passport in this group is read at the gate.
 
 $ER38_ELSE
+
+**[N3] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_V.
+
+**[W3] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Alder and Dana are both to ask the consulate of $ER38_V.
+
+**[N5] — travel-paper check — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_V.
+
+**[N10] — Travel
+papers — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_V.
+
+$ER38_DANA
+
+$ER38_NEAR
+
+### Hub Agent Remediation Instructions
+
+2. [N3] Write to the consulate of $ER38_V before Friday.
+$ER38_LIST
+
+### Constraint Compliance
 
 | Check | Result |
 |---|---|
@@ -16815,6 +16881,7 @@ er38_run() {
   local r o='' t="${5:-$ER38_R}"; r="$(er38_row "$1")"; [ "$(er38_left "$1")" = 1 ] && o="${4:-Dana|Birch}"
   [ "$(er38_says "$1" 'on an active or an archived trip alike')" = 1 ] || r=''
   ER38_HR="$(er38_says "$1" "a heading stays, a table's heading row included")"
+  ER38_G="$(er38_papers "$1" "${3:-Alder}" "$t" | tr '\n' ' ')"; ER38_IT=0; case "$r" in *', with every list item, outside a finding, that gives its tag'*) ER38_IT=1 ;; esac
   if [ -n "$r" ]; then er38_blank "$r" "${3:-Alder}" "$o" "$t" "${2:-}"; else printf '%s\n' "$t"; fi
 }
 # er38_again <erase section> — <values of the second person left once both are erased> <values of the
@@ -16824,6 +16891,12 @@ er38_again() {
   two="$(er38_run "$1" '' Dana 'per-3fb0|Birch' "${a//Alder/per-3fb0}")"
   cut="$(awk '/^\|---\|---\|---\|$/ { exit } { print }' <<<"$a"; awk '/^\|---\|---\|---\|$/ { on = 1 } on { print }' <<<"$ER38_R")"
   echo "$(er_wcount "$ER38_VS" "$two") $(er38_n "$(er38_run "$1" '' Alder 'Dana|Birch' "$cut")")"
+}
+# er38_half <erase section> — the values left by a run that stopped between the list of fixes and the
+# findings, in the order the row gives, and was started again.
+er38_half() {
+  local ER38_ONLY=find a; [ "$(er38_says "$1" "A list item that gives a finding's tag goes before that finding")" = 1 ] && ER38_ONLY=item
+  a="$(er38_run "$1")"; ER38_ONLY=''; er38_n "$(er38_run "$1" '' Alder 'Dana|Birch' "$a")"
 }
 # er38_said <erase section> — 1 where row 47 says what its words do not find, then 1 where the lines
 # of rows 11 to 15 are listed by file and line.
@@ -16841,17 +16914,31 @@ ER38_FEW="$(er38_run "$ER_SEC" any-block-only)"
 ER38_NOT="$(er38_run "$(er_sub1 "$ER_SEC" ', in a table whose heading row holds any word of that file, every row that names the subject' '')")"
 ER38_ANY="$(er38_run "$(er_sub1 "$ER_SEC" 'every block that holds a word `scripts/passport-words.txt` has above its second note, ' '')")"
 ER38_LEFT="$(er38_run "$(er_sub1 "$ER_SEC" '**A block that names another traveller of this trip and not the subject is left**' '')")"
+ER38_PAP="$(er38_n "$(er38_run "$(er_sub1 "$ER_SEC" 'every finding that names the subject and whose issue type is about papers, with every list item, outside a finding, that gives its tag, ' '')")")"
+ER38_PAP="$ER38_PAP $(er38_n "$(er38_run "$(er_sub1 "$ER_SEC" ', with every list item, outside a finding, that gives its tag' '')")")"
+ER38_PAP="$ER38_PAP $(er38_n "$(er38_run "$(er_sub1 "$ER_SEC" ', in whatever case or spelling' '')")")"
+ER38_PAP="$ER38_PAP $(er38_half "$(er_sub1 "$ER_SEC" "A list item that gives a finding's tag goes before that finding" '')")"
+ER38_HALF="$(er38_half "$ER_SEC")"
+# What must stay, made to go: with pacing and a timed entry among the row's examples, with a type given to
+# the finding that has none, and with Dana as the subject. One digit for each block, 1 where it is gone.
+er38_gone() { case "$1" in *"$2"*) printf 0 ;; *) printf 1 ;; esac; }
+ER38_WIDE="$(er38_run "$(er_sub1 "$ER_SEC" '*Entry requirements* are examples' '*Entry requirements*, *Timed entry* and *Pacing* are examples')")"
+ER38_TYPED="$(er38_run "$ER_SEC" '' Alder 'Dana|Birch' "${ER38_R/\*\*\[N8\]\*\*/**[N8] — Documents**}")"
+ER38_DANAS="$(er38_run "$ER_SEC" '' Dana 'Alder|Birch' "$ER38_R")"
+ER38_STAY="$(er38_gone "$ER38_WIDE" 'three hours without a seat')$(er38_gone "$ER38_WIDE" "the ten o'clock entry queues")$(er38_gone "$ER38_WIDE" '[W1] Give Alder a bench')$(er38_gone "$ER38_TYPED" 'a room on the ground floor')$(er38_gone "$ER38_DANAS" 'Dana is to ask the consulate')$(er38_gone "$ER38_DANAS" 'Ask Dana again on Friday')"
 ER38_TWO="$(er38_again "$ER_SEC")"
 ER38_TWOC="$(er38_again "$(er_sub1 "$ER_SEC" "a heading stays, a table's heading row included" 'a heading stays')")"
 ER38_ACT="$(er38_run "$(awk '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ { sub(/on an active or an archived trip alike/, "on an active trip") } { print }' <<<"$ER_SEC")")"
 ER38_SAID="$(er38_said "$ER_SEC")"
 ER38_MUTE="$(er38_said "$(sed -e 's/an answer in words that file does not have is not found//' -e 's/rows 11 to 15//' <<<"$ER_SEC")")"
 ER38_KOK=0
-[[ "$ER38_A" == *"$ER38_KEEP"* && "$ER38_A" == *"$ER38_OTHER"* && "$ER38_A" == *"$ER38_NOBODY"* && "$ER38_A" == *"$ER38_ELSE"* && "$ER38_A" == *"A boat festival on Day 2."* && "$ER38_A" == *"| Closures | none |"* && "$ER38_A" == *"| Dana | $ER38_VS | yes |"* && "$ER38_A" == *"| Traveler | Passport | Ready |"* && "$ER38_A" == *"critical-count: 1"* && "$ER38_A" == *"**[C1]** —"* && "$ER38_A" == *"### Travel Restrictions & Advisories"* ]] && ER38_KOK=1
-if [ "$(er38_n "$ER38_R")" -ne 7 ] || [ "$(er38_n "$ER38_OLD")" -ne 7 ] || [ "$(er38_n "$ER38_ACT")" -ne 7 ] || { [ "$ER38_TWO" = '0 0' ] && [ "$ER38_TWOC" != '1 1' ]; } || { [ "$(er38_n "$ER38_A")" -eq 0 ] && { [ "$(er38_n "$ER38_FEW")" -ne 1 ] || [ "$(er38_n "$ER38_NOT")" -ne 1 ] || [ "$(er38_n "$ER38_ANY")" -ne 1 ] || { [ "$ER38_KOK" -eq 1 ] && [[ "$ER38_LEFT" == *"$ER38_OTHER"* ]]; }; }; }; then
-  FAIL "ER38: BROKEN PROBE — the built report carries $(er38_n "$ER38_R") planted value(s); with row 47 taken out of the table $(er38_n "$ER38_OLD") stand, with the row for an active trip alone $(er38_n "$ER38_ACT"), with the words below the file's second note taken out $(er38_n "$ER38_FEW"), with the row's words on a table taken out $(er38_n "$ER38_NOT"), and with those on any block that has a word $(er38_n "$ER38_ANY"); expected 7, 7, 7, 1, 1 and 1; without the row's words on another traveller's block the finding about that traveller must go; and without those on a table's heading row a second erasure and a run started again leave [$ER38_TWOC], expected [1 1]"
+[[ "$ER38_A" == *"$ER38_KEEP"* && "$ER38_A" == *"$ER38_OTHER"* && "$ER38_A" == *"$ER38_NOBODY"* && "$ER38_A" == *"$ER38_ELSE"* && "$ER38_A" == *"$ER38_DANA"* && "$ER38_A" == *"$ER38_NEAR"* && "$ER38_A" == *"$ER38_LIST"* && "$ER38_A" == *"A boat festival on Day 2."* && "$ER38_A" == *"| Closures | none |"* && "$ER38_A" == *"| Dana | $ER38_VS | yes |"* && "$ER38_A" == *"| Traveler | Passport | Ready |"* && "$ER38_A" == *"critical-count: 1"* && "$ER38_A" == *"**[C1]** —"* && "$ER38_A" == *"### Travel Restrictions & Advisories"* ]] && ER38_KOK=1
+if [ "$(er38_n "$ER38_R")" -ne 12 ] || [ "$(er38_n "$ER38_OLD")" -ne 12 ] || [ "$(er38_n "$ER38_ACT")" -ne 12 ] || { [ "$ER38_TWO" = '0 0' ] && [ "$ER38_TWOC" != '1 1' ]; } || { [ "$(er38_n "$ER38_A")" -eq 0 ] && { [ "$(er38_n "$ER38_FEW")" -ne 1 ] || [ "$(er38_n "$ER38_NOT")" -ne 1 ] || [ "$(er38_n "$ER38_ANY")" -ne 1 ] || { [ "$ER38_HALF" = 0 ] && [ "$ER38_PAP" != '5 1 1 1' ]; } || [ "$ER38_STAY" != 111111 ] || { [ "$ER38_KOK" -eq 1 ] && [[ "$ER38_LEFT" == *"$ER38_OTHER"* ]]; }; }; }; then
+  FAIL "ER38: BROKEN PROBE — the built report carries $(er38_n "$ER38_R") planted value(s); with row 47 taken out of the table $(er38_n "$ER38_OLD") stand, with the row for an active trip alone $(er38_n "$ER38_ACT"), with the words below the file's second note taken out $(er38_n "$ER38_FEW"), with the row's words on a table taken out $(er38_n "$ER38_NOT"), and with those on any block that has a word $(er38_n "$ER38_ANY"); expected 12, 12, 12, 1, 1 and 1; with its words on a finding about papers taken out, on the list item, on the spelling of a type and on which goes first [$ER38_PAP], expected [5 1 1 1]; of six blocks that must stay, each made to go in a copy, [$ER38_STAY] went, expected [111111]; without the row's words on another traveller's block the finding about that traveller must go; and without those on a table's heading row a second erasure and a run started again leave [$ER38_TWOC], expected [1 1]"
 elif [ "$(er38_n "$ER38_A")" -ne 0 ]; then
-  FAIL "ER38: an erasure leaves $(er38_n "$ER38_A") planted passport value(s) in outputs/validation-report.md. Row 47 must read REACH and name the advisories section and scripts/passport-words.txt ($ER38_NW word(s) read there)"
+  FAIL "ER38: an erasure leaves $(er38_n "$ER38_A") planted passport value(s) in outputs/validation-report.md. Row 47 must read REACH and name the advisories section, scripts/passport-words.txt ($ER38_NW word(s) read there) and a finding whose issue type is about papers"
+elif [ "$ER38_HALF" != 0 ]; then
+  FAIL "ER38: a run that stopped between the list of fixes and the findings, and was started again, leaves $ER38_HALF value(s): once the finding is blank nothing shows what the item was about"
 elif [ "$ER38_TWO" != '0 0' ]; then
   FAIL "ER38: a passport value outlives an erasure in outputs/validation-report.md — [$ER38_TWO] value(s) stand, expected [0 0]: the second person's, once a first has been erased from the same report, and the first's, where the run stopped between a table's heading row and their own row and was started again. Row 47 finds a row by its table's heading row, so that row must stay"
 elif [ "${ER38_TPL:-0}" -ne 1 ]; then
@@ -16863,7 +16950,7 @@ elif [ "$ER38_MUTE" != 00 ]; then
 elif [ "$ER38_SAID" != 11 ]; then
   FAIL "ER38: the receipt is not told to say what an erasure leaves — read [$ER38_SAID], expected [11]: row 47 on an answer in other words, and the paragraph above the order of writes on a line of rows 11 to 15 that holds a passport word. The person would be told less than what stays"
 else
-  PASS "ER38: row 47, applied as written, takes all 7 planted values out of a report — three findings, one of them without the word passport and one that names nobody, a table row, a row of a table with the word in its heading row alone, and the advisories section — and leaves the finding that speaks of no document, the block that names another traveller, that traveller's row of the same table, the one that names nobody, the table's heading row, the other sections, the frontmatter and the finding's tag; a second person erased from what is left, and a run started again after that heading row, leave no value; the section it names is the one agents/06-validator.md writes; what its words do not find it says, and so it does of a line of rows 11 to 15 that holds one; without the row, or for an active trip alone, all 7 stand, and without its words on a table, on any block or on a block that names the person one does"
+  PASS "ER38: row 47, applied as written, takes all 12 planted values out of a report — three findings with a word of the file, one of them without the word passport and one that names nobody, four with no such word whose issue type is about papers, one of them about two people, one with its type spelled another way and one with it on two lines, the list item that points at such a finding, a table row, a row of a table with the word in its heading row alone, and the advisories section — and leaves the findings about the subject on pacing, on a timed entry, of an open question and with no type, the list items that point at a finding left, the blocks that name another traveller, that traveller's row of the same table, the one that names nobody, the table's heading row, the other sections, the frontmatter and the finding's tag; a second person erased from what is left, and a run started again after that heading row or after the list, leave no value; the section it names is the one agents/06-validator.md writes; what its words do not find it says, and so it does of a line of rows 11 to 15 that holds one; without the row, or for an active trip alone, all 12 stand, without its words on papers five do, and without those on the list item, on spelling, on which goes first, on a table, on any block or on a block that names the person one does; the findings on pacing, on a timed entry and with no type, the one about papers that names another traveller, and two items of the list go where a copy makes them about papers or about the subject"
 fi
 
 # ── ER39 — A STATED VALUE GOES BEFORE THE NAME (#2801, #2795). Once step 1 has written the token, a
@@ -17003,6 +17090,14 @@ ER42_SAID=(
   'a saved record nobody pointed at|They can hold a saved record all the same, from another trip or never linked'
   'what an earlier erasure left|**What an earlier erasure or an outdated heading left, this run names and does not write.**'
   'a passport line among the needs|names each passport line that stands among needs or desires by its place and label, never its words, and says: if it is a need, stop here, word it without that label, and run this again. The receipt names it once more.'
+  'a finding of another type|The receipt names as well each other finding left that names the subject, or that is about papers and names nobody.'
+  'a finding about two people|a finding about papers goes whole, with what it says of anybody else'
+  'what a papers finding is|names what a person has to hold, or to be, to be let across a country'"'"'s border'
+  'a need that sounds like papers|What lets a person into a venue, or their medicine across a border, is not papers'
+  'a type like none of the examples|That test decides any type, in whatever case or spelling'
+  'a type the test does not settle|and neither is a type that the test does not settle, or none'
+  'a copy no row names|Where such a place is in a file that no row of this table names, such as the second copy a synced folder makes of one, the receipt says that nothing in that file was blanked, so that a passport answer can stand there beside the name, and that the operator takes it out by hand or deletes the file.'
+  'the report after an earlier erasure|they say too that it can state that person'"'"'s answer, which this run can leave there, and that the operator takes each such line out by hand: under *Travel Restrictions & Advisories*, in each finding about papers (row 47), and beside each word of `scripts/passport-words.txt`.'
   'what went with a label|The receipt names each line by its label, with how many lines went with it'
   'the case of a name|which the subject'"'"'s name, whole, word-bounded and case-sensitive, helps to find'
 )
@@ -17013,6 +17108,31 @@ elif [ -n "$ER42_CTL" ]; then
   FAIL "ER42: BROKEN PROBE — taken out of a copy, these are not the one thing missed:$ER42_CTL"
 else
   PASS "ER42: the receipt is told to say each of ${#ER42_SAID[@]} things about what an erasure leaves or takes; each taken out of a copy is the one missed"
+fi
+
+# ── ER43 — WHAT AN EARLIER ERASURE LEFT IS FINISHED WHOLE (#2801). The operator finishes such an entry by
+# hand, by what the receipt tells them, and a value can run on to the line under its label. An entry
+# headed by a token is given one, and what the paragraph tells the operator is done to it by row 46's own
+# reader. MUST-FIRE: the paragraph without its words on such a line leaves the value.
+ER43_E="## per-4f1c \`[ERASED]\`
+
+- **Pace:** slow
+- **Documents:** passport — have; entry permit for
+  $ER36_V holders — obtain
+- **Rooming:** shares"
+# er43_n <erase section> — the values left, and the lines, once the operator has done what it says.
+er43_n() {
+  local o; er36_read "$1"
+  o="$(er36_blank "$ER43_E" "$(awk 'index($0, "**What an earlier erasure or an outdated heading left, this run names and does not write.**") == 1 && index($0, "a single em dash takes the place of everything after each label, the lines that go on with it included") { f = 1 } END { if (!f) print "own-line" }' <<<"$1")")"
+  echo "$(er_wcount "$ER36_V" "$o") $(grep -c . <<<"$o")"
+}
+ER43_NOW="$(er43_n "$ER_SEC")"; ER43_C="$(er43_n "$(er_sub1 "$ER_SEC" ', the lines that go on with it included' '')")"
+if [ "$ER43_C" != '1 5' ]; then
+  FAIL "ER43: BROKEN PROBE — without its words on a line that goes on with a label the paragraph leaves [$ER43_C] value(s) and line(s), expected [1 5]"
+elif [ "$ER43_NOW" != '0 4' ]; then
+  FAIL "ER43: an entry an earlier erasure left, finished as the receipt says, holds [$ER43_NOW] value(s) and line(s), expected [0 4]: the rest of an answer that runs on to a second line would stand for good, and the operator would believe it gone"
+else
+  PASS "ER43: an entry an earlier erasure left, finished as the receipt says, holds no value where the answer ran on to a second line, and keeps its heading, its label and its two other lines; without the words on such a line the value stands"
 fi
 
 # ── ER-IE — THE INTERVIEW ENTRIES FILES ARE REACHED (rule 23; ADR-046 D3). The entries file beside a
