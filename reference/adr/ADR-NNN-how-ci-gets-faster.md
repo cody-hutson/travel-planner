@@ -8,15 +8,14 @@
   catches, and that the suites' checks of themselves stay on every pull request. On 2026-12-24 the
   operator approved option 14 for the publish guard's suite, the second condition of Decision 3, and
   Decision 4 for the eight arms that the first bar did not reach.
-- **What this record is not.** It changes no workflow and no suite, and no check is faster because of
-  it.
+- **What this record is not.** It changes no workflow and no suite, and makes no check faster.
 
 ## Context
 
 A **check** is one CI job. An **arm** is one verdict a suite prints, with its own id. A **proof** is an
 arm about another arm: it shows that a checker can fail.
 
-Several proposals pulled CI in different directions, and none was measured. So every arm of the six
+The proposals for CI pulled in different directions, and none was measured. So every arm of the six
 suites was measured at `1e8e4dd` (v0.93.0), and every figure here is for that commit. The tables are
 comments on #2702. As read on 2026-12-24, 0.96.0 adds 49 arms and drops none. They are named on #2702 as
 not measured, and take about 8 s together. [[CHECK ONCE MORE WHEN 0.96.0 IS ON MAIN]]
@@ -261,15 +260,15 @@ checked less.
 - `scripts/publish-trip-site.sh`: that a content-guard call, a plan-key read and a source check each
   read one document several times.
 
-**Couplings.** The publish guard's suite, but for the third.
+**Couplings.** All are in the publish guard's suite, but for the rule on proofs.
 
 - `S16n` compares the count of failures where group `S` opens with the count after `T8a`. That stretch
   stays in one process. Split, `S16n` counts nothing and passes.
 - `RV31-run` judges one log that every commit of the run writes to. In each job it reads the joined logs of
   that job's processes.
-- In all three split suites, a proof runs in the process that ran the arm it proves, or first runs that
-  arm whole and needs it to pass. An arm whose pages were never built fails, and its proof would pass
-  and show nothing.
+- In every suite that is split, a proof runs in the process that ran the arm it proves, or first runs
+  that arm whole and needs it to pass. An arm whose pages were never built fails, and its proof would
+  pass and show nothing.
 - Branch protection drops the old name just before the change that splits the job merges, because that
   change no longer reports it. It takes the new names straight after the merge: earlier, every other open
   pull request would wait for a check that nothing reports. `scripts/pin-required-checks.py` adds no name
@@ -284,4 +283,4 @@ checked less.
 - #2473 — the publish guard's suite in parts; #2625 and #2481 — vacuous arms, deeper lint and the skip
   set; #2628 — the route in option 1; #2475 — repeated reads; #2476 — a stated time for each check.
 - [ADR-019](ADR-019-discriminating-evidence-rule.md) §§ *Options considered* and *Decision*.
-- `.github/workflows/`; `scripts/pin-required-checks.py`.
+- `scripts/pin-required-checks.py`.
