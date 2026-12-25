@@ -40737,7 +40737,7 @@ tw7 TW7-SETTLE skills/trip/SKILL.md "the first and last journey of each day that
 tw7 TW7-RIGHT skills/trip/SKILL.md "**A day the plan already has right admits no agent,**" 'a day already planned from the right stay brings nobody into /trip replan'
 tw7 TW7-KEEP agents/05-hub-planner.md "It gains only the lines it lacks" 'a day already planned from the right stay keeps its outings'
 tw7 TW7-MODE skills/trip-record/SKILL.md "that mode would plan every day afresh" 'a booked stay does not send a planned trip back to ENRICHMENT'
-tw7 TW7-RESEQ skills/trip-record/SKILL.md "is \`RESEQUENCING\`, name **\`/trip-record mode ITERATION\`** directly before it" 'a changed stay on a trip in RESEQUENCING names the mode /trip replan runs in first'
+tw7 TW7-RESEQ skills/trip-record/SKILL.md "is \`RESEQUENCING\`, name **\`/trip-record mode ITERATION\`** before it, and before any \`/trip research\` named here" 'a changed stay on a trip in RESEQUENCING names the mode /trip replan runs in first'
 tw7 TW7-PART agents/05-hub-planner.md "where a stay that night names people, each stay with the names" 'a night only some of the group spend elsewhere names who sleeps where'
 tw7 TW7-UNSETTLED skills/trip/SKILL.md "or its \`*Stay:*\` line says that the stay is not settled or not recorded, and the trip file now settles that night | the first and last journey" 'a night the plan calls not settled is taken up once the trip file settles it'
 # The ways to travel are one list in three places: the template, ADR-067 § 5, and the program that writes the last day. (The program is read as text.)
