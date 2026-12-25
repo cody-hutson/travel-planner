@@ -16507,7 +16507,7 @@ er36_read() {
 # stops at the line's end. A line of a need or a desire stays, where the row says so.
 er36_blank() {
   local f="$WORK/er36.md" kept lab own="${2:-}"
-  [ "$ER36_LONG" = 1 ] || own=own-line
+  [ "$ER36_LONG" = 1 ] || own="own-line"
   printf '%s\n' "$1" > "$f"
   kept="$(er36_pj "$f")" || return 2
   ER36_K="$kept" awk 'BEGIN { n = split(ENVIRON["ER36_K"], K, "\n"); k = 1 }
