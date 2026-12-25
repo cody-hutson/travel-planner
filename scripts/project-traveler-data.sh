@@ -558,8 +558,8 @@ pj_project_trip() {   # pj_project_trip <declaration-file> <trip-dir> [<data-roo
       rc=2
     elif [ -n "$told" ]; then
       # The placement speaks of what it held back itself. Where this script leaves something out, a
-      # report that nothing was held back, or passport answers alone, is not true of the whole.
-      case "$PA_REPORT" in 'Nothing was held back, '*|'Only passport answers were held back, '*) PA_REPORT="${PA_REPORT#*person record(s).}" ;; esac
+      # report that nothing was held back, or only what planning is not given, is not true of the whole.
+      case "$PA_REPORT" in 'Nothing was held back, '*|'Only answers that planning is not given were held back, '*) PA_REPORT="${PA_REPORT#*person record(s).}" ;; esac
       PA_REPORT="${PA_REPORT#$'\n'}"
       PA_REPORT="$PA_REPORT${PA_REPORT:+$'\n'}$told"
     fi

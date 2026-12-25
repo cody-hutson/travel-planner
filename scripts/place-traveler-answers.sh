@@ -84,7 +84,8 @@
 # WHAT THIS DOES NOT REACH. A value written inside another field's answer, in words of
 # which its label is not the first, goes on with that answer (ADR-061, What stays open: Prose).
 # A line somebody typed that is, character for character, a line of the form is taken
-# for the form's.
+# for the form's. Two forms under one name are told only where both name one record: two people can
+# have one name.
 #
 # ── THE MODEL ON FILE ────────────────────────────────────────────────────────────
 # `outputs/traveler-model.md` is one of three things (ADR-061, Decision 4):
@@ -578,18 +579,18 @@ pa_remedy() {
   case "$1" in
     stray|beside)
       if [ "$1" = stray ]; then
-        printf '%s' "free text, or not on the line of any question. If planning should know it, write it after the colon of the question it fits, and never with the passport answer, which planning is not given. "
+        printf '%s' "free text, or not on the line of any question. If planning should know it, write it after the colon of the question it fits, and never with an answer that planning is not given, such as the passport. "
       else
-        printf '%s' "with the passport answer, and it may hold more than a country and a date. Planning is given none of it. If it says anything else, move that. "
+        printf '%s' "with an answer that planning is not given, such as the passport, and it may hold more than that answer. Planning is given none of it. If it says anything else, move that. "
       fi
       case "$2" in
         people/*) printf '%s' "A must-have goes under Needs. A wish goes under Desires on the form of the trip it is for." ;;
         *) printf '%s' "A wish goes under Desires. A must-have goes under Needs in that person's saved record. Where they have none, or for this trip alone, tell it to /trip-record travelers, which keeps it as given by you." ;;
       esac
       printf '%s' " If there is nothing in it that planning should know, you can leave it: it is named here again each time." ;;
-    heading)   printf '%s' "a heading that says more than the form's own. What stands under it was handed on as this person's own. If the heading says that it is somebody else's, move it to that person's file. If not, you can leave it: it is named here again each time." ;;
+    heading)   printf '%s' "a heading that says more than the form's own. What was handed on from under it went on as this person's own. If the heading says that it is somebody else's, move what stands under it to that person's file. If not, you can leave it: it is named here again each time." ;;
     title)     printf '%s' "a second title, or one below a heading. What was handed on from below it went on as this person's own. If the title names somebody else, move all of that to that person's file. If not, take the title out." ;;
-    detail)    printf '%s' "under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. The needs beside it were handed on as this person's own: if the line says that they are somebody else's, move them to that person's file." ;;
+    detail)    printf '%s' "under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. Any need beside it was handed on as this person's own: if the line says that it is somebody else's, move it to that person's file." ;;
     record)
       case "$2" in
         people/*) printf '%s' "words that name another saved record. No record is read for words like these, and nothing here joins the two." ;;
@@ -646,7 +647,7 @@ $3"
   case "$text" in
     *'## '*) ;;
     *) PA_HELD="$PA_HELD
-  No answer beside the name and the passport could be placed. An answer can be in any language, but the form's headings and labels have to stay as the form words them." ;;
+  No answer beside the name was handed on from here. An answer can be in any language, but the form's headings and labels have to stay as the form words them." ;;
   esac
   return 0
 }
@@ -728,7 +729,7 @@ people/$first.md
       name="${4#travelers/}"
       pa_same_name "$PA_PART" "$PA_RECORD_PART" "${name%.md}" || PA_NOTE="$PA_NOTE
 $4 and people/$ref.md
-  The form names that saved record, and the names on the two are not the same. The answers of the record, needs among them, were handed on as those of the person the form is for. If the record is somebody else's, so are they, and the saved answers of the person the form is for were not read: /trip-record link shows whose it is and puts it right. If it is one person under two names, you can leave it: it is said here again each time."
+  The form names that saved record, and the names on the two are not the same. The answers handed on from it, any needs among them, went on as those of the person the form is for. If the record is somebody else's, so are they, and the saved answers of the person the form is for were not read: /trip-record link shows whose it is and puts it right. If it is one person under two names, you can leave it: it is said here again each time."
       return 0
     fi
     # A record merged into another keeps its old answers as the receipt of the merge and no longer
@@ -747,7 +748,7 @@ people/$ref.md
   PA_BECAME="$state: every answer asked on that record is undetermined, never empty and never none"
   PA_LOST="$PA_LOST
 $4
-  The person record it names was not read, because $cause. That person's lasting answers, needs among them, are unknown to planning, not absent. Put that right and run this again."
+  The person record it names was not read, because $cause. That person's lasting answers, any needs among them, are unknown to planning, not absent. Put that right and run this again."
   return 0
 }
 
@@ -800,19 +801,19 @@ $PA_OUT"; fi
   if [ "$PA_FORMS" -eq 0 ]; then PA_REPORT="No traveller form is on file."; return 3; fi
   PA_NOTE="$PA_NOTE$(printf '%s' "$PA_NAMED" | LC_ALL=C awk -F '\t' '
     NF { if (!($1 in n)) o[++m] = $1; who[$1] = who[$1] (n[$1]++ ? ", " : "") $2 }
-    END { for (i = 1; i <= m; i++) if (n[o[i]] > 1) printf "\n%s\n  These forms name one saved record, people/%s.md, and its answers, needs among them, were handed on for each of them. A record is one person'"'"'s: /trip-record link shows whose it is and puts the others right.", who[o[i]], o[i] }')"
+    END { for (i = 1; i <= m; i++) if (n[o[i]] > 1) printf "\n%s\n  These forms name one saved record, people/%s.md, and the answers handed on from it, any needs among them, went on for each of them. A record is one person'"'"'s: /trip-record link shows whose it is and puts the others right.", who[o[i]], o[i] }')"
   if [ -n "$PA_HELD" ]; then
     PA_REPORT="Held back from planning. What a line says is not shown here.$PA_HELD"
   elif [ -n "$PA_NOTE$PA_LOST" ]; then
     PA_REPORT="Not all of it is in order. What follows says where."
   elif [ -n "$PA_KEPT" ]; then
-    PA_REPORT="Only passport answers were held back, in $PA_FORMS traveller form(s) and $PA_RECORDS person record(s)."
+    PA_REPORT="Only answers that planning is not given were held back, in $PA_FORMS traveller form(s) and $PA_RECORDS person record(s)."
   else
     PA_REPORT="Nothing was held back, in $PA_FORMS traveller form(s) and $PA_RECORDS person record(s)."
   fi
   [ -z "$PA_KEPT" ] || PA_REPORT="$PA_REPORT
 $PA_KEPT
-  The passport answer there reads as a passport answer and nothing more, and planning is given none of it. A country's name cannot be told here from a few other words, so a need among them would not be seen. The documents step of a rebuild reads the whole answer, and says where there is more in it than a passport."
+  There is an answer there that planning is not given, such as the passport. It reads as a plain answer, but a need in a few words among it may not be seen here. The documents step of a rebuild reads a passport answer whole, and says where there is more in it than a passport."
   PA_REPORT="$PA_REPORT$PA_NOTE$PA_LOST"
   return 0
 }

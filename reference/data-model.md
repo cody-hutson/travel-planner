@@ -517,7 +517,7 @@ A reword changes a field's `Field` cell and leaves its key. Answers written befo
 
 ### Kept out of the model
 
-`scripts/place-traveler-answers.sh` hands planning every answer but these, each a field's key and the record that keeps it out. A field with no row is handed on.
+`scripts/place-traveler-answers.sh` hands planning every answer but these, each a field's key and the record that keeps it out. A field with no row is handed on. Where a page writer needs a field that has one, [`ADR-061`](adr/ADR-061-what-a-page-writer-can-come-to-hold.md) Decision 8 has it come from the placed answers; no way to ask the script for one exists yet.
 
 ```field-kept-out-of-model
 # key    | record
