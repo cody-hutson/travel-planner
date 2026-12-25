@@ -39920,7 +39920,7 @@ travelers/rowan.md
 people/psn-1a2b.md
   line 5: with an answer that planning is not given, such as the passport, and it may hold more than that answer. Planning is given none of it. If it says anything else, move that. A must-have goes under Needs. A wish goes under Desires on the form of the trip it is for. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
 travelers/rowan.md, people/psn-1a2b.md
-  There is an answer there that planning is not given, such as the passport. It reads as a plain answer, but a need in a few words among it may not be seen here. The documents step of a rebuild reads a passport answer whole, and says where there is more in it than a passport."
+  There is an answer there that planning is not given, such as the passport. A need in a few words among it may not be seen here. The documents step of a rebuild reads a passport answer whole, and says where there is more in it than a passport."
 pat_pa2() {
   pat_run 2>/dev/null
   if [ "$PAT_RC" -ne 0 ]; then
@@ -40001,7 +40001,7 @@ for pat_s in "${PAT_KEPT[@]}"; do
   case "$PAT_RC $PAT_OUT $PAT_ERR" in *PAV*|*orva*) PAT_BAD="$PAT_BAD [beside $PAT_KN: its value is on a stream]" ;; esac
   case "$pat_n $PAT_ERR" in
     "- Nothing was held back"*) ;;
-    "0 Only answers that planning is not given were held back"*$'\n''travelers/rowan.md'$'\n'*"a need in a few words among it may not be seen here"*) ;;
+    "0 Only answers that planning is not given were held back"*$'\n''travelers/rowan.md'$'\n'*"A need in a few words among it may not be seen here."*) ;;
     [34]*$'\n'"  line $pat_n: with an answer that planning is not given, such as the passport"*) ;;
     *) PAT_BAD="$PAT_BAD [beside $PAT_KN: line $pat_n is what must be named]" ;;
   esac
@@ -40996,7 +40996,12 @@ fi
 PAT_WHOSE=(
   "a heading for needs that says whose|## Needs — my son's, not mine^- **Category:** Rest^- **Specific:** a lift||line 2: a heading that says more than the form's own. What was handed on from under it went on as this person's own."
   "a heading that says whose, and nothing handed on from under it|## Getting there & back, my son's^- **$PAT_W:** Zorvania||line 2: a heading that says more than the form's own. What was handed on from under it went on as this person's own. If the heading says that it is somebody else's, move what stands under it to that person's file."
-  "a line under Needs, and nothing handed on beside it|## Needs^- no stairs||line 3: under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. Any need beside it was handed on as this person's own: if the line says that it is somebody else's, move it to that person's file."
+  "a line under Needs, and nothing handed on beside it|## Needs^- no stairs||line 3: under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. What was handed on beside it went on as this person's own: if the line says that it is somebody else's, move it to that person's file."
+  "a line under Needs, the need beside it in brackets, and nothing handed on|## Needs^- **Specific:** [two pens]^- my son's, not mine||line 4: under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. What was handed on beside it went on as this person's own: if the line says"
+  "a line under Needs, the need beside it in a comment, and nothing handed on|## Needs^<!-- - **Specific:** two pens -->^- my son's, not mine||alone. What was handed on beside it went on as this person's own: if the line says"
+  "a line under Needs, and a need handed on beside it|## Needs^- **Category:** Rest^- **Specific:** a lift^^- my son's, not mine||alone. What was handed on beside it went on as this person's own: if the line says that it is somebody else's, move it to that person's file."
+  "a heading and a label in words of their own, and nothing handed on|## Mes besoins^- Repos: two pens||line 2-3: free text, or not on the line of any question."
+  "the same, and what is said of the whole form, nothing handed on|## Mes besoins^- Repos: two pens||^  No answer beside the name was handed on from here. An answer can be in any language, but the form's headings and labels have to stay as the form words them."
   "a saved record with another name, and what is said of its answers|# Rowan|# Leo|The answers handed on from it, any needs among them, went on as those of the person the form is for. If the record is somebody else's, so are they"
   "another heading that says whose|## Where you stay, for my son^- **Rooming:** alone||line 2: a heading that says more than the form's own."
   "a smaller heading that says whose|## Where you stay^### For my son^- **Rooming:** alone||line 3: a heading that says more than the form's own."
@@ -41062,26 +41067,37 @@ pat_pa21() {
   for s in ash:psn-1a2b birch:psn-3c4d oak:psn-1a2b; do printf '%s\n' '---' "person: ${s#*:}" '---' '# Rowan' > "$PAT_D/trips/t/travelers/${s%:*}.md"; done
   for s in psn-1a2b psn-3c4d; do printf '%s\n' '# Rowan' '## Needs' '- **Category:** Rest' '- **Specific:** a lift' > "$PAT_D/people/$s.md"; done
   pat_run 2>/dev/null
-  case "$PAT_ERR" in *$'\n''travelers/ash.md, travelers/oak.md'$'\n''  These forms name one saved record, people/psn-1a2b.md, '*) ;; *) bad="$bad [two forms that name one record: not told]" ;; esac
+  case "$PAT_ERR" in *$'\n''travelers/ash.md, travelers/oak.md'$'\n''  These forms name one saved record, people/psn-1a2b.md, and the answers handed on from it, any needs among them, went on for each of them. A record is one person'"'"'s: /trip-record link shows whose it is and puts the others right.'*) ;; *) bad="$bad [two forms that name one record: not told]" ;; esac
   case "$PAT_ERR" in *birch*) bad="$bad [a form that names a record of its own is named with them]" ;; esac
   got="$(grep -c -F -e '- **Specific:** a lift' <<<"$PAT_OUT")"; [ "$got" -eq 3 ] || bad="$bad [two forms that name one record: the need was handed on $got time(s), not 3]"
-  if [ "$n" -ne 37 ]; then
-    FAIL "PA21: $n case(s) were tried, expected exactly 37"
+  n=$((n + 1)); pat_trip whose-lost
+  printf '%s\n' '---' 'person: psn-1a2b' '---' '# Rowan' > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  [ "$PAT_ERR" = "Not all of it is in order. What follows says where.
+travelers/rowan.md
+  The person record it names was not read, because there is no people/psn-1a2b.md. That person's lasting answers, any needs among them, are unknown to planning, not absent. Put that right and run this again." ] || bad="$bad [a record that is not there: not told as written out]"
+  if [ "$n" -ne 43 ]; then
+    FAIL "PA21: $n case(s) were tried, expected exactly 43"
   elif [ -n "$bad" ]; then
     FAIL "PA21: whose an answer is, or what a need is, is not said where it may be wrong, or is said where nothing is:$bad"
   else
-    PASS "PA21: each of 27 cases is said by its place, and by none of its words, and never under a first sentence that says that nothing was held back: words that say whose the needs are, two of them where nothing was handed on and nothing is said to have been, a second title, a detail under a need, words in the brackets of a label off its heading, a record named in a sentence of a form or of another record, a need that is a category alone, a record with another name than the form's, one record that two forms name, and a need or a held line left on a merged record; the form's own line on saved records, its marks lost, names none; of the 10 cases like them that are in order nothing is said; and every need is handed on"
+    PASS "PA21: each of 33 cases is said by its place, and by none of its words, and never under a first sentence that says that nothing was held back: words that say whose the needs are, four of them where nothing was handed on and nothing is said to have been, a form in headings of its own, a record that is not there, a second title, a detail under a need, words in the brackets of a label off its heading, a record named in a sentence of a form or of another record, a need that is a category alone, a record with another name than the form's, one record that two forms name, and a need or a held line left on a merged record; the form's own line on saved records, its marks lost, names none; of the 10 cases like them that are in order nothing is said; and every need is handed on"
   fi
 }
 if [ "$PAT_LOADED" -eq 1 ]; then
   pat_pa21; PAT_IN=pa_place_file; pat_fault PA21-NEED 'print "p\t" begun' 'begun = 0' pat_pa21
   PAT_IN=pa_remedy; pat_fault PA21-NOTHING 'What was handed on from under it went on' 'What stands under it was handed on' pat_pa21
-  PAT_IN=pa_place_trip; pat_fault PA21-TWO 'n[o[i]] > 1' 'n[o[i]] > 9' pat_pa21; PAT_IN=""
+  pat_fault PA21-BESIDE 'What was handed on beside it went on' 'Any need beside it was handed on' pat_pa21
+  PAT_IN=pa_take; pat_fault PA21-FORM 'No answer beside the name was handed on from here' 'No answer beside the name and the passport could be placed' pat_pa21
+  PAT_IN=pa_record; pat_fault PA21-LOST 'lasting answers, any needs among them, are' 'lasting answers, needs among them, are' pat_pa21
+  PAT_IN=pa_place_trip; pat_fault PA21-ONE 'and the answers handed on from it, any needs among them, went on' 'and its answers, needs among them, were handed on' pat_pa21
+  pat_fault PA21-TWO 'n[o[i]] > 1' 'n[o[i]] > 9' pat_pa21; PAT_IN=""
   md_flips pa_same_name PA21 pat_pa21; md_flips pa_lacks PA21 pat_pa21
 fi
 
 if [ "$PAT_LOADED" -eq 1 ]; then
   PAT_D="$PAT_FX/exact"; md_flips pa_place_file 'PA2' pat_pa2
+  PAT_IN=pa_place_trip; pat_fault PA2-KEPT 'A need in a few words' 'It reads as a plain answer, but a need in a few words' pat_pa2; PAT_IN=""
   PAT_D="$PAT_FX/older"; md_flips pa_model_read 'PA11' pat_pa11
 fi
 

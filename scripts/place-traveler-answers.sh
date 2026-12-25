@@ -590,7 +590,7 @@ pa_remedy() {
       printf '%s' " If there is nothing in it that planning should know, you can leave it: it is named here again each time." ;;
     heading)   printf '%s' "a heading that says more than the form's own. What was handed on from under it went on as this person's own. If the heading says that it is somebody else's, move what stands under it to that person's file. If not, you can leave it: it is named here again each time." ;;
     title)     printf '%s' "a second title, or one below a heading. What was handed on from below it went on as this person's own. If the title names somebody else, move all of that to that person's file. If not, take the title out." ;;
-    detail)    printf '%s' "under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. Any need beside it was handed on as this person's own: if the line says that it is somebody else's, move it to that person's file." ;;
+    detail)    printf '%s' "under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. What was handed on beside it went on as this person's own: if the line says that it is somebody else's, move it to that person's file." ;;
     record)
       case "$2" in
         people/*) printf '%s' "words that name another saved record. No record is read for words like these, and nothing here joins the two." ;;
@@ -813,7 +813,7 @@ $PA_OUT"; fi
   fi
   [ -z "$PA_KEPT" ] || PA_REPORT="$PA_REPORT
 $PA_KEPT
-  There is an answer there that planning is not given, such as the passport. It reads as a plain answer, but a need in a few words among it may not be seen here. The documents step of a rebuild reads a passport answer whole, and says where there is more in it than a passport."
+  There is an answer there that planning is not given, such as the passport. A need in a few words among it may not be seen here. The documents step of a rebuild reads a passport answer whole, and says where there is more in it than a passport."
   PA_REPORT="$PA_REPORT$PA_NOTE$PA_LOST"
   return 0
 }
