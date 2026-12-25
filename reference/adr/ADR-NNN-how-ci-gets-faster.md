@@ -9,17 +9,17 @@
   operator approved option 14 for the publish guard's suite, the second condition of Decision 3, and
   Decision 4 for the eight arms that the first bar did not reach.
 - **What this record is not.** It changes no workflow and no suite, and no check is faster because of
-  it. What follows on each card is kept on that card.
+  it.
 
 ## Context
 
 A **check** is one CI job. An **arm** is one verdict a suite prints, with its own id. A **proof** is an
 arm about another arm: it shows that a checker can fail.
 
-Several proposals pulled CI in different directions, and none rested on a measured picture. So every
-arm of the six suites was measured at `1e8e4dd` (v0.93.0), and every figure here is for that commit.
-The tables are comments on #2702. As read on 2026-12-24, 0.96.0 adds 49 arms and drops none. They are
-named on #2702 as not measured, and take about 8 s together. [[CHECK ONCE MORE WHEN 0.96.0 IS ON MAIN]]
+Several proposals pulled CI in different directions, and none was measured. So every arm of the six
+suites was measured at `1e8e4dd` (v0.93.0), and every figure here is for that commit. The tables are
+comments on #2702. As read on 2026-12-24, 0.96.0 adds 49 arms and drops none. They are named on #2702 as
+not measured, and take about 8 s together. [[CHECK ONCE MORE WHEN 0.96.0 IS ON MAIN]]
 
 **The wait.** A pull request waits 44.6 minutes at the median and 50.9 at the 90th percentile (17
 heads, 2026-12-22 to 2026-12-23). The target is 5.5 and 7. `test-publish-guard.sh` set the wait on
@@ -39,14 +39,15 @@ out at 655 s, is two documents read line by line some 47,500 times.
 | what a shipped script does | 1,570 | 1,723 | the script's jobs switched off in turn, then narrower faults for the arms left | 1,537; 30 more only because their own set-up or control failed, and 3 in no run |
 | another arm or checker | 3,457 | 1,936 | 1,591 plant their own fault on every run; for the rest, each checker was made blind, then made to object to everything | 1,591, and 1,690 of the other 1,866; 29 more only because their own set-up failed |
 
-The seconds are medians over the runs on `main` whose files equal that commit's. The tables on #2702 add
-to 278, 1,722 and 1,991, because they also take in runs of slightly different versions.
+The seconds are medians over the runs on `main` whose files equal that commit's. The tables on #2702 also
+take in other runs, and add to 278, 1,722 and 1,991.
 
 - **Text arms cost little.** They take 20 s of the publish guard's suite, so retiring all of them
   would shorten no wait.
 - **At `1e8e4dd`, eighteen text arms cannot fail on what they report.** Another arm caught the planted
   defect for ten, and for five of those it is `LG1`. For `CV1` three did, but only when every class
-  lost its witness. `PS3` had nothing wrong to catch. For `LG` and the five `MD3`, nothing did.
+  lost its witness. `PS3` had nothing wrong to catch. For `LG` and the five `MD3`, nothing did. #2702
+  names all eighteen, and the arms of the next two points.
 - **At `1e8e4dd`, eight text arms claim more than they check.** Each stayed green on a defect
   that its words name.
 - **At `1e8e4dd`, eight text arms are covered by another arm.** They take 2.8 s together. `PS-A6`
@@ -63,7 +64,7 @@ to 278, 1,722 and 1,991, because they also take in runs of slightly different ve
   run.
 - **A skipped job counts as a success on the host.** `scripts/pin-required-checks.py` therefore refuses
   a required job that carries a job-level `if:` or a `matrix`, or that needs a job that is not
-  required. The shape has to pass it as it stands.
+  required.
 - **One runner has four processors.** That bounds what running side by side can give.
 
 ## Options considered
@@ -80,7 +81,8 @@ to 278, 1,722 and 1,991, because they also take in runs of slightly different ve
 
 4. **Reading the pair.** Rejected: see the fourth driver.
 5. **One planted defect that turns both red.** Rejected as enough. The record index's two readers,
-   `IX` and `D1`, catch each other's defects, and `IX` says more.
+   `IX` in the ADR suite and `D1` in the corpus-hygiene suite, catch each other's defects, and `IX`
+   says more.
 6. **That, and a comparison of everything the pair claims.** Chosen.
 
 **What becomes of an arm that cannot fail**
@@ -101,7 +103,7 @@ and the 90th percentile.
     out about 454 s and leaves about 2,125 s of work. Four at once get through about 700 s in the time
     the target leaves, and no source for the rest is known.
 13. **That, over as many as four jobs, joined by one more.** Rejected: the joining job would need a
-    job-level `if:` to run after a failure, and the census refuses one.
+    job-level `if:` to run after a failure, and `pin-required-checks.py` refuses one.
 14. **The same four jobs, each a required check that answers for its own share.** About 5.3 and 6.1, once
     the artifact-schema and command-taxonomy suites run in parts too. Chosen. The slowest machine sets the
     wait, so three give 6.5 and 6.8 and miss. A fifth gains little while the stretch from `L1` to `M6`
@@ -118,16 +120,16 @@ and the 90th percentile.
 ## Decision
 
 **1. The route.** The suites are tuned in place. Every arm and every proof runs on every pull request,
-apart from the two in Decision 6. Time comes out in three ways, in this order: work that is done more than
-once is done once; what is left runs side by side inside its job; and only then is it spread over more
-jobs.
+apart from the two in Decision 6. Time comes out in three ways, in this order of preference: work that is
+done more than once is done once; what is left runs side by side inside its job; and only then is it
+spread over more jobs.
 
 **2. What tuning has to show.** A faster suite prints the same arm ids with the same verdicts as the one
 it replaces, apart from the arms Decision 4 reaches. Over several jobs, an arm that judges the whole run
-prints once in each. That is not enough by itself, because an arm that
-has stopped looking also passes. So for the arms whose code or input changed, the same defect is
-planted in the old suite and in the new one, or the same script job switched off, or the same checker
-made blind, and the same arms go red. The defects planted here are kept on #2702.
+prints once in each. That is not enough by itself, because an arm that has stopped looking also passes.
+So for the arms whose code or input changed, the same defect is planted in the old suite and in the new
+one, or the same script job switched off, or the same checker made blind, and the same arms go red. The
+defects planted here are kept on #2702.
 
 **3. What retiring an arm needs.** All three:
 
@@ -148,37 +150,39 @@ tests the suite's own reader and not a document.
 **5. The shape.** Each suite stays one file.
 
 - **Stretches are the unit.** A stretch is a run of the suite's sections in file order, with a name of
-  its own. It is not the roster's group id, which is only an arm's leading capitals, so that `L1` and
-  `L18` are both `L`. A selector runs a named share of the stretches. The shares, and the arms each one
-  prints, are declared once, in the suite. Apart from the roster group, a stretch in no share or in two
-  fails every process that reads the declaration.
+  its own. It is not the group id that the roster (group `RS`, which checks that every group ran) goes by:
+  that is only an arm's leading capitals, so `L1` and `L18` are both `L`. A selector runs a named share of
+  the stretches. The shares, and the arms each one prints, are declared once, in the suite. The roster
+  group and `RV31-run` run in every job. Any other stretch in no share, or in two, fails every process
+  that reads the declaration.
 - **Inside a job, a joining step prints the result.** It fails unless every process finished, every
   stretch of the job's share printed, no arm failed, and the joined output holds exactly the arms the
-  share declares and the roster group's own, by name and number of times, and no others. Comparing groups
-  alone lets an arm vanish in silence. The step also joins the lists that one stretch fills and another
-  judges.
+  share declares, the roster group's and `RV31-run`, by name and number of times, and no others. The step
+  also joins the lists that one stretch fills and another judges.
 - **`test-artifact-schema.sh` and `test-command-taxonomy.sh`** run in as many processes as bring them
   inside the target, in one job each.
 - **`test-publish-guard.sh`** runs four processes to a job. It is one job if that keeps the pull request's
   own run inside the target at the median and the 90th percentile, and as many as four if it does not.
   Each job is then a required check with a literal name of its own, runs one share, and carries no `if:`,
   no `matrix` and no `needs:`. No job reads another's result.
-- **Every share names the required check that runs it.** The suite's roster group runs in every job. It
-  compares the stretches that printed with that job's share. It still compares the workflow's list of
-  groups, both ways, with the groups of all the arms the shares declare. And it fails unless each share
-  is run by exactly one job and that job declares itself required. So all of them green means that every
-  stretch ran. A share with no job is a failure, and never a silence.
+- **Every share names the required check that runs it.** The roster group compares the stretches that
+  printed with that job's share. It still compares the workflow's list of groups, both ways, with the
+  groups of all the arms the shares declare. And it fails unless each share is run by exactly one job and
+  that job declares itself required. So all of them green means that every stretch ran.
 - **The stretch from `L1` to `M6`, in file order, stays in one job.** `M7` to `M10`, `N` and `O` stand
-  inside it, and `L18` and later do not. `M6` judges every page graded in it, so their list is joined
-  before `M6` runs, and never between machines. `M6` then prints the counts it printed before the split.
+  inside it, and `L18` and later do not. `M6` judges every page graded in it, so the change that splits
+  the stretch also joins their list before `M6` runs, and never between machines. Without that, `M6` would
+  judge some of the pages and pass. After it, `M6` prints the counts it printed before.
 - **A split needs two repairs, each shown to work.** On 2026-12-24 four copies at once, with nothing
   planted, failed two lock arms in 8 of 8 copies and signing arms in 4 of 8. The causes are read from
   the code and not tried. A process started in the background has lost its interrupt signal, and has to
   get it back where it is started. The suite's stand-in signing programs do not read what git sends them.
 
-**6. The arms that may skip are exactly `D` and `J1`.** Both need the live host. They are compared by
-name and never by count. A share declares which of the two it holds. No split, tool or runner adds a
-third.
+**6. On a pull request or a push, the publish guard's suite skips exactly `D` and `J1`, and no fewer.**
+Both need the live host. The weekly run that has it allows no skip (#2707). They are compared by name and
+never by count. A share declares which of the two it holds. No split, tool or runner adds a third. #2625
+had asked for the set to be emptied, against #2473 and #2481. It is kept, because an arm that is silent
+instead of skipped is an absence nobody stated.
 
 - **An arm with nothing to judge is not a skip.** It prints `VACUOUS`, and never enters that set.
 - **An arm that has something to judge on some days only** prints a verdict on those days and `VACUOUS`
@@ -190,8 +194,9 @@ third.
 - **Linting the shipped scripts more deeply** neither needs nor touches the set.
 
 **7. A document is read once for each question asked of it.** In a shipped script, one call reads a
-declaration once and hands what it read to every limb that needs it. Nothing is kept from one call to
-the next: a publish must see the file as it stands.
+declaration once and hands what it read to every limb that needs it. The content guard's two raw reads
+stay apart: one counts the rows offered and the other the rows that parse, and a difference stops the
+publish. Nothing is kept from one call to the next: a publish must see the file as it stands.
 
 **8. A check's time is stated.** Each check declares what it may take. The publish guard's limit is set
 from measurement after tuning. The others start at what they take when theirs is declared, and come
@@ -206,7 +211,7 @@ as an instrument and not as a check that runs every time, and Decisions 2 and 3 
 
 **What it gives.** Once all the slow suites are built this way, the wait is worked out to fall from
 about 45 minutes to about 5 or 6, and nearer 7 at the slow end if the parts are uneven, with nothing
-checked less. Anyone who wants an arm gone knows what to bring.
+checked less.
 
 **What it leaves open.** Whether a merge has to wait for both runs of a commit (#2477).
 
@@ -256,14 +261,12 @@ checked less. Anyone who wants an arm gone knows what to bring.
 - `scripts/publish-trip-site.sh`: that a content-guard call, a plan-key read and a source check each
   read one document several times.
 
-**Couplings.**
+**Couplings in the publish guard's suite.**
 
-- The list that the stretch from `L1` to `M6` shares is joined in the same change that splits it. Split
-  alone, `M6` would judge some of the pages and pass.
 - `S16n` compares the count of failures where group `S` opens with the count after `T8a`. That stretch
   stays in one process. Split, `S16n` counts nothing and passes.
-- `RV31-run` judges one log that every commit of the run writes to. It runs in every job, over the joined
-  logs of that job's processes.
+- `RV31-run` judges one log that every commit of the run writes to. In each job it reads the joined logs of
+  that job's processes.
 - A proof runs in the process that ran the arm it proves, or first runs that arm whole and needs it to
   pass. An arm whose pages were never built fails, and its proof would pass and show nothing.
 - Branch protection drops the old name just before the change that splits the job merges, because that

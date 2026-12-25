@@ -11,14 +11,15 @@ changes. Your trips are planned after this release as they were before it.
 `reference/adr/ADR-NNN-how-ci-gets-faster.md` decides how the engine's own checks will get faster. It lands
 `Proposed`. Every change to the engine waits for those checks, typically about 45 minutes. What it decides:
 
-- **Nothing will be checked less.** Every test that runs on a change today will still run on it. The time
-  comes from doing repeated work once, and from running the rest side by side.
-- **The slowest check is planned over four of the host's computers.** Once that is built, and two other
-  long checks run in parts too, a change is worked out to wait about 5 to 7 minutes.
-- **A test will go only on proof.** A planted mistake has to show that another test catches it, and
-  everything the two tests claim is compared first.
-- **A test that cannot fail will stop counting as a pass.** 18 of the 5,749 measured cannot. They will go
-  on printing what they print.
+- **Nothing will be checked less.** Every test that runs on a change today will still run on it, unless
+  another is shown to catch the same mistake. The time comes from doing repeated work once, and from
+  running the rest side by side.
+- **The slowest check is planned over as many as four of GitHub's computers.** Once that is built, and two
+  other long checks run in parts too, a change is worked out to wait about 5 to 7 minutes.
+- **A test will go only when another is shown to catch the same mistake.** The mistake is planted to show
+  it, and everything the two tests claim is compared first.
+- **A test that cannot fail will stop counting as a pass.** 18 were found among the 5,749 measured.
+  They will go on printing what they print.
 
 **The honest limits.** No check is faster because of this release. The minutes are worked out from
 measured speeds, and no real split has been timed. Eight tests claim more than they check, and will be
