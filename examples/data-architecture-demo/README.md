@@ -43,6 +43,7 @@ way.
 | `outputs/validation-report.md` | C17 | 1 | the one per-class field, `critical-count`, agreeing with the body; the validator's own seventeen sections and its three-value severity scale; a check that cannot run **declared**, never passed |
 | `outputs/rooftop-sunset-bars.md` | C18 | 2 | the residual class, resolved by longest-literal-pattern-wins |
 | `outputs/change-summary.md` | C20 | 1 | `accumulate-append` keeping a decided entry beside an undecided one; the keyed four-bucket difference and the unkeyed removal it cannot see; the one per-class field, `status` |
+| `outputs/traveler-documents.md` | C27 | 1 | the unanswered case, once for every roster row, Sam's among them: `UNKNOWN`, and a documents line that says so. An answered, an expired and an erased entry are shown in `reference/schemas/traveler-documents.md` |
 | `outputs/cost-estimate.md` | C21 | 1 | the **`0 < N < M`** rendering limb — a total carrying its own `N of M` coverage, never presented as complete; the coverage pair `cost-bearing-items` / `priced-items` with N computed independently of M; the per-traveller `P of Q` that measures a **plan** where the frontmatter pair measures the **corpus**, and the two cases where they disagree; the commitment split drawn on `locked` versus the rest, with the two legs named as sitting outside C13's reach entirely; and `undetermined` rendered rather than a total of zero, on the one category nothing priced |
 
 **`outputs/traveler-presence.md` (C24) is here as the fixture the reconciler's presence rebuild is
@@ -173,7 +174,7 @@ counts and not the reasoning beside them.
 
 | # | Invariant | How it is checked |
 |---|---|---|
-| F1 | Every artifact's `trip:` is `data-architecture-demo`. | 19 files, one grep |
+| F1 | Every artifact's `trip:` is `data-architecture-demo`. | 20 files, one grep |
 | F2 | Every `ven-<token>` in `venue-matrix.md`, `event-status.md` and the research lists resolves to exactly one row in `links-reference.md`. A `venue: unminted` marker names no token and is outside the domain; `final-itinerary.md` carries no keys at all (F4). | set difference, both directions |
 | F3 | `links-reference.md` has **one row per venue and one key per row** — no key on two rows, no display name on two rows. | the registry probe |
 | F4 | `final-itinerary.md` carries **no** Event ID and **no** venue key — C15 holds no entries of its own (§ 4.5) — so every event it names on a day or on the booking checklist resolves to exactly one `event-status.md` row **by display title**, which is the one-way join the model records as a cost. Every `event-status.md` row's venue key resolves under F2. | join, by title one way and by key the other |

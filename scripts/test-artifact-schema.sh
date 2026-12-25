@@ -16388,6 +16388,77 @@ else
   PASS "ER34: a rebuild re-derives an erasure's mark from the token the roster cell holds, a need under \`## Group\` is read, named by its place and kept off the site, and each of rule 19's two refusals has its next step — all ${#ER34_PINS[@]} phrase(s) once each and the ${#ER34_GONE[@]} superseded ones gone, each control moving its count by 1; and in the example trips all $ER34_TOK token entr(ies) carry \`[ERASED]\` and no other entry does, a copy with the marks stripped reading $ER34_TOK unmarked and one with a marked name reading 1 false. What an agent does with the sentences is not read here"
 fi
 
+# ── ER35 — AN ERASURE BLANKS THE SUBJECT'S ENTRY IN THE DOCUMENTS FILE (#2795). Row 45's own text
+# is the instrument: the lines it says an entry becomes are read out of the row and applied to a
+# copy of the worked entries in reference/schemas/traveler-documents.md, with a value planted there
+# at run time. So a table with no such row, a row that no longer reads REACH, or a row that stops
+# naming a line blanks nothing, and the planted value stands. What is left is held to the erased
+# row that schema shows, byte for byte: the erase and the rebuild must write the same thing, or
+# the next rebuild has a change to name on a person who asked to be deleted. This grades what the
+# verb is told to do. Whether an agent does it is a live trial's to show.
+# er_lines45 <erase section> — the lines row 45 says the entry becomes: its code spans that open
+# with a labelled bullet, one per line; nothing where the row is absent or is not REACH.
+er_lines45() {
+  awk -F'|' '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ {
+    d = $4; gsub(/[^A-Za-z]/, "", d)
+    if (d != "REACH" || index($3, "`outputs/traveler-documents.md`") == 0) exit
+    s = $5
+    while ((a = index(s, "`")) > 0) {
+      s = substr(s, a + 1); b = index(s, "`"); if (b == 0) break
+      span = substr(s, 1, b - 1); s = substr(s, b + 1)
+      if (span ~ /^- \*\*[^*]+:\*\*/) print span
+    }
+  }' <<<"$1"
+}
+# er_blank45 <lines> <name> <token> <text> — the entry headed <name> with its body replaced by
+# <lines> and its heading by the token, every other line as it stands. No <lines>, no write.
+er_blank45() {
+  ER45_L="$1" LC_ALL=C awk -v n="## $2" -v t="## $3" '
+    BEGIN { L = ENVIRON["ER45_L"] }
+    /^## / { if (on) print ""; on = 0 }
+    L != "" && $0 == n { print t; print L; on = 1; next }
+    on { next }
+    { print }' <<<"$4"
+}
+er_entry45() { awk -v h="## $1" '/^## / { on = ($0 == h) } on && NF { print }' <<<"$2"; }
+er_rest45() { awk -v h="## $1" '/^## / { on = ($0 == h) } !on { print }' <<<"$2"; }
+ER35_SRC="$(awk '/^```markdown$/ { n++; on = 1; next } /^```$/ { on = 0 } on && n == 2 { print }' "$ROOT/reference/schemas/traveler-documents.md" 2>/dev/null)"
+ER35_V="Zemb""lan $((7100 + 23))"
+ER35_DOC="$(awk -v v="$ER35_V" '
+  /^## / { a = ($0 == "## Alder") }
+  a && /^- \*\*Passport:\*\*/ { print "- **Passport:** " v " [CONTESTED]"; next }
+  a && /^- \*\*Documents:\*\*/ { print "- **Documents:** " v ", permit needed · checked 2026-03-02"; print "- **Finding:** Passport — DIVERGENT; name the source that holds."; next }
+  /^- \*\*Documents:\*\* unknown/ { print "- **Documents:** " v " · checked 2026-03-02"; next }
+  { print }' <<<"$ER35_SRC")"
+ER35_L="$(er_lines45 "$ER_SEC")"
+ER35_AFT="$(er_blank45 "$ER35_L" Alder per-3fb0 "$ER35_DOC")"
+ER35_WANT="$(er_entry45 per-3fa9 "$ER35_SRC" | sed '1s/per-3fa9/per-3fb0/')"
+ER35_GOT="$(er_entry45 per-3fb0 "$ER35_AFT")"
+ER35_PRE="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_DOC")")"
+ER35_PST="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_AFT"; er_entry45 per-3fb0 "$ER35_AFT")")"
+ER35_KEEP="$(er_wcount "$ER35_V" "$(er_entry45 Dogwood "$ER35_AFT")")"
+ER35_SAME=0; [ "$(er_rest45 per-3fb0 "$ER35_AFT")" = "$(er_rest45 Alder "$ER35_DOC")" ] && ER35_SAME=1
+# Two faults planted in the table and read by the same two functions: the row turned to REPORT, and
+# the row naming its first line only.
+ER35_T1="$(awk '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ { sub(/\| REACH \|/, "| REPORT |") } { print }' <<<"$ER_SEC")"
+ER35_M1="$(er_blank45 "$(er_lines45 "$ER35_T1")" Alder per-3fb0 "$ER35_DOC")"
+ER35_K1="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_M1"; er_entry45 per-3fb0 "$ER35_M1")")"
+ER35_M2="$(er_blank45 "$(sed -n 1p <<<"$ER35_L")" Alder per-3fb0 "$ER35_DOC")"
+ER35_K2=0; [ "$(er_entry45 per-3fb0 "$ER35_M2")" = "$ER35_WANT" ] && ER35_K2=1
+if [ "$ER35_PRE" -ne 2 ] || [ "$(grep -c . <<<"$ER35_WANT")" -ne 3 ]; then
+  FAIL "ER35: measured nothing — the schema's worked entries were not read as Alder, Dogwood and an erased row of three lines (the planted value reads $ER35_PRE in the subject's entry, expected 2)"
+elif [ "$ER35_K1" -ne 2 ] || [ "$ER35_K2" -ne 0 ]; then
+  FAIL "ER35: BROKEN PROBE — with row 45 turned to REPORT the planted value reads $ER35_K1 (expected 2), and with its second line dropped the entry still matched the erased row ($ER35_K2, expected 0)"
+elif [ "$ER35_PST" -ne 0 ]; then
+  FAIL "ER35: an erasure leaves the erased traveller's value in outputs/traveler-documents.md — $ER35_PST occurrence(s) stand after the reach table's own write. Row 45 must read REACH, name the file, and name the lines the entry becomes"
+elif [ "$ER35_GOT" != "$ER35_WANT" ]; then
+  FAIL "ER35: what row 45 writes is not the erased row reference/schemas/traveler-documents.md shows, so the next rebuild changes an erased person's entry and has a change to name"
+elif [ "$ER35_SAME" -ne 1 ] || [ "$ER35_KEEP" -ne 1 ]; then
+  FAIL "ER35: another traveller's entry changed (every other line the same: $ER35_SAME; the value in the other entry: $ER35_KEEP; expected 1 and 1)"
+else
+  PASS "ER35: row 45, applied as written to the documents file's worked entries, takes the erased traveller's planted value out of both places it stood and leaves exactly the erased row the file's schema shows; every other line is the same byte for byte, the same value in another traveller's entry included; the row turned to REPORT left the value standing, and the row with one line dropped did not match"
+fi
+
 # ── ER-IE — THE INTERVIEW ENTRIES FILES ARE REACHED (rule 23; ADR-046 D3). The entries file beside a
 # traveller file and the store's entries file each stand as a REACH row whose disposition removes the
 # file and writes no tombstone — never a substitution, because a token in an entries file would be

@@ -32,7 +32,7 @@
 # ── THE OMIT RULE ────────────────────────────────────────────────────────────────
 # SCOPE-BLIND, on purpose: every `field` selector is applied to every input file. ADR-030
 # § 5 says an OUT value stays out wherever it is carried, and omitting more than the publish
-# guard's four literal (limb, scope) pairs is the fail-safe direction for what an agent sees.
+# guard's five literal (limb, scope) pairs is the fail-safe direction for what an agent sees.
 #
 # THE GUARANTEE is a criterion, not a list. The projection leaves out every line whose label
 # begins with a § 5.6 `field` selector, when that label opens one of these: a list item at

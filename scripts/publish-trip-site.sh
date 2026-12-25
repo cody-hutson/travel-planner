@@ -2312,6 +2312,7 @@ _GUARD_DECL_HEADING='### 5.6 The declaration'
 _GUARD_DECL_ARTIFACT_MODEL='outputs/traveler-model.md'
 _GUARD_DECL_ARTIFACT_PROFILE='travelers/<traveler>.md'
 _GUARD_DECL_ARTIFACT_PERSON='people/<person>.md'
+_GUARD_DECL_ARTIFACT_DOCS='outputs/traveler-documents.md'
 # The group-only component declaration (#2155): the fence under its own heading in the site spec, read by
 # _group_only_rows, and the status its refusal exits with. Plain assignments, never environment-defaulted,
 # for the reason stated above for _GUARD_DECLARATION: a fail-closed control whose declaration a caller could
@@ -2463,7 +2464,7 @@ _guard_frontmatter_key() { # <file> <key> -> one line per occurrence
 
 # ── ONE READ OF A VALUE SOURCE (#2408) ───────────────────────────────────────
 # The page guard (nonpublishable_values) and the source check (_field_class_values, _build_source_hits) take the
-# class from the same files: the derived model, the traveller files and the person records those name. What they
+# class from the same files: the derived model, the documents file, the traveller files and the person records those name. What they
 # share of that read is defined here, once, so a shape one of them reads the other reads too.
 #
 # _GUARD_LABEL_AWK — how a line is read as a label. Run under LC_ALL=C: every multibyte character is named by its
@@ -2481,7 +2482,7 @@ _guard_frontmatter_key() { # <file> <key> -> one line per occurrence
 #   label_of(s)     the folded line with every leading list marker, task box, blockquote marker and heading
 #                   marker taken off, in any order, and all emphasis: how a bound line and a value-source line
 #                   are both read for a label.
-#   narrow_label(s) the line as the four value parses strip it: one `-`, `*` or `+` bullet, and every `**`.
+#   narrow_label(s) the line as the value parses strip it: one `-`, `*` or `+` bullet, and every `**`.
 #   after_colon(s)  what follows the first colon of the line as written, the emphasis around it taken off.
 _GUARD_LABEL_AWK='
     function fold(s,   k) {
@@ -2619,7 +2620,7 @@ nonpublishable_values() { # <trip_dir> [site_html]
   local model_epoch profile_epoch render_epoch pf pout prc had_profiles=0
   local decl_rows decl_n decl_cand decl_eval esel erule mfields mrules pfields prules
   local rfields rrules rout rrc recs="" rtab refs rkey rstore rfile rmerge rtarget rhop krc record_epoch
-  local mtext ptext rtext pidx=0
+  local mtext ptext rtext pidx=0 dfile dfields drules dtext dout
   local zprobe zout zn
   if [ -z "$trip_dir" ]; then
     warn "guard: the non-publishable class needs a trip dir and none was given"; return 2
@@ -2646,7 +2647,7 @@ nonpublishable_values() { # <trip_dir> [site_html]
     warn "guard: the publishability declaration at $_GUARD_DECLARATION offers ${decl_cand:-0} rows but only $decl_n parse as four whitespace-separated fields — a partial read is UNDETERMINED, not a narrower class"; return 2
   fi
   # And the same path once more, for a row that PARSES but is never QUERIED. This
-  # evaluator asks exactly four (limb, artifact-scope) questions; a row naming any
+  # evaluator asks exactly five (limb, artifact-scope) questions; a row naming any
   # other pair is well-formed, accepted, selected by nothing, and observed by nobody —
   # so it reads as a member of the class while guarding none of it. That is the shape
   # fail-open above, one column over: there the row is dropped by the reader, here it
@@ -2654,9 +2655,9 @@ nonpublishable_values() { # <trip_dir> [site_html]
   # domains, so a row outside the queried set is the documented extension path, not a
   # hypothetical.
   decl_eval="$(awk -v m="$_GUARD_DECL_ARTIFACT_MODEL" -v p="$_GUARD_DECL_ARTIFACT_PROFILE" \
-                   -v r="$_GUARD_DECL_ARTIFACT_PERSON" '
+                   -v r="$_GUARD_DECL_ARTIFACT_PERSON" -v d="$_GUARD_DECL_ARTIFACT_DOCS" '
       ($1 == "entry" && $3 == m) || ($1 == "field" && $3 == m) || ($1 == "field" && $3 == p) ||
-      ($1 == "field" && $3 == r) { c++ }
+      ($1 == "field" && $3 == r) || ($1 == "field" && $3 == d) { c++ }
       END { print c + 0 }' <<<"$decl_rows")"
   if [ "${decl_eval:-0}" -ne "$decl_n" ]; then
     warn "guard: the publishability declaration at $_GUARD_DECLARATION parses $decl_n rows but this guard evaluates only ${decl_eval:-0} of them — a row naming a limb or artifact-scope the guard never queries guards nothing, and a class that silently guards less than it declares is UNDETERMINED"; return 2
@@ -2669,6 +2670,8 @@ nonpublishable_values() { # <trip_dir> [site_html]
   prules="$(_guard_limb_rules     field "$_GUARD_DECL_ARTIFACT_PROFILE")"
   rfields="$(_guard_limb_selectors field "$_GUARD_DECL_ARTIFACT_PERSON")"
   rrules="$(_guard_limb_rules     field "$_GUARD_DECL_ARTIFACT_PERSON")"
+  dfields="$(_guard_limb_selectors field "$_GUARD_DECL_ARTIFACT_DOCS")"
+  drules="$(_guard_limb_rules     field "$_GUARD_DECL_ARTIFACT_DOCS")"
 
   model="$trip_dir/outputs/traveler-model.md"
   if [ ! -e "$model" ]; then
@@ -2952,6 +2955,53 @@ $rmerge	$rtarget"
       [ -z "$rout" ] || out="${out:+$out
 }$rout"
     done <<<"$recs"
+  fi
+
+  # ── the documents file ─────────────────────────────────────────────────────
+  # The FIELD limb read from the trip's documents file, the one home of both values once the
+  # model carries neither (ADR-061 Decision 2). Same label handling and shared helpers as the
+  # two parses above.
+  #
+  # NO FILE IS NOT A GAP, and it is not a stop: an archived trip and every trip last reconciled
+  # before that decision have none, and their values come from the sources above. A file that is
+  # THERE and cannot be read is UNDETERMINED, by the source check's own test, so the two checks
+  # stop on the same file. An empty one holds no value and stops neither.
+  #
+  # NOTHING HERE ASKS HOW OLD THE FILE IS. The gates above hold the model against the forms and
+  # records, and those are read above for their own values, so a file that lags them can only add
+  # a value to the class and never hide one.
+  #
+  # The locator is positional, "documents N", N being the entry's place in the file, for the
+  # profile limb's reason: each heading there is a traveler's name.
+  dfile="$trip_dir/$_GUARD_DECL_ARTIFACT_DOCS"
+  if [ -n "$dfields" ] && { [ -e "$dfile" ] || [ -L "$dfile" ]; }; then
+    if [ ! -f "$dfile" ] || [ ! -r "$dfile" ] || ! _guard_source_bytes "$dfile"; then
+      warn "guard: $dfile is there but is not a readable file of UTF-8 text with LF or CRLF line endings — the class is UNDETERMINED, not empty"; return 2
+    fi
+    dtext="$(_guard_label_lines "$dfile" "$dfields" 2>/dev/null)" \
+      && dout="$(awk -v F="$GUARD_NGRAM" -v ENUM="$_GUARD_NEED_ENUM" \
+                -v DFIELDS="$dfields" -v DFRULES="$drules" "$_GUARD_AWK_HELPERS"'
+      BEGIN { dfn = split(DFIELDS, df, " "); dfr = split(DFRULES, dr, " "); at = 0 }
+      /^##[ \t]/ { at++ }
+      {
+        lab = $0
+        sub(/^[ \t]*[-*+][ \t]+/, "", lab)
+        gsub(/\*\*/, "", lab)
+        sub(/^[ \t]+/, "", lab)
+        for (i = 1; i <= dfn; i++) {
+          if (field_hit(lab, df[i])) {
+            val = lab; sub(/^[^:]*:[ \t]*/, "", val); val = clean(val)
+            if (stated(val)) printf "field\tdocuments %d / %s\t%s\t%s\n", at, df[i], rule_for(dr[i], val), val
+            break
+          }
+        }
+      }
+    ' <<<"$dtext" 2>/dev/null)" && rc=0 || rc=$?
+    if [ "$rc" -ne 0 ]; then
+      warn "guard: $dfile could not be parsed (exit $rc) — the class is undetermined"; return 2
+    fi
+    [ -z "$dout" ] || out="${out:+$out
+}$dout"
   fi
 
   # An EMPTY class is a MEASUREMENT only if the projection is at least as new as the
