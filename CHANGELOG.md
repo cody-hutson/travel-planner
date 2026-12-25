@@ -55,17 +55,19 @@ does this on active and archived trips alike.
 - **It changes nothing on a trip where it cannot tell whose entry is whose,** as where two people have one
   name. It says so, and what to put right first.
 - **The receipt lists places for you to read.** An answer can also stand in words of your own, in the
-  trip's `Visa / entry` line, its log or its notes, or in a finding of the validation report about
-  something else, and the erasure does not take it out of those. A second copy that a synced folder made
-  of a file, such as `traveler-documents 2.md`, is named and not changed. Where the person never sent a
-  form for this trip, the receipt says that a saved record of theirs, if there is one, was not touched,
-  and which command erases it.
+  trip's `Visa / entry` line, its log or its notes, or in a part of the validation report about something
+  else, and the erasure does not take it out of those. The receipt lists every part of that report that
+  names the person and was left. Where it blanked a finding, it also lists the report's fixes and its list
+  of what a person has to check, which can repeat that finding without a name. A second copy that
+  a synced folder made of a file, such as `traveler-documents 2.md`, is named where their name stands in
+  it, and not changed. Where the person never sent a form for this trip, the receipt says that a saved
+  record of theirs, if there is one, was not touched, and which command erases it.
 - **If you erased somebody from an archived trip with an earlier version,** look in that trip's
   `outputs/traveler-model.md` under the heading that says `[ERASED]`. A `Passport:` or `Documents:` line
   there can still hold their answer. Delete the text after the colon, and any line under it that goes on
   with it. The trip's `outputs/validation-report.md` can still tell of it too. Take such lines out by
-  hand: under *Travel Restrictions & Advisories*, in each finding about papers, and beside a word such as
-  *passport*, *visa* or *citizen*. Running the erasure again changes nothing there.
+  hand: under *Travel Restrictions & Advisories*, in each finding about papers, in the two lists above, and
+  beside a word such as *passport*, *visa* or *citizen*. Running the erasure again changes nothing there.
 
 **After upgrading, each active trip that already has a traveller model stops once.** Run
 `/trip-record travelers` on it. The first rebuild writes nothing yet. It shows what you gave for somebody
