@@ -88,9 +88,13 @@ never about a person.
 research and before the hub, and again after the hub. It alone writes the register. A register row is one
 *mention* of a place, with the place's id and how it was matched, and stays from run to run. A mention is a
 research entry, a stay, or a row of the event table or of the hub's link table,
-`outputs/links-reference.md`. A row is found again by its mention's key in its own file. But a stay whose
-name or address is changed, not just filled in, is a new mention, whatever its letter. Ids already on file
-are taken in first. Then a mention that matches nothing gets a new id, one that no file holds.
+`outputs/links-reference.md`. A row is found again by its mention's key in its own file, and keeps the name,
+address and map id it was matched on. But a stay whose name or address is changed, and not just filled in
+where it was blank, is a new mention, whatever its letter. A town is filled in where the full address still
+names it, and changed where it does not. Where the stay had no full address before, the script lists the old
+mention and the new for the hub. A row of the event table is a new mention too, once the hub gives it
+another place's id. Ids already on file are taken in first. Then a mention that matches nothing gets a new
+id, one that no file holds.
 
 **The register settles it.** A research entry's `venue:` line only copies what was known when it was
 written, and nobody updates it. `unminted` there, or no line, means "no id yet at the time". Where the two
@@ -112,10 +116,10 @@ The script joins two mentions in three cases only. The first that applies decide
    still a form's bracket, or only a street or an area equals nothing. A research entry's name is its
    heading up to the ` — `, without its number.
 
-Case 3 never joins places that have different ids from one map service. A mention that fits more than one of
-them joins none, and is listed. Everything else stays apart. Where only the name, the address or a map
-*search* agrees, or an event's words hold another's whole name, the script lists the pair in the register
-for the hub, with the reason.
+Case 3 never joins places that have different ids from one map service. A mention that fits places kept
+apart, this way or by the hub's line below, joins none of them, and is listed. Everything else stays apart.
+Where only the name, the address or a map *search* agrees, or an event's words hold another's whole name,
+the script lists the pair in the register for the hub, with the reason.
 
 **The hub settles listed pairs** by the tests it uses today, with three changes. Different ids no longer
 prove two places. An equal address, or a map search for only an address or an area, no longer proves one,
@@ -126,9 +130,12 @@ decisions.
 
 **A settled pair stays settled.** Where the hub finds one place, it writes `ven-… is ven-…` under its link
 table. Where it is sure of two, it writes `ven-… is not ven-…`. The script copies the line into the
-register, lists that pair no more, and lets no case undo it, until the hub writes the other. Of two ids made
-one, the first given stays. The other points to it and is never given again. If the hub parts them, both
-stand.
+register, lists that pair no more, and lets no case undo it, until the hub writes the other. It lists the
+pair again when a name, an address or a map id of either is changed or filled in. Of two ids made one, the
+one that stands first in the register stays. The other points to it and is never given again. If the hub
+parts them, both stand, each with the mentions it had, and the script lists what was matched since. Where
+mentions share one id from the start, the hub parts them by giving one a new id in its own table and writing
+the line. The script then lists the others.
 
 ### 4. Journeys
 
@@ -175,7 +182,7 @@ name and the address. A note never stands on a heading, and never in the overvie
 compliance lines or the open decisions. Every event with a day has one line, except an `option` the plan
 does not offer. An event with no day has no line. Nor has the table's row for a stay itself, such as its
 check-in. Its `Event` cell opens with the stay, as `Stay B`, which finds it. The booking list repeats the
-event table's open bookings, so their ids are read there.
+event table's open bookings, so their ids are read in that table.
 
 One worked day, invented:
 
@@ -198,20 +205,20 @@ and every finding about the museum.
 
 ### 7. Ids never reach the page
 
-An id is no plan element (`ADR-032`): the layout spec lists it among what is left out. The page writer
-leaves ids out, the page check drops them before it reads a name, and the publish check refuses a page that
-holds one. Whatever else reads the plan's lines drops them too. Ids name nobody, so erasure works on the
-plan as before. It also reaches the wishes file, which is renamed and cleaned as the form is, and the
-register, where names are replaced as in the research.
+An id counts as a plan element that is left out on purpose, and the layout spec lists it there (`ADR-032`).
+The page writer leaves ids out, the page check drops them before it reads a name, and the publish check
+refuses a page that holds one. Whatever else reads a plan line for its words drops them too. Ids name
+nobody, so erasure works on the plan as before. It also reaches the wishes file, which is renamed and
+cleaned as the form is, and the register, where names are replaced as in the research.
 
 ### 8. Older plans, changes and trips under way
 
 | What a reader meets | What it means |
 |---|---|
-| The table gives the event another day or time | It moved. The table is right and the plan is behind. |
+| The table gives the event another day or time | It moved. The table is right and the plan is behind. Where the table gives no time, only the day is compared. |
 | The plan names an id the table lacks | The event was removed or replaced. The table is right. A replacement has a new id. |
 | The table has an event with a day, and a marked plan does not | The plan is behind, except for an `option` or a stay's own row. |
-| A line's words name another event than its note | The table is right, and a check names the line. |
+| A line's words fit another event's name, and not its note's | The table is right, and a check names the line. |
 | The plan has no ids at all | It was written before this. It works as today, and a check says it could not match it. |
 | The words of a `*Stay:*` line fit another stay's name or address, and not its letter's | The words win. The plan is behind for that night. |
 
@@ -234,17 +241,19 @@ Who an event is for stays in the plan's own headings and member names. Who sleep
 
 ### 10. Where a fact came from
 
-A fenced entry marker of any class may carry source lines after its `cost:` line, one for each fact that can
-go out of date:
+A fenced entry marker of any class may carry source lines after its `cost:` line, if it has one, and one for
+each fact that can go out of date:
 
-`source: <fact> <kind> <YYYY-MM-DD> <link>`
+`source: <fact> <kind> <date> <link>`
 
-- **Fact:** one word from a list that `reference/data-architecture.md` § 4.5.1 will hold. It starts as
-  `price`, `hours`, `closed`, `booking` and `coordinates`.
+- **Fact:** one word: `price`, `hours`, `closed`, `booking`, `entry` (door rules and dress) or
+  `coordinates`. Only the line's grammar in `reference/data-architecture.md` § 4.5 can add a word.
 - **Kind:** `official` for the place's own word, `listing` for anyone else's page, `general` for general
   knowledge, `none-found` for looked and found nothing. `general` takes no date and no link, `none-found`
-  only a date. A missing link is left out.
-- **Date:** the source's own, or the day it was read where it gives none.
+  only the day it was looked for. A missing link is left out.
+- **Date:** the source's own, as exact as the source gives it: `2026-08` or `2026` will do. Where it gives
+  none, the place's own page and a service that was asked count from the day they were read. Any other
+  listing then has no date, and the link follows the kind.
 - **No line** means the source was not recorded.
 
 The line is the date's only home, so the entry's `[Source date: …]` text goes when the line arrives.
@@ -256,7 +265,8 @@ The first rule that applies decides:
 1. A traveller's own answer, on what they need, want or can do.
 2. A booking the group holds, on what was booked.
 3. The place's own official word.
-4. The newest date. A value with no date loses to one that has a date, and `none-found` is no value.
+4. The newest date, compared as far as both dates go, and of two readings of one page the later. A value
+   with no date loses to one that has a date, `general` loses to any page, and `none-found` is no value.
 5. Otherwise both are shown and a person picks.
 
 If one rule fits both values, use rule 4. The loser is named. Where any newer source says the place is
@@ -277,16 +287,19 @@ Nothing new is kept outside a trip, and no index is stored (`ADR-017`).
 ### 13. Connections to other services
 
 Whatever adds a connection states six things: what it sends; what it brings back; which key it matches on;
-how old an answer may be before it is asked again; what the planner does when it fails; and what it never
-sends. A fact about a place comes back as a Finding with a source line, in a file its card names, so
-Decision 11 ranks it. A failure never stops a plan. No connection sends where the group sleeps, or a
-traveller's name or answers. **Whether a trip's list of places may leave the machine is not decided here.**
+how old an answer may be, counted from the day it was asked, before it is asked again; what the planner does
+when it fails; and what it never sends. A fact about a place comes back as a Finding with a source line, in
+a file the connection names, so Decision 11 ranks it. A failure never stops a plan. No connection sends
+where the group sleeps, or a traveller's name or answers. **Whether a trip's list of places may leave the
+machine is not decided here.**
 
 ### 14. What this replaces, and when
 
-- **`ADR-009` Decision 2, the key table:** Need moves from an id to a natural key, and Journey time and
-  Finding take one, against that Decision's rule. These keys count from acceptance, because no need ever had
-  an id.
+- **`ADR-009` Decision 2, the key table:** Need moves from an id to a natural key, against that Decision's
+  rule. Every other key in it stands. This counts from acceptance, as do Decision 4 and the keys in Decision
+  1's table: no need ever had an id, and a key by itself builds nothing. The files that table calls new come
+  with their writers. A measured journey time has no id either (Decision 4), though that rule, read to the
+  letter, would give it one.
 - **Decision 2.3:** the clause that has the hub give out every place id at its first enumeration, from when
   the script is built.
 - **Decision 3, "three body rules, and only three":** the plan's lines may also end in a hidden note, from
@@ -295,8 +308,9 @@ traveller's name or answers. **Whether a trip's list of places may leave the mac
 - **`ADR-011` § 3, "the prose money line stays, unchanged":** its source date moves to the source line, from
   the same time.
 
-The rest of both records stands. In `reference/data-architecture.md`, §§ 1.1, 2, 3.3, 3.4, 4.4, 4.5, 4.5.1,
-6, 7.6 and 8 to 12 change with the part each describes.
+The rest of both records stands. Whatever else this record decides takes effect when it is built. In
+`reference/data-architecture.md`, §§ 1.1, 2, 3.3, 3.4, 4.4, 4.5, 4.5.1, 6, 7.6 and 8 to 12 change with the
+part each describes.
 
 ### 15. The early test
 
@@ -321,6 +335,9 @@ tried but the notes of Decision 6.
   link today. Until each entry gives one, or says none was found, most pairs reach the hub.
 - **A wrong stay can match.** Where a stay is replaced by one in the same district, letter and words both
   fit until the next replan.
+- **Some wrong joins stay silent.** A hotel and its restaurant with one name and one address are one place
+  until the hub parts them. So are stays that follow each other under one letter with the same name and no
+  address.
 - **Undoing it is cheap.** The notes, the register and the wishes files can be deleted. Source lines stay.
 
 **What stays open:** an id that finds one place in every trip; what fills Outcome, and what a finished trip

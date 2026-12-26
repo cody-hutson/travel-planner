@@ -20,7 +20,8 @@ lands `Proposed`: nothing in it counts until it is accepted. What it decides:
 - **A script will join two mentions of a place only on strong evidence:** the same id, the same map-service id,
   or the same name and address. The planner decides the rest. It takes an event that gives only a name to be the
   one place of that name, unless its town, hours or day speak against it. Where it cannot tell, you see both.
-- **A new place to sleep will never take over the old one's id,** even where it takes over the same letter.
+- **A new place to sleep will get its own id,** even where it takes over the old one's letter, as long as its name
+  or address differs.
 - **The plan will carry ids that nobody reading it sees.** They stand in hidden notes at the end of a line, which
   only the raw file shows. None stands in the plan's own text, and none reaches the page.
 - **A wish will keep its id when it is reworded,** if you say that it is the same wish. You will type nothing new
@@ -48,12 +49,13 @@ fixed beforehand.
 
 **The honest limits.** None of this is built. The test is weak evidence: one small invented trip, a count that was
 widened before the last round, and writing compared in the last round only. Only the hidden notes were tried, not
-the script or the new files. The script will settle little at first, because most research entries hold no address
+the script or the new files. A hotel and its restaurant with one name and one address will count as one place until
+the planner parts them. The script will settle little at first, because most research entries hold no address
 yet. How the plan's line for a booked train between two stays finds its booking is left open. Whether a trip's list
 of places may be sent to another service is not decided.
 
-**Size fence.** Read against `v0.98.0`, no standing row moves, and one is new. The record is 20,772 bytes, over the
-20,000-byte floor its class declares, so it takes a row of 22,850: its size and the ten percent of headroom.
+**Size fence.** Read against `v0.98.0`, no standing row moves, and one is new. The record is 22,577 bytes, over the
+20,000-byte floor its class declares, so it takes a row of 24,835: its size and the ten percent of headroom.
 `reference/adr/README.md` stands at 32,348 bytes, beneath its row of 34,313.
 
 ## [0.98.0] — 2026-12-25 — Passport answers leave the file the planning agents read, and erasure reaches them on archived trips too
