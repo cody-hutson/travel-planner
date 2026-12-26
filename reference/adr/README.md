@@ -269,7 +269,7 @@ so each group stays in number order.
 | [ADR-054](ADR-054-a-roster-row-names-what-its-agent-writes.md) | A roster row names what its agent writes — the enrichment row's `Output File` cell names the presence file, superseding ADR-028 Decision 4 in part | Accepted |
 | [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md) | Where a trip's shape is chosen — a step of its own before the plan, settled once four facts are stated | Accepted |
 | [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) | A trip can hold several stays, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 and ADR-022 D2.2 in part | Accepted |
-| [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) | A rebuild keeps a stand-in until the organizer ends it, or the traveller states the same need or a desire of their own | Proposed |
+| [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) | A rebuild keeps a stand-in until the organizer ends it, or the traveller states the same need or a desire of their own | Accepted |
 
 ### The published site and the publish path
 
