@@ -3,6 +3,61 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.99.0] — 2026-12-26 — What each trip record is, and how records join, is decided
+
+**This release lands one decision record and builds nothing.** No command, agent, install step or check
+changes. Your trips are planned after this release as they were before it.
+
+`reference/adr/ADR-070-what-each-trip-record-is-and-how-records-join.md` decides what each thing in a trip's
+files is, and how a script can tell when a line in the plan and a line in the research mean the same dinner. It
+lands `Proposed`: nothing in it counts until it is accepted. What it decides:
+
+- **Every kind of record will have a stated key, and all but one a stated home:** nothing records yet how an
+  event went. One table in the decision lists them, from an event and a place to a wish and a need, with who
+  writes each and who reads it.
+- **A script will give out place ids before the plan is written,** in a file of its own. Today the ids come
+  after the research, and a research entry often never gets one.
+- **A script will join two mentions of a place only on strong evidence:** the same id, the same map-service id,
+  or the same name and address. The planner decides the rest. It takes an event that gives only a name to be the
+  one place of that name, unless its town, hours or day speak against it. Where it cannot tell, you see both.
+- **A new place to sleep will get its own id,** even where it takes over the old one's letter, as long as its name
+  or address differs.
+- **The plan will carry ids that nobody reading it sees.** They stand in hidden notes at the end of a line, which
+  only the raw file shows. None stands in the plan's own text, and none reaches the page.
+- **A wish will keep its id when it is reworded,** if you say that it is the same wish. You will type nothing new
+  in a form.
+- **A looked-up fact will have a place to say where it came from and when.** One that does not say counts as not
+  recorded. The decision also says which value counts when two disagree. A traveller's own answer on what they
+  need or want comes first, then a booking.
+- **Nobody will be asked a second time to approve a plan that has not changed.** Ids arrive the next time a plan
+  is rewritten anyway.
+
+**The hidden notes were tried before the record was put forward, and the first two tries failed.** In each round
+the planner wrote one invented trip's plan three times with the notes, and a script counted them against a list
+fixed beforehand.
+
+- **Round one:** one plan showed the reader three place ids, in a question about whether two mentions were one
+  place. The record now says that no id stands in the plan's text.
+- **Round two:** one note had a taxi leave from the bakery, where the plan had people standing. The list expected
+  the lodging, because the journey's time was measured from there. Nothing said which of the two a note gives. It
+  now gives where people set off and arrive.
+- **Round three:** every note owed was right in all three plans, and no id was in sight. Before this round the
+  count was widened to accept a journey told by way of another stop. No plan of this round needed that, and round
+  two's failed plan passes by the wider count. An AI reader who was not told which plans had the notes compared
+  them with three written without. The plans with notes had all stood on the same side, so a second AI reader got
+  each pair swapped. Neither rated a plan with the notes worse.
+
+**The honest limits.** None of this is built. The test is weak evidence: one small invented trip, a count that was
+widened before the last round, and writing compared in the last round only. Only the hidden notes were tried, not
+the script or the new files. A hotel and its restaurant with one name and one address will count as one place until
+the planner parts them. The script will settle little at first, because most research entries hold no address
+yet. How the plan's line for a booked train between two stays finds its booking is left open. Whether a trip's list
+of places may be sent to another service is not decided.
+
+**Size fence.** Read against `v0.98.0`, no standing row moves, and one is new. The record is 22,577 bytes, over the
+20,000-byte floor its class declares, so it takes a row of 24,835: its size and the ten percent of headroom.
+`reference/adr/README.md` stands at 32,348 bytes, beneath its row of 34,313.
+
 ## [0.98.0] — 2026-12-25 — Passport answers leave the file the planning agents read, and erasure reaches them on archived trips too
 
 **A traveller's passport answer now stands in a file kept for you.** What passport each traveller holds, and
