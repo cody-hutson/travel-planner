@@ -158,10 +158,10 @@ class, and nothing would then tell a reader which surface to check.
 
 **What that costs, stated rather than deferred.** These door-to-door durations are the
 highest-value join this class has — `agents/03-scheduling.md` § *Transit Cost & Routing
-Signal* reads them numerically — and they carry no key, so a consumer matches on the
-stop pair **as written**, with exactly the display-string fragility the venue key exists
-to escape. Assigning a key there is an identity decision for a later ADR, not a
-body-shape rule; until one is taken the matrix is written as its prompt writes it today.
+Signal* reads them numerically — and they carry no id. `ADR-070` Decision 4 settles it: a
+row is found by its two ends and mode, with its date and people where given. A consumer
+matches the ends **as written**, with exactly the display-string fragility the venue key
+exists to escape.
 
 ### Daily Navigation
 

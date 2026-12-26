@@ -205,8 +205,9 @@ structure-over-judgment failure this architecture exists to prevent.
 
 ## 2. The Entity Model
 
-Twelve entities. The attributes listed are the identity-bearing and relationship-bearing ones; the full
-field set per class lives in that class's own schema.
+Twelve entities; `ADR-070` Decision 1 adds five, each with its key: Stay, Journey time, Candidate,
+Destination and Outcome. The attributes listed are the identity-bearing and relationship-bearing ones;
+the full field set per class lives in that class's own schema.
 
 | Entity | Identity | Key attributes | Relationships (with cardinality) |
 |---|---|---|---|
@@ -214,7 +215,7 @@ field set per class lives in that class's own schema.
 | **Traveler** | **natural — normalized name** (§ 3.2) | `name`, `window-basis`, presence facets | Traveler 1—N Need · 1—N Desire · N—1 Origin · N—M Day (presence) |
 | **Person** | **surrogate — `psn-<token>`, opaque, borne in the filename** (§ 3.2 note) | `display-name` (the H1), the durable `PERSON` and `DEFAULT` facets, `merged-into` | Person N—M Trip (through Traveler) · 1—N Need · **N—0..1 Person** (`merged-into`, a merge stub; depth pinned at 1) |
 | **Group** | **surrogate — `grp-<token>`, opaque, borne in the filename** (§ 3.4) | `display-name` (the H1) | **Group N—M Person** (membership, one-directional — no back-reference on Person) |
-| **Need** | surrogate, traveler- or person-scoped | `category` (closed enum), `specific`, `applies-to` | Need N—1 (Traveler \| Person) · **N—1 Constraint** (the `Applies to` link) |
+| **Need** | natural — traveler or person, category and words | `category` (closed enum), `specific`, `applies-to` | Need N—1 (Traveler \| Person) · **N—1 Constraint** (the `Applies to` link) |
 | **Desire** | surrogate, traveler-scoped | `priority-tier`, `recurrence`, `theme-tags` | Desire N—1 Traveler · N—M Desire (overlap signal) |
 | **Constraint** | **natural — the constraint name** | `name`, `description`, `applies-to[]`, `time-blocks` | Constraint 1—N Need · N—M Traveler |
 | **Event** | **surrogate — `evt-<token>`, opaque, day-independent** | `status` (4-enum), `requires-booking` | Event N—1 Day · N—1 Venue · N—0..1 Event (`option` → primary) |
@@ -392,11 +393,13 @@ entry.
 
 ### 3.4 The full assignment
 
-**Surrogate:** Event, Venue, Need, Desire, Leg, Person (`psn-<token>`), Group (`grp-<token>`).
-**Natural:** Trip (slug), Traveler (normalized name), Constraint (name), Day (ISO date), Origin (letter).
+**Surrogate:** Event, Venue, Desire, Leg, Person (`psn-<token>`), Group (`grp-<token>`).
+**Natural:** Trip (slug), Traveler (normalized name), Constraint (name), Day (ISO date), Origin (letter),
+Need (category and words).
 
-The rule splits the entity set **seven surrogate / five natural**. It does not rubber-stamp one answer,
-and it reproduces every precedent the engine already runs on.
+The rule by itself splits § 2's twelve **seven surrogate / five natural**. `ADR-070` moves Need across
+against it, and the records it adds take the keys its Decision 1 gives. The rule does not rubber-stamp
+one answer, and it reproduces every precedent the engine already runs on.
 
 **Person takes the surrogate branch and Traveler keeps the natural one, from the same rule.** The
 engine creates the person *record* — it does not exist until the store is asked for one — so limb 1
@@ -648,15 +651,15 @@ read as an omission a later slice may close; this is the decision instead.
 
 - **A secondary table inside a fence-form class carries no marker.** The form is assigned per
   **class**, and it attaches to that class's **entries** — not to every table the artifact happens to
-  hold. The live case is C9's *Point-to-Point Transit Matrix*: its rows are legs, but it is a derived
+  hold. The live case is C9's *Point-to-Point Transit Matrix*: its rows are measured times, and it is a derived
   cost table sitting beneath the class's prose-shaped stream entries, which already carry the fenced
   form. Giving one class both forms would make the marker a property of a surface rather than of a
   class, and nothing would then tell a reader which surface to check. **What it costs, stated rather
   than deferred:** those door-to-door durations are read numerically by `agents/03-scheduling.md`
   § *Transit Cost & Routing Signal*, which makes them the highest-value join the class has, and they
-  carry no key — a consumer matches on the leg's stop pair as written, with the display-string
-  fragility § 3.3 measured. Assigning a key there is an identity decision for a later ADR, not a
-  body-shape rule; until one is taken, the matrix is written exactly as its prompt writes it today.
+  carry no id. `ADR-070` Decision 4 settles it: a row is found by its two ends and mode, with its date
+  and people where given. A consumer matches the ends as written, with the display-string fragility
+  § 3.3 measured.
 - **C15 and C16 carry no marker, because they hold no entries of their own.** § 9 gives them an
   identity target — events by `evt-<token>`, venues by `ven-<token>` — and each of those is a
   **reference** to an entity another class masters: the Event by C13, the Venue by C11 under the
@@ -1823,7 +1826,7 @@ ADR wins on the decision, this document wins on the shape.
 | Decision | Recorded where |
 |---|---|
 | **Document topology** — a new engine-wide document above a narrowed-in-place `reference/data-model.md` | § *What This Document Governs*; the alternative was rejected because engine-wide scope necessarily rewrites `reference/data-model.md`'s scope declaration, which shifts line anchors cited from three other files |
-| **Identity rule** — origin-of-identity × natural-candidate stability, five surrogate / five natural | § 3 |
+| **Identity rule** — origin-of-identity × natural-candidate stability | § 3 |
 | **Frontmatter/body boundary** — the three-question test | § 4.2 |
 | **Publishability** — artifact class **and** field classification, composing by **union** | § 5 |
 | **Schema versioning** — monotonic integer plus one stated tolerant-read rule carrying a write-stop | § 7 |

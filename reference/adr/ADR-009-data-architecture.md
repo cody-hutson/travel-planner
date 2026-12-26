@@ -181,6 +181,10 @@
   public page* where it reads *never rendered*. The sentence is retained as decided, with an inline
   marker. The rest of Decision 4 stands, its *union, never by override* clause and 4.1's `bound`
   sentence included.
+  **Decision 2, superseded in part (2026-12-26, Saturday)** by [the trip-record
+  record](ADR-070-what-each-trip-record-is-and-how-records-join.md) § *Decision* 5, as far as its key
+  table gives Need a surrogate key: a need is found by its traveller, its category and its words. The
+  table is retained as decided, with an inline marker. The rest of Decision 2 stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #275, under the engine-wide data-architecture epic #273. Records the six decisions
   settled by the specification slice #274 and consumed by #276–#288. Records the disposition of #156
@@ -395,6 +399,9 @@ Two limbs. Both must hold for the natural branch. The rule is applied at the **e
 |---|---|
 | **Surrogate** | Event (`evt-<token>`), Venue (`ven-<token>`), Need (traveler-scoped), Desire (traveler-scoped), Leg |
 | **Natural** | Trip (directory slug), Traveler (normalized name), Constraint (constraint name), Day (ISO date), Origin (origin letter) |
+
+*(Superseded in part (2026-12-26, Saturday) by [ADR-070](ADR-070-what-each-trip-record-is-and-how-records-join.md)
+§ *Decision* 5, as far as the table gives Need a surrogate key.)*
 
 That the rule splits the set rather than answering one way for everything is the evidence that it is a
 rule.
@@ -859,3 +866,10 @@ effect with the first change after which an IDEATION build renders the destinati
 is the release that carries this entry, as the ninth amendment's account said it would. The `Status:`
 line records it; the sentence stands retained with its marker; and the ninth amendment's pointer at
 4.1's `bound` sentence stands, the shortlist being the first of the three members it names to land.
+
+**Amendment (2026-12-26, Saturday) — *Decision* 2: Need's key, superseded in part by `ADR-070` § *Decision* 5;
+no decision of this record changes.** [The trip-record
+record](ADR-070-what-each-trip-record-is-and-how-records-join.md) finds a need by its traveller, its
+category and its words. No need was ever given an id, so the supersession takes effect with that
+record. The `Status:` line records it, and the table stands retained with its marker. That record's changes
+to Decision 2.3 and Decision 3 take effect when they are built, and are not recorded here.
