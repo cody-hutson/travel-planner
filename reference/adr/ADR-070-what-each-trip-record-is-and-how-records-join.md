@@ -1,6 +1,6 @@
 # ADR-070: What each trip record is, which key finds it, and how records join, superseding ADR-009 Decisions 2 and 3 in part
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-26)
 - **Deciders:** repo maintainer
 - **Driving work:** #2973, under #2972, in the *What each trip record is, and how records join, is decided*
   milestone.

@@ -247,7 +247,7 @@ so each group stays in number order.
 | ADR | Title | Status |
 |-----|-------|--------|
 | [ADR-009](ADR-009-data-architecture.md) | Data architecture — entity identity, serialization, publishability, topology, schema evolution | Accepted |
-| [ADR-070](ADR-070-what-each-trip-record-is-and-how-records-join.md) | What each trip record is, which key finds it, and how records join, superseding ADR-009 Decisions 2 and 3 in part | Proposed |
+| [ADR-070](ADR-070-what-each-trip-record-is-and-how-records-join.md) | What each trip record is, which key finds it, and how records join, superseding ADR-009 Decisions 2 and 3 in part | Accepted |
 
 ### Commands, installation and the trip lifecycle
 
