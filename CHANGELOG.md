@@ -38,10 +38,12 @@ limiting the plan until you say so.
 
 **Erasing a person now reaches their passport answer on an archived trip too.** Their passport and
 documents lines used to stay in that trip's traveller model. `/trip-record erase` now blanks them there,
-and in the new documents file. It also blanks parts of `outputs/validation-report.md`, each of them whole:
-its section on travel restrictions, its findings about their papers, and each part with a word such as
-*passport* or *visa*, unless that part names only somebody else. It does this on active and archived trips
-alike.
+and in the new documents file. It also blanks some parts of `outputs/validation-report.md`, each of them
+whole. Among them are what stands under *Travel Restrictions & Advisories*, each part with a word such as
+*passport* or *visa*, and each finding about papers that names them, with the fixes listed for it. A part
+that names another traveller and not them stays, unless it is a fix for a finding that went. Outside that
+section, a weaker word such as *nationals of* takes a part only where the part names them. The receipt names
+every part left that has any of these words. All this is the same on active and archived trips.
 
 - **The needs in the traveller model stay, without the name.** The plan was built on them. On a trip that is
   still active, a need that stood only in the person's saved record goes with that record at the next
