@@ -1,6 +1,6 @@
 # ADR-069: A rebuild keeps a stand-in — what the organizer gave for a traveller stays in the traveller model until the organizer ends it, or the traveller states the same need or a desire of their own, and every rebuild says what it kept and what it ended, superseding ADR-061 Decision 4 in part
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-25)
 - **Deciders:** repo maintainer
 - **Driving work:** #2725, in the *Passport answers leave the file the planning agents read, and
   erasing a person reaches them on every trip* milestone.
