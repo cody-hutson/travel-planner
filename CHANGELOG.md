@@ -38,9 +38,10 @@ limiting the plan until you say so.
 
 **Erasing a person now reaches their passport answer on an archived trip too.** Their passport and
 documents lines used to stay in that trip's traveller model. `/trip-record erase` now blanks them there,
-and in the new documents file. It also blanks the blocks of `outputs/validation-report.md` that may tell
-of their passport and its findings about their papers, each of them whole, whoever else it speaks of. It
-does this on active and archived trips alike.
+and in the new documents file. It also blanks parts of `outputs/validation-report.md`, each of them whole:
+its section on travel restrictions, its findings about their papers, and each part with a word such as
+*passport* or *visa*, unless that part names only somebody else. It does this on active and archived trips
+alike.
 
 - **The needs in the traveller model stay, without the name.** The plan was built on them. On a trip that is
   still active, a need that stood only in the person's saved record goes with that record at the next
@@ -54,20 +55,22 @@ does this on active and archived trips alike.
   as done.
 - **It changes nothing on a trip where it cannot tell whose entry is whose,** as where two people have one
   name. It says so, and what to put right first.
-- **The receipt lists places for you to read.** An answer can also stand in words of your own, in the
-  trip's `Visa / entry` line, its log or its notes, or in a part of the validation report about something
-  else, and the erasure does not take it out of those. The receipt lists every part of that report that
-  names the person and was left. Where it blanked a finding, it also lists the report's fixes and its list
-  of what a person has to check, which can repeat that finding without a name. A second copy that
-  a synced folder made of a file, such as `traveler-documents 2.md`, is named where their name stands in
-  it, and not changed. Where the person never sent a form for this trip, the receipt says that a saved
-  record of theirs, if there is one, was not touched, and which command erases it.
+- **The receipt lists places for you to read.** The erasure does not take an answer out of the trip's
+  `Visa / entry` line, its log, its notes or its plan. One can also stay in the rest of the validation
+  report, and on any line of the traveller model that is not a passport or documents line. In the report
+  and the model, the receipt lists each line left that has their name or a passport word. It leaves out
+  what stands about somebody else under that person's own heading in the model. It also tells you to read
+  the whole report. In the trip's other files it reads only the lines that name the person, and says so. A
+  second copy that a synced folder made of a file, such as `traveler-documents 2.md`, is named where their
+  name stands in it, and not changed. Where the person never sent a form for this trip, the receipt says
+  that a saved record of theirs, if there is one, was not touched, and which command erases it.
 - **If you erased somebody from an archived trip with an earlier version,** look in that trip's
   `outputs/traveler-model.md` under the heading that says `[ERASED]`. A `Passport:` or `Documents:` line
   there can still hold their answer. Delete the text after the colon, and any line under it that goes on
-  with it. The trip's `outputs/validation-report.md` can still tell of it too. Take such lines out by
-  hand: under *Travel Restrictions & Advisories*, in each finding about papers, in the two lists above, and
-  beside a word such as *passport*, *visa* or *citizen*. Running the erasure again changes nothing there.
+  with it. The trip's `outputs/validation-report.md` can still tell of it too. Read the whole of it and
+  take such lines out by hand. Begin under *Travel Restrictions & Advisories*, in each finding about papers,
+  and beside a word such as *passport*, *visa* or *citizen*. Running the erasure again changes nothing
+  there.
 
 **After upgrading, each active trip that already has a traveller model stops once.** Run
 `/trip-record travelers` on it. The first rebuild writes nothing yet. It shows what you gave for somebody
