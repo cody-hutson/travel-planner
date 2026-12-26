@@ -3,6 +3,52 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.99.0] — 2026-12-26 — What each trip record is, and how records join, is decided
+
+**This release lands one decision record and builds nothing.** No command, agent, install step or check
+changes. Your trips are planned after this release as they were before it.
+
+`reference/adr/ADR-070-what-each-trip-record-is-and-how-records-join.md` decides what each thing in a trip's
+files is, and how a script can tell when a line in the plan and a line in the research mean the same dinner. It
+lands `Proposed`. What it decides:
+
+- **Every record will have one key and one file.** One table in the record lists them, from an event and a
+  place to a wish and a need, with who writes each and who reads it.
+- **A script will give out place ids before the plan is written,** in a file of its own. Today the ids come
+  after the research, and a research entry often never gets one.
+- **Two mentions of a place will be joined only on strong evidence:** the same id, the same map-service id, or
+  the same name and address. Where a script cannot tell, the planner decides. Where it cannot tell either, you
+  see both.
+- **The plan will carry ids you never see.** They stand in hidden notes at the end of a line. None stands in the
+  plan's own text, and none reaches the page.
+- **A wish will keep its id when it is reworded,** if you say that it is the same wish. You will type nothing new
+  in a form.
+- **A looked-up fact will say where it came from and when.** The record also says which value counts when two
+  disagree. A traveller's own answer on what they need or want comes first, then a booking.
+- **Nobody will be asked a second time to approve a plan that has not changed.** Ids arrive the next time a plan
+  is rewritten anyway.
+
+**The hidden notes were tried before the record was put forward, and the first two tries failed.** In each round
+the planner wrote one invented trip's plan three times with the notes, and a script counted them against a list
+fixed beforehand.
+
+- **Round one:** one plan showed the reader three place ids, in a question about whether two mentions were one
+  place. The record now says that no id stands in the plan's text.
+- **Round two:** one plan's note had a taxi leave from the bakery where people were, and the list had it leave
+  from the lodging its time was measured from. Nothing said which is right. The record now says that a note gives
+  where people set off and arrive.
+- **Round three:** every note owed was right in all three plans, and no id was in sight. A reader who did not
+  know which plans had the notes compared them with three written without. A second reader did the same with each
+  pair swapped, because the notes had fallen on the same side every time. Neither rated a plan with the notes
+  worse.
+
+**The honest limits.** None of this is built. The test is weak evidence: one small invented trip, and the writing was
+compared in the last round only. The script will settle little at first, because most research entries hold no
+address yet. Whether a trip's list of places may be sent to another service is not decided.
+
+**Size fence.** Read against `v0.98.0`, no row moves. The record carries none: at 19,868 bytes it stands beneath
+the 20,000-byte on-demand floor. `reference/adr/README.md` stands at 32,348 bytes, beneath its row of 34,313.
+
 ## [0.98.0] — 2026-12-25 — Passport answers leave the file the planning agents read, and erasure reaches them on archived trips too
 
 **A traveller's passport answer now stands in a file kept for you.** What passport each traveller holds, and
