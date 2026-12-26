@@ -3,7 +3,7 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [0.98.0] — 2026-12-25 — Passport answers leave the file the planning agents read, and erasing a person reaches archived trips too
+## [0.98.0] — 2026-12-25 — Passport answers leave the file the planning agents read, and erasure reaches them on archived trips too
 
 **A traveller's passport answer now stands in a file kept for you.** What passport each traveller holds, and
 the papers they need, used to stand in `outputs/traveler-model.md`, which the planning agents read. A
@@ -22,8 +22,8 @@ or a nationality.
 - **The step searches the web** with the passport's country, the place the traveller sets out from and the
   destination. It is told to put no name and no date in a search.
 - **On a trip that never leaves the country a traveller sets out from,** they are not chased for a passport:
-  an answer that is empty, out of date or `none` is not listed as something to do. Somebody who comes from
-  abroad still hears about theirs.
+  an answer that is empty, out of date or `none` is not listed as something to do. You still hear about
+  somebody who comes from abroad.
 - **If a rebuild writes nothing, the plan stops** and says what was not taken in. It used to go on with the
   older file.
 
@@ -38,34 +38,32 @@ limiting the plan until you say so.
 
 **Erasing a person now reaches their passport answer on an archived trip too.** Their passport and
 documents lines used to stay in that trip's traveller model. `/trip-record erase` now blanks them there,
-and in the new documents file. It also blanks some parts of `outputs/validation-report.md`, each of them
-whole. Among them are what stands under *Travel Restrictions & Advisories*, each part with a word such as
-*passport* or *visa*, and each finding about papers that names them, with the fixes listed for it. A part
-that names another traveller and not them stays, unless it is a fix for a finding that went. Outside that
-section, a weaker word such as *nationals of* takes a part only where the part names them. The receipt names
-every part left that has any of these words. All this is the same on active and archived trips.
+and in the new documents file. It also blanks parts of `outputs/validation-report.md` that can quote a
+passport answer. Each part it blanks goes whole, with whatever else it says, and the receipt names it. It
+cannot find every such part, so read the rest of the report too. All this is the same on active and
+archived trips.
 
 - **The needs in the traveller model stay, without the name.** The plan was built on them. On a trip that is
   still active, a need that stood only in the person's saved record goes with that record at the next
   rebuild.
-- **A line labelled just `Passport:` or `Documents:` is blanked wherever it stands,** among somebody's needs
-  too. The list you see before anything is erased says where each one is. If one is a need, stop there, word
-  it without that label and run the erasure again.
+- **A line of theirs labelled just `Passport:` or `Documents:` is blanked,** among their needs too. The list
+  you see before anything is erased says where each one is. If one is a need, stop there, word it without
+  that label and run the erasure again.
 - **A file that was only moved is not called erased.** Where your computer refuses to delete a file or moves
   it to the Trash, the receipt opens by saying that the erasure is not finished. It names the file, says
-  that it still holds what it held, and gives the one step left. In 0.95.0 such an erasure could be reported
+  that it still holds what it held, and gives the one step left. Before, such an erasure could be reported
   as done.
 - **It changes nothing on a trip where it cannot tell whose entry is whose,** as where two people have one
   name. It says so, and what to put right first.
 - **The receipt lists places for you to read.** The erasure does not take an answer out of the trip's
   `Visa / entry` line, its log, its notes or its plan. One can also stay in the rest of the validation
-  report, and on any line of the traveller model that is not a passport or documents line. In the report
-  and the model, the receipt lists each line left that has their name or a passport word. It leaves out
-  what stands about somebody else under that person's own heading in the model. It also tells you to read
-  the whole report. In the trip's other files it reads only the lines that name the person, and says so. A
+  report, and on any line of the traveller model that is not a passport or documents line. In the report and
+  the model, the receipt lists each line left that has their name or a passport word. Under another
+  traveller's own heading in the model it lists only a line that has both. It also tells you to read the
+  whole report. In the trip's other files it reads only the lines that name the person, and says so. A
   second copy that a synced folder made of a file, such as `traveler-documents 2.md`, is named where their
-  name stands in it, and not changed. Where the person never sent a form for this trip, the receipt says
-  that a saved record of theirs, if there is one, was not touched, and which command erases it.
+  name stands in it, and not changed. Where the trip names no saved record of theirs, this erasure leaves
+  any they have as it is, and `/trip-record erase <person-id>` erases it.
 - **If you erased somebody from an archived trip with an earlier version,** look in that trip's
   `outputs/traveler-model.md` under the heading that says `[ERASED]`. A `Passport:` or `Documents:` line
   there can still hold their answer. Delete the text after the colon, and any line under it that goes on
@@ -120,8 +118,8 @@ For maintainers: `reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md` is new, a
 say how their writer now comes by the travellers' answers. Three size limits changed.
 `reference/data-model.md` goes to 271,190: it now says which answers are kept out of the shared model, and
 where a passport answer, its findings and a stand-in stand instead. `skills/trip-record/SKILL.md` goes to
-579,236: `/trip-record travelers` now says, for each verb that runs it, how an older model stops once and
-what a rebuild that wrote nothing means. `ADR-014` reached the size at which a file gets a row, and has one.
+579,236, mostly for the erasure; `/trip-record travelers` now also says how an older model stops once.
+`ADR-014` reached the size at which a file gets a row, and has one.
 
 ## [0.97.0] — 2026-12-25 — What each check catches and costs is measured, and how to make them faster is decided
 
