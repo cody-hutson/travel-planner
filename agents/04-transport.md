@@ -578,8 +578,8 @@ around it rather than through it. A flagged leg is not automatically the wrong
 leg; it is the leg the routing must respect the group's need on.
 
 **This table carries no entry marker, and the omission is deliberate.** Its rows are
-legs, but it is table-shaped, and `reference/data-architecture.md` → "Body-shape
-rules" assigns this class the fenced form on the ground that its entries are
+measured times between two stops, called legs here, and hold no `leg-` id. It is
+table-shaped, and `reference/data-architecture.md` → "Body-shape rules" assigns this class the fenced form on the ground that its entries are
 prose-shaped — recording in the same table that a fenced block per row *"would
 restructure a table for no gain"*. The declared-key-column form it describes for
 table-shaped entries is assigned to other classes, not to this one. So write the
