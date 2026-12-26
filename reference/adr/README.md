@@ -212,6 +212,7 @@ record until the change that lands the held one.
 067       ADR-067-a-trip-can-hold-several-stays.md
 068       ADR-068-how-ci-gets-faster.md
 069       ADR-069-a-rebuild-keeps-a-stand-in.md
+070       ADR-070-what-each-trip-record-is-and-how-records-join.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
