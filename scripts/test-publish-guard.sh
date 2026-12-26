@@ -1894,9 +1894,9 @@ fi
 # the fence name, the heading, any row or any artifact-scope literal.
 l10dn="$(_guard_declared_rows | awk 'NF { c++ } END { print c + 0 }')"
 l10dq="$(_guard_declared_rows | awk -v m="$_GUARD_DECL_ARTIFACT_MODEL" -v p="$_GUARD_DECL_ARTIFACT_PROFILE" \
-                                   -v r="$_GUARD_DECL_ARTIFACT_PERSON" '
+                                   -v r="$_GUARD_DECL_ARTIFACT_PERSON" -v d="$_GUARD_DECL_ARTIFACT_DOCS" '
     ($1 == "entry" && $3 == m) || ($1 == "field" && $3 == m) || ($1 == "field" && $3 == p) ||
-    ($1 == "field" && $3 == r) { c++ }
+    ($1 == "field" && $3 == r) || ($1 == "field" && $3 == d) { c++ }
     END { print c + 0 }')"
 if [ "$l10dn" -gt 0 ] && [ "$l10dq" -eq "$l10dn" ] && [ "$l9b" -eq 0 ]; then
   PASS "L10d: every one of the $l10dn shipped declaration rows names a (limb, artifact-scope) pair this guard actually queries — the fence and the evaluator have not been separated"
@@ -1923,7 +1923,7 @@ l10ectl="$(awk 'NF { c++ } END { print c + 0 }' <<<"$l10esel")"
 # non-empty output. A mis-aimed reader yielding, say, section headings satisfies
 # l10ectl > 0 and reports zero tombstone hits, so this arm would pass green over
 # entirely the wrong population — the same count-is-not-a-set fault this suite has
-# booked elsewhere. Passport is asserted because it is a shipped selector on all three
+# booked elsewhere. Passport is asserted because it is a shipped selector on all four
 # artifact scopes: if the reader is aimed correctly it is present, and if it is aimed
 # anywhere else it is not.
 l10ehit="$(grep -cFx "Passport" <<<"$l10esel" || true)"
@@ -2532,8 +2532,8 @@ fi
 # freshness comparison can fire and an abort is attributable to the class alone.
 l16_rows="$(_guard_declared_rows)"
 l16_n="$(awk 'NF { c++ } END { print c + 0 }' <<<"$l16_rows")"
-l16_q="$(awk -v m="$_GUARD_DECL_ARTIFACT_MODEL" -v p="$_GUARD_DECL_ARTIFACT_PROFILE" -v r="$_GUARD_DECL_ARTIFACT_PERSON" '
-    ($1 == "entry" && $3 == m) || ($1 == "field" && ($3 == m || $3 == p || $3 == r)) { print }' <<<"$l16_rows")"
+l16_q="$(awk -v m="$_GUARD_DECL_ARTIFACT_MODEL" -v p="$_GUARD_DECL_ARTIFACT_PROFILE" -v r="$_GUARD_DECL_ARTIFACT_PERSON" -v d="$_GUARD_DECL_ARTIFACT_DOCS" '
+    ($1 == "entry" && $3 == m) || ($1 == "field" && ($3 == m || $3 == p || $3 == r || $3 == d)) { print }' <<<"$l16_rows")"
 l16_nq="$(awk 'NF { c++ } END { print c + 0 }' <<<"$l16_q")"
 l16_np="$(awk 'NF && !s[$1 " " $3]++ { c++ } END { print c + 0 }' <<<"$l16_q")"
 if [ "$l16_n" -ge 1 ] && [ "$l16_np" -ge 1 ]; then
@@ -2572,6 +2572,9 @@ while read -r l16_limb l16_sel l16_scope l16_rule; do
       printf -- '---\nartifact: %s\nschema-version: 1\ntrip: zq-2001\nwriter: human\nlifecycle: persist-mutable\nprovenance: human\npublish: internal\n%s: psn-a1b2\n---\n\n# Rowan\n\n## Getting there & back\n- **Leaving from:** Central Station\n' "$_GUARD_DECL_ARTIFACT_PROFILE" "$_GUARD_REF_KEY" > "$L16T/travelers/rowan.md"
       printf -- '---\nartifact: %s\nschema-version: 1\ntrip: cross-trip\nwriter: human\nlifecycle: persist-mutable\nprovenance: human\npublish: internal-hard\n---\n\n# Rowan\n\n## Getting there & back\n- **%s:** %s\n' "$_GUARD_DECL_ARTIFACT_PERSON" "$l16_sel" "$l16_val" > "$L16T/$_GUARD_PERSON_STORE/psn-a1b2.md"
       touch -t 202601011000 "$L16T/travelers/rowan.md" "$L16T/$_GUARD_PERSON_STORE/psn-a1b2.md" ;;
+    "field:$_GUARD_DECL_ARTIFACT_DOCS")
+      printf '# Traveler Model [DERIVED]\n\n## Rowan\n- Interests: markets, museums\n' > "$L16T/outputs/traveler-model.md"
+      printf '# Traveller Documents [DERIVED]\n\n## Rowan\n- **%s:** %s\n' "$l16_sel" "$l16_val" > "$L16T/$_GUARD_DECL_ARTIFACT_DOCS" ;;
     *) l16_built=0 ;;
   esac
   if [ "$l16_built" -ne 1 ]; then
@@ -27561,6 +27564,52 @@ l19l_assert() {
 }
 l19l_assert "L19l"
 
+# ── L19doc — the documents file as a value source (ADR-061 Decision 2; #2795). It is a declared scope like any
+# other, so a value that file alone holds stops, in every file the build reads, and is never echoed; a trip with
+# none is every archived trip and every one last reconciled before that decision, and passes as it did, the file
+# named among those not on file; an empty one passes; and one that is there and cannot be read stops both checks.
+L19_DOCS="${_GUARD_DECL_ARTIFACT_DOCS:-}"
+l19doc_put() { # <trip_dir> -> the documents file: one entry, both values, a stamp and a finding
+  l19_put "$1" "$L19_DOCS" '# Traveller Documents [DERIVED]' '' '## Rowan' "- **${L19S1}:** Ruritania, valid through March 2031" \
+    "- **${L19S2}:** passport have; entry permit obtain · checked 2026-01-05" "- **Finding:** ${L19S1} — HORIZON-UNCONFIRMED; confirm this is still current for this trip."
+}
+l19doc_value_assert() { # <id> <bound artifact>
+  local d; d="$(l19_trip "l19doc-value")"; l19doc_put "$d"
+  l19_put "$d" "$2" '# Notes' '' 'Remember: valid through March 2031 is the date to watch.'
+  l19_assert "$1" "a value only the documents file holds stops the publish in ${2:-?}, naming the file, the line and the selector" "$d" 1 "SOURCE CHECK STOPPED|$2 line 3|${L19S1} value|matched exactly" "Ruritania|March 2031|rowan"
+}
+l19i=0; for l19p in $L19_BOUND; do l19i=$((l19i+1)); l19doc_value_assert "L19doc-value-$l19i" "$l19p"; done
+l19doc_pass_assert() { # <id> <none|empty|quiet>
+  local d ins="Source check:" outs="STOPPED" what="" rc=0; d="$(l19_trip "l19doc-$2")"
+  l19_put "$d" "$L19_MODEL" '# Traveler Model [DERIVED]' '' '## Rowan' '' "- **${L19S1}:** Ruritania, valid through March 2031"
+  l19_b1_clean "$d"
+  case "$2" in
+    none)  what="a trip with no documents file"; ins="$ins|values not on file:|$L19_DOCS" ;;
+    empty) what="a trip whose documents file is empty"; mkdir -p "$d/outputs"; : > "$d/$L19_DOCS"; outs="$outs|$L19_DOCS" ;;
+    quiet) what="a bound file carrying the documents file's stamp and the words of its finding"; l19doc_put "$d"; outs="$outs|$L19_DOCS"
+           l19_put "$d" "$L19B2" '# Itinerary' '' 'Prices checked 2026-01-05. Permits: confirm this is still current for this trip.' ;;
+  esac
+  touch -t 202001010000 "$d/$L19B1"
+  nonpublishable_values "$d" >"$L19W/l19doc.vals" 2>&1 || rc=$?
+  if [ "$rc" -ne 0 ]; then FAIL "$1: $what — the page guard reads the class rc=$rc, want 0: $(head -n 1 "$L19W/l19doc.vals" | cut -c1-200)"
+  else l19_assert "$1" "$what passes the source check, and the page guard reads its class (rc=0)" "$d" 0 "$ins" "$outs"; fi
+}
+for l19c in none empty quiet; do l19doc_pass_assert "L19doc-$l19c" "$l19c"; done
+l19doc_unread_assert() { # <id> <dir|link|nul>
+  local d rc=0; d="$(l19_trip "l19doc-$2")"
+  l19_put "$d" "$L19_MODEL" '# Traveler Model [DERIVED]' '' '## Rowan' '' "- **${L19S1}:** Ruritania, valid through March 2031"
+  l19_b1_clean "$d"
+  case "$2" in
+    dir)  mkdir -p "$d/$L19_DOCS" ;;
+    link) ln -s nowhere-here.md "$d/$L19_DOCS" ;;
+    nul)  l19doc_put "$d"; printf '\0' >> "$d/$L19_DOCS" ;;
+  esac
+  nonpublishable_values "$d" >"$L19W/l19doc.vals" 2>&1 || rc=$?
+  if [ "$rc" -ne 2 ]; then FAIL "$1: the page guard reads a documents file that cannot be read rc=$rc, want 2 — it is there, so its class is UNDETERMINED, not empty"
+  else l19_assert "$1" "a documents file that is there and cannot be read stops the publish by its scope, and the page guard reads the class UNDETERMINED (rc=2)" "$d" 1 "SOURCE CHECK STOPPED|$L19_DOCS is present but cannot be read" "rowan|Ruritania"; fi
+}
+for l19c in dir link nul; do l19doc_unread_assert "L19doc-$l19c" "$l19c"; done
+
 # ── L19m — must-not-fire, R9: each shape on which nonpublishable_values reads UNDETERMINED passes the source
 # check when the bound sources are clean (T1 a profile and no model; T1b nothing; T2 a profile newer than the
 # model; T5 a model with no entry; T6b an empty class with the render newer than the model; T7 a person
@@ -28750,7 +28799,7 @@ for l19c in $L19LINE_CASES; do l19line_assert "L19i-line-$l19c" "$l19c" "$(l19li
 #                             after a front-matter marker resolves, and the record's value is in class
 #   L20-pass                  the controls: no reference a reader could miss, so a determinate class without the value
 #   L20-declared              the tenth declared residual, which both checks read as carrying no reference
-#   L20-label-*               in each of the four places a value is read from, every label form the read takes puts
+#   L20-label-*               in each of the places a value is read from, the documents file included, every label form the read takes puts
 #                             its own number in class, two only the model takes included, and no near miss does
 #   L20-closer                the steps the stop message gives for such a `---`, followed on a file whose reference
 #                             stands below the line named: it is read, and the page showing its value is a hit
@@ -28865,7 +28914,7 @@ l20_lines() { # <selector> <forms|near|model> -> one value-source line per form,
   esac
   while [ "$#" -gt 0 ]; do i=$((i + 1)); printf '%s Ruritania, document no. X%s%02d5827\n' "$1" "$k" "$i"; shift; done
 }
-l20_label_assert() { # <id> <profile|record|model|documents>
+l20_label_assert() { # <id> <profile|record|model|documents|docfile>
   local id="$1" d sel="$L19S1" at="a traveller file" f st="${_GUARD_PERSON_STORE:-people}" rk="${_GUARD_REF_KEY:-person}" rc v miss="" extra="" nf=0 nn=0 want=23
   d="$(l19_trip "l20-label-$2")"; l19_put "$d" "$L19_PROFILE" '---' '---' '# Rowan' '' '- Interests: markets'
   l20_model "$d" '- Interests: markets'; f="$d/$L19_PROFILE"
@@ -28873,6 +28922,7 @@ l20_label_assert() { # <id> <profile|record|model|documents>
     record) at="a person record"; f="$d/$st/psn-a9f4.md"; l19_put "$d" "$L19_PROFILE" '---' "$rk: psn-a9f4" '---' '# Rowan'; l19_put "$d" "$st/psn-a9f4.md" '---' '---' '# Rowan' '' ;;
     model)     at="the model, under its first label"; f="$d/$L19_MODEL"; want=25 ;;
     documents) at="the model, under its second label"; f="$d/$L19_MODEL"; sel="$L19S2"; want=25 ;;
+    docfile) at="the documents file"; f="$d/$L19_DOCS"; l19_put "$d" "$L19_DOCS" '# Traveller Documents [DERIVED]' '' '## Rowan' ;;
   esac
   { l20_lines "$sel" forms; l20_lines "$sel" near; [ "$want" -eq 23 ] || l20_lines "$sel" model; } >> "$f"
   find "$d" -type f -exec touch -t 202001010000 {} +; touch -t 202001020000 "$d/$L19_MODEL"
@@ -28893,7 +28943,7 @@ l20_label_assert() { # <id> <profile|record|model|documents>
     PASS "$id: in $at, all $nf label forms put their value in the page guard's class, and none of $nn near misses does"
   fi
 }
-for l20c in profile record model documents; do l20_label_assert "L20-label-$l20c" "$l20c"; done
+for l20c in profile record model documents docfile; do l20_label_assert "L20-label-$l20c" "$l20c"; done
 
 l20_pages() { # <page that shows the records' value> <page that does not> — both older than the model, so an empty class reads as empty
   local w='The week starts at the market by the harbour, goes on to the old lighthouse, and ends with a slow dinner by the sea.'
@@ -29003,6 +29053,7 @@ l18_mut_assert "L20-bytes-mut" "the byte test taken out of the shared reference 
 l18_mut_assert "L20-label-mut-profile" "the traveller file parsed as written" "l20_m_lab nonpublishable_values pf pfields" l20_label_assert "L20-label-mut-profile" profile
 l18_mut_assert "L20-label-mut-record" "the person record parsed as written" "l20_m_lab nonpublishable_values rfile rfields" l20_label_assert "L20-label-mut-record" record
 l18_mut_assert "L20-label-mut-model" "the model parsed as written" "l20_m_lab nonpublishable_values model mfields" l20_label_assert "L20-label-mut-model" model
+l18_mut_assert "L20-label-mut-docfile" "the documents file parsed as written" "l20_m_lab nonpublishable_values dfile dfields" l20_label_assert "L20-label-mut-docfile" docfile
 l18_mut_assert "L20-page-mut" "the traveller file's reference read by the front-matter reader alone" l20_m_ref l20_page_assert "L20-page-mut"
 l20_m_words() { l18_rewrite "$1" ', with the id alone after the colon, without quotes, brackets or a comment' ''; }
 l18_mut_assert "L20-alone-mut-closer" "the two steps silent on how to write the id" "l20_m_words _guard_closer_steps" l20_alone_assert "L20-alone-mut-closer" closer
@@ -29023,6 +29074,10 @@ l19_m_absent()   { l18_rewrite require_clean_build_sources 'if [ ! -e "$bs_f" ] 
 l19_m_unread()   { l18_rewrite require_clean_build_sources 'if [ ! -f "$bs_f" ] || [ ! -r "$bs_f" ]; then' 'if [ ! -f "$bs_f" ] || [ ! -r "$bs_f" ]; then continue;'; }
 l19_m_classok()  { l18_rewrite _field_class_values 'if [ "$fc_n" -eq 0 ]; then' 'if false; then'; }
 l19_m_unreadnote() { l18_rewrite require_clean_build_sources 'if [ -n "$bs_unread" ]; then' 'if false; then'; }
+l19_m_docrows()  { eval "$(declare -f _guard_declared_rows | sed '1s/^_guard_declared_rows/l19_all_rows/')"
+                   _guard_declared_rows() { l19_all_rows | awk -v S="$L19_DOCS" '$3 != S'; }
+                   _guard_declared_candidates() { _guard_declared_rows | awk 'NF { c++ } END { print c + 0 }'; }; }
+l19_m_docread()  { l18_rewrite nonpublishable_values '[ -n "$dfields" ]' 'false'; }
 l19_m_guardrm()  { s39_srcrw require_publish_guards 'require_clean_build_sources "$1"' ':'; }
 l19_m_r9()       { require_clean_build_sources() { nonpublishable_values "$1" >/dev/null || die "SOURCE CHECK STOPPED — the class read UNDETERMINED"; info "Source check: no value"; }; }
 L19KEEP="$(printf '%s' "$L19_SELS" | tr '\n' ' ')"
@@ -29048,6 +29103,8 @@ l18_mut_assert "L19h-mut" "an absent bound artifact treated as unreadable" l19_m
 l18_mut_assert "L19i-mut" "a present, unreadable bound artifact treated as absent" l19_m_unread l19i_assert "L19i-mut"
 l18_mut_assert "L19j-mut" "the zero field-row branch made to pass" l19_m_classok l19j_assert "L19j-mut"
 l18_mut_assert "L19k-mut" "an unreadable value source treated as not on file" l19_m_unreadnote l19k_assert "L19k-mut"
+l18_mut_assert "L19doc-mut-rows" "the documents file's rows taken out of the declaration" l19_m_docrows l19doc_value_assert "L19doc-mut-rows" "$L19B2"
+l18_mut_assert "L19doc-mut-read" "the page guard's read of the documents file disabled" l19_m_docread l19doc_unread_assert "L19doc-mut-read" dir
 l18_mut_assert "L19m-mut" "the check swapped for nonpublishable_values (the R9 regression)" l19_m_r9 l19m_assert "L19m-mut" T1
 l19n_update_mut_row() { l19n_assert "L19n-mut-update" update; }
 s39_mut_limb "L19n-mut-update" "the check's line removed from require_publish_guards" l19_m_guardrm l19n_update_mut_row \
@@ -29068,6 +29125,9 @@ for l19c in email phone docno; do l18_mut_assert "L19t-mut-$l19c" "the word rule
 md_flips require_clean_build_sources "L19a" l19a_assert "L19a"
 for l19c in bullet num quote head em; do md_flips require_clean_build_sources "L19b-$l19c" l19b_assert "L19b-$l19c" "l19b-$l19c" "$l19c"; done
 for l19f in c d e f g h i j k l; do md_flips require_clean_build_sources "L19$l19f" "l19${l19f}_assert" "L19$l19f"; done
+l19i=0; for l19p in $L19_BOUND; do l19i=$((l19i+1)); md_flips require_clean_build_sources "L19doc-value-$l19i" l19doc_value_assert "L19doc-value-$l19i" "$l19p"; done
+for l19c in none empty quiet; do md_flips require_clean_build_sources "L19doc-$l19c" l19doc_pass_assert "L19doc-$l19c" "$l19c"; done
+for l19c in dir link nul; do md_flips require_clean_build_sources "L19doc-$l19c" l19doc_unread_assert "L19doc-$l19c" "$l19c"; done
 for l19c in T1 T1b T2 T5 T6b T7 T8; do md_flips require_clean_build_sources "L19m-$l19c" l19m_assert "L19m-$l19c" "$l19c"; done
 for l19c in publish update; do md_flips require_clean_build_sources "L19m-$l19c" l19m_e2e_assert "L19m-$l19c" "$l19c"; done
 for l19c in publish plaintext update rotate; do md_flips require_clean_build_sources "L19n-$l19c" l19n_assert "L19n-$l19c" "$l19c"; done
@@ -29174,7 +29234,7 @@ md_flips require_clean_build_sources "L19v-v0-ls" l19v0x_assert "L19v-v0-ls" ls 
 md_flips require_clean_build_sources "L19i-v0-ls-plainid" l19v0x_assert "L19i-v0-ls-plainid" ls-plainid stop2
 for l19c in $L19LINE_CASES; do md_flips require_clean_build_sources "L19i-line-$l19c" l19line_assert "L19i-line-$l19c" "$l19c" "$(l19line_at "$l19c")"; done
 for l20c in $L20_SWEEPS; do l20_run "md_flips nonpublishable_values" "$l20c"; done
-for l20c in profile record model documents; do md_flips nonpublishable_values "L20-label-$l20c" l20_label_assert "L20-label-$l20c" "$l20c"; done
+for l20c in profile record model documents docfile; do md_flips nonpublishable_values "L20-label-$l20c" l20_label_assert "L20-label-$l20c" "$l20c"; done
 md_flips verify_publishable_content "L20-closer" l20_closer_assert "L20-closer"
 for l20c in $L20_ALONE; do md_flips verify_publishable_content "L20-alone-$l20c" l20_alone_assert "L20-alone-$l20c" "$l20c"; done
 md_flips verify_publishable_content "L20-page" l20_page_assert "L20-page"

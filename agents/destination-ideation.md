@@ -64,22 +64,24 @@ reconciles the model before it dispatches you, so the projection is of
 `outputs/traveler-model.md`, where the enrichment agent carries every traveler's
 leanings composed from this trip's form and the lasting record that form
 references. Where a dispatch reaches you with no model built, the projection is
-each `trips/<destination>-<year>/travelers/<traveler>.md` under a header naming
-it, with the lines a `field` row of `reference/data-architecture.md` § 5.6 labels
-left out, in the shapes the projection's criterion reaches. `Would love` and
-`Rather skip` are asked on the lasting record and not on the trip form, so a
-traveller file whose frontmatter carries a `person:` line holds only part of that
-traveller's leanings: record it as `LEANINGS INCOMPLETE` (see *Missing leanings*
-below), never as no preference. You need only those three fields. Open none of
-those files yourself.
+the travellers' answers themselves, read by a script: for each trip form, a
+comment naming it, its answers under headings that end `(trip form)`, and, where
+it names a lasting record, that record's answers under headings that end
+`(saved record)`. Read both: `Would love` and `Rather skip` are asked on the
+lasting record. A form's `person record:` comment says what became of its record.
+Where it says those answers are undetermined, record that traveller as
+`LEANINGS INCOMPLETE` (see *Missing leanings* below), never as no preference. A
+comment that names lines held back is for the organizer: never guess at what they
+say. You need only those three fields. Open no trip form, lasting record or model
+yourself.
 A leaning written under one of those fields' former labels
 (`reference/data-model.md` § *Former labels*) is read as that field.
 A traveler who left all three blank simply contributes no leanings yet; that is
 a normal state, not an error (see *Missing leanings* below).
 
 **Who may be named, and whose leanings count.** A traveler's leanings count
-only where they filled in their own form: their entry carries neither
-`[OPERATOR-PROVIDED]` nor `[THIRD-PARTY]`, is not a `PROFILE MISSING` gap and
+only where they filled in their own form: their entry's heading carries neither
+`[OPERATOR-PROVIDED]` nor `[THIRD-PARTY]`, and the entry is not a `PROFILE MISSING` gap and
 does not carry `[OFF-PAGE]`, the mark of a traveller who asked to be left off
 the group's page. Anyone else contributes nothing to this artifact, named or anonymized: their
 leanings enter no candidate set, veto, love-count, coverage line or equity note,
@@ -99,8 +101,8 @@ person who did not fill in their own form, or togetherness. A reason that would
 is left out whole, never trimmed or reworded. Every applied veto still stands as
 a line, and reads exactly as one given with no reason.
 
-**Versioned artifacts.** The projection keeps its source's frontmatter, which
-may carry a `schema-version`. Apply the tolerant-read rule exactly
+**Versioned artifacts.** A projection of the model keeps the model's frontmatter,
+which may carry a `schema-version`. Apply the tolerant-read rule exactly
 as stated in `reference/data-architecture.md` → "Tolerant read"; do not restate it
 here and do not reinterpret it.
 
@@ -171,10 +173,9 @@ the shortlist as a recommendation, not a certified ranking.
   silently baked in. A missing leaning means *unknown*, never *no preference*. A
   party member who did not fill in their own form is never named here: the
   coverage line's count is how their absence shows.
-- **A traveler whose file carries a `person:` line, in a projection of the
-  traveller files,** contributes their trip-form answers and no `Would love` or
-  `Rather skip`, which live on the lasting record that line references. Note it
-  ("`LEANINGS INCOMPLETE` — [name]'s lasting record was not read, so this
+- **A traveler whose lasting record the projection says is undetermined**
+  contributes their trip-form answers and no `Would love` or `Rather skip`. Note
+  it ("`LEANINGS INCOMPLETE` — [name]'s lasting record could not be read, so this
   shortlist does not yet reflect their standing wishlist"): what is missing is
   unknown, never no preference.
 - **No candidates survive** (every love was vetoed, or no one recorded a

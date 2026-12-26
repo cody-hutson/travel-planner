@@ -21,8 +21,8 @@ carries the **class string** `travelers/<traveler>.md` exactly as
 the field's domain is one value per class row.
 
 **This file carries the template's own section and field surface, in the template's
-own order.** `agents/00-enrichment.md` parses a profile **by its stable field
-labels** — `Category:` / `Specific:` / `Applies to:` for a need, `Desire:` /
+own order.** `scripts/place-traveler-answers.sh` places an answer **by its stable field
+label** — `Category:` / `Specific:` / `Applies to:` for a need, `Desire:` /
 `Priority tier:` / `Recurrence:` / `Theme tag(s):` / `Overlap:` for a desire, and
 the nine lifecycle-facet label groups beside them — so the labels are the parse
 surface and not decoration. `templates/interview-card.md` says it in
@@ -30,8 +30,8 @@ terms: *Every label exactly as the form writes it* … *Rename, reorder,
 merge, add or drop no section and no field.* The trip form adds that *a
 section you do not ask never leaves the output*: a field keeps its line,
 and one they skip or say does not apply takes an em dash. A profile that
-rendered its needs and desires as a markdown table would carry no label for the
-reconciler to read, and everything downstream of that parse — tier, recurrence,
+rendered its needs and desires as a markdown table would carry no label for that
+script to read, and everything downstream of that parse — tier, recurrence,
 theme tags, overlap, the attention lens, the nightlife desire gate — would be
 undemonstrated. **The em dashes below are therefore part of the shape, not filler.**
 

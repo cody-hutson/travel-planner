@@ -267,8 +267,7 @@ All other days are locked."]
 >
 > **Write no need here, in a cell or in the notes below:** the trip's site is built
 > from this file. Where a traveler has not filed a profile yet, tell
-> `/trip-record travelers` what they need, in each run until they file: the plan
-> reads it from there.
+> `/trip-record travelers` what they need: the plan reads it from there.
 
 | Person | Role / Relationship | Traveler file |
 |--------|---------------------|---------------|
@@ -386,7 +385,7 @@ All other days are locked."]
 - **Payment norms:** [Cash vs. card by context — restaurants / markets / transit / taxis]
 - **Tipping culture:** [By context — restaurants / taxis / hotels / guides]
 - **Key etiquette:** [3-5 specific, actionable notes relevant to this group's activity profile]
-- **Visa / entry:** [Entry rules for visitors to the destination; any current restrictions — a traveller's own documents are their line in the traveller model]
+- **Visa / entry:** [Entry rules for visitors to the destination; any current restrictions — a traveller's own documents are in outputs/traveler-documents.md]
 - **Pre-arrival apps:** [5 max — each with one-line rationale specific to this destination]
 - **Connectivity:** [SIM / eSIM recommendation; local wifi norms]
 

@@ -39,15 +39,11 @@ hardest to get right had nothing asserting it.
 | per-9a3e | the `## Group` roster row **only** — no profile | `[OPERATOR-PROVIDED]` alone | yes |
 | per-b70d | **none** — no roster row, no file anywhere | both marks | yes |
 
-**Why the census is what tells substitution from regeneration.** A regeneration
-recomposes this file from the per-traveler sources. Two of these four entries have no
-such source: the `[OPERATOR-PROVIDED]`-alone entry would be **dropped** by a rebuild,
-and the both-marks entry would be **carried forward verbatim** — name and need intact —
-because `agents/00-enrichment.md` preserves exactly that class rather than re-deriving
-it. Those two failures run in opposite directions, which is why neither one alone
-detects a wrong mechanism. A file that still holds all four entries, with the two
-file-less ones tombstoned rather than dropped or preserved, could not have been produced
-by a rebuild.
+**What the census shows, and what it does not.** All four entries are still here, so the
+erasure took a name from three of them and a person, with their need, from none. It does not
+show that the file was substituted rather than rebuilt, because a rebuild keeps all four as
+well (`agents/00-enrichment.md` § *Missing or blank profile*). The `generated:` date above
+shows that: a rebuild would have moved it.
 
 ## Dana
 
@@ -87,7 +83,7 @@ by a rebuild.
 
 **Derived**
 
-- **Documents:** unknown — no passport country on file · checked 2025-10-08
+- **Documents:** —
 
 ## per-9a3e `[ERASED]` `[OPERATOR-PROVIDED]`
 
@@ -107,7 +103,7 @@ never "no desires"**, so this entry contributes no row to a desire-coverage tabl
 
 **Derived**
 
-- **Documents:** unknown — no passport country on file · checked 2025-10-08
+- **Documents:** —
 
 ## per-b70d `[ERASED]` `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
 

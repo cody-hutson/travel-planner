@@ -344,6 +344,12 @@ name: Artifact schema
 #        field row labels in a shape its header's criterion reaches, keeps every line its
 #        criterion does not take, reads its selectors from the fence, and
 #        refuses with exit 2 and empty stdout on zero field rows or a malformed row
+#   PA   the placed answers — scripts/place-traveler-answers.sh hands on each answer of a trip's
+#        forms and person records under its question and its side, holds back and names by number
+#        every line that is neither an answer nor the form's own, and stops with empty stdout
+#        where it cannot tell which is which
+#        And it tells what the traveller model on file is, hands on of an older one only what the
+#        organizer gave, and each verb that gives an agent the model rebuilds it or asks first
 #   RN   the roster edit's approver notice: § `group` reads the approver declaration on a removal,
 #        says before the echo whether it still names the removed row's key, asks nothing and writes
 #        neither sidecar, and names it in its closing note; the charter's Step 2 row restates the
@@ -351,13 +357,14 @@ name: Artifact schema
 #   PW   the presence file's window lines: an ASSERTED-DIFFERENT entry's `Full + partial` count
 #        holds only days of its trip's day set, each of the four readers names the file, and each
 #        closed read scope stands once; each with a must-fire control on a copy
-#   OP   the operator-provided-only entry: the reconciler's prompt names each one a rebuild drops,
-#        before its write; the verbs that dispatch the reconciler, found by a test that fails closed,
-#        run on an active trip, render the naming by their own text or a citation they resolve, and
-#        carry the operator's stand-in bounded by the roster and the mark; the hub and the validator
-#        read a `PROFILE MISSING` traveller's needs as unknown; the C12 note cites the obligation;
-#        and the carry-forward, drop and marker sentences stand. Each arm with a must-fire control
-#        on a copy
+#   OP   the operator-provided-only entry, a stand-in: the reconciler's prompt keeps each one on every
+#        rebuild and returns it before its write; the verbs that dispatch the reconciler, found by a
+#        test that fails closed, run on an active trip, render the return by their own text or a
+#        citation they resolve, and carry the operator's stand-in bounded by the roster and the mark;
+#        the hub and the validator read a `PROFILE MISSING` traveller's needs as unknown; the C12 note
+#        cites the rule; a run about one traveller keeps another's stand-in, and the old drop stands
+#        nowhere; and the `[THIRD-PARTY]` and marker sentences stand. Each arm with a must-fire
+#        control on a copy
 #   TW   the trip window's recompute: its standing rule verbatim from ADR-028 § 7 but for its number,
 #        the template's per-line input declaration, and the write-ownership row, `fact`'s route
 #        and every citation beside the recompute naming that rule, and three of the surfaces

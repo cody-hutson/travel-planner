@@ -393,13 +393,13 @@ The sixth row key is not compound, and that is the difference itself.
 
 **The value set closes over a live arbiter rather than over a preference.** `reference/trip-lifecycle.md` states
 *"Erasure must reach every model-entry class, and there are **exactly three**"* —
-`first-party`, `operator-provided-only` (**dropped** under regeneration, having no source to
-re-derive from) and `both-marks` (**carried forward verbatim**, the erasure silently undone) —
-adding that *"the two file-less classes fail in **opposite** directions."* Those three, plus the
+`first-party`, `operator-provided-only` (its needs and desires **kept** under regeneration, the rest
+written afresh) and `both-marks` (**carried forward verbatim**) —
+adding that each takes its name *"from a different place"*. Those three, plus the
 roster-only state below them and the composed state above, **yield five subject kinds in agreement
 with `ADR-026` by construction rather than by negotiation**, and the read-failure value makes six.
 An earlier pass of this design asserted four, by merging `operator-provided-only` into
-`both-marks` — which are precisely the two classes the charter says fail in opposite directions,
+`both-marks` — which are precisely the two file-less classes the charter keeps apart,
 so the merge was not a simplification but the erasure of the distinction that matters most.
 
 **Four structural properties, each checkable rather than asserted.**
@@ -469,7 +469,7 @@ marks are orthogonal, so entry is **mark-determined, never party-determined**, a
 
 **`EB-0` is the boundary an earlier pass omitted, and it is not a new rule.** The charter already
 states and grades it: the three model-entry classes behave in three different ways under a
-regeneration — `first-party` **re-derived**, `operator-provided-only` **dropped**, `both-marks`
+regeneration — `first-party` **re-derived**, `operator-provided-only` **kept in part**, `both-marks`
 **carried forward verbatim** — and *"any fixture standing as the worked example of this rule must
 exercise all three."* `EB-0`'s row **is** those three behaviours, never collapsed.
 
@@ -530,7 +530,7 @@ coverage.**
 |---|---|---|---|
 | **`PERSON-LINKED` ≡ K1** | the surrogate key | **yes** — `closure(p)`, one hop | **yes** |
 | **`SELF-STATED` ≡ K2** | the path | **no** — trip-local by construction | **yes**, within the trip |
-| **`OPERATOR-STATED` ≡ K3a** | **none today** | **no** — dropped by regeneration | **no — and not permanently** |
+| **`OPERATOR-STATED` ≡ K3a** | **none today** | **no** — held in one trip's model | **no — and not permanently** |
 | **`THIRD-PARTY-STATED` ≡ K3b** | **none exists — a named gap** | **never** — `ADR-014`, permanently | **no — permanently** |
 | **`UNSOURCED` ≡ K4** | the roster cell, identity only | **never** — no bearer to invert | **no — permanently** |
 
@@ -827,7 +827,7 @@ already ships"* is sound as *a classification exists*; it is **not** measured as
 ships*. Probed at `edadfa9`, the shipped worked-example evidence is a single fixture table with a
 `Branch` column carrying two observed values and no others — one of which merges `SELF-STATED`
 with `PERSON-LINKED`, and the other of which merges `OPERATOR-STATED` with `THIRD-PARTY-STATED`.
-**That second merge is exactly the one the charter says fails in opposite directions.** The other
+**That second merge is exactly the one the charter keeps apart.** The other
 fixture carries no `Branch` column at all, and the flagged-gap arm is unexercised: probed at
 `edadfa9`, the `PROFILE MISSING` marker measures **0 / 0** across the files under `examples/`,
 against sensitivity arms `[OPERATOR-PROVIDED]` and `[THIRD-PARTY]` that both fire on the same
@@ -942,3 +942,5 @@ not by minting a key.
 **Amendment (2026-11-21, Saturday) — § *Decision* 1 and *References*: citations of the archived-trip freeze rule re-pointed to `reference/trip-lifecycle.md`; no decision changes.** The rule, with the model-entry classes an erasure must reach and its fixture-completeness clause, moved out of `CLAUDE.md` into `reference/trip-lifecycle.md` under the same heading. § *Decision* 1 quoted it as "`CLAUDE.md` states", and *References* listed it under `CLAUDE.md` with § *Archived trips*; both now name its new home.
 
 **Amendment (2026-11-22, Sunday) — § *References*: the resolution ladder's citation re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the item that listed `G5` and `G8` of the ladder under `CLAUDE.md` is split: the ladder's gates are listed under that file, and the `CLAUDE.md` item keeps § *Write ownership*. It replaces "`CLAUDE.md` — `G5` and `G8` of the resolution ladder; § *Write ownership*".
+
+**Amendment (2026-12-24, Thursday) — § *Decision*, the value set, `EB-0` and the reach table, and finding 2: what a rebuild does to an `operator-provided-only` entry; no decision changes.** [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) has a rebuild keep that entry's needs and desires, and `reference/trip-lifecycle.md` § *Archived trips* now says so. The five passages quoted or relied on its earlier words: "`operator-provided-only` (**dropped** under regeneration, having no source to re-derive from)", "the two file-less classes fail in **opposite** directions", "`operator-provided-only` **dropped**", "dropped by regeneration" as the reason that entry crosses to no other trip, and "the one the charter says fails in opposite directions". The three classes still behave in three ways, the value set still closes over them, and the entry still crosses to no other trip, now because one trip's model is its only home.

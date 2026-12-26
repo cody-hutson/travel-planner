@@ -20,13 +20,13 @@ to be erased is erased from archived trips too.
 by the provenance marks the entry carries, and they behave in three different ways under a
 regeneration — which is why substituting rather than regenerating is the whole of the rule. An entry
 carrying no mark is `first-party` and would be re-derived from its own source file. An entry carrying
-`[OPERATOR-PROVIDED]` alone is `operator-provided-only` and would be **dropped**, having no source to
-re-derive it from. An entry carrying both `[OPERATOR-PROVIDED]` and `[THIRD-PARTY]` is `both-marks`
-and would be **carried forward verbatim**, name and need intact — the erasure silently undone. The
-two file-less classes fail in **opposite** directions, so no assertion over one of them detects a
-wrong mechanism; only coverage of all three does. **Any fixture standing as the worked example of
-this rule must exercise all three, and dropping one is a change to this rule, not a change to a
-fixture.**
+`[OPERATOR-PROVIDED]` alone is `operator-provided-only`: its needs and desires would be **kept**, and
+the rest of it written afresh under its roster name. An entry carrying both `[OPERATOR-PROVIDED]` and
+`[THIRD-PARTY]` is `both-marks` and would be **carried forward verbatim**. Each takes its name from a
+different place — a file, the roster, its own heading — so a rebuild undoes an erasure at whichever
+of the three the erasure missed, and only coverage of all three detects it. **Any fixture standing
+as the worked example of this rule must exercise all three, and dropping one is a change to this
+rule, not a change to a fixture.**
 
 **The freeze binds derivation, not bytes.** `/trip-decommission archive` moves nothing: it takes the
 site offline, sets the marker, and appends a closing entry. An archived trip's files sit at the same

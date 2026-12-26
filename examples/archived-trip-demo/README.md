@@ -25,11 +25,11 @@ else. **"Frozen" means underivable, never untouchable.**
 
 ## The three model-entry classes, and why all three are here
 
-`reference/adr/ADR-012-people-library.md` records that the two file-less entry classes
-fail in **opposite directions** under a regeneration: the `[OPERATOR-PROVIDED]`-alone
-entry is **dropped** by a rebuild and its name then re-enters from the roster, while the
-entry carrying **both** `[OPERATOR-PROVIDED]` and `[THIRD-PARTY]` is **carried forward
-verbatim** and so survives the erasure outright. Both failures are properties **of
+A rebuild takes each class's name from a different place (`reference/trip-lifecycle.md`
+§ *Archived trips — what the freeze binds*): a filed traveller's from their file, the
+`[OPERATOR-PROVIDED]`-alone entry's from the roster, and the entry carrying **both**
+`[OPERATOR-PROVIDED]` and `[THIRD-PARTY]` from its own heading. It keeps the need of both
+file-less entries, so it writes back any name an erasure missed. That is a property **of
 regeneration**, and an archived trip does not regenerate — so on this trip all three
 classes take **one identical act: substitute**.
 
@@ -78,6 +78,7 @@ recomposed**, and that is checkable rather than promised:
 | `travelers/<stem>.md` — the filename stem | the display name | the token |
 | `travelers/<stem>.md` — frontmatter `person:` | a record reference | **the line is gone** |
 | `outputs/traveler-model.md` — the `##` entry heading | the display name | the token, marked `[ERASED]` |
+| `outputs/traveler-model.md` — a labelled line of that entry, here `Documents:` | the documents line | the label and `—` |
 | `trip-log.md` | the display name | the token |
 
 **The roster cell is the load-bearing one, and it is why a model-only erasure would not
@@ -167,7 +168,7 @@ survivor Dana
 marker examples/archived-trip-demo/trip-context.md ARCHIVED
 
 # pin <content-address> <path>
-pin ddd0fed3053c2acda841f9e7d3556098fb810ee9 examples/archived-trip-demo/outputs/traveler-model.md
+pin 44d2f67f232b05b9a1b08a988323b5026b3713fe examples/archived-trip-demo/outputs/traveler-model.md
 pin 9ea67a3071eb0419025ca178cc9cd312ca38d5f4 examples/archived-trip-demo/travelers/dana.md
 pin 2a6594c117d1cc2c614640ad8f68fc4aaa557c35 examples/archived-trip-demo/travelers/per-4f1c.md
 pin 9c61cb7b3966f370cbc97dd693eb89a9f31e76c8 examples/archived-trip-demo/trip-context.md
@@ -179,8 +180,8 @@ pin 6019b97b7528160759b12b838fdacbc0e0070d06 examples/archived-trip-demo/trip-lo
 **It is a state, not a run.** This engine's agents are prompt files rather than
 executable code, so no suite in this repository can execute an erasure and observe its
 effect. Group `AF` asserts the **properties a correct erasure leaves behind** — the
-tombstone in every location, the entry census a rebuild could not have produced, the
-untouched marker, the non-empty constraint rosters — and a mutation to any of them turns
+tombstone in every location, the full entry census, the composition date the erasure
+left alone, the untouched marker, the non-empty constraint rosters — and a mutation to any of them turns
 a named assertion red. It does not assert that a future implementation performs them.
 
 **The source-side substitution locus is not settled here.** Whether the display name is

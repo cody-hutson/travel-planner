@@ -217,12 +217,14 @@ Two things the declaration does not say, which this check does:
   being recorded, let alone published — see
   `reference/adr/ADR-006-third-party-data-capture.md`. A field-declared value such
   as a passport is the traveler's own captured document detail, held only so entry
-  requirements can be checked.
+  requirements can be checked, and opened by no agent but the documents step.
 - **That this audit is a layer of its own.** The publish path carries a mechanical
   guard over the same declaration (`reference/adr/ADR-008-publish-content-guard.md`),
   and it does not subsume this check. That guard runs at publish time on the
   rendered bytes; this one runs at validation time on the plan, and catches what a
-  string match cannot — a paraphrase, a restatement, an inference. **Both layers
+  string match cannot — a paraphrase, a restatement, an inference. For the field-declared
+  values the two do different work: the guard alone compares a line with what somebody
+  answered, and you read for what a line says about a traveler. **Both layers
   stand.**
 
 The publish-bound artifacts are **every source the site build reads**. The
@@ -248,10 +250,14 @@ audited here.
 The audit runs on **every declared member**, across the same six artifacts. The
 declaration has two limbs and each is audited on its own terms:
 
-- **Field-declared values.** For every traveler carrying a value under a
-  field-declared label in `outputs/traveler-model.md`, confirm that no part of
-  that value appears anywhere in **any** publish-bound artifact named above — for
-  a passport, that means neither the issuing country nor the validity.
+- **Field-declared values.** None is handed to you under its label. Open no `travelers/` file, no
+  `people/` record and not `outputs/traveler-documents.md`: there is nothing here to compare a
+  line with. Read every line of the publish-bound artifacts named above for what it says.
+  **A line that ties a traveler to a nationality, to the country that issued a document, or to how
+  a passport, a visa or another travel document of theirs stands, is a finding, whatever it
+  says** — right or wrong, by name, by a pronoun, or as *one of the group*. *Two of us need the
+  permit* is one; *visitors staying under 90 days need no visa* is not. Neither is the place a
+  person sets out from. Where a line can be read both ways, it is a finding.
 - **Entry-declared values.** For every `## <Name>` entry in
   `outputs/traveler-model.md` carrying an entry-declared mark, confirm that
   **none** of its need text reaches **any** publish-bound artifact named above,
@@ -270,20 +276,21 @@ filenames — a source added to the build and not added here reopens the leak th
 check exists to close.
 
 **Fail closed.** If `outputs/traveler-model.md` cannot be read, or the declaration
-itself cannot be read, or a field-declared value's carry-through cannot be
-determined, or an entry-declared value's carry-through cannot be determined,
+itself cannot be read, or one of the publish-bound artifacts on file cannot be read
+to its end, or an entry-declared value's carry-through cannot be determined,
 record a Critical — an undetermined result is a failure, never a clean pass. This
 holds identically for every declared member. **A class that could not be computed
 is not an empty class**, and a declaration that yields nothing is the first case,
 never the second.
 
-**What is not a finding.** The check keys on a *specific traveler's captured
-value*, never on the word "passport". Destination-level guidance that belongs on
-a published plan — tax-free-shopping notes, a packing-list line, the entry
-rules for visitors enriched into `trip-context.md` `## Destination Baseline`
-(`Visa / entry`) — is correct content and is never flagged. A `Visa / entry` line
-that names a specific traveler's nationality or issuing country is not
-destination-level: it is a finding under this check.
+**What is not a finding.** The check keys on a line about a *specific traveler*,
+or on that traveler's captured value, never on the word "passport". Destination-level guidance that belongs on
+a published plan — tax-free-shopping notes, a packing-list line that tells everybody the
+same and names no country's passport (*check that your passport is valid six months past the
+return*), which is not one that can be read both ways, the entry rules for visitors enriched into
+`trip-context.md` `## Destination Baseline` (`Visa / entry`) — is correct content and is never
+flagged. A `Visa / entry` line that names a specific traveler's nationality or issuing country is
+not destination-level: it is a finding under this check.
 
 Nor is a **first-party** traveler's need reaching `trip-context.md`
 `## Hard Constraints`: that is the designed escalation path and it stays open,
@@ -374,8 +381,8 @@ a fixed type:
 
 - **Needs-compliance — pass/fail, per need × per applicable day.** This is the
   *structured, recorded form* of the Constraint compliance audit above — not a
-  second judgement. For every traveler need in `outputs/traveler-model.md` (per its
-  need category),
+  second judgement. For every traveler need in `outputs/traveler-model.md`, one under a
+  `**Stand-in needs**` line included (per its need category),
   emit `pass` / `fail` for each day that need **applies** to. A traveller whose
   entry is marked `PROFILE MISSING` has needs that are unknown, never "no
   constraints" (`agents/00-enrichment.md` § *Missing or blank profile*): they have no
@@ -1301,8 +1308,10 @@ the ownership rule and it is what keeps two writers off one frontmatter block:
 
 ### Travel Restrictions & Advisories
 
-[Current status for destination and traveler's nationality.
-Any changes since context file was enriched. Any action required.]
+[Current status for the destination, and its entry rules for visitors in general.
+Any changes since context file was enriched. Any action required. What one traveler
+needs is the documents step's, which has shown it to the organizer: tie no traveler to a
+nationality, a country or a document here.]
 
 ---
 

@@ -149,7 +149,7 @@ is on file.
 
 | | Option | Disposition |
 |---|---|---|
-| **W1** | **The enrichment agent's reconciler role, reading the traveller's own trip data** | **chosen.** It already reads every traveller's trip file and the roster, and already computes who filed, which is the carrier's population. Its input is re-pointed to the script-made projection under the private-site record's safeguard 7 (§ 7) |
+| **W1** | **The enrichment agent's reconciler role, reading the traveller's own trip data** | **chosen.** It already has every traveller's trip answers and the roster, and already computes who filed, which is the carrier's population. Its input is re-pointed to the script-made projection under the private-site record's safeguard 7 (§ 7) |
 | W2 | The reconciler, projecting from the traveller model | **rejected.** Contact data never enters the model (§ 3, rule 4) |
 | W3 | The site build, reading the traveller file | **rejected.** The build reads no traveller file, dispatches no agent, and edits no `outputs/` file |
 | W4 | A `/trip-record` verb | **rejected.** That verb writes human source; a derived file's writer is the agent |
@@ -455,8 +455,8 @@ considered*.
 #### C-2 — Who writes it, and from what
 
 **The writer is the enrichment agent, in its reconciler role only** — one writer, as § 1.1 requires.
-This reuses `ADR-028` § 2's pattern and the group snapshot's: the role already reads every
-`travelers/<traveler>.md` and the roster, and already computes who filed — the engagement value
+This reuses `ADR-028` § 2's pattern and the group snapshot's: the role already has
+the answers of every `travelers/<traveler>.md` and the roster, and already computes who filed — the engagement value
 (`ADR-025` § 1), which is the carrier's population — so the carrier adds no agent, no dispatch and no
 read.
 
@@ -821,3 +821,8 @@ approvers, which widens the "for no other change" this record set on its own sup
 `ADR-029`'s step 6. That supersession takes effect with ADR-059's and is recorded on `ADR-029`'s
 `Status:` line, as § 4 and § 7 ask. This amendment records the decision and takes none: the
 superseded text is retained as decided, with an inline marker at each site.
+
+**Amendment (2026-12-24, Thursday) — § *The carrier's writer*, W1, and C-2: how the writer comes by the trip
+files; no decision changes.** Both said that the role reads every traveller's trip file. Under
+[ADR-061](ADR-061-what-a-page-writer-can-come-to-hold.md) Decision 3 it opens none: a script hands it
+their answers, all but `Passport`, and says which forms are on file.

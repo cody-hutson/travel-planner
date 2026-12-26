@@ -209,8 +209,9 @@ notice (the private-site record's safeguard 1) is where they learn that.
 ### G-3 — Who writes it, and when
 
 **The writer: the enrichment agent, in its reconciler role only**, never its research role — one
-writer, as § 1.1 requires. It already reads every input — each `travelers/<traveler>.md`, the linked
-person record, `trip-context.md` and the model it replaces; it already carries every IN field into the
+writer, as § 1.1 requires. It already has every input — the answers of each `travelers/<traveler>.md` and
+of the linked person record, which a script places for it, `trip-context.md` and the model it replaces; it
+already carries every IN field into the
 model by its label; and it is the one component that computes who filed, since its missing-profile
 branch is `ADR-025`'s evaluator. **So the snapshot adds no read and no agent.** `ADR-028` § 4 widened
 the same role's write set by the presence file, and this is the same kind of extension.
@@ -464,3 +465,9 @@ Wave-1 working notes on its Stage-6 sub-task, #1392:
 ## Amendment history
 
 **Amendment (2026-11-22, Sunday) — § *Decision*, *Currency*: the `G8` citation re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the pointer to `G8` now names that file. It replaces "`CLAUDE.md` G8".
+
+**Amendment (2026-12-24, Thursday) — § *G-3*: how the writer comes by its inputs; no decision changes.** It
+said the role "already reads every input — each `travelers/<traveler>.md`, the linked person record". Under
+[ADR-061](ADR-061-what-a-page-writer-can-come-to-hold.md) Decision 3 it opens neither. A script hands
+it their answers, all but `Passport`, and says which forms are on file. The snapshot carries no member of
+that class, so it still adds no read and no agent.

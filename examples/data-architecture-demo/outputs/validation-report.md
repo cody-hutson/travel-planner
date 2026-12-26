@@ -354,9 +354,9 @@ This check reads a **sourced** listed price, and the fixture ships none.
 
 **Not exercised.** The origin and destination are placeholders and the dates are
 illustrative, so there is no real jurisdiction pair to check. On a real trip this
-section carries current entry requirements against each traveller's nationality — which
-is the one use the `Passport:` field in `travelers/<traveler>.md` exists for, and why
-that field records a country and an expiry month and never a number.
+section carries the destination's current status and its entry rules for visitors in
+general. What one traveller needs is worked out from their `Passport:` answer into
+`outputs/traveler-documents.md`, which this report neither reads nor repeats.
 
 ---
 

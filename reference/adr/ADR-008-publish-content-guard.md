@@ -892,7 +892,7 @@ not interchangeable:
 
 | Layer | Surface | Artifact audited | When | Catches paraphrase? |
 |---|---|---|---|---|
-| 1 — agent judgement | `agents/06-validator.md` | the five § 9.1 publish-bound sources | at validation | yes, judged |
+| 1 — agent judgement | `agents/06-validator.md` | the five § 9.1 publish-bound sources | at validation | yes, judged; for a passport or documents value, only where the line ties it to a traveller |
 | 2 — **this guard** | `verify_publishable_content` | the **published file**, all three projections *(superseded in part (2026-10-29, Thursday) by [ADR-050](ADR-050-reading-by-shape-as-a-fourth-arm.md), which adds a fourth)* | at every publish | **no** |
 | 3 — structural (#278) | a declared field attribute | the build's field selection | by construction | n/a — prevented, not detected |
 
@@ -998,3 +998,8 @@ changes here.** It said the check greps *"the **raw bytes**"*. Since the map lib
 reads all of them but the one encrypted message, which is hexadecimal and where a short word made of
 0-9 and a-f falls by chance. What that gives up is stated at `_published_around_message` in
 `scripts/publish-trip-site.sh`. This guard reads no encrypted page, so nothing it decides moves.
+
+**Amendment (2026-12-24, Thursday) — the layer table: what layer 1 catches; no decision changes.** The cell
+read "yes, judged". Under [ADR-061](ADR-061-what-a-page-writer-can-come-to-hold.md) Decision 8 the
+validator is given neither the passport answer nor the documents line. So a country standing alone, or
+an expiry in other words, passes all three layers unless the line ties it to a traveller.

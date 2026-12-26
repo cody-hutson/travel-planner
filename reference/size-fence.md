@@ -79,6 +79,7 @@ same reader. Rows stand in byte order of the path.
 46051      reference/adr/ADR-010-per-traveler-approval-collection.md
 35514      reference/adr/ADR-011-per-traveler-cost-estimation.md
 150274     reference/adr/ADR-012-people-library.md
+22417      reference/adr/ADR-014-cross-trip-consent-refusal.md
 29911      reference/adr/ADR-015-durable-field-validity-horizon.md
 36475      reference/adr/ADR-016-reusable-groups.md
 30291      reference/adr/ADR-017-derived-trip-history.md
@@ -106,14 +107,14 @@ same reader. Rows stand in byte order of the path.
 28343      reference/adr/ADR-067-a-trip-can-hold-several-stays.md
 34313      reference/adr/README.md
 147099     reference/data-architecture.md
-246314     reference/data-model.md
+271190     reference/data-model.md
 22119      reference/interview-rubric.md
 89911      reference/site-layout-spec.md
 41723      reference/trip-resolution.md
 60026      skills/trip-decommission/SKILL.md
 40851      skills/trip-new/SKILL.md
 61107      skills/trip-publish/SKILL.md
-524978     skills/trip-record/SKILL.md
+579236     skills/trip-record/SKILL.md
 27293      skills/trip-record/interview-conduct.md
 118008     skills/trip/SKILL.md
 22014      templates/person-intake.template.md

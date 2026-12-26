@@ -1,6 +1,8 @@
 # ADR-061: What a page writer can come to hold — the passport and documents values leave the traveller model, a step that writes or feeds a file the site build reads opens only what it is named, and a step whose limit is not in force stops, superseding ADR-015 Decision 5 in part
 
-- **Status:** Accepted (2026-12-22)
+- **Status:** Accepted (2026-12-22). **Superseded in part (2026-12-24, Thursday)** — Decision 4, its first
+  bullet: which entries and lines leave an older model, and that a stand-in is not carried, by
+  [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md). The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #2289, in the *A planning agent that writes a group page cannot come to hold a
   passport value: the decision* milestone. On 2026-12-21 the operator ruled that a mechanical read
@@ -149,11 +151,12 @@ was not written under this decision: the verb reconciles first, or stops.
   behind them, chosen by heading and mark, and of each only its heading, its marks, its needs and its
   desires. A `[THIRD-PARTY]` entry holds no more than that (`ADR-006`) and is carried. One the operator
   supplied for a traveller expected to file is named before the write and not carried (`ADR-049`).
+  *(Superseded in part by [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) Decision 6.)*
 - That run has nothing to compare with, so neither step signals a change, and it says so. It also shows
   the operator the entry-rules line of `trip-context.md`, to restate if it names a traveller's country.
 - An archived trip is not reconciled: it keeps its model and gains no documents file. An erasure there
-  takes the `Passport` answer out of the form and deletes the person record where there is one, but in
-  the model it replaces only the name, so a value in that model stays.
+  takes the `Passport` answer out of the form, blanks the lines that hold both values in the model,
+  and deletes the person record where there is one.
 
 **5 — A step under the limit can open only what it is named.** It has the tools and the files its step
 names, and every other tool call is refused.
@@ -258,7 +261,8 @@ step stays bound as that file's writer.
   reach a page writer. Nothing that reads content can tell a country from a place on the trip, and the
   source check matches an expiry only where it is worded as the form words it. No option above closes
   it.
-- **A `[THIRD-PARTY]` entry carried from an earlier model** keeps any value typed into its needs.
+- **An entry carried from an earlier model** keeps a value typed into its needs or desires in words that
+  do not name a passport, a nationality or a visa. A line that does is not carried.
 - **A file from before the limit.** A spoke's file is added to, not rebuilt, and `trip-context.md`, the
   change summary and a preserved itinerary outlast a run. The template of `trip-context.md` once asked,
   on its entry-rules line, for the traveller's passport nationality. Decision 7 reads them all, and
@@ -340,3 +344,21 @@ enrichment prompt is split by role.
   `reference/site-layout-spec.md` § 9.1.
 - Claude Code documentation, read 2026-12-21: `https://code.claude.com/docs/en/hooks`,
   `https://code.claude.com/docs/en/sub-agents`, `https://code.claude.com/docs/en/permissions`.
+
+## Amendment history
+
+**Amendment (2026-12-24, Thursday) — Decision 4: a partial supersession recorded; § *Consequences*: the open
+item it widens. No decision is taken here.** The superseded text stands as decided, with its marker. The
+item read "**A `[THIRD-PARTY]` entry carried from an earlier model** keeps any value typed into its
+needs"; a stand-in is carried now too, and a line with a passport word in it no longer is.
+
+**Amendment (2026-12-24, Thursday) — Decision 4: what an erasure takes out of an archived trip's model.** The
+sentence read "but in the model it replaces only the name, so a value in that model stays", which is what
+`/trip-record erase` did then. It now blanks the lines that hold either value as well. No decision changes.
+
+**Amendment (2026-12-24, Thursday) — Decision 4, its second bullet: what "neither step signals a change" reaches;
+and what a reader may rely on. No decision changes.** The reason given is that there is nothing to compare
+with. What the operator says in that run is not found by comparing, so it is still signalled. Decisions
+2, 3 and 4 now hold for every step a verb dispatches, and so does Decision 8. Of Decisions 5 to 7 nothing
+runs yet, so where Decision 2 or 4 says that a step *cannot open* a file, its prompt says so and nothing
+checks it (`reference/model-rebuild.md`).

@@ -15,8 +15,8 @@ publish: internal
 
 **Same section and field surface as `alex.md`, in the template's own order.** The
 two profiles differ in their answers and in nothing else — which is the point: the
-label surface is what `agents/00-enrichment.md` parses, so it does not vary by
-traveller. `alex.md` carries the full statement of why; this file does not restate
+label surface is what `scripts/place-traveler-answers.sh` places answers by, so it
+does not vary by traveller. `alex.md` carries the full statement of why; this file does not restate
 it.
 
 ---

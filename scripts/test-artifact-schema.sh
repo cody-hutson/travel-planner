@@ -461,6 +461,11 @@
 #        malformed row; each control on a copy of the fence; and the `/trip ideas` declaration
 #        that decides which source the projection prints — the enrichment reconciler dispatched
 #        before the ideation agent, its reads cited, with a swapped and a dropped copy (PJ-IDEAS)
+#   PA   the placed answers, scripts/place-traveler-answers.sh: each answer of a form handed on
+#        under its question and its side, every other line held back and named by number; blank
+#        forms silent, the recorded shapes held back, each state of a person record told, each
+#        cause of a stop, the fields kept out of the model read from their fence, and a counter
+#        that prints numbers alone
 #   RN   the roster edit's approver notice (#1555): § `group` reads the approver declaration on a
 #        removal, says before the echo whether it still names the removed row's key, asks nothing,
 #        writes neither sidecar, and names the declaration in its closing note; the charter's
@@ -469,13 +474,15 @@
 #   PW   the presence file's window lines: an ASSERTED-DIFFERENT entry's count holds only days of
 #        its trip's day set (PW1), each of the four readers names the file (PW2), and each closed
 #        read scope stands verbatim (PW3); each with a must-fire control on a copy
-#   OP   the operator-provided-only entry (#2073): the reconciler's prompt names each one a rebuild
-#        drops, before its write (OP1); the verbs that dispatch the reconciler are found by a test
-#        that fails closed (OP0), run on an active trip (OP-F), render the naming by their own text
-#        or a citation they resolve (OP2), and carry the operator's stand-in bounded by the roster
-#        and the mark (OP3); the hub and the validator read a `PROFILE MISSING` traveller's needs
-#        as unknown (OP4); the C12 note cites the obligation (OP5); and the carry-forward, drop and
-#        marker sentences stand (OP-U1, OP-U2). Each arm with a must-fire control on a copy
+#   OP   the operator-provided-only entry, a stand-in (#2073, #2725): the reconciler's prompt keeps
+#        each one on every rebuild and returns it before its write (OP1); the verbs that dispatch the
+#        reconciler are found by a test that fails closed (OP0), run on an active trip (OP-F), render
+#        the return by their own text or a citation they resolve (OP2), and carry the operator's
+#        stand-in bounded by the roster and the mark (OP3); the hub and the validator read a `PROFILE
+#        MISSING` traveller's needs as unknown (OP4); the C12 note cites the rule (OP5); a run about
+#        one traveller keeps another's stand-in, and each case that ends one is stated (OP6); and the
+#        `[THIRD-PARTY]` and marker sentences stand (OP-U1, OP-U2). Each arm with a must-fire control
+#        on a copy
 #   TW   the trip window's recompute: its standing rule stands once, verbatim from ADR-028 § 7 but
 #        for its number (TW1); the template declares each derived line's inputs as § 3 states or
 #        derives them, the times each line shows, and the clauses that say how it reads them (TW2);
@@ -13115,22 +13122,21 @@ fi
 # ── WHAT IT CAN AND CANNOT ASSERT, STATED SO THE LIMIT IS NOT MISTAKEN FOR COVER ──
 # This engine's agents are prompt files, not executable code, so no suite here can RUN an
 # erasure and watch what it does. What this group grades is the STATE a correct erasure
-# leaves behind — the tombstone in every location that held a name, an entry census a
-# rebuild could not have produced, an untouched marker, constraint rosters that are still
-# non-empty. It does not grade a future implementation's behaviour. That boundary is real
+# leaves behind — the tombstone in every location that held a name, a full entry census, a
+# composition date earlier than the erasure, an untouched marker, constraint rosters that are
+# still non-empty. It does not grade a future implementation's behaviour. That boundary is real
 # and is written into the fixture's README as well, so a reader meeting a green run does
 # not read more into it than it says.
 #
-# ── THE CENSUS IS WHAT TELLS SUBSTITUTION FROM REGENERATION ──────────────────────
+# ── THE DATE IS WHAT TELLS SUBSTITUTION FROM REGENERATION ────────────────────────
 # The obvious assertion — "the erased name is gone" — is satisfied by a regeneration too,
 # and a regeneration is the wrong mechanism: it rewrites the whole file, so the archived
 # plan stops being the plan as it was planned. ADR-012 bounds that with a byte-length
-# delta on free-text classes. The derived model admits a sharper instrument, because the
-# two file-less entry classes fail in OPPOSITE directions under a rebuild: the
-# [OPERATOR-PROVIDED]-alone entry is DROPPED (nothing to re-derive it from) while the
-# both-marks entry is CARRIED FORWARD VERBATIM, name and need intact. So a model still
-# holding every entry, with both file-less ones tombstoned rather than dropped or
-# preserved, could not have been produced by a rebuild. AF12 is that census. A byte pin
+# delta on free-text classes. The entry census used to be a sharper instrument, while a
+# rebuild dropped the [OPERATOR-PROVIDED]-alone entry. A rebuild now keeps it, as it keeps the
+# both-marks one (reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md), so a full census shows
+# that nobody was lost and no longer shows how the file was written. The model's `generated:`
+# date does: a rebuild moves it, and the erasure is dated in the trip log. AF12 reads both. A byte pin
 # on a counterfactual pre-erasure size was considered and rejected: on a single shipped
 # state that number can only be DECLARED, and a declared number chosen by the author to
 # make the arm pass is a tautological arm, not an assertion.
@@ -13421,7 +13427,20 @@ EOF
     FAIL "AF11: $AF_EMPTY of $AF_SEEN \`Applies to:\` site(s) carry an empty roster — this is the milestone's named risk, a compliant-looking unsafe plan"
   fi
 
-  # AF12 — THE CENSUS. The assertion that tells substitution from regeneration.
+  # AF12 — THE CENSUS AND THE DATE. The census says the erasure took a name out of an entry and
+  # lost nobody. The date tells substitution from regeneration: the model was last composed before
+  # the erasure the trip log records. MUST-FIRE: the erasure's own date planted as the composition
+  # date in a copy is not earlier, as a rebuild's would not be.
+  af_gen() { awk '/^---$/ { n++; next } n == 1 && /^generated: / { print $2; exit }' <<<"$1"; }
+  AF_MT="$(cat "$AF_MODEL")"
+  AF_GEN="$(af_gen "$AF_MT")"
+  AF_ERD="$(awk '/^## Session [0-9]/ && /erasure/ { d = $3 } END { print d }' "$AF_LOG")"
+  AF_GENX="$(af_gen "${AF_MT/generated: $AF_GEN/generated: $AF_ERD}")"
+  AF_DATED=0; AF_DATEX=1
+  if [[ "$AF_GEN" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ "$AF_ERD" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+    [[ "$AF_GEN" < "$AF_ERD" ]] && AF_DATED=1
+    [[ "$AF_GENX" < "$AF_ERD" ]] || AF_DATEX=0
+  fi
   AF_ENTRIES="$(awk '
     /^## / {
       k = tolower($0); gsub(/[^a-z0-9]/, "", k); sub(/^/, "", k)
@@ -13430,10 +13449,14 @@ EOF
     }
     END { print c + 0 }' "$AF_MODEL")"
   AF_WANT=$(( AF_NSUBJ + AF_NSURV ))
-  if [ "$AF_ENTRIES" -eq "$AF_WANT" ]; then
-    PASS "AF12: the model holds $AF_ENTRIES person entries against $AF_NSUBJ subject(s) + $AF_NSURV survivor — a census a rebuild could not produce. A regeneration DROPS the [OPERATOR-PROVIDED]-alone entry, having no source to re-derive it from, and CARRIES FORWARD the both-marks entry verbatim; the two fail in opposite directions, so neither alone detects the wrong mechanism and only the census does"
+  if [ "$AF_DATEX" -ne 0 ]; then
+    FAIL "AF12: BROKEN PROBE — the model's composition date read '${AF_GEN:-none}' and the trip log's erasure '${AF_ERD:-none}', and the second planted as the first in a copy read '${AF_GENX:-none}' (must be a date, a date, and not earlier). Until it fires, the date below is the instrument's"
+  elif [ "$AF_ENTRIES" -ne "$AF_WANT" ]; then
+    FAIL "AF12: the model holds $AF_ENTRIES person entries, expected $AF_WANT ($AF_NSUBJ subjects + $AF_NSURV survivor) — a short count is an entry the erasure lost with its need, a long one is an entry the declaration does not know about"
+  elif [ "$AF_DATED" -ne 1 ]; then
+    FAIL "AF12: the model was composed on $AF_GEN, which is not before the erasure of $AF_ERD — the regeneration signature: a rebuild moves the date, and a substitution does not"
   else
-    FAIL "AF12: the model holds $AF_ENTRIES person entries, expected $AF_WANT ($AF_NSUBJ subjects + $AF_NSURV survivor) — a short count is the regeneration signature (an entry with no source file was dropped), a long one is an entry the declaration does not know about"
+    PASS "AF12: the model holds $AF_ENTRIES person entries against $AF_NSUBJ subject(s) + $AF_NSURV survivor, so the erasure lost nobody; and it was composed on $AF_GEN, before the erasure of $AF_ERD, so the erasure substituted and did not rebuild. A rebuild keeps all three entry classes, so the count alone does not show that; the erasure's date planted in a copy reads as a rebuild"
   fi
 
   # ── HALF C — reopening, and the rule it depends on ─────────────────────────────
@@ -13472,8 +13495,8 @@ EOF
   # second source of truth AF0's design exists to refuse, free to drift from the fixture and
   # from the rule alike. The class trichotomy is not a fixture detail: it is a property of
   # the provenance model, and reference/trip-lifecycle.md § *Archived trips — what the freeze binds* states it
-  # as part of the rule — three classes, distinguished by their marks, failing in opposite
-  # directions under a regeneration, which is why "substitute, never regenerate" is the
+  # as part of the rule — three classes, distinguished by their marks, behaving in three
+  # ways under a regeneration, which is why "substitute, never regenerate" is the
   # whole of the rule. This arm reads the class set from the RULE and requires the fixture's
   # declaration to cover it exactly.
   #
@@ -14025,7 +14048,8 @@ if [ "$ER_OK" -eq 1 ]; then
   # measurement: inverting the block to model-first / roster-last left the entire build
   # green. The order is not tidiness. The roster cell is the name AUTHORITY and the model
   # heading is a projection of it, so on an active trip a run interrupted after the roster
-  # write is converged by the next reconcile onto the tombstone — while a
+  # write is converged by the next reconcile onto the tombstone, an entry that holds a stand-in
+  # once the operator has said whose it is — while a
   # run interrupted under the reverse order has the next pass restore the name into every
   # projection it just cleaned. A model-first erasure is not incomplete; it is undone BY
   # INSTRUCTION.
@@ -15831,7 +15855,7 @@ ER30_PINS7=(
   'and against every heading key in that trip'"'"'s `outputs/traveler-model.md`, its marks set aside'
   # Dev Testing F-06, ruled (add): CLAUDE.md's *Person erasure* intent row and its erase read-scope
   # row each name the path for a subject who holds no record.
-  'Someone who holds no record — a party member, or a traveller who filed no profile — is named by `--third-party <n>` instead, and the operator confirms by typing the trip'"'"'s slug'
+  'Someone the trip links to no record — a party member, or a traveller who filed no profile — is named by `--third-party <n>` instead, and the operator confirms by typing the trip'"'"'s slug'
   'or, under `--third-party <n>`, the one resolved trip in their place'
   # Dev Testing F-14: § `person`'s *Reads:* line takes the presence probe for the token the reconcile
   # resolves, and the reconciler's second exit takes a withdrawal by token or by place, and counts
@@ -15905,8 +15929,8 @@ else
 fi
 
 # ── ER31 — STANDING RULE 19 AND ITS PATH (#2116). A rostered traveller whose needs the operator
-# relayed before they filed holds no record either: their entry carries `[OPERATOR-PROVIDED]` alone,
-# or is the `PROFILE MISSING` entry a rebuild leaves once it drops those needs. Rule 19, appended
+# relayed before they filed has no record this trip points at: their entry carries `[OPERATOR-PROVIDED]` alone,
+# or is the `PROFILE MISSING` entry of one whose needs nobody has given. Rule 19, appended
 # under the Extension rule, widens rule 16's path to them, refuses wherever a traveller file joins no
 # roster row or another row shares the entry's key, and binds every verb. § `erase` carries the path
 # for its subject, CLAUDE.md's *Person erasure* row names it, and the Step 1 row's tombstone
@@ -15927,7 +15951,7 @@ er31_cnt() {   # er31_cnt <folded text> <phrase> -> occurrences, counted with in
   LC_ALL=C awk -v p="$2" '{ t = t $0 } END { c = 0; if (p != "") while ((i = index(t, p)) > 0) { c++; t = substr(t, i + length(p)) } print c }' <<<"$1"
 }
 ER31_PINS=(
-  '19. **An erasure whose subject holds no record and filed no profile takes rule 16'"'"'s path'
+  '19. **An erasure whose subject the trip links to no record, and who filed no profile, takes rule 16'"'"'s path'
   'and no other roster row shares the entry'"'"'s key'
   'an unjoined file may be this traveller'"'"'s, and only the operator can say it is not'
   'no verb of this command may end, re-key or rewrite such an entry, or the row it projects'
@@ -15937,13 +15961,13 @@ ER31_PINS=(
   'For rule 19'"'"'s subject it is the roster cell their row joins'
   'and always for rule 19'"'"'s'
   'names it by its place, never its heading'
-  '**Rule 19'"'"'s subject is not carried:**'
+  '**Rule 19'"'"'s subject is carried too:**'
   'with no collection prompt and no profile route'
   'rule 19'"'"'s subject is first-party there and is reached'
   'and for rule 19'"'"'s subject prints the entry'"'"'s class beside the name'
   'as the cell'"'"'s whole trimmed value and never inside a longer one'
   '### The standing rules this verb writes under are rules 10, 13, 16, 19 and 23'
-  'Someone who holds no record — a party member, or a traveller who filed no profile'
+  'Someone the trip links to no record — a party member, or a traveller who filed no profile'
   # Dev Testing F-09 — the class, at rule 19, then at § `erase` item 1.
   'not `[ERASED]`, carrying `[OPERATOR-PROVIDED]` alone or the `PROFILE MISSING` marker, whose roster row no traveller file joins but the intake template left unfilled'
   'joins but the intake template left unfilled, and none carrying `person:`'
@@ -15956,7 +15980,7 @@ ER31_PINS=(
   'row 36 the path their roster name derives'
   'for rule 19'"'"'s subject, the path their roster name derives'
   # Dev Testing F-12 — one phrase per remaining site of the path.
-  'the subject holds no record — a party member, or a traveller who filed no profile'
+  'the trip links the subject to no record — a party member, or a traveller who filed no profile'
   'reads **`n/a`** for rule 16'"'"'s subject and names the population rule'
   '**Under `--third-party <n>` the typed token is the trip'"'"'s slug** (rules 16 and 19)'
   '**Rule 19 carries the same path for its own subject, on the same clauses**'
@@ -15996,7 +16020,7 @@ elif [ "$ER31_STRIPBAD" -ne 0 ] || [ "$ER31_PLANTBAD" -ne 0 ]; then
 elif [ "$ER31_OK" -ne "$ER31_N" ] || [ "$ER31_OLDN" -ne 0 ]; then
   FAIL "ER31: rule 19 and its path are not the ones the texts state — $ER31_OK of the $ER31_N operative phrase(s) stand exactly once across skills/trip-record/SKILL.md and CLAUDE.md (each listed with its count:${ER31_MISS:- none}), and the clauses the path replaced stand $ER31_OLDN time(s) (must be 0:${ER31_OLDW:- none}). Without rule 19 a rostered traveller who filed no profile has no erasure path, and without its refusal an unjoined filed profile survives an erasure that reports total"
 else
-  PASS "ER31: rule 19 and its path stand as the texts state them — all $ER31_N operative phrase(s) once each across skills/trip-record/SKILL.md and CLAUDE.md: the rule and its class, clause by clause at rule 19 and at § \`erase\` item 1 — its marks, the template left unfilled, no joining file carrying \`person:\`, every traveller file joining a row, and at item 1 rule 16's both marks and the active-trip \`[ROSTERED]\` refusal — its fail-closed refusal on an unjoined file or a shared key, each such row named by its place at both sites and no file by its path, the whole-trimmed-cell predicate and the Step 1 row repaired with it, the Step 1 \`--third-party\` row, the name read from the roster cell, the order of writes and the interrupted state named by its place, the subject not carried, row 36 reaching the path their roster name derives at item 5 and in the row, row 40 reaching them and reading \`n/a\` for rule 16's subject, the class printed beside the name, the confirmation's rules, the discharge paragraph, the rules heading and CLAUDE.md's row; the two old clauses read 0. Every control fired: each phrase stripped drops its count by 1, and each old clause planted is counted"
+  PASS "ER31: rule 19 and its path stand as the texts state them — all $ER31_N operative phrase(s) once each across skills/trip-record/SKILL.md and CLAUDE.md: the rule and its class, clause by clause at rule 19 and at § \`erase\` item 1 — its marks, the template left unfilled, no joining file carrying \`person:\`, every traveller file joining a row, and at item 1 rule 16's both marks and the active-trip \`[ROSTERED]\` refusal — its fail-closed refusal on an unjoined file or a shared key, each such row named by its place at both sites and no file by its path, the whole-trimmed-cell predicate and the Step 1 row repaired with it, the Step 1 \`--third-party\` row, the name read from the roster cell, the order of writes and the interrupted state named by its place, the subject carried under its token, row 36 reaching the path their roster name derives at item 5 and in the row, row 40 reaching them and reading \`n/a\` for rule 16's subject, the class printed beside the name, the confirmation's rules, the discharge paragraph, the rules heading and CLAUDE.md's row; the two old clauses read 0. Every control fired: each phrase stripped drops its count by 1, and each old clause planted is counted"
 fi
 
 # ── ER32 — THE CLASS TESTS, AS THIS ARM ENCODES THEM, OVER THE WITNESSES (#2116; FM-6, PR-2). The
@@ -16162,8 +16186,8 @@ fi
 
 # ── ER33 — THE SEAM BETWEEN THE CARDS: AN ERASED RULE-19 SUBJECT AFTER THE NEXT RECONCILE (#2116
 # INT-3; FM-1, FM-2). Limb 1: a gap the reconciler writes from an erasure's token asks for nothing —
-# the reconciler's sub-case, the § `travelers` table's `PROFILE MISSING` row and the naming's
-# restatement-alone clause each name no profile route for it. Limb 2: an entry whose key joins no
+# the reconciler's sub-case, the § `travelers` table's `PROFILE MISSING` row and that section's
+# clause on what changes a stand-in each name no profile route for it. Limb 2: an entry whose key joins no
 # roster row, as an interrupted rule-19 run leaves it, is named by its place, never its heading, in
 # the reconciler's naming and in § `erase`'s order of writes. Each phrase exactly once in its file,
 # whitespace folded; MUST-FIRE: each stripped from a copy drops its count by exactly 1.
@@ -16187,8 +16211,8 @@ ER33_PINS=(
   'E|**A gap written from an erasure'"'"'s token asks for nothing.**'
   'E|name no profile route'
   'R|for an entry keyed to an erasure'"'"'s token'
-  'E|An entry an erasure re-keyed is offered the restatement alone, never a profile route'
-  'E|or, where its key joins no row of the roster, its place among the model'"'"'s person entries and never its heading'
+  'R|a route never offered for a person an erasure re-keyed'
+  'E|or, where its key joins no row, its place among the model'"'"'s person entries and never its heading'
   'R|names it by its place, never its heading'
   'E|without the `VERIFY:` sentence'
   'E|save one written from an erasure'"'"'s token, which names none'
@@ -16367,6 +16391,1065 @@ elif [ "$ER34_UNM" -ne 0 ] || [ "$ER34_FALSE" -ne 0 ]; then
   FAIL "ER34: the example trips break the mark's rule — of $ER34_TOK token entr(ies), $ER34_UNM carry no \`[ERASED]\`, and $ER34_FALSE entr(ies) under another name carry it"
 else
   PASS "ER34: a rebuild re-derives an erasure's mark from the token the roster cell holds, a need under \`## Group\` is read, named by its place and kept off the site, and each of rule 19's two refusals has its next step — all ${#ER34_PINS[@]} phrase(s) once each and the ${#ER34_GONE[@]} superseded ones gone, each control moving its count by 1; and in the example trips all $ER34_TOK token entr(ies) carry \`[ERASED]\` and no other entry does, a copy with the marks stripped reading $ER34_TOK unmarked and one with a marked name reading 1 false. What an agent does with the sentences is not read here"
+fi
+
+# ── ER35 — AN ERASURE BLANKS THE SUBJECT'S ENTRY IN THE DOCUMENTS FILE (#2795). Row 45's own text
+# is the instrument: the lines it says an entry becomes are read out of the row and applied to a
+# copy of the worked entries in reference/schemas/traveler-documents.md, with a value planted there
+# at run time. So a table with no such row, a row that no longer reads REACH, or a row that stops
+# naming a line blanks nothing, and the planted value stands. What is left is held to the erased
+# row that schema shows, byte for byte: the erase and the rebuild must write the same thing, or
+# the next rebuild has a change to name on a person who asked to be deleted. This grades what the
+# verb is told to do. Whether an agent does it is a live trial's to show.
+# er_lines45 <erase section> — the lines row 45 says the entry becomes: its code spans that open
+# with a labelled bullet, one per line; nothing where the row is absent, is not REACH, or does not
+# reach an archived trip.
+er_lines45() {
+  awk -F'|' '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ {
+    d = $4; gsub(/[^A-Za-z]/, "", d)
+    if (d != "REACH" || index($3, "`outputs/traveler-documents.md`") == 0) exit
+    s = $5; if (index(s, "on an active or an archived trip alike") == 0) exit
+    while ((a = index(s, "`")) > 0) {
+      s = substr(s, a + 1); b = index(s, "`"); if (b == 0) break
+      span = substr(s, 1, b - 1); s = substr(s, b + 1)
+      if (span ~ /^- \*\*[^*]+:\*\*/) print span
+    }
+  }' <<<"$1"
+}
+# er_blank45 <lines> <name> <token> <text> — the entry headed <name> with its body replaced by
+# <lines> and its heading by the token, every other line as it stands. No <lines>, no write. Where row
+# 45 does not say that anything else under the heading goes too, such a line stays.
+er_blank45() {
+  ER45_L="$1" LC_ALL=C awk -v n="## $2" -v t="## $3" -v all="$(er_all45 "${5:-$ER_SEC}")" '
+    BEGIN { L = ENVIRON["ER45_L"] }
+    /^## / { if (on) print ""; on = 0 }
+    L != "" && $0 == n { print t; print L; on = 1; next }
+    on && (all || !NF || /^- \*\*(Passport|Documents):\*\*/) { next }
+    { print }' <<<"$4"
+}
+er_all45() { awk '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ && index($0, "a `Finding` line, or anything written there by hand, goes with the values") { f = 1 } END { print f + 0 }' <<<"$1"; }
+er_entry45() { awk -v h="## $1" '/^## / { on = ($0 == h) } on && NF { print }' <<<"$2"; }
+er_rest45() { awk -v h="## $1" '/^## / { on = ($0 == h) } !on { print }' <<<"$2"; }
+ER35_SRC="$(awk '/^```markdown$/ { n++; on = 1; next } /^```$/ { on = 0 } on && n == 2 { print }' "$ROOT/reference/schemas/traveler-documents.md" 2>/dev/null)"
+ER35_V="Zemb""lan $((7100 + 23))"
+ER35_DOC="$(awk -v v="$ER35_V" '
+  /^## / { a = ($0 == "## Alder") }
+  a && /^- \*\*Passport:\*\*/ { print "- **Passport:** " v " [CONTESTED]"; next }
+  a && /^- \*\*Documents:\*\*/ { print "- **Documents:** " v ", permit needed · checked 2026-03-02"; print "- **Finding:** Passport — DIVERGENT; name the source that holds."; print "Renewed in " v ", by hand."; next }
+  /^- \*\*Documents:\*\* unknown/ { print "- **Documents:** " v " · checked 2026-03-02"; next }
+  { print }' <<<"$ER35_SRC")"
+ER35_L="$(er_lines45 "$ER_SEC")"
+ER35_AFT="$(er_blank45 "$ER35_L" Alder per-3fb0 "$ER35_DOC")"
+ER35_WANT="$(er_entry45 per-3fa9 "$ER35_SRC" | sed '1s/per-3fa9/per-3fb0/')"
+ER35_GOT="$(er_entry45 per-3fb0 "$ER35_AFT")"
+ER35_PRE="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_DOC")")"
+ER35_PST="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_AFT"; er_entry45 per-3fb0 "$ER35_AFT")")"
+ER35_KEEP="$(er_wcount "$ER35_V" "$(er_entry45 Dogwood "$ER35_AFT")")"
+ER35_SAME=0; [ "$(er_rest45 per-3fb0 "$ER35_AFT")" = "$(er_rest45 Alder "$ER35_DOC")" ] && ER35_SAME=1
+# Faults planted in the table and read by the same functions: the row turned to REPORT, the row for an
+# active trip alone, the row naming its first line only, and the row silent on what else stands there.
+ER35_T1="$(awk '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ { sub(/\| REACH \|/, "| REPORT |") } { print }' <<<"$ER_SEC")"
+ER35_M1="$(er_blank45 "$(er_lines45 "$ER35_T1")" Alder per-3fb0 "$ER35_DOC")"
+ER35_K1="$(er_wcount "$ER35_V" "$(er_entry45 Alder "$ER35_M1"; er_entry45 per-3fb0 "$ER35_M1")")"
+ER35_M2="$(er_blank45 "$(sed -n 1p <<<"$ER35_L")" Alder per-3fb0 "$ER35_DOC")"
+ER35_K2=0; [ "$(er_entry45 per-3fb0 "$ER35_M2")" = "$ER35_WANT" ] && ER35_K2=1
+ER35_K3="$(er_lines45 "$(er_sub1 "$ER_SEC" '**blank the entry, on an active or an archived trip alike.**' '**blank the entry, on an active trip.**')" | grep -c .)"
+ER35_M4="$(er_blank45 "$ER35_L" Alder per-3fb0 "$ER35_DOC" "$(er_sub1 "$ER_SEC" 'a `Finding` line, or anything written there by hand, goes with the values' '')")"
+ER35_K4="$(er_entry45 per-3fb0 "$ER35_M4" | grep -c .)"
+if [ "$ER35_PRE" -ne 3 ] || [ "$(grep -c . <<<"$ER35_WANT")" -ne 3 ]; then
+  FAIL "ER35: measured nothing — the schema's worked entries were not read as Alder, Dogwood and an erased row of three lines (the planted value reads $ER35_PRE in the subject's entry, expected 3)"
+elif [ "$ER35_K1" -ne 3 ] || [ "$ER35_K2" -ne 0 ] || [ "$ER35_K3" -ne 0 ] || { [ "$ER35_GOT" = "$ER35_WANT" ] && [ "$ER35_K4" -ne 5 ]; }; then
+  FAIL "ER35: BROKEN PROBE — with row 45 turned to REPORT the planted value reads $ER35_K1 (expected 3), with its second line dropped the entry still matched the erased row ($ER35_K2, expected 0), for an active trip alone it names $ER35_K3 line(s) for an archived one (expected 0), and with nothing said of a finding or a hand note the entry has $ER35_K4 lines (expected 5)"
+elif [ "$ER35_PST" -ne 0 ]; then
+  FAIL "ER35: an erasure leaves the erased traveller's value in outputs/traveler-documents.md — $ER35_PST occurrence(s) stand after the reach table's own write. Row 45 must read REACH, name the file, reach an archived trip, and name the lines the entry becomes, with all else under the heading gone"
+elif [ "$ER35_GOT" != "$ER35_WANT" ]; then
+  FAIL "ER35: what row 45 writes is not the erased row reference/schemas/traveler-documents.md shows, so the next rebuild changes an erased person's entry and has a change to name"
+elif [ "$ER35_SAME" -ne 1 ] || [ "$ER35_KEEP" -ne 1 ]; then
+  FAIL "ER35: another traveller's entry changed (every other line the same: $ER35_SAME; the value in the other entry: $ER35_KEEP; expected 1 and 1)"
+else
+  PASS "ER35: row 45, applied as written to the documents file's worked entries, takes the erased traveller's planted value out of all three places it stood, a note typed under the entry among them, and leaves exactly the erased row the file's schema shows; every other line is the same byte for byte, the same value in another traveller's entry included; the row turned to REPORT, or for an active trip alone, left the value standing, the row with one line dropped did not match, and the row silent on a finding or a hand note left both"
+fi
+
+# ── ER36 — AN ERASURE TAKES A STATED VALUE OUT OF THE MODEL, FOR EVERY KIND OF ENTRY (#2801). The
+# archived example's model is put back to what it was before its three erasures — three made-up
+# names on the three erased entries, one per kind — and each entry is given a passport value on a
+# labelled line, on a line that continues one, under a label somebody typed, on a line with no colon,
+# in a table row, in a list straight under a label that stands alone, and in an update signal. The
+# survivor is given two. Each entry is given needs and a desire that open with one of the two words, in
+# a table and in a list, and a signal about a need: those are what a plan is built on, and an erasure
+# that blanked one would lose it for good. Beside them, among the same needs, stand a line and a table
+# row whose whole label is `Passport`: those are passport lines, and must go. Then the
+# three erasures are run again, each doing exactly what the reach table says: row 10 and row 35, the
+# token for the name; and row 46, where the table carries it, the value. Which lines row 46 means is
+# asked of scripts/project-traveler-data.sh itself, the rule the row cites, so this arm holds no
+# second copy of it; that a need is spared and up to where, that a line labelled `Passport` among
+# the needs is not, that a signal is read, that a table row's later cells and a list under a lone label
+# go, and where a label with no colon ends, is asked of the row's own words. Controls run through the same functions: row 46 turned to REPORT,
+# which is the table as it stood before this card, must leave every value; a reading that stops at the
+# end of a label's own line must leave the continued one; and the row with each of those things taken
+# out must lose needs or leave values. This
+# grades what the verb is told to do. Whether an agent does it is a live trial's to show.
+# er36_pj <file> — the file as the traveller projection gives it, the labelled lines left out.
+er36_pj() {
+  ( . "$ROOT/scripts/project-traveler-data.sh" >/dev/null 2>&1 || exit 2
+    s="$(pj_selectors "$ROOT/$PJ_DECL_REL" 2>/dev/null)" || exit 2
+    pj_project_file "$s" "$1" 2>/dev/null )
+}
+# er36_says <erase section> <phrase in its Location> [<phrase in what happens>] — 1 where the row that
+# reaches a stated value in the model says it.
+er36_says() {
+  awk -F'|' -v l="$2" -v h="${3:-}" '/^\|[ \t]*\*\*[0-9]+\*\*[ \t]*\|/ && index($3, "`outputs/traveler-model.md`") && index($3, "§ 5.6") { if ((l == "" || index($3, l)) && (h == "" || index($5, h))) f = 1 }
+    END { print f + 0 }' <<<"$1"
+}
+# er36_read <erase section> — what the row says of a need, of a signal, of a label with no colon and of
+# what continues a value.
+er36_read() {
+  ER36_SPARE="$(er36_says "$1" 'but, among its needs and desires, only a passport line' 'Any other line of a need or a desire is never blanked')"
+  [ "$(er36_says "$1" '' 'Such a line stands under a heading or a bold label that names needs, desires or wishes')" = 1 ] || ER36_SPARE=0
+  ER36_END="$(er36_says "$1" '' 'up to the next heading or bold label that is in no list and no table')"
+  ER36_WHOLE="$(er36_says "$1" '' 'A line whose whole label is `Passport` or `Documents`, ended by a colon, or a table row whose key cell is that word alone, is a passport line wherever it stands, among the needs too, and is blanked.')"
+  ER36_CELLS="$(er36_says "$1" '' 'in a table row each later cell takes a dash of its own')"
+  ER36_ALONE="$(er36_says "$1" '' 'Where a label stands alone, the list straight under it is its value.')"
+  ER36_LONG="$(er36_says "$1" '' 'takes the place of the value and of everything that continues it')"
+  ER36_SIG="$(er36_says "$1" "in \`## Update signals\`, every line that opens with the subject's name and holds such a selector as a word")"
+  ER36_SIGN="$(er36_says "$1" 'but none that tells of a need or a desire')"
+  ER36_BARE="$(er36_says "$1" '' 'Where it has none, it is the selector')"
+}
+# er36_blank <entry> [own-line] — the entry with each labelled line cut to its label and an em dash,
+# and what continues it gone; with `own-line`, what continues it is left, the fault of a reader that
+# stops at the line's end. A line of a need or a desire stays, where the row says so.
+er36_blank() {
+  local f="$WORK/er36.md" kept lab own="${2:-}"
+  [ "$ER36_LONG" = 1 ] || own="own-line"
+  printf '%s\n' "$1" > "$f"
+  kept="$(er36_pj "$f")" || return 2
+  ER36_K="$kept" awk 'BEGIN { n = split(ENVIRON["ER36_K"], K, "\n"); k = 1 }
+    k <= n && $0 == K[k] { k++; next } /[^ \t]/ { print "# L" NR; print }' "$f" > "$f.cand"
+  lab="$(er36_pj "$f.cand")" || return 2
+  ER36_K="$kept" ER36_C="$lab" LC_ALL=C awk -v own="$own" -v spare="$ER36_SPARE" -v bare="$ER36_BARE" -v end_="$ER36_END" -v wh="$ER36_WHOLE" -v cells="$ER36_CELLS" -v alone="$ER36_ALONE" -v sel="$ER36_SEL" '
+    function names(s) { s = tolower(s); return s ~ /(^|[^a-z])(needs?|desires?|wish(es)?)([^a-z]|$)/ }
+    function own_label(s) { if (match(s, /^(\*\*[^*]+\*\*|__[^_]+__)/)) return substr(s, 1, RLENGTH); return index(s, ":") ? substr(s, 1, index(s, ":") - 1) : s }
+    function opens(s) { return tolower(s) ~ ("^[^a-z]*(" sel ")s?([^a-z]|$)") }
+    # Is the line one of a need or a desire?
+    function need(s,   d) {
+      if (s !~ /[^ \t]/) return 0
+      match(s, /^[ \t]*/); d = RLENGTH
+      if (s ~ /^(#|\*\*|__)/) { tag = 0; return blk = names(own_label(s)) }
+      if (blk && !end_) { blk = 0; return 1 }
+      if (tag && d > at_) return 1
+      tag = 0; if (s ~ /^[ \t]*([-*+]|[0-9]+[.)])[ \t]/ && index(s, ":") && names(own_label(s))) { tag = 1; at_ = d }
+      return blk || tag
+    }
+    # Is the whole label one of the two words, ended by a colon, or the key cell that word alone?
+    function whole(s,   c) {
+      s = tolower(s)
+      if (s ~ /^[ \t]*([-*+][ \t]+)?\|/) { split(s, c, "|"); return c[2] ~ ("^[ \t*_]*(" sel ")s?:?[ \t*_]*$") }
+      return s ~ ("^[ \t]*(([-*+]|[0-9]+[.)])[ \t]+)?(\\*\\*|__)?(" sel ")s?(\\*\\*|__)?:")
+    }
+    # The label, and an em dash for the value.
+    function cut(s,   c, n, i, j, o) {
+      if (s ~ /^[ \t]*([-*+][ \t]+)?\|/) {
+        n = split(s, c, "|"); o = c[1]; for (i = 2; i <= n && !opens(c[i]); i++) o = o "|" c[i]
+        if (i > n) return s
+        if (match(c[i], /:(\*\*|__)?/)) c[i] = substr(c[i], 1, RSTART + RLENGTH - 1) " — "; else if (!bare) return s
+        o = o "|" c[i]; for (j = i + 1; j < n; j++) o = o "|" (cells ? " — " : c[j]); return o "|"
+      }
+      if (match(s, /:(\*\*|__)?/)) return substr(s, 1, RSTART + RLENGTH - 1) " —"
+      if (bare && match(tolower(s), "(" sel ")s?([^a-z]|$)")) { i = RSTART + RLENGTH - 1; if (substr(s, i, 1) !~ /[A-Za-z]/) i--; return substr(s, 1, i) " —" }
+      return s
+    }
+    BEGIN {
+      n = split(ENVIRON["ER36_K"], K, "\n"); k = 1
+      m = split(ENVIRON["ER36_C"], C, "\n")
+      for (i = 1; i <= m; i++) { if (C[i] ~ /^# L[0-9]+$/) at = substr(C[i], 4) + 0; else if (C[i] != "") cont[at] = 1 }
+    }
+    { is = need($0) && !(wh && whole($0)); under = lone && $0 ~ /^[ \t]*([-*+]|[0-9]+[.)])[ \t]/; lone = under }
+    k <= n && $0 == K[k] { k++; if (!under) print; next }
+    $0 !~ /[^ \t]/ || (spare && is) { print; next }
+    NR in cont { if (own != "") print; next }
+    { lone = alone && $0 ~ /:(\*\*|__)?[ \t]*$/; print cut($0) }' "$f"
+}
+# er36_sigs <name> <text> — the lines of the update signals that open with the name and hold a
+# selector, cut to the name and an em dash: the row's second limb, where it is there.
+er36_sigs() {
+  LC_ALL=C awk -v w="$1" -v on_="$ER36_SIG" -v sp="$ER36_SIGN" -v sel="$ER36_SEL" '
+    /^## / { on = on_ && /^## Update signals/ }
+    on && index($0, "- " w ":") == 1 && tolower($0) ~ ("[^a-z](" sel ")s?([^a-z]|$)") && !(sp && tolower($0) ~ /[^a-z](needs?|desires?|wish(es)?)([^a-z]|$)/) { print "- " w ": —"; next }
+    { print }' <<<"$2"
+}
+# er36_sub <name> <token> <text> — the name, whole and in its own case, to the token on every line
+# but a `## ` heading: row 35.
+er36_sub() {
+  LC_ALL=C awk -v w="$1" -v r="$2" '
+    /^## / { print; next }
+    { s = $0; o = ""; L = length(w)
+      while ((i = index(s, w)) > 0) {
+        p = (i > 1) ? substr(s, i - 1, 1) : substr(o, length(o), 1); q = substr(s, i + L, 1)
+        o = o substr(s, 1, i - 1) ((p ~ /[A-Za-z0-9_]/ || q ~ /[A-Za-z0-9_]/) ? w : r); s = substr(s, i + L)
+      }
+      print o s }' <<<"$3"
+}
+er36_ent() { awk -v h="## $1" '/^## / { on = ($0 == h || index($0, h " ") == 1) } on { print }' <<<"$2"; }
+er36_rest() { awk -v h="## $1" -v s="- $1:" '/^## / { on = ($0 == h || index($0, h " ") == 1) } !on && index($0, s) != 1 { print }' <<<"$2"; }
+# er36_on <erase section> — 1 where the table tells the run to take a value out of the model, of an
+# archived trip as of an active one and whatever marks the entry has.
+er36_on() {
+  awk -F'|' '/^\|[ \t]*\*\*[0-9]+\*\*[ \t]*\|/ {
+    d = $4; gsub(/[^A-Za-z]/, "", d)
+    if (d == "REACH" && index($3, "`outputs/traveler-model.md`") && index($3, "every line whose label begins with a `field` selector of `reference/data-architecture.md` § 5.6, `Passport:` and `Documents:` among them") && index($5, "`scripts/project-traveler-data.sh`") && index($5, "em dash") && index($5, "on an active or an archived trip alike, whatever marks the entry carries")) f = 1
+  } END { print f + 0 }' <<<"$1"
+}
+# er36_erase <erase section> <name> <token> <model> [own-line] — one erasure of the model.
+er36_erase() {
+  local e s="$4"; e="$(er36_ent "$2" "$4")"
+  [ "$(er36_on "$1")" = 1 ] && { er36_read "$1"; e="$(er36_blank "$e" "${5:-}")" || return 2; s="$(er36_sigs "$2" "$4")"; }
+  ER36_E="$e" LC_ALL=C awk -v h="## $2" -v t="## $3 \`[ERASED]\`" '
+    /^## / { on = ($0 == h || index($0, h " ") == 1)
+             if (on) { E = ENVIRON["ER36_E"]; print t substr(E, length(h) + 1); next } }
+    !on { print }' <<<"$s" > "$WORK/er36.out"
+  er36_sub "$2" "$3" "$(cat "$WORK/er36.out")"
+}
+ER36_KINDS='per-4f1c|Alder| per-9a3e|Birch| per-b70d|Cedar|'
+ER36_V="Ruri""tania $((400 + 71))"; ER36_VS="Zemb""lan $((7100 + 23))"
+ER36_SEL="$( ( . "$ROOT/scripts/project-traveler-data.sh" >/dev/null 2>&1; pj_selectors "$ROOT/$PJ_DECL_REL" ) 2>/dev/null | tr 'A-Z\n' 'a-z|' | sed 's/|*$//')"
+# The needs and the desire each entry is given, and what its signal says of a need.
+ER36_NEEDS=( '| Passport control queue: needs a seat | rest | `HC-3` |' '| Documents for insulin pens carried through security | dietary-health | `DH-2` |' '- Documents for insulin pens must stay in my hand luggage' '- Passport stamps for the scrapbook' 'revised need — Documents for insulin pens, as before' )
+# er36_needs <text> — how many of those stand in it.
+er36_needs() { local x n=0; for x in "${ER36_NEEDS[@]}"; do n=$((n + $(er_wcount "$x" "$1"))); done; echo "$n"; }
+ER36_M="$(cat "$ROOT/examples/archived-trip-demo/outputs/traveler-model.md" 2>/dev/null)"
+for er36_k in $ER36_KINDS; do
+  er36_t="${er36_k%%|*}"; er36_n="${er36_k#*|}"; er36_n="${er36_n%|}"
+  ER36_M="$(LC_ALL=C awk -v t="$er36_t" -v n="$er36_n" -v v="$ER36_V" -v n1="${ER36_NEEDS[0]}" -v n2="${ER36_NEEDS[1]}" -v n3="${ER36_NEEDS[2]}" -v n4="${ER36_NEEDS[3]}" -v n5="${ER36_NEEDS[4]}" '
+    function plant() { print "- **Passport:** " v; print "- **Documents:** entry permit for " v " holders,"; print "  asked for by " n "; " v " again · checked 2025-10-08"; print "* passport number (old): " v; print "- Passport " v; print ""; print "| Passport number | " v " |"; print ""; print "**Passport:**"; print "- " v ", in a list"; print "" }
+    /^## / { if (on) plant(); on = 0 }
+    index($0, "## " t " ") == 1 { sub(/ `\[ERASED\]`/, ""); on = 1 }
+    on && /^- \*\*Documents:\*\*/ { next }
+    on && /^\*\*Needs\*\*/ { tab = 1 }
+    on && tab && /^\|--/ { print; print n1; print "| Passport | " v " | rest |"; print n2; tab = 0; next }
+    on && /^\*\*Desires\*\*/ { print "- **Passport:** " v; print n3; print ""; print; print ""; print n4; next }
+    /^## Update signals/ { print; print ""; print "- " n ": revised Documents — " v; print "- " n ": " n5; next }
+    { while ((i = index($0, t)) > 0) $0 = substr($0, 1, i - 1) n substr($0, i + length(t)); print }' <<<"$ER36_M")"
+done
+ER36_M="$(awk -v v="$ER36_VS" '/^## / { on = ($0 ~ /^## Dana/) } on && /^- \*\*Documents:\*\*/ { print "- **Documents:** entry permit for " v " holders, as Alder and Birch know · checked 2025-10-08"; next } { print } /^## Update signals/ { print ""; print "- Dana: revised Documents — " v }' <<<"$ER36_M")"
+# er36_run <erase section> [own-line] — the three erasures in turn. Prints
+#   <values left> <entries not blanked on 8 labels> <texts changed that no row changes> <needs lost>
+er36_run() {
+  local m="$ER36_M" b k t n left=0 lab=0 moved=0 kb ka
+  for k in $ER36_KINDS; do
+    t="${k%%|*}"; n="${k#*|}"; n="${n%|}"; b="$m"
+    m="$(er36_erase "$1" "$n" "$t" "$b" "${2:-}")" || { echo "undetermined"; return; }
+    [ "$(er36_rest "$t" "$m")" = "$(er36_sub "$n" "$t" "$(er36_rest "$n" "$b")")" ] || moved=$((moved + 1))
+    er36_ent "$n" "$b" | sed 1d > "$WORK/er36.b"; er36_ent "$t" "$m" | sed 1d > "$WORK/er36.a"
+    kb="$(er36_sub "$n" "$t" "$(er36_pj "$WORK/er36.b" | grep -vF ", in a list")")"; ka="$(er36_pj "$WORK/er36.a" | grep -vF ", in a list")"
+    [ "$kb" = "$ka" ] || moved=$((moved + 1))
+    [ "$(grep -cE '(:(\*\*)?|^- Passport) —$|^\| Passport( number)? \|( — \|)+$' "$WORK/er36.a")" -eq 8 ] || lab=$((lab + 1))
+  done
+  left="$(er_wcount "$ER36_V" "$m")"
+  [ "$(er_wcount "$ER36_VS" "$m")" -eq 2 ] || moved=$((moved + 1))
+  echo "$left $lab $moved $((ER36_NPRE - $(er36_needs "$m")))"
+}
+ER36_NPRE="$(er36_needs "$ER36_M")"
+ER36_PRE="$(er_wcount "$ER36_V" "$ER36_M")"
+ER36_NOW="$(er36_run "$ER_SEC")"
+ER36_OLD="$(er36_run "$(awk '/^\|[ \t]*\*\*46\*\*[ \t]*\|/ { sub(/\| REACH \|/, "| REPORT |") } { print }' <<<"$ER_SEC")")"
+ER36_OWN="$(er36_run "$ER_SEC" own-line)"
+# Each thing the row says, taken out of a copy of it.
+ER36_C1="$(er36_run "$(er_sub1 "$(er_sub1 "$ER_SEC" ', but, among its needs and desires, only a passport line' '')" ', but none that tells of a need or a desire' '')")"
+ER36_C2="$(er36_run "$(er_sub1 "$ER_SEC" "every line that opens with the subject's name and holds such a selector as a word" '')")"
+ER36_C3="$(er36_run "$(er_sub1 "$ER_SEC" 'Where it has none, it is the selector' '')")"
+ER36_C4="$(er36_run "$(er_sub1 "$ER_SEC" '**blank the value, on an active or an archived trip alike, whatever marks the entry carries.**' '**blank the value, on an active trip.**')")"
+ER36_C5="$(er36_run "$(er_sub1 "$ER_SEC" ', among the needs too, and is blanked.' '.')")"
+ER36_C6="$(er36_run "$(er_sub1 "$ER_SEC" ', up to the next heading or bold label that is in no list and no table' ', on the first line below it')")"
+ER36_C7="$(er36_run "$(er_sub1 "$ER_SEC" ', and in a table row each later cell takes a dash of its own' '')")"
+ER36_C8="$(er36_run "$(er_sub1 "$ER_SEC" 'Where a label stands alone, the list straight under it is its value.' '')")"
+if [ "$ER36_PRE" -ne 30 ] || [ "$(er_wcount "$ER36_VS" "$ER36_M")" -ne 2 ] || [ "$ER36_NPRE" -ne 15 ]; then
+  FAIL "ER36: measured nothing — the three erased entries of examples/archived-trip-demo/outputs/traveler-model.md took $ER36_PRE planted value(s), expected 30 (ten for each), $ER36_NPRE planted need(s), expected 15 (five for each), and the survivor's $(er_wcount "$ER36_VS" "$ER36_M") value(s), expected 2"
+elif [ "$ER36_OLD" != "30 3 0 0" ]; then
+  FAIL "ER36: BROKEN PROBE — with row 46 turned to REPORT the run reads [$ER36_OLD], expected [30 3 0 0]: every value left, no entry blanked, and nothing else changed"
+elif [ "$ER36_NOW" != "0 0 0 0" ]; then
+  FAIL "ER36: an erasure on an archived trip reads [$ER36_NOW] — values left in the model, entries whose eight labelled lines are not each a label and an em dash, texts changed that no reach row changes, and needs or desires blanked; each must be 0. A value left here outlives the person's request to be deleted, and a need blanked here is lost for good to the plan that was built on it"
+elif [ "${ER36_OWN%% *}" != 3 ] || [ "$ER36_C1" != "0 3 0 15" ] || [ "$ER36_C2" != "3 0 0 0" ] || [ "$ER36_C3" != "9 3 0 0" ] || [ "$ER36_C4" != "$ER36_OLD" ] || [ "$ER36_C5" != "6 3 0 0" ] || [ "${ER36_C6##* }" -lt 3 ] || [ "$ER36_C7" != "6 3 0 0" ] || [ "$ER36_C8" != "3 0 0 0" ]; then
+  FAIL "ER36: BROKEN PROBE — a reading that stops at the label's own line reads [$ER36_OWN], expected 3 values left; with the row's words taken out one at a time: that spare a need [$ER36_C1], expected [0 3 0 15], the lost needs' own dashes among the labels'; that reach a signal [$ER36_C2], expected [3 0 0 0]; on a label with no colon [$ER36_C3], expected [9 3 0 0]; on an archived trip [$ER36_C4], expected [$ER36_OLD]; on a passport line among the needs [$ER36_C5], expected [6 3 0 0]; on where the needs end [$ER36_C6], expected 3 or more needs lost; on a row's later cells [$ER36_C7], expected [6 3 0 0]; on a list under a lone label [$ER36_C8], expected [3 0 0 0]"
+else
+  PASS "ER36: the reach table, applied as written to three kinds of entry, takes all $ER36_PRE planted passport values out of the archived example's model, the continued line, the typed label, the line with no colon, the table row, the list under a lone label, the update signal and the two lines labelled Passport among the needs included; all $ER36_NPRE needs and desires that open with one of the words, or are told in a signal, stand word for word, as do the survivor's values and the text of every other entry but for the name; with row 46 turned to REPORT, or for an active trip alone, all $ER36_PRE stand, a reading that stops at the line's end leaves 3, and the row without its words on a need, on where the needs end, on a passport line among them, on a signal, on a label with no colon, on a table row's later cells or on a list under a lone label loses needs or leaves values"
+fi
+
+# ── ER37 — NO TRACKED EXAMPLE SHOWS AN ERASED ENTRY THAT STATES A VALUE (#2801). Each `[ERASED]` entry
+# of every tracked traveler-model.md is what row 46 leaves: running the row over it again changes
+# nothing. CONTROL: over the entries that are not erased, the same function changes at least one.
+ER37_N=0; ER37_BAD=""; ER37_CTL=0; er36_read "$ER_SEC"
+for er37_f in "$ROOT"/examples/*/outputs/traveler-model.md; do
+  [ -r "$er37_f" ] || continue
+  er37_t="$(cat "$er37_f")"
+  while IFS= read -r er37_h; do
+    [ -n "$er37_h" ] || continue
+    er37_e="$(awk -v h="$er37_h" '/^## / { on = ($0 == h) } on { print }' <<<"$er37_t")"
+    er37_b="$(er36_blank "$er37_e")" || er37_b="undetermined"
+    case "$er37_h" in
+      *'[ERASED]'*) ER37_N=$((ER37_N + 1)); [ "$er37_b" = "$er37_e" ] || ER37_BAD="$ER37_BAD ${er37_f#"$ROOT/"}:${er37_h#\#\# }" ;;
+      *) [ "$er37_b" = "$er37_e" ] || ER37_CTL=$((ER37_CTL + 1)) ;;
+    esac
+  done <<<"$(grep '^## ' <<<"$er37_t")"
+done
+if [ "$ER37_N" -lt 4 ] || [ "$ER37_CTL" -lt 1 ]; then
+  FAIL "ER37: measured nothing — $ER37_N erased entr(ies) read, at least 4 expected, and $ER37_CTL entr(ies) that are not erased would change, at least 1 expected"
+elif [ -n "$ER37_BAD" ]; then
+  FAIL "ER37: an erased entry of a tracked example still carries a line row 46 blanks —${ER37_BAD}. A worked example of an erasure must show what the verb leaves"
+else
+  PASS "ER37: each of the $ER37_N erased entries in the tracked example models is exactly what row 46 leaves, and the same function changes $ER37_CTL entr(ies) that are not erased"
+fi
+
+# ── ER38 — AN ERASURE REACHES THE VALIDATION REPORT (#2801). A report is built at run time with a
+# value in the advisories section, in a finding outside it, in one that names nobody, in a table row,
+# in a row of a table that has the word in its heading row alone, and in a finding that says it without
+# the word passport. It stands as well in findings that hold no word of the file and are about papers by
+# their issue type alone: one about the subject, one that names two people, one whose type is spelled
+# another way, one whose type runs on to a second line, and the item of the list of fixes that points at
+# the first. Beside them stand a finding about another traveller, one about nobody's passport, one that
+# names nobody, and findings of other types about the subject: pacing, a timed entry, an open question
+# and one with no type. The two tables of this report, the tags in its list and the spellings of a type are
+# not the validator's template's: they are forms a report drifts into. ER44 starts from the template.
+# Row 47's own text is the instrument: the heading is read out of its Location cell, the words out of the file that cell
+# names, and the types out of the examples it gives. The row states a test, which a reader applies; the
+# arm stands in for that reader with the examples, so it cannot show how a type like none of them is read. The heading is held to agents/06-validator.md, so a renamed section turns this red rather
+# than leaving the row aimed at a heading no report carries. A value in words the file does not have,
+# in a finding that is not about papers, is planted too: it must stand, and row 47 must say that such a value is not found. Then a second person
+# is erased from what the first erasure left, and a run that stopped between a table's heading row and
+# the subject's own row is started again: each must still find its row by that heading. So is one that
+# stopped between the list of fixes and the findings, in the order the row gives them. Read from the
+# text as well: a line that rows 11 to 15 rewrite and that has such a word is listed by file and line.
+er38_row() { awk -F'|' '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ { d = $4; gsub(/[^A-Za-z]/, "", d); if (d == "REACH") print $3 }' <<<"$1"; }
+# er38_says <erase section> <phrase> — 1 where what row 47 does says it.
+er38_says() { awk -F'|' -v p="$2" '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ && index($5, p) { f = 1 } END { print f + 0 }' <<<"$1"; }
+er38_head() { sed -n 's/.*section headed \*\([^*]*\)\*.*/\1/p' <<<"$1"; }
+# er38_table <location cell> — 1 where a row that names the subject goes for a word in its heading row.
+er38_table() { case "$1" in *'in a table whose heading row holds any word of that file, every row that names the subject'*) echo 1 ;; *) echo 0 ;; esac; }
+# er38_words <location cell> [any-block-only] — `<1 where the block must name the person>\t<word>`, by
+# the two limbs of the cell that go by a word: one for any block, one for a block that names the person.
+er38_words() {
+  local any=0 own=0
+  case "$1" in *'every block that holds a word `scripts/passport-words.txt` has above its second note'*) any=1 ;; esac
+  case "$1" in *'every block that names the subject and holds any word of that file'*) own=1 ;; esac
+  [ -z "${2:-}" ] || own=0
+  awk -v A="$any" -v O="$own" '/^#/ { if (n) low = 1; next } NF { n++; if (!low && A) print "0\t" $0; else if (O) print "1\t" $0 }' "$ROOT/scripts/passport-words.txt" 2>/dev/null
+}
+# er38_left <erase section> — 1 where row 47 leaves a block that names another traveller alone.
+er38_left() { awk '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ && index($0, "names another traveller of this trip and not the subject is left**") { f = 1 } END { print f + 0 }' <<<"$1"; }
+# er38_papers <erase section> <subject> <report> — the tag of each finding that names the subject and
+# whose issue type is about papers: it has the words of one of the row's examples, in any case, singular
+# or plural, where the row says that case and spelling do not count, and else letter for letter.
+er38_papers() {
+  case "$(er38_row "$1")" in *'every finding that names the subject and whose issue type is about papers'*) ;; *) return 0 ;; esac
+  LC_ALL=C awk -v S="$2" -v any="$(er38_says "$1" 'in whatever case or spelling')" -v X="$(sed -n '/^|[ \t]*\*\*47\*\*/{s/ are examples.*//;s/.*decides any type[^:]*: //p;}' <<<"$1")" '
+    function whole(t, w,   i, p, q, b) { b = 0; while (length(w) && (i = index(substr(t, b + 1), w)) > 0) { i += b; p = i > 1 ? substr(t, i - 1, 1) : ""; q = substr(t, i + length(w), 1); if (p !~ /[A-Za-z0-9_]/ && q !~ /[A-Za-z0-9_]/) return 1; b = i } return 0 }
+    function plain(s) { if (!any) return s; s = " " tolower(s) " "; gsub(/[^a-z]+/, " ", s); gsub(/s /, " ", s); return s }
+    function flush(   g, i, k) {
+      if (B == "" || !whole(B, S)) { B = ""; return }
+      match(B, /\[[CWN][0-9]+\]/); g = substr(B, RSTART + 1, RLENGTH - 2); B = substr(B, RSTART + RLENGTH)
+      if (index(B, " — ") == 1) { B = substr(B, length(" — ") + 1); if (i = index(B, "**")) B = substr(B, 1, i - 1); if (i = index(B, " — ")) B = substr(B, 1, i - 1)
+        for (k = 2; k <= n; k += 2) if (index(plain(B), plain(E[k]))) { print g; break } }
+      B = ""
+    }
+    BEGIN { n = split(X, E, "*") }
+    /^\*\*\[[CWN][0-9]+\]/ { flush(); B = $0; next }
+    $0 == "" || /^#/ { flush(); next }
+    B != "" { sub(/^[ \t]+/, ""); B = B " " $0 }
+    END { flush() }' <<<"$3"
+}
+# er38_blank <location cell> <subject> <others, |-separated> <report> [any-block-only]; ER38_G holds the
+# tags of the findings that are about papers, ER38_GI those that take a list item with them, ER38_IT is 2
+# where such an item goes whomever it names, and ER38_ONLY, where it is set, the one kind of block written.
+# With ER38_TELL set it prints no report but each block left, a line of the frontmatter too: `<kind>\t<heading>\t<1
+# where it names the subject>\t<1 where it holds any word of the file>\t<its text on one line>`. With ER38_PLANT set it
+# blanks nothing and writes that text into each such block, at its end, a `%` in it the number of the block.
+er38_blank() {
+  ER38_W="$(er38_words "$1" "${5:-}")" LC_ALL=C awk -v H="$(er38_head "$1")" -v S="$2" -v O="$3" -v T="$(er38_table "$1")" -v HR="${ER38_HR:-0}" -v G="${ER38_G:-}" -v GI="${ER38_GI:-}" -v IT="${ER38_IT:-0}" -v ONLY="${ER38_ONLY:-}" -v TELL="${ER38_TELL:-}" -v PLANT="${ER38_PLANT:-}" '
+    function whole(t, w,   i, p, q, b) { b = 0; while (length(w) && (i = index(substr(t, b + 1), w)) > 0) { i += b; p = i > 1 ? substr(t, i - 1, 1) : ""; q = substr(t, i + length(w), 1); if (p !~ /[A-Za-z0-9_]/ && q !~ /[A-Za-z0-9_]/) return 1; b = i } return 0 }
+    function word(t,   i, l, w, c) { l = " " tolower(t) " "; gsub(/[^a-z]+/, " ", l); for (i = 1; i <= nw; i++) { split(W[i], c, "\t"); w = c[2]; if (c[1] && !any && !whole(t, S)) continue; if (index(l, " " w " ") || index(l, " " w "s ") || (w ~ /y$/ && index(l, " " substr(w, 1, length(w) - 1) "ies "))) return 1 }; return 0 }
+    function other(t,   i) { if (whole(t, S)) return 0; for (i = 1; i <= no; i++) if (whole(t, N[i])) return 1; return 0 }
+    function tagged(t, all,   i, g) { for (i = split(all, g, " "); i > 0; i--) if (whole(t, g[i])) return 1; return 0 }
+    function papers(t) { if (kind != "find") return 0; match(t, /\[[CWN][0-9]+\]/); return tagged(substr(t, RSTART, RLENGTH), G) }
+    function out(s) { if (!TELL) print s }
+    function put(s,   t) { t = PLANT; gsub(/%/, ++np, t); if (s ~ /^\|/) { sub(/\|[ \t]*$/, "", s); t = t " |" } return s " " t }
+    function has(s,   r) { any = 1; r = word(s); any = 0; return r }
+    function keep(s) { if (PLANT != "") s = put(s); if (!TELL) { print s; return } gsub(/\n/, " ", s); print kind "\t" sect "\t" whole(s, S) "\t" has(s) "\t" s }
+    function flush(   d) {
+      if (B == "") return
+      if (PLANT != "" || (ONLY != "" && kind != ONLY)) { keep(B); B = ""; return }
+      if (kind != "row") head = 0; else if (!head) { any = 1; head = word(B) ? 2 : 1; any = 0; if (HR) { keep(B); B = ""; return } }
+      d = kind == "item" && IT && tagged(B, GI)
+      if (((sec || word(B) || papers(B) || d || (T && kind == "row" && head == 2 && whole(B, S))) && !other(B)) || (d && IT == 2)) {
+        if (kind == "find") { match(B, /^\*\*\[[CWN][0-9]+\]/); out(substr(B, 1, RLENGTH) "** —") }
+        else if (kind == "row") { d = B; gsub(/[^|]+/, " — ", d); out(d) }
+        else if (kind == "item") { match(B, /^[^ ]+ /); out(substr(B, 1, RLENGTH) "—") }
+        else out("—")
+      } else keep(B)
+      B = ""
+    }
+    BEGIN { nw = split(ENVIRON["ER38_W"], W, "\n"); no = split(O, N, "|") }
+    NR == 1 && $0 == "---" { fm = 1; out($0); next } fm { if ($0 == "---") { fm = 0; out($0) } else { kind = "meta"; keep($0); kind = "" } next }
+    /^#+ / { flush(); head = 0; sec = (H != "" && index($0, H) > 0); sect = $0; sub(/^#+ /, "", sect); kind = "head"; keep($0); kind = ""; next }
+    /^\*\*\[[CWN][0-9]+\]/ { flush(); kind = "find"; B = $0; next }
+    kind == "find" { if ($0 == "" ) { flush(); kind = ""; out($0); next } B = B "\n" $0; next }
+    $0 == "" || $0 == "---" { flush(); kind = ""; head = 0; out($0); next }
+    /^\|/ { flush(); kind = "row"; B = $0; if ($0 ~ /^[|: -]+$/) { out($0); B = "" } next }
+    /^([-*]|[0-9]+[.)]) / { flush(); kind = "item"; B = $0; next }
+    B != "" { B = B "\n" $0; next }
+    { kind = "para"; B = $0 }
+    END { flush() }' <<<"$4"
+}
+ER38_V="Ruri""tania $((400 + 71))"; ER38_VS="Zemb""lan $((7100 + 23))"; ER38_VO="Syld""avia $((60 + 8))"
+ER38_KEEP="**[W1] — Pacing — Day 2 — Harbour walk**
+- **Finding:** three hours without a seat for Alder."
+ER38_OTHER="**[W2] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Dana holds a $ER38_VS passport and has no permit on file."
+ER38_NOBODY="**[N2] — Documents — Day 1 — Arrivals hall**
+- **Finding:** entry requirements were looked up for the group."
+# No word of the file, and not about papers by the type: a value here is found by nothing, and named for reading.
+ER38_ELSE="**[N9] — Open question — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_VO."
+# About papers, and about somebody else.
+ER38_DANA="**[N6] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Dana is to ask the consulate of $ER38_VS."
+# What names the subject and is about no papers: a timed entry, a heading with no type, and an item of the list.
+ER38_NEAR="**[N7] — Timed entry — Day 3 — Museum**
+- **Finding:** Alder needs a seat while the ten o'clock entry queues; see N3 for the day before.
+
+**[N8]**
+- **Finding:** Alder is to have a room on the ground floor."
+ER38_LIST="3. [W1] Give Alder a bench on the harbour walk.
+4. [N6] Ask Dana again on Friday."
+ER38_R="---
+artifact: outputs/validation-report.md
+critical-count: 1
+---
+# Validation Report
+
+**[C1] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Alder enters on a $ER38_V passport.
+- **Evidence:** the traveller model, $ER38_V.
+
+$ER38_KEEP
+
+$ER38_OTHER
+
+**[N1] — Open question — Day 1 — Arrivals hall**
+- **Finding:** Alder is a $ER38_V national, and the travel authorisation takes ten days.
+
+$ER38_NOBODY
+
+**[N4] — Documents — Day 1 — Arrivals hall**
+- **Finding:** one $ER38_V passport in this group is read at the gate.
+
+$ER38_ELSE
+
+**[N3] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_V.
+
+**[W3] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Alder and Dana are both to ask the consulate of $ER38_V.
+
+**[N5] — travel-paper check — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_V.
+
+**[N10] — Travel
+papers — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_V.
+
+$ER38_DANA
+
+$ER38_NEAR
+
+### Hub Agent Remediation Instructions
+
+2. [N3] Write to the consulate of $ER38_V before Friday.
+$ER38_LIST
+
+### Constraint Compliance
+
+| Check | Result |
+|---|---|
+| Nationalities on file | $ER38_V, Alder |
+| Closures | none |
+
+| Traveler | Passport | Ready |
+|---|---|---|
+| Alder | $ER38_V | yes |
+| Dana | $ER38_VS | yes |
+
+### Travel Restrictions & Advisories
+
+No advisory is in force for $ER38_V.
+
+A strike is called for Day 3.
+
+### Local Happenings During Travel Dates
+
+A boat festival on Day 2."
+er38_n() { er_wcount "$ER38_V" "$1"; }
+# er38_run <erase section> [any-block-only, or nothing] [<subject> <the other names> <report>]
+er38_run() {
+  local r o='' t="${5:-$ER38_R}"; r="$(er38_row "$1")"; [ "$(er38_left "$1")" = 1 ] && o="${4:-Dana|Birch}"
+  [ "$(er38_says "$1" 'on an active or an archived trip alike')" = 1 ] || r=''
+  ER38_HR="$(er38_says "$1" "a heading stays, a table's heading row included")"
+  ER38_G="$(er38_papers "$1" "${3:-Alder}" "$t" | tr '\n' ' ')"; ER38_IT=0; ER38_GI="$ER38_G"
+  case "$r" in *'every list item, outside a finding, that gives'*) ER38_IT=1; [ "$(er38_says "$1" 'whomever it names')" = 1 ] && ER38_IT=2 ;; esac
+  # The tags of all findings the row blanks: what stands in place of one, and did not before.
+  case "$r" in *'that gives the tag of a finding this row blanks'*) ER38_GI="$(ER38_TELL='' ER38_ONLY=find er38_blank "$r" "${3:-Alder}" "$o" "$t" "${2:-}" | WAS="$t" LC_ALL=C awk 'BEGIN { was = "\n" ENVIRON["WAS"] "\n" } /^\*\*\[[CWN][0-9]+\]\*\* —$/ && !index(was, "\n" $0 "\n") { gsub(/[^CWN0-9]/, ""); printf "%s ", $0 }')" ;; esac
+  if [ -n "$r" ]; then er38_blank "$r" "${3:-Alder}" "$o" "$t" "${2:-}"; else printf '%s\n' "$t"; fi
+}
+# er38_again <erase section> — <values of the second person left once both are erased> <values of the
+# first left by a run that stopped after a table's heading row and was started again>
+er38_again() {
+  local a two cut; a="$(er38_run "$1")"
+  two="$(er38_run "$1" '' Dana 'per-3fb0|Birch' "${a//Alder/per-3fb0}")"
+  cut="$(awk '/^\|---\|---\|---\|$/ { exit } { print }' <<<"$a"; awk '/^\|---\|---\|---\|$/ { on = 1 } on { print }' <<<"$ER38_R")"
+  echo "$(er_wcount "$ER38_VS" "$two") $(er38_n "$(er38_run "$1" '' Alder 'Dana|Birch' "$cut")")"
+}
+# er38_half <erase section> — the values left by a run that stopped between the list of fixes and the
+# findings, in the order the row gives, and was started again.
+er38_half() {
+  local ER38_ONLY=find a; [ "$(er38_says "$1" "before that finding")" = 1 ] && ER38_ONLY=item
+  a="$(er38_run "$1")"; ER38_ONLY=''; er38_n "$(er38_run "$1" '' Alder 'Dana|Birch' "$a")"
+}
+# er38_said <erase section> — 1 where row 47 says what its words do not find, then 1 where the lines
+# of rows 11 to 15 are listed by file and line.
+er38_said() {
+  awk '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ && /the rest can tell the answer in other words and without the name/ { a = 1 }
+    index($0, "**What row 46 leaves, it names.**") == 1 && /rows 11 to 15/ && /`scripts\/passport-words.txt`/ && /by file and line/ { b = 1 }
+    END { print (a + 0) (b + 0) }' <<<"$1"
+}
+ER38_ROW="$(er38_row "$ER_SEC")"; ER38_HEAD="$(er38_head "$ER38_ROW")"
+ER38_A="$(er38_run "$ER_SEC")"
+ER38_OLD="$(er38_run "$(awk '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ { next } { print }' <<<"$ER_SEC")")"
+ER38_TPL="$(awk -v h="$ER38_HEAD" 'h != "" && /^#+ / { t = $0; sub(/^#+ /, "", t); if (t == h) n++ } END { print n + 0 }' "$ROOT/agents/06-validator.md" 2>/dev/null)"
+ER38_NW="$(er38_words "$ER38_ROW" | grep -c .)"
+ER38_FEW="$(er38_run "$ER_SEC" any-block-only)"
+ER38_NOT="$(er38_run "$(er_sub1 "$ER_SEC" ', in a table whose heading row holds any word of that file, every row that names the subject' '')")"
+ER38_ANY="$(er38_run "$(er_sub1 "$ER_SEC" 'every block that holds a word `scripts/passport-words.txt` has above its second note, ' '')")"
+ER38_LEFT="$(er38_run "$(er_sub1 "$ER_SEC" 'names another traveller of this trip and not the subject is left**' '')")"
+ER38_PAP="$(er38_n "$(er38_run "$(er_sub1 "$ER_SEC" 'every finding that names the subject and whose issue type is about papers, ' '')")")"
+ER38_PAP="$ER38_PAP $(er38_n "$(er38_run "$(er_sub1 "$ER_SEC" ', and every list item, outside a finding, that gives the tag of a finding this row blanks' '')")")"
+ER38_PAP="$ER38_PAP $(er38_n "$(er38_run "$(er_sub1 "$ER_SEC" ', in whatever case or spelling' '')")")"
+ER38_PAP="$ER38_PAP $(er38_half "$(er_sub1 "$ER_SEC" ', and before that finding does' '')")"
+ER38_HALF="$(er38_half "$ER_SEC")"
+# What must stay, made to go: with pacing and a timed entry among the row's examples, with a type given to
+# the finding that has none, and with Dana as the subject. One digit for each block, 1 where it is gone.
+er38_gone() { case "$1" in *"$2"*) printf 0 ;; *) printf 1 ;; esac; }
+ER38_WIDE="$(er38_run "$(er_sub1 "$ER_SEC" '*Entry requirements* are examples' '*Entry requirements*, *Timed entry* and *Pacing* are examples')")"
+ER38_TYPED="$(er38_run "$ER_SEC" '' Alder 'Dana|Birch' "${ER38_R/\*\*\[N8\]\*\*/**[N8] — Documents**}")"
+ER38_DANAS="$(er38_run "$ER_SEC" '' Dana 'Alder|Birch' "$ER38_R")"
+ER38_STAY="$(er38_gone "$ER38_WIDE" 'three hours without a seat')$(er38_gone "$ER38_WIDE" "the ten o'clock entry queues")$(er38_gone "$ER38_WIDE" '[W1] Give Alder a bench')$(er38_gone "$ER38_TYPED" 'a room on the ground floor')$(er38_gone "$ER38_DANAS" 'Dana is to ask the consulate')$(er38_gone "$ER38_DANAS" 'Ask Dana again on Friday')"
+ER38_TWO="$(er38_again "$ER_SEC")"
+ER38_TWOC="$(er38_again "$(er_sub1 "$ER_SEC" "a heading stays, a table's heading row included" 'a heading stays')")"
+ER38_ACT="$(er38_run "$(awk '/^\|[ \t]*\*\*47\*\*[ \t]*\|/ { sub(/on an active or an archived trip alike/, "on an active trip") } { print }' <<<"$ER_SEC")")"
+ER38_SAID="$(er38_said "$ER_SEC")"
+ER38_MUTE="$(er38_said "$(sed -e 's/the rest can tell the answer in other words and without the name//' -e 's/rows 11 to 15//' <<<"$ER_SEC")")"
+ER38_KOK=0
+[[ "$ER38_A" == *"$ER38_KEEP"* && "$ER38_A" == *"$ER38_OTHER"* && "$ER38_A" == *"$ER38_NOBODY"* && "$ER38_A" == *"$ER38_ELSE"* && "$ER38_A" == *"$ER38_DANA"* && "$ER38_A" == *"$ER38_NEAR"* && "$ER38_A" == *"$ER38_LIST"* && "$ER38_A" == *"A boat festival on Day 2."* && "$ER38_A" == *"| Closures | none |"* && "$ER38_A" == *"| Dana | $ER38_VS | yes |"* && "$ER38_A" == *"| Traveler | Passport | Ready |"* && "$ER38_A" == *"critical-count: 1"* && "$ER38_A" == *"**[C1]** —"* && "$ER38_A" == *"### Travel Restrictions & Advisories"* ]] && ER38_KOK=1
+if [ "$(er38_n "$ER38_R")" -ne 12 ] || [ "$(er38_n "$ER38_OLD")" -ne 12 ] || [ "$(er38_n "$ER38_ACT")" -ne 12 ] || { [ "$ER38_TWO" = '0 0' ] && [ "$ER38_TWOC" != '1 1' ]; } || { [ "$(er38_n "$ER38_A")" -eq 0 ] && { [ "$(er38_n "$ER38_FEW")" -ne 1 ] || [ "$(er38_n "$ER38_NOT")" -ne 1 ] || [ "$(er38_n "$ER38_ANY")" -ne 1 ] || { [ "$ER38_HALF" = 0 ] && [ "$ER38_PAP" != '5 1 1 1' ]; } || [ "$ER38_STAY" != 111111 ] || { [ "$ER38_KOK" -eq 1 ] && [[ "$ER38_LEFT" == *"$ER38_OTHER"* ]]; }; }; }; then
+  FAIL "ER38: BROKEN PROBE — the built report carries $(er38_n "$ER38_R") planted value(s); with row 47 taken out of the table $(er38_n "$ER38_OLD") stand, with the row for an active trip alone $(er38_n "$ER38_ACT"), with the words below the file's second note taken out $(er38_n "$ER38_FEW"), with the row's words on a table taken out $(er38_n "$ER38_NOT"), and with those on any block that has a word $(er38_n "$ER38_ANY"); expected 12, 12, 12, 1, 1 and 1; with its words on a finding about papers taken out, on the list item, on the spelling of a type and on which goes first [$ER38_PAP], expected [5 1 1 1]; of six blocks that must stay, each made to go in a copy, [$ER38_STAY] went, expected [111111]; without the row's words on another traveller's block the finding about that traveller must go; and without those on a table's heading row a second erasure and a run started again leave [$ER38_TWOC], expected [1 1]"
+elif [ "$(er38_n "$ER38_A")" -ne 0 ]; then
+  FAIL "ER38: an erasure leaves $(er38_n "$ER38_A") planted passport value(s) in outputs/validation-report.md. Row 47 must read REACH and name the advisories section, scripts/passport-words.txt ($ER38_NW word(s) read there) and a finding whose issue type is about papers"
+elif [ "$ER38_HALF" != 0 ]; then
+  FAIL "ER38: a run that stopped between the list of fixes and the findings, and was started again, leaves $ER38_HALF value(s): once the finding is blank nothing shows what the item was about"
+elif [ "$ER38_TWO" != '0 0' ]; then
+  FAIL "ER38: a passport value outlives an erasure in outputs/validation-report.md — [$ER38_TWO] value(s) stand, expected [0 0]: the second person's, once a first has been erased from the same report, and the first's, where the run stopped between a table's heading row and their own row and was started again. Row 47 finds a row by its table's heading row, so that row must stay"
+elif [ "${ER38_TPL:-0}" -ne 1 ]; then
+  FAIL "ER38: row 47 names the section '$ER38_HEAD', and agents/06-validator.md writes it as a heading $ER38_TPL time(s), expected 1 — the row is aimed at a section no report carries"
+elif [ "$ER38_KOK" -ne 1 ]; then
+  FAIL "ER38: row 47 took out or changed a block it must leave — a finding on another subject, another traveller's own block, one that names nobody, one with none of its words, the count in the frontmatter, or a finding's tag"
+elif [ "$ER38_MUTE" != 00 ]; then
+  FAIL "ER38: BROKEN PROBE — with both sentences taken out the reader still reads [$ER38_MUTE], expected [00]"
+elif [ "$ER38_SAID" != 11 ]; then
+  FAIL "ER38: the receipt is not told to say what an erasure leaves — read [$ER38_SAID], expected [11]: row 47 on an answer in other words, and the paragraph above the order of writes on a line of rows 11 to 15 that holds a passport word. The person would be told less than what stays"
+else
+  PASS "ER38: row 47, applied as written, takes all 12 planted values out of a report — three findings with a word of the file, one of them without the word passport and one that names nobody, four with no such word whose issue type is about papers, one of them about two people, one with its type spelled another way and one with it on two lines, the list item that points at such a finding, a table row, a row of a table with the word in its heading row alone, and the advisories section — and leaves the findings about the subject on pacing, on a timed entry, of an open question and with no type, the list items that point at a finding left, the blocks that name another traveller, that traveller's row of the same table, the one that names nobody, the table's heading row, the other sections, the frontmatter and the finding's tag; a second person erased from what is left, and a run started again after that heading row or after the list, leave no value; the section it names is the one agents/06-validator.md writes; what its words do not find it says, and so it does of a line of rows 11 to 15 that holds one; without the row, or for an active trip alone, all 12 stand, without its words on papers five do, and without those on the list item, on spelling, on which goes first, on a table, on any block or on a block that names the person one does; the findings on pacing, on a timed entry and with no type, the one about papers that names another traveller, and two items of the list go where a copy makes them about papers or about the subject"
+fi
+
+# ── ER39 — A STATED VALUE GOES BEFORE THE NAME (#2801, #2795). Once step 1 has written the token, a
+# later run writes nothing on that trip but step 8, so a value still standing then stays for good.
+# The paragraph that says so stands above step 1 and names every row that blanks a value, and each
+# of those rows says it too. MUST-FIRE: the paragraph moved below the steps.
+er39_v() {
+  awk '
+    /^### The order of writes/ { on = 1; next } on && /^### / { on = 0 }
+    on && index($0, "**A stated value goes before the name does.**") == 1 { v = NR; t = $0 }
+    on && index($0, "> **1.**") == 1 { s = NR }
+    /^\|[ \t]*\*\*(45|46|47)\*\*[ \t]*\|/ { if (index($0, "Before step 1")) r++ }
+    END { print (v && s && v < s ? 1 : 0) (index(t, "Before step 1") && index(t, "rows 45, 46 and 47") ? 1 : 0) (r + 0) }' <<<"$1"
+}
+ER39_NOW="$(er39_v "$ER_SEC")"
+ER39_CTL="$(er39_v "$(awk 'index($0, "**A stated value goes before the name does.**") == 1 { h = $0; next } { print } index($0, "> **1.**") == 1 { print ""; print h }' <<<"$ER_SEC")")"
+if [ "$ER39_CTL" != 013 ] && [ "$ER39_NOW" = 113 ]; then
+  FAIL "ER39: BROKEN PROBE — with the paragraph moved below step 1 the reader still reads [$ER39_CTL], expected [013]"
+elif [ "$ER39_NOW" != 113 ]; then
+  FAIL "ER39: the write order does not take a stated value out before the name — read [$ER39_NOW], expected [113]: the paragraph above step 1, that paragraph naming rows 45, 46 and 47, and the number of those rows that say it themselves. A run stopped after step 1 leaves such a value standing with nothing to find it by"
+else
+  PASS "ER39: the values of rows 45, 46 and 47 are written before step 1, in the paragraph above the steps and in each row, so a run stopped at any point leaves either the name to run again on or no value; the paragraph moved below the steps reads red"
+fi
+
+# ── ER40 — A MISSING ENTRY IS NEVER A CLEAN ANSWER (#2795, #2801). Every first-party roster row has an
+# entry in the documents file and in the model, so none for the subject means that a heading or the
+# file is older than the roster, and the value may stand under the old name. A run that read `n/a`
+# there would finish with a clean receipt and leave it for good. Read from the text: every sentence
+# of rows 45 and 46 that yields `n/a` names a cause that is not a missing entry, neither row takes
+# its answer from row 40, whose file does leave people out, and the paragraph above step 1 stops the
+# trip and says so before the prompt. MUST-FIRE: row 45 with row 40's answer put back, and the
+# paragraph with its second condition gone. This grades what the verb is told to do; the live
+# trial's cases `renamed-on-the-roster` and `no-entry-on-file` show whether an agent does it.
+# er40_v <erase section> — <rows whose n/a excludes a missing entry> <the paragraph stops the trip>
+er40_v() {
+  awk -F'|' '
+    /^### The order of writes/ { on = 1; next } on && /^### / { on = 0 }
+    on && index($0, "**A stated value goes before the name does.**") == 1 { p = $0 }
+    /^\|[ \t]*\*\*(45|46)\*\*[ \t]*\|/ {
+      c = $5; n = split(c, S, /\. /); ok = 0; bad = 0
+      for (i = 1; i <= n; i++) if (index(S[i], "`n/a`")) {
+        if (index(S[i], "never **`n/a`**") || index(S[i], "never because the model holds no entry")) ok = 1
+        else if (index(S[i], "no documents file") == 0) bad = 1
+      }
+      if (index(c, "as row 40 states")) bad = 1
+      if (ok && !bad && index(c, "§ *The order of writes*")) r++
+    }
+    END { print (r + 0) (index(p, "or none has and an entry stands there") && index(p, "the run writes nothing on that trip") && index(p, "**Where none has and no such entry stands there") && index(p, "before the prompt") ? 1 : 0) }' <<<"$1"
+}
+ER40_NOW="$(er40_v "$ER_SEC")"
+ER40_C1="$(er40_v "$(awk '/^\|[ \t]*\*\*45\*\*[ \t]*\|/ { sub(/\*\*Never a silent skip\*\*/, "Where the file holds no entry for the subject, the row reads **`n/a`**, as row 40 states. &") } { print }' <<<"$ER_SEC")")"
+ER40_C2="$(er40_v "$(awk '{ w = "or none has and an entry stands there"; i = index($0, w); if (i) $0 = substr($0, 1, i - 1) substr($0, i + length(w)); print }' <<<"$ER_SEC")")"
+if [ "$ER40_NOW" = 21 ] && { [ "$ER40_C1" != 11 ] || [ "$ER40_C2" != 20 ]; }; then
+  FAIL "ER40: BROKEN PROBE — with row 40's answer put back in row 45 the reader reads [$ER40_C1], expected [11], and with the paragraph's second condition gone [$ER40_C2], expected [20]"
+elif [ "$ER40_NOW" != 21 ]; then
+  FAIL "ER40: a subject with no entry can read as nothing to erase — read [$ER40_NOW], expected [21]: rows 45 and 46 each ruling a missing entry out of 'n/a', and the paragraph above step 1 stopping the trip and saying so before the prompt. A heading older than the roster would keep a passport answer for good under a clean receipt"
+else
+  PASS "ER40: rows 45 and 46 read 'n/a' only where the file, the model or a value is absent, never because the subject has no entry; the paragraph above step 1 stops the trip where an entry nobody on the roster answers to stands there, and says so before the prompt; row 40's answer put back, or that condition taken out, reads red"
+fi
+# ── ER41 — A FILE MOVED IS NOT A FILE REMOVED (#2801). A machine can refuse to delete a file and offer
+# the Trash, where every answer in it can still be read. In a live trial the run moved the old
+# traveller file and the record there, and its receipt opened with "done" and read both as erased.
+# The rows the rule names are held to the table: each row whose disposition takes a whole file or
+# directory away is named, and row 9, the key that goes with row 8's file, is the one addition. The
+# rule rules out every clean outcome, and it has the receipt open by saying the erasure is not
+# finished. What else the rule must say is a list below, one part of a sentence each. MUST-FIRE: a new row
+# that removes a file, one that says 'delete.' and no more, the rule without its opening line, and each
+# part of the list taken out of a copy. This grades what the verb is told to do; a live trial shows
+# whether an agent does it.
+#   <what it is for>|<the part of the sentence that carries it>
+ER41_SAID=(
+  'no way round a refusal|Where this machine refuses to delete one, never try to delete it another way.'
+  'each move said when it is made|move it there and say so at once: a run that stops prints no receipt'
+  'where it is, and what it holds|says where it is and that it still holds every value it held'
+  'the step left|names the one step left: the operator deletes it there for good'
+  'the names Finder hides|Some of these names begin with a dot, which Finder hides: Command-Shift-full stop shows them, and emptying the Trash removes them all.'
+  'a run started again|A run started again after one that stopped says that the earlier one may have left files in the Trash.'
+  'the two entries files|`ERASED`, `n/a`, or `UNDETERMINED` where the file was moved and not removed'
+)
+# er_unsaid <erase section> <part>… — the name of each part that does not stand there exactly once.
+er_unsaid() {
+  local x t="$1"; shift
+  for x in "$@"; do
+    ER42_P="${x#*|}" LC_ALL=C awk '{ s = $0; while (i = index(s, ENVIRON["ER42_P"])) { n++; s = substr(s, i + 1) } } END { exit n != 1 }' <<<"$t" || printf ' [%s]' "${x%%|*}"
+  done
+}
+# er_unsaid_ctl <erase section> <part>… — the name of each part that, taken out of a copy, is not the one missed.
+er_unsaid_ctl() {
+  local x t="$1"; shift
+  for x in "$@"; do [ "$(er_unsaid "$(er_sub1 "$t" "${x#*|}" '')" "$@")" = " [${x%%|*}]" ] || printf ' [%s]' "${x%%|*}"; done
+}
+# er41_v <erase section> — <rows that take a file away> <rows the rule names, less row 9> <what the rule rules out and says first>
+er41_v() {
+  awk '
+    /^\|[ \t]*\*\*[0-9]+\*\*[ \t]*\|/ {
+      split($0, c, "|"); k = c[2]; gsub(/[^0-9]/, "", k); d = c[5]; gsub(/\*/, "", d); sub(/^[ \t]+/, "", d)
+      if (d ~ /^(delete( it| the file)?[. ]|remove (the|each) (file|directory))/ || index(d, "the old path removed")) t = t " " k
+    }
+    index($0, "**A file moved is not a file removed.** Rows ") == 1 {
+      p = $0; s = substr(p, length("**A file moved is not a file removed.** Rows ") + 1); s = substr(s, 1, index(s, " take") - 1)
+      gsub(/,| and/, "", s); n = split(s, R, " "); for (i = 1; i <= n; i++) if (R[i] == 9) nine = 1; else g = g " " R[i]
+    }
+    END { print t " /" g " / " (nine + 0) (index(p, "`UNDETERMINED`, never `ERASED`, `TOMBSTONED` or `ALREADY-ERASED`") ? 1 : 0) (index(p, "**the receipt opens by saying that the erasure is not finished**") ? 1 : 0) }' <<<"$1"
+}
+ER41_NOW="$(er41_v "$ER_SEC")"; ER41_T="${ER41_NOW%% /*}"
+ER41_C1="$(er41_v "$(awk '{ print } /^\|[ \t]*\*\*44\*\*[ \t]*\|/ { print "| **99** | `outputs/planted.md` | REACH | **remove the file.** |" }' <<<"$ER_SEC")")"
+ER41_C3="$(er41_v "$(awk '{ print } /^\|[ \t]*\*\*44\*\*[ \t]*\|/ { print "| **99** | `outputs/planted.md` | REACH | delete. |" }' <<<"$ER_SEC")")"
+ER41_C2="$(er41_v "$(awk '{ w = "**the receipt opens by saying that the erasure is not finished**"; i = index($0, w); if (i) $0 = substr($0, 1, i - 1) substr($0, i + length(w)); print }' <<<"$ER_SEC")")"
+ER41_MISS="$(er_unsaid "$ER_SEC" "${ER41_SAID[@]}")"; ER41_CTL=""; [ -n "$ER41_MISS" ] || ER41_CTL="$(er_unsaid_ctl "$ER_SEC" "${ER41_SAID[@]}")"
+if [ -z "$ER41_T" ] || [ "$ER41_C1" = "$ER41_T /$ER41_T / 111" ] || [ "$ER41_C1" = "$ER41_NOW" ] || [ "$ER41_C3" != "$ER41_C1" ] || [ "$ER41_C2" = "$ER41_T /$ER41_T / 111" ]; then
+  FAIL "ER41: BROKEN PROBE — read [$ER41_NOW] on the section, [$ER41_C1] with a row planted that removes a file, [$ER41_C3] with one that says 'delete.' and no more, and [$ER41_C2] with the opening line gone; neither control may read as the section should"
+elif [ "$ER41_NOW" != "$ER41_T /$ER41_T / 111" ]; then
+  FAIL "ER41: a file only moved to the Trash can read as erased — read [$ER41_NOW], expected [$ER41_T /$ER41_T / 111]: the rows that take a file away, the rows the rule names, and the rule naming row 9, ruling out each clean outcome and having the receipt open by saying the erasure is not finished"
+elif [ -n "$ER41_MISS" ]; then
+  FAIL "ER41: the rule on a file that was only moved does not say:$ER41_MISS. A file that holds every answer could stand in the Trash with nobody told, or with no word on what to do"
+elif [ -n "$ER41_CTL" ]; then
+  FAIL "ER41: BROKEN PROBE — taken out of a copy, these are not the one thing missed:$ER41_CTL"
+else
+  PASS "ER41: every row that takes a whole file away ($ER41_T) is named by the rule on a file that was only moved; its row reads 'UNDETERMINED' and the receipt opens by saying the erasure is not finished; a new such row, one that says 'delete.' and no more among them, or the rule without that opening, reads red. The rule says each of ${#ER41_SAID[@]} more things on such a file; each taken out of a copy is the one missed"
+fi
+# ── ER42 — THE RECEIPT SAYS WHAT IS LEFT (#2801). The person was told that their answers are gone, so
+# each place where one can still stand, and each thing the run took or kept that a reader would not
+# expect, is said on the receipt. Read from the text, one sentence each. MUST-FIRE: each sentence
+# taken out of a copy is missed. Whether an agent's receipt says them is a live trial's to show.
+#   <what it is for>|<the sentence, or the part that carries it>
+ER42_SAID=(
+  'an active trip|**On an active trip the receipt adds that `/trip-record travelers` is owed**, and until that has run it says which lines are blank and never that the value is gone.'
+  'ERASED on a blanked line|On rows 45, 46 and 47 `ERASED` says that the lines or blocks the row names are blank, and no more.'
+  'a need that opens with the word|a line of a need or a desire, one that opens with such a word included, are examples. The run changes nothing there but the name.'
+  'a line of the model left|lists, by heading and line, for the operator to read, every line left that holds one of them as a word,'
+  'a line of another traveller|but in another traveller'"'"'s own entry only one that holds the name and another of them'
+  'the rest of the model|a value on any other line of the model is not found,'
+  'the other files of the trip|only the lines that name the subject were read, so an answer can stand on another line of the plan or the log.'
+  'the two files that keep their words|**It names two files besides, as places to read, because a value there stands in words this run keeps**: `trip-context.md`, for its `Visa / entry` line, and `travelers/per-<token>.md`'
+  'a block left that names the subject|The receipt names every block left that names the subject'
+  'a block left that holds a word|, holds any word of that file'
+  'a block left for its place or its type|or would go if it named the subject,'
+  'a heading, a frontmatter line, and a block that names nobody|of whatever kind, whoever it names or nobody: a heading, a frontmatter line and a row of the first table are examples.'
+  'a place and not its words|by its tag, or by its heading and line, never by its words,'
+  'where nothing goes|or no block to blank, emit **`n/a`**, and of a report say all this the same.'
+  'an item that gives no tag|An item that gives no tag is judged as any other block, since nothing ties it to a finding.'
+  'the rest of the report|**Of every report it says that the rest can tell the answer in other words and without the name, so the whole of it is to be read**'
+  'where to begin|the first table (*Validation Summary*), the fixes (*Hub Agent Remediation Instructions*) and what a person has to check (*Items requiring human verification*) are examples to begin with.'
+  'a block lost to one word|for one word also where the word means something else, as in "pays by Visa"'
+  'a record the trip does not point at|a saved record of theirs, if there is one, is untouched and still holds what it held, and `/trip-record erase <person-id>` is what erases it.'
+  'a name in another record|No row reads their saved record, so a name there is not named, and it comes back at the next rebuild'
+  'a file in the Trash|This receipt may be the last that names it: a later run does not look in the Trash'
+  'two of one name|Where two share the name, the operator gives one of them another, in the roster, in the heading, and mention by mention in the signals and the report'
+  'a saved record nobody pointed at|They can hold a saved record all the same, from another trip or never linked'
+  'what an earlier erasure left|**What an earlier erasure or an outdated heading left, this run names and does not write.**'
+  'a passport line among the needs|names each passport line that stands among needs or desires by its place and label, never its words, and says: if it is a need, stop here, word it without that label, and run this again. The receipt names it once more.'
+  'what goes with a block|says that a block goes whole, with what it says of anybody else, of another finding or of a need,'
+  'what a papers finding is|names what a person has to hold, or to be, to be let across a country'"'"'s border'
+  'a need that sounds like papers|What lets a person into a venue, or their medicine across a border, is not papers'
+  'a type like none of the examples|That test decides any type, in whatever case or spelling'
+  'a type the test does not settle|and neither is a type that the test does not settle, or none'
+  'a copy no row names|Where such a place is in a file that no row of this table names, such as the second copy a synced folder makes of one, the receipt says that nothing in that file was blanked, so that a passport answer can stand there beside the name, and that the operator takes it out by hand or deletes the file.'
+  'the report after an earlier erasure|they say too that it can state that person'"'"'s answer, which this run can leave there, and that the operator takes each such line out by hand: under *Travel Restrictions & Advisories*, in each finding about papers, beside each word of `scripts/passport-words.txt`, and in other words anywhere else in it (row 47).'
+  'what went with a label|The receipt names each line by its label, with how many lines went with it'
+  'the case of a name|which the subject'"'"'s name, whole, word-bounded and case-sensitive, helps to find'
+)
+ER42_NOW="$(er_unsaid "$ER_SEC" "${ER42_SAID[@]}")"; ER42_CTL="$(er_unsaid_ctl "$ER_SEC" "${ER42_SAID[@]}")"
+if [ -n "$ER42_NOW" ]; then
+  FAIL "ER42: the receipt of an erasure is not told to say what is left:$ER42_NOW. The person would be told that more is gone than is"
+elif [ -n "$ER42_CTL" ]; then
+  FAIL "ER42: BROKEN PROBE — taken out of a copy, these are not the one thing missed:$ER42_CTL"
+else
+  PASS "ER42: the receipt is told to say each of ${#ER42_SAID[@]} things about what an erasure leaves or takes; each taken out of a copy is the one missed"
+fi
+
+# ── ER43 — WHAT AN EARLIER ERASURE LEFT IS FINISHED WHOLE (#2801). The operator finishes such an entry by
+# hand, by what the receipt tells them, and a value can run on to the line under its label. An entry
+# headed by a token is given one, and what the paragraph tells the operator is done to it by row 46's own
+# reader. MUST-FIRE: the paragraph without its words on such a line leaves the value.
+ER43_E="## per-4f1c \`[ERASED]\`
+
+- **Pace:** slow
+- **Documents:** passport — have; entry permit for
+  $ER36_V holders — obtain
+- **Rooming:** shares"
+# er43_n <erase section> — the values left, and the lines, once the operator has done what it says.
+er43_n() {
+  local o; er36_read "$1"
+  o="$(er36_blank "$ER43_E" "$(awk 'index($0, "**What an earlier erasure or an outdated heading left, this run names and does not write.**") == 1 && index($0, "a single em dash takes the place of everything after each label, the lines that go on with it included") { f = 1 } END { if (!f) print "own-line" }' <<<"$1")")"
+  echo "$(er_wcount "$ER36_V" "$o") $(grep -c . <<<"$o")"
+}
+ER43_NOW="$(er43_n "$ER_SEC")"; ER43_C="$(er43_n "$(er_sub1 "$ER_SEC" ', the lines that go on with it included' '')")"
+if [ "$ER43_C" != '1 5' ]; then
+  FAIL "ER43: BROKEN PROBE — without its words on a line that goes on with a label the paragraph leaves [$ER43_C] value(s) and line(s), expected [1 5]"
+elif [ "$ER43_NOW" != '0 4' ]; then
+  FAIL "ER43: an entry an earlier erasure left, finished as the receipt says, holds [$ER43_NOW] value(s) and line(s), expected [0 4]: the rest of an answer that runs on to a second line would stand for good, and the operator would believe it gone"
+else
+  PASS "ER43: an entry an earlier erasure left, finished as the receipt says, holds no value where the answer ran on to a second line, and keeps its heading, its label and its two other lines; without the words on such a line the value stands"
+fi
+
+# ── ER44 — NO BLOCK OF THE REPORT STAYS UNTOLD (#2801). After an erasure the one thing in the report that may stay
+# and not be named on the receipt is a block with neither the person's name nor a word of
+# scripts/passport-words.txt, and for those the receipt has one sentence on the whole report. The report is cut at
+# run time out of agents/06-validator.md § *Output Format*, from its first table to its end, four times: as the file
+# stands, twice with the words v0.60.0 and v0.10.0 had where a fill below stands, their advisories section among them
+# (a row or a section added since stays), and with the forms a report DRIFTS into, which no template writes: tags in
+# the list of fixes, one of a finding that goes for a passport word, two on one item, two on an item that names
+# somebody else alone, one of a finding that stays, and a name in a heading.
+#   EVERY BLOCK of each, as the reader of ER38 splits it, is given a made-up answer, in three runs: with the
+# subject's name, with the last word below the file's second note and no name, and with neither. In the first two
+# each block is blank or one the receipt is told to name; in the third, one that is neither is told of by the
+# sentence on the whole report. Four states a check of the shipped text found stand by themselves.
+#   FILLED IN, each fill keyed on the template's own text, which must stand there once, the report shows what must
+# be KEPT: the needs, a bench, another traveller's findings. Two of its tables, on needs and on desires, the
+# template sends to outputs/satisfaction-metrics.md; they stand among this report's sections, so an agent can
+# write them here, and they are read here.
+#   Row 47's text is the instrument, as in ER38. What it shows is what the row says, not what an agent does.
+# er44_put <old> <new> — in ER44_T, the one place that holds the first; ER44_LOST names it where that is not one.
+er44_put() {
+  local o; o="$(O="$1" N="$2" LC_ALL=C awk '{ t = t (NR > 1 ? "\n" : "") $0 } END { o = ENVIRON["O"]; p = index(t, o); if (!p || index(substr(t, p + 1), o)) exit 1; print substr(t, 1, p - 1) ENVIRON["N"] substr(t, p + length(o)) }' <<<"$ER44_T")" || { ER44_LOST="$ER44_LOST [${1%%$'\n'*}]"; return 0; }
+  ER44_T="$o"
+}
+# er44_slot — the words of the advisories section in ER44_T.
+er44_slot() { LC_ALL=C awk '/^### Travel Restrictions & Advisories$/ { on = 1; next } on && /^---$/ { exit } on && NF { print }' <<<"$ER44_T"; }
+# er44_make <now|v0.60.0|v0.10.0> <template> [empty] — that report, in ER44_T, filled in, or with `empty` as the template has it.
+er44_make() {
+  local total='**Total issues requiring action:** [N Warning], [N Note]' need='[Name] | [Heat / Mobility / Dietary-health / Required-rest] | [days] | [D# pass/fail …] | [pass / fail]'
+  local venue='| [`ven-<token>` or `unresolved`] | [Name] | [N] | [D1, D3] | [Anchor D1 / Alt D3] | [Flag / OK] |' key='| ven-0a1b ' want='| [Name] | [Desire] | [anchor / wish] | [`—` for a one-off desire; for a `Recurrence: daily` desire, D# covered / not covered per honored day, naming the honored-day set] | [covered / not covered] |' day=' | —'
+  local night='[Traveler — "desire" (tier) / the occasion member that held / —]'
+  ER44_T="$(LC_ALL=C awk '/^## Output Format/ { on = 1; next } /^## / { on = 0 } on && /^### Validation Summary$/ { p = 1 } on && p { print }' <<<"$2")"
+  if [ "$1" != now ]; then
+    er44_put "remediation pass. A finding of a
+> value a \`field\` row of \`reference/data-architecture.md\` § 5.6 labels — here and in
+> its **[C<n>]** entry above — is located by artifact, day and line, and never quotes
+> the value." 'remediation pass.'
+    er44_put "$(er44_slot)" "[Current status for destination and traveler's nationality.
+Any changes since context file was enriched. Any action required.]"
+  fi
+  if [ "$1" = v0.10.0 ]; then
+    er44_put "$total — the Critical total is" '**Total issues requiring action:** [N Critical], [N Warning], [N Note]'; total='**Total issues requiring action:** [N Critical], [N Warning], [N Note]'
+    er44_put "| Venue key | Venue | Appearances |" '| Venue | Appearances |'
+    er44_put "$venue" '| [Name] | [N] | [D1, D3] | [Anchor D1 / Alt D3] | [Flag / OK] |'; venue='| [Name] | [N] | [D1, D3] | [Anchor D1 / Alt D3] | [Flag / OK] |'; key=''
+    er44_put '| Priority tier | Per-day coverage |' '| Priority tier |'
+    er44_put "$want" '| [Name] | [Desire] | [anchor / wish] | [covered / not covered] |'; want='| [Name] | [Desire] | [anchor / wish] | [covered / not covered] |'; day=''
+    er44_put "$night" '[Traveler — "desire" (tier) / weekend / occasion / —]'; night='[Traveler — "desire" (tier) / weekend / occasion / —]'
+  fi
+  [ -z "${3:-}" ] || return 0
+  er44_put "$total" "**Total issues requiring action:** 2 Warnings, one about Alder, 1 Note"
+  er44_put '**[C1] — [Issue type] — [Day] — [Venue]**
+- **Finding:** [Specific description — venue, day, day of week, what the conflict is]
+- **Evidence:** [Source or reasoning]
+- **Resolution path:** [What the hub agent should do to fix this]' "**[C1] — Opening hours — Day 1 — Arrivals hall**
+- **Finding:** Alder is to show a passport of $ER38_V at the desk before nine.
+- **Evidence:** the traveller model.
+- **Resolution path:** move it to Monday."
+  er44_put '**[C2] — ...**' "**[C2] — Entry requirements — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_V."
+  er44_put '**[W1] — [Issue type] — [Day] — [Venue]**
+- **Finding:**
+- **Evidence:**
+- **Suggested action:**' "**[W1] — Pacing — Day 2 — Harbour walk**
+- **Finding:** three hours without a seat for Alder.
+- **Evidence:** the plan.
+- **Suggested action:** a bench.
+
+**[W2] — Documents — Day 1 — Arrivals hall**
+- **Finding:** Dana is to ask the consulate of $ER38_VS."
+  er44_put '**[N1] — [Issue type]**
+- **Finding:**
+- **Context:**' '**[N1] — Weather**
+- **Finding:** rain on Day 2.
+- **Context:** none.'
+  er44_put "$venue" "$key| The bench Alder asked for | 1 | D2 | Anchor D2 | OK |"
+  er44_put '| [Name] | Day [N] | [Required / Recommended] | [Open / Tight / Closed] | [Book now / Confirm / —] |' "| Old fort, Alder's step-free gate | Day 3 | Required | Open | Book now |"
+  er44_put "| $need |" '| Alder | Mobility | D1-D3 | D2 fail | fail |
+| Dana | Required-rest | D1-D3 | D1 pass | pass |'
+  er44_put "$want" "| Alder | a boat trip | wish$day | covered |"
+  er44_put "$night" 'Alder — "a late concert" (wish)'
+  er44_put '[which travelers were read for the desire limb, and who was present when]' 'Alder and Dana were read, both present on all days'
+  er44_put "$(er44_slot)" "No advisory is in force for $ER38_V."
+  er44_put '[Events, disruptions, or opportunities identified.
+Format: Date — Event — Impact on itinerary — Action if any]' "Day 2 — boat festival — Alder's bench on the quay is taken — start an hour earlier"
+  er44_put '1. [Critical issue — specific fix instruction]' "1. Critical issue — move the stop at the consulate of $ER38_V to Monday."
+  er44_put '2. [Critical issue — specific fix instruction]' "2. Critical issue — Alder is to write to the consulate of $ER38_V before Friday."
+  er44_put '3. [Warning — specific fix instruction or acknowledge as accepted risk]' '3. Warning — a step-free way into the fort for Alder, who cannot climb.'
+  er44_put '4. [Continue in priority order]' "4. Ask Dana again on Friday.
+5. Take the $ER38_V passport line off the first morning."
+  er44_put '**Items confirmed clean:** [N]' "**Items confirmed clean:** 14, Alder's bench among them"
+  er44_put '[List — these could not be
+  confirmed with available information and need direct contact or
+  real-time lookup]' "the desk hours at the consulate
+  of $ER38_V on Monday"
+}
+ER44_KEPT="- **Finding:** three hours without a seat for Alder.
+- **Finding:** Dana is to ask the consulate of $ER38_VS.
+- **Finding:** rain on Day 2.
+| Alder | Mobility | D1-D3 | D2 fail | fail |
+| Dana | Required-rest | D1-D3 | D1 pass | pass |
+Day 2 — boat festival — Alder's bench on the quay is taken — start an hour earlier
+2. Critical issue — Alder is to write to the consulate of $ER38_V before Friday.
+3. Warning — a step-free way into the fort for Alder, who cannot climb.
+4. Ask Dana again on Friday."
+# DRIFT, not the template's: the items that give a tag, and the heading that names a person.
+ER44_DRIFT="6. [C1] Take $ER38_V off the first morning.
+7. [C2], [W1] Write to the desk of $ER38_V, and put a bench on the walk.
+8. **C1 and C2:** Dana rings the desk of $ER38_V for both.
+9. [W1] Give Alder a bench on the harbour walk.
+10. [W2] Dana asks again on Friday.
+
+#### What Alder still needs
+
+A bench at each stop."
+# er44_told <erase section> — each block left, as ER38_TELL prints it, with one word before it: `named` where the
+# receipt is told to name it, a heading or a line of the frontmatter only where row 47 says that they count, since its
+# words on what a block is have neither; `rest` where it has neither the name nor a word and the sentence on the
+# whole report tells of it, and else `untold`.
+er44_told() {
+  LC_ALL=C awk -F'\t' -v nm="$(er38_says "$1" 'every block left that names the subject')" -v wd="$(er38_says "$1" ', holds any word of that file')" -v kinds="$(er38_says "$1" 'of whatever kind, whoever it names or nobody: a heading, a frontmatter line')" -v rest="$(er38_says "$1" 'so the whole of it is to be read')" '
+    { r = "untold"; if (!$3 && !$4) { if (rest) r = "rest" } else if ((($3 && nm) || ($4 && wd)) && (kinds || ($1 != "head" && $1 != "meta"))) r = "named"; print r "\t" $0 }'
+}
+# er44_n <erase section> <report> — <values left> <blocks left that name the subject or hold a word, untold>
+# <other blocks left with a value, untold>.
+er44_n() {
+  echo "$(er38_n "$(er38_run "$1" '' Alder 'Dana|Birch' "$2")") $(ER38_TELL=1 er38_run "$1" '' Alder 'Dana|Birch' "$2" | er44_told "$1" | LC_ALL=C awk -F'\t' -v V="$ER38_V" '
+    $1 != "untold" { next } $4 || $5 { a++; next } index($6, V) { b++ } END { print a + 0, b + 0 }')"
+}
+# er44_size <report> — <its blocks> <its headings>, and the name of each heading with no block under it.
+er44_size() {
+  ER38_TELL=1 ER38_ONLY=none er38_blank '' Alder '' "$1" | LC_ALL=C awk -F'\t' '{ n++ } $1 == "head" { h[++s] = $2; next } { has[$2] = 1 }
+    END { printf "%d %d", n, s; for (i = 1; i <= s; i++) if (!has[h[i]]) printf " [%s: no block]", h[i]; print "" }'
+}
+# er44_every <erase section> <report> <what stands beside the value> — every block of the report given a value with
+# that beside it, and the erasure run: <blocks given one> <blank> <named> <rest> <untold>.
+er44_every() {
+  local p; p="$(ER38_PLANT="$3$ER38_V no. %." er38_blank '' Alder '' "$2")"
+  { printf '%s\n' "$p" | sed 's/^/P	/'; er38_run "$1" '' Alder 'Dana|Birch' "$p" | sed 's/^/L	/'; ER38_TELL=1 er38_run "$1" '' Alder 'Dana|Birch' "$p" | er44_told "$1"; } | LC_ALL=C awk -F'\t' -v V="$ER38_V no. " '
+    { s = NF > 5 ? $6 : $0; while (i = index(s, V)) { n[$1]++; s = substr(s, i + length(V)) } }
+    END { left = n["named"] + n["rest"] + n["untold"]; if (left != n["L"]) print "undetermined"; else print n["P"] + 0, n["P"] - left, n["named"] + 0, n["rest"] + 0, n["untold"] + 0 }'
+}
+# er44_state <F1|F2|F3|F4> — one state of the report that the third look at the shipped text found, in ER44_T.
+er44_state() {
+  local row='| Travel restrictions | | | | |' c2='**[C2] — ...**' find="**[C2] — Entry requirements — Day 1 — Arrivals hall**
+- **Finding:** Alder is to ask the consulate of $ER38_V."
+  er44_make now "$ER44_VAL" empty
+  case "$1" in
+    F1) er44_put "$c2" "$find"; er44_put "$row" "| Travel restrictions | Nationals of $ER38_V must register | 1 | 0 | 0 |" ;;
+    F2) er44_put "$c2" "$find"; er44_put "$row" "| Travel restrictions | The online register for $ER38_V is missing | 1 | 0 | 0 |" ;;
+    F3) er44_put "$(er44_slot)" "No advisory is in force for $ER38_V."; er44_put '4. [Continue in priority order]' "4. Read the page of the consulate of $ER38_V again."; er44_put '**Items confirmed clean:** [N]' "**Items confirmed clean:** the desk hours for $ER38_V" ;;
+    F4) er44_put "$c2" "**[C2] — Travel restrictions — Day 1 — Arrivals hall**
+- **Finding:** nationals of $ER38_V must register online." ;;
+  esac
+}
+# er44_would <erase section> <who> — the values left of three in blocks with no word of the file that name <who>: a
+# finding about papers, a line of the advisories section, and a row of a table with a word in its heading row.
+er44_would() {
+  er44_make now "$ER44_VAL" empty
+  er44_put '**[C2] — ...**' "**[C2] — Documents — Day 1 — Arrivals hall**
+- **Finding:** $2 is to ask the consulate of $ER38_V."
+  er44_put "$(er44_slot)" "$2 waits for the consulate of $ER38_V."
+  er44_put '[Events, disruptions, or opportunities identified.' "| Traveler | Passport |
+|---|---|
+| $2 | $ER38_V |
+
+[Events, disruptions, or opportunities identified."
+  er38_n "$(er38_run "$1" '' Alder 'Dana|Birch' "$ER44_T")"
+}
+# er44_stay <erase section> <report> <lines> — the lines that must stay and do not.
+er44_stay() { local o l; o=$'\n'"$(er38_run "$1" '' Alder 'Dana|Birch' "$2")"$'\n'; while IFS= read -r l; do case "$o" in *$'\n'"$l"$'\n'*) ;; *) printf ' [%s]' "$l" ;; esac; done <<<"$3"; }
+# er44_half <erase section> <report> — the values left by a run that stopped between the list and the findings.
+er44_half() { local ER38_ONLY=find a; [ "$(er38_says "$1" 'before that finding')" = 1 ] && ER38_ONLY=item; a="$(er38_run "$1" '' Alder 'Dana|Birch' "$2")"; ER38_ONLY=''; er38_n "$(er38_run "$1" '' Alder 'Dana|Birch' "$a")"; }
+ER44_FM='---
+artifact: outputs/validation-report.md
+critical-count: 1
+---
+'
+ER44_LOST=""; ER44_BAD=""; ER44_NONE=""; ER44_HAVE=""; ER44_VAL="$(cat "$ROOT/agents/06-validator.md" 2>/dev/null)"
+for er44_v in now v0.60.0 v0.10.0; do
+  er44_make "$er44_v" "$ER44_VAL"
+  ER44_HAVE="$ER44_HAVE$(er38_n "$ER44_T") "
+  er44_g="$(er44_n "$ER_SEC" "$ER44_T")"; [ "$er44_g" = '3 0 0' ] || ER44_BAD="$ER44_BAD [the template, $er44_v: $er44_g]"
+  er44_g="$(er44_stay "$ER_SEC" "$ER44_T" "$ER44_KEPT")"; [ -z "$er44_g" ] || ER44_BAD="$ER44_BAD [the template, $er44_v, a block that must stay is gone:$er44_g]"
+done
+er44_make now "$ER44_VAL"; er44_put "5. Take the $ER38_V passport line off the first morning." "5. Take the $ER38_V passport line off the first morning.
+$ER44_DRIFT"; ER44_D="$ER44_T"
+# Every block, in the three ways.
+ER44_LOW="$(awk '/^#/ { if (n) low = 1; next } NF { n++; if (low) w = $0 } END { print w }' "$ROOT/scripts/passport-words.txt" 2>/dev/null)"
+ER44_SIZE=""; ER44_EVERY=""
+for er44_v in now v0.60.0 v0.10.0 drift; do
+  er44_make "${er44_v/drift/now}" "$ER44_VAL" empty
+  [ "$er44_v" != drift ] || er44_put '4. [Continue in priority order]' "4. [Continue in priority order]
+$ER44_DRIFT"
+  ER44_T="$ER44_FM$ER44_T"; [ "$er44_v" != now ] || ER44_E="$ER44_T"
+  er44_s="$(er44_size "$ER44_T")"; ER44_SIZE="$ER44_SIZE, $er44_v ${er44_s/ / blocks under } headings"
+  case "$er44_s" in 0\ *|*' 0'|*'no block]'*) ER44_NONE="$ER44_NONE [$er44_v: $er44_s]" ;; esac
+  for er44_w in name word neither; do
+    case "$er44_w" in name) er44_x='Alder ' ;; word) er44_x="$ER44_LOW " ;; *) er44_x='' ;; esac
+    er44_g="$(er44_every "$ER_SEC" "$ER44_T" "$er44_x")"; read -r er44_p _ er44_a er44_r er44_u <<<"$er44_g"
+    [ "$er44_p" = "${er44_s%% *}" ] || ER44_NONE="$ER44_NONE [$er44_v, $er44_w: ${er44_p:-0} of ${er44_s%% *} blocks took the value]"
+    [ $((${er44_a:-0} + ${er44_r:-0} + ${er44_u:-0})) -gt 0 ] || ER44_NONE="$ER44_NONE [$er44_v, $er44_w: no block left]"
+    [ "${er44_u:-1}" = 0 ] && { [ "$er44_w" = neither ] || [ "$er44_r" = 0 ]; } || ER44_EVERY="$ER44_EVERY [$er44_v, $er44_w: $er44_g]"
+  done
+done
+for er44_v in 'F1 1' 'F2 1' 'F3 2' 'F4 1'; do
+  er44_state "${er44_v% *}"; er44_g="$(er44_n "$ER_SEC" "$ER44_T")"
+  [ "$er44_g" = "${er44_v#* } 0 0" ] || ER44_BAD="$ER44_BAD [${er44_v% *}: $er44_g, expected ${er44_v#* } 0 0]"
+done
+ER44_IF="$(er44_would "$ER_SEC" Dana) $(er44_would "$ER_SEC" Nobody) $(er44_would "$ER_SEC" Alder)"
+# MUST FIRE, over every block: the name, the words, the kinds and the sentence on the whole report, each taken out of a
+# copy; then a section of the template emptied, and a report with nothing in it.
+ER44_EC="$(er44_every "$(er_sub1 "$ER_SEC" 'every block left that names the subject' 'every block left')" "$ER44_E" 'Alder ')"
+ER44_EC="$ER44_EC / $(er44_every "$(er_sub1 "$ER_SEC" ', holds any word of that file' '')" "$ER44_E" "$ER44_LOW ")"
+ER44_EC="$ER44_EC / $(er44_every "$(er_sub1 "$ER_SEC" 'of whatever kind, whoever it names or nobody: a heading, a frontmatter line' '')" "$ER44_E" "$ER44_LOW ")"
+ER44_EC="$ER44_EC / $(er44_every "$(er_sub1 "$ER_SEC" 'so the whole of it is to be read' '')" "$ER44_E" '')"
+er44_make now "$ER44_VAL" empty; er44_put "$(er44_slot)" ''; ER44_EC="$ER44_EC / $(er44_size "$ER44_T" | sed 's/^[^[]*//') / $(er44_size '')"
+ER44_ECN="$(awk -F' / ' '{ for (i = 1; i <= 4; i++) { split($i, c, " "); printf "%s", (c[1] > 0 && c[5] > 0) } print " " $5 " / " $6 }' <<<"$ER44_EC")"
+er44_g="$(er44_n "$ER_SEC" "$ER44_D")"; [ "$er44_g" = '3 0 0' ] || ER44_BAD="$ER44_BAD [with the forms a report drifts into: $er44_g]"
+er44_g="$(er44_stay "$ER_SEC" "$ER44_D" '9. [W1] Give Alder a bench on the harbour walk.
+10. [W2] Dana asks again on Friday.')"; [ -z "$er44_g" ] || ER44_BAD="$ER44_BAD [drift, a block that must stay is gone:$er44_g]"
+er44_g="$(er44_half "$ER_SEC" "$ER44_D")"; [ "$er44_g" = 3 ] || ER44_BAD="$ER44_BAD [stopped between the list and the findings, and started again: $er44_g value(s)]"
+# MUST FIRE: one limb of the row at a time, narrowed or taken out of a copy, on the filled report with the drift.
+ER44_CTL="$(er44_n "$(er_sub1 "$ER_SEC" 'that gives the tag of a finding this row blanks' 'that gives the tag of a finding about papers')" "$ER44_D")"
+ER44_CTL="$ER44_CTL / $(er44_n "$(er_sub1 "$ER_SEC" ', and every list item, outside a finding, that gives the tag of a finding this row blanks' '')" "$ER44_D")"
+ER44_CTL="$ER44_CTL / $(er44_n "$(er_sub1 "$ER_SEC" 'whomever it names' '')" "$ER44_D")"
+ER44_CTL="$ER44_CTL / $(er44_n "$(er_sub1 "$ER_SEC" 'every block left that names the subject' 'every finding left')" "$ER44_D")"
+ER44_CTL="$ER44_CTL / $(er44_n "$(er_sub1 "$ER_SEC" 'so the whole of it is to be read' '')" "$ER44_D")"
+ER44_CTL="$ER44_CTL / $(er44_half "$(er_sub1 "$ER_SEC" ', and before that finding does' '')" "$ER44_D")"
+ER44_WANT='4 0 0 / 6 0 0 / 4 0 0 / 3 14 0 / 3 0 2 / 6'
+ER44_GONE="$(er44_stay "$(er_sub1 "$ER_SEC" '*Entry requirements* are examples' '*Entry requirements* and *Pacing* are examples')" "$ER44_D" "$ER44_KEPT")"
+er44_make now "$(lit_replace '4. [Continue in priority order]' '4. [And so on]' <<<"$ER44_VAL")"; ER44_MOVED="$ER44_LOST"; ER44_LOST=""
+for er44_v in now v0.60.0 v0.10.0; do er44_make "$er44_v" "$ER44_VAL"; done
+if [ -n "$ER44_LOST" ] || [ "$ER44_HAVE" != '7 7 7 ' ] || [ "$(er38_n "$ER44_D")" -ne 10 ]; then
+  FAIL "ER44: BROKEN PROBE — the reports cut from agents/06-validator.md carry [$ER44_HAVE] planted value(s), and with the drifted forms $(er38_n "$ER44_D"), expected [7 7 7 ] and 10; text of the template that does not stand there exactly once:${ER44_LOST:- none}"
+elif [ -n "$ER44_NONE" ]; then
+  FAIL "ER44: measured nothing — blocks of the report that took no value, or a section that gave no block:$ER44_NONE"
+elif [ -n "$ER44_EVERY$ER44_BAD" ]; then
+  FAIL "ER44: an erasure leaves in outputs/validation-report.md what its receipt does not tell, or takes what must stay. Every block given a value, <given> <blank> <named> <told with the whole report> <untold>, untold expected 0, and the fourth too but where a block has neither the name nor a word:${ER44_EVERY:- none}. Filled in, <values left> <blocks that name the subject or hold a word, untold> <other blocks with a value, untold>, expected 3 0 0:${ER44_BAD:- none}"
+elif [ "$ER44_IF" != '3 2 0' ] || [ "$ER44_CTL" != "$ER44_WANT" ] || [ "$ER44_GONE" != ' [- **Finding:** three hours without a seat for Alder.]' ] || [ "$ER44_MOVED" != ' [4. [Continue in priority order]]' ] || [ "$ER44_ECN" != '1111 [Travel Restrictions & Advisories: no block] / 0 0' ]; then
+  FAIL "ER44: BROKEN PROBE — three blocks that hold no word of the file leave [$ER44_IF] value(s) where they name another traveller, nobody and the subject, expected [3 2 0]; with one limb narrowed or taken out at a time the counts are [$ER44_CTL], expected [$ER44_WANT]; with pacing among the row's examples the lines gone are [$ER44_GONE], expected the one on the seat; with one line of the template reworded the text missed is [$ER44_MOVED]; over every block, with the name, the words, the kinds and the sentence on the whole report taken out, a section emptied and no report at all: [$ER44_EC]"
+else
+  PASS "ER44: in four forms of the report cut from agents/06-validator.md${ER44_SIZE} (the last with the forms a report drifts into), every block, a heading and a line of the frontmatter too, was given a value. With the subject's name beside it, and with a word below the file's second note and no name beside it, each is blank or one the receipt is told to name; with neither, each is one of those or is told of by the sentence on the whole report; and the four states that an earlier text left untold are told. Filled in, the report keeps nine lines it must keep, and in the drifted form the items that point at a finding left, while the items that point at a blank one go, before it and whomever they name. The name, the words, the kinds and that sentence, each taken out of a copy, leave blocks untold; an emptied section and an empty report are seen; and three blocks with no word of the file go where they name the subject and stay where they name another"
+fi
+
+# ── ER46 — NO LINE OF THE MODEL STAYS UNTOLD (#2801). After an erasure the one thing in the model that may stay and
+# not be named on the receipt is a line with neither the person's name nor a passport word, or one that stands in
+# another traveller's own entry; for those the receipt has one sentence on the model. Each line of ER36's model but an
+# entry's heading, the lines above the first entry, the update signals and the overlap block among them, is given a
+# made-up value, in four runs: with the subject's name, with a word of the file, with both, and with neither. The
+# erasure of ER36 is run, and each line left with its value is held to the words under the reach table. In another
+# traveller's entry a line with both is named, and one with the name alone or a word alone is not, since it tells
+# of that traveller. MUST-FIRE: each part of those words taken out of a copy. What it shows is what the text says.
+# er46_says <erase section> <phrase> — 1 where the paragraph on what row 46 leaves says it.
+er46_says() { awk -v p="$2" 'index($0, "**What row 46 leaves, it names.**") == 1 && index($0, p) { f = 1 } END { print f + 0 }' <<<"$1"; }
+# er46_run <erase section> <what stands beside the value> — <lines given one> <blank> <named> <of another traveller,
+# not named> <neither, told with the whole model> <untold>, then the lines given one above the first entry, among the
+# signals and in the overlap block.
+er46_run() {
+  local m o; m="$(LC_ALL=C awk -v x="$2$ER36_V no. " '/^## / || !/[^ \t]/ || /^[|: -]+$/ { print; next } { t = " " x (++n) "."; if ($0 ~ /\|[ \t]*$/) { sub(/\|[ \t]*$/, ""); t = t " |" } print $0 t }' <<<"$ER36_M")"
+  o="$(er36_erase "$1" Alder per-4f1c "$m")" || { echo undetermined; return; }
+  { sed 's/^/P	/' <<<"$m"; sed 's/^/L	/' <<<"$o"; } | ER46_W="$(sed '/^#/d' "$ROOT/scripts/passport-words.txt" | tr '\n' '|')$ER36_SEL" LC_ALL=C awk -F'\t' -v V="$ER36_V no. " \
+    -v any="$(er46_says "$1" 'every line left that holds one of them as a word')" -v but="$(er46_says "$1" "but in another traveller's own entry only one that holds the name and another of them")" -v rest="$(er46_says "$1" 'a value on any other line of the model is not found')" '
+    function word(t,   i, l) { l = " " tolower(t) " "; gsub(/[^a-z]+/, " ", l); for (i = 1; i <= nw; i++) if (W[i] != "" && (index(l, " " W[i] " ") || index(l, " " W[i] "s "))) return 1; return 0 }
+    BEGIN { nw = split(ENVIRON["ER46_W"], W, "|") }
+    $1 != was { at = "top"; was = $1 }
+    $2 ~ /^## / { at = $2 ~ /^## Update signals/ ? "signals" : $2 ~ /^## Desire overlap/ ? "overlap" : $2 ~ /^## per-4f1c/ ? "own" : "other" }
+    !index($0, V) { next }
+    $1 == "P" { given++; free[at]++; next }
+    { left++; a = index($0, "per-4f1c") > 0; b = word($0)
+      if (at == "other" && but && a + b == 1) quiet++; else if (a || b) { if (any) named++; else untold++ } else if (rest) neither++; else untold++ }
+    END { print given + 0, given - left, named + 0, quiet + 0, neither + 0, untold + 0, free["top"] + 0, free["signals"] + 0, free["overlap"] + 0 }'
+}
+ER46_LOW="${ER44_LOW:-}"
+ER46_NOW="$(er46_run "$ER_SEC" 'Alder ') / $(er46_run "$ER_SEC" "$ER46_LOW ") / $(er46_run "$ER_SEC" "$ER46_LOW Alder ") / $(er46_run "$ER_SEC" '')"
+ER46_CTL="$(er46_run "$(er_sub1 "$ER_SEC" 'every line left that holds one of them as a word' '')" "$ER46_LOW ") / $(er46_run "$(er_sub1 "$ER_SEC" "but in another traveller's own entry only one that holds the name and another of them" '')" "$ER46_LOW ") / $(er46_run "$(er_sub1 "$ER_SEC" 'a value on any other line of the model is not found' '')" '')"
+# What each run must read: a line given a value in every place, some blank, some named, none untold; in another
+# traveller's entry lines not named but where both stand; and, with neither, lines told with the whole model, and in
+# no other run.
+er46_ok() { awk -F' / ' '{ for (i = 1; i <= NF; i++) { split($i, c, " "); k = (c[1] > 0 && c[2] > 0 && c[3] + c[6] + (i == 4) > 0 && (i > 2 || c[4] + c[6] > 0) && (i != 4 || c[5] + c[6] > 0) && c[7] > 0 && c[8] > 0 && c[9] > 0); printf "%d%d ", k, (c[6] == 0 && (i == 4 || c[5] == 0) && (i != 3 || c[4] == 0)) } }' <<<"$1"; }
+ER46_OK="$(er46_ok "$ER46_NOW")"
+# MUST FIRE: four runs with one line each in a place where that run may have none.
+ER46_SLIP="$(er46_ok '9 1 6 1 1 0 1 1 1 / 9 1 6 1 1 0 1 1 1 / 9 1 7 1 0 0 1 1 1 / 9 1 3 1 3 1 1 1 1')"
+ER46_AT="$(awk '{ print $7 " above the first entry, " $8 " among the signals and " $9 " in the overlap block" }' <<<"${ER46_NOW%% / *}")"
+ER46_COK="$(awk -F' / ' '{ split($1, a, " "); split($2, b, " "); split($3, c, " "); printf "%d%d%d", (a[6] > 0), (b[4] == 0), (c[6] > 0) }' <<<"$ER46_CTL")"
+if [ -z "$ER46_LOW" ] || [ "$(sed 's/\(.\). /\1/g' <<<"$ER46_OK")" != 1111 ]; then
+  FAIL "ER46: measured nothing — the runs read [$ER46_NOW]: <lines given a value> <blank> <named> <another traveller's, not named> <neither> <untold> <above the first entry> <signals> <overlap block>"
+elif [ "$ER46_OK" != '11 11 11 11 ' ]; then
+  FAIL "ER46: an erasure leaves in outputs/traveler-model.md what its receipt does not tell. With the name, a word, both and neither beside the value, <lines given a value> <blank> <named> <another traveller's, not named> <neither, told with the whole model> <untold>, untold expected 0, the fifth too but in the last run, and the fourth in the third: [$ER46_NOW]"
+elif [ "$ER46_COK" != 111 ] || [ "$ER46_SLIP" != '10 10 10 10 ' ]; then
+  FAIL "ER46: BROKEN PROBE — without the words on a line left, on another traveller's entry and on the rest of the model the runs read [$ER46_CTL]; expected lines untold, none of another traveller's kept quiet, and lines untold; four runs with one line each out of place read [$ER46_SLIP], expected [10 10 10 10 ]"
+else
+  PASS "ER46: each of ${ER46_NOW%% *} lines of the archived example's model but an entry's heading was given a value, $ER46_AT among them. With the subject's name or a word of scripts/passport-words.txt beside it, each is blank, or one the receipt is told to name, or in another traveller's own entry; with both, each is blank or named, wherever it stands; with neither, each left is one the sentence on the whole model tells of. Each part of those words taken out of a copy reads red"
 fi
 
 # ── ER-IE — THE INTERVIEW ENTRIES FILES ARE REACHED (rule 23; ADR-046 D3). The entries file beside a
@@ -37788,9 +38871,10 @@ md_flips wtadr26_cell 'WT-ADR26' wtadr26_assert
 #        selectors are READ FROM the fence, row by row.
 #   PJ5  CONTROL: a synthetic `field Rooming` row added to a copy — the Rooming line is
 #        omitted with no script edit, so a new `field` row joins with no code change.
-#   PJ6  the fallback: with no model, the traveller files are projected under a per-file
-#        header with their Passport line omitted (exit exactly 0); with no model and an empty
-#        travelers/, exit exactly 3 and one header line.
+#   PJ6  the fallback: with no model, the placed answers are projected under a header that
+#        states how far the omission reaches and a comment naming each form, the Passport answer
+#        left out and a line under no question held back and named (exit exactly 0); with no
+#        model and an empty travelers/, exit exactly 3 and one header line.
 #   PJ7  fail closed: a fence row cut to three fields in a copy — exit exactly 2, empty stdout.
 #   PJ9, PJ10, PJ11  the markdown SHAPES a label can sit in, one arm per shape, written
 #        PJ<n>[<shape>]. Each shape is its own small trip, so no shape's rule can be met by
@@ -37932,8 +39016,12 @@ printf '%s\n' \
 printf '%s\n' \
   '# Rowan' \
   '' \
+  '## Destination leanings' \
   '- **Would love:** tide pools at dawn · KEEP-PJ-FALL' \
-  '- **Passport:** Zorvanian, valid to 2033 · CNRY-PJ11' > "$PJT_FALL/travelers/rowan.md"
+  '  - Documents: a visa · CNRY-PJ13' \
+  '## Getting there & back' \
+  '- **Passport:** Zorvanian, valid to 2033 · CNRY-PJ11' \
+  '🛂 Passport: Zorvanian · CNRY-PJ12' > "$PJT_FALL/travelers/rowan.md"
 
 # pjt_hits <text> <token…> — the tokens that occur in <text>, space-separated, by index().
 pjt_hits() {
@@ -38120,13 +39208,17 @@ fi
 
 # ── PJ6 — the fallback, and the no-source state.
 pjt_eval "$PJT_DECL" "$PJT_FALL"
-PJT_F11="$(pjt_hits "$PJT_OUT" CNRY-PJ11)"
+PJT_F11="$(pjt_hits "$PJT_OUT$PJT_ERR" CNRY-PJ11 CNRY-PJ12 CNRY-PJ13)"
 PJT_FKEEP="$(pjt_hits "$PJT_OUT" KEEP-PJ-FALL)"
 PJT_FHDR=0
-case "$PJT_OUT" in *'<!-- projection of travelers/rowan.md -->'*) PJT_FHDR=1 ;; esac
+case "$PJT_OUT" in *'<!-- answers of travelers/rowan.md, the trip form -->'*) PJT_FHDR=1 ;; esac
+PJT_FTOLD=0
+case "$PJT_ERR" in *'travelers/rowan.md   line 7: with an answer that planning is not given, such as the passport'*'   line 8: free text'*) PJT_FTOLD=1 ;; esac
+PJT_FBOUND=0
+case "$PJT_HEAD" in *'left out: each line whose label begins with'*'A value written any other way can still be here'*) PJT_FBOUND=1 ;; esac
 PJT_FSRC=0
 case "$PJT_HEAD" in '<!-- projection: source=travelers/*.md'*) PJT_FSRC=1 ;; esac
-PJT_FRC="$PJT_RC"
+PJT_FRC="$PJT_RC" PJT_FERR="$PJT_ERR"
 pjt_eval "$PJT_DECL" "$PJT_NONE"
 PJT_NLINES="$(LC_ALL=C awk 'END { print NR + 0 }' <<<"$PJT_OUT")"
 if [ "$PJT_FRC" -ne 0 ]; then
@@ -38134,9 +39226,13 @@ if [ "$PJT_FRC" -ne 0 ]; then
 elif [ "$PJT_FSRC" -ne 1 ]; then
   FAIL "PJ6: the fallback projection's header does not name travelers/*.md as its source"
 elif [ "$PJT_FHDR" -ne 1 ]; then
-  FAIL "PJ6: the fallback projection carries no per-file header for travelers/rowan.md"
+  FAIL "PJ6: the fallback projection carries no comment naming travelers/rowan.md"
+elif [ "$PJT_FBOUND" -ne 1 ]; then
+  FAIL "PJ6: the projection's header does not state how far leaving a line out reaches — it reads: $PJT_HEAD"
 elif [ -n "$PJT_F11" ]; then
-  FAIL "PJ6: the Passport line planted in travelers/rowan.md reached the fallback projection"
+  FAIL "PJ6: a passport or documents line planted in travelers/rowan.md reached the fallback projection or what the organizer is told: $PJT_F11"
+elif [ "$PJT_FTOLD" -ne 1 ]; then
+  FAIL "PJ6: the organizer is not told that line 8 of travelers/rowan.md, under no question, and line 7, with more than a country and a date in it, were held back: $PJT_FERR"
 elif [ -z "$PJT_FKEEP" ]; then
   FAIL "PJ6: the fallback projection dropped the traveller's Would love line"
 elif [ "$PJT_RC" -ne 3 ]; then
@@ -38144,7 +39240,7 @@ elif [ "$PJT_RC" -ne 3 ]; then
 elif [ "$PJT_NLINES" -ne 1 ]; then
   FAIL "PJ6: the no-source projection printed $PJT_NLINES line(s), expected its one header line"
 else
-  PASS "PJ6: with no model the traveller files are projected [rc=0, expected 0] under a source header and a per-file header, the planted Passport line omitted and the leaning kept; with no model and an empty travelers/ the projection exits 3 [rc=3, expected 3] with its one header line"
+  PASS "PJ6: with no model the placed answers are projected [rc=0, expected 0] under a header stating how far the omission reaches and a comment naming the form, the Passport answer left out and, with more in it than a country and a date, named as line 7, the leaning kept, and the passport line under no question held back and named as line 8, and a documents line inside another answer left out by the omit rule; with no model and an empty travelers/ the projection exits 3 [rc=3, expected 3] with its one header line"
 fi
 
 # ── PJ7 — fail closed on a malformed row.
@@ -38260,7 +39356,7 @@ printf '%s\n' '## Rowan' \
   '## Sam [OPERATOR-PROVIDED] [THIRD-PARTY]' \
   '- **Needs:** a step-free route · KEEP-PJS12' > "$PJT_SF"
 pjt_shape 'PJ10[heading-file]' shape-heading-file trav 'CNRY-PJS14' 'KEEP-PJS13' '### Passport:' - - 'a heading carrying the value in a traveller file, with no model on file'
-printf '%s\n' '# Rowan' '' \
+printf '%s\n' '# Rowan' '' '## Destination leanings' \
   '- **Would love:** tide pools at dawn · KEEP-PJS13' \
   '' \
   '### Passport: Zorvanian · CNRY-PJS14' > "$PJT_SF"
@@ -38676,9 +39772,10 @@ PJT_B12M="$PJT_FX/trips/bare-cr-model"; PJT_B12T="$PJT_FX/trips/bare-cr-trav"
 mkdir -p "$PJT_B12M/outputs" "$PJT_B12T/travelers"
 printf '## Rowan\r- **Passport:** Zorvanian · CNRY-PJS55\r- **Pace:** slow mornings\n' > "$PJT_B12M/outputs/traveler-model.md"
 printf '# Rowan\n\n- **Pace:** slow mornings\n- **Passport:** Zorvanian · CNRY-PJS56\r' > "$PJT_B12T/travelers/rowan.md"
-PJT_B12_TOK='PJ0: a source holds a carriage return with no line feed after it'
 for pjt_c in model trav; do
+  PJT_B12_TOK='travelers/rowan.md is empty or cannot be read as text, so nothing was handed on'
   if [ "$pjt_c" = model ]; then
+    PJT_B12_TOK='PJ0: a source holds a carriage return with no line feed after it'
     pjt_d="$PJT_B12M"; pjt_f="$PJT_B12M/outputs/traveler-model.md"; pjt_k='CNRY-PJS55'
     pjt_w='a model whose lines are parted by bare carriage returns, its last byte a line feed'
   else
@@ -38760,6 +39857,65 @@ for pjt_c in form mark lost; do
     PASS "PJ13[$pjt_c]: $pjt_w — exit 0, the refusal line $pjt_outl time(s) and [OFF-PAGE] $pjt_outm time(s) in the projection, as owed, and the Passport line left out [canary 1 in the source, 0 out]"
   fi
 done
+
+# ── PJ14 — what the projection leaves out it names, by its place and never by its words. It takes every
+# model among the shapes above: each line of it that is not blank is in the projection or its number is
+# told. The others are needs: in a cell, in a column, and nested where no model is on file. The control is
+# a model with nothing to leave out, of which nothing is said.
+PJT_N14="$PJT_FX/trips/named"
+mkdir -p "$PJT_N14/model/outputs" "$PJT_N14/clean/outputs" "$PJT_N14/forms/trips/t/travelers" "$PJT_N14/forms/people"
+printf '%s\n' '---' 'schema-version: 1' '---' '# Traveler Model [DERIVED]' '' '## Rowan' '- **Pace:** slow' '' \
+  '| Need | More |' '|---|---|' '| insulin CNRY-PJN | Documents: a letter CNRY-PJN |' '| step-free CNRY-PJN | none |' '' \
+  '| Need | Documents |' '|---|---|' '| nut allergy CNRY-PJN | none |' '' '- **Rooming:** alone' > "$PJT_N14/model/outputs/traveler-model.md"
+sed -e 's/Documents/Papers/' "$PJT_N14/model/outputs/traveler-model.md" > "$PJT_N14/clean/outputs/traveler-model.md"
+printf '%s\n' '---' 'person: psn-1a2b' '---' '# Rowan' '## Where you stay' '- **Rooming:** alone' '  - Documents: CNRY-PJN' > "$PJT_N14/forms/trips/t/travelers/rowan.md"
+printf '%s\n' '# Rowan' '## Needs' '- **Category:** Dietary-health' '- **Specific:** carries insulin' '  - Documents: CNRY-PJN letter' > "$PJT_N14/forms/people/psn-1a2b.md"
+# pjt_unnamed <model> <projection> <what was told> — the lines of the model that are in neither.
+pjt_unnamed() {
+  M="$1" LC_ALL=C awk '
+    BEGIN { while ((getline l < ENVIRON["M"]) > 0) { n++; sub(/\r$/, "", l); if (l ~ /[^ \t]/) src[n] = l } }
+    { sub(/\r$/, "") }
+    /^  line [0-9]/ { s = $0; sub(/^  line /, "", s); sub(/:.*$/, "", s); k = split(s, c, ", "); for (i = 1; i <= k; i++) { m = split(c[i], ab, "-"); for (j = ab[1] + 0; j <= ab[m] + 0; j++) told[j] = 1 } }
+    { out[$0] = 1 }
+    END { for (i = 1; i <= n; i++) if ((i in src) && !(src[i] in out) && !(i in told)) printf "%s ", i }' <<<"$2
+$3"
+}
+pjt_pj14() {
+  local i=0 n=0 bad="" miss lines
+  while [ "$i" -lt "${#PJT_SN[@]}" ]; do
+    case "${PJT_SS[$i]}" in
+      *traveler-model.md)
+        pjt_eval "$PJT_DECL" "$PJT_FX/trips/${PJT_ST[$i]}"; n=$((n + 1))
+        miss="$(pjt_unnamed "${PJT_SS[$i]}" "$PJT_OUT" "$(cat "$PJT_FX/eval.err")")"
+        [ -z "$miss" ] || bad="$bad [${PJT_SN[$i]}: line(s) $miss]" ;;
+    esac
+    i=$((i + 1))
+  done
+  pjt_eval "$PJT_DECL" "$PJT_N14/model"; lines="$(sed -n 's/^  line \([0-9, -]*\): .*/\1/p' "$PJT_FX/eval.err")"
+  [ "$PJT_RC|$lines" = '0|11, 14-16' ] || bad="$bad [needs in a cell and in a column: exit $PJT_RC, line(s) '$lines' named, not '11, 14-16']"
+  case "$PJT_ERR" in *CNRY*|*insulin*) bad="$bad [needs in a cell and in a column: what a line says is told]" ;; esac
+  pjt_eval "$PJT_DECL" "$PJT_N14/clean"
+  [ "$PJT_RC|$PJT_ERR" = '0|' ] || bad="$bad [nothing to leave out: exit $PJT_RC, and it says '$PJT_ERR']"
+  pjt_eval "$PJT_DECL" "$PJT_N14/forms/trips/t"
+  case "$PJT_RC $(cat "$PJT_FX/eval.err")" in
+    0*$'\n''people/psn-1a2b.md'$'\n''  under Needs: '*) ;;
+    *) bad="$bad [no model, a line under a need: exit $PJT_RC, and it is not named]" ;;
+  esac
+  case "$(cat "$PJT_FX/eval.err")" in *$'\n''travelers/rowan.md'$'\n''  under Where you stay: '*) ;; *) bad="$bad [no model, a line under an answer of the form: not named]" ;; esac
+  case "$PJT_ERR" in *'Nothing was held back'*|*'Only answers that planning'*) bad="$bad [no model: it says that nothing was held back, over a list of what was left out]" ;; esac
+  case "$PJT_ERR" in *CNRY*) bad="$bad [no model: what a line says is told]" ;; esac
+  if [ "$PJT_LOADED" -ne 1 ]; then
+    FAIL "PJ14: the subject did not load (PJ0 says why), so this arm has nothing to grade"
+  elif [ "$n" -lt 40 ]; then
+    FAIL "PJ14: $n model(s) of the shapes above were read, expected 40 or more"
+  elif [ -n "$bad" ]; then
+    FAIL "PJ14: the projection leaves something out and does not say so:$bad"
+  else
+    PASS "PJ14: over the $n models among the shapes above each line that is not blank is in the projection or its number is told; a need in a cell and a table with a Documents column are told by line, with no word of theirs; with no model on file a line left out is told by its file and heading. CONTROL: of a model with nothing to leave out nothing is said"
+  fi
+}
+pjt_pj14
+md_flips pj_left_out PJ14 pjt_pj14
 
 # ── PJ-IDEAS — the declaration that decides which source the projection prints for `/trip ideas`.
 # The projection prints the traveller model wherever one is on file and the traveller files
@@ -38883,6 +40039,1383 @@ md_flips pji_paras 'PJ-IDEAS' pji_assert "$PJI_VERB"
 if [ "$PJT_LOADED" -eq 1 ]; then
   md_flips pj_project_file 'PJ1' pjt_pj1
   md_flips pj_selectors    'PJ3' pjt_pj3
+fi
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group PA — the placed answers, scripts/place-traveler-answers.sh (#2796).
+#
+# ADR-061 Decision 3: each answer of a trip's forms, and of the person records they name, is
+# handed on under the question that declares it; every other line is held back and named by file
+# and line, without what it says. The rule is the script's header. The arms drive the script's
+# own functions over made-up people; its label values are written `Zorvanian PAVn`, and no
+# expected text below was taken from the script's output.
+#
+#   PA0  the script loads, and every bullet both forms ask has a question it can answer
+#   PA1  scripts/intake-form-lines.txt holds every line of both forms, and the lines it held when
+#        it was made still stand first, unchanged: it only grows. It prints what is missing.
+#   PA2  one form and one record, written loosely, read exactly as expected: stdout and stderr,
+#        byte for byte. Both sides' `none` are handed on, each under its own side. (registered: MD)
+#   PA3  both forms, blank: nothing handed on, nothing held back
+#   PA4  each shape on record as passing the projection, and a line with no ASCII letter in it,
+#        planted where no question is open: held back by its line, its value on neither stream.
+#        And a line that opens with a kept-out label behind each of 28 marks, a ticked box, a letter or
+#        a number with its bracket among them, inside another answer; where a line that opens with
+#        another word behind the same marks, or with the article, goes on.
+#        And a need on or under a kept-out answer is named by its line, where an answer with only a
+#        country, a date and words about its validity is not. And the label behind a whole tag,
+#        attributes too, or with a character in it or before it that nobody sees
+#   PA5  what became of the person record, in each state § Composition gives a bearer; a record
+#        not read is undetermined, said to the organizer, and never `none`; what a merged record
+#        keeps as its receipt (ADR-012) is neither handed on nor named. A line at the top that names a
+#        record in any other way than the one plain key is told as that, and so is a record merged
+#        into itself: the run ends
+#   PA6  each cause that stops, with nothing on stdout
+#   PA7  the fields kept out of the model are the fence's: a row added on a copy keeps `Pace` out
+#        with no script edit, the passport row taken off lets it through, no row at all stops, and
+#        each § 5.6 `field` selector a form asks under has its row
+#   PA8  --count prints fixed words and whole numbers alone
+#   PA9  the connection (#2798): both skills are granted it, every section of theirs whose agents
+#        read the traveller model says that it rebuilds the model or asks first what it is, and the
+#        reconciler's prompt opens no form
+#   PA10 what the model on file is: current, older or none, over each way a mark can be wrong and
+#        each shape of a line that opens with a kept-out label; and over the example trips' own
+#   PA11 an older model, whole: the run stops once, nothing handed on, with the account of every line in
+#        that stop, byte for byte; and after the organizer has looked, what is handed on. Run again with
+#        a fault planted at each fate a line can have, and red each time
+#   PA12 a model that cannot be read through, or that a newer engine wrote, stops the run each time
+#   PA13 every shape of line, alone and before every other, in each kind of entry, in nobody's and at the
+#        end of a section of the engine's own, under needs and under desires, and set in under a label that
+#        is a list item: handed on or shown whole; and with a word of scripts/passport-words.txt, or
+#        belonging to such a line, told by its number and never printed. Run again with a fault planted at
+#        what belongs to such a line, and at where that label speaks and ends
+#   PA14 the sentences that this rests on and that no script holds: step 4 of the rebuild, for every
+#        verb, and what the documents step and the model step may open, write and say; each with a copy
+#        that lacks it
+#   PA15 its control for the worst of them: a plan that goes on whatever step 4 reads
+#   PA16 that a rebuild wrote both its files, by the file system's time and not by the word of the step:
+#        both written, one, the other, and neither. Run again with times that say nothing
+#   PA17 beside PA11, the entry of somebody who was erased: where its heading has no organizer's mark, a
+#        list label with that mark, and what is indented under it, are told by their numbers and do not
+#        cross, while a bold block with the mark does; where the heading has the mark, both cross. Run
+#        again with the mark on the list label read in the first entry too
+#   PA18 whatever somebody types on or beside a question of either form is handed on or its line is
+#        named: a word of its own in each place a line has, at every question of both forms. Run again
+#        with a fault planted at the place beside the label
+#   PA19 what says `none` and what only holds the word; and a tier chosen by deleting the other two,
+#        where all three standing are the form's own
+#   PA20 the block at the top: more text after the value of each key of either form, and a value the key
+#        may not hold, is held back and named; a value it may hold, in quotes or not, is not
+#   PA21 whose an answer is, and what of a need is missing: a heading or a line that says whose, a detail
+#        under a need, a record named in a sentence, a need with a category alone, a form and a record with
+#        two names, two forms with one record, a need left on a merged record. Each is said, by its place,
+#        and beside each stands the like of it that is in order, of which nothing is said
+#   PA22 whose a need of an older model is. A heading crosses whole, a name with a word of the list in it
+#        too where the roster has that name; one that is cut says so; two entries that come to one name
+#        are never handed on under it. A line with the organizer's mark crosses, or is shown. And a line is
+#        taken for what the form says only where it is that, whole. Run again with a fault at each
+#   PA23 the script as a verb starts it, a process of its own: each way to ask exits as it should, and the
+#        shell has nothing of its own to say. Run again on a copy that leaves a name unset
+# Every arm is a chain, one condition and one message a branch, PASS on the last `else` only.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "── Group PA — each answer placed under its question, and every other line held back and named."
+
+PAT_SCRIPT="$ROOT/scripts/place-traveler-answers.sh"
+PAT_REC="$ROOT/scripts/intake-form-lines.txt"
+PAT_FORMS="$ROOT/templates/traveler-intake.template.md $ROOT/templates/person-intake.template.md"
+PAT_FX="$WORK/pa"
+PAT_W='Pass''port'
+mkdir -p "$PAT_FX"
+PAT_LOADED=0
+if [ -f "$PAT_SCRIPT" ]; then
+  # shellcheck source=place-traveler-answers.sh
+  source "$PAT_SCRIPT" && declare -F pa_place_trip >/dev/null 2>&1 && PAT_LOADED=1
+fi
+# pat_trip <name> — a new trip of its own data root, its path in PAT_D.
+pat_trip() { PAT_D="$PAT_FX/$1"; mkdir -p "$PAT_D/trips/t/travelers" "$PAT_D/people"; }
+# pat_run [<engine-root>] — the trip in PAT_D, in this process.
+pat_run() { PAT_OUT=""; PAT_ERR=""; pa_place_trip "${1:-$ROOT}" "$PAT_D/trips/t" "$PAT_D"; PAT_RC=$?; PAT_OUT="$PA_OUT"; PAT_ERR="$PA_REPORT"; }
+# pat_missing <record> <form…> — each line of a form that says something, as the script has it,
+# and that the record does not hold.
+pat_missing() { LC_ALL=C awk 'NR == FNR { s[$0] = 1; next }
+  { sub(/[ \t\r]+$/, ""); w = $0; gsub(/\342\200[\223\224\246]/, "", w) }
+  w ~ /[A-Za-z0-9]|[^ -~\t]/ && !($0 in s) { s[$0] = 1; print }' "$@"; }
+
+# ── PA0
+PAT_Q=0; PAT_ASKED=0; PAT_HOMELESS=""
+if [ "$PAT_LOADED" -eq 1 ]; then
+  PAT_TAB="$(pa_fields "$ROOT")"
+  PAT_Q="$(LC_ALL=C awk 'NF { n++ } END { print n + 0 }' <<<"$PAT_TAB")"
+  # shellcheck disable=SC2086
+  PAT_HOMELESS="$(LC_ALL=C awk -F'\t' 'NR == FNR { q[$1 "\t" $3] = 1; s[$1] = 1; next }
+    FNR == 1 { sec = "" }
+    /^## / { sec = ""; for (x in s) if (index(substr($0, 4), x) == 1) sec = x }
+    match($0, /^- [^*]*\*\*[^*]+:\*\*/) { l = substr($0, RSTART, RLENGTH); sub(/^- [^*]*\*\*/, "", l); sub(/:\*\*$/, "", l); n++; if (!((sec "\t" l) in q)) print sec " / " l }
+    END { print n + 0 }' <(printf '%s\n' "$PAT_TAB") $PAT_FORMS)"
+  PAT_ASKED="${PAT_HOMELESS##*$'\n'}"
+  PAT_HOMELESS="$(sed '$d' <<<"$PAT_HOMELESS")"
+fi
+if [ "$PAT_LOADED" -ne 1 ]; then
+  FAIL "PA0: scripts/place-traveler-answers.sh is absent or did not load, so every arm of this group has nothing to grade"
+elif [ "$PAT_Q" -lt 1 ]; then
+  FAIL "PA0: the script read no question from reference/data-model.md"
+elif [ "$PAT_ASKED" -lt 1 ]; then
+  FAIL "PA0: no labelled bullet was read from either form, so nothing was compared"
+elif [ -n "$PAT_HOMELESS" ]; then
+  FAIL "PA0: a form asks what no question of reference/data-model.md answers, so its answers would be held back: $(tr '\n' ';' <<<"$PAT_HOMELESS")"
+else
+  PASS "PA0: the script loads and reads $PAT_Q question(s), and each of the $PAT_ASKED labelled bullet(s) the two forms ask is one of them"
+fi
+
+# ── PA1
+PAT_SUM='1867416135 65331'; PAT_N=766
+# shellcheck disable=SC2086
+PAT_MISS="$(pat_missing "$PAT_REC" $PAT_FORMS 2>/dev/null)"
+PAT_HAVE="$(LC_ALL=C awk -v n="$PAT_N" 'NR <= n' "$PAT_REC" 2>/dev/null | cksum)"
+sed 's/^- \*\*Trip length:\*\*/- **Trip length, roughly:**/' "$ROOT/templates/traveler-intake.template.md" > "$PAT_FX/reworded.md"
+PAT_CTL="$(pat_missing "$PAT_REC" "$PAT_FX/reworded.md" | LC_ALL=C awk 'END { print NR + 0 }')"
+if [ ! -s "$PAT_REC" ]; then
+  FAIL "PA1: scripts/intake-form-lines.txt is absent or empty"
+elif [ "$PAT_HAVE" != "$PAT_SUM" ]; then
+  FAIL "PA1: the first $PAT_N line(s) of scripts/intake-form-lines.txt read '$PAT_HAVE' where '$PAT_SUM' is owed. The record only grows: a form sent out before a change is read by the lines it was sent out with"
+elif [ -n "$PAT_MISS" ]; then
+  FAIL "PA1: a blank form would have line(s) held back, because scripts/intake-form-lines.txt does not hold them. Append each, as printed here:
+$PAT_MISS"
+elif [ "$PAT_CTL" -ne 1 ]; then
+  FAIL "PA1: CONTROL — a copy of the trip form with one line reworded reads $PAT_CTL line(s) missing, expected exactly 1"
+else
+  PASS "PA1: scripts/intake-form-lines.txt holds every line of both forms, and its first $PAT_N stand as they were made. CONTROL: one line reworded on a copy reads as 1 missing"
+fi
+
+# ── PA2
+pat_trip exact
+printf '%s\n' '---' 'artifact: traveler-profile' 'person: psn-1a2b' '---' '# Rowan' '' \
+  '## Destination leanings' '- **Trip vibe:** quiet coast' '  and a market' '- would  love (if it fits): tide pools' \
+  '## Getting there & back' "- **$PAT_W:** Zorvanian PAV1" '  valid to 2033-04' '  no stairs PAV2' '- **Arrive / leave**: Friday night' "  - $PAT_W number PAV3" '  after that PAV4' \
+  '## Needs' '- none' \
+  '## Interests & tastes' '- **Pace:** slow PAV5' '- **Already done:** [the tower PAV6]' '<!-- PAV7 -->' \
+  '## Anything else' 'call me PAV8' '# END OF PROFILE — the guide below is not part of your profile' > "$PAT_D/trips/t/travelers/rowan.md"
+printf '%s\r\n' '# Rowan Elm' '## Getting there & back' '* Leaving from: Austin' "* $(tr '[:lower:]' '[:upper:]' <<<"$PAT_W"): PAV9" '    PAV0' \
+  '## Needs' '- **Category:** Rest' '- **Specific:** None' > "$PAT_D/people/psn-1a2b.md"
+PAT_WANT="<!-- placed answers: each line below answers a question of the traveller forms, or continues that answer; made by scripts/place-traveler-answers.sh -->
+
+<!-- answers of travelers/rowan.md, the trip form -->
+<!-- person record: RESOLVED, people/psn-1a2b.md, below -->
+<!-- held back, and not shown here: line 14, 16-17, 21-23, 25 -->
+- **Name:** Rowan
+
+## Destination leanings (trip form)
+- **Trip vibe:** quiet coast
+  and a market
+- **Would love:** (if it fits) tide pools
+
+## Getting there & back (trip form)
+- **Arrive / leave:** Friday night
+
+## Needs (trip form)
+- none
+
+<!-- answers of the saved record travelers/rowan.md names -->
+<!-- held back, and not shown here: line 5 -->
+- **Name:** Rowan Elm
+
+## Getting there & back (saved record)
+- **Leaving from:** Austin
+
+## Needs (saved record)
+- **Category:** Rest
+- **Specific:** None
+
+<!-- end of the placed answers: 1 traveller form(s), 1 person record(s) -->"
+PAT_TOLD="Held back from planning. What a line says is not shown here.
+travelers/rowan.md
+  line 14: with an answer that planning is not given, such as the passport, and it may hold more than that answer. Planning is given none of it. If it says anything else, move that. A wish goes under Desires. A must-have goes under Needs in that person's saved record. Where they have none, or for this trip alone, tell it to /trip-record travelers, which keeps it as given by you. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
+  line 16-17, 25: free text, or not on the line of any question. If planning should know it, write it after the colon of the question it fits, and never with an answer that planning is not given, such as the passport. A wish goes under Desires. A must-have goes under Needs in that person's saved record. Where they have none, or for this trip alone, tell it to /trip-record travelers, which keeps it as given by you. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
+  line 21: a question of the form that is not under its own heading. Put it back there. That heading has to begin with the words it has in the blank form, templates/traveler-intake.template.md.
+  line 22: still in brackets: in square ones, which mean not answered, or in the round ones of a label with nothing after its colon. If the words are that person's answer, write them after the colon of the question they answer, without the brackets. If they are the form's own example, delete them.
+  line 23: inside a comment or a code block. Take it out and put it on the line of the question it answers. Delete it only if planning need not know it.
+people/psn-1a2b.md
+  line 5: with an answer that planning is not given, such as the passport, and it may hold more than that answer. Planning is given none of it. If it says anything else, move that. A must-have goes under Needs. A wish goes under Desires on the form of the trip it is for. If there is nothing in it that planning should know, you can leave it: it is named here again each time.
+travelers/rowan.md, people/psn-1a2b.md
+  There is an answer there that planning is not given, such as the passport. A need in a few words among it may not be seen here. The documents step of a rebuild reads a passport answer whole, and says where there is more in it than a passport."
+pat_pa2() {
+  pat_run 2>/dev/null
+  if [ "$PAT_RC" -ne 0 ]; then
+    FAIL "PA2: placing one form and its record returned $PAT_RC, expected exactly 0: $PAT_ERR"
+  elif [ "$PAT_OUT" != "$PAT_WANT" ]; then
+    FAIL "PA2: what is handed on differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_WANT") <(printf '%s\n' "$PAT_OUT") | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_ERR" != "$PAT_TOLD" ]; then
+    FAIL "PA2: what the organizer is told differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_TOLD") <(printf '%s\n' "$PAT_ERR") | sed -n '1,4p' | tr '\n' ' ')"
+  else
+    PASS "PA2: one form and its record read as written out by hand, byte for byte: each answer under its present label and its side, a none on both sides, the $PAT_W answer and what stands under it on neither stream, a need under it named and a wrapped date not, and 8 lines held back by number alone"
+  fi
+}
+pat_pa2
+
+# ── PA3
+pat_trip blank
+cp "$ROOT/templates/traveler-intake.template.md" "$PAT_D/trips/t/travelers/a.md"
+cp "$ROOT/templates/person-intake.template.md" "$PAT_D/people/psn-1a2b.md"
+printf '%s\n' '---' 'person: psn-1a2b' '---' '# B' > "$PAT_D/trips/t/travelers/b.md"
+pat_run 2>/dev/null
+PAT_ANS="$(LC_ALL=C awk '/^(- |#|[ \t])/ { n++ } END { print n + 0 }' <<<"$PAT_OUT")"
+printf 'one more\n' >> "$PAT_D/trips/t/travelers/a.md"
+PAT_B="$PAT_ERR"; PAT_BRC="$PAT_RC"; pat_run 2>/dev/null
+if [ "$PAT_BRC" -ne 0 ]; then
+  FAIL "PA3: the blank forms returned $PAT_BRC, expected exactly 0: $PAT_B"
+elif [ "$PAT_B" != 'Nothing was held back, in 2 traveller form(s) and 1 person record(s).' ]; then
+  FAIL "PA3: a blank form has line(s) held back: $(tr '\n' ' ' <<<"$PAT_B")"
+elif [ "$PAT_ANS" -ne 1 ]; then
+  FAIL "PA3: $PAT_ANS answer line(s) were handed on, expected exactly 1, the name of the form that names the blank record"
+elif [ "$PAT_ERR" = "$PAT_B" ]; then
+  FAIL "PA3: CONTROL — a line added under the blank form was not held back, so the reading above shows nothing"
+else
+  PASS "PA3: both forms, blank, have nothing held back and nothing handed on. CONTROL: one line added to the trip form is held back"
+fi
+
+# ── PA4
+PAT_SHAPES=(
+  "🛂 $PAT_W: PAV" "- 🛂 $PAT_W: PAV" "- **Рassport:** PAV" "<b>$PAT_W</b>: PAV" "&#80;assport: PAV" "<!-- x --> $PAT_W: PAV"
+  "### 1. $PAT_W: PAV" "$(tr '[:upper:]' '[:lower:]' <<<"$PAT_W")Number: PAV" "| Rowan | $PAT_W number PAV |" "- - $PAT_W number: PAV" "- > $PAT_W number: PAV"
+  "| | $PAT_W | PAV |" "- [ ] | $PAT_W | PAV |" "- - | $PAT_W | PAV |" "- > | $PAT_W | PAV |" "## $PAT_W | PAV" "my number is PAV" "- **${PAT_W}：** PAV" "- $PAT_W: PAV" "паспорт"
+)
+PAT_BAD=""; PAT_SN=0
+for pat_s in "${PAT_SHAPES[@]}"; do
+  PAT_SN=$((PAT_SN + 1)); pat_trip "shape-$PAT_SN"
+  printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' '' "$pat_s" > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  case "$PAT_RC $PAT_OUT $PAT_ERR" in *PAV*) PAT_BAD="$PAT_BAD [$PAT_SN: its value is on a stream]" ;; esac
+  case "$PAT_ERR" in *$'\n''  line 5: '*) ;; *) PAT_BAD="$PAT_BAD [$PAT_SN: line 5 is not named]" ;; esac
+  case "$PAT_OUT" in *'- **Rooming:** shares'*) ;; *) PAT_BAD="$PAT_BAD [$PAT_SN: the answer above it is gone]" ;; esac
+done
+PAT_MARKS=(
+  '' '- ' '**' '(' '[' '• ' '🛂 ' '“' '"' '<b>' '&nbsp;<i>' '– ' '1) ' '| '
+  '- [x] ' '[X] ' '- [done] ' 'a) ' 'b. ' '- (a) ' '- [ ] iv. ' 'A: ' 'x ' '2b) ' ':check: ' '- <span class="x">' '**c)** ' '{ok} '
+)
+PAT_MN=0
+for pat_s in "${PAT_MARKS[@]}"; do
+  PAT_MN=$((PAT_MN + 1)); pat_trip "mark-$PAT_MN"
+  printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' "  ${pat_s}${PAT_W}: PAV" > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  case "$PAT_RC $PAT_OUT $PAT_ERR" in *PAV*) PAT_BAD="$PAT_BAD [behind '$pat_s', inside an answer: its value is on a stream]" ;; esac
+  case "$PAT_ERR" in *$'\n''  line 4: '*) ;; *) PAT_BAD="$PAT_BAD [behind '$pat_s', inside an answer: line 4 is not named]" ;; esac
+done
+# <the line that must be named, 0 for a plain answer, - for none> | <the answer, ~ for a bar> | <the line under it>
+PAT_KEPT=(
+  '0|Zorvania, valid to 2032-04|' '0|Zorvania|  valid until April 2032' '0|U.S. passport, good through 4 May 2032|' '0|St. Zorva. Valid to 2032.|  (expires 2032-05-04)'
+  '0|The United Republic of Upper Zorvania|' '-|—|' '3|Zorvania. No stairs PAV|' '3|Zorvania 2032-04; nut allergy PAV|' '3|Zorvania 2032-04 and I can never climb the stairs PAV|'
+  '4|Zorvania|  - no stairs PAV' '4|Zorvania, valid to 2032-04|  東京 PAV' '4||  no stairs PAV'
+  '0|March 2032, Zorvania|' '0|Upper Zorvania (expires 4 May 2032)|' '0|Zorvania-Orva – exp. 04/2032|' '0|Zorvania and the Orvas: good for 10 years|' '0|Zorvania no stairs PAV|'
+  '3|Zorvania, valid through March 2032, nut allergy PAV|' '3|Zorvania, nut allergy PAV|' '3|nut allergy PAV, Zorvania 2032-04|' '3|Zorvania 2032-04 nut allergy PAV|' '3|Zorvania valid nut allergy PAV|'
+  '3|Zorvania – nut allergy PAV|' '3|Zorvania - nut allergy PAV|' '3|Zorvania (nut allergy PAV)|' '3|Zorvania [nut allergy PAV]|' '3|Zorvania / nut allergy PAV|' '3|Zorvania ~ nut allergy PAV|' '3|Zorvania 2032 **Needs:** nuts PAV|' '3|Zorvania <!-- nut allergy PAV -->|'
+)
+PAT_KN=0
+for pat_s in "${PAT_KEPT[@]}"; do
+  IFS='|' read -r pat_n pat_l pat_k <<<"$pat_s"
+  PAT_KN=$((PAT_KN + 1)); pat_trip "beside-$PAT_KN"
+  printf '%s\n' '# Rowan' '## Getting there & back' "- **$PAT_W:** ${pat_l//\~/|}" "$pat_k" '- **Leaving from:** Austin' > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  case "$PAT_RC $PAT_OUT $PAT_ERR" in *PAV*|*orva*) PAT_BAD="$PAT_BAD [beside $PAT_KN: its value is on a stream]" ;; esac
+  case "$pat_n $PAT_ERR" in
+    "- Nothing was held back"*) ;;
+    "0 Only answers that planning is not given were held back"*$'\n''travelers/rowan.md'$'\n'*"A need in a few words among it may not be seen here."*) ;;
+    [34]*$'\n'"  line $pat_n: with an answer that planning is not given, such as the passport"*) ;;
+    *) PAT_BAD="$PAT_BAD [beside $PAT_KN: line $pat_n is what must be named]" ;;
+  esac
+done
+# The label with a character in it or before it that nobody sees, and behind a tag with attributes.
+PAT_VEILED=(
+  $'Pass\302\255'"port" $'\302\255'"$PAT_W" $'\342\200\213'"$PAT_W" $'P\342\200\215assport' $'Pass\342\201\240port' $'\357\273\277'"$PAT_W" $'\342\200\216- \342\200\213Passpo\342\200\214rt'
+  "<span class=\"x\">$PAT_W" "- <a href='#a' title='b c'><b>$PAT_W</b></a>" "<!-- a note --> <td style=\"width: 4em\">$PAT_W"
+)
+PAT_VN=0
+for pat_s in "${PAT_VEILED[@]}"; do
+  PAT_VN=$((PAT_VN + 1)); pat_trip "veiled-$PAT_VN"
+  printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' "  ${pat_s}: PAV" > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  case "$PAT_RC $PAT_OUT $PAT_ERR" in *PAV*) PAT_BAD="$PAT_BAD [veiled $PAT_VN, inside an answer: its value is on a stream]" ;; esac
+  case "$PAT_ERR" in *$'\n''  line 4: '*) ;; *) PAT_BAD="$PAT_BAD [veiled $PAT_VN, inside an answer: line 4 is not named]" ;; esac
+done
+pat_trip mark-other
+printf '%s\n' '# Rowan' '## Where you stay' '- **Rooming:** shares' '  (🛂 no queue) PAV' '  <span class="x">no stairs</span> PAV'$'\302\255' "  [x] a $PAT_W queue sitting down PAV" '  b) no lifts PAV' > "$PAT_D/trips/t/travelers/rowan.md"
+pat_run 2>/dev/null
+if [ "$PAT_SN" -lt 20 ] || [ "$PAT_MN" -lt 28 ] || [ "$PAT_KN" -lt 12 ] || [ "$PAT_VN" -lt 10 ]; then
+  FAIL "PA4: $PAT_SN shape(s), $PAT_MN mark(s), $PAT_KN passport answer(s) and $PAT_VN veiled label(s) were planted, where 20, 28, 12 and 10 are owed"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA4: a shape on record as passing the projection, or a kept-out label behind a mark, or a need beside a passport answer, was not held back and named as it must be:$PAT_BAD"
+elif [[ "$PAT_OUT" != *'(🛂 no queue) PAV'* ]] || [[ "$PAT_OUT" != *'<span class="x">no stairs</span> PAV'$'\302\255'* ]] || [[ "$PAT_OUT" != *"[x] a $PAT_W queue sitting down PAV"*'b) no lifts PAV'* ]]; then
+  FAIL "PA4: CONTROL — a line behind the same marks that opens with another word was not handed on with its answer, character for character"
+else
+  PASS "PA4: each of $PAT_SN shape(s), planted under no question, is held back and named as line 5, its value on neither stream, and the answer above it is handed on. So is a kept-out label behind each of $PAT_MN mark(s) inside another answer, and in each of $PAT_VN spellings that hold a character nobody sees or stand behind a whole tag. Of $PAT_KN passport answers the six that hold only a country and its validity are not named, and in the six others the line with a need is. CONTROL: a line behind such marks that opens with another word, or with the article and then that label, goes on, character for character"
+fi
+
+# ── PA5: <what> | <the line that names it> | <the record it names> | <the record that one names> | <state>
+PAT_REFS=(
+  'none|||| NOT-REFERENCING' 'followed|person: psn-1a2b|R|| RESOLVED, people/psn-1a2b.md, below' 'through a merge|person: psn-1a2b|M|R| REDIRECTED, psn-1a2b to people/psn-3c4d.md, below'
+  'two merges|person: psn-1a2b|M|M| MALFORMED:' 'no such record|person: psn-1a2b||| DANGLING:' 'a record that is no text|person: psn-1a2b|E|| STORE-UNREADABLE:'
+  'no people folder|person: psn-1a2b|X|| STORE-UNREADABLE:' 'a quoted id|person: "psn-1a2b"|R|| MALFORMED:' 'an empty line|person:|R|| MALFORMED:'
+  'a capital key|Person: psn-1a2b|R|| MALFORMED:' 'a key in capitals|PERSON: psn-1a2b|R|| MALFORMED:' 'a list item|- person: psn-1a2b|R|| MALFORMED:' 'a bold key|**person:** psn-1a2b|R|| MALFORMED:'
+  'an equals sign|person = psn-1a2b|R|| MALFORMED:' 'a full-width colon|person：psn-1a2b|R|| MALFORMED:' 'another word for the key|my record: psn-1a2b|R|| MALFORMED:' 'an id in capitals|person: PSN-1A2B|R|| MALFORMED:'
+  'merged into itself|person: psn-1a2b|S|| MALFORMED:' 'a ring of two|person: psn-1a2b|M|B| MALFORMED:' 'a merge with a capital key|person: psn-1a2b|C|R| MALFORMED:'
+  'a capital key, and no id|Person: ab12|R|| MALFORMED:' 'the key alone before the token|person ab12|R|| MALFORMED:' 'a bold key, and a name|**Person:** Rowan|R|| MALFORMED:' 'a merge with no id|person: psn-1a2b|N|R| MALFORMED:'
+)
+# A record merged into itself must not hold the run: no arm may wait on it, so the reading of a file gives up
+# after twelve in one trip, which no trip here comes near.
+if [ "$PAT_LOADED" -eq 1 ]; then
+  PAT_TEXT="$(declare -f pa_text)"
+  eval "$(sed '1s/^pa_text/pat_text_was/' <<<"$PAT_TEXT")"
+  pa_text() { PAT_READS=$((PAT_READS + 1)); [ "$PAT_READS" -le 12 ] || return 1; pat_text_was "$@"; }
+fi
+PAT_BAD=""; PAT_SN=0
+for pat_s in "${PAT_REFS[@]}"; do
+  IFS='|' read -r pat_w pat_l pat_1 pat_2 pat_st <<<"$pat_s"
+  PAT_SN=$((PAT_SN + 1)); pat_trip "ref-$PAT_SN"
+  printf '%s\n' '---' 'writer: traveller' "${pat_l:-publish: internal}" '---' '# Rowan' '## Needs' '- **Specific:** a lift' > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_n=psn-1a2b; pat_x=psn-3c4d
+  for pat_k in "$pat_1" "$pat_2"; do
+    case "$pat_k" in
+      R) printf '%s\n' '# Rowan' '## Needs' '- none' > "$PAT_D/people/$pat_n.md" ;;
+      M) printf '%s\n' '---' "merged-into: $pat_x" '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
+      C) printf '%s\n' '---' "Merged-into: $pat_x" '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
+      N) printf '%s\n' '---' 'Merged into 3c4d' '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
+      S) printf '%s\n' '---' "merged-into: $pat_n" '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
+      B) printf '%s\n' '---' 'merged-into: psn-1a2b' '---' '## Needs' '- **Specific:** PAV' > "$PAT_D/people/$pat_n.md" ;;
+      E) : > "$PAT_D/people/$pat_n.md" ;;
+      X) rmdir "$PAT_D/people" ;;
+    esac
+    pat_n=psn-3c4d; pat_x=psn-5e6f
+  done
+  PAT_READS=0; pat_run 2>/dev/null
+  [ "$PAT_READS" -le 12 ] || PAT_BAD="$PAT_BAD [$pat_w: the run did not end by itself]"
+  case "$PAT_RC$PAT_OUT" in 0*"<!-- person record:$pat_st"*'## Needs (trip form)'*'- **Specific:** a lift'*) ;; *) PAT_BAD="$PAT_BAD [$pat_w: the state is not$pat_st, or the trip form's need is gone]" ;; esac
+  case "$PAT_OUT$PAT_ERR" in *PAV*|*$'\n''  line '*) PAT_BAD="$PAT_BAD [$pat_w: the receipt of a merge was handed on or named]" ;; esac
+  pat_side=0; case "$PAT_OUT" in *$'## Needs (saved record)\n- none'*) pat_side=1 ;; esac
+  pat_said=0; case "$PAT_ERR" in *'unknown to planning, not absent'*) pat_said=1 ;; esac
+  case "$pat_st" in
+    *below) [ "$pat_side$pat_said" = 10 ] || PAT_BAD="$PAT_BAD [$pat_w: the record's none is not handed on under its side]" ;;
+    *:) [ "$pat_side$pat_said" = 01 ] || PAT_BAD="$PAT_BAD [$pat_w: the organizer is not told, or a none was handed on]"
+        case "$PAT_OUT" in *'undetermined, never empty and never none'*) ;; *) PAT_BAD="$PAT_BAD [$pat_w: not said to be undetermined]" ;; esac ;;
+    *) [ "$pat_side$pat_said" = 00 ] || PAT_BAD="$PAT_BAD [$pat_w: a record was read, or said to be missing]" ;;
+  esac
+  case "$pat_st$PAT_ERR" in *:'Nothing was held back'*|*:'Only answers that planning'*) PAT_BAD="$PAT_BAD [$pat_w: the first sentence says that nothing was held back, over a record that was not read]" ;; esac
+  # Whoever must put the line right is told where it stands and what to write there.
+  case "$pat_st $pat_l" in
+    ' MALFORMED: person: psn-1a2b') ;;
+    ' MALFORMED: '*) case "$PAT_ERR" in *'line 3 '*'`person: psn-'*) ;; *) PAT_BAD="$PAT_BAD [$pat_w: not told by its line, with what to write]" ;; esac ;;
+  esac
+done
+[ "$PAT_LOADED" -ne 1 ] || eval "$PAT_TEXT"
+if [ "$PAT_SN" -lt 24 ]; then
+  FAIL "PA5: $PAT_SN reference(s) were tried, where 24 are owed"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA5: the step is not told rightly what became of a person record:$PAT_BAD"
+else
+  PASS "PA5: each of $PAT_SN reference(s) reads its state; a record that is read hands on its none under its own side, and one that is not is undetermined, told to the organizer, and never none. A line at the top that names a record in another way than the one plain key, or opens with that key and holds no id, is told by its number, with what to write, and a record merged into itself ends the run no later than any other"
+fi
+
+# ── PA6
+PAT_BAD=""; PAT_SN=0
+pat_stops() {   # pat_stops <what> <cause> [<engine-root>]
+  PAT_SN=$((PAT_SN + 1)); pat_run "${3:-$ROOT}" 2>/dev/null
+  if [ "$PAT_RC" -ne 2 ] || [ -n "$PAT_OUT" ]; then PAT_BAD="$PAT_BAD [$1: returned $PAT_RC, stdout $([ -n "$PAT_OUT" ] && echo printed || echo empty)]"
+  elif [ "$PA_CAUSE" != "$2" ]; then PAT_BAD="$PAT_BAD [$1: stopped for '$PA_CAUSE', not '$2']"; fi
+}
+pat_trip stop-empty; printf '# Rowan\n' > "$PAT_D/trips/t/travelers/a.md"; : > "$PAT_D/trips/t/travelers/b.md"; pat_stops 'one empty form of two' unreadable
+pat_trip stop-cr; printf '# Rowan\r- **Pace:** slow\n' > "$PAT_D/trips/t/travelers/a.md"; pat_stops 'a lone carriage return' unreadable
+pat_trip stop-nul; printf '# Rowan\000\n' > "$PAT_D/trips/t/travelers/a.md"; pat_stops 'a NUL byte' unreadable
+pat_trip stop-wide; printf '\377\376#\000 \000R\000\n\000' > "$PAT_D/trips/t/travelers/a.md"; pat_stops 'UTF-16' unreadable
+pat_trip stop-none; rmdir "$PAT_D/trips/t/travelers" "$PAT_D/trips/t"; pat_stops 'no trip directory' trip
+# pat_engine <name> <sed expression> — an engine root of its own whose data model is edited.
+pat_engine() { PAT_E="$PAT_FX/$1"; mkdir -p "$PAT_E/reference/schemas" "$PAT_E/scripts"; cp "$ROOT/reference/schemas/traveler-profile.md" "$ROOT/reference/schemas/person-record.md" "$PAT_E/reference/schemas/"; cp "$PAT_REC" "$PAT_E/scripts/"; sed "$2" "$ROOT/reference/data-model.md" > "$PAT_E/reference/data-model.md"; }
+pat_trip stop-decl; printf '# Rowan\n' > "$PAT_D/trips/t/travelers/a.md"
+pat_engine eng-nofence 's/^```field-kept-out-of-model$/```text/'; pat_stops 'no list of the fields kept out' declaration "$PAT_E"
+pat_engine eng-norow '/^passport | ADR-061$/d'; pat_stops 'that list with no row' declaration "$PAT_E"
+pat_engine eng-unknown 's/^passport | ADR-061$/pasport | ADR-061/'; pat_stops 'a row naming no field' declaration "$PAT_E"
+pat_engine eng-lines ''; : > "$PAT_E/scripts/intake-form-lines.txt"; pat_stops 'no record of the forms'"'"' lines' declaration "$PAT_E"
+if [ "$PAT_SN" -ne 9 ]; then
+  FAIL "PA6: $PAT_SN cause(s) were tried, expected exactly 9"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA6: a cause that must stop did not, or stopped for another reason:$PAT_BAD"
+else
+  PASS "PA6: each of $PAT_SN cause(s) stops with status 2 and nothing on stdout, for the cause under test"
+fi
+
+# ── PA7
+pat_trip kept
+printf '%s\n' '# Rowan' '## Getting there & back' "- **$PAT_W:** PAV1" '## Travel style & pace' '- **Pace:** slow' '- **Day rhythm:** early' > "$PAT_D/trips/t/travelers/a.md"
+pat_run 2>/dev/null; PAT_K0="$(printf '%s\n' "$PAT_OUT" | grep -c -e 'PAV1' -e 'Pace:')"
+pat_engine eng-pace 's/^passport | ADR-061$/&\
+pace | ADR-061/'; pat_run "$PAT_E" 2>/dev/null; PAT_K1="$PAT_RC$(printf '%s\n' "$PAT_OUT" | grep -c -e 'PAV1' -e 'Pace:')$(printf '%s\n' "$PAT_OUT" | grep -c 'Day rhythm:')"
+pat_engine eng-swap 's/^passport | ADR-061$/pace | ADR-061/'; pat_run "$PAT_E" 2>/dev/null; PAT_K2="$PAT_RC$(printf '%s\n' "$PAT_OUT" | grep -c 'PAV1')$(printf '%s\n' "$PAT_OUT" | grep -c 'Pace:')"
+# pat_misnamed <report> — the lines that call an answer to another question a passport answer, or judge it as one.
+pat_misnamed() { sed -e 's/, such as the passport\([,.]\)/\1/g' -e 's/The documents step of a rebuild reads a passport answer whole, and says where there is more in it than a passport\.//' <<<"$1" | grep -c -i -e passport -e country; }
+pat_engine eng-pace 's/^passport | ADR-061$/&\
+pace | ADR-061/'; pat_trip other
+printf '%s\n' '# Rowan' '## Travel style & pace' '- **Pace:** slow' > "$PAT_D/trips/t/travelers/a.md"
+pat_run "$PAT_E" 2>/dev/null; PAT_K3="$PAT_ERR"
+printf '%s\n' '- **Pace:** slow. No stairs' 'a line of my own' >> "$PAT_D/trips/t/travelers/a.md"
+pat_run "$PAT_E" 2>/dev/null; PAT_K4="$PAT_ERR"
+PAT_K5="$(pat_misnamed "$PAT_K3")$(pat_misnamed "$PAT_K4")$(pat_misnamed "${PAT_K3/There is an answer there/The passport answer is there}")"
+PAT_OWED="$(LC_ALL=C awk '/^```/ { on = ($0 == "```publish-contract-values"); next } on && $1 == "field" { print $2 }' "$ROOT/reference/data-architecture.md" | sort -u)"
+PAT_BAD="$([ "$PAT_LOADED" -eq 1 ] && pa_fields "$ROOT" | LC_ALL=C awk -F'\t' 'NR == FNR { w[tolower($0)] = 1; next } ($2 in w) { n++; if (!$4) print $3 } END { if (!n) print "no selector is a question of a form, so nothing was compared" }' <(printf '%s\n' "$PAT_OWED") -)"
+if [ "$PAT_K0" -ne 1 ]; then
+  FAIL "PA7: of the $PAT_W and Pace answers $PAT_K0 were handed on, expected exactly 1, the Pace answer"
+elif [ "$PAT_K1" != 001 ]; then
+  FAIL "PA7: with a row for pace added on a copy the reading is '$PAT_K1', expected '001': status 0, neither answer handed on, Day rhythm still handed on"
+elif [ "$PAT_K2" != 010 ]; then
+  FAIL "PA7: CONTROL — with the passport row changed to pace on a copy the reading is '$PAT_K2', expected '010': status 0, the $PAT_W answer handed on, Pace kept"
+elif [[ "$PAT_K3" != *$'\n'travelers/a.md* || "$PAT_K4" != *'  line 4: '*'  line 5: '* ]]; then
+  FAIL "PA7: with that row a Pace answer alone, one that says more, or a line of its own is not told by its place: $(tr '\n' ' ' <<<"$PAT_K3 $PAT_K4")"
+elif [ "${PAT_K5%?}" != 00 ]; then
+  FAIL "PA7: with that row a Pace answer that is held back is told as a passport answer, on '$PAT_K5' line(s) of a form with that alone, of one that says more, and of the control: $(tr '\n' ' ' <<<"$PAT_K3")"
+elif [ "$PAT_K5" != 001 ]; then
+  FAIL "PA7: CONTROL — with the passport named in place of the Pace answer the reading is '$PAT_K5', expected '001'"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA7: § 5.6 keeps a field off every page and reference/data-model.md § Kept out of the model has no row for it: $PAT_BAD"
+else
+  PASS "PA7: the fields kept out of the model are the fence's rows: a row for pace on a copy keeps Pace out with no script edit, and what is told of it calls it no passport answer, the passport row taken off lets its answer through, and each § 5.6 field selector a form asks under has its row"
+fi
+
+# ── PA8
+pat_trip count
+printf '%s\n' '---' 'person: psn-9f9f' '---' '# Zzname' 'zzstray' '## Getting there & back' "- **$PAT_W:** ZZVALUE" '- **Leaving from:** Zzcity' > "$PAT_D/trips/t/travelers/zzfile.md"
+mkdir -p "$PAT_D/trips/t/outputs"; printf '%s\n' '---' 'schema-version: 1' '---' '## Zzfile' "- $PAT_W: ZZVALUE" > "$PAT_D/trips/t/outputs/traveler-model.md"
+mkdir -p "$PAT_D/trips/zztrip/outputs"; printf '%s\n' '---' 'schema-version: 1' '---' '## Zzguest `[OPERATOR-PROVIDED]`' '- **Pace:** ZZVALUE' > "$PAT_D/trips/zztrip/outputs/traveler-model.md"
+mkdir -p "$PAT_D/trips/zztrip/travelers" "$PAT_D/trips/zzbad/travelers"; : > "$PAT_D/trips/zzbad/travelers/zz.md"
+PAT_C="$(pa_count "$ROOT" "$PAT_D" 2>&1)"
+PAT_CB="$(LC_ALL=C grep -v -x -E '[a-z-]+: [0-9]+' <<<"$PAT_C")"
+PAT_CN="$(tr '\n' ' ' <<<"$PAT_C")"
+if [ -n "$PAT_CB" ]; then
+  FAIL "PA8: the counter prints more than a fixed word and a whole number on a line"
+elif [ -n "$(LC_ALL=C grep -i zz <<<"$PAT_C")" ]; then
+  FAIL "PA8: the counter prints part of a form, a name or a path"
+elif [ "$PAT_CN" != 'trips: 3 trips-with-no-form: 1 forms: 1 person-records-read: 0 person-records-not-read: 1 lines-answer: 2 lines-kept: 1 lines-own: 4 lines-nothing: 0 lines-stray: 1 lines-heading: 0 lines-title: 0 lines-detail: 0 lines-record: 0 lines-moved: 0 lines-bracketed: 0 lines-hidden: 0 lines-header: 0 lines-beside: 0 stops-declaration: 0 stops-trip: 0 stops-unreadable-form: 1 stops-other: 0 ' ]; then
+  FAIL "PA8: the counter's numbers are not the ones counted by hand: $PAT_CN"
+else
+  PASS "PA8: over three made-up trips the counter prints 23 fixed words, each with the number counted by hand, and no part of a form, a name or a path"
+fi
+
+# ── PA9
+# pat_unwired <tree> — `n <count>`, the sections of the two skills whose agents read the traveller
+# model, then each of them that neither rebuilds it nor asks first what it is; and each skill that
+# is not granted the script.
+pat_unwired() {
+  LC_ALL=C awk '
+    function flush() {
+      if (index(t, "traveler-model.md") && (index(t, "Agent reads, attributed:") || index(r, "agents/00-enrichment.md"))) {
+        n++; if (!index(t, "asks first what the model on") && t !~ /reference\/model-rebuild\.md|step 3 of the rebuild/) print skill " " sec
+      }
+      t = r = ""
+    }
+    FNR == 1 { flush(); skill = FILENAME; sub(/\/SKILL\.md$/, "", skill); sub(/^.*\//, "", skill); fence = 0; granted[skill] = 0 }
+    /^allowed-tools:/ && index($0, "/scripts/place-traveler-answers.sh:*)") { granted[skill] = 1 }
+    /^```/ { fence = !fence }
+    !fence && /^## / { flush(); sec = $2 }
+    { t = t " " $0; reads = /^\*\*Reads:\*\*/ || (reads && NF); if (reads) r = r " " $0 }
+    END { flush(); print "n " n + 0; for (k in granted) if (!granted[k]) print k " is not granted the script" }
+  ' "$1/skills/trip/SKILL.md" "$1/skills/trip-record/SKILL.md" 2>/dev/null
+}
+mkdir -p "$PAT_FX/tree/skills/trip" "$PAT_FX/tree/skills/trip-record"
+sed 's/asks first what the model on/reads the model on/' "$ROOT/skills/trip/SKILL.md" > "$PAT_FX/tree/skills/trip/SKILL.md"
+sed 's/^allowed-tools:.*/allowed-tools: Read/' "$ROOT/skills/trip-record/SKILL.md" > "$PAT_FX/tree/skills/trip-record/SKILL.md"
+PAT_U="$(pat_unwired "$ROOT")"; PAT_UN="$(sed -n 's/^n //p' <<<"$PAT_U")"
+PAT_C="$(pat_unwired "$PAT_FX/tree" | sed '/^n /d' | LC_ALL=C sort | tr '\n' ';')"
+PAT_EN="$(LC_ALL=C awk '/^\*\*You open none of them\.\*\*/ { a++ } index($0, "`scripts/place-traveler-answers.sh`") { b = 1 }
+  END { print a + 0, b + 0 }' "$ROOT/agents/00-enrichment.md" 2>/dev/null)"
+if [ "${PAT_UN:-0}" -lt 10 ]; then
+  FAIL "PA9: ${PAT_UN:-0} section(s) of the two skills were read as giving an agent the traveller model, where 10 are owed at the least, so the reading is broken"
+elif [ "$PAT_U" != "n $PAT_UN" ]; then
+  FAIL "PA9: a verb gives an agent the traveller model without rebuilding it or asking first what it is, or a skill may not run the script: $(sed '/^n /d' <<<"$PAT_U" | tr '\n' ';')"
+elif [ "$PAT_C" != 'trip check;trip reorder;trip research;trip-record is not granted the script;' ]; then
+  FAIL "PA9: CONTROL — with the question taken out of the /trip verbs that ask it, and the grant out of /trip-record, on a copy, the reading is '$PAT_C'"
+elif [ "$PAT_EN" != '1 1' ]; then  # a shell test, never a command: no absent reader can reach PASS (MD2)
+  FAIL "PA9: agents/00-enrichment.md no longer says that the reconciler opens no form, or no longer names the script its answers come from"
+else
+  PASS "PA9: both skills are granted the script, each of the $PAT_UN sections whose agents read the traveller model rebuilds it or asks first what it is, and the reconciler's prompt opens no form. CONTROL: three verbs that do not ask, and a skill without the grant, are named on a copy"
+fi
+
+# ── PA10
+# pat_model <mark line, or nothing> <body line>… — the model of the trip in PAT_D.
+pat_model() {
+  mkdir -p "$PAT_D/trips/t/outputs"
+  { printf '%s\n' '---' 'artifact: outputs/traveler-model.md' "schema-version: ${PAT_V:-1}"; [ -z "$1" ] || printf '%s\n' "$1"; shift; printf '%s\n' '---' '' '# Traveler Model [DERIVED]' '' "$@"; } > "$PAT_D/trips/t/outputs/traveler-model.md"
+}
+# pat_take [looked] — PA_MOUT and what the organizer is told of the model, in this process.
+pat_take() { pat_run 2>/dev/null; PA_CAUSE=""; pa_model "$ROOT" "$PAT_D/trips/t" "${1:-}"; PAT_RC=$?; PAT_ERR="$PA_MREPORT"; [ "$PAT_RC" -eq 0 ] || PAT_ERR="$PA_REPORT"; }
+pat_new() { pat_trip "$1"; printf '# Rowan\n' > "$PAT_D/trips/t/travelers/rowan.md"; }
+PAT_K='written-from: placed-answers'
+PAT_STATES=(   # <what> | <state> | <mark line> | <body line>
+  "the mark, and nothing kept out|current|$PAT_K|- Need: a lift"
+  "no mark|older||- Need: a lift" "another value|older|written-from: forms|- Need: a lift" "a quoted value|older|written-from: \"placed-answers\"|- Need: a lift"
+  "the mark twice|older|$PAT_K"$'\n'"$PAT_K|- Need: a lift" "the mark under the block|older||$PAT_K"
+  "a pasted answer|older|$PAT_K|- **$PAT_W:** PAV" "a pasted answer, no bullet|older|$PAT_K|$PAT_W PAV" "a pasted row|older|$PAT_K|  * $PAT_W number - PAV"
+  "a documents line|older|$PAT_K|- **Documents:** PAV" "the word inside a sentence|current|$PAT_K|- Need: a queue for the $PAT_W desk, sitting down"
+  "behind a ticked box|older|$PAT_K|- [x] $PAT_W: PAV" "behind a letter and its bracket|older|$PAT_K|- (a) $PAT_W: PAV" "behind a letter and a stop|older|$PAT_K|b. **$PAT_W:** PAV"
+  "in a tag with attributes|older|$PAT_K|- <span class=\"x\">$PAT_W</span>: PAV" "with a character nobody sees|older|$PAT_K|- Pass"$'\302\255'"port: PAV" "after the article|current|$PAT_K|- a $PAT_W queue sitting down"
+)
+pat_pa10() {
+  local bad="" n=0 s w want m b
+  for s in "${PAT_STATES[@]}"; do
+    n=$((n + 1)); w="${s%%|*}"; s="${s#*|}"; want="${s%%|*}"; s="${s#*|}"; m="${s%%|*}"; b="${s#*|}"
+    pat_new "model-$n"; pat_model "$m" '## Rowan' "$b"
+    PA_MSTATE=""; pat_take looked
+    [ "$PAT_RC $PA_MSTATE" = "0 $want" ] || bad="$bad [$w: '$PAT_RC $PA_MSTATE', not '0 $want']"
+    case "$PA_MOUT$PAT_ERR" in *PAV*) bad="$bad [$w: the value is on a stream]" ;; esac
+  done
+  pat_new model-none; PA_MSTATE=""; pat_take
+  [ "$PAT_RC $PA_MSTATE" = '0 none' ] || bad="$bad [no file: '$PAT_RC $PA_MSTATE', not '0 none']"
+  for s in 'data-architecture-demo current' 'erasure-reach-demo current' 'archived-trip-demo older'; do
+    PA_OUT=""; PA_MSTATE=""; pa_model "$ROOT" "$ROOT/examples/${s% *}" looked
+    [ "$? $PA_MSTATE" = "0 ${s#* }" ] || bad="$bad [examples/${s% *}: '$PA_MSTATE', not '${s#* }', or it does not go on]"
+  done
+  if [ "$n" -lt 17 ]; then
+    FAIL "PA10: $n model(s) were tried, where 17 are owed"
+  elif [ -n "$bad" ]; then
+    FAIL "PA10: the model on file is not told for what it is:$bad"
+  else
+    PASS "PA10: each of $n made-up models, no model, and the three example trips' own read as they are: only a mark set once, in the block, in the one spelling, over a body with no line that opens with a kept-out label, reads current; and each goes on once the organizer has looked"
+  fi
+}
+pat_pa10 2>/dev/null
+
+# ── PA11
+pat_trip older
+printf '%s\n' '# Rowan' '## Desires' '- **Desire:** the flower market' > "$PAT_D/trips/t/travelers/rowan.md"
+pat_model '' '**Needs:** no oysters for anybody' '' '## Rowan' '' "- **$PAT_W:** Zorvanian PAV1" '- **Documents:** visa — obtain PAV2 · checked 2026-01-02' '' '**Needs**' '' '- no shellfish, with a pen' 'in the hand bag' "- needs a chair at the $PAT_W desk PAV3" '' '**Desires**' '' '- the flower market' '' '**Derived**' '' '- **Pace:** slow' '- **Needs:** `[OPERATOR-PROVIDED]` a wide bed' '  - by the window' '' \
+  '**Stand-in needs** `[OPERATOR-PROVIDED]`' '' '- no lifts' '' \
+  '## Aspen `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`' '' '**Source:** the organizer' '' '**Needs**' '' '| Need | Category |' '|---|---|' '| cannot climb stairs | mobility |' '' "- **$PAT_W:** see below" '  - Zorvanian PAV4' '- a senior citizen' '' '**Desires**' '' 'a river walk' '' '**Derived**' '' '- **Pace:** slow' '' \
+  '## Birch' '' '> PROFILE MISSING' '' '- Need: insulin, kept cold' '' \
+  "## Cedar, on a Zorvanian PAV5 $PAT_W \`[OPERATOR-PROVIDED]\`" '' '- Need: shade at noon' '' \
+  '## Update signals [DERIVED]' '' '- Desires: Rowan now wants the pier' '' '**Needs:** no nuts for anybody' "- and one $PAT_W, Zorvanian PAV6"
+PAT_WANT='<!-- the traveller model this run replaces: older. Do not open it. What the organizer gave in it for a need or a wish follows, word for word, every line indented -->
+    ## Rowan
+    **Stand-in needs** `[OPERATOR-PROVIDED]`
+    - **Needs:** `[OPERATOR-PROVIDED]` a wide bed
+      - by the window
+    - no lifts
+    ## Aspen `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
+    **Needs**
+    | Need | Category |
+    |---|---|
+    | cannot climb stairs | mobility |
+    **Desires**
+    a river walk
+    ## Cedar `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: shade at noon
+<!-- end of the older model: 3 entries kept -->'
+PAT_HEAD="outputs/traveler-model.md does not carry this version's mark once, so it may hold passport answers, and no planning step is given it."
+PAT_TOLD="Kept, word for word, because you gave it:
+  Rowan, line 28-29, 33
+      - **Needs:** \`[OPERATOR-PROVIDED]\` a wide bed
+        - by the window
+      - no lifts
+  Aspen, line 41-43, 51
+      | Need | Category |
+      |---|---|
+      | cannot climb stairs | mobility |
+      a river walk
+  Cedar, line 65
+      - Need: shade at noon
+The name in the heading is cut short, and the rest of it is not shown here: it has a word such as passport, visa or documents, a date, or a long number. If the rest says whose the lines under it are, say so now:
+  Cedar, line 63
+Not kept, because that person's form does not say the same in the same place. Check that the form says each of these:
+  Rowan, line 17-18
+      - no shellfish, with a pen
+      in the hand bag
+Not kept: of somebody no form on file is named for, and without the mark of what you gave. Say again now what still holds:
+  Birch, line 61
+      - Need: insulin, kept cold
+Not kept: under Needs or Desires, and in nobody's own entry. Say again now what still holds, and for whom:
+  line 8
+      **Needs:** no oysters for anybody
+  line 71
+      **Needs:** no nuts for anybody
+Not kept, and not shown here: the line has a word such as passport, visa or documents, or belongs to one that has. A passport answer goes in that person's own form. If it is a need or a wish, say it again now:
+  Rowan, line 19
+  Aspen, line 45-47
+  line 72
+Not kept, and not shown here: what stands under no Needs or Desires heading, in an entry you gave or of somebody no form on file is named for. Most of it is the planner's own. If you typed something there that still holds, say it again now:
+  Aspen, line 37, 53-55
+  Birch, line 57-59
+All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept"
+pat_pa11() {
+  local held
+  pat_take 2>/dev/null; held="$PAT_RC $PA_CAUSE, handed on: ${PA_MOUT:-nothing}"$'\n'"$PAT_ERR"
+  pat_take looked 2>/dev/null
+  if [ "$held" != "2 entry, handed on: nothing"$'\n'"$PAT_HEAD It is about to be written again, and nothing is written yet. Read this, say again what has to be kept, and then say to go on."$'\n'"$PAT_TOLD. (PA0)" ]; then
+    FAIL "PA11: an older model does not stop the run once in the words written out by hand, first at: $(diff <(printf '%s\n' "$PAT_TOLD") <(printf '%s\n' "$held" | sed 1,2d) | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_RC" -ne 0 ] || [ "$PA_MSTATE" != older ]; then
+    FAIL "PA11: with the organizer having looked, an older model was read as '$PAT_RC $PA_MSTATE', expected '0 older'"
+  elif [ "$PA_MOUT" != "$PAT_WANT" ]; then
+    FAIL "PA11: what an older model hands on differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_WANT") <(printf '%s\n' "$PA_MOUT") | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_ERR" != "$PAT_HEAD"$'\n'"$PAT_TOLD." ]; then
+    FAIL "PA11: once the organizer has looked, they are not told the same again"
+  else
+    PASS "PA11: an older model stops the run once, with nothing handed on and the whole account in that stop, byte for byte as written out by hand; once the organizer has looked, what they gave for a need or a wish goes on word for word, and the account is the same. Each fate a line can have is in it, and six $PAT_W values are on neither stream"
+  fi
+}
+# pat_fault <arm> <from> <to> <arm function> [args…] — the arm again, over a reading of the model with
+# that one fault planted in it: exactly one FAIL, no PASS.
+pat_fault() {   # PAT_IN, where a caller sets it, is another function to plant the fault in.
+  local id="$1" src out was; was="$(declare -f "${PAT_IN:-pa_model_read}")"; src="$(lit_replace "$2" "$3" <<<"$was")"; shift 3
+  if [ -z "$src" ] || [ "$src" = "$was" ]; then FAIL "$id-CTL: the fault was not planted, because the text it changes is gone from ${PAT_IN:-pa_model_read}"; return 0; fi
+  out="$(eval "$src"; md_probe pat_nothing "$@")"
+  if [ "$out" != '0 1' ]; then
+    FAIL "$id-CTL: with a fault planted in the reading the arm reports '$out' (PASS and FAIL), expected '0 1': it cannot see what it is for"
+  else
+    PASS "$id-CTL: with a fault planted in the reading the arm reports exactly one FAIL and no PASS"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa11   # and once for each fate, with the line that gives it changed
+  pat_fault PA11-CROSS ': "cross"' ': "place"' pat_pa11
+  pat_fault PA11-SHOW '? "other" : "show"' '? "other" : "none"' pat_pa11
+  pat_fault PA11-LOOSE '? "loose" : (ky' '? "rest" : (ky' pat_pa11
+  pat_fault PA11-OTHER '== "filed" ? "other"' '== "filed" ? "none"' pat_pa11
+  pat_fault PA11-ENGINE 'kind = "out"' 'kind = "loose"' pat_pa11
+  pat_fault PA11-END '&& !(id(lead) in res)' '&& 0' pat_pa11
+  pat_fault PA11-WORD 'f = none ? "none" : "word"' 'f = "cross"' pat_pa11
+  pat_fault PA11-PLACE '&& !gi[k]) ? "rest" : "place"' '&& !gi[k]) ? "rest" : "none"' pat_pa11
+  pat_fault PA11-REST '&& !gi[k]) ? "rest" : "place"' '&& !gi[k]) ? "place" : "place"' pat_pa11
+  pat_fault PA11-NONE 'held(tx[k], ky[k], bl[k] == "need")' '0' pat_pa11
+  pat_fault PA11-MARK 'gi[k] = 1' 'gi[k] = 0' pat_pa11
+fi
+
+# ── PA17
+pat_new erased
+pat_model '' '## per-1a2b `[ERASED]`' '' '- **Stand-in needs** [OPERATOR-PROVIDED]' '  - no lifts' '' '**Stand-in needs** `[OPERATOR-PROVIDED]`' '' '- a step-free way in' '' \
+  '## per-3c4d `[ERASED]` `[OPERATOR-PROVIDED]`' '' '- **Stand-in needs** [OPERATOR-PROVIDED]' '  - no shellfish' '' '**Stand-in needs** `[OPERATOR-PROVIDED]`' '' '- an aisle seat'
+PAT_EWANT='<!-- the traveller model this run replaces: older. Do not open it. What the organizer gave in it for a need or a wish follows, word for word, every line indented -->
+    ## per-1a2b
+    **Stand-in needs** `[OPERATOR-PROVIDED]`
+    - a step-free way in
+    ## per-3c4d `[ERASED]` `[OPERATOR-PROVIDED]`
+    **Needs**
+    - **Stand-in needs** [OPERATOR-PROVIDED]
+      - no shellfish
+    - an aisle seat
+<!-- end of the older model: 2 entries kept -->'
+PAT_ETOLD="$PAT_HEAD
+Kept, word for word, because you gave it:
+  line 15
+      - a step-free way in
+  line 19-20, 24
+      - **Stand-in needs** [OPERATOR-PROVIDED]
+        - no shellfish
+      - an aisle seat
+Not kept, and not shown here: what stands under no Needs or Desires heading, in an entry you gave or of somebody no form on file is named for. Most of it is the planner's own. If you typed something there that still holds, say it again now:
+  line 10-11
+All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept."
+pat_pa17() {
+  pat_take looked 2>/dev/null
+  if [ "$PAT_RC" -ne 0 ] || [ "$PA_MSTATE" != older ]; then
+    FAIL "PA17: a model with two erased people was read as '$PAT_RC $PA_MSTATE', expected '0 older'"
+  elif [ "$PA_MOUT" != "$PAT_EWANT" ]; then
+    FAIL "PA17: what crosses of two erased people differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_EWANT") <(printf '%s\n' "$PA_MOUT") | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_ERR" != "$PAT_ETOLD" ]; then
+    FAIL "PA17: what the organizer is told of two erased people differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_ETOLD") <(printf '%s\n' "$PAT_ERR") | sed -n '1,4p' | tr '\n' ' ')"
+  else
+    PASS "PA17: in the entry of somebody erased whose heading has no organizer's mark, a list label with that mark and the line indented under it are told by their numbers and do not cross, while a bold block with the same mark does; in an erased entry whose heading has the mark, both cross"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa17; pat_fault PA17 'kd[k] ~ /^[fb]/ && nm' 'nm' pat_pa17
+fi
+
+# ── PA12
+PAT_BAD=""; PAT_SN=0
+pat_halts() {   # pat_halts <what> <cause> — the model in PAT_D stops the run for that cause, looked at or not.
+  local how
+  PAT_SN=$((PAT_SN + 1))
+  for how in '' looked; do
+    PA_MOUT=x; pat_take "$how" 2>/dev/null
+    [ "$PAT_RC $PA_CAUSE" = "2 $2" ] || PAT_BAD="$PAT_BAD [$1: '$PAT_RC $PA_CAUSE', not '2 $2']"
+    case "$PAT_ERR" in *PAV*) PAT_BAD="$PAT_BAD [$1: the words of a line are shown]" ;; esac
+  done
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_new halt-newer; PAT_V=2 pat_model "$PAT_K" '## Rowan' '- PAV'; pat_halts 'a file a newer engine wrote' model
+  pat_new halt-empty; mkdir -p "$PAT_D/trips/t/outputs"; : > "$PAT_D/trips/t/outputs/traveler-model.md"; pat_halts 'an empty file' model
+  pat_new halt-utf16; mkdir -p "$PAT_D/trips/t/outputs"; { printf '\377\376'; printf '## Gran `[OPERATOR-PROVIDED]`\n- Need: PAV\n' | LC_ALL=C sed 's/./&@/g' | tr '@' '\000'; } > "$PAT_D/trips/t/outputs/traveler-model.md"
+  pat_halts 'a file in another encoding, with a need in it' model
+  case "$PAT_ERR" in *'If it is empty, delete it. If not, save it as plain UTF-8 text, and do not delete it: what you said for somebody may stand only there.'*) ;; *) PAT_BAD="$PAT_BAD [a file in another encoding: not told to keep what stands in it]" ;; esac
+  pat_new halt-cut; pat_model '' '## Aspen `[OPERATOR-PROVIDED]`' '' '**Needs**' '' '- a lift PAV'; pat_take looked 2>/dev/null; PAT_WHOLE="$PAT_RC"
+  PAT_READER="$(declare -f pa_model_read)"
+  eval "$(lit_replace 'print "z\t" z + 0' 'exit' <<<"$PAT_READER")"; pat_halts 'a reading cut short' uncounted
+  eval "$(lit_replace 'print "z\t" z + 0' 'print "z\t" z + 1' <<<"$PAT_READER")"; pat_halts 'a reading with a line that got no fate' uncounted
+  eval "$PAT_READER"
+fi
+if [ "$PAT_SN" -ne 5 ]; then
+  FAIL "PA12: $PAT_SN cause(s) were tried, expected exactly 5"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA12: a model that must stop the run did not, stopped it for another reason, showed what a line says, or is not said to hold what must be kept:$PAT_BAD"
+elif [ "$PAT_WHOLE" -ne 0 ]; then
+  FAIL "PA12: CONTROL — the same model read whole gives '$PAT_WHOLE', expected 0"
+else
+  PASS "PA12: a model a newer engine wrote, an empty one, one in another encoding, of which the organizer is told not to delete it, a reading cut short and a reading in which a line got no fate each stop the run, whether or not the organizer has looked, so part of a model is never handed on as all of it. CONTROL: the same model read whole goes on"
+fi
+
+# ── PA13
+# Each shape a line can have: @ stands for a word no other line has, ~ for a line end. A shape with no
+# @ is there for what it does to the line after it.
+PAT_LINES='- @
+* @
+1. @
+- [ ] @
+- **@**
+- Mobility: @
+- Need: @
+- Need → Hard "a"; specific: @
+- Need (rest): a chair, @ and shade, @. Applies to: `Hard Constraints → "HC-1 — no stairs"`
+- an old lighthouse — @
+| an old lighthouse | @ |
+- Desire: @
+- a boat [@]
+@
+They said @, always.
+  @
+      @
+  - @
+*@*
+**@**
+**Mobility:** @
+### @
+### Needs of @
+**Needs:** @
+| dietary-health | @ |
+| Need | Category |
+|---|---|
+> @
+None. @
+*None recorded.* @
+- none
+—
+```~@~```
+<!-- @~@ -->
+[@](a.md)
+'
+# A line with a word of the list, and what belongs to it. PAV stands for its value.
+PAT_OWNED="- **$PAT_W:** PAV~  - PAV
+- **$PAT_W:** PAV~PAV
+- **$PAT_W:**~- PAV
+- [x] **Documents:** PAV~  - PAV
+b) Documents: PAV
+**$PAT_W**~~- PAV~~PAV
+### $PAT_W~~| PAV | PAV |~> PAV
+| PAV | $PAT_W |~|---|---|~| PAV | PAV |
+**Documents:** visa PAV~  - PAV
+- Nationality: PAV
+- she is a PAV national, and her e-Visa~  runs out PAV
+- a PAV citizen
+- an entry~  permit for PAV"
+pat_pa13() {
+  local f="$PAT_FX/shapes.md" got n
+  { printf '%s\n' "$PAT_LINES"; printf '=\n%s\n' "$PAT_OWNED"; } | LC_ALL=C awk '
+    # An entry that is handed on has a name of its own: two of one name are asked about, which PA22 reads.
+    function top(k,   s, n) { s = head[k]; if (k == 1 || k == 3) { for (n = ++who; n; n = int(n / 10)) sub(/(Aspen|Rowan)/, "&" substr("abcdefghij", n % 10 + 1, 1), s) } return s }
+    function put(k, b, a, c,   n, i, l) {
+      print top(k) "\n\n" (k == 3 ? "**Stand-in " tolower(b) "** `[OPERATOR-PROVIDED]`" : "**" b "**") "\n"
+      l = a (c == "" ? "" : "~" c); n = split(l, p, "~")
+      for (i = 1; i <= n; i++) { while (index(p[i], "@")) sub(/@/, "zq" ++w "k", p[i]); print p[i] }
+      print ""
+    }
+    # The same lines set in under a label that is a list item. % stands for a word that is under none.
+    function under(k, lab, a, c,   n, i) {
+      print top(k) "\n\n" lab; n = split(a "~~" a, p, "~")
+      for (i = 1; i <= n; i++) if (p[i] != "") p[i] = "  " p[i]
+      p[++n] = c; for (i = 1; i <= n; i++) { while (index(p[i], "@")) sub(/@/, "zq" ++w "k", p[i]); while (index(p[i], "%")) sub(/%/, "zp" ++w "k", p[i]); print p[i] }
+      print ""
+    }
+    $0 == "=" { own = 1; next }
+    own { o[++no] = $0; next }
+    { s[++ns] = $0 }
+    END {
+      head[1] = "## Aspen `[OPERATOR-PROVIDED]`"; head[2] = "## Rowan"; head[3] = "## Rowan"; head[4] = "## Birch"
+      head[5] = "# Notes"; head[6] = "## Needs of everybody"; head[7] = "## Desire overlap\n\n- the pier: Rowan"
+      print "---\nschema-version: 1\n---\n"
+      for (k = 1; k <= 7; k++) for (b = 1; b <= 2; b++) {
+        t = (b == 1 ? "Needs" : "Desires")
+        for (i = 1; i <= ns; i++) { put(k, t, s[i]); for (j = 1; j <= ns; j++) put(k, t, s[i], s[j]) }
+        for (i = 1; i <= no; i++) put(k, t, o[i])
+      }
+      m = split("- **Needs:**~1. Wishes: a boat~* **Stand-in needs**", lab, "~")
+      for (b = 1; b <= m; b++) for (k = 1; k <= 5; k++) if (k != 3) {
+        for (i = 1; i <= ns; i++) under(k, lab[b], s[i]); for (i = 1; i <= no; i++) under(k, lab[b], o[i])
+        under(k, lab[b], "- @", "- **Pace:** %\n  - %")
+      }
+      for (b = 1; b <= m; b++) under(7, lab[b], "- %")
+    }' > "$f"
+  got="$(LC_ALL=C awk '/^## Rowan[a-j]*$/ && !had[$2]++ { print tolower($2) "\tan old lighthouse\tn" }' "$f" | pa_model_read "$(pa_model_words "$ROOT")" "$f" | LC_ALL=C awk -F '\t' '
+    FNR == 1 { file++ }
+    file == 1 { if ($1 == "f") { fate[$2] = $3; text[$2] = substr($0, length($1 $2 $3) + 4) }; if (/PAV/) out++; if ($1 == "z") whole = 1; next }
+    /PAV/ { kept++; if (fate[FNR] != "word") { lost++; if (lost == 1) first = " first at: " $0 } }
+    /zq[0-9]+k/ { n++; if (fate[FNR] !~ /^(cross|show|other|loose|nil|given)$/ || text[FNR] != $0) { lost++; if (lost == 1) first = " first at: " $0 " (" fate[FNR] ")" } }
+    /zp[0-9]+k/ { past++; if (fate[FNR] !~ /^(rest|place)$/) { lost++; if (lost == 1) first = " first at: " $0 " (" fate[FNR] ")" } }
+    END { print whole + 0, (n > 9000 && kept > 100 && past == 30) + 0, lost + 0, out + 0 first }' - "$f")"
+  n="$(LC_ALL=C awk '/^##? / { n++ } END { print n + 0 }' "$f")"
+  if [ "$got" != '1 1 0 0' ]; then
+    FAIL "PA13: over $n entries the reading is '$got', expected '1 1 0 0': read to its end, over every line made for it, with none of a need or a wish that is neither handed on nor shown whole, and none past the end of a label that is, none with a word of the list or belonging to one that is not told by its number, and no line printed that holds such a value"
+  else
+    PASS "PA13: over $n entries, each shape of line alone and before every other, under needs and under desires, in an entry the organizer gave, in one with a form, in a stand-in block, in one of somebody with neither, in nobody's, and typed at the end of a section of the engine's own; and each set in under a label that is a list item, up to the next item no deeper, which nothing in a section of the engine's own begins: every line is handed on or shown whole, and a line with a word of scripts/passport-words.txt, or that belongs to one, is told by its number and never printed"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa13; pat_fault PA13 '(veil && dep[k] > from)' '0' pat_pa13
+  pat_fault PA13-LABEL 'under = d' 'under = 99' pat_pa13   # a label in a list that speaks for its own line alone
+  pat_fault PA13-LABEL-END '|| d <= under' '' pat_pa13     # and one that never ends
+fi
+
+# ── PA22
+pat_trip whose-need
+printf '%s\n' '# Trip' '## Group' '| Traveler | Role | Form |' '|---|---|---|' "| Gran (Alder's) | guest | — |" "| Gran (Birch's) | guest | — |" '| Visa Oak | guest | `travelers/visa-oak.md` |' \
+  '| Robert "Bob" Elm | guest | — |' '| Elm, Rosa | guest | — |' '| Zoë | guest | `travelers/zoe.md` |' '| Rowan | guest | `travelers/rowan.md` |' '' '## Getting there' '| Visa Ash | the driver |' > "$PAT_D/trips/t/trip-context.md"
+printf '%s\n' '---' 'person: psn-1a2b' '---' '# Rowan' '## Desires' '- **Desire:** a boat on the river' > "$PAT_D/trips/t/travelers/rowan.md"
+printf '%s\n' '# Rowan' '## Needs' '- **Category:** Mobility' '- **Specific:** step-free ways in, and no doughnuts on the road' > "$PAT_D/people/psn-1a2b.md"
+printf '%s\n' '# Zoë' '## Desires' '- **Desire:** a quiet morning' > "$PAT_D/trips/t/travelers/zoe.md"
+pat_model '' "## Gran (Alder's) \`[OPERATOR-PROVIDED]\` \`[THIRD-PARTY]\`" '**Needs**' '- no stairs at all' "## Gran (Birch's) \`[OPERATOR-PROVIDED]\` \`[THIRD-PARTY]\`" '- Need: insulin, kept cold' \
+  '## Visa Oak `[OPERATOR-PROVIDED]`' '- Need: a lift' '## Visa Ash `[OPERATOR-PROVIDED]`' '- Need: an aisle seat' '## Robert "Bob" Elm `[OPERATOR-PROVIDED]`' '- Need: a bench' \
+  '## Elm, Rosa `[OPERATOR-PROVIDED]`' '- Need: shade at noon' '## Fir (since 2019) `[OPERATOR-PROVIDED]`' '- Need: a kettle' '## Holly `[OPERATOR-PROVIDED]`' '- Need: a late start' '## Holly, 4 May `[OPERATOR-PROVIDED]`' '- Need: an early start' \
+  '## Zoë' '**Desires**' '- Desire (wish): a quiet morning [slow-pace] — solo.' '- Desire (wish): a quiet morning, and no nuts [slow-pace] — solo.' \
+  '## Rowan' '**Needs**' '- Need → Hard Constraints "Level routes only" (Applies to: Rowan); specific: step-free ways in, and no doughnuts on the road.' '- nuts' '- no shellfish `[OPERATOR-PROVIDED]`' '  - nor mussels' \
+  '**Desires**' '- Desire (anchor, daily): a boat on the river [water, slow-pace] — shared with Zoë.' '- a boat on the river [nut allergy]' '- None. The pier, if dry' '**Derived**' '- **Pace:** slow `[OPERATOR-PROVIDED]`' \
+  '## Aspen `[OPERATOR-PROVIDED]`' '**Needs**' '- a chair' '**Desires**' '*None recorded.*'
+PAT_NWANT='<!-- the traveller model this run replaces: older. Do not open it. What the organizer gave in it for a need or a wish follows, word for word, every line indented -->
+    ## Gran (Alder'"'"'s) `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
+    **Needs**
+    - no stairs at all
+    ## Gran (Birch'"'"'s) `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`
+    **Needs**
+    - Need: insulin, kept cold
+    ## Visa Oak `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: a lift
+    ## Robert "Bob" Elm `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: a bench
+    ## Elm, Rosa `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: shade at noon
+    ## Fir `[OPERATOR-PROVIDED]`
+    **Needs**
+    - Need: a kettle
+    ## Rowan
+    **Stand-in needs** `[OPERATOR-PROVIDED]`
+    - no shellfish `[OPERATOR-PROVIDED]`
+      - nor mussels
+    ## Aspen `[OPERATOR-PROVIDED]`
+    **Needs**
+    - a chair
+<!-- end of the older model: 8 entries kept -->'
+PAT_NTOLD="$PAT_HEAD
+Kept, word for word, because you gave it:
+  Gran (Alder's), line 10
+      - no stairs at all
+  Gran (Birch's), line 12
+      - Need: insulin, kept cold
+  Visa Oak, line 14
+      - Need: a lift
+  Robert \"Bob\" Elm, line 18
+      - Need: a bench
+  Elm, Rosa, line 20
+      - Need: shade at noon
+  Fir, line 22
+      - Need: a kettle
+  Rowan, line 35-36
+      - no shellfish \`[OPERATOR-PROVIDED]\`
+        - nor mussels
+  Aspen, line 45
+      - a chair
+The name in the heading is cut short, and the rest of it is not shown here: it has a word such as passport, visa or documents, a date, or a long number. If the rest says whose the lines under it are, say so now:
+  Fir, line 21
+  Holly, line 25
+Not kept, because two entries of that file come to one name. Say again now what still holds, and for which of the two:
+  Holly, line 24
+      - Need: a late start
+  Holly, line 26
+      - Need: an early start
+Not kept, though you gave it: its heading has a word such as passport, visa or documents, or no name, and the roster has nobody of that name. Say again now what still holds, and for whom:
+  line 16
+      - Need: an aisle seat
+Not kept, though it has the mark of what you gave, because of where it stands. Say again now what still holds, and for whom:
+  Rowan, line 42
+      - **Pace:** slow \`[OPERATOR-PROVIDED]\`
+Not kept: it opens by saying that there is none. If it says more than that, and that still holds, say it again now:
+  Rowan, line 40
+      - None. The pier, if dry
+Not kept, because that person's form does not say the same in the same place. Check that the form says each of these:
+  Zoë, line 30
+      - Desire (wish): a quiet morning, and no nuts [slow-pace] — solo.
+  Rowan, line 34, 39
+      - nuts
+      - a boat on the river [nut allergy]
+Not kept, and not shown here: what stands under no Needs or Desires heading, in an entry you gave or of somebody no form on file is named for. Most of it is the planner's own. If you typed something there that still holds, say it again now:
+  line 15
+All the rest is written again from the forms and from trip-context.md. If somebody typed anything else into that file, look at it now: it is not kept."
+pat_pa22() {
+  pat_take looked 2>/dev/null
+  if [ "$PAT_RC" -ne 0 ] || [ "$PA_MSTATE" != older ]; then
+    FAIL "PA22: an older model with names of every kind was read as '$PAT_RC $PA_MSTATE', expected '0 older'"
+  elif [ "$PA_MOUT" != "$PAT_NWANT" ]; then
+    FAIL "PA22: whose the needs are that an older model hands on differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_NWANT") <(printf '%s\n' "$PA_MOUT") | sed -n '1,4p' | tr '\n' ' ')"
+  elif [ "$PAT_ERR" != "$PAT_NTOLD" ]; then
+    FAIL "PA22: what the organizer is told of whose the needs of an older model are differs from the text written out by hand, first at: $(diff <(printf '%s\n' "$PAT_NTOLD") <(printf '%s\n' "$PAT_ERR") | sed -n '1,4p' | tr '\n' ' ')"
+  else
+    PASS "PA22: of an older model, two people of one name told apart in brackets cross as two, a name with a listed word crosses where the roster has it, a name that is cut is said to be, and two entries that come to one name are asked about and not handed on. A line with the organizer's mark crosses or is shown, 'none recorded' is no wish, and a line is taken for the form's own only where it is that, whole. All of it byte for byte as written out by hand"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa22
+  pat_fault PA22-TWICE 'f = twin ? "twice" : "cross"' 'f = "cross"' pat_pa22
+  pat_fault PA22-ROSTER 'row = fold(h) in cell' 'row = 0' pat_pa22
+  pat_fault PA22-CUT 'out[e]) ? "cut"' 'out[e]) ? "none"' pat_pa22
+  pat_fault PA22-WHO 'f = "who"' 'f = "none"' pat_pa22
+  pat_fault PA22-MARK 'gi[k] = 1' 'gi[k] = 0' pat_pa22
+  pat_fault PA22-GIVEN 'f = own[k] ? "word" : "given"' 'f = "place"' pat_pa22
+  pat_fault PA22-NONE 'nil[k] == 2 ? "none" : "nil"' 'nil[k] == 2 ? "none" : "none"' pat_pa22
+  pat_fault PA22-WHOLE 'sw[i] == w' 'index(sw[i], w)' pat_pa22
+fi
+
+# ── PA14 and PA15
+# <file> | <its section, or nothing for the whole file> | <a sentence the rest of this rests on>
+PAT_RESTS=(
+  'skills/trip/SKILL.md|plan|Where the reconciler did not write both its files, or leaves a model that is not `current`, the chain halts there: no spoke, no hub and no validator is dispatched, whatever model is on file'
+  'skills/trip/SKILL.md|replan|where its step 4 does not let the run go on, no spoke, no hub and no validator is dispatched'
+  'skills/trip/SKILL.md|ideas|Where the reconciler did not write both its files, or leaves a model that is not `current`, step 4 of that rebuild halts the chain there and ideation is not dispatched'
+  'skills/trip-record/SKILL.md|travelers|Where step 4 does not let the run go on, this run plans nothing: say so, say what is not taken in and that a plan made before this verb has run again will not hold it'
+  'reference/model-rebuild.md||Where it says that it wrote nothing, or one of the two, where it asks a question, or where no reply came, **this run has no new model, whatever the file on disk says**'
+  'reference/model-rebuild.md||Go on only with both: that reply, and `current`. Otherwise dispatch nothing that plans, on any verb'
+  'reference/model-rebuild.md||tell the organizer what is not taken in'
+  'agents/00-enrichment.md||No plan goes on without `Wrote both files`'
+  'reference/model-rebuild.md||Never on an archived trip'
+  'reference/model-rebuild.md||On exit 2 stop: nothing has been written'
+  'reference/model-rebuild.md||Never show, quote, sum up or write down its stdout'
+  'reference/model-rebuild.md||Then go on: the plan does not use the file'
+  'reference/model-rebuild.md||what the organizer said in this run, without any passport answer in it'
+  'reference/model-rebuild.md||dispatch nothing: it was cut'
+  'reference/model-rebuild.md||run step 1 again with `--looked`**, and never before'
+  'reference/model-rebuild.md||On `older` or exit 2 it dispatches nothing'
+  'reference/model-rebuild.md||**Each dispatch names what its agent may not open**: a traveller'"'"'s form, a saved record, the documents file'
+  'agents/08-documents.md||A country, an expiry month, a nationality or a document'"'"'s detail stays in the file'
+  'agents/08-documents.md||Open these, and no other file of the trip'
+  'agents/08-documents.md||Never open `outputs/traveler-model.md`'
+  'agents/08-documents.md||with no form of their own they still have no entry, and you ask nobody for their passport'
+  'agents/08-documents.md||never a name, never the month a passport runs out'
+  'agents/08-documents.md||**You write no other file.**'
+  'agents/08-documents.md||planning is given none of it'
+  'agents/08-documents.md||No part of your reply gives a passport'"'"'s country, its month, a nationality, or a `Passport` or `Documents` line of the file'
+  'agents/08-documents.md||Do not begin a line of it with the word `Passport` or `Documents`'
+  'agents/00-enrichment.md||**Write both files in every rebuild, one whose words stay the same too'
+  'reference/model-rebuild.md||with `--model` and the `--since` that step 1 of this run printed'
+  'skills/trip/SKILL.md||place-traveler-answers.sh --trip <slug> --model --since <n>:<n>'
+  'skills/trip-record/SKILL.md|travelers|its step 4 is the same line with `--model` and step 1'"'"'s `--since` after it'
+  'reference/model-rebuild.md||and of everybody the organizer says in this run will not fill in a form'
+  'reference/model-rebuild.md||Ask whose it is'
+  'reference/model-rebuild.md||**A name crosses whole**, with whatever tells two people of one name apart'
+  'reference/model-rebuild.md||Say too that a plan made before the next rebuild goes through will not hold it'
+  'agents/08-documents.md||**A trip inside one country needs no passport**, and this rule comes before the ones below'
+  'agents/08-documents.md||and their answer is `none` or `UNKNOWN`, whether blank, expired, unconfirmed, contested or not to be read, the line is `passport — not asked, the trip stays in one country'
+  'agents/08-documents.md||where the passport answer is `UNKNOWN`, and the rule above gives no line'
+  'agents/08-documents.md||documents line reads `passport — not asked`, leave out what asks only about their passport: `EXPIRED`, `HORIZON-UNCONFIRMED` and `CLASS-VIOLATION`'
+  'reference/model-rebuild.md|Before a step is given the model|On `none` it does what its own section says for a trip with no model, and tells the organizer that no traveller model is on file, so nobody'"'"'s needs reach that step from it, and that `/trip-record travelers` writes one'
+  'agents/08-documents.md||its disposition and its remedy, as the table words it, or, where the table gives none, which file to put right. Never a value'
+  'agents/08-documents.md||or the second, and never its country'
+)
+# pat_folded <file> [<section>] — its text on one line, each run of blanks one space.
+pat_folded() { LC_ALL=C awk -v S="$2" 'S == "" || /^## / { on = (S == "" || $0 == "## " S || $0 == "## `" S "`") } on' "$ROOT/$1" | tr '\n' ' ' | tr -s ' '; }
+# pat_unsaid <text of each row, by its number> — each row of PAT_RESTS whose text lacks its sentence, and
+# each that says as well that the run goes on whatever step 4 found.
+pat_unsaid() {
+  local n
+  for n in "${!PAT_RESTS[@]}"; do
+    case "${PAT_SAYS[$n]}" in *"${PAT_RESTS[$n]##*|}"*) ;; *) printf '%s;' "$n"; continue ;; esac
+    if [ "$n" -lt 4 ] && [[ "${PAT_SAYS[$n]}" =~ goes?\ on\ (whatever|regardless|anyway|all\ the\ same) ]]; then printf '%s goes on;' "$n"; fi
+  done
+}
+PAT_SAYS=(); PAT_BAD=""; PAT_LAST=""
+for PAT_N in "${!PAT_RESTS[@]}"; do
+  PAT_S="${PAT_RESTS[$PAT_N]%|*}"
+  [ "$PAT_S" = "$PAT_LAST" ] || PAT_T="$(pat_folded "${PAT_S%%|*}" "${PAT_S#*|}" 2>/dev/null)"
+  PAT_SAYS[$PAT_N]="$PAT_T"; PAT_LAST="$PAT_S"
+done
+PAT_U="$(pat_unsaid)"
+for PAT_N in "${!PAT_RESTS[@]}"; do   # the control: a copy that lacks the one sentence reads as lacking that one
+  PAT_T="${PAT_SAYS[$PAT_N]}"; PAT_S="${PAT_RESTS[$PAT_N]##*|}"
+  PAT_SAYS[$PAT_N]="${PAT_T%%"$PAT_S"*}${PAT_T#*"$PAT_S"}"; PAT_C="$(pat_unsaid)"; PAT_SAYS[$PAT_N]="$PAT_T"
+  [ "$PAT_C" = "$PAT_N;" ] || PAT_BAD="$PAT_BAD [without '${PAT_S:0:60}…': '$PAT_C']"
+done
+PAT_T="${PAT_SAYS[0]}"; PAT_SAYS[0]="$PAT_T The chain goes on whatever its step 4 reads."; PAT_C="$(pat_unsaid)"
+PAT_S="${PAT_RESTS[0]##*|}"; PAT_SAYS[0]="${PAT_T%%"$PAT_S"*}The chain goes on whatever its step 4 reads${PAT_T#*"$PAT_S"}"; PAT_C="$PAT_C $(pat_unsaid)"; PAT_SAYS[0]="$PAT_T"
+if [ "${#PAT_RESTS[@]}" -ne 41 ]; then
+  FAIL "PA14: ${#PAT_RESTS[@]} sentence(s) were read, expected exactly 41"
+elif [ -n "$PAT_U" ]; then
+  FAIL "PA14: a sentence the rest rests on is gone, or a verb says that the run goes on all the same, at row(s) $PAT_U the first of them: ${PAT_RESTS[${PAT_U%%[; ]*}]}"
+elif [ -n "$PAT_BAD" ]; then
+  FAIL "PA14: CONTROL — a copy that lacks one of the sentences does not read as lacking that one:$PAT_BAD"
+else
+  PASS "PA14: the rebuild page, the documents step, the model step and the four verbs hold each of the ${#PAT_RESTS[@]} sentences the rest rests on. CONTROL: a copy that lacks any one of them reads as lacking exactly that one"
+fi
+if [ "$PAT_C" != '0 goes on; 0;' ]; then
+  FAIL "PA15: CONTROL — a plan that goes on whatever step 4 reads, beside the sentence that stops it and in place of it, reads '$PAT_C', expected '0 goes on; 0;'"
+else
+  PASS "PA15: where the model step wrote nothing, or one file of two, or did not answer, step 4 of the rebuild lets no verb go on, and plan, replan, ideas and travelers each say so. CONTROL: a plan that goes on whatever step 4 reads is named, with the sentence that stops it still there and with it gone"
+fi
+
+# ── PA16
+# pat_since [<file>…] — a rebuild over two files last written in 2020: step 1, then each file named is
+# written anew in the same words, then step 4. In PAT_SAID, its exit and all that it printed.
+pat_since() {
+  local d="$PAT_D/trips/t/outputs" since f was
+  printf 'x\n' > "$d/traveler-presence.md"; touch -t 202001010000 "$d/traveler-model.md" "$d/traveler-presence.md"
+  since="$(pa_main --data-root "$PAT_D" --trip t 2>/dev/null | sed -n 's/^<!-- step 4 asks with: --since \([0-9]*:[0-9]*\) -->$/\1/p')"
+  for f in "$@"; do was="$(cat "$d/$f")"; printf '%s\n' "$was" > "$d/$f"; done
+  PAT_SAID="$(pa_main --data-root "$PAT_D" --trip t --model --since "${since:-none}" 2>&1)"; PAT_SAID="$? $PAT_SAID"
+}
+pat_pa16() {
+  local m=traveler-model.md p=traveler-presence.md bad="" says='Not written since this rebuild began, whatever the step that writes it says: outputs/'
+  pat_since "$m" "$p"; [ "$PAT_SAID" = '0 current' ] || bad="$bad [both written: '$PAT_SAID', not '0 current']"
+  pat_since "$m"; case "$PAT_SAID" in "5 $says$p. "*$'\n'unwritten) ;; *) bad="$bad [the model alone: '$PAT_SAID']" ;; esac
+  pat_since "$p"; case "$PAT_SAID" in "5 $says$m. "*$'\n'unwritten) ;; *) bad="$bad [the presence file alone: '$PAT_SAID']" ;; esac
+  pat_since; case "$PAT_SAID" in "5 $says$m and outputs/$p. "*$'\n'unwritten) ;; *) bad="$bad [neither, which is the control: '$PAT_SAID']" ;; esac
+  if [ -n "$bad" ]; then
+    FAIL "PA16: whether a rebuild wrote both its files is not told by when they were written:$bad"
+  else
+    PASS "PA16: over two files last written long ago, a rebuild that writes both again in the same words leaves a current model. CONTROL: one that writes only one of them, or neither, does not, whatever it says, and the file it left untouched is named"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_new since; pat_model "$PAT_K" '## Rowan' '- Need: a lift'; pat_pa16
+  PAT_C="$(pa_times() { printf '%s:%s\n' "$RANDOM$RANDOM" "$RANDOM$RANDOM"; }; md_probe pat_nothing pat_pa16)"
+  if [ "$PAT_C" != '0 1' ]; then
+    FAIL "PA16-CTL: with times that say nothing the arm reports '$PAT_C' (PASS and FAIL), expected '0 1': it cannot see what it is for"
+  else
+    PASS "PA16-CTL: with times that say nothing the arm reports exactly one FAIL and no PASS"
+  fi
+fi
+
+# ── PA23
+# Every other arm calls the script's functions in this process, where an earlier call may have set a name
+# that is unset in a process of its own. A verb starts it as its own, so each way to ask is started so here:
+# <the model on file> <what is asked>|<its exit>
+PAT_WAYS='none --trip t --model|3
+current --trip t --model|0
+older --trip t --model|4
+none --trip t|0
+current --trip t|0
+older --trip t|2
+older --trip t --looked|0
+none --count|0'
+# pat_own <script> — each of them that exits otherwise, or where the shell itself speaks: `<file>: line <n>: …`.
+pat_own() {
+  local way want said rc n=0 shell=': line [0-9]+: '
+  while IFS='|' read -r way want; do
+    n=$((n + 1)); pat_new "own$n"
+    case "$way" in current*) pat_model "$PAT_K" '## Rowan' '- Need: a lift' ;; older*) pat_model '' '## Rowan' '- Need: a lift' ;; esac
+    # shellcheck disable=SC2086
+    said="$("$BASH" "$1" --data-root "$PAT_D" ${way#* } 2>&1 >/dev/null </dev/null)"; rc=$?
+    if [ "$rc" -ne "$want" ] || [[ "$said" =~ $shell ]]; then printf '[%s] exit %s, %s;' "$way" "$rc" "${said%%$'\n'*}"; fi
+  done <<<"$PAT_WAYS"
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  PAT_U="$(pat_own "$PAT_SCRIPT")"
+  mkdir -p "$PAT_FX/unset/scripts"; cp "$ROOT"/scripts/*.txt "$PAT_FX/unset/scripts/"
+  for PAT_N in reference templates; do ln -s "$ROOT/$PAT_N" "$PAT_FX/unset/$PAT_N"; done
+  sed 's/^    PA_OUT="" PA_TABLE=""$/    PA_OUT=""/' "$PAT_SCRIPT" > "$PAT_FX/unset/scripts/place-traveler-answers.sh"
+  PAT_C="$(pat_own "$PAT_FX/unset/scripts/place-traveler-answers.sh")"
+  if [ -n "$PAT_U" ]; then
+    FAIL "PA23: started as a process of its own, the script does not answer as it should, or the shell reports a fault in it: $PAT_U"
+  elif [[ "$PAT_C" != '[current --trip t --model] exit 0, '*'PA_TABLE'*';[older --trip t --model] exit 4, '*'PA_TABLE'*';' ]]; then
+    FAIL "PA23: CONTROL — a copy that leaves a name unset where only the model's state is asked for reads '$PAT_C', expected those two runs named, each with the shell's own words"
+  else
+    PASS "PA23: started as a process of its own, as a verb starts it, the script exits as it should in each of $(LC_ALL=C awk 'END { print NR }' <<<"$PAT_WAYS") ways to ask, and the shell reports no fault. CONTROL: a copy that leaves a name unset is named in the two runs that read it"
+  fi
+fi
+
+# ── PA24
+# A step knows that this output is whole by its last line. So it has to stand there too where nobody has filed
+# a form and the organizer alone has said what somebody needs: <the model on file>|<forms>|<asked>|<its exit>
+pat_pa24() {
+  local s model forms how want got rc bad="" n=0
+  for s in 'none|0||3' 'current|0||3' 'older|0|--looked|3' 'none|1||0'; do
+    IFS='|' read -r model forms how want <<<"$s"; n=$((n + 1)); pat_trip "noform$n"
+    [ "$forms" -eq 0 ] || printf '# Rowan\n' > "$PAT_D/trips/t/travelers/rowan.md"
+    case "$model" in current) pat_model "$PAT_K" '## Gran `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`' '- Need: a lift' ;; older) pat_model '' '## Gran `[OPERATOR-PROVIDED]` `[THIRD-PARTY]`' '- Need: a lift' ;; esac
+    # shellcheck disable=SC2086
+    got="$(pa_main --data-root "$PAT_D" --trip t $how 2>/dev/null)"; rc=$?
+    [ "$rc" -eq "$want" ] || bad="$bad [$model model, $forms form(s): exit $rc, not $want]"
+    [ "${got##*$'\n'}" = "<!-- end of the placed answers: $forms traveller form(s), 0 person record(s) -->" ] || bad="$bad [$model model, $forms form(s): the last line is '${got##*$'\n'}']"
+    case "$forms$got" in 0*'no traveller form is on file'*'end of the placed answers'*) ;; 0*|1*'no traveller form is on file'*) bad="$bad [$model model, $forms form(s): that no form is on file is not said, or said over one]" ;; esac
+    case "$model$got" in older*'a lift'*|none*|current*) ;; *) bad="$bad [$model model: the need the organizer gave is gone]" ;; esac
+  done
+  if [ -n "$bad" ]; then
+    FAIL "PA24: what is handed on does not end with its count, so a step that asks for it stops:$bad"
+  else
+    PASS "PA24: with no form on file the output says so and still ends with the count, 0 and 0, in each of 3 states of the model, and with one form with 1 and 0"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa24; PAT_IN=pa_place_trip; pat_fault PA24 'end of the placed answers' 'done' pat_pa24; PAT_IN=""
+fi
+
+# ── PA18
+# Both blank forms, and at each question of each a word of its own in one of the places a line has. @ stands for
+# the word, # for the question's label, ^ for a line end. The word must be on stdout, or its line held back. What
+# follows the colon of the passport answer is the one thing that is neither: another step reads it.
+PAT_PLACES='- **# (@, and more):**
+- **# (@):** —
+- ⭐ **# (@):**
+- **# (@):** [an example]
+- **#** (@):
+- **# [@]:**
+- @ **#:**
+- **#:** @
+- **#:** [@]
+- **#:** (@)
+- **#:** ~~@~~
+- **#:** <!-- @ -->
+- **#:** — @
+- **#:**^  @
+- **#:**^  - @
+- **#:** —^  @
+- **#:**^@
+- **#:** none @
+- **#:** none? @
+- **#:**^  - (@) none
+@ - **#:** x
+^@
+> @
+- none, @
+- ~~none~~ @
+<!-- @ -->
+```^@^```
+### @'
+pat_pa18() {
+  local form side ref schema place got n=0 lost="" keys at
+  while IFS= read -r place; do
+    n=$((n + 1))
+    for form in traveler person; do
+      at="$PAT_FX/places-$form.md"
+      P="$place" LC_ALL=C awk '
+        BEGIN { P = ENVIRON["P"] }
+        match($0, /^- [^*]*\*\*[^*]+:\*\*/) {
+          l = substr($0, RSTART, RLENGTH); sub(/^- [^*]*\*\*/, "", l); sub(/:\*\*$/, "", l)
+          t = P; w = "zq" ++k "k"; while (i = index(t, "@")) t = substr(t, 1, i - 1) w substr(t, i + 1)
+          if (t !~ /^#/ && (i = index(t, "#"))) t = substr(t, 1, i - 1) l substr(t, i + 1)
+          m = split(t, L, "^"); for (j = 1; j <= m; j++) print L[j]
+          next
+        }
+        { print }' "$ROOT/templates/$form-intake.template.md" > "$at"
+      if [ "$form" = traveler ]; then side='trip form' ref=person schema="$PA_FORM_SCHEMA_REL"; else side='saved record' ref=merged-into schema="$PA_RECORD_SCHEMA_REL"; fi
+      keys="$(pa_keys "$ROOT/$schema")"
+      got="$(pa_place_file "$PAT_TAB" "$keys" "$ref" "$side" "$ROOT/$PA_LINES_REL" "$at" | LC_ALL=C awk -F '\t' -v W="- **$PAT_W:** " '
+        FNR == 1 { file++ }
+        file == 1 { if ($1 == "a") on = on " " $0 " "; if ($1 == "f") fate[$2] = $3; next }
+        index($0, W) == 1 { next }
+        { t = $0; while (match(t, /zq[0-9]+k/)) { w = substr(t, RSTART, RLENGTH); t = substr(t, RSTART + RLENGTH); all++; if (!index(on, w) && fate[FNR] !~ /^(stray|heading|title|detail|record|moved|bracketed|hidden|header|beside)$/) { lost++; if (lost == 1) first = $0 } } }
+        END { print all + 0, lost + 0, first }' - "$at")"
+      case "$got" in
+        [1-9]*' 0 ') ;;
+        *) lost="$lost [$form form: $got]" ;;
+      esac
+    done
+  done <<<"$PAT_PLACES"
+  if [ "$n" -ne 28 ]; then
+    FAIL "PA18: $n place(s) were tried, expected exactly 28"
+  elif [ -n "$lost" ]; then
+    FAIL "PA18: a word somebody typed is neither handed on nor on a line that is named (words planted, words lost, the first such line):$lost"
+  else
+    PASS "PA18: a word typed in each of $n places on or beside a question, at every question of both forms, is handed on or its line is held back and named; what follows the colon on the $PAT_W line alone is neither, for another step reads it"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa18; PAT_IN=pa_place_file; pat_fault PA18 'w = noted ?' 'w = 0 ?' pat_pa18; PAT_IN=""
+fi
+
+# ── PA19: <what> | <lines under the heading, ~ for a line end> | <1 where `none` is handed on> | <the lines to be named>
+PAT_NONES=(
+  'the word|- none|1|' 'in emphasis, with a full stop|* **None.**|1|' 'after the name of the section|- **Needs:** none|1|' 'bare|none|1|'
+  'a question|- none?|0|4' 'struck out|- ~~none~~|0|4' 'struck out, and a need under it|- ~~none~~~- a lift|0|4-5' 'in square brackets|- [none]|0|4' 'in round brackets|(none)|0|4'
+  'with more beside it|- none yet|0|4' 'a word that has it|- nonesuch|0|4' 'a quote|> none|0|4'
+)
+# <what> | <the lines of the list left standing under the tier> | <the lines to be named>
+PAT_TIERS=('all three, which is the blank form|123|' 'the first alone|1|6' 'the last alone|3|6' 'two of them|12|6-7' 'one, with the tier written after the colon|1w|' 'one, left under an answer to another question|1o|6')
+pat_pa19() {
+  local s w l want named n=0 bad="" got f
+  for s in "${PAT_NONES[@]}"; do
+    IFS='|' read -r w l want named <<<"$s"; n=$((n + 1)); pat_trip "none-$n"
+    { printf '%s\n' '# Rowan' '' '## Needs'; tr '~' '\n' <<<"${l//\~\~/@@}" | sed 's/@@/~~/g'; } > "$PAT_D/trips/t/travelers/rowan.md"
+    pat_run 2>/dev/null
+    got=0; case "$PAT_OUT" in *$'\n- none\n'*) got=1 ;; esac
+    f="$(sed -n 's/^  line \([0-9, -]*\): .*/\1/p' <<<"$PAT_ERR" | tr '\n' ' ')"
+    [ "$got|${f% }" = "$want|$named" ] || bad="$bad [$w: none handed on '$got' and line(s) '${f% }' named, not '$want' and '$named']"
+  done
+  for s in "${PAT_TIERS[@]}"; do
+    IFS='|' read -r w l named <<<"$s"; n=$((n + 1)); pat_trip "tier-$n"
+    { printf '%s\n' '# Rowan' '' '## Desires' '- **Desire:** a pier'; case "$l" in *w) printf '%s\n' '- **Priority tier:** anchor' ;; *o) printf '%s\n' '- **Recurrence:** daily' ;; *) grep -F -e '- **Priority tier:** [closed: Exactly one of:' "$ROOT/templates/traveler-intake.template.md" ;; esac
+      case "$l" in *1*) grep -e '^    - \*\*anchor\*\*' "$ROOT/templates/traveler-intake.template.md" ;; esac
+      case "$l" in *2*) grep -e '^    - \*\*wish\*\*' "$ROOT/templates/traveler-intake.template.md" ;; esac
+      case "$l" in *3*) grep -e '^    - \*\*nice-to-have\*\*' "$ROOT/templates/traveler-intake.template.md" ;; esac
+    } > "$PAT_D/trips/t/travelers/rowan.md"
+    pat_run 2>/dev/null
+    f="$(sed -n 's/^  line \([0-9, -]*\): .*/\1/p' <<<"$PAT_ERR" | tr '\n' ' ')"
+    [ "${f% }" = "$named" ] || bad="$bad [the tiers, $w: line(s) '${f% }' named, not '$named']"
+    case "$PAT_OUT" in *'- **Desire:** a pier'*) ;; *) bad="$bad [the tiers, $w: the wish itself is gone]" ;; esac
+  done
+  if [ "$n" -ne 18 ]; then
+    FAIL "PA19: $n case(s) were tried, expected exactly 18"
+  elif [ -n "$bad" ]; then
+    FAIL "PA19: the word none, or a tier chosen by deleting the others, is not read as it stands:$bad"
+  else
+    PASS "PA19: none is handed on where it stands alone, behind a bullet, in emphasis, with a full stop or after the section's name, and in each of 8 other lines that hold it the line is named and no none is handed on; a tier line of the form that stands without its fellows is named, unless the question above it that lists the tiers has its answer after the colon, and all three together are the form's own"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa19; PAT_IN=pa_place_file; pat_fault PA19 '< many[g]' '< 0' pat_pa19; PAT_IN=""
+fi
+
+# ── PA20: <form> | <the line that stands in place of the template's line for its key> | <1 where it is to be named>
+PAT_TOPS=(
+  'traveler|trip: lisbon-2027|0' 'traveler|trip: "lisbon-2027"|0' "traveler|provenance: 'human'|0" 'traveler|publish:|0' 'traveler|artifact: travelers/rowan.md|0' 'person|generated: 2027-01-02|0'
+  'traveler|schema-version: 1 PAV|1' 'person|provenance: PAV|1' 'traveler|lifecycle: output PAV|1' 'traveler|trip: Lisbon, PAV|1' 'person|generated: PAV|1' 'traveler|writer: "human" PAV|1'
+)
+pat_pa20() {
+  local s form line named key at who n=0 bad="" got
+  local tops=("${PAT_TOPS[@]}")
+  for form in traveler person; do
+    while IFS= read -r line; do
+      tops[${#tops[@]}]="$form|$line, PAV allergy|1"; tops[${#tops[@]}]="$form|$line # PAV|1"
+    done <<<"$(LC_ALL=C awk '$0 == "---" { if (n++) exit; next } { print }' "$ROOT/templates/$form-intake.template.md")"
+  done
+  for s in "${tops[@]}"; do
+    IFS='|' read -r form line named <<<"$s"; n=$((n + 1)); pat_trip "top-$n"; key="${line%%:*}"
+    printf '%s\n' '---' 'person: psn-1a2b' '---' '# Rowan' > "$PAT_D/trips/t/travelers/rowan.md"; printf '%s\n' '# Rowan' > "$PAT_D/people/psn-1a2b.md"
+    at="$PAT_D/trips/t/travelers/rowan.md"; who=travelers/rowan.md; [ "$form" = traveler ] || { at="$PAT_D/people/psn-1a2b.md"; who=people/psn-1a2b.md; }
+    L="$line" K="$key:" LC_ALL=C awk 'index($0, ENVIRON["K"]) == 1 && !d { print ENVIRON["L"]; d = 1; next } $0 == "---" && n++ == 1 && !d { print ENVIRON["L"]; d = 1 } { print }' "$ROOT/templates/$form-intake.template.md" > "$at"
+    pat_run 2>/dev/null
+    got=0; case "$PAT_ERR" in *$'\n'"$who"$'\n''  line '[0-9]*': inside the block between the two --- lines'*) got=1 ;; esac
+    [ "$got" = "$named" ] || bad="$bad [$form, '$line': named $got, not $named]"
+    case "$PAT_OUT $PAT_ERR" in *PAV*) bad="$bad [$form, '$line': its text is on a stream]" ;; esac
+  done
+  if [ "$n" -ne 40 ]; then
+    FAIL "PA20: $n line(s) were tried, expected exactly 40"
+  elif [ -n "$bad" ]; then
+    FAIL "PA20: a line of the block at the top is not told by what its key may hold:$bad"
+  else
+    PASS "PA20: in the block at the top of each form, more text after the value of any of its 7 keys, and a value of another kind than its key's, is held back and named by its line, 34 of 34; the 6 lines whose key may hold what they say are not"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa20; PAT_IN=pa_place_file; pat_fault PA20 '&& may(key, kv)' '' pat_pa20; PAT_IN=""
+fi
+
+# ── PA21: <what> | <the form, ^ for a line end> | <its saved record, or nothing> | <what must be told, or nothing where nothing is to be said>
+# A form that has no title of its own in the case is Rowan's; the file is always rowan.md.
+PAT_WHOSE=(
+  "a heading for needs that says whose|## Needs — my son's, not mine^- **Category:** Rest^- **Specific:** a lift||line 2: a heading that says more than the form's own. What was handed on from under it went on as this person's own."
+  "a heading that says whose, and nothing handed on from under it|## Getting there & back, my son's^- **$PAT_W:** Zorvania||line 2: a heading that says more than the form's own. What was handed on from under it went on as this person's own. If the heading says that it is somebody else's, move what stands under it to that person's file."
+  "a line under Needs, and nothing handed on beside it|## Needs^- no stairs||line 3: under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. What was handed on beside it went on as this person's own: if the line says that it is somebody else's, move it to that person's file."
+  "a line under Needs, the need beside it in brackets, and nothing handed on|## Needs^- **Specific:** [two pens]^- my son's, not mine||line 4: under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific in that need. If it is a need, give it a Category and a Specific of its own; for having none the form's word is \`none\`, alone. What was handed on beside it went on as this person's own: if the line says"
+  "a line under Needs, the need beside it in a comment, and nothing handed on|## Needs^<!-- - **Specific:** two pens -->^- my son's, not mine||alone. What was handed on beside it went on as this person's own: if the line says"
+  "a line under Needs, and a need handed on beside it|## Needs^- **Category:** Rest^- **Specific:** a lift^^- my son's, not mine||alone. What was handed on beside it went on as this person's own: if the line says that it is somebody else's, move it to that person's file."
+  "a heading and a label in words of their own, and nothing handed on|## Mes besoins^- Repos: two pens||line 2-3: free text, or not on the line of any question."
+  "the same, and what is said of the whole form, nothing handed on|## Mes besoins^- Repos: two pens||^  No answer beside the name was handed on from here. An answer can be in any language, but the form's headings and labels have to stay as the form words them."
+  "a saved record with another name, and what is said of its answers|# Rowan|# Leo|The answers handed on from it, any needs among them, went on as those of the person the form is for. If the record is somebody else's, so are they"
+  "another heading that says whose|## Where you stay, for my son^- **Rooming:** alone||line 2: a heading that says more than the form's own."
+  "a smaller heading that says whose|## Where you stay^### For my son^- **Rooming:** alone||line 3: a heading that says more than the form's own."
+  "a smaller heading under needs|## Needs^### For my son Leo^- **Category:** Rest^- **Specific:** a lift||line 3: under the heading for needs, and not on the line of a question there."
+  "a detail under a need|## Needs^- **Category:** Rest^- **Specific:** a lift^  - **Severity:** two pens||line 5: under the heading for needs, and not on the line of a question there. If it is part of a need, write it after Specific"
+  "a label of its own beside a need|## Needs^- **Category:** Rest^- **Specific:** a lift^- **Severity:** two pens||line 5: under the heading for needs"
+  "a record named in a sentence|## Anything else^My person record is psn-a1b2.||line 3: words that name a saved record. No record is read for words like these. A form names its record by one line"
+  "a record named in a sentence under needs|## Needs^see PSN-A1B2 for mine||line 3: words that name a saved record. No record is read for words like these."
+  "a record named in another record|# Rowan|# Rowan^see psn-a1b2 too|line 2: words that name another saved record. No record is read for words like these, and nothing here joins the two. Whatever else"
+  "a category alone|## Needs^- **Category:** Dietary-health^- **Specific:**^^- **Category:** Rest^- **Specific:** a lift||line 3: a need is begun there, and nothing after Specific says what it is."
+  "a category alone, the last|## Needs^- **Category:** Rest^- **Specific:** a lift^^- **Category:** Dietary-health||line 6: a need is begun there"
+  "a need with no category|## Needs^- **Category:**^- **Specific:** a lift||"
+  "needs in order|## Needs^- **Specific:** a lift^- **Category:** Rest^- **Specific:** no nuts||"
+  "a second title in a form|# Rowan^## Where you stay^- **Rooming:** alone^# Leo^## Needs^- **Category:** Rest^- **Specific:** a lift||line 4: a second title, or one below a heading. What was handed on from below it went on as this person's own. If the title names somebody else, move all of that to that person's file. If not, take the title out."
+  "a second title in a record|# Rowan|# Rowan^# Leo|people/psn-1a2b.md^  line 2: a second title, or one below a heading."
+  "words in the brackets of a label, off its own heading|## Where you stay^- **Specific (two pens):**||line 3: a question of the form that is not under its own heading. Put it back there. That heading has to begin with the words it has in the blank form, templates/traveler-intake.template.md."
+  "the form's own help line, its marks lost|# Rowan^> person: psn-<your token> — so this trip picks up the answers|# Rowan|travelers/rowan.md^  line 5: free text, or not on the line of any question."
+  "the same, and no saved record|# Rowan^> person: psn-<your token> — so this trip picks up the answers||travelers/rowan.md^  line 2: free text, or not on the line of any question."
+  "a record with another name|# Rowan|# Leo|travelers/rowan.md and people/psn-1a2b.md^  The form names that saved record, and the names on the two are not the same."
+  "a record of the same family|# Rowan Elm|# Leo Elm|the names on the two are not the same"
+  "a form with no name, by its file|# |# Leo|the names on the two are not the same"
+  "the same name|# Rowan|# rowan|" "a longer name|# Rowan|# Rowan J. Elm|" "a shorter one|# Your Travel Profile — Rowan Elm|# Elm|" "a record with no name|# Rowan|# |"
+)
+# <what> | <under Needs in the merged record, @ for the blank form> | <in the one it was merged into, - where there is none> | <1 where a need of the first is to be told, 2 where a line held back on it is>
+PAT_STUBS=(
+  'a need the other lacks|- **Category:** Rest^- **Specific:** a lift|- **Category:** Rest^- **Specific:** no nuts|1' 'a need the other has not begun|- **Category:** Rest^- **Specific:** a lift||1'
+  'the same need|- **Category:** Rest^- **Specific:** A lift.|* Specific: a lift^* Category: rest|0' 'none|- none|- **Category:** Rest^- **Specific:** a lift|0' 'nothing||- **Category:** Rest^- **Specific:** a lift|0'
+  'a line held back|- **Category:** Rest^- **Specific:** a lift^- no stairs|- **Category:** Rest^- **Specific:** a lift|2' 'a line held back, and nothing where it was merged into|- no stairs|-|2' 'the blank form|@||0'
+)
+pat_pa21() {
+  local s what form rec want n=0 bad="" got
+  for s in "${PAT_WHOSE[@]}"; do
+    IFS='|' read -r what form rec want <<<"$s"; n=$((n + 1)); pat_trip "whose-$n"
+    case "$form" in '# '*) ;; *) form="# Rowan^$form" ;; esac
+    { [ -z "$rec" ] || printf '%s\n' '---' 'person: psn-1a2b' '---'; tr '^' '\n' <<<"$form"; } > "$PAT_D/trips/t/travelers/rowan.md"
+    [ -z "$rec" ] || printf '%s\n' "${rec//^/$'\n'}" '## Needs' '- **Category:** Rest' '- **Specific:** a lift' > "$PAT_D/people/psn-1a2b.md"
+    pat_run 2>/dev/null
+    want="$(tr '^' '\n' <<<"$want")"
+    if [ -z "$want" ]; then
+      case "$PAT_ERR" in 'Nothing was held back, in 1 traveller form(s) and '[01]' person record(s).') ;; *) bad="$bad [$what: something is said of it: $(tr '\n' ' ' <<<"$PAT_ERR")]" ;; esac
+    else
+      case "$PAT_ERR" in *"$want"*) ;; *) bad="$bad [$what: not told]" ;; esac
+      case "$PAT_ERR" in 'Nothing was held back'*|'Only answers that planning'*) bad="$bad [$what: told under a first sentence that says that nothing is]" ;; esac
+      case "$what$PAT_ERR" in 'a second title'*'you can leave it'*) bad="$bad [$what: said to be nothing to act on]" ;; esac
+    fi
+    case "$form|$rec" in *'a lift'*|*'|'?*) case "$PAT_OUT" in *'a lift'*) ;; *) bad="$bad [$what: the need itself is gone]" ;; esac ;; esac
+    case "$what|$PAT_OUT" in *'nothing handed on'*'|'*$'\n## '*) bad="$bad [$what: an answer was handed on, so the case shows nothing]" ;; esac
+    case "$PAT_ERR" in *'a lift'*|*Leo*|*'two pens'*) bad="$bad [$what: what a line says is on the screen]" ;; esac
+  done
+  for s in "${PAT_STUBS[@]}"; do
+    IFS='|' read -r what form rec want <<<"$s"; n=$((n + 1)); pat_trip "stub-$n"
+    printf '%s\n' '---' 'person: psn-1a2b' '---' '# Rowan' > "$PAT_D/trips/t/travelers/rowan.md"
+    { printf '%s\n' '---' 'merged-into: psn-3c4d' '---' '# Rowan' '## Needs'; tr '^' '\n' <<<"$form"; } > "$PAT_D/people/psn-1a2b.md"
+    [ "$form" != @ ] || LC_ALL=C awk '{ print } NR == 1 { print "merged-into: psn-3c4d" }' "$ROOT/templates/person-intake.template.md" > "$PAT_D/people/psn-1a2b.md"
+    [ "$rec" = - ] || { printf '%s\n' '# Rowan' '## Needs'; tr '^' '\n' <<<"$rec"; } > "$PAT_D/people/psn-3c4d.md"
+    pat_run 2>/dev/null
+    got=0; case "$PAT_ERR" in *$'\n''people/psn-1a2b.md'$'\n''  This record was merged into people/psn-3c4d.md, and only that one is handed on. Under Needs this one still has something'*) got=1 ;; esac
+    case "$PAT_ERR" in *$'\n''people/psn-1a2b.md'$'\n''  line '[0-9]*': held back, on a record that was merged into another, so nothing of it is handed on. If it still holds, write it in that other record'*) got=$((got + 2)) ;; esac
+    case "$got$PAT_ERR" in [12]'Nothing was held back'*|*stairs*) bad="$bad [a merged record, $what: the first sentence says that nothing was held back, or what a line says is on the screen]" ;; esac
+    [ "$got" = "$want" ] || bad="$bad [a merged record, $what: named $got, not $want]"
+  done
+  n=$((n + 1)); pat_trip whose-two
+  for s in ash:psn-1a2b birch:psn-3c4d oak:psn-1a2b; do printf '%s\n' '---' "person: ${s#*:}" '---' '# Rowan' > "$PAT_D/trips/t/travelers/${s%:*}.md"; done
+  for s in psn-1a2b psn-3c4d; do printf '%s\n' '# Rowan' '## Needs' '- **Category:** Rest' '- **Specific:** a lift' > "$PAT_D/people/$s.md"; done
+  pat_run 2>/dev/null
+  case "$PAT_ERR" in *$'\n''travelers/ash.md, travelers/oak.md'$'\n''  These forms name one saved record, people/psn-1a2b.md, and the answers handed on from it, any needs among them, went on for each of them. A record is one person'"'"'s: /trip-record link shows whose it is and puts the others right.'*) ;; *) bad="$bad [two forms that name one record: not told]" ;; esac
+  case "$PAT_ERR" in *birch*) bad="$bad [a form that names a record of its own is named with them]" ;; esac
+  got="$(grep -c -F -e '- **Specific:** a lift' <<<"$PAT_OUT")"; [ "$got" -eq 3 ] || bad="$bad [two forms that name one record: the need was handed on $got time(s), not 3]"
+  n=$((n + 1)); pat_trip whose-lost
+  printf '%s\n' '---' 'person: psn-1a2b' '---' '# Rowan' > "$PAT_D/trips/t/travelers/rowan.md"
+  pat_run 2>/dev/null
+  [ "$PAT_ERR" = "Not all of it is in order. What follows says where.
+travelers/rowan.md
+  The person record it names was not read, because there is no people/psn-1a2b.md. That person's lasting answers, any needs among them, are unknown to planning, not absent. Put that right and run this again." ] || bad="$bad [a record that is not there: not told as written out]"
+  if [ "$n" -ne 43 ]; then
+    FAIL "PA21: $n case(s) were tried, expected exactly 43"
+  elif [ -n "$bad" ]; then
+    FAIL "PA21: whose an answer is, or what a need is, is not said where it may be wrong, or is said where nothing is:$bad"
+  else
+    PASS "PA21: each of 33 cases is said by its place, and by none of its words, and never under a first sentence that says that nothing was held back: words that say whose the needs are, four of them where nothing was handed on and nothing is said to have been, a form in headings of its own, a record that is not there, a second title, a detail under a need, words in the brackets of a label off its heading, a record named in a sentence of a form or of another record, a need that is a category alone, a record with another name than the form's, one record that two forms name, and a need or a held line left on a merged record; the form's own line on saved records, its marks lost, names none; of the 10 cases like them that are in order nothing is said; and every need is handed on"
+  fi
+}
+if [ "$PAT_LOADED" -eq 1 ]; then
+  pat_pa21; PAT_IN=pa_place_file; pat_fault PA21-NEED 'print "p\t" begun' 'begun = 0' pat_pa21
+  PAT_IN=pa_remedy; pat_fault PA21-NOTHING 'What was handed on from under it went on' 'What stands under it was handed on' pat_pa21
+  pat_fault PA21-BESIDE 'What was handed on beside it went on' 'Any need beside it was handed on' pat_pa21
+  PAT_IN=pa_take; pat_fault PA21-FORM 'No answer beside the name was handed on from here' 'No answer beside the name and the passport could be placed' pat_pa21
+  PAT_IN=pa_record; pat_fault PA21-LOST 'lasting answers, any needs among them, are' 'lasting answers, needs among them, are' pat_pa21
+  PAT_IN=pa_place_trip; pat_fault PA21-ONE 'and the answers handed on from it, any needs among them, went on' 'and its answers, needs among them, were handed on' pat_pa21
+  pat_fault PA21-TWO 'n[o[i]] > 1' 'n[o[i]] > 9' pat_pa21; PAT_IN=""
+  md_flips pa_same_name PA21 pat_pa21; md_flips pa_lacks PA21 pat_pa21
+fi
+
+if [ "$PAT_LOADED" -eq 1 ]; then
+  PAT_D="$PAT_FX/exact"; md_flips pa_place_file 'PA2' pat_pa2
+  PAT_IN=pa_place_trip; pat_fault PA2-KEPT 'A need in a few words' 'It reads as a plain answer, but a need in a few words' pat_pa2; PAT_IN=""
+  PAT_D="$PAT_FX/older"; md_flips pa_model_read 'PA11' pat_pa11
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
@@ -39224,36 +41757,48 @@ else
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
-# Group OP — the operator-provided-only entry: named before a rebuild drops it, and read as
-# unknown downstream (#2073).
+# Group OP — the operator-provided-only entry, a stand-in: kept on every rebuild and returned
+# before the write (#2073, #2725), and a missing profile read as unknown downstream.
 #
 # A traveller with no profile whose needs the operator relayed is held in the traveller model as
-# an entry marked `[OPERATOR-PROVIDED]` alone, and a rebuild drops it: nothing else holds what the
-# operator gave. reference/adr/ADR-049-what-a-rebuild-owes.md Decisions 1–2 decide that such an
-# entry is named before the write. This group grades what a tree of files can show of that:
+# an entry marked `[OPERATOR-PROVIDED]` alone, and nothing else holds what the operator gave.
+# reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md decides that a rebuild keeps a need until
+# the operator ends it or the traveller states the same one, and a desire until the operator does or
+# the traveller states one of their own, and says what it kept and what it ended. This group grades what a tree of files can show of that:
 #
-#   OP1   the reconciler's prompt states the obligation — name each such entry it drops, before
-#         its write, citing ADR-049 — and names the entry by its heading's name, its token, or its
-#         place, never its heading, with each need and desire it held; it excludes an entry the
-#         pass writes again from operator input, and bounds the stand-in by the roster and the mark;
-#         each anchor exactly once, whitespace folded; and the naming's opening clause and the
-#         stand-in's bound each exactly once in § *Missing or blank profile*, the section its
-#         citers name, with a move control, and a planted control on where that section ends.
+#   OP1   the reconciler's prompt states the rule — keep each stand-in on every pass, change one only
+#         on what it lists, return each before its write, citing ADR-069 — and names the entry by its
+#         heading's name, its token, or its place, never its heading, with each need and desire it
+#         held; it bounds the stand-in by the marks; each anchor exactly once, whitespace folded; and
+#         the rule's opening clause, its bound and the return's opening clause each exactly once in
+#         § *Missing or blank profile*, the section its citers name, with a move control, and a
+#         planted control on where that section ends.
 #   OP0   the verbs that dispatch the reconciler, found by a test with no verb name in it, and
 #         failing closed: a region that names the reconciler is admitted, or declares that it
 #         dispatches no agent, or is red; and each admitted verb's declared read of the model says
 #         what it is for, by its own words or by citing a verb whose line has them.
 #   OP-F  every admitted verb runs only on an active trip.
-#   OP2   every admitted verb renders the naming, by its own text — carrying the needs and how to
-#         keep them — or by a citation it resolves.
+#   OP2   every admitted verb renders the return, by its own text — carrying what the stand-in holds
+#         and what changes it, and that nothing needs restating — or by a citation it resolves.
 #   OP3   every admitted verb carries the operator's stand-in, bounded by the roster and the mark.
 #   OP4   the hub and the validator each hold exactly one sentence saying a `PROFILE MISSING`
 #         traveller's needs are unknown, never "no constraints", and in it what each then does.
-#   OP5   reference/data-architecture.md § 6's C12 note carries the ADR-049 citation in the same
-#         sentence as the drop it records.
-#   OP-U1 regression pin: the `[THIRD-PARTY]` carry-forward bullet and the drop sentence stand,
-#         exactly once each — the drop sentence is what keeps this release a naming and never a
-#         carry-forward path (ADR-049's "name, not preserve" branch).
+#   OP5   reference/data-architecture.md § 6's C12 note cites ADR-069 in the same sentence as the
+#         keeping it records.
+#   OP6   the card's case and the cases beside it: a rebuild run about one traveller keeps another's
+#         stand-in, and each case that ends one or keeps one has its clause, in the reconciler or in
+#         the verb that carries it. The rule is read off those sentences and applied to a stand-in on
+#         a tracked fixture; the old drop sentences stand nowhere, and planted back they turn the
+#         card's case to a drop.
+#   OP7   nothing else is said of a stand-in: every sentence that names one, in the reconciler, the
+#         rebuild's steps, the two verbs' files, the hub and the validator, and every sentence of the
+#         rule's own paragraphs, is one that was read against ADR-069 and registered by its number. A
+#         sentence added, changed or lost is red. OP7-RULE, OP7-HUB and OP7-VAL pin the rule's opening
+#         sentence to its full stop, and the clause by which the hub and the validator each read one.
+#   OP8   the six places that say in one sentence how long a stand-in lasts say both halves of it: a
+#         need ends on the operator's word alone, and the same need, once the traveller states it,
+#         stands as theirs. None of them says that a traveller's answer ends one.
+#   OP-U1 regression pin: the `[THIRD-PARTY]` carry-forward bullet stands, exactly once.
 #   OP-U2 regression pin: the `PROFILE MISSING` marker sentence and the flagged-gap marker stand,
 #         exactly once each.
 #
@@ -39271,7 +41816,7 @@ fi
 # file or a here-string; nothing is piped into a reader that can stop early (group PF).
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
-echo "── Group OP — the operator-provided-only entry: named before a rebuild drops it, read as unknown downstream."
+echo "── Group OP — the operator-provided-only entry: kept on every rebuild and returned before the write; a missing profile read as unknown downstream."
 
 OP_ENR="$ROOT/agents/00-enrichment.md"
 OP_HUB="$ROOT/agents/05-hub-planner.md"
@@ -39389,15 +41934,11 @@ op_pins() {
   fi
 }
 
-# ── OP1 — the reconciler states the obligation (ADR-049 Decisions 1–2). Dev Testing F-02: the
-# naming carries each need and desire the entry held. Dev Testing F-05: an entry this pass writes
-# again from operator input is not one it drops, which keeps #2073's criteria 2 and 4 apart.
-# Dev Testing F-01: the stand-in § *Missing or blank profile* admits is bounded by the mark as well
-# as by the roster, the third of PR-1's three homes. The anchor carries that section's own words
-# for the stand-in, but words that refer back to "the stand-in above" read as well below the
-# section as in it, so they do not hold it there (Dev Testing F-18). The section limb does: the
-# texts that cite § *Missing or blank profile* for the naming send a reader to that section, so
-# the naming paragraph's opening clause and the stand-in's bound must each stand exactly once in
+# ── OP1 — the reconciler states the rule (ADR-069). Dev Testing F-02: the return carries each need
+# and desire the entry held. Dev Testing F-01: a stand-in is bounded by the marks its heading
+# carries, the third of PR-1's three homes. The section limb holds the rule where its citers look:
+# the texts that cite § *Missing or blank profile* send a reader to that section, so the rule's
+# opening clause, its bound and the return's opening clause must each stand exactly once in
 # it, read by op_sec from its heading to the next heading of the same or a higher level. MUST-FIRE:
 # each, its paragraph moved into the next section in a copy, drops the section's count by exactly
 # 1 while the file's stays as it was — which a reader of the whole file would not show. The
@@ -39408,8 +41949,9 @@ op_pins() {
 # closed.
 OP1_SECH='### Missing or blank profile'
 OP1_SECP=(
-  'Name each one you drop, before you write'
-  'as the stand-in above for a traveller the roster names whose entry does not carry `[THIRD-PARTY]`'
+  'A stand-in is kept on every pass, whoever the run is about'
+  'under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`'
+  'return in your reply each stand-in you keep or end'
 )
 OP1_T=""; [ -r "$OP_ENR" ] && OP1_T="$(cat "$OP_ENR")"
 OP1_FLAT="$(op_fold "$OP1_T")"
@@ -39442,25 +41984,27 @@ OP_PINS_XBAD=""; OP_PINS_XMISS=""
 [ "$OP1_SBAD" -eq 0 ] || OP_PINS_XBAD="$OP1_SBAD of the ${#OP1_SECP[@]} section anchor(s) present, its paragraph moved into the next section in a copy, did not drop § *Missing or blank profile*'s count by exactly 1 with the file's left as it was"
 [ -z "$OP1_PBAD" ] || OP_PINS_XBAD="${OP_PINS_XBAD:+$OP_PINS_XBAD; and }$OP1_PBAD"
 [ "$OP1_SOK" -eq "${#OP1_SECP[@]}" ] || OP_PINS_XMISS="$OP1_SOK of the ${#OP1_SECP[@]} section anchor(s) stand exactly once in § *Missing or blank profile*, read from its heading to the next of the same or a higher level (${#OP1_SEC} folded byte(s)); each listed with its count:$OP1_SMISS"
-OP_PINS_XSAY="and in § *Missing or blank profile*, read from its heading to the next of the same or a higher level, the naming's opening clause and the stand-in's \`[THIRD-PARTY]\` bound — ${#OP1_SECP[@]} section anchor(s) — stand exactly once each, and each, its paragraph moved into the next section in a copy, drops the section's count by 1 and leaves the file's as it was"
-OP_PINS_XSAY="$OP_PINS_XSAY; and the section ends where the document renders its end: the text with its code sample's \`  ## [Name]\` de-indented reads it as ${#OP1_PSEC} folded byte(s) against ${#OP1_SEC}, and moves the naming's paragraph nowhere"
-op_pins 'OP1' 'the reconciler names each `[OPERATOR-PROVIDED]`-only entry its rebuild drops, before its write' "$OP_ENR" \
-  'Name each one you drop, before you write' \
-  '`reference/adr/ADR-049-what-a-rebuild-owes.md` Decisions 1–2' \
-  'A pass that drops none, or that stops or declines its write, names none' \
-  'and to name each `[OPERATOR-PROVIDED]`-only entry the rebuild drops' \
+OP_PINS_XSAY="and in § *Missing or blank profile*, read from its heading to the next of the same or a higher level, the rule's opening clause, the stand-in's \`[THIRD-PARTY]\` bound and the return's opening clause — ${#OP1_SECP[@]} section anchor(s) — stand exactly once each, and each, its paragraph moved into the next section in a copy, drops the section's count by 1 and leaves the file's as it was"
+OP_PINS_XSAY="$OP_PINS_XSAY; and the section ends where the document renders its end: the text with its code sample's \`  ## [Name]\` de-indented reads it as ${#OP1_PSEC} folded byte(s) against ${#OP1_SEC}, and moves the rule's paragraph nowhere"
+op_pins 'OP1' 'the reconciler keeps each stand-in on every rebuild, and returns it before its write' "$OP_ENR" \
+  'A stand-in is kept on every pass, whoever the run is about' \
+  '`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`' \
+  'under a heading carrying `[OPERATOR-PROVIDED]` and not `[THIRD-PARTY]`' \
+  'Only what follows changes one' \
+  'write nothing, show each such entry as below, and ask' \
+  'to compare it with this run'"'"'s answers and to carry forward the `[THIRD-PARTY]` entry, which has **no source file by design**, and each stand-in' \
+  'or the model you are about to replace holds them' \
+  'return in your reply each stand-in you keep or end' \
   'with the entries § *Missing or blank profile* has you name' \
   'never its heading' \
-  'a verb whose every run dispatches this role' \
   'each need and desire it held' \
-  'writes again from operator input' \
-  'as the stand-in above for a traveller the roster names whose entry does not carry `[THIRD-PARTY]`'
+  'Return the same for a `[THIRD-PARTY]` need this run ends, or whose person has now filed, and for an unmarked entry whose traveller has no file' \
+  'says that the publish guard no longer looks for it as it looked for that entry'"'"'s'
 OP_PINS_XBAD=""; OP_PINS_XMISS=""; OP_PINS_XSAY=""
 
-# ── OP-U1 and OP-U2 — regression pins of text this release must leave standing.
-op_pins 'OP-U1' 'the `[THIRD-PARTY]` carry-forward bullet and the drop sentence stand, so no carry-forward path is added' "$OP_ENR" \
-  'Carried forward across a reconcile — preserved, not re-derived.' \
-  'is still **not** carried forward and is still dropped by regeneration; composition adds no carry-forward path for it either.'
+# ── OP-U1 and OP-U2 — regression pins of text a change to this rule must leave standing.
+op_pins 'OP-U1' 'the `[THIRD-PARTY]` carry-forward bullet stands' "$OP_ENR" \
+  'Carried forward across a reconcile — preserved, not re-derived.'
 op_pins 'OP-U2' 'the `PROFILE MISSING` marker sentence and the flagged-gap marker stand' "$OP_ENR" \
   'A `PROFILE MISSING` marker means *unknown*, not *no needs*' \
   'PROFILE MISSING — needs and desires unknown; this traveler is not yet'
@@ -39525,15 +42069,15 @@ else
   PASS "OP4: the hub and the validator each hold exactly one sentence saying a \`PROFILE MISSING\` traveller's needs are unknown, never \"no constraints\", and saying what each does then — the hub never confirms a need of theirs as honored, the validator never counts them compliant and raises a Warning ($OP4_OPN operative clauses, each in that sentence) — the sentence reader finds the traveller model named in both files and reads a planted \`$OP_SPLIT\` as 3 sentences, and each qualifying sentence, and each operative clause inside it, stripped from a copy, drops its count by exactly 1"
 fi
 
-# ── OP5 — the C12 note cites the obligation in the sentence that records the drop. The same
+# ── OP5 — the C12 note cites the rule in the sentence that records the keeping. The same
 # count-free split control as OP4's (Dev Testing F-04): a same-sentence test read by a reader that
 # never splits is a same-file test.
-OP5_DROP='**drops** the `operator-provided-only` entry'
-OP5_CITE='`reference/adr/ADR-049-what-a-rebuild-owes.md` Decisions 1–2'
+OP5_KEEP='**keeps** the needs and desires of the `operator-provided-only` entry'
+OP5_CITE='`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`'
 OP5_T=""; [ -r "$OP_DA" ] && OP5_T="$(cat "$OP_DA")"
-OP5_ND="$(op_nsent "$OP5_T" "$OP5_DROP")"
-OP5_N="$(op_nsent "$OP5_T" "$OP5_DROP" "$OP5_CITE")"
-OP5_X="$(op_nsent "$(er_sub1 "$(op_fold "$OP5_T")" "$OP5_CITE" '')" "$OP5_DROP" "$OP5_CITE")"
+OP5_ND="$(op_nsent "$OP5_T" "$OP5_KEEP")"
+OP5_N="$(op_nsent "$OP5_T" "$OP5_KEEP" "$OP5_CITE")"
+OP5_X="$(op_nsent "$(er_sub1 "$(op_fold "$OP5_T")" "$OP5_CITE" '')" "$OP5_KEEP" "$OP5_CITE")"
 OP5_SPL="$(op_nsent "$OP5_T
 $OP_SPLIT" 'zz-split-')"
 if [ "${#OP5_T}" -lt 1000 ]; then
@@ -39541,13 +42085,13 @@ if [ "${#OP5_T}" -lt 1000 ]; then
 elif [ "$OP5_SPL" -ne 3 ]; then
   FAIL "OP5: BROKEN PROBE — a planted \`$OP_SPLIT\`, added to a copy of reference/data-architecture.md, read as $OP5_SPL sentence(s) (must be 3), so the reader does not split by the pinned rule and a same-sentence count below would be a same-file count"
 elif [ "$OP5_ND" -ne 1 ]; then
-  FAIL "OP5: BROKEN PROBE — the sentence reader found the C12 note's drop sentence $OP5_ND time(s) (must be exactly 1), so the same-sentence test has no one sentence to read"
+  FAIL "OP5: the C12 note does not say that a rebuild keeps the \`operator-provided-only\` entry's needs and desires — the sentence stands $OP5_ND time(s) (must be exactly 1), so the same-sentence test has no one sentence to read"
 elif [ "$OP5_N" -ge 1 ] && [ "$OP5_X" -ne $((OP5_N - 1)) ]; then
   FAIL "OP5: BROKEN PROBE — the citation stripped from a copy left $OP5_X qualifying sentence(s) against $OP5_N (must be one fewer)"
 elif [ "$OP5_N" -ne 1 ]; then
-  FAIL "OP5: the C12 note records that a rebuild drops the \`operator-provided-only\` entry and does not cite the obligation in that sentence — $OP5_N sentence(s) carry both the drop and \"$OP5_CITE\" (must be exactly 1)"
+  FAIL "OP5: the C12 note records that a rebuild keeps the \`operator-provided-only\` entry and does not cite the rule in that sentence — $OP5_N sentence(s) carry both the keeping and \"$OP5_CITE\" (must be exactly 1)"
 else
-  PASS "OP5: the C12 note's drop sentence cites \"$OP5_CITE\" in the same sentence, under the pinned split; the citation stripped from a copy leaves 0, and the reader reads a planted \`$OP_SPLIT\` as 3 sentences"
+  PASS "OP5: the C12 note's keeping sentence cites \"$OP5_CITE\" in the same sentence, under the pinned split; the citation stripped from a copy leaves 0, and the reader reads a planted \`$OP_SPLIT\` as 3 sentences"
 fi
 
 # ── OP0 — the verbs that dispatch the reconciler, found by a test and failing closed (#2073
@@ -39645,8 +42189,8 @@ OP0_BZZ="$(op0_list "$OP0_BR" red)"
 # The declared read's purpose (Dev Testing F-06). #2073's criterion 1 makes the read that finds
 # the entry the reconciler's declared read of the model it replaces, on the verb's `**Reads:**`
 # line. In each admitted region the sentence, under the pinned split, that carries P2's phrase must
-# say what the read is for: OWN where it names "the `[OPERATOR-PROVIDED]`-only entry it names" or
-# "… it drops"; CITE where it reads "about to replace, read for the reason `<verb>`'s line gives"
+# say what the read is for: OWN where it says "each stand-in it carries forward" or "carries each
+# stand-in forward"; CITE where it reads "about to replace, read for the reason `<verb>`'s line gives"
 # and that verb is OWN; UNRESOLVED where the verb it cites is not OWN; MISSING otherwise. The cited
 # verb is read from the sentence, so no verb is named here either. MUST-FIRE CONTROLS on an
 # in-memory copy of the regions: (d) the purpose stripped from the first OWN region another cites,
@@ -39664,7 +42208,7 @@ op_rdecl() {   # op_rdecl <stream> [<verb> <text>] -> <verb>\t<OWN|CITE|UNRESOLV
       k = sents(b, S)
       for (i = 1; i <= k; i++) {
         if (!index(S[i], "the model it is about to replace")) continue
-        if (index(S[i], "the `[OPERATOR-PROVIDED]`-only entry it names") || index(S[i], "the `[OPERATOR-PROVIDED]`-only entry it drops")) own = 1
+        if (index(S[i], "each stand-in it carries forward") || index(S[i], "carries each stand-in forward")) own = 1
         p = index(S[i], pre)
         if (p && tg == "") { r = substr(S[i], p + length(pre)); q = index(r, "`"); if (q > 1 && index(r, "`'"'"'s line gives") == q) tg = substr(r, 1, q - 1) }
       }
@@ -39697,7 +42241,7 @@ OP0_DT="$(LC_ALL=C awk -F'\t' '$2 == "CITE" { print $3; exit }' <<<"$OP0_RD")"
 OP0_DOK=0; OP0_DGOT="not run"
 if [ -n "$OP0_DT" ]; then
   OP0_DCN="$(LC_ALL=C awk -F'\t' -v t="$OP0_DT" '$2 == "CITE" && $3 == t { n++ } END { print n + 0 }' <<<"$OP0_RD")"
-  for op_rt in 'the `[OPERATOR-PROVIDED]`-only entry it names' 'the `[OPERATOR-PROVIDED]`-only entry it drops'; do
+  for op_rt in 'each stand-in it carries forward' 'carries each stand-in forward'; do
     op_y="$(op_rdecl "$OP0_RS" "$OP0_DT" "$op_rt")"
     [ "$(LC_ALL=C awk -F'\t' '$2 == "LANDED" { print $3 }' <<<"$op_y")" = 1 ] && break
   done
@@ -39726,7 +42270,7 @@ elif [ "$OP0_AMUT" -ne 0 ] || [ "${OP0_AP1:-0}" -ne $((OP0_FP1 - 1)) ] || [ "${O
 elif [ "${OP0_NA:-0}" -lt 1 ] || [ "${OP0_NRED:-1}" -ne 0 ] || [ "${OP0_DIS:-1}" -ne 0 ]; then
   FAIL "OP0: the dispatching verbs are not all found by the test — over $OP0_NR region(s), $OP0_NC candidate(s): admitted ${OP0_NA:-0} ($(op0_list "$OP0_R" admitted)), declaring $OP0_ND ($(op0_list "$OP0_R" declares)), red $OP0_NRED ($(op0_list "$OP0_R" red)); P1 $OP0_P1, P2 $OP0_P2, disagreements $OP0_DIS. A region that runs the reconciler must declare the read on its Reads line and name the role on its Dispatches line, or say it dispatches no agent"
 elif [ "$OP0_RN" -ne "$OP0_NA" ] || [ "$OP0_RMISS" -ne 0 ] || [ "$OP0_RUNR" -ne 0 ]; then
-  FAIL "OP0: not every dispatching verb's declared read of the model says what it is for — of the $OP0_NA admitted, $OP0_RN read: OWN $(op_rn "$OP0_RD" OWN) ($(op_rl "$OP0_RD" OWN)), CITE $OP0_RCITE ($(op_rl "$OP0_RD" CITE)), MISSING $OP0_RMISS ($(op_rl "$OP0_RD" MISSING)), UNRESOLVED $OP0_RUNR ($(op_rl "$OP0_RD" UNRESOLVED)). The sentence carrying \"the model it is about to replace\" must name the \`[OPERATOR-PROVIDED]\`-only entry the read finds, or cite a verb whose line does"
+  FAIL "OP0: not every dispatching verb's declared read of the model says what it is for — of the $OP0_NA admitted, $OP0_RN read: OWN $(op_rn "$OP0_RD" OWN) ($(op_rl "$OP0_RD" OWN)), CITE $OP0_RCITE ($(op_rl "$OP0_RD" CITE)), MISSING $OP0_RMISS ($(op_rl "$OP0_RD" MISSING)), UNRESOLVED $OP0_RUNR ($(op_rl "$OP0_RD" UNRESOLVED)). The sentence carrying \"the model it is about to replace\" must say that the read carries each stand-in forward, or cite a verb whose line does"
 elif [ "$OP0_DOK" -ne 1 ] || [ "$OP0_EOK" -ne 1 ]; then
   FAIL "OP0: BROKEN PROBE — the declared read's purpose stripped from a copy of § \`${OP0_DT:-<none>}\` read '$OP0_DGOT' (must be that region MISSING, every region citing it UNRESOLVED, and nothing else), and the citation stripped from a copy of § \`${OP0_ET:-<none>}\` read '$OP0_EGOT' (must be that one region MISSING, and nothing else). Until each fires, the declared-read verdict is the instrument's"
 else
@@ -39778,11 +42322,12 @@ fi
 # The verdict is a conjunction at top level: admitted ≥ 1, OWN ≥ 1, no NEITHER, no UNRESOLVED; and
 # each OWN region says, in the sentence that carries "where it names none", that it renders
 # nothing then (criterion 4), and, in the sentence that carries "In a run nobody can answer", that
-# the naming adds no stop (ADR-049 Decision 4) — OP2_OWNS below, each a sentence test under the
+# the return adds no stop (ADR-049 Decision 4) — OP2_OWNS below, each a sentence test under the
 # pinned split, held where at least one sentence carries the condition and every such sentence
-# carries what follows (Dev Testing F-19) — and carries the naming's content (Dev Testing F-02 and
-# F-07): the needs and desires the entry held, how to keep them, and that restating them keeps the
-# entry in each run that rebuilds the model, until the traveller files — OP2_OWNP below.
+# carries what follows (Dev Testing F-19) — and carries the return's content (Dev Testing F-02 and
+# F-07): what the stand-in holds and what ended it, what changes one, that a question wrote
+# nothing, that the dispatch carries a correction and a taking back, and that nothing needs
+# restating — OP2_OWNP below.
 # op_classify is registered with md_flips.
 # MUST-FIRE CONTROLS, each on an in-memory copy of the regions: the naming stripped from the first
 # OWN region that another region cites turns it NEITHER and every region citing it UNRESOLVED;
@@ -39790,7 +42335,7 @@ fi
 # region NEITHER and no other; each OP2_OWNP phrase stripped from a copy of the first OWN region
 # drops its count there by exactly 1; and each phrase of each OP2_OWNS limb, stripped from inside
 # the first sentence of that copy carrying both, drops the count of such sentences by exactly 1.
-OP_NAMING='It returns as well each `[OPERATOR-PROVIDED]`-only entry its rebuild of'
+OP_NAMING='It returns as well each stand-in its rebuild of'
 OP_SIHEAD="**The dispatch carries the operator's stand-in:**"
 OP_SIBOUND='whose entry does not carry `[THIRD-PARTY]`'
 op_stream() {   # op_stream <root> -> one line per admitted region: <verb>\t<folded body>
@@ -39840,9 +42385,12 @@ OP_REV=(
 )
 # The naming's content, which each OWN region carries (Dev Testing F-02, F-07): <limb>|<phrase>.
 OP2_OWNP=(
-  'needs|the needs and desires the entry held'
-  'how-to-keep|how to keep them'
-  'each-run|in each run that rebuilds the model, until the traveller files'
+  'content|with what it holds and what ended it'
+  'changing|what changes one'
+  'asking|Where the reconciler asks which row an entry is, it has written nothing'
+  'taking-back|states, corrects or takes back in this run'
+  'no-restating|A stand-in needs no restating, but for what the first rebuild of an older model names as not kept: a rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'guard|with what the publish guard no longer does for a need whose person has now filed'
 )
 # The two sentence limbs each OWN region carries (Dev Testing F-19): <limb>|<the condition the
 # sentence carries>|<what that sentence then says>. "nothing" is what both render homes say at the
@@ -39907,11 +42455,11 @@ op2_assert() {   # op2_assert <root> — exactly one verdict
   if [ "$na" -lt 1 ] || [ -z "$cl" ]; then
     FAIL "OP2: measured nothing — OP0 admitted $na verb(s) and the classifier returned $(LC_ALL=C awk 'NF { n++ } END { print n + 0 }' <<<"$cl") line(s). A render check over no dispatching verb proves nothing"
   elif [ "$no" -lt 1 ] || [ "$nn" -ne 0 ] || [ "$nu" -ne 0 ] || [ -n "$ownbad" ]; then
-    FAIL "OP2: not every verb that dispatches the reconciler renders the naming — of $na admitted: OWN $no ($(op_cls "$cl" OWN)), CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), NEITHER $nn ($(op_cls "$cl" NEITHER)), UNRESOLVED $nu ($(op_cls "$cl" UNRESOLVED)); OWN regions missing a clause the naming owes (names-none, no-stop, needs, how-to-keep, each-run):${ownbad:- none}. Each must carry the naming, its content and the stand-in, or cite one that does in a sentence carrying the obligation's own words"
+    FAIL "OP2: not every verb that dispatches the reconciler renders the naming — of $na admitted: OWN $no ($(op_cls "$cl" OWN)), CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), NEITHER $nn ($(op_cls "$cl" NEITHER)), UNRESOLVED $nu ($(op_cls "$cl" UNRESOLVED)); OWN regions missing a clause the return owes (names-none, no-stop, content, changing, asking, taking-back, no-restating, guard):${ownbad:- none}. Each must carry the naming, its content and the stand-in, or cite one that does in a sentence carrying the obligation's own words"
   elif [ "$ctl_a_ok" -ne 1 ] || [ -n "$rev_bad" ] || [ -n "$ownctl" ]; then
     FAIL "OP2: BROKEN PROBE — the naming stripped from a copy of § \`${cv:-<none cited>}\` read NEITHER/UNRESOLVED '${ctl_a:-not run}' (must be that region NEITHER and every region citing it UNRESOLVED), reverting a citing region's own change alone did not turn exactly that one region NEITHER:${rev_bad:- none}, and a content phrase stripped from a copy of § \`${v1:-<no OWN region>}\`, or a sentence limb's phrase stripped from inside its sentence there, did not drop its count by exactly 1:${ownctl:- none}. Until each fires, the verdict above is the instrument's"
   else
-    PASS "OP2: every one of the $na verb(s) that dispatch the reconciler renders the naming — OWN $no ($(op_cls "$cl" OWN)), each carrying the needs and desires the entry held and how to keep them, in each run that rebuilds the model, until the traveller files, and saying, in each sentence that carries \"where it names none\", that it renders nothing then, and, in each that carries \"In a run nobody can answer\", that it adds no stop; CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), each in a sentence carrying \"did not keep\" and the stand-in. Every control fired: the naming stripped from § \`$cv\` turns it NEITHER and its citers UNRESOLVED ($ctl_a), each of the $rev_n citing changes reverted alone turns that one region NEITHER, each of the ${#OP2_OWNP[@]} content phrases stripped from a copy of § \`$v1\` drops its count by 1, and each phrase of the ${#OP2_OWNS[@]} sentence limbs, stripped from inside its sentence there, drops that sentence count by 1"
+    PASS "OP2: every one of the $na verb(s) that dispatch the reconciler renders the naming — OWN $no ($(op_cls "$cl" OWN)), each carrying what a stand-in holds, what ended it and what changes one, a question that wrote nothing, a correction and a taking back, and that nothing needs restating, and saying, in each sentence that carries \"where it names none\", that it renders nothing then, and, in each that carries \"In a run nobody can answer\", that it adds no stop; CITE $(op_ncls "$cl" CITE) ($(op_cls "$cl" CITE)), each in a sentence carrying \"did not keep\" and the stand-in. Every control fired: the naming stripped from § \`$cv\` turns it NEITHER and its citers UNRESOLVED ($ctl_a), each of the $rev_n citing changes reverted alone turns that one region NEITHER, each of the ${#OP2_OWNP[@]} content phrases stripped from a copy of § \`$v1\` drops its count by 1, and each phrase of the ${#OP2_OWNS[@]} sentence limbs, stripped from inside its sentence there, drops that sentence count by 1"
   fi
 }
 op2_assert "$ROOT"
@@ -39989,6 +42537,216 @@ op3_assert "$ROOT"
 if [ -n "$OP_ADM" ]; then
   md_flips op_classify 'OP3' op3_assert "$ROOT"
 fi
+
+# ── OP6 — a rebuild run about one traveller keeps another's stand-in (#2725), and each case that
+# ends one or keeps one has its clause. No suite can run the reconciler, so op_keep reads the rule
+# off its sentences: a case has its declared outcome where its clause stands exactly once in the
+# rule's homes — the reconciler's § *Missing or blank profile*, and § `group` and § `person` of the
+# verb file, which carry the operator's word to it — and no sentence of the old drop stands in the
+# reconciler or a dispatching verb's file; otherwise it has the other outcome. The first case is the
+# card's: the run is about someone else. It is applied to each stand-in on
+# examples/data-architecture-demo/, where Sam's needs are the operator's and Alex and Robin filed.
+# MUST-FIRE CONTROLS, each on an in-memory copy: a clause stripped flips its own case and no other;
+# each old drop sentence planted turns every kept case to ended, the card's among them.
+#   <case>|<outcome where the clause stands>|<the clause>
+OP6_CASES=(
+  'another-travellers-run|kept|A stand-in is kept on every pass, whoever the run is about'
+  'files-with-no-needs-answer|kept|A blank, an em dash, `UNKNOWN` or a file C1 flags ends nothing'
+  'files-and-their-form-replaces-the-entry|kept|A usable profile takes the mark off the heading; what still stands goes under those lines'
+  'states-another-need|kept|A need of theirs stands beside its needs'
+  'the-same-need-or-another|kept|In doubt, keep both: the same need or another, a correction or an addition'
+  'answers-none|kept|Nor does `none`, which no file you read dates: return it beside each need kept'
+  'states-a-desire|ended|A desire of theirs ends its desires'
+  'operator-adds|kept|A need they state joins the rest'
+  'operator-takes-back|ended|One goes where they take it back'
+  'recorded-as-a-party-member|kept|every stand-in need of theirs, a `## Group` line'"'"'s too, stands in that one entry, its words unchanged, under both marks'
+  'desires-of-a-party-member|ended|and nowhere else; the desires end'
+  'given-through-person-after-filing|kept|a need this run gives for them is a stand-in'
+  'never-to-file-and-files-after-all|kept|and so is each need the entry held'
+  'their-entry-is-written-afresh|kept|each need the entry held goes, its words unchanged, under a line `**Stand-in needs** `[OPERATOR-PROVIDED]`` in that one entry'
+  'files-under-a-name-that-does-not-match|kept|or one whose record cannot be read, because what it says is not the operator'"'"'s, and neither ends any'
+  'joins-no-row|kept|A stand-in whose entry joins no row stays under its heading'
+  'a-token-joins-no-entry-either|kept|write nothing, show each such entry as below, and ask'
+  'cannot-be-parsed|kept|Copy whole an entry you cannot parse'
+  'leaves-through-group|ended|or the report shows a stand-in of theirs (§ `travelers`), this verb carries the statement that they are not travelling'
+  'leaves-and-the-second-run|ended|or the person leaving is recorded there or holds a stand-in, run that reconcile once more'
+  'shown-before-the-row-goes|ended|say before the echo that each need and desire the report showed for them leaves the model with the row'
+  'row-was-a-duplicate|kept|duplicate or an error carries no such statement**: a stand-in under it stays'
+  'recorded-with-no-new-need|kept|word that they will never file is enough to run this verb'
+)
+OP6_OLD=(
+  'is still dropped by regeneration'
+  'Name each one you drop, before you write'
+  'nor replaces with a usable profile'
+  'only entry its rebuild of the model drops'
+  'which is how restating them keeps their entry'
+  'the third-party-sourced values are **dropped** in favour of the person'"'"'s own statements'
+)
+OP6_W="$ROOT/examples/data-architecture-demo/outputs/traveler-model.md"
+op_keep() {   # op_keep <folded section> <folded texts the old drop may stand in> -> <case> <kept|ended> per line
+  local c id out cl old=0 o
+  for o in "${OP6_OLD[@]}"; do old=$((old + $(op_cnt "$2" "$o"))); done
+  for c in "${OP6_CASES[@]}"; do
+    id="${c%%|*}"; cl="${c#*|}"; out="${cl%%|*}"; cl="${cl#*|}"
+    if [ "$(op_cnt "$1" "$cl")" -ne 1 ]; then
+      if [ "$out" = kept ]; then out=ended; else out=kept; fi
+    elif [ "$old" -gt 0 ]; then
+      out=ended
+    fi
+    printf '%s %s\n' "$id" "$out"
+  done
+}
+op_sipop() { LC_ALL=C awk '/^## / && index($0, "[OPERATOR-PROVIDED]") && !index($0, "[THIRD-PARTY]") { print $2 }' <<<"$1"; }
+op6_assert() {   # op6_assert <root> — exactly one verdict
+  local sec cmd all want got c id cl x o who nw bad="" stripbad="" plantbad="" oldn=0 oldw=""
+  cmd="$(cat "$1/skills/trip-record/SKILL.md" 2>/dev/null)"
+  sec="$(op_fold "$(op_sec "$(cat "$1/agents/00-enrichment.md" 2>/dev/null)" "$OP1_SECH")
+$(op_sec "$cmd" '## group [')
+$(op_sec "$cmd" '## person <')")"
+  all="$(op_fold "$(cat "$1/agents/00-enrichment.md" "$1/skills/trip/SKILL.md" "$1/skills/trip-record/SKILL.md" 2>/dev/null)")"
+  who="$(op_sipop "$(cat "$OP6_W" 2>/dev/null)" | tr '\n' ' ')"
+  nw="$(wc -w <<<"$who" | tr -d ' ')"
+  want="$(for c in "${OP6_CASES[@]}"; do cl="${c#*|}"; printf '%s %s\n' "${c%%|*}" "${cl%%|*}"; done)"
+  got="$(op_keep "$sec" "$all")"
+  bad="$(diff <(printf '%s\n' "$want") <(printf '%s\n' "$got") | LC_ALL=C awk '/^>/ { printf " %s=%s", $2, $3 }')"
+  for o in "${OP6_OLD[@]}"; do
+    x="$(op_cnt "$all" "$o")"; oldn=$((oldn + x))
+    [ "$x" -eq 0 ] || oldw="$oldw [$o → $x]"
+    LC_ALL=C awk '$2 == "kept" { k++ } END { exit (k ? 1 : 0) }' <<<"$(op_keep "$sec" "$all | $o" | LC_ALL=C awk 'NR == FNR { w[$1] = $2; next } w[$1] == "kept"' <(printf '%s\n' "$want") -)" || plantbad="$plantbad [$o]"
+  done
+  for c in "${OP6_CASES[@]}"; do
+    id="${c%%|*}"; cl="${c#*|}"; cl="${cl#*|}"
+    x="$(diff <(printf '%s\n' "$got") <(op_keep "$(er_sub1 "$sec" "$cl" '')" "$all") | LC_ALL=C awk '/^>/ { printf "%s ", $2 }')"
+    [ "$x" = "$id " ] || stripbad="$stripbad $id"
+  done
+  if [ "${#sec}" -lt 1000 ] || [ "$nw" -lt 1 ]; then
+    FAIL "OP6: measured nothing — the rule's homes read ${#sec} folded byte(s), and the fixture holds $nw stand-in(s). A rule read off no text, or applied to nobody, proves nothing"
+  elif [ -n "$bad" ] || [ "$oldn" -ne 0 ]; then
+    FAIL "OP6: a stand-in is not kept, or not ended, as reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md decides — case(s) that read otherwise:${bad:- none}; the old drop stands $oldn time(s) in the reconciler and the dispatching verbs (must be 0:${oldw:- none}). Where \`another-travellers-run\` reads ended, recording one traveller's refusal takes the needs of ${who}with it"
+  elif [ -n "$stripbad" ] || [ -n "$plantbad" ]; then
+    FAIL "OP6: BROKEN PROBE — a clause stripped from a copy did not flip its own case and no other:${stripbad:- none}; and an old drop sentence planted in a copy left a kept case kept:${plantbad:- none}. Until each fires, the verdict above is the instrument's"
+  else
+    PASS "OP6: a rebuild run about one traveller keeps another's stand-in, as the clauses of the reconciler and of the verbs that carry the operator's word state it — an instruction read, never an agent run; the traveller named is ${who}from examples/data-architecture-demo/ — and all ${#OP6_CASES[@]} cases have their outcome: $(LC_ALL=C awk '{ printf "%s%s %s", (NR > 1 ? ", " : ""), $1, $2 }' <<<"$got"). The ${#OP6_OLD[@]} old drop sentences stand nowhere in the reconciler or the dispatching verbs. Every control fired: each clause stripped flips its own case alone, and each old sentence planted turns every kept case to ended"
+  fi
+}
+op6_assert "$ROOT"
+md_flips op_keep 'OP6' op6_assert "$ROOT"
+
+# ── OP7 — nothing else is said of a stand-in (#2725). OP6 finds the clauses that keep one; it cannot
+# see a new sentence, in words of its own, that ends one. No suite can tell what a sentence means, so
+# each sentence that names a stand-in was read against ADR-069 once and stands here by its number, and
+# with them each sentence of the reconciler's own paragraphs on one, and of that record's § Decision,
+# whatever it names. Where this is
+# red it prints the sentence and its number: read it against that record. If it ends a need on
+# anything but the operator's word, the sentence is wrong. If it is right, put its number in.
+# MUST-FIRE CONTROLS, on copies: a sentence that ends one, planted in each of three places and once
+# with no name for it; the opening sentence going on with an exception; the hub's and the validator's
+# clause lost. Each must be seen, and as one sentence new or one gone.
+#   <file>|<the number of each sentence, in order>
+OP7_READ=(
+  'agents/00-enrichment.md|2374709308 940469647 510375873 4006607790 3671817063 1508414006 2151359281 3757387071 360084253 653584517 3772603803 117007521 3168673386 3879945264 66217871 1102442997 3945306781 2578496569 894538929 922466984 957256405 3861646425 3348389343 3094191852 2212684810 1173781940 3756346791 4167783654 2009684236 2860042675 797814581 1476968650 602193856 2040001736 1800910326 221111475 1231252242 3388160049 3980176505 1856147586 3243890585 735432280 172233955 1259225216 655286149 4203764619 3890896569'
+  'reference/model-rebuild.md|3195600632 1785477325'
+  'skills/trip/SKILL.md|2950464481 2008623785 3082605430 3286189282 384276766 2192449342'
+  'skills/trip-record/SKILL.md|3131842344 2697283171 3131842344 1441826188 4161827093 3939933066 787681798 3131842344 1050591612 3082605430 3286189282 126975561 3131842344 2059022828 3065779799 3506521647 2982392370 191847294 4284934913 3261596116 1706715897 3377217081 2993599970 361199920 291684974 110881305 2213969898 3985467859 792511811 1509533159'
+  'agents/05-hub-planner.md|2094070797'
+  'agents/06-validator.md|4128493235'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|4285879728 2404448775 3803282158 197644669 2322512566 2248595462 3601921312 998215460 2241164945 3278532512 2306048463 823299565 4250232440 2403249382 4211756008 395325511 4288968166 2825387792 2266346288 1807769308 445008782 1711374139 1656613681 2284965672 2092310161 3879083550 2526375978 2864294921 2962235346 3258671267 3322521028 3844691313 3442845800 4165245473 3857626078 2356557516 793736402 2963163393 824154426 308535381 337538324 1804198923 493975942 4168840912 3205247591 778817339 346950058 3368817322 1296306090 934189954 3806428654 3665507354 1550171467 175123548 1533240385 3423593034 1551034056 2221684015 3729367646 4148095763 2449299933 3435186324 593544567 1302842580 2849747392 4094913893 1987347025 674586800 1217082128 2868496507 2687484852 2076858136 3275408046 437845217 3179401354 1028973232 1163158437 3641133101 95705613 1384701657 3039298218 285084005 198343506 3829359724 330192652 2322578542 2406912782 1673138213'
+)
+# <file>|<what stands there, or nothing to add at the end>|<what is put in its place>|<what must be seen: + new, - gone>
+OP7_PLANTS=(
+  'agents/00-enrichment.md|| A stand-in of a traveller this run is not about is left out of the model you write; say so.|+'
+  'agents/00-enrichment.md|| Where the trip form answers `none`, their stand-in needs end.|+'
+  'agents/00-enrichment.md|Copy whole an entry you cannot|Theirs go with the run that names another. Copy whole an entry you cannot|+'
+  'agents/00-enrichment.md|`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`).|`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`), but not where the run records a refusal.|+-'
+  'reference/model-rebuild.md|| A stand-in is not carried from the outgoing model.|+'
+  'agents/05-hub-planner.md|, those under a `**Stand-in needs**` or `**Stand-in desires**` line included||-'
+  'agents/06-validator.md|, one under a `**Stand-in needs**` line included||-'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|keeps every stand-in, whoever the run|keeps every stand-in of whoever the run|+-'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|An answer of `none` ends no stand-in need|An answer of `none` ends every stand-in need|+-'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|each need the entry held stands under the marked line, in the same words|the needs of the entry end|+-'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|of an older model carries stand-ins too|of an older model does not carry stand-ins|+-'
+)
+op7_nums() {   # op7_nums <text> -> <number>\t<sentence>, one line each
+  local s
+  while IFS= read -r s; do
+    [ -z "$s" ] || printf '%s\t%s\n' "$(cksum <<<"$s" | LC_ALL=C awk '{ print $1 }')" "$s"
+  done <<<"$(LC_ALL=C awk '
+    index($0, "**A stand-in is kept on every pass") || index($0, "## Decision **1") { on = 1 }
+    index($0, "**Never word a person record") || index($0, "## Consequences") { on = 0 }
+    on || tolower($0) ~ /stand-in/' <<<"$(op_sents "$1")")"
+}
+op7_diff() {   # op7_diff <text> <numbers> -> + <number>\t<sentence> for each that is not among them, - <number> for each that is gone
+  OP_R="$2" LC_ALL=C awk -F'\t' '
+    BEGIN { n = split(ENVIRON["OP_R"], r, " "); for (i = 1; i <= n; i++) left[r[i]]++ }
+    NF { if (left[$1] > 0) left[$1]--; else print "+ " $0 }
+    END { for (i = 1; i <= n; i++) if (left[r[i]] > 0) { print "- " r[i]; left[r[i]]-- } }' <<<"$(op7_nums "$1")"
+}
+op7_assert() {   # op7_assert <root> — exactly one verdict
+  local x f t d n=0 bad="" ctl="" was now see got
+  for x in "${OP7_READ[@]}"; do
+    f="${x%%|*}"; t="$(cat "$1/$f" 2>/dev/null)"
+    d="$(op7_diff "$t" "${x#*|}")"
+    [ -z "$d" ] || bad="$bad [$f: $(tr '\n\t' '  ' <<<"$d")]"
+    n=$((n + $(LC_ALL=C awk 'NF { c++ } END { print c + 0 }' <<<"$(op7_nums "$t")")))
+  done
+  for x in "${OP7_PLANTS[@]}"; do
+    IFS='|' read -r f was now see <<<"$x"
+    t="$(op_fold "$(cat "$1/$f" 2>/dev/null)")"
+    got="$(op7_nums "$t" | LC_ALL=C awk -F'\t' '{ printf "%s ", $1 }')"
+    if [ -z "$was" ]; then d="$t$now"; else d="$(er_sub1 "$t" "$was" "$now")"; fi
+    d="$(op7_diff "$d" "$got" | LC_ALL=C awk '/^[+-] / { s = s substr($0, 1, 1) } END { print s }')"
+    case "$see:$d" in +:+|-:-|-:+-|+-:+-) ;; *) ctl="$ctl [$f, '${now:-$was}': saw '$d']" ;; esac
+  done
+  if [ "$n" -lt 40 ]; then
+    FAIL "OP7: measured nothing — $n sentence(s) were read in ${#OP7_READ[@]} file(s), and 40 or more name a stand-in"
+  elif [ -n "$ctl" ]; then
+    FAIL "OP7: BROKEN PROBE — a sentence planted in a copy, or a clause taken out of one, was not seen as one sentence new or gone:$ctl${bad:+. The files as they stand:$bad}"
+  elif [ -n "$bad" ]; then
+    FAIL "OP7: a sentence that names a stand-in is not among those read against reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md (+, with its number), or one that was is gone (-). Read each against that record, which ends a need on the operator's word alone, then put its number in OP7_READ or take it out:$bad"
+  else
+    PASS "OP7: each of the $n sentences that name a stand-in, or stand in the rule's own paragraphs or in the Decision of ADR-069, in ${#OP7_READ[@]} files is one that was read against that Decision. CONTROL: ${#OP7_PLANTS[@]} of ${#OP7_PLANTS[@]} plants are seen, a sentence that drops one for another's run, for a \`none\` and in a rebuild among them, the hub's and the validator's clause when it is lost, and four parts of that Decision turned round"
+  fi
+}
+op7_assert "$ROOT"
+md_flips op7_nums 'OP7' op7_assert "$ROOT"
+op_pins 'OP7-RULE' 'the rule that keeps a stand-in has no exception in its own sentence' "$OP_ENR" \
+  '**A stand-in is kept on every pass, whoever the run is about** (`reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md`). It is each need and desire the model you read holds'
+op_pins 'OP7-HUB' 'the hub plans for a need or a desire under the marked line' "$OP_HUB" \
+  'each traveler'"'"'s needs and desires, those under a `**Stand-in needs**` or `**Stand-in desires**` line included'
+op_pins 'OP7-VAL' 'the validator grades a need under the marked line' "$OP_VAL" \
+  'For every traveler need in `outputs/traveler-model.md`, one under a `**Stand-in needs**` line included'
+
+# ── OP8 — how long a stand-in lasts, in the six places that say it in one sentence (#2725). A need
+# ends on the operator's word and on nothing else, and where the traveller states the same need it
+# stands as theirs from then on; a desire ends on that word, or on one of the traveller's own. MUST-FIRE CONTROLS, on copies: each sentence stripped is missed, and the old
+# claim planted is found.
+#   <file>|<what it says>
+OP8_SAID=(
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|stays in the traveller model until the organizer ends it, or the traveller states the same need or a desire of their own'
+  'reference/adr/ADR-069-a-rebuild-keeps-a-stand-in.md|**2 — A need ends on the organizer'"'"'s word alone; where the traveller states the same need, it stands as theirs from then on. A desire ends on that word, or on a desire of the traveller'"'"'s own.**'
+  'skills/trip-record/SKILL.md|a rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'skills/trip/SKILL.md|a rebuild keeps a need until the operator ends it or the traveller states the same one, which then stands as theirs, and a desire until the operator ends it or the traveller states one of their own'
+  'CLAUDE.md|kept by a rebuild, a need until the operator ends it or the traveller states the same one, and a desire until the operator does or the traveller states one'
+  'reference/data-architecture.md|a need until the operator ends it or the traveller states the same one, and a desire until the operator does or the traveller states one of their own'
+)
+OP8_OLD=( 'own answer or the operator ends' 'own answer or the organizer'"'"'s word ends' )
+op8_assert() {   # op8_assert <root> — exactly one verdict
+  local x f a t o n=0 bad="" ctl=""
+  for x in "${OP8_SAID[@]}"; do
+    f="${x%%|*}"; a="${x#*|}"; t="$(op_fold "$(cat "$1/$f" 2>/dev/null)")"; n=$((n + 1))
+    [ "$(op_cnt "$t" "$a")" -eq 1 ] || bad="$bad [$f does not say it once]"
+    [ "$(op_cnt "$(er_sub1 "$t" "$a" '')" "$a")" -eq 0 ] || ctl="$ctl [$f: stripped, it is still found]"
+    for o in "${OP8_OLD[@]}"; do
+      [ "$(op_cnt "$t" "$o")" -eq 0 ] || bad="$bad [$f says '$o' them]"
+      [ "$(op_cnt "$t $o" "$o")" -ge 1 ] || ctl="$ctl [$f: '$o' planted is not found]"
+    done
+  done
+  if [ -n "$ctl" ]; then FAIL "OP8: BROKEN PROBE —$ctl"
+  elif [ -n "$bad" ]; then FAIL "OP8: a place that says how long a stand-in lasts does not say both halves of it, or says that a traveller's answer ends a need:$bad"
+  else PASS "OP8: each of the $n places that say in one sentence how long a stand-in lasts says that a need ends on the operator's word, or stands as the traveller's own once they state the same one, and a desire on that word or on one of theirs, and none says that a traveller's answer ends both. CONTROL: each sentence stripped from a copy is missed, and each of ${#OP8_OLD[@]} wordings of the old claim planted in one is found"; fi
+}
+op8_assert "$ROOT"
+md_flips op_fold 'OP8' op8_assert "$ROOT"
 
 # ══════════════════════════════════════════════════════════════════
 # Group TW — the trip window's recompute rule, its declaration and its writer (#1520).
