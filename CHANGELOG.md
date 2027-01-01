@@ -3,6 +3,49 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.100.0] — 2027-01-01 — Accepted decision records read true
+
+**This release corrects what older decision records say, and writes one decision down.** No command,
+agent, form or script changes. Your trips are planned after this release as they were before it.
+
+**One record is new, and it describes what has been true since the first release that had commands.**
+`reference/adr/ADR-071-the-trip-command-may-write.md` says that `/trip` may change files. The decision of
+2026-08-22 had called it a command that never does. Three days later the operator chose the layout that puts
+planning under `/trip`, and it shipped that way on 2026-08-28. Until now only a note said so, and a note may not
+change a decision. The record lands `Accepted`, and ADR-007 points to it. What `/trip` can do is as it was: it
+changes files, and it cannot publish.
+
+**The corrections, each with a dated entry in its record where one is owed.** None changes a decision.
+
+- **How a command loads what it needs (ADR-007, ADR-017).** Both still described blocks that ran before the
+  assistant did. Those are gone. The assistant reads the files itself, and the records now say so.
+- **Where the account of a part-replaced decision stands (the records' README, ADR-009, ADR-029).** These
+  passages were written before the current form. ADR-029 and the README now say that the older record's
+  `Status:` line is the account. ADR-009's now gives the date on which it was true.
+- **Citations by line number (ADR-026).** All 71 in the record's body now name a section, a function or a phrase.
+  Most of the numbers had stopped pointing at the text they meant.
+- **A name nobody had defined (ADR-026).** `direct-crossing` now has a meaning, taken from a table in the same
+  record. The record says that this is a reading made today.
+- **Why one thing never carries over to another trip (ADR-025).** The record called all five such rules facts
+  about the data. One rests on a decision, and the record now says which.
+- **Two small items.** A long line in ADR-010 is wrapped, and ADR-059 lists ADR-010 among its references.
+
+**The honest limits.**
+
+- No check in this repository reads a citation by section or function name. These were checked by a script kept
+  outside it, which caught three wrong ones put there on purpose.
+- ADR-028 still cites much of its evidence by line number, and some of those numbers are stale. One sentence in
+  ADR-030's list of later work is out of date too. Neither was part of this work.
+- The lists of later work in ADR-030 to ADR-038 stay. Most also say what must ship together, and a pointer to the
+  tracker would lose that.
+
+**Size fence.** Read against `v0.99.0`, the rows below are raised and none is new.
+
+- `reference/adr/ADR-007-command-entry-point.md` grew from 58,646 to 60,029 bytes, over its row of 58,860, and
+  takes 66,032. It had 214 bytes left, and naming today's loading and the new record takes more.
+- `reference/adr/ADR-010-per-traveler-approval-collection.md` stays at 46,035 bytes. Its row goes from 46,051 to
+  50,639, because 16 bytes of room would fail the next one-sentence correction.
+
 ## [0.99.0] — 2026-12-26 — What each trip record is, and how records join, is decided
 
 **This release lands one decision record and builds nothing.** No command, agent, install step or check
