@@ -251,6 +251,7 @@ element. Owner of this residual: #2583.
 
 - `ADR-002` — the living-site refresh; § *Decision* 3, the republish trigger.
 - `ADR-003` — group coordination; the gate rule `ADR-029` superseded in part.
+- `ADR-010` — per-traveller approval collection; § *Decision* 5's band, superseded in part by § *Decision* 9.
 - `ADR-028` — § *Decision* 1, the trip window's writer.
 - `ADR-029` — group approval: § *Decision* 3 (the interaction), § *Decision* 5 (the digest), § *Decision*
   6 (the privacy bound).
@@ -264,3 +265,8 @@ element. Owner of this residual: #2583.
 - `scripts/publish-trip-site.sh` — the version key, the page key, the gate and the notice, each
   stated beside the function that applies it.
 - The operator's ruling of 2026-11-14 on #1241's amendment log; R1 on #1369.
+
+## Amendment history
+
+**Amendment (2027-01-01, Friday) — § *References*: `ADR-010` listed; no decision changes.**
+§ *Decision* 9 supersedes part of that record's § *Decision* 5, and the list did not name it.

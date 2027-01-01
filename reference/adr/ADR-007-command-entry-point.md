@@ -1,6 +1,9 @@
 # ADR-007: Command entry point — surface shape, privilege boundary, and taxonomy ownership
 
-- **Status:** Accepted (2026-08-22)
+- **Status:** Accepted (2026-08-22). **Superseded in part (2027-01-01, Friday)** by
+  [ADR-071](ADR-071-the-trip-command-may-write.md) § *Decision* 4: § 1, as far as its text makes the
+  entry point read-only, which has not held since 2026-08-28. It touches nothing else in this
+  record. This amendment records a decision taken there and takes none here.
 - **Deciders:** repo maintainer
 - **Driving work:** the Command entry point epic (#252); establishes the surface shape and privilege
   model its child slices build against, and fixes the sequencing constraint that binds the
@@ -111,6 +114,8 @@ job.
 This keeps "one thing to remember" as the user-facing affordance and "one authorization per
 function" as the security property. The two are not in tension once the dispatcher is read-only:
 discoverability is served by the entry point, and least privilege by the commands it points to.
+*(Superseded in part (2027-01-01, Friday) by [ADR-071](ADR-071-the-trip-command-may-write.md)
+§ *Decision* 4, as far as the text above makes the entry point read-only.)*
 
 **Amendment (2026-08-28, Friday) — the chosen shape has been narrowed: the dispatcher is not
 read-only.** The two paragraphs above stand as the record of what was chosen and are not rewritten,
@@ -310,9 +315,11 @@ act the bounds already permit. It is never what makes an act they forbid availab
 
 Six bounds hold on every command in this surface:
 
-- A scoped invocation reads **no more** than the context its Step-2 row assigns. The `!`
-  pre-execution mechanism that makes context loading deterministic can equally make it excessive —
-  an unscoped preload on every invocation re-creates the over-read this epic exists to remove.
+- A scoped invocation reads **no more** than the context its Step-2 row assigns. The
+  tool calls that load a verb's context — the evidence entries that resolve the trip
+  (`reference/trip-resolution.md` § *Resolving a trip*), then the reads its `**Reads:**` line declares
+  — can equally read too much: an unscoped preload on every invocation re-creates the over-read this
+  epic exists to remove.
 - Every command's `allowed-tools` is the **minimum** for its function. No command carries
   publish-capable tools unless it is the publish command.
 - **No command may set `ALLOW_PLAINTEXT`, and no command may pass `--yes` to `unpublish`.** These
@@ -653,7 +660,7 @@ in the table above changes.
 - Intent is declared rather than inferred, so the misrouting consequence is removed by construction
   rather than mitigated by instruction.
 - Permission granularity matches functional granularity: a food query cannot carry publish rights.
-- Context loading is deterministic and bounded per request type, which is the substantive fix — a
+- Context loading is declared and bounded per request type, which is the substantive fix — a
   surface that only renamed the chat would add ceremony and remove nothing.
 - The taxonomy has one owner, so the drift guard asserts an invariant that already holds structurally
   instead of patching one that does not.
@@ -726,3 +733,12 @@ reaches a human gate stopped being true when `update` and `preview` began runnin
 question only a terminal can answer; it is restated in place, as is § 1's sentence on the typed
 confirmations. The stdin-gate count is still three. `confirm` stays EXCLUDED, and `/trip-publish` now
 denies it by name. No other row, disposition or reason changes, and § 2's bounds stand.
+
+**Amendment (2027-01-01, Friday) — § 2's first bound and § *Consequences*: what loads a verb's context,
+named as it is today; no decision changes.** The pre-execution blocks are retired
+([ADR-021](ADR-021-installable-capability.md) § *Open questions*, Q-3), and the agent now makes those
+reads as tool calls: the evidence entries `reference/trip-resolution.md` § *Resolving a trip* states, then
+what the verb's `**Reads:**` line declares. The bound's rule is as it was, as the entry of 2026-11-22
+says: an invocation reads no more than its Step-2 row assigns. The bound had said "The `!` pre-execution
+mechanism that makes context loading deterministic can equally make it excessive", and *Consequences*
+"Context loading is deterministic and bounded per request type".

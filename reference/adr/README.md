@@ -64,7 +64,10 @@ options weighed, the decision, and the consequences.
   superseding record and the date — as an amendment that **records** a decision taken elsewhere
   and takes none itself, the one kind of amendment that may concern a decision. And the
   superseded text is retained as decided, never rewritten, with an inline marker at it pointing
-  forward. The supersession is recorded when it takes effect and not before: for a rule
+  forward. The `Status:` line is the supersession's account: an amendment that only records a partial
+  supersession needs no entry in the `## Amendment history` section described below, though it may
+  have one. Every other amendment takes one (`CLAUDE.md` § *Rules over an enumeration*). The
+  supersession is recorded when it takes effect and not before: for a rule
   implemented in code, that is the change that ships the replacement. `ADR-009`'s eighth
   amendment is the first instance of this form.
 - **Consolidated-decision form — an amended ADR reads at its current state.** This form is decided
@@ -259,6 +262,7 @@ so each group stays in number order.
 | [ADR-051](ADR-051-a-verb-runs-until-it-asks.md) | A verb runs until it asks — what a run nobody can answer writes, stated in each command file's standing clause, cited by every verb on the declared-intent side, and holding whether or not a session recognises print mode | Accepted |
 | [ADR-056](ADR-056-what-a-verb-reads-before-it-acts.md) | What a verb reads before it acts — the contract its citation line names, once per invocation; the charter on the step that names it; a dispatch roster counted one hop out | Accepted |
 | [ADR-064](ADR-064-one-trip-skill.md) | One trip skill — a plain yes plans and saves; publishing and erasing stay typed | Accepted |
+| [ADR-071](ADR-071-the-trip-command-may-write.md) | The trip command may write, and each verb says whether it does, superseding ADR-007 § 1 in part | Accepted |
 
 ### Planning — research, the itinerary and its cost
 

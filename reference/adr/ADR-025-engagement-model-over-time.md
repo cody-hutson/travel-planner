@@ -477,7 +477,8 @@ exercise all three."* `EB-0`'s row **is** those three behaviours, never collapse
 > class's own declared scope.** The rule reads the columns the artifact-class table already
 > carries — `lifecycle` and `publish:` — and adds none.
 
-**Five never-carries, and each is a class fact rather than a policy.**
+**Five never-carries, and each is a class fact rather than a policy, except never-carry 3, which rests
+on a decision: `ADR-014`'s refusal.**
 
 | # | What never carries | Across | Why |
 |---|---|---|---|
@@ -944,3 +945,9 @@ not by minting a key.
 **Amendment (2026-11-22, Sunday) — § *References*: the resolution ladder's citation re-pointed; no decision changes.** § *Resolving a trip* moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, and the item that listed `G5` and `G8` of the ladder under `CLAUDE.md` is split: the ladder's gates are listed under that file, and the `CLAUDE.md` item keeps § *Write ownership*. It replaces "`CLAUDE.md` — `G5` and `G8` of the resolution ladder; § *Write ownership*".
 
 **Amendment (2026-12-24, Thursday) — § *Decision*, the value set, `EB-0` and the reach table, and finding 2: what a rebuild does to an `operator-provided-only` entry; no decision changes.** [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) has a rebuild keep that entry's needs and desires, and `reference/trip-lifecycle.md` § *Archived trips* now says so. The five passages quoted or relied on its earlier words: "`operator-provided-only` (**dropped** under regeneration, having no source to re-derive from)", "the two file-less classes fail in **opposite** directions", "`operator-provided-only` **dropped**", "dropped by regeneration" as the reason that entry crosses to no other trip, and "the one the charter says fails in opposite directions". The three classes still behave in three ways, the value set still closes over them, and the entry still crosses to no other trip, now because one trip's model is its only home.
+
+**Amendment (2027-01-01, Friday) — § *Decision* 3, the sentence over the never-carries: the ground of
+never-carry 3; no decision changes.** It said "Five never-carries, and each is a class fact rather than
+a policy." Never-carry 3 rests on `ADR-014`'s refusal, which is a decision, as
+[ADR-030](ADR-030-what-the-private-site-may-show.md) § *Decision* 9 says. Its row is unchanged, and the
+entry still never carries across `EB-2`, permanently.

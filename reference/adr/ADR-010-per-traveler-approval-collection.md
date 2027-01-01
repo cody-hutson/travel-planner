@@ -276,8 +276,9 @@ outside it and were indifferent to how a confirmation was obtained. A collection
 that function's body; the one that shipped reached further, as the amendment at the end of this
 section records. No call line reaches that gate now: every push meets the decision function
 [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md) § 4 states, and
-`change_confirmation_state` is read only where an earlier version's records are. On the render side, #551's Coordination Notice component is the extension point for
-any additional coordination state, and it already exists.
+`change_confirmation_state` is read only where an earlier version's records are. On the render side,
+#551's Coordination Notice component is the extension point for any additional coordination state,
+and it already exists.
 
 **The band is `extend-seam` on both surfaces.** This matters to sequencing, not just to bookkeeping:
 it is why the mechanism can be deferred behind #718 without the seam rotting, and why #719 is

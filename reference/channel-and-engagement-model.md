@@ -149,7 +149,7 @@ reused by those records and minted by neither.
 | `may-carry` | the relation that says whether a value may cross a channel | `ADR-026` § 3 | the ordinary phrase *may carry*; the hyphenated token is the identifier |
 | `carry-envelope` | a channel's declared pair of `audience` and `observers` | `ADR-026` § 3 | none found |
 | `W-rule` · `R-rule` · `W-test` · `R-test` | the authorship rule, the emission rule, and a channel's observable test for each | `ADR-026` § 5 | none found |
-| `direct-crossing` | adopted and measured; no sentence of the record defines it | `ADR-026` § 6 | none found |
+| `direct-crossing` | a *first crossing* the record's reach table marks *direct*; a reading made on 2027-01-01, because the name was adopted with no meaning stated | `ADR-026` §§ 4, 6 | none found |
 | `phase-axis-declaration` | the fence in which each record declares the axis tokens | `ADR-026` § 4, `ADR-025` § 1 | none found |
 | `engagement` | the axis: on what basis the engine holds a person, and who authored it | `ADR-025` § 1, `ADR-026` § 6 | the milestone name *Group approval engagement layer* in `ADR-010`, the same domain, and the verb *engage*; `ADR-026` also writes *the engagement record* for `ADR-025` itself, and `ADR-046` writes *engagement record* for the identifiers and counts that come back beside a profile, a record it says is neither `engagement(t)` nor `ADR-025` itself |
 | `engagement(t)` | the axis read for one member of its domain | `ADR-025` § 1 | the bare name above |
