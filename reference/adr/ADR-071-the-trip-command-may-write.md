@@ -26,8 +26,8 @@ shape "has been narrowed: the dispatcher is not read-only".
 The choice changed what was decided, and an amendment may not do that. On the day that amendment was
 written, `reference/adr/README.md` § *Convention* said that an Accepted record is immutable and that a
 changed decision is a new record. The amendment rule that came the next day lets an amendment correct a
-claim, and never reverse, narrow or re-open a decision. So the decision in force since 2026-08-28 has had no
-record of its own.
+claim, and never reverse, narrow or re-open a decision. So the decision in force since 2026-08-28 had no
+record of its own until this one.
 
 ## Decision drivers
 
@@ -88,5 +88,5 @@ This record changes none of that, nor when it takes effect.
   <https://github.com/cody-hutson/travel-planner/issues/252#issuecomment-5404281971> —
   2026-08-25T02:28:51Z, never edited — sha256 of its body as the host returns it
   `364cb8128c930f8eb38c8fed0cceaa9971071b59a3cb3893631904eddc1a993b`. The operator's choice of the layout and
-  approval of this plan were given in conversation that day, and no public page records them. The operator
-  confirmed them by accepting this record.
+  approval of this plan were given in conversation that day, and no public page recorded them before this
+  record. The operator confirmed them by accepting it.

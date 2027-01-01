@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (2026-08-22). **Superseded in part (2027-01-01, Friday)** by
   [ADR-071](ADR-071-the-trip-command-may-write.md) § *Decision* 4: § 1, as far as its text makes the
-  entry point read-only, which has not held since 2026-08-28. It touches nothing else in this
+  entry point read-only, which it has been in no release. It touches nothing else in this
   record. This amendment records a decision taken there and takes none here.
 - **Deciders:** repo maintainer
 - **Driving work:** the Command entry point epic (#252); establishes the surface shape and privilege

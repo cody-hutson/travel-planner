@@ -44,8 +44,8 @@ changes files, and it cannot publish.
 
 **Size fence.** Read against `v0.99.0`, the rows below are raised and none is new.
 
-- `reference/adr/ADR-007-command-entry-point.md` grew from 58,646 to 60,021 bytes, over its row of 58,860, and
-  takes 66,024. It had 214 bytes left, and naming today's loading and the new record takes more.
+- `reference/adr/ADR-007-command-entry-point.md` grew from 58,646 to 60,017 bytes, over its row of 58,860, and
+  takes 66,019. It had 214 bytes left, and naming today's loading and the new record takes more.
 - `reference/adr/ADR-010-per-traveler-approval-collection.md` stays at 46,035 bytes. Its row goes from 46,051 to
   50,639, because 16 bytes of room would fail the next one-sentence correction.
 

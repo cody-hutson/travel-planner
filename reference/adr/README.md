@@ -66,10 +66,10 @@ options weighed, the decision, and the consequences.
   superseded text is retained as decided, never rewritten, with an inline marker at it pointing
   forward. The `Status:` line is the supersession's account: an amendment that only records a partial
   supersession needs no entry in the `## Amendment history` section described below, though it may
-  have one. Every other amendment takes one (`CLAUDE.md` § *Rules over an enumeration*). The
-  supersession is recorded when it takes effect and not before: for a rule
-  implemented in code, that is the change that ships the replacement. `ADR-009`'s eighth
-  amendment is the first instance of this form.
+  have one. One that also corrects a claim takes an entry for the correction. Every other amendment
+  takes one (`CLAUDE.md` § *Rules over an enumeration*). The supersession is recorded when it takes
+  effect and not before: for a rule implemented in code, that is the change that ships the
+  replacement. `ADR-009`'s eighth amendment is the first instance of this form.
 - **Consolidated-decision form — an amended ADR reads at its current state.** This form is decided
   by [the record on what an Accepted ADR may gain](ADR-042-accepted-record-growth.md), and every
   amendment of an Accepted ADR made after this bullet was added takes it. The amendment's account
