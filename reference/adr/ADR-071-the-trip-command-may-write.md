@@ -15,12 +15,13 @@ command beside it for each privileged function. It called the entry point "a rea
 thing to remember. The other is one authorization per function.
 
 On 2026-08-25 (UTC), three days after `ADR-007` was accepted and before any release had commands, the
-operator chose another layout. The plan for it is the comment of that day on #252, whose table gives
-`/trip <verb>` "review + every planning procedure". Those procedures write files, so the entry point could
-no longer be read-only. The plan did not say so: it said that § 1 and § 2 "carry over unchanged", and called
-the change an amendment. The first release that had commands shipped `/trip` with verbs that plan, research
-and build a site, on 2026-08-28. In the same release, an amendment of `ADR-007` said that the chosen shape
-"has been narrowed: the dispatcher is not read-only".
+operator chose another layout. The plan for it is the comment of that day on #252, which calls the layout
+settled and asks for approval to build. Its table gives `/trip <verb>` "review + every planning procedure".
+Those procedures write files, so the entry point could no longer be read-only. The plan did not say so. It
+said that § 1 and § 2 "carry over unchanged", called the change an amendment, and still spoke of a "read-only
+review path" kept apart by file. The first release that had commands shipped `/trip` with verbs that plan,
+research and build a site, on 2026-08-28. In the same release, an amendment of `ADR-007` said that the chosen
+shape "has been narrowed: the dispatcher is not read-only".
 
 The choice changed what was decided, and an amendment may not do that. On the day that amendment was
 written, `reference/adr/README.md` § *Convention* said that an Accepted record is immutable and that a
@@ -43,7 +44,7 @@ record of its own.
    decision, in the name of the option it chose, and in the reason it gives for the shape being safe. Two
    things speak for this option. The amendment rule lets an amendment narrow a scope statement, and it named
    `ADR-007` as its example of a dated amendment. And the plan of 2026-08-25 said that § 1 carried over
-   unchanged. Neither reaches the words of a decision.
+   unchanged, and still spoke of a read-only review path. Neither reaches the words of a decision.
 3. **Make `/trip` read-only, and move its writing verbs to commands of their own.** Rejected: it changes what
    people type, to restore a property no release has had.
 4. **Record what has been in force.** Chosen.
@@ -73,7 +74,7 @@ This record changes none of that, nor when it takes effect.
   bounds, and not against a read-only entry point.
 - **`/trip` carries the first of `ADR-007`'s two objections to a single command with modes, and part of the
   second:** its verbs are read from the words typed after it, and they share one grant. That grant does not
-  reach publishing, and reaching it is what ruled the option out.
+  reach publishing, which is the case `ADR-007` gave when it ruled the option out for its union of privileges.
 - **The cost is one more record,** and a reader of `ADR-007` § 1 follows one more pointer.
 
 ## References
@@ -86,4 +87,6 @@ This record changes none of that, nor when it takes effect.
 - #252, the plan of 2026-08-25 — comment `5404281971` —
   <https://github.com/cody-hutson/travel-planner/issues/252#issuecomment-5404281971> —
   2026-08-25T02:28:51Z, never edited — sha256 of its body as the host returns it
-  `364cb8128c930f8eb38c8fed0cceaa9971071b59a3cb3893631904eddc1a993b`
+  `364cb8128c930f8eb38c8fed0cceaa9971071b59a3cb3893631904eddc1a993b`. The operator's choice of the layout and
+  approval of this plan were given in conversation that day, and no public page records them. The operator
+  confirmed them by accepting this record.

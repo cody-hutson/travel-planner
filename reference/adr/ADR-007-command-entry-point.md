@@ -318,7 +318,7 @@ Six bounds hold on every command in this surface:
 - A scoped invocation reads **no more** than the context its Step-2 row assigns. The
   tool calls that load a verb's context — the evidence entries that resolve the trip
   (`reference/trip-resolution.md` § *Resolving a trip*), then the reads its `**Reads:**` line declares
-  — can equally read too much: an unscoped preload on every invocation re-creates the over-read this
+  — can read too much: an unscoped preload on every invocation re-creates the over-read this
   epic exists to remove.
 - Every command's `allowed-tools` is the **minimum** for its function. No command carries
   publish-capable tools unless it is the publish command.

@@ -431,9 +431,9 @@ changes.
 > **published artifact `P` at `<trip_dir>/.publish/index.html`**
 > (`reference/site-layout-spec.md` § 8; `cmd_publish()` in `scripts/publish-trip-site.sh`). **`P`
 > carries no § 1.1 artifact class** — recorded as a finding of this release in § *Findings
-> carried*, not assumed away. The local render **C19 stays local and git-ignored** (that § 8,
-> *"Source file (plaintext, stays local, git-ignored)"*) and is the **second operand** of CH-1's
-> guard, never its subject.
+> and observations carried*, not assumed away. The local render **C19 stays local and git-ignored**
+> (`reference/site-layout-spec.md` § 8, *"Source file (plaintext, stays local, git-ignored)"*) and is the
+> **second operand** of CH-1's guard, never its subject.
 >
 > | CH-1 limb | Predicate (declared at) | What it asserts |
 > |---|---|---|
@@ -1023,10 +1023,10 @@ section, a function, a table row or a quoted phrase, or says in words which pass
 quotations are unchanged and are read at `edadfa9`, the baseline § *Context* states. Some of those
 passages have been reworded since, so finding 5's "reads" is now "read". *References* had cited
 `CLAUDE.md` at `:355` for *never infer a mode*, and now names `reference/trip-resolution.md`, where that
-rule has moved.
+rule has moved. § *Decision* 3 had cited § *Findings and observations carried* by part of its name.
 
 **Amendment (2027-01-01, Friday) — § *Decision* 6, the `direct-crossing` row: what the name names; no
 decision changes.** The row adopted the name and said only "adopt", and no sentence said what it names.
 § *Decision* 4's reach table already sets a *first crossing* that is *direct* apart from one that is
-*operator-mediated*, and the
-row now gives the name that meaning, and says it is a reading. No name is added or withdrawn.
+*operator-mediated*, and the row now gives the name that meaning, and says it is a reading. No name is
+added or withdrawn.

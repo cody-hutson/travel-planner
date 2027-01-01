@@ -391,6 +391,6 @@ for the branch taken.
 and lifecycle, named as it is today; no decision changes.** The pre-execution blocks are retired
 ([ADR-021](ADR-021-installable-capability.md) § *Open questions*, Q-3), and the agent now runs the
 entries `reference/trip-resolution.md` § *Resolving a trip* states as tool calls. Both values still
-arrive without opening any trip's `trip-context.md`, so the travel window stays uncarried and the verb's
+arrive with no further read of any trip's `trip-context.md`, so the travel window stays uncarried and the verb's
 read scope is as decided. The replaced wordings are "in the command file's pre-executed record block",
 "from the pre-executed blocks the command file already carries" and "No pre-execution block is added".
