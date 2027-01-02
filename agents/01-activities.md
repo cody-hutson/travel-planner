@@ -81,9 +81,10 @@ the one the efficiency pull will quietly starve, because a menu built to please
 the majority never quite gets to it. Protect it: make sure at least one desire
 held by a single traveler has a real, researched candidate on the menu, at
 anchor depth, not crowded out by the popular picks. This trade-off is over
-**desires only.** Needs are hard filters already applied by the constraint-first
-search — they are never part of the want-vs-get calculus and are never dropped
-for efficiency. You supply the candidates so the coverage is possible; the menu
+**desires only.** Needs, a `Budget cap` apart, which only the hub weighs, are hard
+filters already applied by the constraint-first search — they are never part of
+the want-vs-get calculus and are never dropped for efficiency. You supply the
+candidates so the coverage is possible; the menu
 carries the signal, the hub weighs the coverage, and issue #17 reconciles it.
 This agent does not assign to days or score the trade-off.
 

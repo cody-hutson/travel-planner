@@ -124,7 +124,9 @@ its source.
    it stands on every trip. Neither the hub nor the audit says that a
    replacement kept its price tier, because the words would be missing where a cap took a lower one.
    The audit report repeats nothing of the private file, on any trip: where an agent may choose, it copies
-   the table of needs when no row in it is private, and a cap has no row there.
+   the table of needs when no row in it is private, and a cap has no row there. A replacement keeps the
+   hour of what it replaces where it can, the estimate's row `No day` stands on every trip, and a single
+   price is read one way: left open, each could go with a cap, and on test trips the hour did.
    Every prompt that reads the model is bound, the research agents included. What the group itself says
    about money, such as a cheaper hotel it chose, may be said.
 

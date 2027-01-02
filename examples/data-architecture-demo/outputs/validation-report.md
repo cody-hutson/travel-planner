@@ -78,7 +78,7 @@ named escape is a Critical.
 | Constraint compliance | pass | 0 | 0 | 0 |
 | Profile-privacy non-publication (fail-closed) | pass | 0 | 0 | 0 |
 | Status integrity (protected events + needs-booking) | pass | 0 | 1 | 1 |
-| Satisfaction metrics (needs-compliance + coverage report) | pass | 0 | 0 | 1 |
+| Satisfaction metrics (needs-compliance + coverage report) | Kept in its own file | 0 | 0 | 1 |
 | Bailout completeness | not exercised — no day reaches the check's 3+ hour outdoor-block trigger | 0 | 0 | 0 |
 | Location-link completeness (every event has a Maps link) | not exercised — no external URLs by design | 0 | 0 | 0 |
 | Structural integrity | pass on both anchor limbs; alternative-detail limb not exercised | 0 | 0 | 0 |

@@ -293,7 +293,8 @@ Mode Notes, or named in the dispatch. Produce updated framework sections only. R
 drop them unless the change in Mode Notes names them explicitly. `option`
 events stay in the alternative pool; never lift one into a primary slot.
 Where the dispatch names `## Replacement Options` sections, time each day with the
-first place of its section, and name that place.
+first place of its section, and name that place. It keeps the hour of what it replaces, as
+`reference/data-model.md` → "A replacement keeps the price tier of what it replaces" says.
 `### Advance Booking Priorities` is the exception to *updated sections only*:
 re-produce it whenever `days-to-trip-start` has brought any item inside its
 horizon (`reference/replan-protocol.md`), regardless of which days changed — a

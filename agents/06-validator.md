@@ -1034,7 +1034,7 @@ there is no file, so there is no frontmatter. Do not emit YAML into your respons
 | Constraint compliance | | | | |
 | Profile-privacy non-publication (fail-closed) | | | | |
 | Status integrity (protected events + needs-booking) | | | | |
-| Satisfaction metrics (needs-compliance + coverage report) | | | | |
+| Satisfaction metrics (needs-compliance + coverage report) | Kept in its own file | | | |
 | Bailout completeness | | | | |
 | Location-link completeness (every event has a Maps link) | | | | |
 | Structural integrity | | | | |
@@ -1210,7 +1210,8 @@ Needs-booking vs. status — the booking surfaces must equal the
 > Needs, desires and balance are kept in `outputs/satisfaction-metrics.md`, which is private.
 
 **That line is all the report holds under this heading, on every trip,** and no reply says
-more of them. Repeat no table, row, verdict or count of that file: shown on one trip and held
+more of them. The check's row in the summary reads `Kept in its own file`, whatever that file
+holds. Repeat no table, row, verdict or count of that file: shown on one trip and held
 back on the next, it would tell. A failed need is still a Critical and a `not covered` anchor
 a Warning, each in its own place. What follows is the shape of that file, whose needs must
 agree with the Constraint Compliance audit above.

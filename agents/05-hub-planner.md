@@ -231,7 +231,7 @@ elsewhere in this agent.
   day, never why the old one went. That stands in *Reasons* and in no other file or reply, as
   `reference/data-model.md` → "Reasons" says; read the old list only to keep the lines that
   still hold.
-- **A place you put in for another keeps its price tier,** as `reference/data-model.md` → "A
+- **A place you put in for another keeps its price tier and its hour,** as `reference/data-model.md` → "A
   replacement keeps the price tier of what it replaces" says, unless a need comes first. Where
   this run looked places up for the slot, take the first in that section that fits the day and
   breaks no need; where it did not, one whose journeys are on file, if one serves. The version log
@@ -1174,7 +1174,7 @@ never a padded guess.
 | What | Where it comes from | The refusal |
 |---|---|---|
 | **Currency** | § *Destination Baseline* → `**Currency:**`, the one place a rate is stated | Totals are per-currency, one per ISO 4217 code, and **never summed across currencies**. A USD projection is rendered beside the local total **only** where a rate is declared, and the same for any other home currency, naming the rate, its source and its date as that line gives them, or `undated`; otherwise it is omitted rather than computed from an invented rate |
-| **Range** | Floor from the markers — § 4.5.1 fixes `amount` as the low bound, so a marker sum is a true floor by construction. Ceiling from each joined entry's own prose money line | A point value or a non-numeric tier gives that entry a ceiling equal to its floor. Where marker and prose disagree, the marker governs the floor and the prose governs only the spread above it. **You never assert that the two correspond and never fail on a disagreement** |
+| **Range** | Floor from the markers — § 4.5.1 fixes `amount` as the low bound, so a marker sum is a true floor by construction. Ceiling from each joined entry's own prose money line | A point value, cents dropped, or a non-numeric tier gives that entry a ceiling equal to its floor. Where marker and prose disagree, the marker governs the floor and the prose governs only the spread above it. **You never assert that the two correspond and never fail on a disagreement** |
 | **Allocation** | A `group-total` divides equally across **that item's own participant set** — everyone C9's `**Passengers:**` line names or counts, or the party the plan places at a Venue item. A `per-person` figure is one share | An undeterminable participant set is **never divided by the roster**: the entry lands on a named `unallocated group-total` line. Shares of riders counted but not named land there too, as money and a share count, `assumed` where the brief says so, never a name. **Total** includes that line |
 | **Journeys** | The `Fare` column of § *Point-to-Point Transit Matrix*. A journey counts each time the day's order of stops makes it, to and from the stay included, for the people the plan has on it; by the mode the day names, else by the row that is not `alt:` | Each of them takes one share, and so does each member the brief's arrival rides count and do not name, on the `unallocated` line, `assumed`. Where such a member rides and the day splits, or has no usable number, a `group-total` goes there whole. `; pass` costs a pass holder nothing more, `in entry` is already counted. A walk is `free`, row or none. Any other with no row, or `undetermined`, is unpriced. **No fare goes into the plan** |
 | **Presence** | `outputs/traveler-presence.md` — **read, never re-derived** | A traveller is charged for an item iff the plan places it inside their own derived window and no subgroup note excludes them. Where the window's granularity leaves that undecidable on a partial arrival or departure day, the item goes to the `unallocated` line and is **named** |
@@ -1239,7 +1239,7 @@ a measurement**, not an absence: render the real zero and say so.
 
 | Day, high figures | [each traveler] | Unallocated |
 |---|---|---|
-[a row per day, then `No day` for a pass]
+[a row per day, then `No day`, always]
 
 [the unallocated line, where non-empty]
 [the excluded-`option` line, where non-empty]
