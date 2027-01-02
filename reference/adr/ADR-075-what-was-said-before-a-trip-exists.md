@@ -1,6 +1,6 @@
 # ADR-075: What was said before a trip exists is shown, and saved on a yes
 
-- **Status:** Proposed
+- **Status:** Accepted (2027-01-02)
 - **Deciders:** repo maintainer
 - **Driving work:** #1823, in the *A plain-words idea reaches a shortlist for a new trip* milestone.
 - **What its words mean.** *The speaker* is the person typing. *Setup* is `/trip-new`. A *need* is what
