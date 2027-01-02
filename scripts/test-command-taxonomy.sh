@@ -7405,6 +7405,7 @@ list=If Sam will fill in a form: `/trip-record travelers --trip <slug> "Sam: use
 list=`/trip-record travelers --trip <slug> "Ash: can't go over 500"`.
 list=Say as well that the planner works to the limit, and that nothing adds up that person's costs against it yet |
 list=| a place is settled, something is booked, and something else says that the booking, or the place, may change. Where it is not asked, the first rule that matches in `skills/trip-new/SKILL.md` § *The starting mode* stands:
+list=Where a place is settled, something booked may still change and the start was not asked, setup's last message says which start it took and what may still change, and gives `/trip-record mode DISCOVERY --trip <slug>` for planning with nothing fixed
 list=one message asks both, and where it takes an answer to settle the place, the start is not asked after it.
 list=- **The name stands in front, with a colon.**
 list=Where setup does not know the speaker's name, it asks for that first,
@@ -7415,6 +7416,7 @@ cmd=`skills/trip-new/what-was-said.md` and `skills/trip-new/questions.md`, whole
 cmd=and `/trip-new` with another name for a new trip.
 cmd=exactly six things filled: `trip:`, the title line,
 cmd=`questions.md` holds every question setup may ask, and when.
+cmd=1. Where `questions.md` asks, ask once, naming both modes **and what each one means**:
 cmd=then **`/trip-record mode DISCOVERY --trip <slug>`** (`ENRICHMENT` if travel or a stay is booked).
 trip=Start no agent and write nothing until they answer.
 trip=Where it holds an amount, add: *"The budget guides what the plan picks. Nothing checks that the plan stays under it."*
@@ -7425,6 +7427,7 @@ charter=`/trip-new` is for a trip not set up yet, `ideas` for one that is.
 charter=then **`/trip-record mode DISCOVERY --trip <slug>`** (`ENRICHMENT` if travel/hotel booked).
 rec=name **`/trip-record mode ENRICHMENT --trip <slug>`** where travel or a place to stay is booked, and otherwise **`/trip-record mode DISCOVERY --trip <slug>`**,
 rec=Where nothing said settles it, give both lines, each with its case, and choose neither.
+rec=Not named either while the mode is `IDEATION` and no place is recorded, because `/trip ideas` refuses a trip in `ENRICHMENT`; § `destination` names it once a place is picked
 agent=switch to **DISCOVERY** mode, or to **ENRICHMENT** mode where travel or a place to stay is booked
 adr=or a limit on what one person can spend (`ADR-066` § 3);
 adr=Setup says so and gives the line that takes it for this trip:
@@ -7432,10 +7435,11 @@ adr=and a limit said with a *no* or a *not* goes on `Rather skip`.
 adr=How long goes on `Trip length`, in the same form.
 NTKEPT
 }
-# nt_dest <command file> — the section on a chosen place, the one part of that file held here.
-nt_dest() { LC_ALL=C awk '/^## / { on = index($0, "## destination ") == 1 } on' "$1"; }
-# nt_keep <rule file> <list file> <command file> <verb file> <charter> <record> <section on a chosen
-# place> <agent that ranks places> -> ok, or each sentence gone
+# nt_dest <command file> — the sections on a chosen place and on a fact, the two parts of that file
+# held here.
+nt_dest() { LC_ALL=C awk '/^## / { on = index($0, "## destination ") == 1 || index($0, "## fact ") == 1 } on' "$1"; }
+# nt_keep <rule file> <list file> <command file> <verb file> <charter> <record> <the two sections>
+# <agent that ranks places> -> ok, or each sentence gone
 nt_keep() {
   local said list cmd trip charter adr rec agent k w in bad=""
   said="$(nt_flat "$1")"; list="$(nt_flat "$2")"; cmd="$(nt_flat "$3")"; trip="$(nt_flat "$4")"; charter="$(nt_flat "$5")"; adr="$(nt_flat "$6")"; rec="$(nt_flat "$7")"; agent="$(nt_flat "$8")"

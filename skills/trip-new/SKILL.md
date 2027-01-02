@@ -376,7 +376,7 @@ edit, whereas a wrongly-promoted ENRICHMENT tells every agent to plan around anc
 contradicts it, as in *"flights are booked but we might switch to Porto."* It is never resolved
 silently.
 
-1. Ask exactly one question, naming both candidate modes **and what each one means**: DISCOVERY runs
+1. Where `questions.md` asks, ask once, naming both modes **and what each one means**: DISCOVERY runs
    the full pipeline with all agents; ENRICHMENT runs the full pipeline with agents planning around
    fixed anchors.
 2. If they answer, take their answer.
