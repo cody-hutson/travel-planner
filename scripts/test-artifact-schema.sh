@@ -265,6 +265,13 @@
 #        rule stands in each prompt that has to hold it, and the balance rows are the same
 #        in the hub, the validator and the data model. The results are WRITTEN BY HAND and
 #        a real cap is free text in a private file, so a green run says nothing of a real trip
+#   KT   a re-plan keeps price tiers and legs right: each file a planning prompt reads stands in
+#        the list of what that agent opens; the price-tier rule stands in one place and is cited in
+#        each prompt that proposes, places or checks a replacement; a change summary's status field
+#        is optional and no longer written; and one made-up re-plan with a dinner, an outing and a
+#        night out replaced, whose price lines, swaps and journeys are worked out again, and whose
+#        report holds no lower place that the hub put in by itself. The trip is WRITTEN BY HAND, so a
+#        green run says nothing of what an agent does
 #   DH   derived trip history: the NEGATIVE assertion the person-record schema names as its
 #        own debt — the durable form emits zero TRIP and DEST labels. It held by construction
 #        and by every author so far having read the bullet, which is the shape of property
@@ -22182,6 +22189,397 @@ bc_treefault 'BC7[16]' agents/05-hub-planner.md 'hints at a `Budget cap`, ' 'hin
 bc_treefault 'BC7[17]' agents/06-validator.md '**Nothing else you write or answer' '**Little else you write or answer' RULE "the validator may speak of a cap outside its table"
 bc_treefault 'BC7[18]' skills/trip-record/SKILL.md 'limit is written only where that' 'limit is written where that' RULE "a verb may write a limit anywhere"
 bc_treefault 'BC7[19]' reference/site-layout-spec.md 'taken from no line of `trip-context.md` or `final-itinerary.md`' 'taken from no line of `trip-context.md`' RULE "a page may print the limit an older plan holds"
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# KT — a re-plan keeps price tiers and legs right
+#
+# WHAT IT READS. One made-up trip this group writes into $WORK, after a re-plan in which a booked
+# dinner was cancelled, two days changed places, an outing and a night out each gave way to another
+# place. A program reads each price line, each swap and each journey from the trip's own files and
+# works the answer out again, so a line that does not follow from the two prices is seen, and so is
+# a lower place that the hub put in by itself and that the report speaks of. KT1 to KT3 read the
+# real tree: the read lists against the prompts, the rule in each file that has to hold it, and the
+# change summary's retired field.
+#
+# WHAT IT CANNOT READ. The trip is written by hand. A green run says that the rule can be decided
+# for all three kinds and that a slip is seen, and not that an agent keeps it. The line *Stops:* and
+# the commas in a price line are this group's own: no prompt asks for them, so the program grades no
+# real plan. The money words it looks for in the version log are a short list, and a hint in other
+# words passes.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "KT — a re-plan keeps price tiers and legs right"
+KT_DIR="$WORK/kt"; mkdir -p "$KT_DIR"
+KT_AGENTS='activities:01-activities food:02-food nightlife:07-nightlife transport:04-transport scheduling:03-scheduling hub:05-hub-planner validator:06-validator'
+
+# kt_flat <file> — the file as one line, quote marks at a line's start dropped.
+kt_flat() { LC_ALL=C perl -0777 -pe 's/\n>? ?/ /g; s/\s+/ /g' "$1"; }
+# kt_swap <file> <old> <new> — one exact replacement. It fails when the old text is not there, so
+# no arm can pass because its own fault did nothing.
+kt_swap() { KT_O="$2" KT_N="$3" LC_ALL=C perl -0777 -i -pe 'BEGIN { $n = 0 } $n += s/\Q$ENV{KT_O}\E/$ENV{KT_N}/; END { $? = ($n == 1 ? 0 : 1) }' "$1"; }
+# kt_copy <dir> — the files KT1 to KT3 read, in a folder of their own.
+kt_copy() {
+  mkdir -p "$1/agents" "$1/skills/trip" "$1/reference/schemas" &&
+  cp "$ROOT"/agents/0[1-7]-*.md "$1/agents/" && cp "$ROOT/skills/trip/SKILL.md" "$1/skills/trip/" &&
+  cp "$ROOT/reference/data-model.md" "$ROOT/reference/replan-protocol.md" "$1/reference/" &&
+  cp "$ROOT/reference/schemas/change-summary.md" "$1/reference/schemas/"; }
+
+# ── KT1 — every output file a prompt's § Input names stands in that agent's row of the table
+# *What each agent opens*. One direction on purpose: a row may also hold a file only a rule opens.
+# kt_lists <root> — one READ line, then "<agent> <file>" for each one missing.
+kt_lists() {
+  local root="$1" pair a f row want w n=0 seen=0 miss=''
+  for pair in $KT_AGENTS; do
+    a="${pair%%:*}"; f="$root/agents/${pair#*:}.md"
+    row="$(LC_ALL=C awk -v a="$a" '
+      index($0, "**What each agent opens.**") == 1 { on = 1 } index($0, "**A journey nobody priced.**") == 1 { on = 0 }
+      on && /^\| / { split($0, c, "|"); n = split(c[2], w, ","); for (i = 1; i <= n; i++) { gsub(/ /, "", w[i]); if (w[i] == a) print c[3] } }' "$root/skills/trip/SKILL.md")"
+    [ -n "$row" ] && seen=$((seen + 1))
+    case "$row" in *"the spokes' files"*) row="$row \`activities-list.md\` \`food-list.md\` \`nightlife-list.md\` \`scheduling-framework.md\` \`transport-brief.md\`" ;; esac
+    case "$row" in *'the traveller projection'*) row="$row \`traveler-model.md\`" ;; esac
+    case "$row" in *'the last version kept beside it'*) row="$row \`final-itinerary-v<N>.md\`" ;; esac
+    # a spoke's own file stands in the sentence above the table, and not in its row
+    case "$a" in activities|food|nightlife) row="$row \`$a-list.md\`" ;; transport) row="$row \`transport-brief.md\`" ;;
+      scheduling) row="$row \`scheduling-framework.md\`" ;; esac
+    want="$(LC_ALL=C awk '/^## / { on = ($0 == "## Input" || $0 == "## Inputs") } on' "$f" | LC_ALL=C grep -oE 'outputs/[a-zA-Z<>-]+\.md' | LC_ALL=C sort -u)"
+    for w in $want; do
+      n=$((n + 1)); w="${w#outputs/}"
+      case "$row" in *"\`$w\`"*) : ;; *) miss="$miss$a $w
+" ;; esac
+    done
+  done
+  printf 'READ rows=%s names=%s\n%s' "$seen" "$n" "$miss"
+}
+KT1_OUT="$(kt_lists "$ROOT")"; KT1_READ="${KT1_OUT%%
+*}"
+case "$KT1_READ" in
+  'READ rows=7 names='[1-9][0-9]*)
+    if [ "$KT1_OUT" = "$KT1_READ" ]; then PASS "KT1: every output file a planning prompt's § Input names stands in that agent's row of *What each agent opens* (${KT1_READ#READ })"
+    else FAIL "KT1: the read lists leave out a file a prompt opens: $(printf '%s' "${KT1_OUT#*
+}" | tr '\n' ';')"; fi ;;
+  *) FAIL "KT1: the table or the prompts could not be read ($KT1_READ, where seven rows and ten names or more are needed), so nothing was compared" ;;
+esac
+# kt1_ctl <id> <file> <old> <new> <line wanted> <what was planted>
+kt1_ctl() {
+  local d="$KT_DIR/$1" o; kt_copy "$d" || { FAIL "$1: the copy could not be made"; return; }
+  kt_swap "$d/$2" "$3" "$4" || { FAIL "$1: the fault was not planted: its text is not in $2"; return; }
+  o="$(kt_lists "$d")"
+  case "$o" in *"
+$5"*) PASS "$1: MUST FIRE — $6 is reported as: $5" ;; *) FAIL "$1: $6 was not reported: $(printf '%s' "$o" | tr '\n' ';')" ;; esac
+}
+kt1_ctl CTL-KT1-ROW skills/trip/SKILL.md "\`event-status.md\`, the research lists a dispatch names |" "the research lists a dispatch names |" 'scheduling event-status.md' "a file taken out of scheduling's row"
+kt1_ctl CTL-KT1-INPUT agents/04-transport.md "10. The research lists a dispatch names" "10. outputs/cost-estimate.md, and the research lists a dispatch names" 'transport cost-estimate.md' "an input added to a prompt and to no row"
+
+# ── KT2 — the rule's own words, in each file that has to hold them. "+" has to be there, "-" must not.
+kt_words() { cat <<'KT_WORDS'
+HOME|+|reference/data-model.md|**A replacement keeps the price tier of what it replaces.** The prompts that find, place or check
+HALF|+|reference/data-model.md|An activity is lower where that is less than half of what the old one cost
+UNKNOWN|+|reference/data-model.md|the line says `not known` and which
+SILENT|+|reference/data-model.md|no reason, not even a closed door or a lost booking
+PRIVATE|+|reference/data-model.md|it is said in the same words in one private place, the top of the needs section of `outputs/satisfaction-metrics.md`
+ACT|+|agents/01-activities.md|"A replacement keeps the price tier of what it replaces"
+ACT-LINE|+|agents/01-activities.md|`**Price against the slot:**` line
+FOOD|+|agents/02-food.md|"A replacement keeps the price tier of what it replaces"
+FOOD-LINE|+|agents/02-food.md|`**Price against the slot:**` line
+NIGHT|+|agents/07-nightlife.md|"A replacement keeps the price tier of what it replaces"
+NIGHT-LINE|+|agents/07-nightlife.md|`**Price against the slot:**` line
+HUB|+|agents/05-hub-planner.md|**A place you put in for another keeps its price tier,**
+HUB-WHY|+|agents/05-hub-planner.md|never why, a closure or a lost booking included
+RIDE|+|agents/05-hub-planner.md|never how a journey is made
+DAYLINE|+|agents/05-hub-planner.md|names no traveler, no need and no money
+BOOK-H|+|agents/05-hub-planner.md|else its row's under *Advance Booking Priorities* in `outputs/scheduling-framework.md`
+VAL|+|agents/06-validator.md|in `outputs/food-list.md`, `outputs/activities-list.md` and `outputs/nightlife-list.md`. The section stays
+VAL-WHY|+|agents/06-validator.md|give no reason and ask for none
+VAL-FIRST|+|agents/06-validator.md|**The new place stands first in a replacement section whose line names the old place.**
+VAL-HOME|+|agents/06-validator.md|first in your needs section of `outputs/satisfaction-metrics.md`, and nowhere else. No finding, no count and no reply says that there is one.
+SHUT|+|agents/06-validator.md|the resolution path is `/trip replan`, naming the place and the day
+LINK|+|agents/06-validator.md|`scripts/check-round-trip.sh` reads the links on the cards once a site is built
+SENT|+|skills/trip/SKILL.md|the research agent of that kind, then transport
+KIND|+|skills/trip/SKILL.md|food for *Food Anchors*, nightlife for *Nightlife*, activities for any other
+FALLS|+|skills/trip/SKILL.md|A place that falls out leaves its slot to fill, unless the operator drops it and asks for nothing, or wants it empty.
+NOROW-V|+|skills/trip/SKILL.md|Where scheduling's line `**Journeys with no row:**` names one, transport runs once more, before the hub,
+NOROW-S|+|agents/03-scheduling.md|end your reply with a line that opens `**Journeys with no row:**`
+OPEN|+|agents/03-scheduling.md|or gives or asks for a new order of them
+BOOK-S|+|agents/03-scheduling.md|**Write one row for each thing the days depend on that has to be booked ahead:**
+RESEQ|+|agents/04-transport.md|**RESEQUENCING:** Keep every row that holds, and add one for each journey that has none
+LATER|+|agents/04-transport.md|Of two for the same ends, mode, day and people, the later holds.
+BOOK-R|+|reference/replan-protocol.md|Booking Priorities* in `outputs/scheduling-framework.md`
+CARD|-|agents/06-validator.md|Rendered on card
+OLD-FOOD|-|agents/02-food.md|do not dispatch this agent
+OLD-ACT|-|agents/06-validator.md|An activity entry carries no price field
+TWICE|-|agents/01-activities.md|less than half
+KT_WORDS
+}
+# kt_tree <root> — one READ line, then the id of each row that does not hold.
+kt_tree() {
+  local id sign f words n=0 bad='' flat='' last=''
+  while IFS='|' read -r id sign f words; do
+    n=$((n + 1))
+    if [ "$f" != "$last" ]; then flat="$(kt_flat "$1/$f")"; last="$f"; fi
+    case "$flat" in *"$words"*) [ "$sign" = '-' ] && bad="$bad $id" ;; *) [ "$sign" = '+' ] && bad="$bad $id" ;; esac
+  done < <(kt_words)
+  printf 'READ %s\n%s' "$n" "${bad# }"
+}
+KT2_OUT="$(kt_tree "$ROOT")"
+if [ "$KT2_OUT" = 'READ 36' ]; then PASS "KT2: the 36 sentences on tiers, legs, bookings and links stand, or are gone, in each file that has to say so"
+else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
+# The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
+KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''
+kt_copy "$KT2_D" || KT2_BAD='the copy could not be made'
+for KT2_F in "$KT2_D"/agents/*.md "$KT2_D/skills/trip/SKILL.md" "$KT2_D"/reference/*.md; do kt_flat "$KT2_F" > "$KT2_F.one" && mv "$KT2_F.one" "$KT2_F"; done
+while IFS='|' read -r KT2_ID KT2_SIGN KT2_F KT2_WORDS; do
+  KT2_WANT="$KT2_WANT $KT2_ID"
+  if [ "$KT2_SIGN" = '+' ]; then KT_O="$KT2_WORDS" LC_ALL=C perl -0777 -i -pe 's/\Q$ENV{KT_O}\E/(cut)/g' "$KT2_D/$KT2_F"; else printf ' %s ' "$KT2_WORDS" >> "$KT2_D/$KT2_F"; fi
+done < <(kt_words)
+KT2_GOT="$(kt_tree "$KT2_D")"; KT2_GOT="${KT2_GOT#*
+}"
+if [ -z "$KT2_BAD" ] && [ "$KT2_GOT" = "${KT2_WANT# }" ]; then PASS "CTL-KT2: MUST FIRE — with each of the sentences cut, or put back where it must not stand, every one is reported"
+else FAIL "CTL-KT2: ${KT2_BAD:-some faults were not reported: wanted '${KT2_WANT# }', got '$KT2_GOT'}"; fi
+
+# ── KT3 — the change summary's retired field: optional in the schema, and not in the block the hub writes.
+# kt_status <root> — "<the schema's word> <status lines in the hub's block> <lines of that block>"
+kt_status() {
+  printf '%s %s\n' "$(LC_ALL=C awk '$1 == "field" && $2 == "status:" { print $3 }' "$1/reference/schemas/change-summary.md")" "$(LC_ALL=C awk '
+    /^artifact: outputs\/change-summary\.md$/ && !done { on = 1 } on { n++; if ($1 == "status:") s++ } on && /^---$/ { on = 0; done = 1 } END { print s + 0, n + 0 }' "$1/agents/05-hub-planner.md")"; }
+KT3_OUT="$(kt_status "$ROOT")"
+case "$KT3_OUT" in
+  'optional 0 '[1-9]*) PASS "KT3: a change summary's \`status\` is optional, for the older files that carry it, and the hub's own block writes none" ;;
+  *) FAIL "KT3: the schema's word, the status lines and the lines of the hub's block read '$KT3_OUT', where 'optional 0 <n>' is wanted" ;;
+esac
+KT3_D="$KT_DIR/CTL-KT3"; KT3_GOT='not planted'
+if kt_copy "$KT3_D" && kt_swap "$KT3_D/reference/schemas/change-summary.md" 'field status: optional' 'field status: required' &&
+   kt_swap "$KT3_D/agents/05-hub-planner.md" "artifact: outputs/change-summary.md
+" "artifact: outputs/change-summary.md
+status: pending
+"; then KT3_GOT="$(kt_status "$KT3_D")"; fi
+case "$KT3_GOT" in
+  'required 1 '*) PASS "CTL-KT3: MUST FIRE — a schema that requires the field and a hub that writes it are both read" ;;
+  *) FAIL "CTL-KT3: the planted field was not read: '$KT3_GOT'" ;;
+esac
+
+# ── KT4 — the trip ───────────────────────────────────────────────────────────────────
+# kt_trip <dir> — Friday and Saturday have changed places. The dinner fell a tier because nothing at the old one
+# had a table, so the report says it. The outing is a lower one the hub put in by itself, for a reason the files do
+# not give, so only the private file says it. The night out kept its tier.
+kt_trip() {
+  local d="$1/outputs"; mkdir -p "$d"
+  cat > "$d/final-itinerary-v2.md" <<'KT_V2'
+# Final Itinerary
+
+### Day 2 — Friday, June 4
+*Stops:* the Flat > Castle Hill > Old Boathouse > the Flat
+- Anchor: Castle Hill — 10:00
+- Dinner: Old Boathouse — 19:30
+
+### Day 3 — Saturday, June 5
+*Stops:* the Flat > Glass Museum > Harbour Grill > Cellar Nine > the Flat
+- Anchor: Glass Museum — 10:00
+- Dinner: Harbour Grill — 19:00
+- Night out: Cellar Nine — 22:00
+KT_V2
+  cat > "$d/final-itinerary.md" <<'KT_V3'
+# Final Itinerary
+
+### Day 2 — Friday, June 4
+*Stops:* the Flat > City Museum > Harbour Grill > Blue Door > the Flat
+- Anchor: City Museum — 10:00
+- Dinner: Harbour Grill — 19:00
+- Night out: Blue Door — 22:00
+
+### Day 3 — Saturday, June 5
+*Stops:* the Flat > Castle Hill > Lake Room > the Flat
+- Anchor: Castle Hill — 10:00
+- Dinner: Lake Room — 19:30
+
+**ITINERARY VERSION LOG**
+
+| Version | What changed |
+|---|---|
+| v3 | Friday and Saturday changed places. Dinner: Old Boathouse is now Lake Room, a terrace over the water. |
+| v3 | Outing: Glass Museum is now City Museum, which opens at 10:00. Night out: Cellar Nine is now Blue Door, with live music. |
+KT_V3
+  cat > "$d/food-list.md" <<'KT_FOOD'
+# Food List
+
+### Old Boathouse
+- **Price:** $$$$ / about $120 per person
+
+### Harbour Grill
+- **Price:** $$ / about $30 per person
+
+## Replacement Options — Day 3 dinner (2027-06-05)
+
+### Lake Room
+- **Price:** $$$ / about $65 per person
+- **Price against the slot:** lower, Old Boathouse, $$$$ to $$$. Nothing at the old tier has a table on June 5.
+
+### Mill Tavern
+- **Price:** $$ / about $40 per person
+- **Price against the slot:** lower, Old Boathouse, $$$$ to $$. Nothing at the old tier has a table on June 5.
+KT_FOOD
+  cat > "$d/activities-list.md" <<'KT_ACT'
+# Activities List
+
+### Castle Hill
+- **Entry cost:** free
+
+### Glass Museum
+- **Entry cost:** €30 / about $33 per person
+
+### City Museum
+- **Entry cost:** €12 / about $13 per person
+
+## Replacement Options — Day 2 outing (2027-06-04)
+
+### Silk Mill
+- **Entry cost:** €16 / about $18 per person
+- **Price against the slot:** held, Glass Museum, €30 to €16.
+KT_ACT
+  cat > "$d/nightlife-list.md" <<'KT_NIGHT'
+# Nightlife List
+
+### Cellar Nine
+- **Price range:** $$ / about $35 per person, cover included
+
+## Replacement Options — Day 2 night out (2027-06-04)
+
+### Blue Door
+- **Price range:** $$ / about $30 per person, cover included
+- **Price against the slot:** held, Cellar Nine, $$ to $$.
+KT_NIGHT
+  cat > "$d/transport-brief.md" <<'KT_MOVE'
+### Point-to-Point Transit Matrix
+
+| Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag | Fare |
+|---|---|---|---|---|
+| the Flat -> Castle Hill | bus | 25 min | — | 2 EUR per-person |
+| Castle Hill -> Old Boathouse | bus | 15 min | — | 2 EUR per-person |
+| the Flat -> Glass Museum | tram | 12 min | — | 2 EUR per-person |
+| Harbour Grill -> the Flat | walk | 9 min | — | free |
+| Castle Hill -> Lake Room | bus | 20 min | — | 2 EUR per-person |
+| Lake Room -> the Flat | tram | 18 min | — | 2 EUR per-person |
+| the Flat -> City Museum | tram | 10 min | — | 2 EUR per-person |
+| City Museum -> Harbour Grill | walk | 8 min | — | free |
+| Harbour Grill -> Blue Door | walk | 6 min | — | free |
+| Blue Door -> the Flat | tram | 20 min | — | 2 EUR per-person |
+
+*A row that names a day or people goes before one that does not. Of two for the same ends, mode, day and people, the later holds.*
+KT_MOVE
+  cat > "$d/validation-report.md" <<'KT_REPORT'
+## Notes
+
+- Day 3, dinner: Old Boathouse, $$$$, is now Lake Room, $$$.
+KT_REPORT
+  cat > "$d/satisfaction-metrics.md" <<'KT_PRIVATE'
+## Needs-compliance — pass/fail, per need × per applicable day
+
+Day 2, outing: Glass Museum, €30, is now City Museum, €12.
+
+### Budget caps
+KT_PRIVATE
+}
+
+# kt_read <dir> — one READ line, then "<CODE> <detail>" for each thing wrong.
+kt_read() {
+  LC_ALL=C awk '
+    function val(k, s,   n) { if (k == "outing") { if (s ~ /^free/) return 0; if (!match(s, /[0-9]+/)) return -1; return substr(s, RSTART, RLENGTH) + 0 }
+      n = 0; while (substr(s, n + 1, 1) == "$") n++; return n ? n : -1 }
+    function show(s) { if (s == "") return "no price on file"; sub(/ .*/, "", s); return s }
+    function word(k, o, n) { if (o < 0 || n < 0) return "not known"; if (k == "outing" ? 2 * n < o : n < o) return "lower"; return n > o ? "higher" : "held" }
+    function bad(c, t) { out = out c " " t "\n" }
+    function rest(s) { sub(/^- \*\*[^*]*\*\* */, "", s); return s }
+    function trim(s) { gsub(/^ +| +$/, "", s); return s }
+    FNR == 1 { file = FILENAME; sub(/.*\//, "", file); sect = 0; name = "" }
+    file ~ /-list\.md$/ { kind = file ~ /^food/ ? "dinner" : file ~ /^act/ ? "outing" : "night out"
+      if (/^## /) { sect = index($0, "## Replacement Options") == 1; place = 0; name = "" }
+      if (/^### /) { name = substr($0, 5); if (sect) { e++; en[e] = name; ek[e] = kind; top[e] = (++place == 1) } }
+      if (/^- \*\*(Price|Price range|Entry cost):\*\*/) money[name] = rest($0)
+      if (/^- \*\*Price against the slot:\*\*/) { split(rest($0), w, /, */); verdict[name] = w[1]; went[name] = w[2] } }
+    file ~ /^final-itinerary/ { new = file == "final-itinerary.md"
+      if (/^### Day /) day = $2 " " $3
+      if (new && /^\*Stops:\*/) { s = substr($0, 10); n = split(s, p, / > /); sub(/^ */, "", p[1]); for (i = 1; i < n; i++) { j++; ja[j] = p[i]; jb[j] = p[i + 1]; jd[j] = day } }
+      if (/^- (Anchor|Dinner|Night out): /) { k = /^- Anchor/ ? "outing" : /^- Dinner/ ? "dinner" : "night out"; v = $0; sub(/^- [^:]*: /, "", v); sub(/ — .*/, "", v)
+        if (new) { now[v] = 1; c = ++nc[k]; np[k, c] = v; nd[k, c] = day } else { was[v] = 1; c = ++oc[k]; op[k, c] = v } }
+      if (new && /^\| v/) logs = logs $0 "\n" }
+    file == "transport-brief.md" && / -> / { split($0, r, "|"); row[trim(r[2])] = (trim(r[4]) != "" && trim(r[6]) != "") ? "whole" : "gap" }
+    file == "validation-report.md" && / is now / { rn++; said[rn] = substr($0, 3) }
+    file == "satisfaction-metrics.md" && /^### Budget caps/ { caps = 1 }
+    file == "satisfaction-metrics.md" && / is now / { if (caps) bad("NOTE", "under the caps table: " $0); else { pn++; told[pn] = $0 } }
+    END {
+      for (i = 1; i <= e; i++) { if (!(en[i] in verdict)) { bad("LINE", en[i] " says nothing of its price against the slot"); continue }
+        if (top[i]) first[en[i], went[en[i]]] = 1
+        w1 = word(ek[i], val(ek[i], money[went[en[i]]]), val(ek[i], money[en[i]]))
+        if (w1 != verdict[en[i]]) bad("WORD", en[i] " says " verdict[en[i]] " where the two prices say " w1) }
+      nk = split("outing,dinner,night out", K, ",")
+      for (q = 1; q <= nk; q++) { k = K[q]; a = 0; b = 0
+        for (i = 1; i <= oc[k]; i++) if (!(op[k, i] in now)) lost[++a] = op[k, i]
+        for (i = 1; i <= nc[k]; i++) if (!(np[k, i] in was)) { came[++b] = np[k, i]; on[b] = nd[k, i] }
+        for (i = 1; i <= a && i <= b; i++) { swaps++
+          if (!index(logs, lost[i] " is now " came[i])) bad("LOG", lost[i] " became " came[i] " and the version log does not name both")
+          w1 = word(k, val(k, money[lost[i]]), val(k, money[came[i]]))
+          if (w1 == "lower" || w1 == "not known") { t = on[i] ", " k ": " lost[i] ", " show(money[lost[i]]) ", is now " came[i] ", " show(money[came[i]]) "."
+            if ((came[i], lost[i]) in first) { open[t] = 1; no++ } else { shut[t] = 1; ns++ } } } }
+      for (i = 1; i <= rn; i++) { if (said[i] in open) gone[said[i]] = 1; else if (said[i] in shut) bad("SHOWN", "the report says what only the private file may: " said[i]); else bad("NOTE", "a line that is not the one wanted: " said[i]) }
+      for (i = 1; i <= pn; i++) { if (told[i] in shut) gone[told[i]] = 1; else bad("NOTE", "a private line that is not the one wanted: " told[i]) }
+      for (t in open) if (!(t in gone)) bad("NOTE", "missing in the report: " t)
+      for (t in shut) if (!(t in gone)) bad("NOTE", "missing in the private file: " t)
+      if (match(tolower(logs), /spend|limit|afford|cheap|budget/)) bad("WHY", "the version log speaks of money: " substr(tolower(logs), RSTART, RLENGTH))
+      for (i = 1; i <= j; i++) { t = ja[i] " -> " jb[i]; if (!(t in row)) t = jb[i] " -> " ja[i]
+        if (!(t in row)) bad("ROW", jd[i] ": no row for " ja[i] " -> " jb[i]); else if (row[t] == "gap") bad("FARE", jd[i] ": no time or no fare for " ja[i] " -> " jb[i]) }
+      printf "READ entries=%d swaps=%d report=%d private=%d journeys=%d\n%s", e, swaps, no, ns, j, out
+    }' "$1/outputs/food-list.md" "$1/outputs/activities-list.md" "$1/outputs/nightlife-list.md" "$1/outputs/final-itinerary-v2.md" \
+       "$1/outputs/final-itinerary.md" "$1/outputs/transport-brief.md" "$1/outputs/validation-report.md" "$1/outputs/satisfaction-metrics.md"
+}
+KT4_WANT='READ entries=4 swaps=3 report=1 private=1 journeys=7'
+kt_trip "$KT_DIR/trip"; KT4_OUT="$(kt_read "$KT_DIR/trip")"
+if [ "$KT4_OUT" = "$KT4_WANT" ]; then PASS "KT4: a dinner, an outing and a night out were replaced, every price line follows from the two prices, the lower place the search found stands in the report and the one the hub put in stands in the private file alone, the version log speaks of no money, and each journey of the changed days has a row with a time and a fare, or the word that no fare was found (${KT4_OUT#READ })"
+else FAIL "KT4: the made-up re-plan does not read as built: $(printf '%s' "$KT4_OUT" | tr '\n' ';')"; fi
+# kt4_see <id> <dir> <line wanted> <what is wrong>
+kt4_see() { local o; o="$(kt_read "$2")"
+  case "$o" in *"
+$3"*) PASS "$1: MUST FIRE — $4" ;; *) FAIL "$1: $4, and it was not seen: $(printf '%s' "$o" | tr '\n' ';')" ;; esac; }
+# kt4_ctl <id> <file> <old> <new> <line wanted> <what is wrong>
+kt4_ctl() { kt_trip "$KT_DIR/$1"; if kt_swap "$KT_DIR/$1/outputs/$2" "$3" "$4"; then kt4_see "$1" "$KT_DIR/$1" "$5" "$6"; else FAIL "$1: the fault was not planted: its text is not in $2"; fi; }
+kt4_ctl CTL-KT4-LINE food-list.md '- **Price against the slot:** lower, Old Boathouse, $$$$ to $$$. Nothing at the old tier has a table on June 5.
+' '' 'LINE Lake Room' 'a dinner proposed with no word on its tier'
+kt4_ctl CTL-KT4-FOOD food-list.md 'lower, Old Boathouse, $$$$ to $$$' 'held, Old Boathouse, $$$$ to $$$' 'WORD Lake Room says held where the two prices say lower' 'a dinner a tier lower that says it held'
+kt4_ctl CTL-KT4-ACT activities-list.md '€16 / about $18' '€14 / about $16' 'WORD Silk Mill says held where the two prices say lower' 'an outing at less than half the price that says it held'
+kt4_ctl CTL-KT4-FREE activities-list.md '€16 / about $18 per person' 'free' 'WORD Silk Mill says held where the two prices say lower' 'a free outing for a paid one that says it held'
+kt4_ctl CTL-KT4-NIGHT nightlife-list.md '$$ / about $30' '$ / about $12' 'WORD Blue Door says held where the two prices say lower' 'a night out a tier lower that says it held'
+kt4_ctl CTL-KT4-LOG final-itinerary.md 'Glass Museum is now City Museum, which opens at 10:00.' 'a museum that opens at 10:00.' 'LOG Glass Museum became City Museum' 'a swap the hub made and did not name'
+kt4_ctl CTL-KT4-MONEY final-itinerary.md 'Lake Room, a terrace over the water' 'Lake Room, which keeps to what one of you can spend' 'WHY the version log speaks of money: spend' 'a version log that gives somebody'"'"'s money as the reason'
+kt4_ctl CTL-KT4-NOTE validation-report.md '- Day 3, dinner: Old Boathouse, $$$$, is now Lake Room, $$$.
+' '' 'NOTE missing in the report: Day 3, dinner: Old Boathouse' 'a lower dinner the search found and the report leaves out'
+kt4_ctl CTL-KT4-SHOWN validation-report.md '## Notes
+' '## Notes
+
+- Day 2, outing: Glass Museum, €30, is now City Museum, €12.' 'SHOWN the report says what only the private file may: Day 2, outing' 'a lower outing the hub put in by itself, told in the report'
+kt4_ctl CTL-KT4-HIDDEN satisfaction-metrics.md 'Day 2, outing: Glass Museum, €30, is now City Museum, €12.
+' '' 'NOTE missing in the private file: Day 2, outing' 'a lower outing the hub put in by itself, said nowhere'
+kt4_ctl CTL-KT4-WHY validation-report.md 'Lake Room, $$$.' 'Lake Room, $$$, which one of you asked for.' 'NOTE a line that is not the one wanted: Day 3, dinner' 'a line that says more than the others do'
+kt4_ctl CTL-KT4-ROW transport-brief.md '| City Museum -> Harbour Grill | walk | 8 min | — | free |
+' '' 'ROW Day 2: no row for City Museum -> Harbour Grill' 'a journey the new order makes and nobody priced'
+kt4_ctl CTL-KT4-FARE transport-brief.md '| the Flat -> City Museum | tram | 10 min | — | 2 EUR per-person |' '| the Flat -> City Museum | tram | 10 min | — | |' 'FARE Day 2: no time or no fare for the Flat -> City Museum' 'a journey with a row and no fare in it'
+# The hub passed the first place of the section over and took the second: that is its own choice, and no longer the search's.
+kt_trip "$KT_DIR/CTL-KT4-SECOND"
+for KT4_F in final-itinerary.md transport-brief.md validation-report.md; do LC_ALL=C perl -i -pe 's/Lake Room/Mill Tavern/g' "$KT_DIR/CTL-KT4-SECOND/outputs/$KT4_F"; done
+if kt_swap "$KT_DIR/CTL-KT4-SECOND/outputs/validation-report.md" 'Mill Tavern, $$$.' 'Mill Tavern, $$.'; then kt4_see CTL-KT4-SECOND "$KT_DIR/CTL-KT4-SECOND" 'SHOWN the report says what only the private file may: Day 3, dinner' 'the second place of a section, taken over the first and told in the report'
+else FAIL "CTL-KT4-SECOND: the second place was not put in"; fi
+# A price that is not on file: no word but "not known" will do, and with that word the trip reads clean.
+kt_trip "$KT_DIR/KT4-NOPRICE"; KT4_F="$KT_DIR/KT4-NOPRICE/outputs"; KT4_L='Old Boathouse, no price on file for it. Nothing'
+if kt_swap "$KT4_F/food-list.md" '- **Price:** $$$$ / about $120 per person
+' '' && kt_swap "$KT4_F/food-list.md" 'lower, Old Boathouse, $$$$ to $$$. Nothing' "higher, $KT4_L" && kt_swap "$KT4_F/food-list.md" 'lower, Old Boathouse, $$$$ to $$. Nothing' "not known, $KT4_L" &&
+   kt_swap "$KT4_F/validation-report.md" 'Old Boathouse, $$$$,' 'Old Boathouse, no price on file,'; then
+  kt4_see CTL-KT4-NOPRICE "$KT_DIR/KT4-NOPRICE" 'WORD Lake Room says higher where the two prices say not known' 'a price line that says higher where the old price is not on file'
+  kt_swap "$KT4_F/food-list.md" "higher, $KT4_L" "not known, $KT4_L"; KT4_OUT="$(kt_read "$KT_DIR/KT4-NOPRICE")"
+  if [ "$KT4_OUT" = "$KT4_WANT" ]; then PASS "KT4-NOPRICE: MUST PASS — the same place with the words not known, and a line that says which price is missing"
+  else FAIL "KT4-NOPRICE: a price line that says not known was refused: $(printf '%s' "$KT4_OUT" | tr '\n' ';')"; fi
+else FAIL "CTL-KT4-NOPRICE: the missing price was not planted"; fi
+# A fare nobody could find is said as that, and is no gap.
+kt_trip "$KT_DIR/KT4-UNDET"; KT4_OUT='not planted'
+kt_swap "$KT_DIR/KT4-UNDET/outputs/transport-brief.md" '| the Flat -> City Museum | tram | 10 min | — | 2 EUR per-person |' '| the Flat -> City Museum | tram | 10 min | — | undetermined |' && KT4_OUT="$(kt_read "$KT_DIR/KT4-UNDET")"
+if [ "$KT4_OUT" = "$KT4_WANT" ]; then PASS "KT4-UNDET: MUST PASS — a fare that reads undetermined is an answer, and not a missing one"
+else FAIL "KT4-UNDET: $(printf '%s' "$KT4_OUT" | tr '\n' ';')"; fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # DH — derived trip history: the exclusion the capability rests on, mechanised
