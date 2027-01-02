@@ -220,7 +220,9 @@ dynamic, key dining culture norms. No specific restaurant listings.
 **DISCOVERY / ENRICHMENT:** Full food list per output format. Min 35 entries.
 
 **ITERATION:** Replacement options for the specific meal slot or category in
-trip-context.md Mode Notes. Full depth. Do not regenerate the full list.
+trip-context.md Mode Notes, or named in the dispatch. Full depth. Do not regenerate the
+full list. For one slot give at most three, best first. A place this file already holds
+counts, once you have checked its hours and a table for that date.
 
 **Head the appended section `## Replacement Options — <slot> (<date>)`, and name
 the slot you are replacing in the `<topic>` position.** That header is what lets a
@@ -228,35 +230,17 @@ later reader — and the validator — find the entry a replacement supersedes. 
 form is the append convention `CLAUDE.md` § *Output Versioning* already
 illustrates, not a new one.
 
-**A replacement carries the slot's price tier as a floor.** Before you nominate,
-read what the slot was: its entry is still in `outputs/food-list.md` — this file
-accumulates and never deletes, so the superseded entry and its `Price` are
-above your new section. Nominate at or above that price tier where the destination
-offers it, and hold the trip's `## Budget Posture` floor (`Overall tier`, and the
-`Meals:` splurge appetite, refined by each traveler's `Splurge appetite`) as the
-standing lower bound.
+**A replacement keeps the slot's price tier.** `reference/data-model.md` → "A replacement
+keeps the price tier of what it replaces" gives the floor, the `**Price against the slot:**`
+line every entry carries, and what to write where nothing at that tier is open. The entry
+you replace, with its `Price`, still stands above your new section. Never write that anyone
+has a `Budget cap`, which only the hub weighs, or a need `trip-context.md` does not state,
+in your output or your reply, or give either as a reason for a price. A place left out for
+such a need goes unnamed, and no other reason is made up for it.
 
-**Every replacement entry states how its price sits against that floor** — one
-line, on the entry, whether the price tier held or dropped. Where every candidate
-at or above it is unavailable for the dates — sold out, closed, no window — say
-so **on the entry**, name the price tier you dropped to and why, and nominate it
-anyway. A declared trade-down is a decision the hub can weigh; a silent one is the
-splurge being spent on securability, which is why the statement is required on
-every entry and not only on the ones you already know you dropped. A `Mixed`
-overall tier is not an ordering; the reconciliation statement is still required,
-and it is what carries the reasoning a `Mixed` posture makes necessary.
-
-This is a floor on **one re-sourced slot**, never on the list: the range rules
-above (`price tier` variety across alternatives, price tiers across the trip) are
-unchanged and still bind.
-
-**Where this branch is reached, stated as a limitation and not as a safety
-property.** `/trip research food` is the path that runs it; `/trip replan` and
-`/trip reorder` do not dispatch this agent at all. On a trip still in DISCOVERY
-the branch above governs — a full list, not a replacement — so this obligation is
-not in force there, and no replacement section exists for anything downstream to
-read. `/trip-record mode` is the operator path that brings such a trip into
-ITERATION.
+**What brings you here.** `/trip replan` sends you for a place that falls out, and its
+dispatch names this branch whatever mode the trip is in. `/trip research food` sends you
+for more to choose from, and on a trip still in DISCOVERY that is the full list above.
 
 **RESEQUENCING:** No new output. Food assignments resequenced by hub from
 existing food-list.md.
@@ -357,7 +341,9 @@ For each entry:
 - **Price:** local currency tier + approximate USD per person
   [Source date: approximate month/year or "current general knowledge"]
 - **What to order:** specific dish or item — not the general menu
-- **Reservation:** Yes / No / Recommended — if Yes, lead time and booking method
+- **Reservation:** Yes / No / Recommended — if Yes, lead time and booking method. On every
+  entry, whoever travels, also what the kitchen says of allergens, what it can leave out and
+  when it has to be told, or `ask the kitchen`: a fact about the place, with nobody behind it
 - **Why it's worth it:** one honest sentence differentiating from the obvious alternative
 - **Desires served:** which traveler taste(s) this entry addresses (drawn from
   the desire-overlap signal) — mark it if it is the only candidate for a taste

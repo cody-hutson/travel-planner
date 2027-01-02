@@ -1,6 +1,13 @@
 # ADR-018: Cost estimation method — the commitment axis, the C13 read edge, and ADR-011's three deferred questions
 
-- **Status:** Accepted (2026-09-11)
+- **Status:** Accepted (2026-09-11). **Superseded in part (2027-01-02, Saturday)** — § 4's sentence
+  that a `per-person` figure needs no allocation, as far as a rider the roster does not name, by
+  [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md): that rider's share goes on the
+  unallocated line. The rest stands. **Superseded in part again (2027-01-02, Saturday)** — § 7's three
+  sentences that make preload a sum of its own and leave the transit table's journeys out, and § 3's
+  date of a rate, by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md). That record also lets
+  § 3's projection be in any home currency, and puts a second pair, for journeys, beside § 10's. The
+  rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the estimating slice of the per-traveler cost-estimation milestone — the work
   `reference/adr/ADR-011-per-traveler-cost-estimation.md` opened and handed forward.
@@ -126,13 +133,14 @@ class and is **out of scope here**, recorded in § *Follow-on build slices*.
 This is the direct answer to ADR-011's third inherited question, and the answer is **yes, at the
 trip**.
 
-`templates/trip-context.template.md` § *Destination Baseline* declares
-`**Currency:** [Name, code, approximate USD rate — rate used for all agent cost estimates]`. That
-clause is already a declared home for a rate, and it says what the rate is for.
+`templates/trip-context.template.md` § *Destination Baseline* declares a `**Currency:**` line, and that
+line carries the rate, one dated rate per home currency. It is already a declared home for a rate.
 
 - The primary total is in **local currency**, one total per distinct ISO 4217 code.
 - A **USD projection** is rendered beside it **only where the trip declares a rate**, naming the rate
-  and the date the baseline was enriched. Where no rate is declared the projection is **omitted**,
+  and the date the baseline was enriched *(superseded in part by
+  [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 8: the date is the one the rate's
+  source gives)*. Where no rate is declared the projection is **omitted**,
   never computed from an invented one.
 - **No total is ever summed across currencies.**
 - Preload and cash are local-currency only: a fare card is loaded in the local currency.
@@ -150,7 +158,9 @@ the body.
 stream, and that line **is** the participant set. The prompt says why it must not be read as the
 party: *"Two people landing at 06:00 from Manchester are not a group of six, and pricing them as one
 is the error this section exists to prevent."* For the Venue classes the set is the party the plan
-places at the item. A `per-person` figure needs no allocation at all.
+places at the item. A `per-person` figure needs no allocation at all. *(Superseded in part by
+[ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md) Decision 2, for a rider the
+roster does not name.)*
 
 **The refusal is the load-bearing half.** An undeterminable set is never divided by the roster as a
 default — the same move `venue: unminted` makes, a declared absence rather than a default. Silent
@@ -206,7 +216,9 @@ cost, pass cost, break-even and a verdict.
 
 - Where the verdict **recommends the pass**, preload is the pass cost, named as such.
 - Otherwise it is apportioned journeys times per-journey cost, plus that traveller's share of any
-  `cost:`-bearing fare-card-payable stream.
+  `cost:`-bearing fare-card-payable stream. *(Superseded in part by
+  [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 7: it is what of the estimate is
+  paid from the card, and is added to nothing.)*
 - Where § *Pass Assessment* is absent or unexercised, preload renders **`undetermined` with the
   condition named** — never a default, never a padded guess.
 - `**Recommended:** [Card or method]` from § *Payment & Transit Card Setup* is carried through, so
@@ -215,7 +227,9 @@ cost, pass cost, break-even and a verdict.
 **The bound is stated rather than left implied.** § *Point-to-Point Transit Matrix* is where daily
 hop costs would live, and § 4.5 declares that table carries **no entry marker** and its rows carry no
 key — so the preload figure states its own assumption: it covers the legs the brief prices and the
-pass model, and unkeyed point-to-point hops are not in it.
+pass model, and unkeyed point-to-point hops are not in it. *(Superseded in part by
+[ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 6: the table has a `Fare` column,
+and its journeys are in the estimate. It still carries no marker and no key.)*
 
 **Cash** is derived from § *Destination Baseline* → `**Payment norms:**` crossed with the traveller's
 category spend, plus a tipping allowance where `**Tipping culture:**` states one. Where that block is
@@ -406,3 +420,11 @@ about this commit's corpus, so each reads the tree directly and carries its own 
   inside
 - `examples/data-architecture-demo/README.md` § *Depth* — the fixture rule Decision 11 narrows, and
   the invariant list where the coverage agreement is asserted
+
+## Amendment history
+
+**Amendment (2027-01-02, Saturday) — § *Decision* 3: what the trip template's `**Currency:**` line says is
+read at current state; no decision changes.** The section quoted the line as it stood when the decision
+was taken, when it asked for an approximate USD rate to be used for all agent cost estimates.
+[ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 8 reworded the line, so the quotation
+had no source. The line is a declared home for a rate, as it was, and the decision rests on that.

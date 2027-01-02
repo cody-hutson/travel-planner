@@ -204,6 +204,20 @@ name: Artifact schema
 #        independently movable tables, plus the JOIN between them — the limb most likely to
 #        be wrong while every other reads green, because two non-empty sets keyed
 #        differently intersect in nothing
+#   BC   a traveler's budget cap: seven made-up trips in which it is broken, kept and not
+#        decidable, and moves nothing by itself; the estimate worked out again from their prices and fares and each
+#        result from the estimate; no other file of a trip says that a cap exists; the
+#        rule stands in each prompt that has to hold it, and the balance rows are the same
+#        in the hub, the validator and the data model. The results are WRITTEN BY HAND and
+#        a real cap is free text in a private file, so a green run says nothing of a real trip
+#   KT   a re-plan keeps price tiers and legs right: each file a planning prompt reads stands in
+#        the list of what that agent opens; the price-tier rule stands in one place and is cited in
+#        each prompt that proposes, places or checks a replacement; each file that must keep the
+#        reason for a change in the one private list says so; a change summary's status field
+#        is optional and no longer written; and one made-up re-plan with a dinner, an outing and a
+#        night out replaced, whose price lines, swaps and journeys are worked out again, and whose
+#        report holds no lower place that the hub put in by itself. The trip is WRITTEN BY HAND, so a
+#        green run says nothing of what an agent does
 #   DH   derived trip history: the NEGATIVE assertion the person-record schema names as its
 #        own debt — the durable form emits zero trip and destination labels
 #   GM   reusable groups: the membership boundary mechanised, and the twin negative

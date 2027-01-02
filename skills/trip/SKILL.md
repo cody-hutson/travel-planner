@@ -314,7 +314,37 @@ an older one the `## Group` table of `trips/<slug>/trip-context.md` too,
 `scripts/intake-form-lines.txt`, `scripts/passport-words.txt`, and the schemas of the two forms
 and the model. Every dispatch but the documents step's tells the agent to open no `travelers/`
 file, `people/` record or `outputs/traveler-documents.md`, and no `outputs/validation-report.md`
-that this run did not write.
+that this run did not write, the validator's look at its `schema-version` apart.
+
+**What each agent opens.** `trips/<slug>/trip-context.md`; for a spoke, `trips/<slug>/trip-log.md` and its
+own file; and this, under `trips/<slug>/outputs/`, where it exists. Where a row and the agent's prompt
+differ, the prompt is right.
+
+| agent | opens |
+|---|---|
+| activities, food, nightlife | `traveler-model.md`, `links-reference.md`, `venue-matrix.md` |
+| transport | `traveler-presence.md`, `traveler-model.md`, `final-itinerary.md`, the research lists a dispatch names |
+| scheduling | `traveler-presence.md`, `transport-brief.md`, `traveler-model.md`; on `ITERATION` and `RESEQUENCING` also `activities-list.md`, `food-list.md`, `event-status.md`, the research lists a dispatch names |
+| hub | the spokes' files, the traveller projection, `traveler-presence.md`, `final-itinerary.md`, `event-status.md`, `links-reference.md`, `venue-matrix.md`, `satisfaction-metrics.md`, `cost-estimate.md`, `change-summary.md` |
+| validator | the spokes' files, `traveler-model.md`, `traveler-presence.md`, `final-itinerary.md` and the last version kept beside it, `event-status.md`, `links-reference.md`, `venue-matrix.md`, `satisfaction-metrics.md`, `cost-estimate.md`, `destination-shortlist.md`, an older `validation-report.md` for its `schema-version` alone |
+
+**A journey nobody priced.** Where scheduling's line `**Journeys with no row:**` names one, transport runs
+once more, before the hub, for those journeys alone. The announcement names that pass and its condition.
+A missing owed line is said, and so is a journey still without a price.
+
+**What transport says to the organizer.** Where transport's reply ends in a line
+`**For the organizer:**`, the verb that dispatched it shows that line once, as written, at the
+run's end, and writes it to no file. It stops nothing.
+
+**Private answers.** Every verb whose chain reaches the validator ends by saying, on every
+trip: *Before you share this plan, read the needs section and the reasons in
+`outputs/satisfaction-metrics.md` yourself. It is private: don't pass it on.* A need it
+shows back to the organizer apart, nothing a verb says or writes speaks of a traveller's
+spending limit. Asked of one, or why anything changed, it names that file, unopened, and
+gives no reason. What leaves *Reasons* goes unsaid (`ADR-074`).
+
+**An exchange rate** the operator gives goes to the research role as given, with the day.
+`replan`, given one or asked for one, runs that role first, on the `**Currency:**` line alone.
 
 **Derived-state freshness — this file's relations, and which verbs observe them.** The
 contract's last gate is evaluated **after** resolution, never changes `trip.resolution`, and
@@ -770,14 +800,7 @@ about to replace, read before it rebuilds it, for the `[THIRD-PARTY]` entry and 
 carries forward, and `trips/<slug>/outputs/traveler-presence.md`, read
 before it rebuilds that file so the rebuild can say what will not survive it; its research role and
 setup seed read
-`trips/<slug>/trip-context.md` alone; each spoke reads `trips/<slug>/trip-context.md`,
-`trips/<slug>/trip-log.md`, `trips/<slug>/outputs/traveler-model.md` and its own accumulated
-output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well, and
-transport `trips/<slug>/outputs/final-itinerary.md` where it exists; the hub
-reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/traveler-presence.md` and
-`trips/<slug>/outputs/event-status.md`; the validator reads the itinerary the hub produced,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
-`trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
+`trips/<slug>/trip-context.md` alone; every other agent, what § *Standing clause* lists.
 **Dispatches** enrichment twice — its reconciler role, then its research role and setup seed,
 given `trips/<slug>/trip-context.md` and nothing else, not `trip-log.md` — with the documents step
 ahead of the first of the two, then the spokes § *Modes* admits for the resolved mode, the hub, and the validator where that mode runs it —
@@ -873,7 +896,7 @@ from that agent's own row in `CLAUDE.md`'s roster; `trips/<slug>/trip-context.md
 reads one other block of that file, `## Accommodation`, and, where a plan is on file, the `*Stay:*` lines
 of `trips/<slug>/outputs/final-itinerary.md`. Where that block holds several stays, or the plan has such a
 line, it reads the plan's overview and days as well. All of it is for the two conditions below that speak
-of a stay or a night, and nothing else. Where the resolved mode is not already `ITERATION`, it also
+of a stay or a night, and nothing else. For a substitution it reads the plan's block that holds the place. Where the resolved mode is not already `ITERATION`, it also
 reads under `trips/<slug>/outputs/` itself, for the mode test below and nothing else:
 `final-itinerary.md`, for whether it exists, taken with `Bash(ls:*)`
 as `ls -1 "<data-root>/trips/<slug>/outputs/final-itinerary.md"` before the first dispatch;
@@ -884,14 +907,7 @@ whose chain reaches the hub, it takes the traveller projection's reads (§ *Stan
 **Agent reads, attributed:** on a run that rebuilds the model, the documents step and enrichment's
 reconciler read what `plan`'s line gives for each, `trips/<slug>/outputs/traveler-model.md`, the model it is
 about to replace, read for the reason `plan`'s line gives, and `trips/<slug>/outputs/traveler-presence.md`, read before it rebuilds that
-file; each affected spoke reads `trips/<slug>/trip-context.md`,
-`trips/<slug>/trip-log.md`, `trips/<slug>/outputs/traveler-model.md` and its own accumulated
-output file, scheduling and transport `trips/<slug>/outputs/traveler-presence.md` as well, and
-transport `trips/<slug>/outputs/final-itinerary.md` where it exists; the hub
-reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/traveler-presence.md` and
-`trips/<slug>/outputs/event-status.md`; the validator reads the itinerary the hub produced,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
-`trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
+file; every other agent, what § *Standing clause* lists.
 **Dispatches** enrichment where a changed profile is what triggered the run, in its reconciler
 role, with the documents step ahead of it, writing `trips/<slug>/outputs/traveler-model.md` and
 `trips/<slug>/outputs/traveler-presence.md` and surfacing what that rebuild did not keep, and carrying the stand-in, as `plan`'s section
@@ -908,7 +924,7 @@ evidence that decided it, announced per the standing clause:
 | a **zone change** — the change moves an event into or out of a geographic zone the day was built around | the point-to-point leg set the day's routing rests on | transport |
 | a **time-anchoring reservation** — the change adds, moves or drops a reservation the day's timing is pinned to | the day's timing framework and the slack around it | scheduling |
 | a **day move** — the change relocates an event to a different day | the day-of-week assumptions the placed selections were checked against, and the consecutive-stop legs both the day it left and the day it lands on are priced over | scheduling, transport |
-| a **venue substitution** — the change replaces a placed event's venue | the door-to-door leg the day's routing is priced over, and the matrix row carrying that stop | transport |
+| a **venue substitution** — a placed event's place goes and its slot stays, whoever names the next place | the list of the place's own kind, which holds nothing checked for that slot and date; then the journeys to and from the stop | the research agent of that kind, then transport |
 | a **change of stay** — on some night the trip file and the plan on file put the group, or someone the trip file names at a stay, at different places: a stay was added, taken out, re-dated or moved. Both are read by `reference/data-model.md` § *Which stay a night is spent at* | the journeys, windows and order of each day that starts or ends at such a stay | scheduling, transport |
 | a **night the plan does not settle** — a day of the plan has no `*Stay:*` line, and by the same section the plan's words do not say where somebody sleeps that night; or its `*Stay:*` line says that the stay is not settled or not recorded, and the trip file now settles that night | the first and last journey of each day that night touches | transport |
 
@@ -927,6 +943,17 @@ days are which.
 **Where the trip file holds one stay and no day of the plan has a `*Stay:*` line,** there is nothing to
 compare: neither condition is evaluated and neither is announced. A stay that only gained its reason
 differs on no night, so neither condition admits anything for it.
+
+**A substitute is looked up before it is placed.** The kind is what the operator asks for, else the
+block of the plan that holds the place that goes: food for *Food Anchors* or any other meal, nightlife
+for *Nightlife*, activities for any other. That agent runs ahead of transport. Its dispatch gives the
+slot, the date it has after this change, the place that goes, and any place the operator named.
+Transport and scheduling, where they run, and the hub are told the sections it wrote and any place
+named. All take their `ITERATION` branch, whatever the trip's mode. Where one refuses, the run stops
+there, and the plan on file and a written mode stand. Where the hub replies that it left out the one
+named, the run's end says so, and no more. A place that falls out leaves its slot to fill,
+unless the operator drops it and asks for nothing, or wants it empty. A place added to an empty slot is
+no substitution.
 
 **The admitted set is a set.** Two rows naming the same agent admit it once — a reserved
 event relocated to another day satisfies both the time-anchoring-reservation row and the
@@ -1019,18 +1046,9 @@ relations and still announces them.
 **Reads:** first, what § *What was said before a first plan* reads, and beyond that, `agents/<name>.md` — the prompt of each agent in the chain below, the path taken
 from that agent's own row in `CLAUDE.md`'s roster; `trips/<slug>/trip-context.md` — the
 `## Mode` block alone, read before it is written, for the reason `plan`'s section gives. It
-reads no other block of that file, and otherwise only the traveller projection's reads
-(§ *Standing clause*), for the hub. **Agent reads, attributed:** transport reads `trips/<slug>/trip-context.md`,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
-`trips/<slug>/outputs/final-itinerary.md` and its own accumulated output file; scheduling reads
-`trips/<slug>/trip-context.md`,
-`trips/<slug>/outputs/transport-brief.md`, `trips/<slug>/outputs/traveler-model.md`,
-`trips/<slug>/outputs/traveler-presence.md` and its own accumulated output file; the hub reads
-`trips/<slug>/outputs/scheduling-framework.md`, `trips/<slug>/outputs/transport-brief.md`, the traveller
-projection, `trips/<slug>/outputs/traveler-presence.md` and `trips/<slug>/outputs/event-status.md`; the
-validator reads the itinerary the hub produced, `trips/<slug>/outputs/traveler-model.md`,
-`trips/<slug>/outputs/traveler-presence.md`, `trips/<slug>/outputs/event-status.md` and
-`trips/<slug>/outputs/transport-brief.md`.
+reads no other block of that file, and otherwise only the traveller projection's reads,
+`trips/<slug>/outputs/traveler-model.md` among them (§ *Standing clause*), for the hub.
+**Agent reads, attributed:** what § *Standing clause* lists for each.
 **Dispatches** transport, scheduling, the hub and the validator — each in the role its roster
 row states, each writing exactly the file or files that row names. It asks first what the model on
 file is, and on an older one dispatches nothing (§ *Standing clause*, *The traveller model*).
@@ -1040,11 +1058,11 @@ file is, and on an older one dispatches nothing (§ *Standing clause*, *The trav
 of the artifact the next link consumes, not because the order feels right.
 
 - **Transport precedes scheduling** because the scheduler's routing signal is arithmetic over
-  the point-to-point leg matrix in `outputs/transport-brief.md`, and that matrix is defined
-  over the consecutive-stop legs the itinerary actually uses. **Re-ordering the days changes
-  which legs exist.** Run scheduling first and it reconciles over a matrix describing legs the
-  new order does not contain — inventing leg times, and comparing an alternative ordering
-  against nothing real.
+  the transit table in `outputs/transport-brief.md`. **Re-ordering the days changes which
+  journeys exist,** and a run of scheduling alone has only the old ones to read. So the dispatch gives
+  transport the order the operator gave, day by day, or says that the planner is to find one.
+  What the settled order still lacks comes back to transport once (§ *Standing clause*, *A journey
+  nobody priced*). Both take their `RESEQUENCING` branch, whatever the trip's mode.
 - **Scheduling precedes the hub** because the hub resequences against the day order in
   `outputs/scheduling-framework.md`. Without that leg it has no new order to consume and would
   derive one, which is a second source for an artifact § *Modes* assigns to scheduling.
@@ -1054,8 +1072,8 @@ of the artifact the next link consumes, not because the order feels right.
   moved — is unproven.
 
 This is also why the resequence is its own verb rather than an argument to `replan`: under a
-positional key, `replan scheduling …` dispatches scheduling without transport, which is the
-stale-matrix failure above.
+positional key, `replan scheduling …` dispatches scheduling without transport, on a table
+without the new journeys.
 
 **When a link refuses.** The chain **halts at the refusing link, and nothing downstream
 dispatches.** The output names the link that refused, its reason, and every link that did not
@@ -1072,8 +1090,8 @@ them; no remaining leg must run under the outgoing mode.
 
 | the link that refused | the mode |
 |---|---|
-| a link **before** the write's placement — `transport` or `scheduling` | **Not advanced.** The artifact that would make `RESEQUENCING` observable was never produced, so the conditional forbids the write, and no mode is announced. |
-| a link **after** it — `hub` or `validator` | **Stands.** The days *were* resequenced in `outputs/scheduling-framework.md`; the trip **is** mid-resequence, which is what the cell should say. The output names the legs that did not run and names `/trip reorder` as the resume. |
+| a link **before** the write's placement — transport's first pass or `scheduling` | **Not advanced.** The artifact that would make `RESEQUENCING` observable was never produced, so the conditional forbids the write, and no mode is announced. |
+| a link **after** it — transport's second pass, `hub` or `validator` | **Stands.** The days *were* resequenced in `outputs/scheduling-framework.md`; the trip **is** mid-resequence, which is what the cell should say. The output names the legs that did not run and names `/trip reorder` as the resume. |
 
 That partition is a property of where the write is placed rather than a rule bolted on, which
 is why the placement is the decision and the refusal behaviour falls out of it.
@@ -1159,14 +1177,14 @@ not quantify over it.
 taken only to establish whether there is an itinerary to audit, which is a read and is
 declared. It reads no content under that directory itself, and it reads no block of
 `trip-context.md`: the audit is the validator's and the constraint set is the validator's read.
-**Agent reads, attributed:** the validator reads what **its own prompt** declares — at minimum
-the current itinerary, the constraint set in `trips/<slug>/trip-context.md`,
-`trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
-`trips/<slug>/outputs/transport-brief.md` and `trips/<slug>/outputs/event-status.md`, which it never writes. **Dispatches** the validator alone, in the role its roster row states. **The
+**Agent reads, attributed:** what § *Standing clause* lists for the validator,
+`trips/<slug>/outputs/traveler-model.md` among it, without `cost-estimate.md`, which only the check
+skipped below reads. It never writes `trips/<slug>/outputs/event-status.md`. **Dispatches** the validator alone, in the role its roster row states. **The
 dispatch names no output path and instructs the validator, in terms, to write neither of the
 two files its own prompt declares** — `outputs/validation-report.md` and
-`outputs/satisfaction-metrics.md` — **and to return its findings in the response instead.** It asks first what the model on file is,
-and on an older one dispatches nothing (§ *Standing clause*, *The traveller model*).
+`outputs/satisfaction-metrics.md` — **and to return its findings in the response instead.** On
+every trip it skips the budget caps check, because a reply can be passed on.
+It asks first what the model on file is, and on an older one dispatches nothing (§ *Standing clause*, *The traveller model*).
 **Non-interactive: the standing clause's *run nobody can answer*.**
 
 **No output path, on purpose — and the dispatch has to say so.** § Step 1 states this audit

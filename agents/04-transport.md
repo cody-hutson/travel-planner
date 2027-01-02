@@ -157,13 +157,13 @@ or car-dependent?
 Mode Notes, or named in the dispatch. Do not regenerate the full brief. **A change of stay
 is such an element:** price the journeys to and from the stays of the days named, the
 arrival and the way home included where they are among them. **A move is such an element.**
-Where the Mode Notes name an event that changed day or venue, the element to
-update is the leg set that move touches — on the receiving day, the legs into
+Where the Mode Notes or the dispatch name an event that changed day or venue, the
+element to update is the leg set that move touches — on the receiving day, the legs into
 and out of the new stop; on the day it left, the legs that close the gap it
-left behind. Price those legs into § *Point-to-Point Transit Matrix* and leave
-every other row of the brief standing. You are not re-deriving the day's order:
-the scheduler derives it from the matrix you produce, which is why you run
-before it.
+left behind. Where the dispatch names `## Replacement Options` sections, the new stop is
+each place in them. Price those legs into § *Point-to-Point Transit
+Matrix* and leave every other row of the brief standing. You are not re-deriving the day's
+order: the scheduler derives it from the matrix you produce.
 
 That narrowing is the leg set's alone. It does not reach the arrival- and
 departure-day content — § *Arrival Transport*'s `Luggage handling:` and
@@ -178,8 +178,10 @@ a date in that set, or takes one off it, re-derive those lines for the streams
 whose own date it touched, `VERIFY` streams included. This narrows the sentence
 above rather than replacing it: outside this class, every other row stands.
 
-**RESEQUENCING:** No new output unless day trip logistics change, or
-§ *Point-to-Point Transit Matrix* asks for the journeys of a change of lodging.
+**RESEQUENCING:** Keep every row that holds, and add one for each journey that has none: of
+the order the dispatch gives, or that it names. Where it does neither, add only what
+§ *Point-to-Point Transit Matrix* asks for a change of lodging, and say so. Nothing else
+changes, unless day trip logistics do.
 
 ## Input
 
@@ -232,17 +234,19 @@ Read trip-context.md fully before producing output. Read in this order:
    the total is not this count's source: it cannot tell them from any other
    member the roster does not name, and it can lag this file. Take the number
    and nothing else from those headings — never a name, never a need — so
-   nothing this brief writes can carry one
+   nothing this brief writes can carry one. Nor does it say that anyone has a `Budget cap`
 8. Mode — confirm output format, and read the **Mode Notes** for a named
    change. On `ITERATION` a note relocating an event to another day, or
    replacing its venue with one at a different address, is a **move**: take
    from it the event, the day it left, the day it lands on, and the venue it
    now occupies. Those four values are the whole of what a move-triggered
-   re-run needs, and the note is their only source. Where the notes name no
-   such change, this is not a move-triggered run
-9. `outputs/final-itinerary.md`, where it exists and the trip changes lodging — the
-   anchor event of each day that starts or ends at a stay reached, and on `RESEQUENCING`
-   of every day, for § *Point-to-Point Transit Matrix*, and nothing else
+   re-run needs, from the note or the dispatch. Where neither names such a
+   change, this is not a move-triggered run
+9. `outputs/final-itinerary.md`, where it exists — the stops in order, and the anchor
+   event, of each day this run touches and each that starts or ends at a stay reached; on
+   `RESEQUENCING`, of every day; and nothing else
+10. The research lists a dispatch names — the places in the `## Replacement Options`
+   sections it names, and nothing else
 
 **Versioned artifacts.** Every artifact you read may carry a `schema-version`.
 Apply the tolerant-read rule exactly as stated in `reference/data-architecture.md`
@@ -289,8 +293,7 @@ regenerate the full brief"* — a partial update that preserves everything it do
 not touch. That is accumulation, not a rebuild, and it is why a re-run never
 replaces this file wholesale.
 
-**Exchange rate used:** [Local currency] / USD: [rate] (approximate)
-> All cost estimates in this document use this rate.
+**Exchange rate used:** [copied from `**Currency:**` in trip-context.md, with its source and date, or `undated`; where that line holds no rate, `no dated rate`, and every price below stays in local currency. Find none yourself]
 
 ### Destination Transport Character
 3-4 sentences. What kind of transit destination this is, the key decisions
@@ -322,13 +325,7 @@ writing any of them:
   naming nobody — `/trip-record group` brings the total up to the count, and
   `/trip-record travelers` refreshes a file older than the roster, or
   `/trip-record person` withdraws a member who no longer travels. A file older than
-  the roster can count someone twice. It leaves out someone who still travels only
-  where a row came off outside `/trip-record group`, which reconciles this file in
-  the act that removes a row unless one of that reconcile's stops names the row
-  (`skills/trip-record/SKILL.md` § `group`, *Removing a row*), or where that verb
-  removed the row of someone who still travels on an answer that they were leaving,
-  that the row was a duplicate, or that it was added in error, or did not complete
-  the reconcile it runs after a stale row comes off.
+  the roster can count someone twice.
 - **Each traveler whose own window states an arrival different from their origin's
   booking contributes a stream of their own**, at their own arrival time, into the
   same destination airport. If no leg records their flight, write the stream from
@@ -338,7 +335,21 @@ writing any of them:
   booked stream.** Say that in one line; do not write an empty block.
 
 Where the party has one origin and nobody states a different arrival, this is
-exactly one stream and the section reads as it always has.
+exactly one stream.
+
+**Where item 7's count is not zero and this run writes an arrival or departure stream,
+write this line once, above the first,** on one origin or several, and end your reply to
+the run that sent you with it:
+
+**For the organizer:** 1 person who won't fill in a form is counted on the rides of
+the group from [the anchor origin's city]. If they travel with that group, there is
+nothing to do. If they come from another city or at another time, those rides are
+planned for one too many, and the ride they need for one too few or not at all: put
+that right yourself when you book.
+
+For more, it opens `2 people who won't fill in a form are`, and its third sentence
+`For each who comes from another city or at another time,`. Name nobody, and no ride
+that may be short: nothing records which.
 
 Run the airport-to-accommodation decision model **per stream**. The model itself is
 unchanged — but `group size` means the size of *that stream*, not the size of the
@@ -445,7 +456,7 @@ Five clauses govern what you write:
    per-person figure; emit `group-total` only where it does not.** The grammar
    admits one `cost:` line per marker, so a stream priced both ways carries the
    per-person basis in the marker and keeps both in the prose. Prefer per-person
-   because it needs no allocation: a `group-total` has to be divided across that
+   because it needs no division: a `group-total` has to be divided across that
    stream's own participant set downstream, and a stream whose set cannot be
    resolved lands on an `unallocated` line rather than being divided by the roster.
 5. **No normalizable value ⇒ `cost: undetermined`.** Write the line and declare the
@@ -462,11 +473,6 @@ second is one you may now write.
 **Your `**Cost:**` prose line is unaffected and stays the master**: it carries both
 bases with whatever caveat the estimate needs, and the marker's scalar is a low-bound
 projection of one of them, never a replacement.
-
-**§ *Point-to-Point Transit Matrix* gains nothing from this rule.** That table carries
-no entry marker at all — `reference/data-architecture.md` § 4.5 rules on it by name as
-a secondary table inside a fence-form class — so it has nowhere to put a `cost:` line
-and does not acquire one here. Its rows stay exactly as they are written today.
 
 **What never becomes a field.** `Rationale`, `What goes wrong if wrong choice made`,
 `Buffer rationale`, `Luggage handling`, `Luggage options`, `Group suitability`, the
@@ -530,7 +536,7 @@ Matrix* records below applies here.
 **Math:**
 - Estimated journeys: [N] over [N] days
 - Per-journey cost: [Local] / [USD]
-- Pass cost: [Local] / [USD]
+- Pass cost: [Local] / [USD] for one person, to be bought by [everyone / who]
 - Break-even: [N] journeys
 - Verdict: [Clear statement with rationale]
 
@@ -563,13 +569,30 @@ before it. Where those days are not planned yet, take the possible day trips ins
 them only for a change that `reference/data-model.md` → "When a change of lodging is explained"
 judges by its journeys. `ITERATION` prices them too, where the change touches a stay or one of
 those days, or where the dispatch names the journey. `RESEQUENCING` prices them to every anchor
-event of the plan, because the new order is not made yet.
+event of the plan where the dispatch gives no order.
 
-| Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag |
-|--------------------|------|-------------------------|--------------------|
-| [Stop A -> Stop B] | [transit / walk / taxi] | [group minutes] | [need interaction, or —] |
-| [Stop B -> Stop C] | | | |
-| [alt: Stop A -> Stop C] | | | [if this leg is a weighed alternative] |
+| Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag | Fare |
+|--------------------|------|-------------------------|--------------------|------|
+| [Stop A -> Stop B] | [transit / walk / taxi] | [group minutes] | [need interaction, or —] | [one way, once] |
+| [Stop B -> Stop C] | | | | |
+| [alt: Stop A -> Stop C] | | | [if this leg is a weighed alternative] | |
+
+**`Fare` is what the journey costs, once, one way,** in local currency, cents kept:
+- `2.20 EUR per-person`, or `45 EUR group-total` for all the vehicles this group needs; a
+  range as `35-45 EUR group-total`; `free`; `undetermined` where nobody could find it. A
+  car is never `free`: fuel, tolls and parking count. Its hire counts whole and once: in an
+  entry of this brief, or in the row of its first drive, which names that day; the way
+  back then has its own row, without the hire.
+- `2.20 EUR per-person; pass` where the pass you recommend covers it: the fare is what
+  someone without the pass pays.
+- `in entry` where an arrival, departure or day-trip entry of this brief holds its price.
+
+Where the people or the day change what is paid, or the time it takes, write a row for each
+and name them.
+
+**Rows are added, and none is taken out.** Write this line under the table: *A row holds for
+the way back too, unless that has its own. A row that names a day or people goes before one that
+does not. Of two for the same ends, mode, day and people, the later holds.*
 
 **Physical cost flags:** call out any leg whose physical cost interacts with a
 hard constraint — a long midday outdoor walk for a heat-sensitive traveler, a
@@ -578,15 +601,8 @@ around it rather than through it. A flagged leg is not automatically the wrong
 leg; it is the leg the routing must respect the group's need on.
 
 **This table carries no entry marker, and the omission is deliberate.** Its rows are
-measured times between two stops, called legs here, and hold no `leg-` id. It is
-table-shaped, and `reference/data-architecture.md` → "Body-shape rules" assigns this class the fenced form on the ground that its entries are
-prose-shaped — recording in the same table that a fenced block per row *"would
-restructure a table for no gain"*. The declared-key-column form it describes for
-table-shaped entries is assigned to other classes, not to this one. So write the
-table exactly as it is written today: no key column, no per-row fence. That question
-went to the architecture rather than to this prompt, and that same section has now
-answered it: a secondary table inside a fence-form class carries no marker, and what
-the missing join costs is recorded there rather than left open.
+journeys between two stops, called legs here, and hold no `leg-` id: no key column, no
+per-row fence and no `cost:` line (`reference/data-architecture.md` → "Body-shape rules").
 
 ### Daily Navigation
 

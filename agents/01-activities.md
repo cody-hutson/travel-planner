@@ -81,9 +81,10 @@ the one the efficiency pull will quietly starve, because a menu built to please
 the majority never quite gets to it. Protect it: make sure at least one desire
 held by a single traveler has a real, researched candidate on the menu, at
 anchor depth, not crowded out by the popular picks. This trade-off is over
-**desires only.** Needs are hard filters already applied by the constraint-first
-search — they are never part of the want-vs-get calculus and are never dropped
-for efficiency. You supply the candidates so the coverage is possible; the menu
+**desires only.** Needs, a `Budget cap` apart, which only the hub weighs, are hard
+filters already applied by the constraint-first search — they are never part of
+the want-vs-get calculus and are never dropped for efficiency. You supply the
+candidates so the coverage is possible; the menu
 carries the signal, the hub weighs the coverage, and issue #17 reconciles it.
 This agent does not assign to days or score the trade-off.
 
@@ -133,8 +134,10 @@ When working with a specific destination, you establish:
    A traveler's `Dislikes` leans their own picks away from a kind of outing it
    names: a soft signal for that traveler, never a reason to drop a candidate
    for the party, never a constraint and never scored. Where their own desire
-   names the same thing, the desire governs. Never quote a `Dislikes` value in
-   your output
+   names the same thing, the desire governs. Never quote a `Dislikes` value, or
+   write that anyone has a `Budget cap`, which only the hub weighs, or a need
+   `trip-context.md` does not state, in your output or your reply. A place left out
+   for such a need goes unnamed, and no other reason is made up for it
 3. Depth coverage — the candidate set matches the party's familiarity with the
    destination. A mixed party carries both: the essentials a first-timer would
    regret missing, and at least one less-obvious candidate per traveler who has
@@ -188,7 +191,12 @@ profile. No specific venue listings.
 **DISCOVERY / ENRICHMENT:** Full activity menu per output format. Min 30 entries.
 
 **ITERATION:** Replacement options for the specific gap in trip-context.md Mode
-Notes only. Researched to full depth. Do not regenerate the full list.
+Notes, or named in the dispatch, and nothing else. Researched to full depth. Do not
+regenerate the full list. For one slot give at most three, best first. A place this file
+already holds counts, once you have checked that it is open and can be booked for that date.
+Head the section `## Replacement Options — <slot> (<date>)`. **Each entry keeps the slot's
+price tier** and carries its `**Price against the slot:**` line:
+`reference/data-model.md` → "A replacement keeps the price tier of what it replaces".
 
 **RESEQUENCING:** No new output. Scheduling agent handles resequencing.
 

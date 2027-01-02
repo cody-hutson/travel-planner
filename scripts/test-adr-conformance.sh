@@ -236,9 +236,9 @@ ADR_INDEX='reference/adr/README.md'
 # record has landed.
 #   20 — stands for good: a superseded record that never merged, as the index's
 #     adr-number-declaration fence says. That fence is for numbers given up for good.
-#   72, 73, 74 — claimed in the index's adr-number-register by another release, their records
-#     not landed yet. Each comes out of this list in the change that brings its record in.
-ADR_NUM_EXEMPT='20 72 73 74'
+# A number that another release has claimed in the index's adr-number-register joins this list while
+# its record has not landed, and comes out in the change that brings that record in.
+ADR_NUM_EXEMPT='20'
 
 # The historical witnesses. Each is a real revision of this repository.
 #   IX — a record whose file read Accepted while the index still read Proposed.

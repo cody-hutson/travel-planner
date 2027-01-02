@@ -252,8 +252,12 @@ resolved depth. FULL: min 12 entries. LIGHT: min 5 entries. SKIP: the
 gate-result stub only.
 
 **ITERATION:** Replacement options for the specific gap named in
-trip-context.md Mode Notes only. Researched to full depth. Do not regenerate
-the full list.
+trip-context.md Mode Notes, or in the dispatch, and nothing else. Researched to full
+depth. Do not regenerate the full list. For one slot give at most three, best first. A
+place this file already holds counts, once you have checked its night, its door and a
+booking for that date. Head the section `## Replacement Options — <slot> (<date>)`. **Each
+entry keeps the slot's price tier** and carries its `**Price against the slot:**` line:
+`reference/data-model.md` → "A replacement keeps the price tier of what it replaces".
 
 **RESEQUENCING:** No new output. The hub resequences from the existing list.
 
@@ -281,7 +285,9 @@ Read trip-context.md fully before producing output. Read in this order:
    signal that leans that traveler's picks away from a kind of outing it
    names, never a reason to drop an entry for the party, never scored. Where
    their own desire names the same thing, the desire governs. Never quote a
-   `Dislikes` value in your output
+   `Dislikes` value, or write that anyone has a `Budget cap`, which only the hub
+   weighs, or a need `trip-context.md` does not state, in your output or your reply.
+   A place left out for such a need goes unnamed, and no other reason is made up for it
 4. Accommodation location — the base for distance, last-service, and the
    proximity appearance cap. On a trip with several stays, "the hotel" in this
    prompt is that night's stay, by `reference/data-model.md` → "Which stay a night
@@ -336,7 +342,7 @@ desire limb only — the occasion limb stays the hub's per-night call.
 This is a **normal file for this spoke**, not an error state. A missing file
 would be ambiguous between "nobody wanted nightlife" and "the spoke never
 ran," and the validator has to tell those apart to write an honest "no
-nightlife tonight — [reason]" note instead of flagging a gap. The stub obeys
+nightlife tonight" note instead of flagging a gap. The stub obeys
 the accumulate-don't-overwrite rule: a later run appends a new dated section
 rather than replacing it. **The stub is a real instance of this artifact class,
 so it carries the same frontmatter block a full run writes** — an entry

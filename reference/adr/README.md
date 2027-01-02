@@ -284,6 +284,8 @@ so each group stays in number order.
 | [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md) | Where a trip's shape is chosen — a step of its own before the plan, settled once four facts are stated | Accepted |
 | [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) | A trip can hold several stays, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 and ADR-022 D2.2 in part | Accepted |
 | [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) | A rebuild keeps a stand-in until the organizer ends it, or the traveller states the same need or a desire of their own | Accepted |
+| [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md) | A shared ride's fare is split over everyone riding, superseding ADR-018 § 4 and ADR-041 Decision 8 in part | Proposed |
+| [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) | A traveller's spending limit is checked in private — three answers, one home for it and for reasons, repairs before a plan is written, superseding ADR-001, ADR-018 and ADR-049 in part | Proposed |
 
 ### The published site and the publish path
 
@@ -308,6 +310,7 @@ so each group stays in number order.
 | [ADR-060](ADR-060-where-a-trips-own-look-is-made.md) | Where a trip's own look is made — a step of its own once the trip has a destination, its people and a plan mode; the organizer picks the look, it freezes at the pick, and once a destination is chosen the site is built in no other | Accepted |
 | [ADR-061](ADR-061-what-a-page-writer-can-come-to-hold.md) | What a page writer can come to hold — the passport and documents values leave the traveller model, a step that writes or feeds a file the site build reads opens only what it is named, and a step whose limit is not in force stops, superseding ADR-015 Decision 5 in part | Accepted |
 | [ADR-076](ADR-076-a-comparison-of-places-is-a-reply-not-a-file.md) | A comparison of places is a reply, not a file | Accepted |
+| [ADR-077](ADR-077-the-page-check-reads-the-card.md) | The page check, not the validator, reads an event's card, superseding ADR-005 Decision 3 and ADR-031 § 2 in part | Proposed |
 
 ### Group coordination and approval
 
@@ -354,3 +357,4 @@ so each group stays in number order.
 | [ADR-053](ADR-053-a-field-keeps-its-key.md) | A field keeps its key — an authored key on its row of the classification table, its former labels declared beside it, and a test that decides which readers name a field by it | Accepted |
 | [ADR-065](ADR-065-who-saves-a-returned-person-form.md) | Who saves a returned person form — a command, once the organizer says its subject filled it in | Accepted |
 | [ADR-066](ADR-066-when-the-group-and-one-traveller-differ.md) | A plan follows the group for what is shared and each traveller for what is theirs | Accepted |
+| [ADR-072](ADR-072-where-an-unnamed-member-starts.md) | Where an unnamed member starts is not kept, and one line tells the organizer that the seat is a guess | Proposed |

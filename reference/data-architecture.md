@@ -651,8 +651,8 @@ read as an omission a later slice may close; this is the decision instead.
 
 - **A secondary table inside a fence-form class carries no marker.** The form is assigned per
   **class**, and it attaches to that class's **entries** — not to every table the artifact happens to
-  hold. The live case is C9's *Point-to-Point Transit Matrix*: its rows are measured times, and it is a derived
-  cost table sitting beneath the class's prose-shaped stream entries, which already carry the fenced
+  hold. The live case is C9's *Point-to-Point Transit Matrix*: its rows are measured times with a `Fare` column,
+  and it is a derived cost table sitting beneath the class's prose-shaped stream entries, which already carry the fenced
   form. Giving one class both forms would make the marker a property of a surface rather than of a
   class, and nothing would then tell a reader which surface to check. **What it costs, stated rather
   than deferred:** those door-to-door durations are read numerically by `agents/03-scheduling.md`
@@ -1045,7 +1045,7 @@ membership disclaimer § 7.6 already carries.
 | Canonical token | Definition | Members |
 |---|---|---|
 | `accumulate-append` | Each re-run **appends** a new dated section; nothing is deleted. The full accumulated file is what downstream reads. | C2, C5, C6, C7, C8, C9, C18, C20 |
-| `rebuilt-each-synthesis` | Regenerated from scratch each synthesis pass from authoritative inputs. Safe to regenerate because it holds no independent state. **C12 carries a stated exception to that reason — see the note below.** | C4, C10, C11, C12, C14, C17, C21, C24, C27 |
+| `rebuilt-each-synthesis` | Regenerated from scratch each synthesis pass from authoritative inputs. Safe to regenerate because it holds no independent state. **C12 and C14 each carry a stated exception to that reason — see the notes below.** | C4, C10, C11, C12, C14, C17, C21, C24, C27 |
 | `versioned` | Each synthesis produces a new numbered version; prior versions are preserved as sibling files. | C15, C16 |
 | `persist-mutable` | A single file, updated **in place**, that survives every re-run. Synthesis *reads* it and never regenerates it. Not append-only: a row is deleted in the one case where its subject is removed, so no ghost row lingers. | C1, C3, C13, C22, C23, C25, C26 |
 | `output` | A render, not a lifecycle-managed source. Rebuilt from the artifacts it renders; never read back as a source. | C19 |
@@ -1074,6 +1074,12 @@ run in place of an erasure would write the name back with the need. The freeze r
 substituting rather than regenerating is the whole of it. **The classification is unchanged**, exactly as `CLAUDE.md` § *Output Versioning*
 already says of this same artifact: the exception is per entry rather than per class, and it
 qualifies this row's reason without moving its assignment.
+
+**C14 is the second exception, and a narrow one.** In `outputs/satisfaction-metrics.md` the hub's list
+*Reasons* says why each choice was made. A line of it is carried forward while the choice it explains
+still stands in the plan, because no other file holds the reason. Everything else in C14 is computed
+again, and the classification is unchanged (`reference/data-model.md` § *Reasons — why a choice was
+made*).
 
 **Legacy spellings — a closed record, not an open instruction.** Two legacy forms existed in the
 corpus before this release, and they were **spellings, not additional classes**:
@@ -1119,11 +1125,12 @@ take the accumulating default. It does not, and the ground is substance rather t
 validation report is a **findings snapshot against one itinerary**, so a finding carried past the
 itinerary it was made against reads as live when it is noise. That is the same property that makes
 C14 `rebuilt-each-synthesis`, and C17 is its structural sibling — both are computed from the current
-itinerary and hold no independent state of their own. § 1.1's table is that declaration; this note
-is why the declaration governs and the absence rule yields. **Absence assigns only where nothing
-else declares** — C4 and C17 are the two artifacts where something does, so they are bounded
-exceptions to the rule above rather than counter-examples to it, and a reader who finds the rule
-applied to C8 and C9 but not to C17 is looking at a stated exception, not an inconsistency.
+itinerary and, C14's kept reasons apart, hold no independent state of their own. § 1.1's table is
+that declaration; this note is why the declaration governs and the absence rule yields. **Absence
+assigns only where nothing else declares** — C4 and C17 are the two artifacts where something does,
+so they are bounded exceptions to the rule above rather than counter-examples to it, and a reader
+who finds the rule applied to C8 and C9 but not to C17 is looking at a stated exception, not an
+inconsistency.
 
 ---
 

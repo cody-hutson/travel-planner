@@ -7,7 +7,6 @@ lifecycle: accumulate-append
 provenance: derived
 publish: internal
 generated: 2026-08-29
-status: pending
 ---
 
 # Change Summary
@@ -17,13 +16,13 @@ status: pending
 **Depth: tier 1 — no tracked instance of this class existed anywhere before this
 fixture.** See `README.md` § *Depth*. It therefore carries enough content to exercise
 the class's own rules: two dated sections, so the surviving-entry property is visible
-rather than asserted; all three difference buckets that this trip's history actually
-produced; and the one per-class field, `status`.
+rather than asserted; and all three difference buckets that this trip's history actually
+produced.
 
-**`status: pending` is the fixture's whole point, read against the section below it.**
-The **2026-08-29** entry has not been decided, so the artifact-level answer to *is a
-change pending for this trip?* is yes — while the **2026-08-28** entry, decided and
-long since acted on, is still sitting in the same file, untouched. That is
+**The undecided entry beside the decided one is the fixture's whole point.**
+The **2026-08-29** entry has not been decided, and the **2026-08-28** entry, decided and
+long since acted on, is still sitting in the same file, untouched. Nothing in the file says
+which is which: that is read from the date against the trip's `.change-confirmed`. That is
 `accumulate-append` doing the one job it was chosen for. Under `rebuilt-each-synthesis`
 the older entry would be gone; under `persist-mutable` the pending one would have been
 overwritten by the pass that produced it.
@@ -103,7 +102,9 @@ coverage boundary rather than an omission.** The supporting block that stood aft
 viewpoint in `outputs/final-itinerary-v1.md` carried no `Event ID` and no
 `ven-<token>` — it was prose in a day body. A keyed difference cannot see an unkeyed
 entry, and the alternative, diffing the itinerary text, is the prose diffing this
-class exists to replace. What reaches the group is what the model keys.
+class exists to replace. Where such a change alters what the day asks of the group, a
+pass now adds one plain line for that day, with no key and no row
+(`agents/05-hub-planner.md` § *Output: outputs/change-summary.md*).
 
 **The DROPPED and STATUS-CHANGED buckets are empty on both passes**, and they are named
 here rather than left out. A bucket omitted because it happened to be empty reads to

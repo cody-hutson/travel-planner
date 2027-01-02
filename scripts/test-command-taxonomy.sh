@@ -7407,7 +7407,6 @@ list=and I'll give you the line that saves it. Nothing plans around it until you
 list=| the speaker's | `/trip-record travelers --trip <slug> "Ash: I'm allergic to nuts"` |
 list=If Sam will fill in a form: `/trip-record travelers --trip <slug> "Sam: uses a wheelchair"`. If not, or if you don't know yet: `/trip-record person Sam --trip <slug> "uses a wheelchair"`,
 list=`/trip-record travelers --trip <slug> "Ash: can't go over 500"`.
-list=Say as well that the planner works to the limit, and that nothing adds up that person's costs against it yet |
 list=| a place is settled, something is booked, and something else says that the booking, or the place, may change. Where it is not asked, the first rule that matches in `skills/trip-new/SKILL.md` § *The starting mode* stands:
 list=Where a place is settled, something booked may still change and the start was not asked, setup's last message says which start it took and what may still change, and gives `/trip-record mode DISCOVERY --trip <slug>` for planning with nothing fixed
 list=one message asks both, and where it takes an answer to settle the place, the start is not asked after it.

@@ -876,6 +876,10 @@ cannot read from this file (`ADR-031` § 2). A need, or who splits off with whom
 (`ADR-030` § 2), whichever cell or line it was written in. A day the group splits is read from
 `final-itinerary.md`.
 
+**One traveller's spending limit is taken from no line of `trip-context.md` or `final-itinerary.md`.**
+Where a trip's file or plan holds one, as in a day's *Constraint Compliance*, the page leaves it
+out and does not say so.
+
 Three artifacts are **authoritative internally but not reader-facing site content:**
 `traveler-model.md` and `satisfaction-metrics.md` hold per-traveler needs, desires, and coverage, and
 `traveler-documents.md` holds each traveller's passport answer and documents line.
@@ -1128,7 +1132,7 @@ correct; dropping an *unlisted* plan element is the defect.
 
 | Excluded element | State | Why it is not on the site |
 |---|---|---|
-| Spoke Deviations | wherever its artifact renders | The planner's trace of why the plan diverged from a specialist's recommendation. Audit-trail, not reader content. |
+| Spoke Deviations | wherever its artifact renders | The planner's trace of how the plan diverged from a specialist's recommendation. Audit-trail, not reader content. |
 | Open Decisions | wherever its artifact renders | Pre-decision options for the planner, not finalized plan. Not a reader-facing commitment. |
 | Itinerary Version Log | wherever its artifact renders | Document metadata. |
 | The Trip Overview's *Changes of lodging* lines | wherever its artifact renders | A count and an open question for whoever plans. The site shows each day's stay. |

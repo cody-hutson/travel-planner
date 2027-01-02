@@ -187,9 +187,8 @@ operator their own number back as an estimate.
 
 - The USD projections use the €1 ≈ $1.10 rate the trip declares, which is synthetic on
   this fixture. Where no rate were declared, no projection would be rendered at all.
-- Preload covers the legs this brief prices and the pass model. § *Point-to-Point Transit
-  Matrix* carries no entry marker and its rows carry no id and no cost, so those hops are
-  not in the figure.
+- § *Point-to-Point Transit Matrix* of this brief was written before that table had a `Fare`
+  column, so its journeys are unpriced and in no figure here. Preload is the pass model's.
 - The `group-total` departure leg divides equally across the three passengers its own
   stream names, not across the roster.
 - The ceiling is read from prose money lines. It is **not machine-checkable**, and no

@@ -1,6 +1,9 @@
 # ADR-049: What a rebuild owes — `ADR-007` § 2 bound 5 read per unit: a unit no surviving input can rebuild is preserved or named before the write, a unit rebuilt from surviving inputs owes nothing, and erasure is the bound's one exception
 
-- **Status:** Accepted (2026-11-21)
+- **Status:** Accepted (2026-11-21). **Superseded in part (2027-01-02, Saturday)** — Decision 1's
+  naming before a unit goes, as far as an entry of the list *Reasons* in
+  `outputs/satisfaction-metrics.md`, by
+  [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md). The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #1493, in the *Each traveller's planning-day window has one home* milestone.
   Its direction was settled at the backlog review of 2026-10-24 (Saturday), and this record
@@ -98,8 +101,10 @@ decision.
 unit is the smallest piece a writer emits whole — an entry, a row, a line. A rebuild that writes a
 unit again from inputs still on disk owes nothing for it. A unit with no surviving source is
 preserved, or named before the write; a unit the rebuild removes is named exactly as a changed one
-is. Naming says what the unit holds, whose it is, and how to keep it. A class whose every unit
-re-derives owes nothing as a class, whatever its lifecycle token.
+is *(superseded in part by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 5:
+an entry of the private list of reasons goes unnamed, because naming it would say it aloud)*. Naming
+says what the unit holds, whose it is, and how to keep it. A class whose every unit re-derives owes
+nothing as a class, whatever its lifecycle token.
 
 **2. Today the test admits one unit: the `operator-provided-only` entry in
 `outputs/traveler-model.md`.** Every other unit in the population measured under § *Context*

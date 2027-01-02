@@ -381,7 +381,7 @@ All other days are locked."]
 ## Destination Baseline [ENRICH]
 
 - **Language:** [English prevalence by context: transit / restaurants / markets / taxis / hotels]
-- **Currency:** [Name, code, approximate USD rate — rate used for all agent cost estimates]
+- **Currency:** [Name, code — then one dated rate per home currency, e.g. 1 EUR = 1.1172 USD (European Central Bank, 2026-11-30), or "no dated rate for USD"]
 - **Payment norms:** [Cash vs. card by context — restaurants / markets / transit / taxis]
 - **Tipping culture:** [By context — restaurants / taxis / hotels / guides]
 - **Key etiquette:** [3-5 specific, actionable notes relevant to this group's activity profile]

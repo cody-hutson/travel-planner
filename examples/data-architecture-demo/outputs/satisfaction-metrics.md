@@ -19,8 +19,8 @@ frontmatter grammar for every class. The two writers are **section-owned** and
 read-merge-write only their own sections, so they never clobber each other.
 
 This layer **defines dimensions and does not score them.** Two dimensions carry a
-fixed type and are emitted; the rest are named balance signals whose formulas,
-weights and thresholds are left to design, because nothing here optimizes yet.
+fixed type and are emitted; the rest are named balance signals, each holding a fact about
+the plan or a reading copied as it stands.
 
 ---
 
@@ -73,6 +73,14 @@ meal (`outputs/final-itinerary.md` § *Food Anchors*, four of four), so each of 
 four passes is a real reading. That is what makes the row and the
 `agents/06-validator.md` structural-integrity check agree instead of talking past each
 other.
+
+### Budget caps
+
+Private: said here and nowhere else; *Reasons* may point here.
+
+| Traveller | Cap, in their words | Compared | Result | Why |
+|---|---|---|---|---|
+| — | none on file | — | — | — |
 
 ## Agreement check — *validator-owned*
 
@@ -136,20 +144,30 @@ same way demonstrates one of the boolean's two values and asserts the other.
 
 ## Balance signals — *hub-owned*
 
-Named and tracked; **scoring left to design.** Recording a number here would invent
-a weighting the model does not define.
+Read, never scored: `reference/data-model.md` → "What each balance row holds" says what
+each row holds.
 
-| Signal | Type | This trip |
+| Balance dimension | Granularity | Value |
 |---|---|---|
-| Group-equity | balance signal — scoring undefined | tracked; both travellers hold a covered anchor |
-| Experience axis — creativity | balance signal — scoring undefined | tracked |
-| Experience axis — fun | balance signal — scoring undefined | tracked |
-| Experience axis — excitement | balance signal — scoring undefined | tracked |
-| Experience axis — newness | balance signal — scoring undefined | tracked |
-| Rest-recovery balance | balance signal — scoring undefined | tracked; one slowed afternoon on May 16 (Sat) |
-| Meal-variety concentration (per day) | balance signal — scoring undefined | tracked per day — one anchor meal on each of the four days, four distinct venues |
+| Group-equity | per trip | nobody misses an anchor; Sam's desires are `unknown` |
+| Experience axis — creativity | per day | no reading: nothing supplies one |
+| Experience axis — fun | per day | D1 no reading · D2 no reading · D3 Med · D4 no reading |
+| Experience axis — excitement | per day | D1 no reading · D2 no reading · D3 Med · D4 no reading |
+| Experience axis — newness | per day | D1 no reading · D2 no reading · D3 Med · D4 no reading |
+| Rest-recovery balance | per day | D1 no reading · D2 no reading · D3 High · D4 no reading; no stacked peak |
+| Meal-variety concentration | per day | none |
 
-**"Tracked" is the honest entry, and an unscored signal is not a missing one.** The
-four experience axes are listed individually rather than as one row because they are
-four named signals in the model, and collapsing them here would under-report the
-dimension set this file is the home of.
+**`no reading` is the honest entry, and an unscored signal is not a missing one.** The
+scheduling file writes one day's profile out, so the other three have no reading to copy.
+
+### Reasons
+
+Private: why each choice was made, with nobody's name.
+
+- D1, evening: a night out gave way to a quiet arrival evening. Why: arrival day, and the shared sunset
+  wish stands on Saturday
+- D2, evening: a night out gave way to an evening left open. Why: nobody present asked for one that night,
+  and Saturday has the one the group asked for
+- D3, afternoon: the block after the viewpoint gave way to free time. Why: the group found Saturday
+  over-packed
+- D4, evening: a night out gave way to the journey home. Why: the party is travelling
