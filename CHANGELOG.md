@@ -45,9 +45,10 @@ looks up a real replacement instead of leaving a gap.
 - **`cannot be decided` will be a common answer.** One meal or journey without a price can be enough. In the test trips,
   where every price was on file, six of seven different limits got a clear answer. In the worked example with unpriced
   meals, none of three would.
-- **Your own working lists can tell a careful reader something:** that money was behind a choice and roughly how much,
-  or what a need is, such as an allergy. They don't say whose it is, but in a party of two the other person can tell.
-  No page shows those lists.
+- **Your own files can tell a careful reader something:** that money was behind a choice and roughly how much, or what a
+  need is, such as an allergy. The plan file is one of them: on a first plan it names a dinner that gave way, and the
+  list of links has both prices. They don't say whose limit or need it is, but in a party of two the other person can
+  tell. No page shows those lines, so share the page and not the files.
 - **A new chat that runs no command may say more** than the planner's commands do.
 - **After a change, the plan can still call a need kept on a day where it isn't.** This is older than this release, and
   the check may read only the changed days.

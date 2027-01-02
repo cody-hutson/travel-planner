@@ -174,14 +174,16 @@ its source.
 - **What the exception costs.** Somebody over their limit stays over it until the organizer reads the table
   and asks for a change, or until a plan or a replan changes the plan for another reason.
 - **What another traveller can still guess.** Where a plan changes for other reasons too, a dear dinner that
-  goes is one change among several, and no line says why it went. On a first plan there is nothing to
-  compare with. Somebody who asks the organizer why a plan changed gets the organizer's answer, which no
-  rule here covers, and the organizer may have read the reason in *Reasons*.
+  goes is one change among several, and no line says why it went. On a first plan the group has no older
+  one to compare with. Somebody who asks the organizer why a plan changed gets the organizer's answer,
+  which no rule here covers, and the organizer may have read the reason in *Reasons*.
 - **What the working files can still tell.** A research agent leaves out a place that breaks another need,
   and it can't weigh a cap: that takes the sums of the whole plan. So a place that stands first in a
   replacement section, and is not the plan's choice, points to a cap for a reader who knows these rules,
   and the prices tell roughly how much. The scheduling framework names that place as well, and the report,
-  silent on a lower place the hub chose itself, points the same way. A place left out for another need
+  silent on a lower place the hub chose itself, points the same way. On a first plan the plan file does
+  it too: its *Spoke Deviations* name the place that gave way, and `outputs/links-reference.md` has both
+  prices. A place left out for another need
   can still stand in the older list, and its own entry can show what that need is, such as what its kitchen
   can't leave out. Made-up trips of three, on 2027-01-02, showed both. Those files don't tell whose cap or
   need it is, but in a party of two the other one can tell. No page shows them, but the organizer may pass
