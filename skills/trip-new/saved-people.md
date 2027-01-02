@@ -115,7 +115,7 @@ The approval changes nothing on the roster, so it comes once the trip's files ar
 
 **A yes connects everyone settled.** Anybody named to be left out is left out, and a no connects nobody and leaves the trip as it stands. A reply that says whom to connect, like *just Sam* or *yes, Sam*, is the yes for them and leaves out the rest. A yes that also answers a choice, like *yes, Priya Nair* or *yes, 1*, settles that choice and connects everyone. Where a yes leaves a choice open, connect the rest and ask about it once more. **Where setup asked which one is meant, the answer, by name, by number or by path, is the yes for that one and for nobody else.** A bare name that answers no such question is somebody to leave out, as the offer says, and never the yes for them. Where the answer to a choice is *both*, say that one name on the trip is one person, and ask which. **Any other reply is no yes,** one about filling in a profile among them. Where somebody still has neither a yes nor a no, say so and ask once more. Where the person typing has answers to write, a no or an unclear reply of theirs goes by `skills/trip-new/what-was-said.md` § *What is written*, and they are not asked again.
 
-Where nobody matched and nobody was picked, there is nothing to approve: say the one line, where a name matched nobody, and end. **Where nobody can answer, setup stops at this offer.** The trip stands, nobody is connected, and setup says what it would have asked.
+Where nobody matched and nobody was picked, there is nothing to approve: say the one line, where a name matched nobody, and end. **Where nobody can answer, setup stops at this offer.** The trip stands, nobody is connected, and setup says what it would have asked, and then the next move, as `skills/trip-new/what-was-said.md` § *What setup says at the end* gives it.
 
 **At the intake's fourth route, say that setup makes this offer itself**, and that the two typed steps are for anybody it does not connect.
 
@@ -162,6 +162,8 @@ EOF
 Each file is the one those two steps leave, so everything that reads a linked traveller reads this one. **No file of the trip names the group**, and setup writes nothing in either store.
 
 ## What setup says at the end
+
+Say these first, each command with `--trip <slug>` but for the interview. Then say what `skills/trip-new/what-was-said.md` gives under the same heading: its last line is the next move.
 
 - Who was connected, and who was not, by the trip's names. **Undo nothing that was made.**
 - `/trip-record travelers`, to see where everybody stands.

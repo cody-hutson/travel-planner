@@ -125,8 +125,9 @@ hyphenated — `lisbon-2027`, `tokyo-2026`. It is the trip's folder name.
 
 - If the user passed a positional argument, that is the proposed slug.
 - If they did not, and the conversation has settled a destination and a year, propose that.
-- **If neither, ask for it.** Never invent a slug, and never create a directory under a placeholder
-  name.
+- **If neither, ask:** *"What shall I call this trip? A place and a year, like `lisbon-2027`, or an
+  idea and a year, like `beach-2027`. If it's a place, is it settled?"* Never invent a slug, and never
+  create a directory under a placeholder name.
 
 **2. Check its shape. Four conjuncts, and all four must hold.** The slug is valid only if it is
 **non-empty**; **and every** character is a letter, a digit, `.`, `_` or `-`; **and the first**
@@ -329,8 +330,8 @@ The trip already exists. **Nothing is rewritten.**
 4. If `trip-log.md` exists — **leave it.** No setup entry is appended; this is not new-trip setup,
    and session logging is already covered by the existing request types.
 5. Render the traveler-intake hand-off below.
-6. Name `/trip` for orientation on the trip as it stands, and `/trip-record` for anything said here:
-   this branch saves none of it.
+6. Name `/trip --trip <slug>` for this trip, `/trip-record` for what was said here, not saved,
+   and `/trip-new` with another name for a new trip.
 
 This branch is also the repair path for a trip created before `travelers/` was part of the scaffold.
 
@@ -360,8 +361,7 @@ This command owns the mode **only at creation.** Any later change goes through `
   DISCOVERY. Rule 2 needs its own affirmative destination statement.
 - **The slug proposes; the user confirms.** `/trip-new lisbon-2027` names Lisbon. That alone does
   **not** reach rule 2 — someone still weighing Lisbon against Porto types a slug anyway, because the
-  folder needs a name. Ask once: *"Is Lisbon settled, or still one of the options?"* One question,
-  not a questionnaire.
+  folder needs a name. Ask once: *"Is Lisbon settled, or still one of the options?"*
 
 ### When the evidence is thin, and when it conflicts
 
@@ -400,9 +400,9 @@ A later reader should be able to see whether the mode rests on a booking or on a
 - **IDEATION** — rule 3 was reached, so no destination was stated and `- **Primary destination:**`
   still reads its template placeholder. Name **`/trip ideas --trip <slug>`** as the next move: it turns the group's
   leanings into a ranked shortlist at `outputs/destination-shortlist.md` for the group to decide
-  from. **It is a command. Name it; do not dispatch anything.** Once the group picks, the hand-off
-  is two named invocations, in this order: **`/trip-record destination <chosen>`**, which writes
-  `## Destination` — this command does not own that block — then **`/trip-record mode DISCOVERY`**.
+  from. **Name it; do not dispatch anything.** Only once the group has picked, name these, in this order:
+  **`/trip-record destination <chosen> --trip <slug>`**, which writes `## Destination` — this
+  command does not own that block — then **`/trip-record mode DISCOVERY --trip <slug>`**.
   Name both. Naming only the first leaves the trip in `IDEATION`, where `CLAUDE.md` § *Modes*
   skips the Validator — an under-run with nothing announcing it.
 - **DISCOVERY or ENRICHMENT** — the trip is ready for the full pipeline once traveler profiles are

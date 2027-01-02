@@ -67,6 +67,19 @@ The root's value is held in one **operator-config pointer**: a single-line file 
 
 **Every STOP is typed** with the gate id that produced it, in `trip.stop_gate`. **The stop-message rule:** a STOP **names what could not be established and the remedy**, and **never asserts a conclusion about trip state that the gate did not observe.** "Nothing is published, so there is nothing to take offline" is the shape this rule forbids — a conclusion about publication state derived from a directory listing that may have failed.
 
+**Every STOP ends with the next thing to type.** Its last line is one command, written out whole with this trip's own values, or the one question it waits on. Past G2 that command carries `--trip <slug>`. A stop inside a verb's own section ends the same way. Where a gate above gives its own remedy, that is the last line. Where it gives none, the last line is:
+
+| Where it stopped | The last line |
+|---|---|
+| G2, a `--trip` that matched nothing or more than one | the same command with a listed member in it, and `/trip-new` for a trip that is not listed, with the sentence the **`0`** branch gives |
+| G3 | `/trip-new <slug>`, which puts back a `trip-context.md` that is gone and changes nothing that is there. Where the file is there and could not be read: make it readable, then the same command |
+| G5 or G6, a line that is absent, or a mode that is not recognised | that line, as `templates/trip-context.template.md` has it, to put into the file named, then the same command |
+| G7, an archived trip | `/trip-decommission reopen --trip <slug>` |
+| G7, any other refusal | `/trip status --trip <slug>`, which lists what the trip can do now |
+| A read that did not run, or was refused for something other than its directory | the same command, once more. Say that this may not help. Where the same words come back, say that they name what stopped it, and that trying again will not help |
+
+Where no `--trip` was typed and the one trip on file was taken, the line before the last says so: it names that trip, and `/trip-new` for a new one.
+
 **How a command consumes this.** A command file carries the evidence prefix, then a fixed contract header block, then its verb-specific text. The header block's first line is the **citation line**, byte-identical across all five files, and its `data-root-pointer:` line is byte-identical across all five for the same reason: it is the one literal a consumer must hold before it can read anything at all, so it cannot be left to a file the consumer has not yet resolved a way to open:
 
 ```trip-contract-header

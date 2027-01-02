@@ -79,6 +79,10 @@ and it gains no documents file.
 **A step that is told to stop has changed nothing before step 2**, and nothing the plan reads
 before step 3.
 
+**A run that ends early ends with the next thing to type**: what mends it, and then the same command
+again, whole, with its `--trip <slug>`. Where it waits for the organizer to look at an older model, that
+is *"Say 'go on', or tell me first what still holds."*
+
 ## An older model
 
 It moves once, the first time a verb rebuilds, and that run stops once, on every such trip: at step

@@ -117,7 +117,7 @@ Send it before the first write, with *Who's going?* in it. It has six parts, in 
 - **One message asks for one yes, and says what it is for.** A yes to the list connects nobody. A yes to a connection saves nothing that was dropped from the list.
 - **Where `skills/trip-new/saved-people.md` § *What is settled before the first write* has something to settle,** settle that in its own message first. Then, where the list has no yes yet, put the list again.
 
-**Where nobody can answer, setup stops at this message and makes no trip.** It says that nothing was saved.
+**Where nobody can answer, setup stops at this message and makes no trip.** It says that nothing was saved, and that `/trip-new <name>` starts again in a chat where somebody can answer.
 
 ## What is written
 

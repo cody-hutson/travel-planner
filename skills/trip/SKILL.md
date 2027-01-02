@@ -508,7 +508,7 @@ terminal else-branch, which is what separates a lookup from a classification.
    appears — it is accepted in any position. `--trip` is a contract-level token: it is
    removed before the verb is selected and it is passed to no verb. A `--trip` with no
    value after it is a malformed invocation — say that `--trip` was given without a slug,
-   and stop.
+   give the command again with `--trip <slug>` in it, and stop.
 3. The verb is the first remaining whitespace-delimited token, ASCII-case-folded. If no
    token remains, the verb is `status`.
 4. Match that token by **exact string equality** against the recognition set: the verbs of
@@ -1241,7 +1241,8 @@ that rebuild halts the chain there and ideation is not dispatched.
 announcement binds it, before the first dispatch: the set is the documents step, the enrichment
 agent in its reconciler role and then Destination Ideation, each admitted unconditionally; no coupling condition is evaluated; no
 mode transition is expected and none is written; and the per-event status bound does not apply,
-because the chain does not reach the hub.
+because the chain does not reach the hub. It opens with the trip's name, and with `/trip-new` for a
+new one.
 
 **What the reconcile hands back.** Once the reconcile returns, render what its rebuild did not
 keep as § `travelers` states, the dispatch carrying the stand-in as that section's does: its
@@ -1265,7 +1266,8 @@ states them and read live from it** rather than copied here. It **runs neither**
 **writes no destination**: the ideation agent ends by saying it never writes a destination
 into `trip-context.md` itself, and the `## Destination` block is `/trip-record`'s in
 § *Write ownership*. Named invocations in the stated order — not one compound step, and not a
-suggestion to *"then set the mode"*.
+suggestion to *"then set the mode"*. **Where no place was ranked, it names two others:** `/trip-record
+profile <name>`, for a place to love or a skip to drop, and then this command again.
 
 **`outputs/event-status.md`.** Not read: this verb runs pre-destination, where no itinerary
 and no placed event exists. Nothing it dispatches writes it, and this verb writes no byte of

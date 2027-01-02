@@ -45,6 +45,12 @@
 #        the harness's own, with no word of a directory remedy. Every code its checker emits
 #        has a must-fire arm, built from a copy of the live contract, the wrong remedy among
 #        them paraphrased; the group's own banner carries the reasoning.
+#   NX   what a stop leaves the person with, read FROM reference/trip-resolution.md: G2's `many`
+#        branch names /trip-new for a new trip, in the words its empty branch uses; the rule that
+#        every STOP ends with the next thing to type stands whole, its table under its heading;
+#        each stop with no remedy of its own has a row with the command that fits it; and a trip
+#        taken because it was the only one is named. Every code its checker emits has a must-fire
+#        arm.
 #   Three further groups assert properties of THIS FILE rather than of the contract, and
 #   each carries its full reasoning at the group rather than here: PF, that no verdict in
 #   this file is decided by a pipeline's exit status; MD, that every PASS here requires
@@ -75,13 +81,14 @@
 # "Publishing to GitHub Pages" section, which carries the literal delete line. Extending
 # an invocation scan to CLAUDE.md would therefore make the conforming hand-off itself
 # the violation. The reason is recorded beside the constraint so a later contributor
-# does not "complete" the scan. This suite reads the contract's home, reference/trip-resolution.md, for three purposes only: to
+# does not "complete" the scan. This suite reads the contract's home, reference/trip-resolution.md, for four purposes only: to
 # assert the section exists and is uniquely named; to extract the canonical literals
 # that section declares (the evidence list, the header block's citation and
 # data-root-pointer lines, and the consumer table); and to read three declarations of
 # that section for group GD — G0-root's and G1's bullets of the gate ladder, and the
 # refusal predicate's paragraph — whose controls read the same three from copies of the
-# file with one defect planted. It performs no other scan of that file, and reads no CLAUDE.md.
+# file with one defect planted; and to read, for group NX, G2's bullet, the rule on a stop's last
+# line and its table. It performs no other scan of that file, and reads no CLAUDE.md.
 #
 # ── SCOPE BOUNDARY AGAINST THE TAXONOMY GUARD ────────────────────────────────────
 # Two guards, two invariants, no overlap. This one asserts CONTRACT CONFORMANCE (header
@@ -328,6 +335,57 @@ branch_clause() {  # <bullet-text> <label-lead>
   case "$b" in *"**$lead"*) ;; *) return 1 ;; esac
   rest="${b#*"**$lead"}"
   printf '%s' "**$lead${rest%%"; **"*}"
+}
+
+# ── Group NX's reader: what a STOP leaves the person with.
+NX_RULE_OPENER='**Every STOP ends with the next thing to type.**'
+NX_HEAD='| Where it stopped | The last line |'
+NX_SAME="You don't have to say it again:"
+# The gates that stop and name no remedy of their own, as the contract's table names each. After
+# the `=` stand the words its row is held to, so a row that gives another stop's command is seen.
+NX_ROWS='G2, a `--trip` that matched nothing or more than one=the same command with a listed member in it, and `/trip-new`
+G3=`/trip-new <slug>`
+G5 or G6, a line that is absent, or a mode that is not recognised=then the same command
+G7, an archived trip=`/trip-decommission reopen --trip <slug>`
+G7, any other refusal=`/trip status --trip <slug>`
+A read that did not run, or was refused for something other than its directory=the same command, once more. Say that this may not help.'
+
+# next_line_check <contract file> — grades what G2 says where no trip was named, and the rule
+# and table that give each other stop its last line. One `FINDING <code> …` line for each defect.
+# G2's `many` branch ends where its `--trip` rule begins, so a `/trip-new` named in that rule
+# never stands in for one the branch itself lacks.
+next_line_check() {
+  local f="$1" g2 zero one many rule key want row rc=0
+  g2="$(ladder_block "$f" "$SECTION_HEADING" '- **G2 ')"
+  zero="$(branch_clause "$g2" '`0`')"
+  one="$(branch_clause "$g2" '`1`')"
+  many="$(branch_clause "$g2" '`many`')"; many="${many%%" **Where "*}"
+  if [ -z "$zero" ] || [ -z "$many" ]; then
+    echo "FINDING NB G2's \`0\` and \`many\` branches do not read"; return 1
+  fi
+  case "$zero" in *'`/trip-new`'*"$NX_SAME"*) ;; *) echo "FINDING NZ the \`0\` branch does not name /trip-new with the sentence"; rc=1 ;; esac
+  [ "$one" = '**`1`** → that trip resolves' ] || { echo "FINDING NO the \`1\` branch says something else than that the trip resolves"; rc=1; }
+  case "$many" in *'**ask which**'*) ;; *) echo "FINDING NA the \`many\` branch does not ask which"; rc=1 ;; esac
+  case "$many" in *'`/trip-new` for a new one'*) ;; *) echo "FINDING NM the \`many\` branch names no way to start a new trip"; rc=1 ;; esac
+  case "$many" in *'the same sentence'*) ;; *) echo "FINDING NS the \`many\` branch does not say that nothing has to be said again"; rc=1 ;; esac
+  rule="$(ladder_block "$f" "$SECTION_HEADING" "$NX_RULE_OPENER")"
+  case "$rule" in
+    *"Its last line is one command, written out whole with this trip's own values, or the one question it waits on. Past G2 that command carries "'`--trip <slug>`'". A stop inside a verb's own section ends the same way. Where a gate above gives its own remedy, that is the last line."*) ;;
+    *) echo "FINDING NR the rule that every stop ends with the next thing to type is absent, or has lost a part"; rc=1 ;;
+  esac
+  case "$(ladder_block "$f" "$SECTION_HEADING" "$NX_HEAD")" in
+    "$NX_HEAD"$'\n''|---|---|'$'\n'*) ;;
+    *) echo "FINDING NH the table of last lines has lost its heading"; rc=1 ;;
+  esac
+  case "$(ladder_block "$f" "$SECTION_HEADING" 'Where no `--trip` was typed and the one trip on file was taken,')" in
+    *'it names that trip, and `/trip-new` for a new one.'*) ;;
+    *) echo "FINDING NU a stop on the one trip there is does not name it, and the way to a new one"; rc=1 ;;
+  esac
+  while IFS='=' read -r key want; do
+    row="$(ladder_block "$f" "$SECTION_HEADING" "| $key |")"; row="${row%%$'\n'*}"; row="${row#"| $key |"}"
+    case "$row" in *"$want"*) ;; *) echo "FINDING NT no last line that fits: $key"; rc=1 ;; esac
+  done <<< "$NX_ROWS"
+  return "$rc"
 }
 
 # The refusal predicate's REMEDY CLAUSE inside <paragraph>: from GD_REMEDY_FROM through
@@ -2196,6 +2254,73 @@ else
     gd_without "$GD_FX/other-not-relayed.md" "$GD_ON" "$(gd_swap "$GD_ON" "$GD_OTHER_RELAY" "relayed with the directory it names given as the one to admit")"
     gd_arm "GDc18" "$GD_FX/other-not-relayed.md" "GN" "a refusal of any other kind re-worded to give the directory it names as the one to admit, in words of no class"
   fi
+fi
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group NX — a stop leaves the person with the next thing to type.
+#
+# Somebody with an idea for a new trip, and other trips on file, meets G2's question first. It
+# listed the trips that are there and asked which, and never said that a new one could be started.
+# This group holds the words that do, in the branch that asks, and the rule and table that give
+# every other stop its last line. It grades the contract's text. Whether a session ends a stop
+# that way is conduct, and only a recorded session can show it.
+#
+#   NX1  G2's two branches read
+#   NX2  the live contract is clean
+#   NXc  one must-fire control for each code, planted in a copy, each naming its own code alone
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "── Group NX — a stop leaves the person with the next thing to type."
+
+NX_G2="$(ladder_block "$CONTRACT_DOC" "$SECTION_HEADING" '- **G2 ')"
+NX_MANY="$(branch_clause "$NX_G2" '`many`')"; NX_MANY="${NX_MANY%%" **Where "*}"
+if [ -z "$NX_MANY" ]; then
+  FAIL "NX1: G2's \`many\` branch does not read, so nothing below grades it"
+else
+  PASS "NX1: extraction — G2's \`many\` branch (${#NX_MANY} chars) was read, and ends where the \`--trip\` rule begins"
+fi
+NX_OUT="$(next_line_check "$CONTRACT_DOC")"; NX_RC=$?
+expect_rc 0 "NX2" "where several trips are on file G2 asks which and names /trip-new for a new one, in the words its empty branch uses; the rule that every stop ends with the next thing to type stands whole; each stop that gives no remedy of its own has a row with the command that fits it; and a stop on the only trip there is names it" -- next_line_check "$CONTRACT_DOC"
+show "$NX_OUT" 'N[BZOAMSRHUT]'
+
+# nx_ctl <id> <code> <old> <new> — one defect in a copy. The copy must differ, the checker must
+# refuse it, and every finding must carry the code of the defect planted.
+nx_ctl() {
+  local fx="$NX_FX/$1.md" out all hit
+  gd_without "$fx" "$3" "$4"
+  if cmp -s "$fx" "$CONTRACT_DOC"; then FAIL "$1: the copy is the live contract, so the defect was never planted"; return 0; fi
+  expect_rc 1 "$1" "MUST-FIRE — $2" -- next_line_check "$fx"
+  out="$(next_line_check "$fx")"
+  all="$(grep -c '^FINDING ' <<<"$out")"; hit="$(grep -c "^FINDING $2 " <<<"$out")"
+  if [ "${hit:-0}" -eq 1 ] && [ "${all:-0}" -eq 1 ]; then
+    PASS "$1: SPECIFICITY — one finding, and it is $2"
+  else
+    FAIL "$1: $hit $2 finding(s) among $all: $(printf '%s' "$out" | tr '\n' ' ')"
+  fi
+}
+if [ "$NX_RC" -ne 0 ]; then
+  FAIL "NXc0: the live contract is not clean (rc=$NX_RC), so no control could isolate the defect it plants"
+elif ! declare -F gd_without >/dev/null; then
+  FAIL "NXc0: gd_without, which plants each defect, is defined where group GD's controls run, and they did not"
+else
+  NX_FX="$WORK/nx"; mkdir -p "$NX_FX"
+  nx_ctl "NXc1" NB '- **G2 ' '- **G2: '
+  nx_ctl "NXc2" NZ "$NX_SAME" 'Setup is quick:'
+  nx_ctl "NXc3" NA '**ask which**' 'take the first'
+  # The words the contract carried before this group: it asked, and named nothing else.
+  nx_ctl "NXc4" NM 'naming `/trip-new` for a new one with' 'saying'
+  nx_ctl "NXc5" NS 'for a new one with the same sentence' 'for a new one'
+  nx_ctl "NXc6" NR "A stop inside a verb's own section ends the same way. " ''
+  nx_ctl "NXc7" NR "$NX_RULE_OPENER" '**A STOP is short.**'
+  nx_ctl "NXc8" NT '| G7, an archived trip | `/trip-decommission reopen --trip <slug>`' '| G7, an archived trip | nothing'
+  nx_ctl "NXc9" NT '| G7, an archived trip |' '| G7, an old trip |'
+  nx_ctl "NXc10" NT '| G3 | `/trip-new <slug>`, which' '| G3 | `/trip-decommission erase --trip <slug>`, which'
+  nx_ctl "NXc11" NT '| `/trip status --trip <slug>`, which' '| `/trip status`, which'
+  nx_ctl "NXc12" NR "Its last line is one command, written out whole with this trip's own values, or the one question it waits on. " ''
+  nx_ctl "NXc13" NR 'Where a gate above gives its own remedy, that is the last line. ' ''
+  nx_ctl "NXc14" NH "$NX_HEAD" 'Where it stopped, and the last line:'
+  nx_ctl "NXc15" NU 'it names that trip, and `/trip-new` for a new one.' 'it names that trip.'
+  nx_ctl "NXc16" NO '**`1`** → that trip resolves;' '**`1`** → that trip resolves, without saying which;'
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
