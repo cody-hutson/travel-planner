@@ -3,6 +3,63 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.101.0] — 2027-01-02 — A plain-words idea reaches a first list for a new trip
+
+**You can now say your idea before a trip exists, and the planner keeps it.** Until now, *"four of us, somewhere
+warm by the sea, a week"* sent you to `/trip-new`, which asked again, and the first ranked list came out empty.
+
+**What you will see**
+
+- **`/trip-new` shows your words back as a numbered list,** in your own words, and asks who is going. A yes saves
+  them; *"yes, not 2"* or *"1 and 3"* saves some of them; a no saves nothing, and you are not asked again. Nothing
+  is saved before that.
+- **Your wishes go into your own answers for this trip,** where `/trip ideas` ranks them. Dates, an amount for
+  everyone and things you have booked go into the trip's log, with one line to send that puts them in the plan.
+- **Setup's last message says what was saved, what was not, and what can wait** until the list or until the first
+  plan.
+- **Something booked, but no place chosen yet, now has a way on.** Setup names two: say which place it is, or have
+  the places ranked first. After the pick you are handed the start that plans around what is booked.
+- **`/trip ideas` says which trip the list is for.** With one trip on file it still takes that one, and names
+  `/trip-new` for a new one. Every stop on the way to a list now ends with the next thing to type.
+- **Before a first plan, the planner shows what you said that is not in the trip yet, and waits** for you to send
+  the line or to say that it can go on without. On a trip that is still an idea and has a place recorded, it asks
+  again each time until you send the line. A run that nobody can answer makes no plan until then.
+
+**What is never saved for you**
+
+- **What somebody needs:** an allergy, a health limit, the most that one person can spend. Setup says so, and gives
+  the line that puts it in this trip: `/trip-record travelers --trip <slug> "<name>: <what they need>"`, or the
+  `/trip-record person` line for somebody who will fill in no form.
+- **A wish that comes with a need,** such as *somewhere flat, I can't do stairs*. It is offered on its own, and a
+  plain yes does not save it.
+- **What somebody else would like.** That is theirs to say.
+
+**The honest limits**
+
+- **The ranked list adds no places of its own.** It ranks what you and the others wrote. If *"somewhere warm by the
+  sea"* is all that anybody has said, the list is that one line.
+- **While a group is still choosing, no command compares places side by side.** Asked in a chat, the planner can; it
+  saves nothing, and nothing of it reaches the trip's page.
+- **An amount for the whole trip guides the plan.** Nothing checks that the plan stays under it. The same goes for
+  the most that one person can spend: the plan works to it, and nothing adds up that person's costs against it yet.
+- **A limit on distance counts when it is said as a limit.** *No more than three hours' drive* takes a place off the
+  list for everybody. *Somewhere close* is a wish, and takes nothing off. Typed into a form, inside a wish, a limit
+  still takes nothing off.
+- Setup's last message is long, because it still gives the four ways to fill in a form.
+- The chats that tried this could look nothing up, so none of them made a whole plan.
+
+**Two decisions are written down,** and both land `Proposed`: nothing in them counts until they are accepted.
+`reference/adr/ADR-075-what-was-said-before-a-trip-exists.md` says what happens to what was said, and
+`reference/adr/ADR-076-a-comparison-of-places-is-a-reply-not-a-file.md` says that a comparison is a reply. Nobody
+may write a part of a trip that they could not write before.
+
+**Your existing trips** are read as before, and no file of theirs changes.
+
+**Size fence.** Read against `v0.100.0`, no row is raised and none is new. `skills/trip/SKILL.md` grew most, from
+113,319 to 116,228 bytes, and `reference/trip-resolution.md` from 37,930 to 40,251; both stay under their rows.
+`skills/trip-new/SKILL.md` is at 40,850 bytes of 40,851, so the next addition there has to cut something or raise
+the row. Setup's rules on what was said and on what it may ask stand in two new files beside it.
+
 ## [0.100.0] — 2027-01-01 — Accepted decision records read true
 
 **This release corrects what older decision records say, and writes one decision down.** No command,
