@@ -1231,13 +1231,13 @@ regenerates it. Partitioning the 27 in-model classes by § 6 membership:
 place — and it does not join the third.** It is `persist-mutable` with a real emitting writer: the
 creation verb writes its frontmatter block at creation, so there is a next write for an upgrade to
 ride. The third row's members are *the two human-authored `persist-mutable` classes*, excepted because
-an upgrade pass would be **an agent write to a file whose whole declaration is that no agent writes
-it** — an argument that does not reach a class whose own commands already write it. **The third row's
+an upgrade pass would **rewrite a person's own words about themselves to satisfy a schema** — an
+argument that does not reach a class that holds none. **The third row's
 label and membership are unchanged, and so is the fourth.** **C25 and C26 join the second row on
 C23's ground:** each is `persist-mutable`, `/trip-record` writes its frontmatter block when it creates
 the file, and neither is human-authored, so the third row's argument does not reach them. **C22 lands in the third row, and AC5 puts
 it there rather than a preference.** An upgrade pass that rewrote a person record to add a required field
-would be an **agent write to a file whose whole declaration is that no agent writes it**, which is C3's
+would do the same, in a file **no agent writes a value into** (`reference/schemas/person-record.md`), which is C3's
 argument reaching one entity further out. Guarantee 1 discharges the requirement for both: version 0 is
 permanently valid, so neither file ever needs upgrading. **C21 lands in the first row and adds nothing to
 the residue, and its position is C18's rather than C1's.** It is `rebuilt-each-synthesis`, so on the
@@ -1262,8 +1262,8 @@ is one § 6 records.
 
 **Why C3 and C22 are never upgraded, and why that still satisfies the requirement.**
 `travelers/<traveler>.md` is human-authored Layer 1 — the traveler's own words.
-`agents/00-enrichment.md` § *Second Role* states the boundary in terms: the engine does not write
-those files and does not edit a traveler's desires. An upgrade pass that rewrote a person's own file
+`agents/00-enrichment.md` § *Second Role* states that boundary for the agent that reconciles their
+answers: it does not write those files and does not edit a traveler's desires. An upgrade pass that rewrote a person's own file
 to add a frontmatter fence would breach the engine's most explicit ownership boundary to satisfy a
 convenience. **`people/<person>.md` is the same argument at cross-trip scope, and it is stronger
 there** — the person record's own governing rule is that **no agent writes a value into it**, and an

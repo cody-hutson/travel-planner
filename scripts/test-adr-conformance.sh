@@ -74,10 +74,10 @@
 # lines under the sentence forbidding them. They are gone rather than refreshed: a tally
 # here is a copy with no assertion behind it, and the arms below read the real set.
 #
-# ONE VALUE IS PINNED: ADR_NUM_EXEMPT, the known gap in the sequence. It is declared HERE
+# ONE VALUE IS PINNED: ADR_NUM_EXEMPT, the known gaps in the sequence. It is declared HERE
 # rather than in the index, because this card ships a mechanism and is forbidden from
-# reorganising the index. It is asserted in both directions, so the gap can neither widen
-# silently (NU2) nor close silently (NU3).
+# reorganising the index. It is asserted in both directions, so no gap can open silently (NU2)
+# nor close silently (NU3).
 #
 # ARM CTL-NU-ORDER DEMONSTRATES MERGE-ORDER INDEPENDENCE rather than asserting it. It drives
 # the SAME extractor over three roots built from the live derived set — the set as it is, the
