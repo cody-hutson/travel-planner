@@ -1405,8 +1405,8 @@ If any constraint is stretched, explain why and what the mitigation is.]
 
 **Spoke Deviations**
 [Any place where the hub deviated from a spoke recommendation — what changed and
-which agent it came from, with a reason where one may be given. A place put in for
-another is none: the version log has it. Omit if no deviations.]
+which agent it came from, with a reason where one may be given. A place put in for one
+the plan on file held is none: the version log has it. Omit if no deviations.]
 
 [If group split day — the computed side-bar (see Group split tracks). Omit when
 the day stays one group. One block per parallel track.]
