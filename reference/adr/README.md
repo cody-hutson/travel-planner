@@ -269,7 +269,7 @@ so each group stays in number order.
 | [ADR-056](ADR-056-what-a-verb-reads-before-it-acts.md) | What a verb reads before it acts — the contract its citation line names, once per invocation; the charter on the step that names it; a dispatch roster counted one hop out | Accepted |
 | [ADR-064](ADR-064-one-trip-skill.md) | One trip skill — a plain yes plans and saves; publishing and erasing stay typed | Accepted |
 | [ADR-071](ADR-071-the-trip-command-may-write.md) | The trip command may write, and each verb says whether it does, superseding ADR-007 § 1 in part | Accepted |
-| [ADR-075](ADR-075-what-was-said-before-a-trip-exists.md) | What was said before a trip exists is shown, and saved on a yes | Proposed |
+| [ADR-075](ADR-075-what-was-said-before-a-trip-exists.md) | What was said before a trip exists is shown, and saved on a yes | Accepted |
 
 ### Planning — research, the itinerary and its cost
 
@@ -309,7 +309,7 @@ so each group stays in number order.
 | [ADR-058](ADR-058-the-guard-reads-the-page-as-a-browser-tokenizes-it.md) | The guard reads the page as a browser tokenizes it — the visible and joined readings over the browser-read copy, and the joined reading over it with the elements its Decision 5 names written out, kept beside the six, read and credited after them, and named by a seventh, an eighth and a ninth projection value, superseding ADR-052 Decisions 1, 2 and 3 in part | Accepted |
 | [ADR-060](ADR-060-where-a-trips-own-look-is-made.md) | Where a trip's own look is made — a step of its own once the trip has a destination, its people and a plan mode; the organizer picks the look, it freezes at the pick, and once a destination is chosen the site is built in no other | Accepted |
 | [ADR-061](ADR-061-what-a-page-writer-can-come-to-hold.md) | What a page writer can come to hold — the passport and documents values leave the traveller model, a step that writes or feeds a file the site build reads opens only what it is named, and a step whose limit is not in force stops, superseding ADR-015 Decision 5 in part | Accepted |
-| [ADR-076](ADR-076-a-comparison-of-places-is-a-reply-not-a-file.md) | A comparison of places is a reply, not a file | Proposed |
+| [ADR-076](ADR-076-a-comparison-of-places-is-a-reply-not-a-file.md) | A comparison of places is a reply, not a file | Accepted |
 | [ADR-077](ADR-077-the-page-check-reads-the-card.md) | The page check, not the validator, reads an event's card, superseding ADR-005 Decision 3 and ADR-031 § 2 in part | Proposed |
 
 ### Group coordination and approval

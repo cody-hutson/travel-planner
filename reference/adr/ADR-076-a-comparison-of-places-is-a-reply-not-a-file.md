@@ -1,6 +1,6 @@
 # ADR-076: A comparison of places is a reply, not a file
 
-- **Status:** Proposed
+- **Status:** Accepted (2027-01-02)
 - **Deciders:** repo maintainer
 - **Driving work:** #2181, under #1241, in the *A plain-words idea reaches a shortlist for a new trip*
   milestone. `ADR-031` § 2 sent the question here.
