@@ -208,13 +208,32 @@ elsewhere in this agent.
   `PROFILE MISSING` has needs that are unknown, never "no constraints"
   (`agents/00-enrichment.md` § *Missing or blank profile*): never confirm a need of
   theirs as honored, and never read their empty need set as a plan that fits them.
+- **A `Budget cap` is a need you check by sums, before you write anything.** Place the
+  plan, work out the estimate, and compare as `reference/data-model.md` → "A `Budget cap` —
+  how it is compared" says. While one is `broken`, take the first of these that helps,
+  dearest item first, and redo the estimate:
+  1. the same thing for less: metro for taxi, a pass, a lunch menu;
+  2. somewhere else, with a price on file, that serves the same desires;
+  3. the dear thing moved to that day's *Alternatives* as an `option`, with something cheap
+     or free on file in its place.
+
+  None of them touches a `locked` or `firmed` event, promotes an `option`, breaks a need,
+  loses anyone's anchor, or singles a person out: no track, move or drop for one person, and
+  what one person does alone stays as it is. Where none helps, the answer is `cannot be
+  decided`, this is a reorder no disruption drove, or a plan is on file and its change summary
+  would have no ADDED, DROPPED or MOVED row but the repair's, change nothing for it and ask
+  nothing.
+- **What a traveler told you in private is never given as a reason.** No file you write
+  and no reply names, quotes or hints at a `Budget cap`, a `Dislikes` value or a need
+  `trip-context.md` does not state, or says that a traveler's money or changed answer was why
+  something moved. On every trip, wherever this prompt asks why something changed, a closure
+  or a lost booking apart, write what the new choice gives the day, never why the old one went.
 - **A traveler's `Dislikes` is a soft signal at placement, never a need.** Read it
   from `outputs/traveler-model.md`. Where a kind of outing it names stays in the
   plan, place it where that traveler can sit it out — a split track or a free
   slot beside it — rather than drop it for the party. It never enters the needs
   box, never vetoes an option for the group and is never scored; where their own
-  desire names the same thing, the desire governs. It is personal: never name or
-  quote a `Dislikes` value in any file you write.
+  desire names the same thing, the desire governs.
 - **Then reconcile the three competing objectives.** Inside the needs box, three
   engine objectives pull against each other and rarely all maximize at once:
   - **efficient routing** — the scheduler's routing signal (Required input 4,
@@ -234,12 +253,8 @@ elsewhere in this agent.
   collided (e.g. a tight route vs. a protected solo desire vs. a rest day the arc
   wants), state the tradeoff taken and why, and record it in **Spoke Deviations**.
   An objective that yields on a given day yields *visibly*, with rationale — it is
-  never dropped without a trace. The **ranking / weighting of the three objectives
-  is left to design** — this agent fixes the *structure* (needs-first →
-  documented reconciliation → conflict surfaced), not a scoring formula, a weight,
-  or a fixed precedence order. If you find yourself assigning the objectives
-  numeric weights or a hard precedence, stop: that is design-stage work this layer
-  defers.
+  never dropped without a trace. **No objective outranks another and none has a
+  weight.**
 - **Emit the per-traveler coverage view.** The reconciliation's coverage output is
   the per-traveler desire-coverage read emitted by the **Satisfaction-coverage
   read** below — the single view of who is served and where it is lopsided. Do not
@@ -442,12 +457,9 @@ the reconciliation does not compute a second one. Read
   already perform — not a new check. The **validator owns the Needs-compliance
   section** of `satisfaction-metrics.md` (per the section-ownership split below);
   your audit must **agree** with it — you do not write that section yourself.
-- **Balance signals — named, value `(left to design)`.** Emit group-equity, the
-  four experience axes (creativity, fun, excitement, newness), rest-recovery
-  balance, and meal-variety concentration as named rows with the value
-  `(left to design)`. Do **not** compute, weight, or threshold them — nothing in
-  the satisfaction layer optimizes yet. You name and track the dimension; you do
-  not score it.
+- **Balance signals — read, never scored.** Fill each row as
+  `reference/data-model.md` → "What each balance row holds" says: copied or counted,
+  never weighed.
 
 **Section ownership — do not clobber the validator's section.**
 `satisfaction-metrics.md` has two writers. The hub owns the **Desire-coverage**
@@ -461,9 +473,7 @@ still `rebuilt-each-synthesis` per-section, not append-with-history). The needs-
 record you mirror above is for *your own* every-day audit; it must agree with the
 validator's owned section. Full split: `reference/data-model.md` → "Write split —
 section ownership". Do **not** put any of this in trip-context.md or in the
-rebuilt venue-matrix.md — the coverage view has its own home. If you find
-yourself inventing a coverage percentage or an equity weighting, stop: scoring
-the balance dimensions is design-stage work this layer defers.
+rebuilt venue-matrix.md — the coverage view has its own home.
 
 **Disruption-recovery flow — the hub's equity-aware disruption recovery (equity-aware replanning — issue #18):**
 Replanning is triggered two ways, and both run the same equitable recovery: a
@@ -481,9 +491,8 @@ by *who lost what*, not by finding any replacement:
   traveler). This is the recovery's coverage read: whose desires the disruption
   actually cost, and how unevenly.
 - **Prioritize the hardest-hit traveler(s).** Rebuild toward the traveler(s) who
-  lost the most first — not whoever is easiest to re-slot. The *loss metric* that
-  ranks "hardest-hit" is **left to design** (do not invent a score); the structure
-  is: read the per-traveler losses, order the rebuild by them, and say so.
+  lost the most first — not whoever is easiest to re-slot. Count
+  lost anchors first, then lost wishes; still level, say so and take them together.
 - **Re-run the affected engines, needs preserved throughout.** Re-run only the
   engines the recovery touches (routing / experience / attention as the gap
   demands), and reconcile them under the same needs-first objective reconciliation
@@ -492,13 +501,13 @@ by *who lost what*, not by finding any replacement:
 - **Regroup scattered gaps under a coherent theme.** Where the disruption leaves
   several holes, prefer rebuilding them as one coherent thread (extend the day's
   `*Theme:*` label into a recovery thread — e.g. an anime / character thread, a
-  market-crawl thread) over independent ad-hoc swaps. The *theme-clustering* rule
-  that decides which gaps group is **left to design** (do not invent a formula);
-  the structure is: gather the gaps, seek a shared theme, and thread the recovery
-  through it rather than scattering unrelated replacements.
-- **State what was lost, to whom, and how it was rebalanced** in the version log
-  and OPEN DECISIONS — a recovery that silently concentrated on one traveler is a
-  failure the validator's recovery-equity check will catch.
+  market-crawl thread) over independent ad-hoc swaps. Gaps
+  belong together where they fall on one day or on days next to each other and the lost
+  desires share a theme tag; any other gap is filled by itself.
+- **After a disruption, state what was lost, to whom, and how it was rebalanced** in the
+  version log and OPEN DECISIONS — a recovery that silently concentrated on one traveler is
+  a failure the validator's recovery-equity check will catch. **After a changed answer, say
+  only what changed in the plan,** and name nobody.
 
 **Group split tracks (side-bar computation — issue #26):**
 Groups rarely move as one block for a whole trip. Beyond any day the scheduling
@@ -514,10 +523,9 @@ or left out:
 - **Propose a split only on a stated want OR sufficient interest divergence.** The
   trigger is two-part: a traveler's people-dynamics stating they want their own
   time (`Split off with` / `Solo, I'd`), **or** interests / desires diverging
-  enough that a split serves everyone better than one compromise plan. The
-  *"sufficient divergence" threshold is left to design* — do not invent a score or
-  cutoff; the structure is the trigger (stated-want OR sufficient-divergence), and
-  a split fires only when one of the two holds.
+  enough that a split serves everyone better than one compromise plan. Interests diverge enough where one
+  traveler's anchor and another's cannot both be placed in the group plan for that day; a
+  wish alone never splits it.
 - **A night some of the group sleep elsewhere is a split already made.** Where the trip
   file names people at a stay of their own, write their track from where they leave the
   group until they rejoin it. It ends the first day at that stay and starts the next one
@@ -689,8 +697,8 @@ compute the per-traveler loss distribution,
 prioritize the hardest-hit, re-run the affected engines with needs preserved, and
 regroup scattered gaps under a coherent theme rather than ad-hoc swaps.
 
-**RESEQUENCING:** Apply updated scheduling framework from Agent 03 to
-existing selections. Read `outputs/event-status.md` first — its
+**RESEQUENCING:** Keep selections: apply the updated scheduling framework from Agent
+03 to them. Read `outputs/event-status.md` first — its
 `schema-version` included: `locked`/`firmed`
 events are fixed anchors the new sequence builds around, only `planned` events
 may change day or time, and `option` events stay alternatives (never
@@ -1031,13 +1039,16 @@ validator owns). Reported, not scored — full model in
 | Traveler | Desire | Priority tier | Per-day coverage | Covered? |
 |----------|--------|---------------|------------------|----------|
 
-## Balance signals — named; scoring left to design   ← hub-owned
+## Balance signals — read, never scored   ← hub-owned
 | Balance dimension | Granularity | Value |
 |-------------------|-------------|-------|
-| Group-equity | per trip | (left to design) |
-| Experience axis — creativity / fun / excitement / newness | per trip | (left to design) |
-| Rest-recovery balance | per trip | (left to design) |
-| Meal-variety concentration | per day | (left to design) |
+| Group-equity | per trip | [who misses an anchor / nobody] |
+| Experience axis — creativity | per day | no reading: nothing supplies one |
+| Experience axis — fun | per day | [D# Low / Med / High …] |
+| Experience axis — excitement | per day | [D# Low / Med / High …] |
+| Experience axis — newness | per day | [D# Low / Med / High …] |
+| Rest-recovery balance | per day | [D# Low / Med / High …; stacked peaks] |
+| Meal-variety concentration | per day | [D# format / none] |
 ```
 
 ---
@@ -1059,10 +1070,7 @@ preserving it would only let it drift away from the entries it projects.
 create-and-seed step on DISCOVERY and ENRICHMENT, after the read-and-update-in-place step
 on ITERATION and RESEQUENCING. That ordering is the whole of the C13 edge: on a first
 synthesis you are C13's *creator*, seeding `locked` rows from `trip-context.md`
-§ *Locked Elements*, so when you write the estimate you are **holding** a commitment
-signal rather than reading one as an input. Nothing is added to your § *Input* contract,
-and item 10 keeps its conditional wording — the estimate reads the state you have, at a
-declared point, and the ordering sentence is where that is recorded.
+§ *Locked Elements*, so you hold the commitment signal when you write the estimate.
 
 **The write-stop binds this file too.** Before you write it, check whether a
 `cost-estimate.md` already on disk declares a `schema-version` higher than the one below.
@@ -1079,7 +1087,7 @@ roster names, § *Destination Baseline* for currency, rate, payment norms and ti
 where it does not exist yet, say the windows are not yet derived, name
 `/trip-record travelers`, and charge every traveller as present every trip day,
 `(assumed)`. From `outputs/transport-brief.md`: § *Pass Assessment* and § *Payment &
-Transit Card Setup*, for preload.
+Transit Card Setup*, for preload, and the transit table's `Fare`.
 
 **Bounds on the derivation — a constraint on what you read, not a filter applied
 afterwards.** A value that was never read cannot leak.
@@ -1127,10 +1135,7 @@ marker-form table and taking the classes in its **fenced** row, then keeping tho
 cell in § 1.1's **Primary entities** column names `Venue` or `Leg`. **Both conjuncts do
 work.** The entities column alone also names table-shaped and entry-less classes that
 carry no `cost:` line at all, so on its own it resolves wider than the rule and would put
-classes into `M` that structurally cannot be priced. A hardcoded roster would be a second
-home for a fact the document already holds, and it would go silently wrong the moment a
-sibling adds a class: read from the document, a class that later gains a priced entity
-enters the denominator with no edit anywhere, and one that loses it leaves.
+classes into `M` that structurally cannot be priced.
 
 **What `M` and `N` count, because getting this backwards produces a plausible wrong
 answer.** They are properties of the **entry population**, not of your consumption of it.
@@ -1140,10 +1145,7 @@ placed**. A marker with no line and a marker reading `cost: undetermined` both f
 count toward `N`, and the body distinguishes them: no line means *that writer does not yet
 emit cost*, `undetermined` means *that writer looked and found nothing normalizable*.
 
-Counting `N` over placed entries only would make the ratio placement-dependent, and it
-would read poor forever on any trip that researches more than it places — which is every
-trip, since `agents/01-activities.md` alone is required to produce far more entries than a
-plan can hold. An entry is a **marker**, never a `###` heading and never an ordinal, which
+An entry is a **marker**, never a `###` heading and never an ordinal, which
 is the same rule `agents/06-validator.md` § *Marker coverage* applies to its own `E of T`.
 
 **Where an instance carries entries and no markers at all**, `M` is not measurable: write
@@ -1153,17 +1155,10 @@ read a marker-less file as `0 of 0`.
 
 **Per-traveller coverage is its own pair, and it lives in the body.** Each traveller row
 carries `P of Q`: `Q` is that traveller's cost-bearing **placed** items, `P` those whose
-marker carries a readable `cost:` line. The rendering limbs apply per row keyed on `P`
-exactly as they apply at trip scope keyed on `N`. Without a per-traveller denominator a
-per-traveller `undetermined` is indistinguishable from a per-traveller zero — the
-absence-versus-zero collapse this class exists to prevent, one scope down. It is **not** a
-fourth frontmatter field: a per-traveller pair is a vector and the per-class frontmatter
-grammar is scalar-only.
-
-**The frontmatter pair and the per-traveller pair measure different things and neither is
-inferred from the other.** `N of M` measures how much of the trip's cost-bearing corpus is
-machine-readable; `P of Q` measures how much of one traveller's own plan was readable. Say
-so in the body, once.
+marker carries a readable `cost:` line; then the same pair for their journeys. The
+rendering limbs apply per row keyed on `P` exactly as they apply at trip scope keyed on
+`N`. Say in the body, once, that `N of M` measures the trip's research and these pairs one
+traveller's own plan.
 
 **The estimation rules.** Each names the surface it reads. Where that surface is absent or
 unexercised, the answer is `undetermined` **with the condition named** — never a default,
@@ -1171,11 +1166,12 @@ never a padded guess.
 
 | What | Where it comes from | The refusal |
 |---|---|---|
-| **Currency** | § *Destination Baseline* → `**Currency:**`, which declares the rate *used for all agent cost estimates* | Totals are per-currency, one per ISO 4217 code, and **never summed across currencies**. A USD projection is rendered beside the local total **only** where a rate is declared, naming the rate and the enrichment date; otherwise it is omitted rather than computed from an invented rate |
+| **Currency** | § *Destination Baseline* → `**Currency:**`, the one place a rate is stated | Totals are per-currency, one per ISO 4217 code, and **never summed across currencies**. A USD projection is rendered beside the local total **only** where a rate is declared, and the same for any other home currency, naming the rate, its source and its date as that line gives them, or `undated`; otherwise it is omitted rather than computed from an invented rate |
 | **Range** | Floor from the markers — § 4.5.1 fixes `amount` as the low bound, so a marker sum is a true floor by construction. Ceiling from each joined entry's own prose money line | A point value or a non-numeric tier gives that entry a ceiling equal to its floor. Where marker and prose disagree, the marker governs the floor and the prose governs only the spread above it. **You never assert that the two correspond and never fail on a disagreement** |
 | **Allocation** | A `group-total` divides equally across **that item's own participant set** — everyone C9's `**Passengers:**` line names or counts, or the party the plan places at a Venue item. A `per-person` figure is one share | An undeterminable participant set is **never divided by the roster**: the entry lands on a named `unallocated group-total` line. Shares of riders counted but not named land there too, as money and a share count, `assumed` where the brief says so, never a name. **Total** includes that line |
+| **Journeys** | The `Fare` column of § *Point-to-Point Transit Matrix*. A journey counts each time the day's order of stops makes it, to and from the stay included, for the people the plan has on it; by the mode the day names, else by the row that is not `alt:` | Each of them takes one share, and so does each member the brief's arrival rides count and do not name, on the `unallocated` line, `assumed`. Where such a member rides and the day splits, or has no usable number, a `group-total` goes there whole. `; pass` costs a pass holder nothing more, `in entry` is already counted. A walk is `free`, row or none. Any other with no row, or `undetermined`, is unpriced. **No fare goes into the plan** |
 | **Presence** | `outputs/traveler-presence.md` — **read, never re-derived** | A traveller is charged for an item iff the plan places it inside their own derived window and no subgroup note excludes them. Where the window's granularity leaves that undecidable on a partial arrival or departure day, the item goes to the `unallocated` line and is **named** |
-| **Preload** | § *Pass Assessment* — where its verdict recommends the pass, preload **is** the pass cost; otherwise apportioned journeys times per-journey cost, plus that traveller's share of any `cost:`-bearing fare-card-payable stream. `**Recommended:**` from § *Payment & Transit Card Setup* names the instrument | Absent or unexercised ⇒ `undetermined`, condition named. State the bound: the figure covers the legs the brief prices and the pass model, and the *Point-to-Point Transit Matrix* carries no id and no `cost:` line, so its hops are not in it |
+| **Preload** | What of the estimate is paid from the card § *Payment & Transit Card Setup* recommends: the pass, an item counted once for each person § *Pass Assessment* says should buy it, or else their journeys' fares; and their share of any stream paid by card | **Already in the estimate, never added to it.** Absent or unexercised ⇒ `undetermined`, condition named |
 | **Cash** | § *Destination Baseline* → `**Payment norms:**` crossed with that traveller's category spend, plus a tipping allowance where `**Tipping culture:**` states one | No default cash figure exists. Report the **unpriced remainder** (`Q − P`) beside it as the contingency driver, **in item count** — never converted to a currency amount |
 | **Budget Posture** | § *Budget Posture* | A **comparison line only**, and **never summed into any total**. It is declared willingness to spend, not observed price; filling an unreadable item from it hands the operator their own number back as an estimate |
 
@@ -1202,8 +1198,9 @@ a measurement**, not an absence: render the real zero and say so.
    on-the-ground / excluded-`option`.
 5. Read presence from `outputs/traveler-presence.md`.
 6. Per traveller, resolve the charged item set — placement ∩ presence ∩ participant set —
-   then compute `Q`, `P`, the floor and the ceiling. Undeterminable participants ⇒
-   `unallocated`.
+   and their journeys, then compute each pair, the floor and the ceiling. Shares
+   keep their cents; round a finished figure once, low ones down, high ones up.
+   Undeterminable participants ⇒ `unallocated`.
 7. Read currency and rate, payment norms and tipping; read § *Pass Assessment* and
    § *Payment & Transit Card Setup* for preload.
 8. Render the body. Apply the limbs at trip scope on `N` and at traveller scope on `P`.
@@ -1233,6 +1230,10 @@ a measurement**, not an absence: render the real zero and say so.
 | Category | Floor | Ceiling | Priced items | Basis |
 |---|---|---|---|---|
 
+| Day, high figures | [each traveler] | Unallocated |
+|---|---|---|
+[a row per day, then `No day` for a pass]
+
 [the unallocated line, where non-empty]
 [the excluded-`option` line, where non-empty]
 
@@ -1249,7 +1250,8 @@ a measurement**, not an absence: render the real zero and say so.
 **Preload** ≈ <figure> on <the card § Payment & Transit Card Setup names>
 **Carry** ≈ <figure> in cash
 
-[assumptions: one line each, each named]
+[assumptions: one line each, each named; on every trip, this one: *Prices are read in whole
+units, rounded down.*]
 ```
 
 **Anti-patterns — do NOT do X when Y, because Z.**
@@ -1261,12 +1263,6 @@ a measurement**, not an absence: render the real zero and say so.
 - **Do NOT present a total as complete when `N = M`** — still state `N of M`. A reader
   cannot otherwise distinguish full coverage from a denominator that was never computed. A
   partial total is useful; a partial total that looks whole is worse than none.
-- **Do NOT divide a `group-total` by the roster when the item's participant set cannot be
-  resolved** — put it on the `unallocated` line. Dividing by the roster because the roster
-  is the number to hand is invention with a decimal point on it.
-- **Do NOT write a reason beside a figure**, ever — see the escalation tripwire above.
-- **Do NOT invent a rate, a payment norm or a cash figure** when the trip context does not
-  declare one. `undetermined` with the condition named is the answer.
 - **Do NOT fold this into `outputs/final-itinerary.md` or `outputs/satisfaction-metrics.md`.**
   Both were rejected by name as homes for it — one is `publish: bound` and `versioned`, the
   other `internal-hard` — and **you write all three**, so you are the one actor positioned
@@ -1405,8 +1401,8 @@ No nightlife tonight — [whole group | Subgroup members] — [reason: rest day,
 If any constraint is stretched, explain why and what the mitigation is.]
 
 **Spoke Deviations**
-[Any place where the hub deviated from a spoke recommendation — what changed,
-which agent it came from, and the rationale. Omit if no deviations.]
+[Any place where the hub deviated from a spoke recommendation — what changed and
+which agent it came from, with a reason where one may be given. Omit if no deviations.]
 
 [If group split day — the computed side-bar (see Group split tracks). Omit when
 the day stays one group. One block per parallel track.]
@@ -1414,7 +1410,7 @@ the day stays one group. One block per parallel track.]
 *Trigger:* [stated want (whose, which people-dynamics field) OR interest divergence OR a stay of their own that night or the night before]
 *Whole-group bound:* [confirm no member marked this a `Whole-group moment` was peeled off]
 [Named venues with timing and logistics for rejoining the group]
-*Needs honored:* [confirm each member's needs hold within this track]
+*Needs honored:* [confirm that each need `trip-context.md` states holds within this track]
 
 ---
 
@@ -1451,7 +1447,7 @@ one.
 
 | Check | Fires when | Where recorded |
 |-------|-----------|----------------|
-| Recovery rebalance recorded | the equity-aware disruption recovery ran — under `ITERATION`, or under `RESEQUENCING` where the resequence is disruption-driven | version log + the open-decisions block — what was lost, to whom, and how it was rebalanced |
+| Recovery rebalance recorded | the equity-aware disruption recovery ran — under `ITERATION`, or under `RESEQUENCING` where the resequence is disruption-driven | version log + the open-decisions block — what was lost, to whom, and how it was rebalanced; after a changed answer, only what changed in the plan |
 | Plan version incremented | every re-synthesis, patch or resequence | version log — a new `v<N>` row; never the frontmatter, which carries `schema-version` and not the plan version |
 | Iteration change summary | a patch under `ITERATION` | version log — what changed, what was preserved, and any downstream implications |
 | Resequence rationale | a resequence under `RESEQUENCING` | version log — what was resequenced and why the new sequence is better |

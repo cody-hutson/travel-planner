@@ -651,8 +651,8 @@ read as an omission a later slice may close; this is the decision instead.
 
 - **A secondary table inside a fence-form class carries no marker.** The form is assigned per
   **class**, and it attaches to that class's **entries** — not to every table the artifact happens to
-  hold. The live case is C9's *Point-to-Point Transit Matrix*: its rows are measured times, and it is a derived
-  cost table sitting beneath the class's prose-shaped stream entries, which already carry the fenced
+  hold. The live case is C9's *Point-to-Point Transit Matrix*: its rows are measured times with a `Fare` column,
+  and it is a derived cost table sitting beneath the class's prose-shaped stream entries, which already carry the fenced
   form. Giving one class both forms would make the marker a property of a surface rather than of a
   class, and nothing would then tell a reader which surface to check. **What it costs, stated rather
   than deferred:** those door-to-door durations are read numerically by `agents/03-scheduling.md`

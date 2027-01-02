@@ -234,7 +234,8 @@ accumulates and never deletes, so the superseded entry and its `Price` are
 above your new section. Nominate at or above that price tier where the destination
 offers it, and hold the trip's `## Budget Posture` floor (`Overall tier`, and the
 `Meals:` splurge appetite, refined by each traveler's `Splurge appetite`) as the
-standing lower bound.
+standing lower bound. Never write that anyone has a `Budget cap`, here or as a reason for a
+price.
 
 **Every replacement entry states how its price sits against that floor** — one
 line, on the entry, whether the price tier held or dropped. Where every candidate

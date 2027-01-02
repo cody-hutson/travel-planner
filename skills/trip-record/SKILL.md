@@ -918,6 +918,19 @@ only the verbs that existed when it was written.
     **What it binds every verb to, which is why it is here:** no verb but `erase` removes an entries
     file, and no verb moves, renames or re-keys one.
 
+24. **One traveller's spending limit is written only where that traveller's needs are,** in their own
+    record or in the entry the reconciler keeps, and only by the verb that owns each. Given one, any
+    other verb writes nothing of it and names `/trip-record travelers`, or `/trip-record person` for
+    somebody who will never file. Beyond that, and a need shown back to the organizer, no verb writes
+    or says that anyone has a limit, what was found about one, or that one was why the plan changed;
+    asked, it names `outputs/satisfaction-metrics.md`. What the whole group agrees to spend is a trip
+    fact. A limit that stands in `trip-context.md` from before comes out with `fact`, once that
+    traveller's entry holds it.
+
+    **What it binds every verb to, which is why it is here:** any verb that takes the operator's words
+    can be handed a limit, `fact`, `mode`, `group`, `event`, `log` and `interview` among them, and the
+    trip's site is built from two of the files they write.
+
 **Extension rule.** A later slice may append a numbered rule **only** where it genuinely binds every
 verb of this command, present and future, and must say in its own design that it did so and why. A
 rule that binds only that slice's own verbs goes inside those verb sections. Both failure modes are
@@ -1423,8 +1436,9 @@ for it. In a run nobody can answer this is a report and adds no stop
 operator corrects it, takes it back or gives it again in a run of a verb whose every run rebuilds
 the model, this one among them. A traveller's own `none` ends no need, however new or old: show the
 two together, and say that taking the need back ends it. A need can stand as well in that
-traveller's own profile, a route never offered for a person an erasure re-keyed, or as a `## Hard
-Constraints` entry. **Where the reconciler asks which row an entry is, it has written nothing**: show the
+traveller's own profile, a route never offered for a person an erasure re-keyed, or, a spending
+limit apart, as a `## Hard Constraints` entry.
+**Where the reconciler asks which row an entry is, it has written nothing**: show the
 question by the entry's place, never its heading, and send the answer with the next dispatch. **The
 dispatch carries the operator's stand-in:** each need and desire the operator states, corrects or
 takes back in this run for a traveller the roster names whose entry does not carry `[THIRD-PARTY]`

@@ -3,7 +3,11 @@
 - **Status:** Accepted (2026-09-11). **Superseded in part (2027-01-01, Friday)** — § 4's sentence
   that a `per-person` figure needs no allocation, as far as a rider the roster does not name, by
   [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md): that rider's share goes on the
-  unallocated line. The rest stands.
+  unallocated line. The rest stands. **Superseded in part again (2027-01-01, Friday)** — § 7's three
+  sentences that make preload a sum of its own and leave the transit table's journeys out, and § 3's
+  date of a rate, by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md). That record also lets
+  § 3's projection be in any home currency, and puts a second pair, for journeys, beside § 10's. The
+  rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the estimating slice of the per-traveler cost-estimation milestone — the work
   `reference/adr/ADR-011-per-traveler-cost-estimation.md` opened and handed forward.
@@ -135,7 +139,9 @@ clause is already a declared home for a rate, and it says what the rate is for.
 
 - The primary total is in **local currency**, one total per distinct ISO 4217 code.
 - A **USD projection** is rendered beside it **only where the trip declares a rate**, naming the rate
-  and the date the baseline was enriched. Where no rate is declared the projection is **omitted**,
+  and the date the baseline was enriched *(superseded in part by
+  [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 8: the date is the one the rate's
+  source gives)*. Where no rate is declared the projection is **omitted**,
   never computed from an invented one.
 - **No total is ever summed across currencies.**
 - Preload and cash are local-currency only: a fare card is loaded in the local currency.
@@ -211,7 +217,9 @@ cost, pass cost, break-even and a verdict.
 
 - Where the verdict **recommends the pass**, preload is the pass cost, named as such.
 - Otherwise it is apportioned journeys times per-journey cost, plus that traveller's share of any
-  `cost:`-bearing fare-card-payable stream.
+  `cost:`-bearing fare-card-payable stream. *(Superseded in part by
+  [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 7: it is what of the estimate is
+  paid from the card, and is added to nothing.)*
 - Where § *Pass Assessment* is absent or unexercised, preload renders **`undetermined` with the
   condition named** — never a default, never a padded guess.
 - `**Recommended:** [Card or method]` from § *Payment & Transit Card Setup* is carried through, so
@@ -220,7 +228,9 @@ cost, pass cost, break-even and a verdict.
 **The bound is stated rather than left implied.** § *Point-to-Point Transit Matrix* is where daily
 hop costs would live, and § 4.5 declares that table carries **no entry marker** and its rows carry no
 key — so the preload figure states its own assumption: it covers the legs the brief prices and the
-pass model, and unkeyed point-to-point hops are not in it.
+pass model, and unkeyed point-to-point hops are not in it. *(Superseded in part by
+[ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 6: the table has a `Fare` column,
+and its journeys are in the estimate. It still carries no marker and no key.)*
 
 **Cash** is derived from § *Destination Baseline* → `**Payment norms:**` crossed with the traveller's
 category spend, plus a tipping allowance where `**Tipping culture:**` states one. Where that block is

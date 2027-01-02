@@ -72,7 +72,8 @@ publish: internal
 >   one trip, so it lives in your person profile — `templates/person-intake.template.md`,
 >   which you can fill at any time, before or after this. Something that has to be worked
 >   around for **this trip alone** goes in the trip's own `trip-context.md`, under
->   `## Hard Constraints` or `## Dietary & Health`.
+>   `## Hard Constraints` or `## Dietary & Health` — but never a limit on what you spend,
+>   because the trip's site is built from that file. Tell your organizer that one.
 > - Your **desires** are what you *want* — the plan tries hard to land them inside the
 >   bounds your needs set. A missed desire is a worse trip, not a broken one.
 >
@@ -320,9 +321,10 @@ after this one; there is no order to get right.
 If something has to be worked around **for this trip alone**, it is not a personal
 must-have and does not need a profile at all: it belongs in the trip's own file,
 `trip-context.md`, under `## Hard Constraints`, where each block's `Applies to:` line
-names the people it covers, or under `## Dietary & Health`.
+names the people it covers, or under `## Dietary & Health`. A limit on what they spend never
+goes there: the organizer gives it to `/trip-record travelers`.
 
-**Say one of those two routes to them out loud when you reach this point.** A must-have
+**Say the route that fits to them out loud when you reach this point.** A must-have
 nobody wrote down anywhere is the one thing this engine cannot plan around, and a
 first-time traveller filling only this form has no other place to put it.
 

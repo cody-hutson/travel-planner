@@ -368,7 +368,8 @@ Also read, in every mode:
     is, so you can place the standing slot below in the right time block. Nothing else
     from the desire record: not the priority tier, not the theme tags, not the overlap
     signal, and not one-off desires. Selecting and placing venues for a desire is the
-    hub's job and the selection agents'; yours is the shape of the day
+    hub's job and the selection agents'; yours is the shape of the day. Nothing you write says
+    that anyone has a `Budget cap`
 
 **Versioned artifacts.** Every artifact you read may carry a `schema-version`.
 Apply the tolerant-read rule exactly as stated in `reference/data-architecture.md`

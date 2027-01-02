@@ -50,7 +50,8 @@ Focus on seasonal overview, destination character, and entry requirements.
 Include closure cascade rules in Events & Calendar.
 
 **ITERATION / RESEQUENCING:** Re-enrich [ENRICH] fields only if travel dates or
-accommodation changed since last run. Confirm Events & Calendar is current for
+accommodation changed since last run; where the dispatch names the `**Currency:**` line,
+that line alone. Confirm Events & Calendar is current for
 travel dates. Regardless, **re-run profile-change detection** (diff each
 traveler's answers against the last-processed snapshot) and emit an update
 signal for any traveler whose profile changed — a changed profile is a replanning
@@ -140,7 +141,9 @@ link against. Specifically:
   `<Section> → "<Constraint name>"`". Carry the *link*, not a second copy of
   the constraint text. If a stated need has no governing constraint yet, flag
   it (VERIFY) so the constraint can be added to trip-context.md — do not let
-  the traveler file become the de-facto home for a trip-level constraint.
+  the traveler file become the de-facto home for a trip-level constraint. A `Budget cap`
+  earns no flag and links to nothing: it stays in the model, whoever filed it, because the
+  page is built from trip-context.md.
 
   **Exception — a `[THIRD-PARTY]` need never escalates to trip level.** A need
   captured for a party member who has no profile of their own (the third
@@ -1119,6 +1122,21 @@ and after 6:00 PM." What this means specifically for a group with this
 trip's hard constraints.
 
 **Destination Baseline:**
+Currency: the name and code, then one dated rate for each home currency that differs from
+it, joined by `; `: `<n> <LOCAL> = <rate> <HOME> (<source>, <YYYY-MM-DD>)`, as in
+`1 EUR = 1.1172 USD (European Central Bank, 2026-11-30)`. The home currencies are those of
+the countries the `## Logistics` origins are in, and of no traveler's own file. Take the
+first of these that holds:
+1. **A web search result** in which the pair, the rate, the source's name and the date the
+   source prints beside that rate stand together, with that date at most 90 days old and not
+   in the future. The date is the source's own, never today's. Where two results give one
+   source and date two rates, take neither.
+2. **The rate the organizer gives**, where the dispatch carries one, as
+   `(given by the organizer, <the day they gave it>)`.
+3. **`no dated rate for <HOME>`.** It asks nothing and stops nothing.
+A dated rate on the line gives way only to one with a later date; an undated one gives way
+to the first two. This line is the one place a rate is stated, and you are the only one
+who writes it.
 Language: specific by context (transit / restaurants in tourist areas /
 local neighborhoods / taxis).
 Payment: specific by venue type.

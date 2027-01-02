@@ -461,21 +461,21 @@ a fixed type:
   Critical and never a needs-compliance failure. A day the traveler was absent carries no
   reading at all, and a reading rendered for a day the scheduling framework names them
   absent is a discrepancy you report.
-- **Balance signals — named, scoring left to design.** Emit the balance
-  dimensions — **group-equity**, the four **experience axes** (creativity, fun,
-  excitement, newness), **rest-recovery balance**, and
-  **meal-variety concentration** — as named rows with their value shown as
-  `(left to design)`. You do **not** compute, weight, threshold, or rank them:
-  nothing in the satisfaction layer optimizes yet. Report that the dimension is
-  tracked; do not invent a score for it.
+- **Balance signals — read, never scored.** Repeat the hub's rows as they stand. Where
+  one is not what `reference/data-model.md` → "What each balance row holds" gives it, or
+  holds a score, a weight or a threshold, that is a Note.
+- **Budget caps — in one private table, and nowhere else.** A `Budget cap` need gets no
+  per-day row above. For each one, compare as `reference/data-model.md` → "A `Budget cap` — how it is compared" says, and
+  write the *Budget caps* table that section's file shape gives. It stands on every trip,
+  with its "none on file" row where there is no cap. **Nothing else you write or answer
+  says anything of a cap,** whatever was found: no finding, count, status, severity or fix,
+  and no words that one was or was not checked. A `broken` is as serious as a Critical and
+  raises none: the report is not private enough to hold it, and the hub repairs a Critical
+  where the group can see.
 
-> **Scope guard.** This is a *report*, not an optimizer. You emit pass/fail
-> (needs-compliance), covered/not (desire-coverage), and named balance signals
-> with `(left to design)` values. If you find yourself computing a coverage
-> percentage, an equity score, or a weighting over desires, stop — that is
-> design-stage work this layer explicitly defers. The required-rest *need* is a
-> pass/fail gate under needs-compliance; **rest-recovery balance** is the softer
-> trip-wide signal whose scoring is deferred — keep them distinct.
+> **Scope guard.** This is a *report*, not an optimizer: no coverage percentage, no
+> equity score, no weighting over desires. The required-rest *need* is a pass/fail gate;
+> **rest-recovery balance** is the softer signal beside it — keep them distinct.
 
 **Recovery-equity check (equity-aware replanning — issue #18):**
 When this pass follows a **disruption recovery** — an event regressed
@@ -492,7 +492,7 @@ was clever, and **not** a score:
   distribution factually — "the recovery restored Pat and Sam but left both of
   Jordan's lost anchors uncovered" — as a **Warning** the hub weighs. You report
   the uneven distribution; you do **not** compute an equity score or a fairness
-  threshold (that scoring is left to design, per the balance-signals guard above).
+  threshold.
 - **Needs still hold in the recovered plan — Critical if violated.** Re-confirm
   needs-compliance over the recovered itinerary: every traveler need still `pass`
   on every applicable day. A recovery that backfilled a lost desire by trading away
@@ -503,7 +503,8 @@ was clever, and **not** a score:
 Both read off artifacts you already audit (`event-status.md` for the regression,
 `traveler-model.md` for who lost what, the needs-compliance record for the floors);
 this check adds no new state and no scoring — it verifies the recovery was
-equitable and needs-safe, and routes any finding to the hub's remediation list.
+equitable and needs-safe, and routes any finding to the hub's remediation list. Where a
+traveler's changed answer set the recovery off, report the losses alone and say nothing of it.
 
 **Price-tier preservation on a replacement:**
 Trigger on the artifact, not on the mode: for every
@@ -532,7 +533,8 @@ posture, so there is no band-against-posture ordering for you to compute:
   carries rather than one spelling: the labels differ per class by their prompts'
   own declarations, and a check keyed to a single spelling reads one list and
   silently skips the other. Compare that against the replacement's. A lower price tier **with** a stated reason on the
-  entry is correct and is **not** a finding — report it as declared. A lower
+  entry is correct and is **not** a finding — report it as declared. "Asked for by the
+  organizer" is a stated reason. A lower
   price tier carrying **no** stated reason is a **Warning**: cite both, the
   event, and the day.
 
@@ -556,11 +558,9 @@ the obligation's population, exactly.
 **Severity ceiling — this check has no Critical tier.** A price tier is a desire
 attribute, and a desire is optimized within the bounds, never a bound — the same
 rule that makes a nightlife gap a Warning. A Critical would make the itinerary
-unfinalizable over a price tier, which is a forced anchor under another name. The
-one budget question that genuinely *is* a bound — a traveler's `Budget cap`, the
-hard personal spend ceiling `reference/data-model.md` routes to
-`## Budget Posture` — is audited by **no shipped check today**. Name that gap
-where you meet it; this check does not become its owner and does not raise it.
+unfinalizable over a price tier, which is a forced anchor under another name. A
+traveler's `Budget cap` is a bound, and the **budget caps** check above owns it: this one
+neither reads nor names it.
 
 You report the trade; you do not judge whether it was worth making, and you
 compute no score. This check adds no new state.
@@ -871,7 +871,8 @@ mode a trip with nothing booked sits in, and a legacy plan stays in it because
 nothing wrote a later one, so a light pass that skipped the horizon read would
 miss the population most exposed to it.
 Run the **changes of lodging** check here as well — a plan can stay in this mode from
-its first synthesis, and a light pass that skipped the check would never reach it.
+its first synthesis, and a light pass that skipped the check would never reach it. The
+**budget caps** check runs here too, for the same reason.
 
 **ENRICHMENT:** Full validation pass per output format.
 
@@ -895,6 +896,7 @@ hub rebalanced against, not the set of days that changed, so a changed-day
 narrowing would never reach it.
 The **changes of lodging** check is not day-scoped either — a change is weighed against
 every stay before it, so a day this run did not touch can still hold an unexplained one.
+Nor is the **budget caps** check: a cap is weighed against the whole trip's cost.
 
 **RESEQUENCING:** Full pass on all days after a resequence — the sequence change
 may have introduced new day-of-week conflicts even though no venues changed, so
@@ -958,9 +960,11 @@ Also read:
 12. outputs/transport-brief.md (§ *Point-to-Point Transit Matrix* — the journeys the
     changes-of-lodging check weighs. You read a time there and never estimate one.
     Where the file or a journey is not there, say so in that finding)
+13. outputs/cost-estimate.md (each traveler's high figure and coverage, the by-day table
+    and the `unallocated` line — for the budget caps check and nothing else)
 
 Write: outputs/satisfaction-metrics.md — **your owned sections only**
-(Needs-compliance + the needs↔constraint agreement check); read-merge-write,
+(Needs-compliance, its *Budget caps* table included, + the needs↔constraint agreement check); read-merge-write,
 never clobbering the hub's Desire-coverage / Balance-signals sections. See Output
 Format; reported/emitted, never scored.
 
@@ -983,8 +987,9 @@ constraint-compliance Critical, which is raised by a different check and lands i
 a different artifact. So an undelivered *record* never weakens the constraint
 guarantee, and a Critical here would block finalization over a reporting failure
 rather than a plan failure. Where the declined file is the report itself, state
-the refusal in your response. **If a later change ever weakens that forward
-implication, this severity has to be revisited.**
+the refusal in your response. A `Budget cap` result is
+the one record with no other home. It is a Warning all the same, and the Warning says
+which file was not written and nothing of a cap.
 
 ## Output Format
 
@@ -1211,8 +1216,8 @@ Needs-booking vs. status — the booking surfaces must equal the
 ### Satisfaction Metrics Report
 
 > Reported (not scored) to `outputs/satisfaction-metrics.md`. pass/fail and
-> covered/not are determinable from the plan; balance-signal scoring is left to
-> design. Needs-compliance must agree with the Constraint Compliance audit above.
+> covered/not are determinable from the plan; balance signals are read, never
+> scored. Needs-compliance must agree with the Constraint Compliance audit above.
 
 **Artifact frontmatter — the first bytes of the file**, above the H1. Prepend it;
 the sections below move not one line.
@@ -1266,17 +1271,17 @@ the ownership rule and it is what keeps two writers off one frontmatter block:
 |----------|--------|---------------|------------------|----------|
 | [Name] | [Desire] | [anchor / wish] | [`—` for a one-off desire; for a `Recurrence: daily` desire, D# covered / not covered per honored day, naming the honored-day set] | [covered / not covered] |
 
-**Balance signals — named; scoring left to design**
+**Balance signals — read, never scored**
 
 | Balance dimension | Granularity | Value |
 |-------------------|-------------|-------|
-| Group-equity | per trip | (left to design) |
-| Experience axis — creativity | per trip | (left to design) |
-| Experience axis — fun | per trip | (left to design) |
-| Experience axis — excitement | per trip | (left to design) |
-| Experience axis — newness | per trip | (left to design) |
-| Rest-recovery balance | per trip | (left to design) |
-| Meal-variety concentration | per day | (left to design) |
+| Group-equity | per trip | [who misses an anchor / nobody] |
+| Experience axis — creativity | per day | no reading: nothing supplies one |
+| Experience axis — fun | per day | [D# Low / Med / High …] |
+| Experience axis — excitement | per day | [D# Low / Med / High …] |
+| Experience axis — newness | per day | [D# Low / Med / High …] |
+| Rest-recovery balance | per day | [D# Low / Med / High …; stacked peaks] |
+| Meal-variety concentration | per day | [D# format / none] |
 
 - **Needs-compliance → constraint-compliance agreement (forward only):** [confirmed — every needs-compliance `fail` is a constraint Critical; constraint Criticals with no linked per-traveler need correctly have no needs-compliance row / list any needs-compliance `fail` that is NOT a constraint Critical]
 

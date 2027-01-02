@@ -317,9 +317,17 @@ file, `people/` record or `outputs/traveler-documents.md`, and no `outputs/valid
 that this run did not write.
 
 **What transport says to the organizer.** Where transport's reply ends in a line
-`**For the organizer:**` (`agents/04-transport.md` § *Arrival Transport*), the verb that
-dispatched it shows that line once, as written, in what it says at the end of the run, and
-writes it to no file. It is a report: it asks nothing and stops nothing.
+`**For the organizer:**`, the verb that dispatched it shows that line once, as written, at the
+run's end, and writes it to no file. It asks nothing and stops nothing.
+
+**Private answers.** Every verb whose chain reaches the validator ends by saying, on every
+trip: *Before you share this plan, read the needs section of
+`outputs/satisfaction-metrics.md` yourself. It is private, so don't pass it on.* A need it
+shows back to the organizer apart, nothing a verb says or writes speaks of a traveller's
+spending limit or gives it as a reason. Asked, it names that file.
+
+**An exchange rate** the operator gives goes to the research role as given, with the day.
+`replan`, given one or asked for one, runs that role first, on the `**Currency:**` line alone.
 
 **Derived-state freshness — this file's relations, and which verbs observe them.** The
 contract's last gate is evaluated **after** resolution, never changes `trip.resolution`, and
@@ -753,7 +761,8 @@ transport `trips/<slug>/outputs/final-itinerary.md` where it exists; the hub
 reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/traveler-presence.md` and
 `trips/<slug>/outputs/event-status.md`; the validator reads the itinerary the hub produced,
 `trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
-`trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
+`trips/<slug>/outputs/event-status.md`, `trips/<slug>/outputs/transport-brief.md` and
+`trips/<slug>/outputs/cost-estimate.md`.
 **Dispatches** enrichment twice — its reconciler role, then its research role and setup seed,
 given `trips/<slug>/trip-context.md` and nothing else, not `trip-log.md` — with the documents step
 ahead of the first of the two, then the spokes § *Modes* admits for the resolved mode, the hub, and the validator where that mode runs it —
@@ -867,7 +876,8 @@ transport `trips/<slug>/outputs/final-itinerary.md` where it exists; the hub
 reads the spoke outputs, the traveller projection, `trips/<slug>/outputs/traveler-presence.md` and
 `trips/<slug>/outputs/event-status.md`; the validator reads the itinerary the hub produced,
 `trips/<slug>/outputs/traveler-model.md`, `trips/<slug>/outputs/traveler-presence.md`,
-`trips/<slug>/outputs/event-status.md` and `trips/<slug>/outputs/transport-brief.md`.
+`trips/<slug>/outputs/event-status.md`, `trips/<slug>/outputs/transport-brief.md` and
+`trips/<slug>/outputs/cost-estimate.md`.
 **Dispatches** enrichment where a changed profile is what triggered the run, in its reconciler
 role, with the documents step ahead of it, writing `trips/<slug>/outputs/traveler-model.md` and
 `trips/<slug>/outputs/traveler-presence.md` and surfacing what that rebuild did not keep, and carrying the stand-in, as `plan`'s section
@@ -1005,8 +1015,8 @@ reads no other block of that file, and otherwise only the traveller projection's
 `trips/<slug>/outputs/scheduling-framework.md`, `trips/<slug>/outputs/transport-brief.md`, the traveller
 projection, `trips/<slug>/outputs/traveler-presence.md` and `trips/<slug>/outputs/event-status.md`; the
 validator reads the itinerary the hub produced, `trips/<slug>/outputs/traveler-model.md`,
-`trips/<slug>/outputs/traveler-presence.md`, `trips/<slug>/outputs/event-status.md` and
-`trips/<slug>/outputs/transport-brief.md`.
+`trips/<slug>/outputs/traveler-presence.md`, `trips/<slug>/outputs/event-status.md`,
+`trips/<slug>/outputs/transport-brief.md` and `trips/<slug>/outputs/cost-estimate.md`.
 **Dispatches** transport, scheduling, the hub and the validator — each in the role its roster
 row states, each writing exactly the file or files that row names. It asks first what the model on
 file is, and on an older one dispatches nothing (§ *Standing clause*, *The traveller model*).
@@ -1141,8 +1151,9 @@ the current itinerary, the constraint set in `trips/<slug>/trip-context.md`,
 `trips/<slug>/outputs/transport-brief.md` and `trips/<slug>/outputs/event-status.md`, which it never writes. **Dispatches** the validator alone, in the role its roster row states. **The
 dispatch names no output path and instructs the validator, in terms, to write neither of the
 two files its own prompt declares** — `outputs/validation-report.md` and
-`outputs/satisfaction-metrics.md` — **and to return its findings in the response instead.** It asks first what the model on file is,
-and on an older one dispatches nothing (§ *Standing clause*, *The traveller model*).
+`outputs/satisfaction-metrics.md` — **and to return its findings in the response instead.** On
+every trip it skips the budget caps check, because a reply can be passed on. It asks first what
+the model on file is, and on an older one dispatches nothing (§ *Standing clause*, *The traveller model*).
 **Non-interactive: the standing clause's *run nobody can answer*.**
 
 **No output path, on purpose — and the dispatch has to say so.** § Step 1 states this audit

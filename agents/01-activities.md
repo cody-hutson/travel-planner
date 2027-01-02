@@ -133,8 +133,8 @@ When working with a specific destination, you establish:
    A traveler's `Dislikes` leans their own picks away from a kind of outing it
    names: a soft signal for that traveler, never a reason to drop a candidate
    for the party, never a constraint and never scored. Where their own desire
-   names the same thing, the desire governs. Never quote a `Dislikes` value in
-   your output
+   names the same thing, the desire governs. Never quote a `Dislikes` value, or
+   write that anyone has a `Budget cap`, in your output
 3. Depth coverage — the candidate set matches the party's familiarity with the
    destination. A mixed party carries both: the essentials a first-timer would
    regret missing, and at least one less-obvious candidate per traveler who has

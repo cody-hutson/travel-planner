@@ -232,7 +232,7 @@ Read trip-context.md fully before producing output. Read in this order:
    the total is not this count's source: it cannot tell them from any other
    member the roster does not name, and it can lag this file. Take the number
    and nothing else from those headings — never a name, never a need — so
-   nothing this brief writes can carry one
+   nothing this brief writes can carry one. Nor does it say that anyone has a `Budget cap`
 8. Mode — confirm output format, and read the **Mode Notes** for a named
    change. On `ITERATION` a note relocating an event to another day, or
    replacing its venue with one at a different address, is a **move**: take
@@ -289,8 +289,7 @@ regenerate the full brief"* — a partial update that preserves everything it do
 not touch. That is accumulation, not a rebuild, and it is why a re-run never
 replaces this file wholesale.
 
-**Exchange rate used:** [Local currency] / USD: [rate] (approximate)
-> All cost estimates in this document use this rate.
+**Exchange rate used:** [copied from `**Currency:**` in trip-context.md, with its source and date, or `undated`; where that line holds no rate, `no dated rate`, and every price below stays in local currency. Find none yourself]
 
 ### Destination Transport Character
 3-4 sentences. What kind of transit destination this is, the key decisions
@@ -477,11 +476,6 @@ second is one you may now write.
 bases with whatever caveat the estimate needs, and the marker's scalar is a low-bound
 projection of one of them, never a replacement.
 
-**§ *Point-to-Point Transit Matrix* gains nothing from this rule.** That table carries
-no entry marker at all — `reference/data-architecture.md` § 4.5 rules on it by name as
-a secondary table inside a fence-form class — so it has nowhere to put a `cost:` line
-and does not acquire one here. Its rows stay exactly as they are written today.
-
 **What never becomes a field.** `Rationale`, `What goes wrong if wrong choice made`,
 `Buffer rationale`, `Luggage handling`, `Luggage options`, `Group suitability`, the
 `Alternative`'s changing condition and the physical-cost flag notes carry **prose
@@ -544,7 +538,7 @@ Matrix* records below applies here.
 **Math:**
 - Estimated journeys: [N] over [N] days
 - Per-journey cost: [Local] / [USD]
-- Pass cost: [Local] / [USD]
+- Pass cost: [Local] / [USD] for one person, to be bought by [everyone / who]
 - Break-even: [N] journeys
 - Verdict: [Clear statement with rationale]
 
@@ -579,11 +573,24 @@ judges by its journeys. `ITERATION` prices them too, where the change touches a 
 those days, or where the dispatch names the journey. `RESEQUENCING` prices them to every anchor
 event of the plan, because the new order is not made yet.
 
-| Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag |
-|--------------------|------|-------------------------|--------------------|
-| [Stop A -> Stop B] | [transit / walk / taxi] | [group minutes] | [need interaction, or —] |
-| [Stop B -> Stop C] | | | |
-| [alt: Stop A -> Stop C] | | | [if this leg is a weighed alternative] |
+| Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag | Fare |
+|--------------------|------|-------------------------|--------------------|------|
+| [Stop A -> Stop B] | [transit / walk / taxi] | [group minutes] | [need interaction, or —] | [one way, once] |
+| [Stop B -> Stop C] | | | | |
+| [alt: Stop A -> Stop C] | | | [if this leg is a weighed alternative] | |
+
+**`Fare` is what the journey costs, once, one way,** in local currency, cents kept:
+- `2.20 EUR per-person`, or `45 EUR group-total` for all the vehicles this group needs; a
+  range as `35-45 EUR group-total`; `free`; `undetermined` where nobody could find it. A
+  car is never `free`: fuel, tolls and parking count. Its hire counts whole and once: in an
+  entry of this brief, or in the row of its first drive, which names that day; the way
+  back then has its own row, without the hire.
+- `2.20 EUR per-person; pass` where the pass you recommend covers it: the fare is what
+  someone without the pass pays.
+- `in entry` where an arrival, departure or day-trip entry of this brief holds its price.
+
+Where the people or the day change what is paid, write a row for each and name them. A row
+holds for the way back too, unless that has its own.
 
 **Physical cost flags:** call out any leg whose physical cost interacts with a
 hard constraint — a long midday outdoor walk for a heat-sensitive traveler, a
@@ -592,15 +599,8 @@ around it rather than through it. A flagged leg is not automatically the wrong
 leg; it is the leg the routing must respect the group's need on.
 
 **This table carries no entry marker, and the omission is deliberate.** Its rows are
-measured times between two stops, called legs here, and hold no `leg-` id. It is
-table-shaped, and `reference/data-architecture.md` → "Body-shape rules" assigns this class the fenced form on the ground that its entries are
-prose-shaped — recording in the same table that a fenced block per row *"would
-restructure a table for no gain"*. The declared-key-column form it describes for
-table-shaped entries is assigned to other classes, not to this one. So write the
-table exactly as it is written today: no key column, no per-row fence. That question
-went to the architecture rather than to this prompt, and that same section has now
-answered it: a secondary table inside a fence-form class carries no marker, and what
-the missing join costs is recorded there rather than left open.
+journeys between two stops, called legs here, and hold no `leg-` id: no key column, no
+per-row fence and no `cost:` line (`reference/data-architecture.md` → "Body-shape rules").
 
 ### Daily Navigation
 
