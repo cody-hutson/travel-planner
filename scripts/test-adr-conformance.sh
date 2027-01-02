@@ -231,8 +231,13 @@ SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
 ADR_DIR='reference/adr'
 ADR_INDEX='reference/adr/README.md'
 
-# THE ONE PINNED VALUE. The known gap in the record sequence, asserted in both directions.
-# Space-separated if it ever holds more than one.
+# THE ONE PINNED VALUE. The record numbers with no record here, space-separated and asserted in
+# both directions: a gap this list does not name fails, and so does a number it names whose
+# record has landed.
+#   20 — stands for good: a superseded record that never merged, as the index's
+#     adr-number-declaration fence says. That fence is for numbers given up for good.
+#   72, 73, 74 — claimed in the index's adr-number-register by another release, their records
+#     not landed yet. Each comes out of this list in the change that brings its record in.
 ADR_NUM_EXEMPT='20 72 73 74'
 
 # The historical witnesses. Each is a real revision of this repository.
