@@ -217,6 +217,7 @@ record until the change that lands the held one.
 069       ADR-069-a-rebuild-keeps-a-stand-in.md
 070       ADR-070-what-each-trip-record-is-and-how-records-join.md
 071       ADR-071-the-trip-command-may-write.md
+072       ADR-072-where-an-unnamed-member-starts.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
