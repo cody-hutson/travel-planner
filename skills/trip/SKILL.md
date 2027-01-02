@@ -330,18 +330,18 @@ differ, the prompt is right.
 
 **A journey nobody priced.** Where scheduling's line `**Journeys with no row:**` names one, transport runs
 once more, before the hub, for those journeys alone. The announcement names that pass and its condition.
-An owed line that is missing is said, and so is a journey that still has no price.
+A missing owed line is said, and so is a journey still without a price.
 
 **What transport says to the organizer.** Where transport's reply ends in a line
 `**For the organizer:**`, the verb that dispatched it shows that line once, as written, at the
-run's end, and writes it to no file. It asks nothing and stops nothing.
+run's end, and writes it to no file. It stops nothing.
 
 **Private answers.** Every verb whose chain reaches the validator ends by saying, on every
 trip: *Before you share this plan, read the needs section and the reasons in
-`outputs/satisfaction-metrics.md` yourself. It is private, so don't pass it on.* A need it
+`outputs/satisfaction-metrics.md` yourself. It is private: don't pass it on.* A need it
 shows back to the organizer apart, nothing a verb says or writes speaks of a traveller's
 spending limit. Asked of one, or why anything changed, it names that file, unopened, and
-gives no reason.
+gives no reason. What leaves *Reasons* goes unsaid (`ADR-074`).
 
 **An exchange rate** the operator gives goes to the research role as given, with the day.
 `replan`, given one or asked for one, runs that role first, on the `**Currency:**` line alone.
@@ -895,7 +895,7 @@ evidence that decided it, announced per the standing clause:
 | a **zone change** — the change moves an event into or out of a geographic zone the day was built around | the point-to-point leg set the day's routing rests on | transport |
 | a **time-anchoring reservation** — the change adds, moves or drops a reservation the day's timing is pinned to | the day's timing framework and the slack around it | scheduling |
 | a **day move** — the change relocates an event to a different day | the day-of-week assumptions the placed selections were checked against, and the consecutive-stop legs both the day it left and the day it lands on are priced over | scheduling, transport |
-| a **venue substitution** — a placed event's place goes and its slot stays, whoever names the next place, if anybody does | the list of the place's own kind, which holds nothing checked for that slot and date; then the journeys to and from the stop | the research agent of that kind, then transport |
+| a **venue substitution** — a placed event's place goes and its slot stays, whoever names the next place | the list of the place's own kind, which holds nothing checked for that slot and date; then the journeys to and from the stop | the research agent of that kind, then transport |
 | a **change of stay** — on some night the trip file and the plan on file put the group, or someone the trip file names at a stay, at different places: a stay was added, taken out, re-dated or moved. Both are read by `reference/data-model.md` § *Which stay a night is spent at* | the journeys, windows and order of each day that starts or ends at such a stay | scheduling, transport |
 | a **night the plan does not settle** — a day of the plan has no `*Stay:*` line, and by the same section the plan's words do not say where somebody sleeps that night; or its `*Stay:*` line says that the stay is not settled or not recorded, and the trip file now settles that night | the first and last journey of each day that night touches | transport |
 
