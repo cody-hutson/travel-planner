@@ -234,6 +234,23 @@
 #     SV5 a record form with text below its title inside the lines setup reads together
 #     SV6 the controls: each arm red on a copy carrying its defect, for its own reason
 #
+#   NT  a new trip starts from what somebody said, and nothing lands in another trip (group NT)
+#     NT0 the charter, the front door, the contract, setup's files, the record and the forms read
+#     NT1 the sentence that nothing has to be said again absent from a place, or reworded there
+#     NT2 setup's log line and /trip's look for it disagreeing, the look finding another line, or
+#         a verb that makes a first plan not declaring it
+#     NT3 no way in for a fact with no place of its own, in one of the places that give it
+#     NT4 a line setup fills in that no form has, or a form filled in that way held back or refused
+#     NT5 a question setup's files put that is not on the closed list, or is one that can wait; a
+#         file of the three that gives no question; a row of the list not whole, or its limit or its
+#         rule for an unanswered question gone. LIMIT: a question is read by its question mark, so
+#         an order to ask that has none, like "Ask for the budget too.", is not seen
+#     NT6 a command handed over for a new trip that reaches another trip or none, or names none, or
+#         a changed file in another trip
+#     NT7 the controls: each arm red on a copy carrying its defect, for its own reason
+#     NT8 a sentence gone that settles where a thing goes, what may be asked or which trip is meant,
+#         the last message's parts out of their order, or a value nobody gave in a command it shows
+#
 #   TD a verb declaring the roster block as a read disposes of the count in it
 #                                                                          (group TD)
 #     TD0 population, region coverage, and BOTH matchers' sensitivity + specificity arms
@@ -7097,6 +7114,431 @@ elif [ "$SV_CG" -ne "$SV_CN" ]; then
   FAIL "SV6: MUST FIRE — $SV_CG of $SV_CN defects read for their own reason$SV_CBAD"
 else
   PASS "SV6: CONTROL — on copies, a record read to its last line, a nickname marked as a match, the last-name row taken out, the changed question and a record with text under a first-line title; the approval without its fields, a no that connects somebody, one record for several travellers and a last name let in as a match; and the command without its noclobber line, its person line, its look for the form, its id pattern, its look for the link or its count of the header lines from line 1, with a line written to a store, and with its paths left open to the shell, each turn their own arm red for its own reason ($SV_CG of $SV_CN); $SV_CZSH"
+fi
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# Group NT — a new trip starts from what somebody said, and nothing lands in another trip.
+#
+# Setup and the verbs are documents a session follows, so this group grades what is written, runs
+# the one command § *What was said before a first plan* prints, and walks the commands the planner
+# hands over against a made-up home. It starts no session: that a session writes where the text
+# sends it, and asks nothing off the list, only a recorded session can show.
+#
+#   NT0  the subjects read
+#   NT1  the sentence that says nothing has to be said again stands, word for word, in each place
+#   NT2  setup's log line and /trip's look for it agree, the look finds that line and no other, and
+#        plan, replan and reorder each declare it
+#   NT3  a fact with no place of its own has a way in, and it is the same in each place that says so
+#   NT4  every line setup may fill in is on a form, and a form filled in that way is read and valid
+#   NT5  every question setup's files put is on the closed list and is not one that can wait, and
+#        each row of the list is whole. It knows a question by its question mark: an order to ask
+#        that has none, like "Ask for the budget too.", is a limit of this group
+#   NT6  the commands handed over for a new trip reach that trip, beside one other and beside two,
+#        and every file of every other trip is what it was
+#   NT7  the controls: each defect red on a copy, for its own reason
+#   NT8  the sentences that settle where a thing goes, what may be asked and which trip is meant
+#        stand; the last message's parts keep their order; and no command in the message that says
+#        what can wait holds a value
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "── Group NT — a new trip starts from what somebody said, and nothing lands in another trip."
+
+NT_FRONT="$ROOT/SKILL.md"; NT_READ="$ROOT/README.md"; NT_TRIP="$CDIR/trip/SKILL.md"; NT_CMD="$CDIR/trip-new/SKILL.md"
+NT_SAID="$CDIR/trip-new/what-was-said.md"; NT_SAVED="$CDIR/trip-new/saved-people.md"; NT_LIST="$CDIR/trip-new/questions.md"
+NT_RULE="$ROOT/$CONTRACT_REL"; NT_FORM="$ROOT/templates/traveler-intake.template.md"; NT_PFORM="$ROOT/templates/person-intake.template.md"
+# The record by its name and not by its number, which an earlier merge can move.
+NT_ADR=""; for ntf in "$ROOT"/reference/adr/ADR-*-what-was-said-before-a-trip-exists.md; do [ -r "$ntf" ] && NT_ADR="$ntf"; done
+NT_SAME="You don't have to say it again: setup shows what you have already said, and saves what it can when you say yes."
+NT_NEED=7
+
+# nt_flat <file> — the file as one line, its quote marks and its wrapping taken away.
+nt_flat() {
+  LC_ALL=C awk '{ l = $0; sub(/^> ?/, "", l); t = t " " l } END { gsub(/[[:space:]]+/, " ", t); print t }' "$1"
+}
+# nt_lacks <words> <file>... -> ok, or the files that do not hold the words
+nt_lacks() {
+  local w="$1" f bad=""; shift
+  for f in "$@"; do case "$(nt_flat "$f")" in *"$w"*) ;; *) bad="$bad ${f##*/}" ;; esac; done
+  echo "${bad:-ok}"
+}
+
+# nt_open <rule file> — the words the log line opens with. nt_grep <verb file> — the command that
+# looks for it. nt_says <verb file> — the verbs whose read declaration opens with that look.
+nt_open() { LC_ALL=C awk -F'`' '/^\| `\*\*Said before the trip / { print $2; exit }' "$1"; }
+nt_grep() { LC_ALL=C awk '/^## / { on = ($0 == "## What was said before a first plan") } on && match($0, /`grep [^`]*`/) { print substr($0, RSTART + 1, RLENGTH - 2); exit }' "$1"; }
+nt_says() { LC_ALL=C awk '/^## / { s = $2 } index($0, "**Reads:** first, what § *What was said before a first plan* reads") == 1 { printf "%s ", s }' "$1"; }
+# nt_look <verb file> <rule file> <scratch dir> -> ok, or the first thing wrong. The command is
+# taken out of the verb file and run as printed, over five made-up logs.
+nt_look() {
+  local open cmd d="$3" t got rc secs
+  open="$(nt_open "$2")"
+  [ -n "$open" ] || { echo "the rule file gives the log line no opening words"; return; }
+  cmd="$(nt_grep "$1")"
+  [ -n "$cmd" ] || { echo "the verb file prints no command that looks for the line"; return; }
+  cmd="${cmd//<data-root>/$d}"
+  for t in with without quoted none; do mkdir -p "$d/trips/$t"; done
+  printf '# Log\n\n## Setup\n%s "12 to 16 June 2027"; "about 3,000 for all of us"\n' "$open" > "$d/trips/with/trip-log.md"
+  printf '# Log\n\n## Setup\nMade the trip.\n' > "$d/trips/without/trip-log.md"
+  printf '# Log\n\n## Setup\n- Sam asked what %s means\n' "$open" > "$d/trips/quoted/trip-log.md"
+  for t in with without quoted none; do
+    rc=0; got="$(bash -c "${cmd//<slug>/$t}" 2>/dev/null)" || rc=$?
+    case "$t:$rc:$got" in
+      with:0:"$open "*|without:1:|quoted:1:|none:2:) ;;
+      *) echo "on a log '$t' the look ends with $rc and gives '${got:-nothing}'"; return ;;
+    esac
+  done
+  secs="$(nt_says "$1")"
+  [ "$secs" = "plan replan reorder " ] || { echo "the verbs that declare the look are: ${secs:-none}"; return; }
+  echo ok
+}
+
+# nt_names <rule file> — each line name in the table of what setup may fill in, one to a line.
+nt_names() {
+  LC_ALL=C awk -F'|' '
+    /^\| What they said \| The line \|/ { t = 1; next }
+    t && !/^\|/ { t = 0 }
+    t { c = $3; while (match(c, /`[^`]+`/)) { print substr(c, RSTART + 1, RLENGTH - 2); c = substr(c, RSTART + RLENGTH) } }' "$1"
+}
+# nt_lines <rule file> <trip form> <person form> -> "<names read> <first name on neither form, or ok>"
+nt_lines() {
+  local n=0 name bad=""
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    n=$((n+1))
+    grep -qF "**$name:**" "$2" "$3" || { [ -n "$bad" ] || bad="$name"; }
+  done <<< "$(nt_names "$1")"
+  echo "$n ${bad:-ok}"
+}
+
+# nt_form <trip form> <out> — the blank form as setup fills it in for one made-up speaker: the
+# slug in the frontmatter, the name, one line that is on the form, one added under its heading,
+# and one added with the heading the form lacks.
+nt_form() {
+  LC_ALL=C awk '
+    /^trip: / && !s { print "trip: beach-2027"; s = 1; next }
+    /^# / && !n { sub(/\[Name\]/, "Ash"); n = 1 }
+    index($0, "**Trip length:**") && !l { sub(/\*\*Trip length:\*\*.*/, "**Trip length:** a week"); l = 1 }
+    /^## Dates & availability/ { print "- **Would love:** somewhere warm\n" }
+    /^# END OF PROFILE/ { print "## Budget appetite\n\n- **Comfort range:** not too expensive\n" }
+    { print }' "$1" > "$2"
+}
+
+# nt_marks <file>... — every run of words that ends at a question mark, one to a line.
+nt_marks() {
+  local f
+  for f in "$@"; do nt_flat "$f"; done | LC_ALL=C awk '{
+    while ((i = index($0, "?")) > 0) {
+      q = substr($0, 1, i); $0 = substr($0, i + 1)
+      while (match(q, /^[^.!:|*"`#]*[.!:|*"`#]/)) q = substr(q, RLENGTH + 1)
+      sub(/^.*— /, "", q); sub(/^[[:space:]]+/, "", q); print q
+    } }'
+}
+# nt_now <list file> — the list without its part on what can wait: what setup may put at once.
+nt_now() { LC_ALL=C awk '/^## / { off = ($0 == "## What can wait, and until when") } !off' "$1"; }
+# nt_asks <list file> <setup file>... -> "<questions read> <first thing wrong, or ok>": a question
+# that is not one setup may put at once, or a file that gives none, which then was not read. A
+# question is the words that end at a question mark, back to the mark before them. Four are not
+# put to anybody, and are named here exactly: a heading, two that say what a listing is for, and
+# the label of a line on the form.
+nt_asks() {
+  local list="$1" l n=0 m f q bad=""; shift
+  l="$(nt_flat <(nt_now "$list"))"
+  for f in "$@"; do
+    m=0
+    while IFS= read -r q; do
+      [ -n "$q" ] || continue
+      case "$q" in 'does it already exist?'|'does this name collide?'|'which trip did you mean?'|'Special occasion?') continue ;; esac
+      m=$((m+1))
+      case "$l" in *"$q"*) ;; *) [ -n "$bad" ] || bad="$q" ;; esac
+    done <<< "$(nt_marks "$f")"
+    n=$((n+m))
+    if [ "$m" -eq 0 ] && [ -z "$bad" ]; then bad="${f##*/} gives no question"; fi
+  done
+  echo "$n ${bad:-ok}"
+}
+# nt_rows <list file> -> ok, or the first row that is not whole, or the first limit that is gone
+nt_rows() {
+  LC_ALL=C awk -F'|' -v want="$NT_NEED" '
+    function trim(s) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); return s }
+    { all = all " " $0 }
+    /^\| Setup asks \| Only where \| Which start \| The step that uses the answer \| Where it is kept \|$/ { t = 1; next }
+    t && /^\|[-|]+$/ { next }
+    t && !/^\|/ { t = 0 }
+    t {
+      r++; w = trim($2); if (NF != 7) bad = bad ? bad : w
+      for (i = 2; i <= 6; i++) if (trim($i) == "") bad = bad ? bad : w
+      m = trim($4); gsub(/`(IDEATION|DISCOVERY|ENRICHMENT)`/, "", m); if (m != "any" && m !~ /^[, ]*$/) bad = bad ? bad : w
+    }
+    END {
+      if (bad) print "a row is not whole: " bad
+      else if (r != want) print r + 0 " rows, where " want " are written"
+      else if (!index(all, "**Setup asks nothing that is not on this list.**")) print "the list no longer says that it is closed"
+      else if (!index(all, "**That is at most two questions, and three where the last row applies.**")) print "the limit no longer stands"
+      else if (!index(all, "Setup writes no *none*, no *unknown* and no dash on it")) print "a question nobody answers may be written as answered"
+      else print "ok"
+    }' "$1"
+}
+
+# nt_spans <text> — each command in code marks in it, one to a line.
+nt_spans() { LC_ALL=C awk '{ while (match($0, /`\/trip[^`]*`/)) { print substr($0, RSTART + 1, RLENGTH - 2); $0 = substr($0, RSTART + RLENGTH) } }' <<< "$1"; }
+# nt_row <charter> — the command cell of each row whose examples hold "Where should we go?"
+nt_row() { LC_ALL=C awk -F'|' '/^\|/ && index($5, "\"Where should we go?\"") { print $6 }' "$1"; }
+# nt_places <charter> <command file> <rule file> — the three places that hand over the next move.
+nt_places() {
+  LC_ALL=C awk '/^## / { on = ($0 == "## The starting mode") } on' "$2"
+  LC_ALL=C awk '/^## / { on = ($0 == "## What setup says at the end") } on' "$3"
+  grep '^7\. In IDEATION' "$1"
+}
+# nt_reach <home> <command> -> the trip the contract's G2 gives it, or: none, ask, stop
+nt_reach() {
+  local home="$1" cmd="$2" s="" d n=0 one=""
+  case "$cmd" in *' --trip '*) s="${cmd##* --trip }"; s="${s%% *}" ;; esac
+  if [ -n "$s" ]; then if [ -d "$home/trips/$s" ]; then echo "$s"; else echo stop; fi; return; fi
+  for d in "$home"/trips/*/; do [ -d "$d" ] && { n=$((n+1)); d="${d%/}"; one="${d##*/}"; }; done
+  if [ "$n" -eq 0 ]; then echo none; elif [ "$n" -eq 1 ]; then echo "$one"; else echo ask; fi
+}
+# nt_state <home> <slug> — every file of the home but that trip's, each with its checksum.
+nt_state() { ( cd "$1" && find . -type f ! -path "./trips/$2/*" -exec cksum {} + ) | LC_ALL=C sort -k3; }
+nt_home() {   # nt_home <dir> <other trip>... — a made-up home
+  local h="$1" s; shift
+  mkdir -p "$h/people"; printf 'made up\n' > "$h/people/psn-0a11.md"
+  for s in "$@"; do
+    mkdir -p "$h/trips/$s/outputs" "$h/trips/$s/travelers"
+    printf -- '---\ntrip: %s\n---\n' "$s" | tee "$h/trips/$s/trip-context.md" "$h/trips/$s/trip-log.md" "$h/trips/$s/travelers/sam.md" > "$h/trips/$s/outputs/destination-shortlist.md"
+  done
+  printf 'canary\n' > "$h/trips/README.md"
+}
+nt_rank() { mkdir -p "$1/trips/$2/outputs"; printf -- '---\ntrip: %s\n---\na new list\n' "$2" > "$1/trips/$2/outputs/destination-shortlist.md"; }
+
+# nt_walk <charter> <command file> <rule file> <contract> <scratch dir> -> ok, or the first step that
+# goes wrong. Somebody asks where to go, types what they are handed, sets a trip up, and types
+# each ranking command its files then hand them. Each is taken from the text as it stands, and a
+# stand-in list is written where G2 sends it.
+nt_walk() {
+  local ch="$1" cmd="$2" said="$3" rule="$4" h before new=beach-2027 w row got="" c hand offer n k=0
+  w="$(nt_flat "$rule")"
+  for c in '**`1`** → that trip resolves' '**ask which**' '**exactly one member matches, case-folded** → that member resolves without asking'; do
+    case "$w" in *"$c"*) ;; *) echo "the contract no longer says: $c"; return ;; esac
+  done
+  row="$(nt_row "$ch")"
+  [ -n "$row" ] || { echo "no row of the charter answers \"Where should we go?\""; return; }
+  hand="$(nt_places "$ch" "$cmd" "$said")"
+  # Where a way to a new trip is offered beside it, the person takes that one.
+  offer=""; case "$row" in *'`/trip-new`'*) ;; *) offer="$(nt_spans "$row")" ;; esac
+  for n in 1 2; do
+    h="$5/$n"
+    if [ "$n" -eq 1 ]; then nt_home "$h" lisbon-2027; else nt_home "$h" lisbon-2027 oslo-2027; fi
+    before="$(nt_state "$h" "$new")"
+    while IFS= read -r c; do
+      case "$c" in '/trip ideas'*) got="$(nt_reach "$h" "$c")"; [ -d "$h/trips/$got" ] && nt_rank "$h" "$got" ;; esac
+    done <<< "$offer"
+    [ "$(nt_state "$h" "$new")" = "$before" ] || { echo "beside $n other, the first question is handed $row, and the list lands in $got"; return; }
+    mkdir -p "$h/trips/$new"
+    while IFS= read -r c; do
+      case "$c" in
+        '/trip-record destination '*|'/trip-record mode '*)
+          case "$c" in *' --trip <slug>') continue ;; *) echo "setup hands over $c, which names no trip"; return ;; esac ;;
+        '/trip ideas'*) ;;
+        *) continue ;;
+      esac
+      k=$((k+1)); c="${c//<slug>/$new}"; got="$(nt_reach "$h" "$c")"
+      [ "$got" = "$new" ] || { echo "beside $n other, setup hands over $c, which does not reach the new trip: $got"; return; }
+      nt_rank "$h" "$got"
+    done <<< "$(nt_spans "$hand")"
+    [ "$k" -eq $((3 * n)) ] || { echo "$k commands were handed over, where three places hand one each"; return; }
+    [ "$(nt_state "$h" "$new")" = "$before" ] || { echo "beside $n other, a file of another trip changed"; return; }
+    grep -qx "trip: $new" "$h/trips/$new/outputs/destination-shortlist.md" || { echo "the new trip has no list of its own"; return; }
+  done
+  echo ok
+}
+
+# nt_kept — the sentences that settle what setup saves, asks and hands over, one a line, with the
+# file each stands in before the `=`. Losing one changes what happens, and no arm above reads it.
+nt_kept() {
+  cat <<'NTKEPT'
+said=| **Nowhere.** Not the trip's log, and not under another step |
+said=would love, and how far to go | `Would love` * |
+said=to stay away from | `Rather skip` * |
+said=**A place the trip is named after that is not settled is on the list,**
+said=**The next move, as the last line of all:**
+said=Until you send it, they are only in the trip's log.
+list=**It asks for none of it, and waits for none of it.**
+list=**What somebody needs never goes in this line, or in a note:**
+cmd=`skills/trip-new/what-was-said.md` and `skills/trip-new/questions.md`, whole
+cmd=and `/trip-new` with another name for a new trip.
+trip=Start no agent and write nothing until they answer.
+trip=give the command again with `--trip <slug>` in it
+trip=It opens with the trip's name, and with `/trip-new` for a new one.
+charter=`/trip-new` is for a trip not set up yet, `ideas` for one that is.
+NTKEPT
+}
+# nt_keep <rule file> <list file> <command file> <verb file> <charter> -> ok, or each sentence gone
+nt_keep() {
+  local said list cmd trip charter k w in bad=""
+  said="$(nt_flat "$1")"; list="$(nt_flat "$2")"; cmd="$(nt_flat "$3")"; trip="$(nt_flat "$4")"; charter="$(nt_flat "$5")"
+  while IFS='=' read -r k w; do
+    case "$k" in said) in="$said" ;; list) in="$list" ;; cmd) in="$cmd" ;; trip) in="$trip" ;; charter) in="$charter" ;; *) in="" ;; esac
+    case "$in" in *"$w"*) ;; *) bad="$bad · $w" ;; esac
+  done <<< "$(nt_kept)"
+  echo "${bad:-ok}"
+}
+# nt_order <rule file> — how each part of setup's last message opens, in the order they stand.
+nt_order() { LC_ALL=C awk '/^## / { on = ($0 == "## What setup says at the end") } on && match($0, /^[0-9]+\. \*\*[A-Za-z ]+/) { s = substr($0, 1, RLENGTH); gsub(/\*/, "", s); printf "%s; ", s }' "$1"; }
+NT_ORDER='1. What was saved and where; 2. The firm facts; 3. Each thing not kept; 4. The forms; 5. What can wait; 6. The next move; '
+# nt_shown <list file> -> ok, or the first command in its message that holds a value: words in
+# quotation marks, or a number. A person can copy it out and send it, and nobody said it.
+nt_shown() {
+  LC_ALL=C awk '
+    /^> / { l = $0; while (match(l, /`\/trip[^`]*`/)) { c = substr(l, RSTART + 1, RLENGTH - 2); l = substr(l, RSTART + RLENGTH); n++; if (bad == "" && c ~ /["0-9]/) bad = c } }
+    END { print (n < 1 ? "no command was read" : (bad == "" ? "ok" : bad)) }' "$1"
+}
+
+NT_OK=1
+for ntf in "$NT_FRONT" "$NT_READ" "$NT_TRIP" "$NT_CMD" "$NT_SAID" "$NT_SAVED" "$NT_LIST" "$NT_RULE" "$NT_FORM" "$NT_PFORM" "$MD" "${NT_ADR:-the record}"; do
+  [ -r "$ntf" ] || { NT_OK=0; FAIL "NT0: $ntf does not read, so nothing below is graded"; break; }
+done
+[ "$NT_OK" -eq 1 ] && PASS "NT0: the subjects read — the charter, the front door, the contract, the two command files, setup's three files, the record, both forms and the readme"
+mkdir -p "$WORK/nt"
+
+NT1_WHY="$(nt_lacks "$NT_SAME" "$NT_FRONT" "$NT_READ" "$NT_RULE" "$NT_SAID" "$NT_ADR")"
+if [ "$NT_OK" -eq 0 ]; then FAIL "NT1: VERDICT WITHHELD — NT0 did not pass"
+elif [ "$NT1_WHY" != ok ]; then FAIL "NT1: the sentence is not in:$NT1_WHY"
+else PASS "NT1: the front door, the readme, the contract, setup's rule file and the record say in one wording that nothing has to be said again"
+fi
+
+NT2_WHY="$(nt_look "$NT_TRIP" "$NT_SAID" "$WORK/nt/look")"
+if [ "$NT_OK" -eq 0 ]; then FAIL "NT2: VERDICT WITHHELD — NT0 did not pass"
+elif [ "$NT2_WHY" != ok ]; then FAIL "NT2: ${NT2_WHY:-the grader printed nothing}"
+else PASS "NT2: the command /trip prints, run as printed over four made-up trips, finds the line setup writes, and nothing where the log lacks it, quotes its words in another line, or is not there; plan, replan and reorder each declare the look"
+fi
+
+# In the list the words stand in the rule for the line setup fills in. Its example is no command.
+NT3_WHY="$(nt_lacks 'note for all agents' "$NT_TRIP" "$NT_SAID" "$NT_LIST" "$NT_ADR")"
+NT3_TWO="$(nt_lacks '`## Notes for All Agents`' "$NT_TRIP")$(nt_lacks '## Notes for All Agents' "$ROOT/templates/trip-context.template.md")"
+if [ "$NT_OK" -eq 0 ]; then FAIL "NT3: VERDICT WITHHELD — NT0 did not pass"
+elif [ "$NT3_WHY" != ok ]; then FAIL "NT3: no way in for a fact with no place of its own, in:$NT3_WHY"
+elif [ "$NT3_TWO" != okok ]; then FAIL "NT3: the block the note goes to is not one the look reads, or not on the trip's template: $NT3_TWO"
+else PASS "NT3: a fact with no place of its own goes in as a note for all agents, in the stop, in setup's last message, in the list and in the record, and that block is one the look reads"
+fi
+
+read -r NT4_N NT4_WHY <<< "$(nt_lines "$NT_SAID" "$NT_FORM" "$NT_PFORM")"
+NT4_H="$WORK/nt/form"; mkdir -p "$NT4_H/trips/beach-2027/travelers" "$WORK/nt/blank/trips/beach-2027/travelers"
+NT4_OUT=""; NT4_RC=9; NT4_VAL=""; NT4_BLANK=""
+if [ "$NT_OK" -eq 1 ]; then
+  printf 'canary\n' | tee "$NT4_H/trips/README.md" > "$WORK/nt/blank/trips/README.md"
+  nt_form "$NT_FORM" "$NT4_H/trips/beach-2027/travelers/ash.md"
+  cp "$NT_FORM" "$WORK/nt/blank/trips/beach-2027/travelers/ash.md"
+  NT4_OUT="$("$ROOT/scripts/place-traveler-answers.sh" --data-root "$NT4_H" --trip beach-2027 2>&1)"
+  NT4_BLANK="$("$ROOT/scripts/place-traveler-answers.sh" --data-root "$WORK/nt/blank" --trip beach-2027 2>&1)"
+  NT4_RC=0; NT4_VAL="$("$ROOT/scripts/validate-artifacts.sh" --root "$ROOT" --data-root "$NT4_H" --scope dir trips/beach-2027 2>&1)" || NT4_RC=$?
+fi
+NT4_GOT="$(grep -c -e '^- \*\*Would love:\*\* somewhere warm$' -e '^- \*\*Trip length:\*\* a week$' -e '^- \*\*Comfort range:\*\* not too expensive$' -e '^Nothing was held back' <<< "$NT4_OUT")"
+NT4_NOT="$(grep -c -e '^- \*\*Would love:' -e '^- \*\*Trip length:' -e '^- \*\*Comfort range:' <<< "$NT4_BLANK")"
+if [ "$NT_OK" -eq 0 ]; then FAIL "NT4: VERDICT WITHHELD — NT0 did not pass"
+elif [ "${NT4_N:-0}" -lt 10 ]; then FAIL "NT4: ${NT4_N:-0} line(s) read out of the rule file's table, so the match says nothing"
+elif [ "$NT4_WHY" != ok ]; then FAIL "NT4: the rule file fills in '$NT4_WHY', and neither form has that line"
+elif [ "$NT4_GOT" -ne 4 ] || [ "$NT4_NOT" -ne 0 ]; then FAIL "NT4: a form filled in as the rule file says hands on $NT4_GOT of its three answers and the report that nothing was held back, and the blank form $NT4_NOT"
+elif [ "$NT4_RC" -ne 0 ] || [ "${NT4_VAL#*validated=1}" = "$NT4_VAL" ]; then FAIL "NT4: the validator refuses that form, or never read it (rc $NT4_RC): $NT4_VAL"
+else PASS "NT4: each of the $NT4_N lines the rule file fills in is on a form; a form filled in that way hands on its answers with nothing held back, the blank one hands on none, and the artifact validator accepts it"
+fi
+
+read -r NT5_N NT5_WHY <<< "$(nt_asks "$NT_LIST" "$NT_CMD" "$NT_SAVED" "$NT_SAID")"
+NT5_ROWS="$(nt_rows "$NT_LIST")"
+if [ "$NT_OK" -eq 0 ]; then FAIL "NT5: VERDICT WITHHELD — NT0 did not pass"
+elif [ "${NT5_N:-0}" -lt "$NT_NEED" ]; then FAIL "NT5: ${NT5_N:-0} question(s) read out of setup's files, so the match says nothing"
+elif [ "$NT5_WHY" != ok ]; then FAIL "NT5: setup's files and the list of what it may put at once do not agree: $NT5_WHY"
+elif [ "$NT5_ROWS" != ok ]; then FAIL "NT5: ${NT5_ROWS:-the grader printed nothing}"
+else PASS "NT5: every question setup's three files put ($NT5_N read, some in each) is on the closed list, outside its part on what can wait; each of its $NT_NEED rows says where it is asked, in which start, what uses it and where it is kept; and the limit and the rule for an unanswered one stand"
+fi
+
+NT6_WHY="$(nt_walk "$MD" "$NT_CMD" "$NT_SAID" "$NT_RULE" "$WORK/nt/walk")"
+if [ "$NT_OK" -eq 0 ]; then FAIL "NT6: VERDICT WITHHELD — NT0 did not pass"
+elif [ "$NT6_WHY" != ok ]; then FAIL "NT6: ${NT6_WHY:-the grader printed nothing}"
+else PASS "NT6: beside one other trip and beside two, the commands handed to somebody who asks where to go reach the trip they set up, or carry its name, its list names that trip, and every other file of the home is byte for byte what it was"
+fi
+
+NT8_WHY="$(nt_keep "$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD")"; NT8_ORDER="$(nt_order "$NT_SAID")"; NT8_SHOWN="$(nt_shown "$NT_LIST")"
+NT8_N="$(nt_kept | grep -c '=')"
+if [ "$NT_OK" -eq 0 ]; then FAIL "NT8: VERDICT WITHHELD — NT0 did not pass"
+elif [ "$NT8_WHY" != ok ]; then FAIL "NT8: gone from its file:${NT8_WHY:- the grader printed nothing} (the words are held exactly: where only the wording changed, change it here too)"
+elif [ "$NT8_ORDER" != "$NT_ORDER" ]; then FAIL "NT8: setup's last message goes: ${NT8_ORDER:-in no order that reads}"
+elif [ "$NT8_SHOWN" != ok ]; then FAIL "NT8: the message that says what can wait shows a command with a value nobody gave: ${NT8_SHOWN:-the grader printed nothing}"
+else PASS "NT8: the $NT8_N sentences that settle where a thing goes, what may be asked and which trip is meant stand in their files; setup's last message keeps its six parts in order; and no command in the message on what can wait holds a value"
+fi
+
+# nt_ctl <edits made> <what the grader said> <what it must say> — counts one control.
+NT_CN=0; NT_CG=0; NT_CBAD=""; NT_CWANT=$((23 + NT8_N))
+nt_ctl() {
+  NT_CN=$((NT_CN + 1))
+  if [ "$1" != 1 ]; then NT_CBAD="$NT_CBAD · control $NT_CN was not planted in its copy (edits: ${1:-none})"
+  elif [ "$2" != "$3" ]; then NT_CBAD="$NT_CBAD · control $NT_CN read '${2:-nothing}'"
+  else NT_CG=$((NT_CG + 1)); fi
+}
+if [ "$NT_OK" -eq 1 ]; then
+  ntm="$WORK/nt/m"; mkdir -p "$ntm"
+  e="$(sv_mut "$NT_READ" "You don't have to say it again" 'No need to say it again' "$ntm/1.md")"
+  nt_ctl "$e" "$(nt_lacks "$NT_SAME" "$NT_FRONT" "$ntm/1.md")" ' 1.md'
+  e="$(sv_mut "$NT_SAID" '| `**Said before the trip was made:**`' '| `**Said before the trip was set up:**`' "$ntm/2.md")"
+  nt_ctl "$e" "$(nt_look "$NT_TRIP" "$ntm/2.md" "$ntm/l2")" "on a log 'with' the look ends with 1 and gives 'nothing'"
+  e="$(sv_mut "$NT_TRIP" "grep -m1 '^" "grep -m1 '" "$ntm/3.md")"
+  nt_ctl "$e" "$(nt_look "$ntm/3.md" "$NT_SAID" "$ntm/l3")" "on a log 'quoted' the look ends with 0 and gives '- Sam asked what **Said before the trip was made:** means'"
+  e="$(sv_mut "$NT_TRIP" '**Reads:** first, what § *What was said before a first plan* reads, and beyond that, ' '**Reads:** ' "$ntm/4.md")"
+  nt_ctl "$e" "$(nt_look "$ntm/4.md" "$NT_SAID" "$ntm/l4")" 'the verbs that declare the look are: replan reorder '
+  e="$(sv_mut "$NT_TRIP" 'note for all agents: ' '' "$ntm/5.md")"
+  nt_ctl "$e" "$(nt_lacks 'note for all agents' "$ntm/5.md")" ' 5.md'
+  e="$(sv_mut "$NT_SAID" '| `Trip vibe` |' '| `Trip mood` |' "$ntm/6.md")"
+  nt_ctl "$e" "$(nt_lines "$ntm/6.md" "$NT_FORM" "$NT_PFORM")" "$NT4_N Trip mood"
+  # A question setup never had, and a row of the list taken out.
+  e="$(sv_mut "$NT_SAID" '**Where nobody can answer, setup stops' '*"What is your budget?"* **Where nobody can answer, setup stops' "$ntm/7.md")"
+  nt_ctl "$e" "$(nt_asks "$NT_LIST" "$NT_CMD" "$NT_SAVED" "$ntm/7.md")" "$((NT5_N + 1)) What is your budget?"
+  e="$(sv_mut "$NT_LIST" '*"Which name is yours?"*' 'The name' "$ntm/8.md")"
+  nt_ctl "$e" "$(nt_asks "$ntm/8.md" "$NT_CMD" "$NT_SAVED" "$NT_SAID")" "$NT5_N Which name is yours?"
+  # One that can wait, asked at once; and a file with nothing in it.
+  e="$(sv_mut "$NT_SAID" '*"Which name is yours?"* before' '*"What can you spend, all together?"* before' "$ntm/17.md")"
+  nt_ctl "$e" "$(nt_asks "$NT_LIST" "$NT_CMD" "$NT_SAVED" "$ntm/17.md")" "$NT5_N What can you spend, all together?"
+  : > "$ntm/18.md"; NT_LESS="$(nt_asks "$NT_LIST" "$NT_CMD" "$ntm/18.md" "$NT_SAID")"
+  nt_ctl 1 "${NT_LESS#* }" '18.md gives no question'
+  e="$(sv_mut "$NT_LIST" '| `IDEATION`, `DISCOVERY` |' '| |' "$ntm/9.md")"
+  nt_ctl "$e" "$(nt_rows "$ntm/9.md")" 'a row is not whole: **Whether the place is settled.** *"Is Lisbon settled, or still one of the options?"*'
+  e="$(sv_mut "$NT_LIST" '| *"Which name is yours?"* |' '*"Which name is yours?"* |' "$ntm/10.md")"
+  nt_ctl "$e" "$(nt_rows "$ntm/10.md")" "$((NT_NEED - 2)) rows, where $NT_NEED are written"
+  e="$(sv_mut "$NT_LIST" 'at most two questions, and three' 'at most four questions, and five' "$ntm/11.md")"
+  nt_ctl "$e" "$(nt_rows "$ntm/11.md")" 'the limit no longer stands'
+  e="$(sv_mut "$NT_LIST" 'no *none*, ' '' "$ntm/12.md")"
+  nt_ctl "$e" "$(nt_rows "$ntm/12.md")" 'a question nobody answers may be written as answered'
+  # The row the charter carried before this group: one command, and no way to a new trip.
+  e="$(sv_mut "$MD" 'AMBIGUOUS: `/trip-new` · `/trip ideas`' '`/trip ideas`' "$ntm/13.md")"
+  nt_ctl "$e" "$(nt_walk "$ntm/13.md" "$NT_CMD" "$NT_SAID" "$NT_RULE" "$ntm/w13")" 'beside 1 other, the first question is handed  `/trip ideas` , and the list lands in lisbon-2027'
+  e="$(sv_mut "$NT_SAID" '`/trip ideas --trip <slug>`' '`/trip ideas`' "$ntm/14.md")"
+  nt_ctl "$e" "$(nt_walk "$MD" "$NT_CMD" "$ntm/14.md" "$NT_RULE" "$ntm/w14")" 'beside 1 other, setup hands over /trip ideas, which does not reach the new trip: ask'
+  e="$(sv_mut "$MD" 'name **`/trip ideas --trip <slug>`**' 'name **`/trip ideas --trip lisbon-2027`**' "$ntm/15.md")"
+  nt_ctl "$e" "$(nt_walk "$ntm/15.md" "$NT_CMD" "$NT_SAID" "$NT_RULE" "$ntm/w15")" 'beside 1 other, setup hands over /trip ideas --trip lisbon-2027, which does not reach the new trip: lisbon-2027'
+  e="$(sv_mut "$NT_CMD" '`/trip-record destination <chosen> --trip <slug>`' '`/trip-record destination <chosen>`' "$ntm/19.md")"
+  nt_ctl "$e" "$(nt_walk "$MD" "$ntm/19.md" "$NT_SAID" "$NT_RULE" "$ntm/w19")" 'setup hands over /trip-record destination <chosen>, which names no trip'
+  e="$(sv_mut "$NT_RULE" '**`1`** → that trip resolves' '**`1`** → ask' "$ntm/16.md")"
+  nt_ctl "$e" "$(nt_walk "$MD" "$NT_CMD" "$NT_SAID" "$ntm/16.md" "$ntm/w16")" 'the contract no longer says: **`1`** → that trip resolves'
+  # Each sentence NT8 holds, taken out of its file made one line, and named alone.
+  while IFS='=' read -r ntk ntw; do
+    nts=("$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD")
+    case "$ntk" in said) ntn=0 ;; list) ntn=1 ;; cmd) ntn=2 ;; trip) ntn=3 ;; *) ntn=4 ;; esac
+    nt_flat "${nts[$ntn]}" > "$ntm/flat.md"; e="$(sv_mut "$ntm/flat.md" "$ntw" '' "$ntm/kept.md")"; nts[$ntn]="$ntm/kept.md"
+    nt_ctl "$e" "$(nt_keep "${nts[@]}")" " · $ntw"
+  done <<< "$(nt_kept)"
+  e="$(sv_mut "$NT_SAID" '4. **The forms,**' '7. **The forms,**' "$ntm/20.md")"
+  nt_ctl "$e" "$(nt_order "$ntm/20.md")" "${NT_ORDER/4. The forms/7. The forms}"
+  e="$(sv_mut "$NT_LIST" 'This much is plenty: "12 to 16 June 2027, ' 'This much is plenty: `/trip-record fact "12 to 16 June 2027"`, "' "$ntm/21.md")"
+  nt_ctl "$e" "$(nt_shown "$ntm/21.md")" '/trip-record fact "12 to 16 June 2027"'
+  # The comparison itself: one letter changed in another trip, and then a list written there.
+  nt_home "$ntm/h" lisbon-2027 oslo-2027; NT_B="$(nt_state "$ntm/h" beach-2027)"
+  printf -- '---\ntrip: oslo-2028\n---\n' > "$ntm/h/trips/oslo-2027/trip-log.md"
+  nt_ctl 1 "$([ "$(nt_state "$ntm/h" beach-2027)" = "$NT_B" ] && echo same || echo changed)" changed
+  nt_home "$ntm/h" lisbon-2027 oslo-2027; nt_rank "$ntm/h" lisbon-2027
+  nt_ctl 1 "$([ "$(nt_state "$ntm/h" beach-2027)" = "$NT_B" ] && echo same || echo changed)" changed
+fi
+if [ "$NT_OK" -eq 0 ]; then FAIL "NT7: VERDICT WITHHELD — NT0 did not pass"
+elif [ "$NT_CN" -ne "$NT_CWANT" ]; then FAIL "NT7: $NT_CN controls ran where $NT_CWANT are written, so some arm has none"
+elif [ "$NT_CG" -ne "$NT_CN" ]; then FAIL "NT7: MUST FIRE — $NT_CG of $NT_CN defects read for their own reason$NT_CBAD"
+else PASS "NT7: CONTROL — on copies, each of $NT_CN planted defects is read for its own reason: a reworded sentence; a log line renamed, a look that is not held to the start of a line and a verb that does not declare it; the note's words gone; a line no form has; an extra question, a question and a row gone from the list, one that can wait asked at once, a file that gives none, a row with an empty cell, the limit raised and a blank written as none; the charter's old row, a hand-over that names no trip, one that names another and a destination with no trip; the contract's rule changed; each of the $NT8_N sentences taken out; the last message's parts renumbered; an example given as a command; and one letter, and then a list, in another trip"
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════
