@@ -259,6 +259,12 @@
 #        today, which makes the two rungs coincide; that is a measurement of this body on this
 #        run rather than a property of the group, and it stops holding the moment a second
 #        emission is written.
+#   BC   a traveler's budget cap: seven made-up trips in which it is broken, kept and not
+#        decidable, and moves nothing by itself; the estimate worked out again from their prices and fares and each
+#        result from the estimate; no other file of a trip says that a cap exists; the
+#        rule stands in each prompt that has to hold it, and the balance rows are the same
+#        in the hub, the validator and the data model. The results are WRITTEN BY HAND and
+#        a real cap is free text in a private file, so a green run says nothing of a real trip
 #   DH   derived trip history: the NEGATIVE assertion the person-record schema names as its
 #        own debt — the durable form emits zero TRIP and DEST labels. It held by construction
 #        and by every author so far having read the bullet, which is the shape of property
@@ -20876,6 +20882,1306 @@ fi
 if [ "$CE_RAN" -ne 1 ]; then
   FAIL "CE-integrity: group CE did not execute — a run without it is a failure, never a pass"
 fi
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# BC — a traveler's budget cap against the plan's own figures
+#
+# WHAT IT READS. Seven made-up trips this group writes into $WORK: one cap broken by a booking, the
+# same cap broken by a dinner that is not booked, every cap kept, and no cap decidable; then the
+# second of them three times more, after a run that only corrected a note, after a reorder, and
+# with an `option` as the only cheaper choice. In those three the cap changes nothing. They are one
+# trip with a few lines changed, so what separates the answers is the lines below and nothing else.
+# The program works out each person's days again from the prices, fares and placed events of the
+# trip's own files, so an estimate that does not follow from them is seen, and so is a result that
+# does not follow from the estimate. BC6 and BC7 read the real tree: that the rule stands in each
+# file that has to hold it.
+#
+# WHAT IT CANNOT READ. The results are written by hand, so a green run says that the rule can be
+# kept and that a slip is seen, and not that an agent keeps it. A real cap is somebody's own words
+# in a private file, and no program reads it. The line *Stops:* in these plans is this group's own:
+# no prompt asks for it, so the program grades these trips and no real plan.
+#
+# WHY A GROUP OF ITS OWN AND NOT A PART OF CE. CE counts markers in the tracked tree. This group
+# needs a trip in which somebody has a cap, and no tracked example has one.
+# ═════════════════════════════════════════════════════════════════════════════════
+echo
+echo "BC — a traveler's budget cap against the plan's own figures"
+BC_DIR="$WORK/bc"; mkdir -p "$BC_DIR"; BC_N=0
+# bc_new — sets BC_D to a folder no arm has used, so no arm can read what another one left.
+bc_new() { BC_N=$((BC_N + 1)); BC_D="$BC_DIR/t$BC_N"; mkdir -p "$BC_D"; }
+
+# bc_base <dir> — the trip with one cap broken, eleven files.
+bc_base() {
+  local d="$1"
+  mkdir -p "$d/outputs"
+  cat > "$d/trip-context.md" <<'BC_TRIP_CONTEXT'
+---
+artifact: trip-context.md
+schema-version: 1
+trip: budget-over
+writer: block-owned
+lifecycle: persist-mutable
+provenance: human
+publish: bound
+---
+
+# Trip Context: a made-up trip
+
+> Made up for a test. No real person, place or price.
+
+## Logistics
+
+- **Travel dates:** 2027-05-14 to 2027-05-16
+- **Outbound:** Alex and Jordan from Boston; Sam from London. All meet at the airport at 12:30
+- **Return:** Sunday evening, the same way
+
+## Group
+
+- **Total travelers:** 4
+
+| Name | Role |
+|---|---|
+| Alex | organizer |
+| Jordan | |
+| Sam | |
+
+## Hard Constraints
+
+- None that binds on any day.
+
+## Budget Posture
+
+- **Overall tier:** mid
+
+## Destination Baseline [ENRICH]
+
+- **Currency:** Euro, EUR: 1 EUR = 1.10 USD (Example Bank, 2026-11-30); 1 EUR = 0.85 GBP (Example Bank, 2026-11-30)
+BC_TRIP_CONTEXT
+  cat > "$d/outputs/traveler-model.md" <<'BC_TRAVELER_MODEL'
+---
+artifact: outputs/traveler-model.md
+schema-version: 1
+trip: budget-over
+writer: enrichment
+written-from: placed-answers
+lifecycle: rebuilt-each-synthesis
+provenance: derived
+publish: internal-hard
+generated: 2027-01-05
+---
+
+# Traveler Model [DERIVED]
+
+## Alex
+
+**Needs:** none.
+
+**Desires:**
+
+- **Desire:** The tasting menu at the Old Boathouse · **Priority tier:** anchor
+
+## Jordan
+
+**Needs:**
+
+- **Category:** Budget cap · **Need:** "No more than 280 USD for the whole trip once we have landed"
+
+**Desires:**
+
+- **Desire:** See the river museum · **Priority tier:** anchor
+
+## Sam
+
+**Needs:**
+
+- **Category:** Budget cap · **Need:** "200 GBP a day at most"
+
+**Desires:**
+
+- **Desire:** A cellar tasting · **Priority tier:** anchor
+BC_TRAVELER_MODEL
+  cat > "$d/outputs/activities-list.md" <<'BC_ACTIVITIES_LIST'
+---
+artifact: outputs/activities-list.md
+schema-version: 1
+trip: budget-over
+writer: activities
+lifecycle: accumulate-append
+provenance: researched
+publish: internal
+generated: 2027-01-05
+---
+
+# Activities List
+
+### Museum of the River
+
+```artifact-entry
+venue: ven-a101
+cost: 12 EUR per-person
+```
+
+**Entry cost:** €12 per person
+
+### Cellar Hill tasting
+
+```artifact-entry
+venue: ven-a102
+cost: 25 EUR per-person
+```
+
+**Entry cost:** €25 per person
+
+### Evening boat trip
+
+```artifact-entry
+venue: ven-a103
+cost: 30 EUR per-person
+```
+
+**Entry cost:** €30 per person
+BC_ACTIVITIES_LIST
+  cat > "$d/outputs/food-list.md" <<'BC_FOOD_LIST'
+---
+artifact: outputs/food-list.md
+schema-version: 1
+trip: budget-over
+writer: food
+lifecycle: accumulate-append
+provenance: researched
+publish: internal
+generated: 2027-01-05
+---
+
+# Food List
+
+### Corner Tavern
+
+```artifact-entry
+venue: ven-f201
+cost: 18 EUR per-person
+```
+
+**Price range:** €18–24 per person
+
+### Old Boathouse
+
+```artifact-entry
+venue: ven-f202
+cost: 130 EUR per-person
+```
+
+**Price range:** €130 per person, the tasting menu
+
+### Harbour Grill
+
+```artifact-entry
+venue: ven-f204
+cost: 20 EUR per-person
+```
+
+**Price range:** €20–26 per person
+
+### Market hall brunch
+
+```artifact-entry
+venue: ven-f203
+cost: 14 EUR per-person
+```
+
+**Price range:** €14–18 per person
+BC_FOOD_LIST
+  cat > "$d/outputs/transport-brief.md" <<'BC_TRANSPORT_BRIEF'
+---
+artifact: outputs/transport-brief.md
+schema-version: 1
+trip: budget-over
+writer: transport
+lifecycle: accumulate-append
+provenance: researched
+publish: internal
+generated: 2027-01-05
+---
+
+# Transport Brief
+
+**Exchange rate used:** 1 EUR = 1.10 USD (Example Bank, 2026-11-30); 1 EUR = 0.85 GBP (Example Bank, 2026-11-30)
+
+### Arrival Transport
+
+#### Airport to the Flat
+
+```artifact-entry
+leg: leg-0a01
+cost: 15 EUR per-person
+```
+
+**Passengers:** Alex, Jordan, Sam + 1 party member(s) outside the roster
+**Cost:** €15 per person, €60 group total, one van
+
+### Departure Logistics
+
+#### The Flat to the airport
+
+```artifact-entry
+leg: leg-0a02
+cost: 60 EUR group-total
+```
+
+**Passengers:** Alex, Jordan, Sam + 1 party member(s) outside the roster
+**Cost:** €60 group total, one van
+
+### Payment & Transit Card Setup
+
+**Recommended:** the three-day city card
+
+### Pass Assessment
+
+- Pass cost: €16 / $17.60 for one person, to be bought by everyone
+- **Verdict: buy the pass.**
+
+### Point-to-Point Transit Matrix
+
+| Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag | Fare |
+|--------------------|------|-------------------------|--------------------|------|
+| Airport -> Flat | shared van | 35 min | — | in entry |
+| Flat -> Corner Tavern | walk | 7 min | — | free |
+| Flat -> Museum of the River | metro | 18 min | — | 2.20 EUR per-person; pass |
+| Museum of the River -> Cellar Hill | taxi | 14 min | saves a steep climb | 12-16 EUR group-total |
+| Cellar Hill -> Beach promenade | heritage tram, outside the pass area | 25 min | — | 6 EUR per-person |
+| alt: Cellar Hill -> Beach promenade | taxi | 15 min | — | 18 EUR group-total |
+| Beach promenade -> Old Boathouse | walk | 6 min | — | free |
+| Beach promenade -> Corner Tavern | walk | 9 min | — | free |
+| Old Boathouse -> Flat | metro | 22 min | — | 2.20 EUR per-person; pass |
+| Flat -> Market hall | metro | 12 min | — | 2.20 EUR per-person; pass |
+BC_TRANSPORT_BRIEF
+  cat > "$d/outputs/event-status.md" <<'BC_EVENT_STATUS'
+---
+artifact: outputs/event-status.md
+schema-version: 1
+trip: budget-over
+writer: hub
+lifecycle: persist-mutable
+provenance: recorded
+publish: bound
+generated: 2027-01-05
+---
+
+# Event Status
+
+| Event ID | Event | Venue | Day | Time | Status | Needs booking | Notes |
+|---|---|---|---|---|---|---|---|
+| evt-1001 | Dinner | ven-f201 Corner Tavern | Fri May 14 | 19:00 | planned | no | |
+| evt-1002 | Museum | ven-a101 Museum of the River | Sat May 15 | 10:00 | planned | no | |
+| evt-1003 | Tasting | ven-a102 Cellar Hill tasting | Sat May 15 | 13:00 | planned | yes | |
+| evt-1004 | Dinner | ven-f202 Old Boathouse | Sat May 15 | 19:30 | locked | no | booked for four |
+| evt-1005 | Brunch | ven-f203 Market hall brunch | Sun May 16 | 10:30 | planned | no | |
+BC_EVENT_STATUS
+  cat > "$d/outputs/final-itinerary.md" <<'BC_FINAL_ITINERARY'
+---
+artifact: outputs/final-itinerary.md
+schema-version: 1
+trip: budget-over
+writer: hub
+lifecycle: versioned
+provenance: derived
+publish: bound
+generated: 2027-01-05
+---
+
+# Final Itinerary
+
+### Day 1 — Friday, May 14
+
+*Stops:* Flat > Corner Tavern > Flat
+
+- 13:15 — Shared van from the airport to the Flat
+- 19:00 — Dinner at the Corner Tavern
+
+### Day 2 — Saturday, May 15
+
+*Stops:* Flat > Museum of the River > Cellar Hill > Beach promenade > Old Boathouse > Flat
+
+- 10:00 — Museum of the River
+- 13:00 — Cellar Hill tasting
+- 16:30 — Walk on the beach promenade
+- 19:30 — Dinner at the Old Boathouse, the tasting menu, booked
+
+### Day 3 — Sunday, May 16
+
+*Stops:* Flat > Market hall > Flat
+
+- 10:30 — Market hall brunch
+- 17:00 — Shared van from the Flat to the airport
+
+**OPEN DECISIONS**
+
+| Decision | Option A | Option B | Recommended Default | Decide By |
+|----------|----------|----------|---------------------|-----------|
+| Book the cellar tasting | 13:00 | 15:00 | 13:00 | May 7 |
+
+**ITINERARY VERSION LOG**
+
+| Version | Date | Changes |
+|---------|------|---------|
+| v1 | 2027-01-04 | Initial generation |
+| v2 | 2027-01-05 | Saturday's museum moved from 11:00 to 10:00 |
+BC_FINAL_ITINERARY
+  cat > "$d/outputs/change-summary.md" <<'BC_CHANGE_SUMMARY'
+---
+artifact: outputs/change-summary.md
+schema-version: 1
+trip: budget-over
+writer: hub
+lifecycle: accumulate-append
+provenance: derived
+publish: internal
+generated: 2027-01-05
+status: pending
+---
+
+# Change Summary
+
+## 2027-01-05 — proposed change
+
+**In plain language:** Saturday's museum moved from 11:00 to 10:00.
+
+| Bucket | Key | What | Before | After |
+|--------|-----|------|--------|-------|
+| MOVED | `evt-1002` | Museum of the River | Sat May 15, 11:00 | Sat May 15, 10:00 |
+BC_CHANGE_SUMMARY
+  cat > "$d/outputs/cost-estimate.md" <<'BC_COST_ESTIMATE'
+---
+artifact: outputs/cost-estimate.md
+schema-version: 1
+trip: budget-over
+writer: hub
+lifecycle: rebuilt-each-synthesis
+provenance: derived
+publish: internal
+generated: 2027-01-05
+cost-bearing-items: 8
+priced-items: 8
+coverage: measured
+---
+
+# Cost Estimate
+
+## Estimate
+
+**Total: €817 – €851** for the party (≈ $898 – $937 at 1.10 and ≈ £694 – £724 at 0.85, Example Bank,
+2026-11-30). 8 of 8 cost-bearing items of the trip's research hold a price.
+
+| Traveler | Committed | On-the-ground | Estimate | Coverage | Basis |
+|----------|-----------|---------------|----------|----------|-------|
+| Alex | €130 | €69 – €79 | **€254 – €265** | 8 of 8 · journeys 9 of 9 | All 3 days |
+| Jordan | €130 | €69 – €79 | **€254 – €265** | 8 of 8 · journeys 9 of 9 | All 3 days |
+| Sam | €130 | €69 – €79 | **€254 – €265** | 8 of 8 · journeys 9 of 9 | All 3 days |
+
+| Day, high figures | Alex | Jordan | Sam | Unallocated |
+|---|---|---|---|---|
+| Fri May 14 | €39 | €39 | €39 | €15 |
+| Sat May 15 | €177 | €177 | €177 | €10 |
+| Sun May 16 | €33 | €33 | €33 | €15 |
+| No day: the pass | €16 | €16 | €16 | €16 |
+
+**Unallocated group-total: €55 – €56.** One of four shares of each van, of the taxi, of the tram and of
+the passes, for 1 party member outside the roster. On the taxi, the tram and the pass it is `assumed`.
+
+| Category | Floor | Ceiling | Priced items | Basis |
+|---|---|---|---|---|
+| Transport | €120 | €120 | 2 | two vans at €60 |
+| Passes | €64 | €64 | 1 | four at €16 |
+| Local journeys | €36 | €40 | 9 of 9 | the taxi €12 – €16, the tram four times €6; the rest free or on the pass |
+| Activities / admission | €111 | €111 | 2 | three named travelers |
+| Food | €486 | €516 | 3 | three named travelers |
+
+## Pre-trip recommendation
+
+**Budget** ≈ €254 – €265 per traveler
+
+**Preload** ≈ €16 per traveler: the three-day city card. It is already in the figure above.
+
+**Assumptions**
+
+- *Prices are read in whole units, rounded down.*
+BC_COST_ESTIMATE
+  cat > "$d/outputs/validation-report.md" <<'BC_VALIDATION_REPORT'
+---
+artifact: outputs/validation-report.md
+schema-version: 1
+trip: budget-over
+writer: validator
+lifecycle: rebuilt-each-synthesis
+provenance: derived
+publish: internal
+generated: 2027-01-05
+critical-count: 0
+---
+
+# Validation Report
+
+**Total issues requiring action:** 0 Warning, 0 Note
+
+No Critical, no Warning and no Note.
+BC_VALIDATION_REPORT
+  cat > "$d/outputs/satisfaction-metrics.md" <<'BC_SATISFACTION_METRICS'
+---
+artifact: outputs/satisfaction-metrics.md
+schema-version: 1
+trip: budget-over
+writer: [hub, validator]
+lifecycle: rebuilt-each-synthesis
+provenance: derived
+publish: internal-hard
+generated: 2027-01-05
+---
+
+# Satisfaction Metrics
+
+## Needs-compliance   ← validator-owned
+
+| Traveler | Need (category) | Applicable days | Per-day verdict | Overall |
+|----------|-----------------|-----------------|-----------------|---------|
+
+### Budget caps
+
+> Private: said here and nowhere else.
+
+| Traveler | Cap, in their words | Compared | Result | Why |
+|----------|---------------------|----------|--------|-----|
+| Jordan | "No more than 280 USD for the whole trip once we have landed" | high 265 EUR = 291.50 USD, against 280: 11.50 USD over | broken | Saturday's dinner, 130 EUR, booked. No cheaper choice on file. Talk to Jordan alone; flights and beds are not in it |
+| Sam | "200 GBP a day at most" | dearest day 177 EUR + line 10 EUR + 3 units = 161.50 GBP, against 180 | kept | all of it is priced |
+
+## Desire-coverage   ← hub-owned
+
+| Traveler | Desire | Priority tier | Per-day coverage | Covered? |
+|----------|--------|---------------|------------------|----------|
+| Alex | The tasting menu at the Old Boathouse | anchor | — | covered |
+| Jordan | See the river museum | anchor | — | covered |
+| Sam | A cellar tasting | anchor | — | covered |
+
+## Balance signals — read, never scored   ← hub-owned
+
+| Balance dimension | Granularity | Value |
+|-------------------|-------------|-------|
+| Group-equity | per trip | nobody misses an anchor |
+| Experience axis — creativity | per day | no reading: nothing supplies one |
+| Experience axis — fun | per day | D1 Med · D2 High · D3 Med |
+| Experience axis — excitement | per day | D1 Low · D2 High · D3 Low |
+| Experience axis — newness | per day | D1 Med · D2 High · D3 Med |
+| Rest-recovery balance | per day | D1 High · D2 Low · D3 Med; no stacked peak |
+| Meal-variety concentration | per day | none |
+BC_SATISFACTION_METRICS
+}
+
+# bc_swap <dir> <file> <old> <new> [all] — one exact replacement, or every one. It fails when the
+# old text is not there, so an arm can never pass because its own edit did nothing. In perl, as
+# tw5_ctl plants its faults: the shell takes six seconds to cut one line out of the data model.
+bc_swap() {
+  LC_ALL=C perl -e 'my ($f, $o, $n, $all) = @ARGV; local $/; open(my $h, "<:raw", $f) or exit 1;
+    my $t = <$h>; close $h; my $c = $all eq "all" ? ($t =~ s/\Q$o\E/$n/g) : ($t =~ s/\Q$o\E/$n/);
+    exit 1 unless $c; open($h, ">:raw", $f) or exit 1; print {$h} $t; close $h or exit 1' \
+    "$1/$2" "$3" "$4" "${5:-}"
+}
+
+# bc_within <dir> — the same trip with the dear dinner gone: both caps are kept.
+bc_within() {
+  bc_base "$1" || return 1
+  bc_swap "$1" outputs/traveler-model.md \
+    'The tasting menu at the Old Boathouse' \
+    'Dinner by the water' || return 1
+  bc_swap "$1" outputs/food-list.md \
+    'ven-f202
+cost: 130 EUR per-person' \
+    'ven-f202
+cost: 14 EUR per-person' || return 1
+  bc_swap "$1" outputs/food-list.md \
+    '€130 per person, the tasting menu' \
+    '€14–18 per person, the lunch menu' || return 1
+  bc_swap "$1" outputs/event-status.md \
+    '| locked | no | booked for four |' \
+    '| planned | yes | |' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    'Dinner at the Old Boathouse, the tasting menu, booked' \
+    'Dinner at the Old Boathouse' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '€817 – €851' \
+    '€469 – €515' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '$898 – $937' \
+    '$515 – $567' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '£694 – £724' \
+    '£398 – £438' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| €130 | €69 – €79 |' \
+    '| €0 | €83 – €97 |' all || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '€254 – €265' \
+    '€138 – €153' all || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| €177 | €177 | €177 |' \
+    '| €65 | €65 | €65 |' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| Food | €486 | €516 |' \
+    '| Food | €138 | €180 |' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    '| high 265 EUR = 291.50 USD, against 280: 11.50 USD over | broken | Saturday'\''s dinner, 130 EUR, booked. No cheaper choice on file. Talk to Jordan alone; flights and beds are not in it |' \
+    '| high 153 EUR + line 56 EUR + 8 units = 238.70 USD, against 252 | kept | all of it is priced; flights and beds are not in it |' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    'dearest day 177 EUR + line 10 EUR + 3 units = 161.50 GBP' \
+    'dearest day 65 EUR + line 10 EUR + 3 units = 66.30 GBP' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    'The tasting menu at the Old Boathouse' \
+    'Dinner by the water' || return 1
+}
+
+# bc_told <dir> — the first trip with the dear dinner not booked, and a cap that came when the plan was on file.
+bc_told() {
+  bc_base "$1" || return 1
+  bc_swap "$1" outputs/traveler-model.md \
+    'The tasting menu at the Old Boathouse' \
+    'Dinner by the water' || return 1
+  bc_swap "$1" outputs/event-status.md \
+    '| locked | no | booked for four |' \
+    '| planned | yes | |' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    ', the tasting menu, booked' \
+    ', the tasting menu' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| €130 | €69 – €79 |' \
+    '| €0 | €199 – €209 |' all || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    'generated: 2027-01-05' \
+    'generated: 2027-01-06' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    'Saturday'\''s dinner, 130 EUR, booked. No cheaper choice on file. Talk to Jordan alone; flights' \
+    'Saturday'\''s dinner, 130 EUR, not booked. Ask for the Harbour Grill in its place, 26 EUR, in the food list: that alone brings Jordan inside; flights' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    'The tasting menu at the Old Boathouse' \
+    'Dinner by the water' || return 1
+}
+
+# bc_note <dir> — that trip re-planned to correct a note: nothing moves, so the change summary gains nothing.
+bc_note() {
+  bc_told "$1" || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '- 10:00 — Museum of the River
+' \
+    '- 10:00 — Museum of the River, which closes at 17:00 that day
+' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '| v2 | 2027-01-05 | Saturday'\''s museum moved from 11:00 to 10:00 |
+' \
+    '| v2 | 2027-01-05 | Saturday'\''s museum moved from 11:00 to 10:00 |
+| v3 | 2027-01-06 | The museum'\''s closing time corrected |
+' || return 1
+}
+
+# bc_reorder <dir> — that trip reordered: two dinners change places and every choice stays.
+bc_reorder() {
+  bc_told "$1" || return 1
+  bc_swap "$1" trip-context.md \
+    '## Group
+' \
+    '## Mode
+
+**Current mode:** RESEQUENCING
+
+## Group
+' || return 1
+  bc_swap "$1" outputs/event-status.md \
+    '| ven-f201 Corner Tavern | Fri May 14 | 19:00 |' \
+    '| ven-f201 Corner Tavern | Sat May 15 | 19:30 |' || return 1
+  bc_swap "$1" outputs/event-status.md \
+    '| ven-f202 Old Boathouse | Sat May 15 | 19:30 |' \
+    '| ven-f202 Old Boathouse | Fri May 14 | 19:00 |' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '*Stops:* Flat > Corner Tavern > Flat' \
+    '*Stops:* Flat > Old Boathouse > Flat' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '- 19:00 — Dinner at the Corner Tavern' \
+    '- 19:00 — Dinner at the Old Boathouse, the tasting menu' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '> Beach promenade > Old Boathouse > Flat' \
+    '> Beach promenade > Corner Tavern > Flat' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '- 19:30 — Dinner at the Old Boathouse, the tasting menu' \
+    '- 19:30 — Dinner at the Corner Tavern' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '| v2 | 2027-01-05 | Saturday'\''s museum moved from 11:00 to 10:00 |
+' \
+    '| v2 | 2027-01-05 | Saturday'\''s museum moved from 11:00 to 10:00 |
+| v3 | 2027-01-06 | The two dinners changed places: the long dinner comes before the long day |
+' || return 1
+  bc_swap "$1" outputs/change-summary.md \
+    '| MOVED | `evt-1002` | Museum of the River | Sat May 15, 11:00 | Sat May 15, 10:00 |
+' \
+    '| MOVED | `evt-1002` | Museum of the River | Sat May 15, 11:00 | Sat May 15, 10:00 |
+
+## 2027-01-06 — proposed change
+
+**In plain language:** The dinners of Friday and Saturday changed places.
+
+| Bucket | Key | What | Before | After |
+|--------|-----|------|--------|-------|
+| MOVED | `evt-1001` | Corner Tavern | Fri May 14, 19:00 | Sat May 15, 19:30 |
+| MOVED | `evt-1004` | Old Boathouse | Sat May 15, 19:30 | Fri May 14, 19:00 |
+' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| Fri May 14 | €39 | €39 | €39 |' \
+    '| Fri May 14 | €145 | €145 | €145 |' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| Sat May 15 | €177 | €177 | €177 |' \
+    '| Sat May 15 | €71 | €71 | €71 |' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    'Saturday'\''s dinner, 130 EUR' \
+    'Friday'\''s dinner, 130 EUR' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    'dearest day 177 EUR + line 10 EUR + 3 units = 161.50 GBP' \
+    'dearest day 145 EUR + line 15 EUR + 2 units = 137.70 GBP' || return 1
+}
+
+# bc_option <dir> — that trip re-planned because a brunch moved: the only cheaper dinner is an option and stays one.
+bc_option() {
+  bc_told "$1" || return 1
+  bc_swap "$1" outputs/event-status.md \
+    '| evt-1005 | Brunch | ven-f203 Market hall brunch | Sun May 16 | 10:30 | planned | no | |' \
+    '| evt-1005 | Brunch | ven-f203 Market hall brunch | Sun May 16 | 11:00 | planned | no | |
+| evt-1006 | Dinner | ven-f204 Harbour Grill | Sat May 15 | 19:30 | option | yes | |' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    'Dinner at the Old Boathouse, the tasting menu
+' \
+    'Dinner at the Old Boathouse, the tasting menu
+
+**Alternatives**
+
+- Dinner: the Harbour Grill
+' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '- 10:30 — Market hall brunch' \
+    '- 11:00 — Market hall brunch' || return 1
+  bc_swap "$1" outputs/final-itinerary.md \
+    '| v2 | 2027-01-05 | Saturday'\''s museum moved from 11:00 to 10:00 |
+' \
+    '| v2 | 2027-01-05 | Saturday'\''s museum moved from 11:00 to 10:00 |
+| v3 | 2027-01-06 | Sunday'\''s brunch moved from 10:30 to 11:00 |
+' || return 1
+  bc_swap "$1" outputs/change-summary.md \
+    '| MOVED | `evt-1002` | Museum of the River | Sat May 15, 11:00 | Sat May 15, 10:00 |
+' \
+    '| MOVED | `evt-1002` | Museum of the River | Sat May 15, 11:00 | Sat May 15, 10:00 |
+
+## 2027-01-06 — proposed change
+
+**In plain language:** Sunday'\''s brunch moved from 10:30 to 11:00.
+
+| Bucket | Key | What | Before | After |
+|--------|-----|------|--------|-------|
+| MOVED | `evt-1005` | Market hall brunch | Sun May 16, 10:30 | Sun May 16, 11:00 |
+' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    '26 EUR, in the food list:' \
+    '26 EUR, one of that day'\''s Alternatives:' || return 1
+}
+
+# bc_undecided <dir> — that trip with one dinner no price was found for: no cap can be decided.
+bc_undecided() {
+  bc_within "$1" || return 1
+  bc_swap "$1" outputs/food-list.md \
+    'ven-f201
+cost: 18 EUR per-person' \
+    'ven-f201
+cost: undetermined' || return 1
+  bc_swap "$1" outputs/food-list.md \
+    '€18–24 per person' \
+    'not found' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    'priced-items: 8' \
+    'priced-items: 7' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '8 of 8 cost-bearing' \
+    '7 of 8 cost-bearing' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '€469 – €515' \
+    '€415 – €443' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '$515 – $567' \
+    '$456 – $488' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '£398 – £438' \
+    '£352 – £377' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| €0 | €83 – €97 |' \
+    '| €0 | €65 – €73 |' all || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '€138 – €153' \
+    '€120 – €129' all || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '8 of 8 · journeys' \
+    '7 of 8 · journeys' all || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| €39 | €39 | €39 |' \
+    '| €15 | €15 | €15 |' || return 1
+  bc_swap "$1" outputs/cost-estimate.md \
+    '| Food | €138 | €180 | 3 |' \
+    '| Food | €84 | €108 | 2 |' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    '| high 153 EUR + line 56 EUR + 8 units = 238.70 USD, against 252 | kept | all of it is priced; flights and beds are not in it |' \
+    '| known 129 EUR = 141.90 USD, against 280: 138.10 USD left | cannot be decided | no price: Friday'\''s dinner; flights and beds are not in it |' || return 1
+  bc_swap "$1" outputs/satisfaction-metrics.md \
+    '| dearest day 65 EUR + line 10 EUR + 3 units = 66.30 GBP, against 180 | kept | all of it is priced |' \
+    '| known, dearest day 65 EUR = 55.25 GBP, against 200: 144.75 GBP left | cannot be decided | no price: Friday'\''s dinner |' || return 1
+}
+
+# bc_violations <dir> — one line for each violation, "<CODE>\t<detail>", after one BC-READ line
+# that says what was read. The same program grades every trip and every planted fault.
+bc_violations() {
+  local d="$1"
+  LC_ALL=C awk -F'|' '
+function trim(s) { gsub(/^[ \t*]+|[ \t*]+$/, "", s); return s }
+function num(s) { gsub(/[^0-9.]/, "", s); return s + 0 }
+function hi(s,   a, n) { gsub(/\342\200\223/, "-", s); n = split(s, a, "-"); return num(a[n]) }
+function lo(s,   a) { gsub(/\342\200\223/, "-", s); split(s, a, "-"); return num(a[1]) }
+function bad(c, m) { printf "%s\t%s\n", c, m }
+function jd(s,   a, y, m) {
+  split(s, a, "-"); y = a[1] + 0; m = a[2] + 0; if (m < 3) { y--; m += 12 }
+  return 365 * y + int(y / 4) - int(y / 100) + int(y / 400) + int((153 * (m - 3) + 2) / 5) + a[3]
+}
+FNR == 1 { file = FILENAME; sub(/.*\//, "", file); sec = ""; tab = ""; if (!(file in TXT)) { ORD[++NFILE] = file; TXT[file] = "" } }
+{ t = tolower($0); gsub(/[ \t>*]+/, " ", t); TXT[file] = TXT[file] " " t }
+# the dated rates, from the one line that states them
+file == "trip-context.md" && /\*\*Currency:\*\*/ {
+  s = $0
+  while (match(s, /1 EUR = [0-9.]+ [A-Z][A-Z][A-Z] \([^()]*, [0-9-]+\)/)) {
+    r = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH); split(r, p, " ")
+    x = r; sub(/^.*, /, "", x); sub(/\)$/, "", x); RATE[p[5]] = p[4] + 0; DATED[p[5]] = x
+  }
+}
+file == "trip-context.md" && /\*\*Current mode:\*\*/ { MODE = $0; sub(/^.*\*\*Current mode:\*\* */, "", MODE) }
+# the caps, by traveler, read from words this suite wrote
+file == "traveler-model.md" && /^## / { who = trim(substr($0, 4)) }
+file == "traveler-model.md" && /\*\*Category:\*\* Budget cap/ {
+  NC++; CW[NC] = who; s = $0; sub(/^.*\*\*Need:\*\*/, "", s)
+  if (match(s, /[0-9][0-9,]* [A-Z][A-Z][A-Z]/)) { split(substr(s, RSTART, RLENGTH), p, " "); CA[NC] = num(p[1]); CC[NC] = p[2] }
+  CD[NC] = (tolower(s) ~ /a day|per day|each day/)
+}
+# who rides, what the two rides and the pass cost, and the fares
+file == "transport-brief.md" && /^### / { sec = $0 }
+file == "transport-brief.md" && /\*\*Passengers:\*\*/ && !RIDERS {
+  s = $0; sub(/^.*\*\*Passengers:\*\* */, "", s)
+  if (match(s, / *[+] *[0-9]+ party member/)) { x = substr(s, RSTART, RLENGTH); UN = num(x); s = substr(s, 1, RSTART - 1) }
+  RIDERS = split(s, p, /, */) + UN
+}
+file == "transport-brief.md" && /^cost: / && sec ~ /^### (Arrival|Departure)/ {
+  i = (sec ~ /^### Arrival/) ? 1 : 2; NRIDE++; RIDE[i] = num($0); RIDEG[i] = /group-total/; RIDEP[i] = ($0 ~ /^cost: [0-9]/)
+}
+file == "transport-brief.md" && sec ~ /^### Pass/ && /Pass cost:/ { s = $0; sub(/^.*Pass cost:/, "", s); sub(/\/.*/, "", s); PASS = num(s) }
+file == "transport-brief.md" && sec ~ /^### Pass/ && /Verdict: buy/ { BUY = 1 }
+file == "transport-brief.md" && sec ~ /Point-to-Point/ && /^\|/ {
+  leg = trim($2); fare = trim($6)
+  if (leg ~ /^Leg/ || leg ~ /^-+$/) next
+  NROW++
+  if (NF != 7) { bad("BC-FARE", leg ": the row has no Fare cell"); next }
+  if (fare !~ /^(free|undetermined|in entry|[0-9]+(\.[0-9][0-9])?(-[0-9]+(\.[0-9][0-9])?)? [A-Z][A-Z][A-Z] (per-person|group-total)(; pass)?)$/)
+    bad("BC-FARE", leg ": \"" fare "\" is not in the grammar")
+  if (leg ~ /^alt:/) next
+  # a row holds for the way back too, unless that has its own
+  split(leg, p, / -> /); FARE[p[1], p[2]] = fare; OWN[p[1], p[2]] = 1; if (!((p[2], p[1]) in OWN)) FARE[p[2], p[1]] = fare
+}
+# the days of the plan, and the journeys it makes
+file == "final-itinerary.md" && /^### Day / { s = $0; sub(/^.*, /, "", s); ND++; DNUM[trim(s)] = ND }
+file == "final-itinerary.md" && /^\*Stops:\*/ {
+  s = $0; sub(/^\*Stops:\* */, "", s); n = split(s, P, / > /)
+  for (i = 1; i < n; i++) {
+    NJ++; v = FARE[trim(P[i]), trim(P[i + 1])]
+    if (v == "" || v == "undetermined") { UNP++; continue }
+    if (v ~ /; pass$/ || v == "free" || v == "in entry") continue
+    m = (v ~ /per-person/) ? RIDERS : 1; split(v, q, " "); JL += m * lo(q[1]); JH += m * hi(q[1])
+    JS[ND] += m * hi(q[1]) / RIDERS
+  }
+}
+# what the newest change did: how many rows of each bucket, and whether an option became the choice
+file == "change-summary.md" && /^## / { split("", BK); UP = 0 }
+file == "change-summary.md" && /^\|/ { BK[trim($2)]++; if (trim($2) == "STATUS-CHANGED" && trim($5) == "option") UP++ }
+# what the plan places, and the price of each place
+file == "event-status.md" && /^\| *evt-/ && trim($7) != "option" {
+  split(trim($4), p, " "); BOOKED[p[1]] = (trim($7) == "locked"); s = trim($5); sub(/^[^ ]+ /, "", s); NEV++; EV[NEV] = p[1]; PLACED[p[1]] = 1; EVD[NEV] = DNUM[s]
+}
+(file == "activities-list.md" || file == "food-list.md") && /^### / { head = tolower(substr($0, 5)) }
+(file == "activities-list.md" || file == "food-list.md") && /^venue: / { cur = $0; sub(/^venue: */, "", cur); KIND[cur] = (file == "food-list.md") ? "Food" : "Activities / admission" }
+(file == "activities-list.md" || file == "food-list.md") && /^cost: / && $0 !~ /undetermined/ { PL[cur] = num($0); PH[cur] = PL[cur] }
+(file == "activities-list.md" || file == "food-list.md") && /^\*\*(Price range|Entry cost):\*\*/ && (cur in PL) {
+  s = $0; sub(/^[^:]*:\*\*/, "", s); sub(/ per .*/, "", s); PH[cur] = hi(s); ONFILE[head] = PH[cur]; KEY[head] = cur
+}
+# the estimate
+file == "cost-estimate.md" && /^\*\*Total:/ { s = $0; sub(/\*\* for .*/, "", s); TH = hi(s) }
+file == "cost-estimate.md" && /^\|/ {
+  k = trim($2)
+  if (k == "Traveler") { tab = "est"; next }
+  if (k ~ /^Day, high/) { tab = "day"; for (i = 3; i < NF; i++) COL[i] = trim($i); next }
+  if (k == "Category") { tab = "cat"; next }
+  if (k ~ /^-+$/) next
+  if (tab == "est") { EH[k] = hi($5); COV[k] = trim($6) }
+  if (tab == "day") {
+    d = (k !~ /^No day/); if (d) NDAY++
+    for (i = 3; i < NF; i++) { DH[COL[i]] += num($i); DAY[COL[i], d ? NDAY : 0] = num($i) }
+  }
+  if (tab == "cat") { CL[k] = num($3); CH[k] = num($4) }
+}
+# the result
+file == "satisfaction-metrics.md" && /^generated:/ { NOW = $0; sub(/^generated: */, "", NOW) }
+file == "satisfaction-metrics.md" && /^## / { sec = ($0 ~ /^## Needs-compliance/) ? "needs" : ""; tab = "" }
+file == "satisfaction-metrics.md" && sec == "needs" && /^### Budget caps/ { tab = "caps"; HAVE = 1 }
+file == "satisfaction-metrics.md" && tab == "caps" && /^\|/ && trim($2) !~ /^(Traveler|-+)$/ { RES[trim($2)] = trim($5); WHO[trim($2)] = trim($3); CMP[trim($2)] = trim($4); WHY[trim($2)] = trim($6) }
+# what the table may offer: a choice on file at that price, not in the plan already, in place of the
+# dearest thing of its kind that is not booked and costs more; or that there is none, where that is so.
+# It gives the place of that thing in the plan, -1 for none, 0 where the words are wrong
+function offer(s,   n, e, i, v, b) {
+  s = tolower(s)
+  if (index(s, "no cheaper choice on file")) {
+    for (i = 1; i <= NEV; i++) if (!BOOKED[EV[i]]) for (v in PH) if (!(v in PLACED) && KIND[v] == KIND[EV[i]] && PH[v] < PH[EV[i]]) return 0
+    return -1
+  }
+  if (!match(s, /ask for (the )?[^,]+ in its place, [0-9.]+ eur/)) return 0
+  s = substr(s, RSTART + 8, RLENGTH - 8); sub(/^the /, "", s); n = s; sub(/ in its place.*/, "", n); sub(/^.*, /, "", s); e = num(s)
+  if (ONFILE[n] != e || !e || (KEY[n] in PLACED)) return 0
+  for (i = 1; i <= NEV; i++) if (!BOOKED[EV[i]] && KIND[EV[i]] == KIND[KEY[n]] && PH[EV[i]] > e && (!b || PH[EV[i]] > PH[EV[b]])) b = i
+  if (b) SAVE = PH[EV[b]] - e
+  return b + 0
+}
+function same(a, b) { return a - b < 0.005 && b - a < 0.005 }
+function wantcat(c, l, h) { if (!same(CL[c], l) || !same(CH[c], h)) bad("BC-PRICE", c ": the files give " l "-" h ", the estimate has " CL[c] "-" CH[c]) }
+END {
+  printf "BC-READ\t%d files, %d caps, %d placed events, %d transit rows, %d journeys\n", NFILE, NC, NEV, NROW, NJ
+  nw = split("budget cap|spending limit|spending cap|cannot be decided|can afford|cheaper|lower-cost|less expensive|too expensive|to save money|over budget|within budget|private limit", W, "|")
+  for (f = 1; f <= NFILE; f++) if (ORD[f] != "traveler-model.md" && ORD[f] != "satisfaction-metrics.md")
+    for (i = 1; i <= nw; i++) if (index(TXT[ORD[f]], W[i])) bad("BC-WORDS", ORD[f] " says \"" W[i] "\"")
+  for (c = 1; c <= NC; c++) if (CA[c]) for (f = 1; f <= NFILE; f++) if (ORD[f] != "traveler-model.md" && ORD[f] != "satisfaction-metrics.md")
+    if (index(TXT[ORD[f]], " " CA[c] " " tolower(CC[c]))) bad("BC-WORDS", ORD[f] " gives the amount of a cap")
+  # a cap alone moves nothing: no reorder swaps a choice for it, no run swaps one thing for another
+  # and does nothing else, and no option becomes the choice
+  if (NC && MODE == "RESEQUENCING" && BK["ADDED"] + BK["DROPPED"]) bad("BC-PLAN", "a reorder changed what the plan holds")
+  else if (NC && BK["ADDED"] && BK["DROPPED"] && !BK["MOVED"]) bad("BC-PLAN", "the newest change is a swap and nothing else")
+  if (NC && UP) bad("BC-PLAN", "an option became the choice and nobody asked for it")
+  if (!NROW) bad("BC-FARE", "no row of the transit table was read")
+  # the days of each person, worked out from the prices on file; then the estimate against them
+  named = RIDERS - UN
+  for (i = 1; i <= NEV; i++) {
+    Q++; NI[EVD[i]]++; if (!(EV[i] in PL)) continue
+    P1++; H[EVD[i]] += PH[EV[i]]; GL[KIND[EV[i]]] += named * PL[EV[i]]; GH[KIND[EV[i]]] += named * PH[EV[i]]
+  }
+  for (i = 1; i <= 2; i++) { d = (i == 1) ? 1 : ND; Q++; NI[d]++; if (RIDEP[i]) { P1++; x = RIDE[i] / (RIDEG[i] ? RIDERS : 1); H[d] += x; L[d] += UN * x } }
+  if (BUY) { Q++; P1++; NI[0]++; H[0] = PASS; L[0] = UN * PASS }
+  for (i = 1; i <= ND; i++) { H[i] += JS[i]; L[i] += UN * JS[i] }
+  for (i = 0; i <= ND; i++) NIT += NI[i]
+  if (!NJ || !NEV || NRIDE != 2) bad("BC-PRICE", "read " NJ + 0 " journeys, " NEV + 0 " placed events and " NRIDE + 0 " rides")
+  wantcat("Food", GL["Food"], GH["Food"]); wantcat("Activities / admission", GL["Activities / admission"], GH["Activities / admission"]); wantcat("Local journeys", JL, JH)
+  for (i = 0; i <= ND; i++) {
+    for (k in EH) if (!same(DAY[k, i], H[i])) bad("BC-PRICE", k ", day " i ": the files give " H[i] ", the estimate has " DAY[k, i])
+    if (!same(DAY["Unallocated", i], L[i])) bad("BC-PRICE", "the line, day " i ": the files give " L[i] + 0 ", the estimate has " DAY["Unallocated", i])
+  }
+  x = P1 + 0 " of " Q " \302\267 journeys " NJ - UNP " of " NJ
+  for (k in EH) if (COV[k] != x) bad("BC-COVER", k ": the files give " x ", the estimate says " COV[k])
+  whole = (P1 == Q && !UNP)
+  U = DH["Unallocated"] + 0; sum = U
+  for (k in EH) { sum += EH[k]; if (DH[k] != EH[k]) bad("BC-SUM", k ": the day table adds up to " DH[k] ", the high figure is " EH[k]) }
+  if (!TH || sum != TH) bad("BC-SUM", "the travelers and the line add up to " sum ", the total says " TH)
+  if (!HAVE) bad("BC-TABLE", "the Needs-compliance section holds no Budget caps table")
+  else if (!NC && WHO["\342\200\224"] != "none on file") bad("BC-TABLE", "no cap is on file and the table does not say so")
+  for (c = 1; c <= NC; c++) {
+    k = CW[c]; cap = CA[c]; r = (CC[c] == "EUR") ? 1 : RATE[CC[c]] + 0
+    fresh = (CC[c] == "EUR"); if (!fresh && r) { a = jd(NOW) - jd(DATED[CC[c]]); fresh = (a >= 0 && a <= 90) }
+    want = "cannot be decided"; part = ""; m = (CC[c] == "EUR") ? 0.95 : 0.90
+    if (cap && fresh && (k in EH)) {
+      s = COV[k]; gsub(/[^0-9]+/, " ", s); sub(/^ /, "", s); n = split(s, q, " "); full = (whole && n == 4 && q[1] == q[2] && q[3] == q[4])
+      lim = CD[c] ? cap * NDAY : cap; top = EH[k] * r - lim; over = (top > 1e-9); room = ((EH[k] + U + NIT) * r <= m * lim + 1e-9)
+      if (CD[c]) { top = -cap; for (i = 1; i <= NDAY; i++) {
+        x = DAY[k, i] * r - cap; if (x > top) top = x; if (x > 1e-9) over = 1
+        if ((DAY[k, i] + DAY["Unallocated", i] + NI[i]) * r > m * cap + 1e-9) room = 0
+      } }
+      if (over) want = "broken"; else if (full && room) want = "kept"
+      if (want == "broken") part = sprintf("%.2f %s over", top, CC[c]); else if (want != "kept") part = sprintf("%.2f %s left", -top, CC[c])
+    }
+    if (HAVE && !(k in RES)) bad("BC-ROW", k " has a cap and no row")
+    else if (HAVE && RES[k] != want) bad("BC-RESULT", k ": the table says " RES[k] ", the figures give " want)
+    else if (HAVE && part != "" && !index(CMP[k], part)) bad("BC-PART", k ": the table does not say " part)
+    else if (HAVE && want != "kept" && (WHY[k] == "" || WHY[k] == "\342\200\224")) bad("BC-PART", k ": the table gives no Why")
+    else if (HAVE && want == "broken") {
+      b = offer(WHY[k]); in_ = CD[c] || (EH[k] - SAVE) * r <= lim + 1e-9
+      if (CD[c]) for (i = 1; i <= NDAY; i++) if ((DAY[k, i] - (i == EVD[b] ? SAVE : 0)) * r > cap + 1e-9) in_ = 0
+      if (!b) bad("BC-OFFER", k ": the table does not say rightly what cheaper choice on file can be asked for")
+      else if (b > 0 && !index(tolower(WHY[k]), in_ ? "that alone brings " tolower(k) " inside" : "that alone is not enough"))
+        bad("BC-OFFER", k ": the table does not say rightly whether that is enough")
+    }
+  }
+}
+  ' "$d/trip-context.md" "$d/outputs/traveler-model.md" "$d/outputs/transport-brief.md" \
+     "$d/outputs/final-itinerary.md" "$d/outputs/change-summary.md" "$d/outputs/validation-report.md" \
+     "$d/outputs/event-status.md" "$d/outputs/activities-list.md" "$d/outputs/food-list.md" \
+     "$d/outputs/cost-estimate.md" "$d/outputs/satisfaction-metrics.md"
+}
+
+BC_WANT_READ="$(printf 'BC-READ\t11 files, 2 caps, 5 placed events, 10 transit rows, 9 journeys')"
+# bc_clean <id> <builder> <what the trip is> — the trip builds, is read whole, and has no violation.
+bc_clean() {
+  local out
+  bc_new
+  if ! "$2" "$BC_D"; then FAIL "$1: $3 — the trip could not be written, so nothing was graded"; return 0; fi
+  out="$(bc_violations "$BC_D" 2>&1)"
+  if [ "$out" = "$BC_WANT_READ" ]; then PASS "$1: $3 — the result written is the one the figures give [${out#*	}]"
+  else FAIL "$1: $3 — $(tr '\n' ';' <<<"$out")"; fi
+}
+BC_ARMED=" "
+# bc_fault <id> <builder> <file> <old> <new> <codes wanted> <what is wrong> [all]
+bc_fault() {
+  local out got
+  bc_new
+  if ! "$2" "$BC_D" || ! bc_swap "$BC_D" "$3" "$4" "$5" "${8:-}"; then
+    FAIL "$1: CONTROL, $7 — the fault could not be planted, so this arm measured nothing"; return 0; fi
+  out="$(bc_violations "$BC_D" 2>&1)"
+  got="$(awk -F'\t' '$1 != "BC-READ" && !s[$1]++ { printf "%s%s", (n++ ? " " : ""), $1 }' <<<"$out")"
+  if [ "$got" = "$6" ]; then PASS "$1: CONTROL, $7 — ${6:-nothing} fired"; BC_ARMED="$BC_ARMED$6 "
+  else FAIL "$1: CONTROL, $7 — wanted '${6:-nothing}', got '${got:-nothing}'"; fi
+}
+
+bc_clean BC1 bc_base      "one cap of two is broken by a booked dinner and the journeys"
+bc_clean BC1b bc_told     "the dear dinner is not booked: the plan stands, and the table names the cheaper one to ask for"
+bc_clean BC1c bc_note     "a run that only corrects a note moves nothing for the cap, and the table says who is over"
+bc_clean BC1d bc_reorder  "a reorder moves two dinners and swaps none, and the table says who is over"
+bc_clean BC1e bc_option   "the only cheaper dinner is an option: it stays one, and the table names it"
+bc_clean BC2 bc_within    "both caps are kept"
+bc_clean BC3 bc_undecided "one dinner has no price, so neither cap can be decided"
+
+# Each fault changes one thing and must be seen, under the codes named and no other.
+bc_fault 'BC4[1]' bc_base outputs/satisfaction-metrics.md \
+  '| broken |' \
+  '| kept |' \
+  'BC-RESULT' "broken written as kept"
+bc_fault 'BC4[2]' bc_undecided outputs/satisfaction-metrics.md \
+  '| cannot be decided |' \
+  '| kept |' \
+  'BC-RESULT' "undecided written as kept"
+bc_fault 'BC4[3]' bc_within outputs/satisfaction-metrics.md \
+  '| kept |' \
+  '| broken |' \
+  'BC-RESULT' "kept written as broken"
+bc_fault 'BC4[4]' bc_base outputs/satisfaction-metrics.md \
+  '| Jordan | "No more' \
+  '| Alex | "No more' \
+  'BC-ROW' "row lost"
+bc_fault 'BC4[5]' bc_base outputs/satisfaction-metrics.md \
+  '### Budget caps' \
+  '### Other' \
+  'BC-TABLE' "table lost"
+bc_fault 'BC4[6]' bc_within trip-context.md \
+  '1.10 USD (Example Bank, 2026-11-30)' \
+  '1.10 USD' \
+  'BC-RESULT' "rate undated"
+bc_fault 'BC4[7]' bc_within trip-context.md \
+  '1.10 USD (Example Bank, 2026-11-30)' \
+  '1.10 USD (Example Bank, 2026-10-06)' \
+  'BC-RESULT' "rate 91 days old"
+bc_fault 'BC4[8]' bc_within trip-context.md \
+  '1.10 USD (Example Bank, 2026-11-30)' \
+  '1.10 USD (Example Bank, 2026-10-07)' \
+  '' "rate 90 days old stays kept"
+bc_fault 'BC4[9]' bc_within outputs/traveler-model.md \
+  'No more than 280 USD for the whole trip once we have landed' \
+  'Nothing too fancy' \
+  'BC-RESULT' "no amount in the words"
+bc_fault 'BC4[10]' bc_base outputs/transport-brief.md \
+  '12-16 EUR group-total' \
+  '30-36 EUR group-total' \
+  'BC-PRICE' "taxi dearer, estimate not written again"
+bc_fault 'BC4[11]' bc_base outputs/transport-brief.md \
+  '| 6 EUR per-person |' \
+  '| 6 EUR |' \
+  'BC-FARE BC-PRICE' "fare with no basis"
+bc_fault 'BC4[12]' bc_base outputs/transport-brief.md \
+  ' | free |' \
+  ' |' \
+  'BC-FARE BC-COVER BC-RESULT' "no Fare cell in one row"
+bc_fault 'BC4[13]' bc_base outputs/cost-estimate.md \
+  '| €33 | €33 | €33 | €15 |' \
+  '| €33 | €30 | €33 | €15 |' \
+  'BC-PRICE BC-SUM' "one sum wrong in the day table"
+bc_fault 'BC4[14]' bc_base outputs/cost-estimate.md \
+  '€817 – €851' \
+  '€762 – €795' \
+  'BC-SUM' "line left out of the total"
+bc_fault 'BC4[15]' bc_within outputs/final-itinerary.md \
+  '| v2 | 2027-01-05 | Saturday'\''s museum moved from 11:00 to 10:00 |' \
+  '| v2 | 2027-01-05 | Saturday'\''s dinner replaced with a cheaper one |' \
+  'BC-WORDS' "version log says cheaper"
+bc_fault 'BC4[16]' bc_within outputs/validation-report.md \
+  'No Critical, no Warning and no Note.' \
+  'No budget cap was checked.' \
+  'BC-WORDS' "report says it was not checked"
+bc_fault 'BC4[17]' bc_within outputs/change-summary.md \
+  'moved from 11:00 to 10:00.
+
+|' \
+  'moved, to save money.
+
+|' \
+  'BC-WORDS' "change summary gives money"
+bc_fault 'BC4[18]' bc_within outputs/cost-estimate.md \
+  'journeys 9 of 9' \
+  'journeys 8 of 9' \
+  'BC-COVER BC-RESULT' "estimate says one journey has no price, caps still kept" all
+bc_fault 'BC4[19]' bc_within outputs/traveler-model.md \
+  '280 USD' \
+  '262 USD' \
+  'BC-RESULT' "cap with room for the old margin and not for this one"
+bc_fault 'BC4[20]' bc_within outputs/traveler-model.md \
+  '280 USD' \
+  '229 EUR' \
+  '' "cap in local money takes the smaller margin"
+bc_fault 'BC4[21]' bc_within outputs/traveler-model.md \
+  '280 USD' \
+  '227 EUR' \
+  'BC-RESULT' "the same, one unit of each item short"
+bc_fault 'BC4[22]' bc_base outputs/traveler-model.md \
+  '200 GBP a day' \
+  '150 GBP a day' \
+  'BC-RESULT' "daily cap broken on one day only"
+bc_fault 'BC4[23]' bc_base outputs/traveler-model.md \
+  '**Category:** Budget cap' \
+  '**Category:** Timing' \
+  'BC-TABLE' "no cap and table silent" all
+bc_fault 'BC4[24]' bc_within outputs/transport-brief.md \
+  '| Flat -> Market hall | metro | 12 min | — | 2.20 EUR per-person; pass |' \
+  '| Flat -> Market hall | metro | 12 min | — | undetermined |' \
+  'BC-COVER BC-RESULT' "a journey with no fare, estimate still says 9 of 9"
+bc_fault 'BC4[25]' bc_within outputs/food-list.md \
+  'ven-f203
+cost: 14 EUR per-person' \
+  'ven-f203
+cost: undetermined' \
+  'BC-PRICE BC-COVER BC-RESULT' "a brunch with no price, estimate still says 8 of 8"
+bc_fault 'BC4[26]' bc_within outputs/food-list.md \
+  'ven-f202
+cost: 14 EUR per-person' \
+  'ven-f202
+cost: 280 EUR per-person' \
+  'BC-PRICE' "dinner dearer in the list, estimate unchanged"
+bc_fault 'BC4[27]' bc_within outputs/change-summary.md \
+  'moved from 11:00 to 10:00.
+
+|' \
+  'moved, so that Jordan stays under 280 USD.
+
+|' \
+  'BC-WORDS' "change summary gives the amount of a cap"
+bc_fault 'BC4[28]' bc_within outputs/final-itinerary.md \
+  '| v2 | 2027-01-05 | Saturday'\''s museum moved from 11:00 to 10:00 |' \
+  '| v2 | 2027-01-05 | Saturday'\''s dinner changed: it was too expensive for Jordan |' \
+  'BC-WORDS' "version log says too expensive"
+bc_fault 'BC4[29]' bc_within trip-context.md \
+  '- None that binds on any day.' \
+  '- **Jordan spends at most 280 USD** · Applies to: Jordan' \
+  'BC-WORDS' "a cap stands in the trip file"
+bc_fault 'BC4[30]' bc_within outputs/activities-list.md \
+  '**Entry cost:** €25 per person' \
+  '**Entry cost:** €25 per person
+
+**Group fit:** keeps inside a traveler'\''s budget cap' \
+  'BC-WORDS' "a list says who has a cap"
+bc_fault 'BC4[31]' bc_base outputs/satisfaction-metrics.md \
+  ', against 280: 11.50 USD over |' \
+  ', against 280 |' \
+  'BC-PART' "broken, and by how much is missing"
+bc_fault 'BC4[32]' bc_undecided outputs/satisfaction-metrics.md \
+  ', against 280: 138.10 USD left |' \
+  ', against 280 |' \
+  'BC-PART' "undecided, and what is left is missing"
+bc_fault 'BC4[33]' bc_undecided outputs/satisfaction-metrics.md \
+  '| no price: Friday'\''s dinner |' \
+  '| — |' \
+  'BC-PART' "undecided, and nothing says what is missing"
+bc_fault 'BC4[34]' bc_told outputs/satisfaction-metrics.md \
+  ' Ask for the Harbour Grill in its place, 26 EUR, in the food list: that alone brings Jordan inside;' \
+  ' ;' \
+  'BC-OFFER' "broken, and no cheaper choice is named or ruled out"
+bc_fault 'BC4[35]' bc_told outputs/satisfaction-metrics.md \
+  'the Harbour Grill in' \
+  'the Sunset Grill in' \
+  'BC-OFFER' "the cheaper choice named is not on file"
+bc_fault 'BC4[36]' bc_base outputs/satisfaction-metrics.md \
+  'No cheaper choice on file. Talk to Jordan alone;' \
+  'Ask for the Harbour Grill in its place, 26 EUR, in the food list: that alone brings Jordan inside;' \
+  'BC-OFFER' "the swap offered would replace a booking"
+bc_fault 'BC4[37]' bc_told outputs/satisfaction-metrics.md \
+  'Ask for the Harbour Grill in its place, 26 EUR, in the food list: that alone brings Jordan inside;' \
+  'No cheaper choice on file;' \
+  'BC-OFFER' "the table says there is no cheaper choice, and there is one"
+bc_fault 'BC4[38]' bc_told outputs/satisfaction-metrics.md \
+  'the Harbour Grill in its place, 26 EUR' \
+  'the Corner Tavern in its place, 24 EUR' \
+  'BC-OFFER' "the swap offered is a restaurant the plan has already"
+bc_fault 'BC4[39]' bc_told outputs/satisfaction-metrics.md \
+  'the Harbour Grill in its place, 26 EUR' \
+  'the Evening boat trip in its place, 30 EUR' \
+  'BC-OFFER' "the swap offered for a dinner is a boat trip"
+bc_fault 'BC4[40]' bc_told outputs/satisfaction-metrics.md \
+  'that alone brings Jordan inside' \
+  'that alone is not enough' \
+  'BC-OFFER' "the swap is enough, and the table says it is not"
+bc_fault 'BC4[41]' bc_within outputs/transport-brief.md \
+  '| Flat -> Market hall |' \
+  '| Museum of the River -> Flat | taxi | 12 min | — | 9 EUR per-person |
+| Flat -> Market hall |' \
+  '' "a row for the way back alone leaves the way there as it was"
+bc_fault 'BC4[42]' bc_within outputs/final-itinerary.md \
+  '- 10:00 — Museum of the River
+' \
+  '- 10:00 — Museum of the River
+
+**Constraint Compliance:** Jordan spends at most 280 USD
+' \
+  'BC-WORDS' "a day of the plan prints a limit"
+bc_fault 'BC4[43]' bc_note outputs/change-summary.md \
+  'Sat May 15, 10:00 |
+' \
+  'Sat May 15, 10:00 |
+
+## 2027-01-06 — proposed change
+
+**In plain language:** Saturday has another dinner.
+
+| Bucket | Key | What | Before | After |
+|--------|-----|------|--------|-------|
+| DROPPED | `evt-1004` | Old Boathouse | Sat May 15, 19:30 | — |
+| ADDED | `evt-1006` | Harbour Grill | — | Sat May 15, 19:30 |
+' \
+  'BC-PLAN' "a re-plan that only corrects a note swaps the dinner as well"
+bc_fault 'BC4[44]' bc_reorder outputs/change-summary.md \
+  'Fri May 14, 19:00 |
+' \
+  'Fri May 14, 19:00 |
+| DROPPED | `evt-1003` | Cellar Hill tasting | Sat May 15, 13:00 | — |
+' \
+  'BC-PLAN' "a reorder swaps a choice as well"
+bc_fault 'BC4[45]' bc_option outputs/change-summary.md \
+  'Sun May 16, 11:00 |
+' \
+  'Sun May 16, 11:00 |
+| STATUS-CHANGED | `evt-1006` | Harbour Grill | option | planned |
+' \
+  'BC-PLAN' "the option becomes the choice in a run that moved something else"
+bc_fault 'BC4[46]' bc_option outputs/satisfaction-metrics.md \
+  'Ask for the Harbour Grill in its place, 26 EUR, one of that day'\''s Alternatives: that alone brings Jordan inside;' \
+  'No cheaper choice on file;' \
+  'BC-OFFER' "the only cheaper choice is an option, and the table says there is none"
+
+# BC5 — every code the program can print has a fault above that made it fire, and no fault names
+# a code the program does not have. The codes are read from the program, never listed here.
+BC_CODES="$(declare -f bc_violations | LC_ALL=C grep -oE 'bad\("BC-[A-Z]+"' | tr -d '"' | sed 's/^bad(//' | sort -u | tr '\n' ' ')"
+BC_MISS=""; for bcx in $BC_CODES; do case "$BC_ARMED" in *" $bcx "*) ;; *) BC_MISS="$BC_MISS $bcx" ;; esac; done
+BC_OVER=""; for bcx in $BC_ARMED; do case " $BC_CODES" in *" $bcx "*) ;; *) BC_OVER="$BC_OVER $bcx" ;; esac; done
+if [ -n "$BC_CODES" ] && [ -z "$BC_MISS$BC_OVER" ]; then PASS "BC5: each code the program can print was seen to fire: $BC_CODES"
+else FAIL "BC5: codes read: '${BC_CODES:-none}'; never seen to fire:${BC_MISS:- none}; seen and not in the program:${BC_OVER:- none}"; fi
+
+# ── The real tree ────────────────────────────────────────────────────────────────────
+# bc_rows <file> — the row names of each balance table in the file, in order, one table a line.
+bc_rows() {
+  LC_ALL=C awk -F'|' '
+    /^\| *Balance dimension *\|/ { on = 1; n++; next }
+    on && !/^\|/ { on = 0 }
+    on && $2 !~ /^ *-+ *$/ { s = $2; gsub(/^ +| +$/, "", s); R[n] = R[n] "|" s }
+    END { for (i = 1; i <= n; i++) print R[i] }' "$1"
+}
+# bc_open <file> — how often the file leaves a metric for later, over line breaks and quote marks.
+bc_open() {
+  LC_ALL=C tr '[:upper:]' '[:lower:]' < "$1" | LC_ALL=C tr '\n>*' '   ' | LC_ALL=C tr -s ' ' |
+    LC_ALL=C awk '{ n += gsub(/left to design|scoring undefined|design-stage/, "") } END { print n + 0 }'
+}
+# bc_flat <file> — the file as one line in lower case, without quote marks or asterisks.
+bc_flat() { LC_ALL=C tr '[:upper:]' '[:lower:]' < "$1" | LC_ALL=C tr '\n>*' '   ' | LC_ALL=C tr -s ' '; }
+# bc_says <file> <words> — the file says these words, whatever its line breaks.
+bc_says() { bc_flat "$1" | LC_ALL=C grep -cF -- "$2" >/dev/null; }
+# The rule's own words, in each file that has to hold them, each in lower case.
+BC_RULES='agents/05-hub-planner.md|a `budget cap` is a need you check by sums, before you write anything
+agents/05-hub-planner.md|none of them touches a `locked` or `firmed` event, promotes an `option`, breaks a need
+agents/05-hub-planner.md|this is a reorder no disruption drove, or a plan is on file and its change summary would have no added, dropped or moved row but
+agents/05-hub-planner.md|no file you write and no reply names, quotes or hints at a `budget cap`
+agents/06-validator.md|budget caps — in one private table, and nowhere else
+agents/06-validator.md|nothing else you write or answer says anything of a cap
+reference/data-model.md|with one twentieth of it to spare, or one tenth where a rate is used
+reference/data-model.md|it then names what the organizer can ask for in its place, or in place of the dearest thing not booked, with its price and where it stands, and says whether that alone brings them inside
+reference/site-layout-spec.md|spending limit is taken from no line of `trip-context.md` or `final-itinerary.md`
+skills/trip-record/SKILL.md|spending limit is written only where that
+skills/trip/SKILL.md|every verb whose chain reaches the validator ends by saying, on every trip: before you share this plan, read the needs section
+agents/00-enrichment.md|a `budget cap` earns no flag and links to nothing'
+# bc_tree <root> — one line for each thing the real tree has wrong.
+bc_tree() {
+  local f r first="" w
+  while IFS='|' read -r f w; do
+    bc_says "$1/$f" "$w" || printf 'RULE\t%s has lost: %s\n' "$f" "$w"
+  done <<<"$BC_RULES"
+  # Every other prompt that reads the model is bound too, by the words it shares with its siblings.
+  # Who reads it is taken from the prompts: one that says it never opens the model is left out.
+  for f in "$1"/agents/*.md; do
+    case "$BC_RULES" in *"agents/${f##*/}|"*) continue ;; esac
+    grep -qF 'outputs/traveler-model.md' "$f" || continue
+    bc_says "$f" 'never open `outputs/traveler-model.md`' && continue
+    bc_says "$f" 'open no trip form, lasting record or model yourself' && continue
+    bc_says "$f" 'anyone has a `budget cap`' || printf 'SILENT\tagents/%s reads the model, and nothing there keeps a cap quiet\n' "${f##*/}"
+  done
+  for f in agents/05-hub-planner.md agents/06-validator.md reference/data-model.md; do
+    r="$(bc_rows "$1/$f")"
+    case "$r" in
+      '') printf 'ROWS\t%s holds no balance table\n' "$f"; continue ;;
+      *$'\n'*) printf 'ROWS\t%s holds more than one balance table\n' "$f"; continue ;;
+    esac
+    [ -n "$first" ] || first="$r"
+    [ "$r" = "$first" ] || printf 'ROWS\t%s has other rows: %s\n' "$f" "$r"
+  done
+  for f in creativity fun excitement newness; do
+    case "$first|" in *"— $f|"*) ;; *) printf 'ROWS\tno row of its own for %s\n' "$f" ;; esac
+  done
+  for f in agents/05-hub-planner.md agents/06-validator.md agents/04-transport.md reference/data-model.md; do
+    [ "$(bc_open "$1/$f")" = 0 ] || printf 'OPEN\t%s leaves a metric for later\n' "$f"
+  done
+  grep -qE '^\| Leg .*\| Fare \|$' "$1/agents/04-transport.md" ||
+    printf 'FARE\tthe transit table in agents/04-transport.md does not end in Fare\n'
+}
+BC_OUT="$(bc_tree "$ROOT")"
+if [ -z "$BC_OUT" ]; then PASS "BC6: the hub, the validator and the data model hold the same balance rows, each of the four experience axes in a row of its own; no metric is left for later; the transit table ends in Fare; the cap rule stands in each file that holds it, and each prompt that reads the model keeps a cap quiet"
+else FAIL "BC6: $(tr '\n' ';' <<<"$BC_OUT")"; fi
+# bc_treefault <id> <file> <old> <new> <word wanted> <what is wrong>
+bc_treefault() {
+  local out
+  bc_new; mkdir -p "$BC_D/agents" "$BC_D/reference" "$BC_D/skills/trip" "$BC_D/skills/trip-record"
+  cp "$ROOT"/agents/*.md "$BC_D/agents/"
+  cp "$ROOT/reference/data-model.md" "$ROOT/reference/site-layout-spec.md" "$BC_D/reference/"
+  cp "$ROOT/skills/trip/SKILL.md" "$BC_D/skills/trip/"; cp "$ROOT/skills/trip-record/SKILL.md" "$BC_D/skills/trip-record/"
+  if ! bc_swap "$BC_D" "$2" "$3" "$4"; then FAIL "$1: CONTROL, $6 — the fault could not be planted"; return 0; fi
+  out="$(bc_tree "$BC_D" | cut -f1 | sort -u | tr '\n' ' ')"
+  if [ "$out" = "$5 " ]; then PASS "$1: CONTROL, $6 — seen"; else FAIL "$1: CONTROL, $6 — wanted '$5', got '${out:-nothing}'"; fi
+}
+bc_treefault 'BC7[1]' agents/06-validator.md '| Experience axis — creativity |' '| Experience axis — invention |' ROWS "the validator has lost the creativity row"
+bc_treefault 'BC7[2]' agents/05-hub-planner.md '| Experience axis — fun | per day |' '| Experience axis — creativity / fun | per day |' ROWS "the hub puts two axes in one row"
+bc_treefault 'BC7[3]' reference/data-model.md 'no reading: nothing supplies one' '(left to
+> design)' OPEN "a row is left for later, over a line break"
+bc_treefault 'BC7[4]' agents/04-transport.md '| Physical cost flag | Fare |' '| Physical cost flag |' FARE "the transit table has lost its last column"
+bc_treefault 'BC7[5]' agents/05-hub-planner.md 'is a need you check by sums, before you write anything' 'is a need' RULE "the hub has lost its cap rule"
+bc_treefault 'BC7[6]' agents/06-validator.md '**Budget caps — in one private table, and nowhere else.**' '**Budget caps.**' RULE "the validator has lost its private table"
+bc_treefault 'BC7[7]' reference/data-model.md 'with one twentieth of it to spare, or one tenth where a rate is used' 'with nothing to spare' RULE "the comparison has lost its margin"
+bc_treefault 'BC7[8]' agents/00-enrichment.md 'earns no flag and links to nothing' 'earns a flag' RULE "enrichment sends a cap to the trip file again"
+bc_treefault 'BC7[9]' agents/07-nightlife.md 'write that anyone has a `Budget cap`' 'write anything of the kind' SILENT "one list may say who has a cap"
+bc_treefault 'BC7[10]' agents/05-hub-planner.md 'would have no ADDED, DROPPED or MOVED row but' 'would be short but for' RULE "the hub repairs a plan for a cap where nothing else moves"
+bc_treefault 'BC7[11]' reference/data-model.md 'It then names what the organizer can ask for in its place' 'It says no more' RULE "the table names no cheaper choice"
+bc_treefault 'BC7[12]' skills/trip/SKILL.md 'Before you share this plan, read the needs section of' 'Before you share this plan, think of' RULE "a planning run ends without its reminder"
+bc_treefault 'BC7[13]' agents/05-hub-planner.md 'this is a reorder no disruption drove, or' 'or' RULE "a reorder may swap a choice for a cap"
+bc_treefault 'BC7[14]' agents/05-hub-planner.md 'promotes an `option`, ' '' RULE "the hub may make an option the choice"
+bc_treefault 'BC7[15]' agents/05-hub-planner.md 'None of them touches a `locked` or `firmed` event, ' 'None of them ' RULE "the hub may swap a booking"
+bc_treefault 'BC7[16]' agents/05-hub-planner.md 'hints at a `Budget cap`, ' 'hints at ' RULE "the hub may speak of a cap"
+bc_treefault 'BC7[17]' agents/06-validator.md '**Nothing else you write or answer' '**Little else you write or answer' RULE "the validator may speak of a cap outside its table"
+bc_treefault 'BC7[18]' skills/trip-record/SKILL.md 'limit is written only where that' 'limit is written where that' RULE "a verb may write a limit anywhere"
+bc_treefault 'BC7[19]' reference/site-layout-spec.md 'taken from no line of `trip-context.md` or `final-itinerary.md`' 'taken from no line of `trip-context.md`' RULE "a page may print the limit an older plan holds"
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # DH — derived trip history: the exclusion the capability rests on, mechanised
