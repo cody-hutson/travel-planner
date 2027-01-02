@@ -22291,6 +22291,7 @@ NIGHT|+|agents/07-nightlife.md|"A replacement keeps the price tier of what it re
 NIGHT-LINE|+|agents/07-nightlife.md|`**Price against the slot:**` line
 HUB|+|agents/05-hub-planner.md|**A place you put in for another keeps its price tier,**
 HUB-WHY|+|agents/05-hub-planner.md|never why, a closure or a lost booking included
+WHY-ONLY|+|agents/05-hub-planner.md|Only *Reasons* may say that there was such a reason, and no more.
 WHY-HUB|+|agents/05-hub-planner.md|never why the old one went. That stands in *Reasons* and in no other file or reply
 NAMED|+|agents/05-hub-planner.md|Where the organizer named a place and you left it out, your reply says so, and no more.
 RIDE|+|agents/05-hub-planner.md|never how a journey is made
@@ -22336,7 +22337,7 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 49' ]; then PASS "KT2: the 49 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 50' ]; then PASS "KT2: the 50 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''

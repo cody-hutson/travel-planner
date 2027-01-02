@@ -101,9 +101,10 @@ decision.
 unit is the smallest piece a writer emits whole — an entry, a row, a line. A rebuild that writes a
 unit again from inputs still on disk owes nothing for it. A unit with no surviving source is
 preserved, or named before the write; a unit the rebuild removes is named exactly as a changed one
-is *(superseded in part by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 5: an
-entry of the private list *Reasons* goes unnamed, because naming it would say it aloud)*. Naming says what the unit holds, whose it is, and how to keep it. A class whose every unit
-re-derives owes nothing as a class, whatever its lifecycle token.
+is *(superseded in part by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 5:
+an entry of the private list of reasons goes unnamed, because naming it would say it aloud)*. Naming
+says what the unit holds, whose it is, and how to keep it. A class whose every unit re-derives owes
+nothing as a class, whatever its lifecycle token.
 
 **2. Today the test admits one unit: the `operator-provided-only` entry in
 `outputs/traveler-model.md`.** Every other unit in the population measured under § *Context*

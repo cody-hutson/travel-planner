@@ -164,8 +164,8 @@ scheduling file writes one day's profile out, so the other three have no reading
 
 Private: why each choice was made, with nobody's name.
 
-- D1, evening: a night out gave way to a quiet arrival evening. Why: everybody has just landed, and the
-  shared sunset wish stands on Saturday
+- D1, evening: a night out gave way to a quiet arrival evening. Why: arrival day, and the shared sunset
+  wish stands on Saturday
 - D2, evening: a night out gave way to an evening left open. Why: nobody present asked for one that night,
   and Saturday has the one the group asked for
 - D3, afternoon: the block after the viewpoint gave way to free time. Why: the group found Saturday

@@ -123,11 +123,11 @@ its source.
    **The true reason is kept in that one list.** *Reasons* stands in the hub's part of
    `outputs/satisfaction-metrics.md` on every trip, and says `none` where it is empty. Kept nowhere, a
    reason would be lost to the organizer too, who could not disagree with a choice, or move a place that was
-   only shut that day. The list has an entry for each place that left the plan, each suggestion passed over,
-   each objective that gave way and each evening with no night out, whatever the reason was. It names nobody
-   and gives no amount. Where a cap was the reason, the entry points to the table of Decision 2. Where it
-   was something else told in private, the entry says that and no more. `reference/data-model.md` holds the
-   form.
+   only shut that day. The list has an entry for each place or block that left the plan, each suggestion
+   passed over, each objective that gave way and each evening with no night out, whatever the reason was. It
+   names nobody and gives no amount. Where a cap was the reason, the entry points to the table of Decision 2.
+   Where it was something else told in private, the entry says that and no more. `reference/data-model.md`
+   holds the form.
 
    **Asked why, every reply names that file and gives no reason.** The answer is the same for every change.
    An answer for a shut museum and none for a cap would give the cap away.
