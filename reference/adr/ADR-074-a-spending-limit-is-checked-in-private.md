@@ -66,10 +66,11 @@ its source.
 1. **Three answers:** `kept`, `broken`, `cannot be decided`. `reference/data-model.md` holds the order in
    which they are taken, and both agents cite it. *Broken* rests on the traveller's high figure alone.
    *Kept* needs every cost priced, the whole line added (`ADR-073` Decision 7), one unit of local money
-   added for each item, and one twentieth of the cap to spare, or one tenth where a rate is used. The unit
-   is there because prices are read in whole units, rounded down. The twentieth is there because a price can
-   rise before the trip, and the tenth because a rate moves as well. Whatever neither rule settles cannot be
-   decided.
+   added for each item, which is a place in the plan or an arrival or departure ride, and one twentieth of
+   the cap to spare, or one tenth where a rate is used. The unit is there because those prices are read in
+   whole units, rounded down; the fare of a journey in between keeps its cents. The twentieth is there
+   because a price can rise before the trip, and the tenth because a rate moves as well. Whatever neither
+   rule settles cannot be decided.
 2. **One home for the answer, and one for the cap.** The answer stands in the *Budget caps* table of
    `outputs/satisfaction-metrics.md`, which is `internal-hard`, and in no other file or reply. The list of
    Decision 5, in the same file, may point to the table and says no more of a cap. The table is there on
@@ -122,6 +123,8 @@ its source.
    estimate's one line on the group's own budget tier (`ADR-018` § 8) stands on every trip or on none, and
    it stands on every trip. Neither the hub nor the audit says that a
    replacement kept its price tier, because the words would be missing where a cap took a lower one.
+   The audit report repeats nothing of the private file, on any trip: where an agent may choose, it copies
+   the table of needs when no row in it is private, and a cap has no row there.
    Every prompt that reads the model is bound, the research agents included. What the group itself says
    about money, such as a cheaper hotel it chose, may be said.
 

@@ -22310,6 +22310,9 @@ VAL-ALT|+|agents/06-validator.md|the plan now has on no day,** *Alternatives* no
 VAL-PAST|+|agents/06-validator.md|to or from a stop this run placed or moved, or past one it took out, has a row
 VAL-FIRST|+|agents/06-validator.md|**The new place stands first in a replacement section whose line names the old place.**
 VAL-HOME|+|agents/06-validator.md|first in your needs section of `outputs/satisfaction-metrics.md`, and nowhere else. No finding, no count and no reply says that there is one, or that a place kept its tier.
+REPORT-LINE|+|agents/06-validator.md|**That line is all the report holds under this heading, on every trip,** and no reply says more of them.
+ITEM-COUNT|+|agents/05-hub-planner.md|cost-bearing **placed** items, arrival and departure rides among them
+ITEM-UNIT|+|reference/data-model.md|Items are the places in their plan, a free one included, and their arrival and departure rides
 TIER-AUDIT|+|agents/06-validator.md|the check's row reads `Clean` and no other line speaks of it.
 SHUT|+|agents/06-validator.md|the resolution path is `/trip replan`, naming the place and the day
 LINK|+|agents/06-validator.md|`scripts/check-round-trip.sh` reads the links on the cards once a site is built
@@ -22344,7 +22347,7 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 57' ]; then PASS "KT2: the 57 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 60' ]; then PASS "KT2: the 60 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''

@@ -298,21 +298,7 @@ booking?` set, and no other status may appear:
 
 ## Satisfaction Metrics Report
 
-> Reported (not scored) to `outputs/satisfaction-metrics.md`, which carries the tables.
-> This section states the verdicts and does not restate them.
-
-- **Needs-compliance:** 0 fails over 16 graded (need, day) pairs, including the
-  operator-provided need. `DH-1` is graded against four days that each carry a group
-  meal — before the anchor meals were placed, that row passed on four days containing
-  no meal at all, which is a pass no plan had earned.
-- **Desire-coverage:** 6 covered / 1 not covered, of 7. Every anchor and every wish is
-  covered; the one uncovered desire is a nice-to-have — see [W2] and [N2].
-- **Balance signals:** read and never scored, so no verdict is reported and none is
-  withheld.
-- **Needs-compliance → constraint-compliance agreement (forward only):** confirmed —
-  every needs-compliance `fail` is a constraint Critical, vacuously at 0 fails; the
-  constraint Critical with no linked per-traveler need is not exercised by this fixture
-  and is stated as such in `outputs/satisfaction-metrics.md`.
+> Needs, desires and balance are kept in `outputs/satisfaction-metrics.md`, which is private.
 
 ---
 

@@ -1162,11 +1162,10 @@ in the body and **name the condition** — which instance the selector could not
 read a marker-less file as `0 of 0`.
 
 **Per-traveller coverage is its own pair, and it lives in the body.** Each traveller row
-carries `P of Q`: `Q` is that traveller's cost-bearing **placed** items, `P` those whose
-marker carries a readable `cost:` line; then the same pair for their journeys. The
-rendering limbs apply per row keyed on `P` exactly as they apply at trip scope keyed on
-`N`. Say in the body, once, that `N of M` measures the trip's research and these pairs one
-traveller's own plan.
+carries `P of Q`: `Q` is that traveller's cost-bearing **placed** items, arrival and departure
+rides among them, `P` those whose marker carries a readable `cost:` line; then the same pair
+for their journeys in the transit matrix. Say in the body, once, that `N of M` measures the
+trip's research and these pairs one traveller's own plan.
 
 **The estimation rules.** Each names the surface it reads. Where that surface is absent or
 unexercised, the answer is `undetermined` **with the condition named** — never a default,

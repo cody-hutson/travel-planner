@@ -1207,9 +1207,13 @@ Needs-booking vs. status — the booking surfaces must equal the
 
 ### Satisfaction Metrics Report
 
-> Reported (not scored) to `outputs/satisfaction-metrics.md`. pass/fail and
-> covered/not are determinable from the plan; balance signals are read, never
-> scored. Needs-compliance must agree with the Constraint Compliance audit above.
+> Needs, desires and balance are kept in `outputs/satisfaction-metrics.md`, which is private.
+
+**That line is all the report holds under this heading, on every trip,** and no reply says
+more of them. Repeat no table, row, verdict or count of that file: shown on one trip and held
+back on the next, it would tell. A failed need is still a Critical and a `not covered` anchor
+a Warning, each in its own place. What follows is the shape of that file, whose needs must
+agree with the Constraint Compliance audit above.
 
 **Artifact frontmatter — the first bytes of the file**, above the H1. Prepend it;
 the sections below move not one line.
