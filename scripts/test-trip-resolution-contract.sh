@@ -46,10 +46,12 @@
 #        has a must-fire arm, built from a copy of the live contract, the wrong remedy among
 #        them paraphrased; the group's own banner carries the reasoning.
 #   NX   what a stop leaves the person with, read FROM reference/trip-resolution.md: G2's `many`
-#        branch names /trip-new for a new trip, in the words its empty branch uses; the rule that
+#        branch picks no trip by itself and names /trip-new for a new one, in the words its empty
+#        branch uses; the rule that
 #        every STOP ends with the next thing to type stands whole, its table under its heading;
-#        each stop with no remedy of its own has a row with the command that fits it; and a trip
-#        taken because it was the only one is named. Every code its checker emits has a must-fire
+#        each stop with no remedy of its own has a row with the command that fits it; a trip
+#        taken because it was the only one is named; and at /trip ideas one that is done leaves
+#        the person at /trip-new. Every code its checker emits has a must-fire
 #        arm.
 #   Three further groups assert properties of THIS FILE rather than of the contract, and
 #   each carries its full reasoning at the group rather than here: PF, that no verdict in
@@ -345,6 +347,9 @@ NX_SAME="You don't have to say it again:"
 # the `=` stand the words its row is held to, so a row that gives another stop's command is seen.
 NX_ROWS='G2, a `--trip` that matched nothing or more than one=the same command with a listed member in it, and `/trip-new`
 G3=`/trip-new <slug>`
+G3=puts a **blank** `trip-context.md` there
+G3=Say first to look for the old one, because what it held is not put back.
+G3=holds none of its lines: say which lines to put back,
 G5 or G6, a line that is absent, or a mode that is not recognised=then the same command
 G7, an archived trip=`/trip-decommission reopen --trip <slug>`
 G7, an active trip with no place recorded, at a verb that needs one=`/trip-record destination <place> --trip <slug>`
@@ -367,6 +372,7 @@ next_line_check() {
   case "$zero" in *'`/trip-new`'*"$NX_SAME"*) ;; *) echo "FINDING NZ the \`0\` branch does not name /trip-new with the sentence"; rc=1 ;; esac
   [ "$one" = '**`1`** → that trip resolves' ] || { echo "FINDING NO the \`1\` branch says something else than that the trip resolves"; rc=1; }
   case "$many" in *'**ask which**'*) ;; *) echo "FINDING NA the \`many\` branch does not ask which"; rc=1 ;; esac
+  case "$many" in *'never guessing and never picking the most recently modified'*) ;; *) echo "FINDING NP the \`many\` branch no longer says that it picks no trip by itself"; rc=1 ;; esac
   case "$many" in *'`/trip-new` for a new one'*) ;; *) echo "FINDING NM the \`many\` branch names no way to start a new trip"; rc=1 ;; esac
   case "$many" in *'the same sentence'*) ;; *) echo "FINDING NS the \`many\` branch does not say that nothing has to be said again"; rc=1 ;; esac
   rule="$(ladder_block "$f" "$SECTION_HEADING" "$NX_RULE_OPENER")"
@@ -381,6 +387,10 @@ next_line_check() {
   case "$(ladder_block "$f" "$SECTION_HEADING" 'Where no `--trip` was typed and the one trip on file was taken,')" in
     *'it names that trip, and `/trip-new` for a new one.'*) ;;
     *) echo "FINDING NU a stop on the one trip there is does not name it, and the way to a new one"; rc=1 ;;
+  esac
+  case "$(ladder_block "$f" "$SECTION_HEADING" 'Where no `--trip` was typed and the one trip on file was taken,')" in
+    *"At "'`/trip ideas`, where that trip is archived or has its place, the last command is `/trip-new`'", and not the table's."*'stands just above it, with nothing between the two.'*) ;;
+    *) echo "FINDING NI somebody with an idea and one trip that is done is not left at /trip-new"; rc=1 ;;
   esac
   while IFS='=' read -r key want; do
     row="$(ladder_block "$f" "$SECTION_HEADING" "| $key |")"; row="${row%%$'\n'*}"; row="${row#"| $key |"}"
@@ -2268,7 +2278,7 @@ fi
 #
 #   NX1  G2's two branches read
 #   NX2  the live contract is clean
-#   NXc  one must-fire control for each code, planted in a copy, each naming its own code alone
+#   NXc  a must-fire control or more for each code, planted in a copy, each naming its own code alone
 # ═════════════════════════════════════════════════════════════════════════════════
 echo
 echo "── Group NX — a stop leaves the person with the next thing to type."
@@ -2281,8 +2291,8 @@ else
   PASS "NX1: extraction — G2's \`many\` branch (${#NX_MANY} chars) was read, and ends where the \`--trip\` rule begins"
 fi
 NX_OUT="$(next_line_check "$CONTRACT_DOC")"; NX_RC=$?
-expect_rc 0 "NX2" "where several trips are on file G2 asks which and names /trip-new for a new one, in the words its empty branch uses; the rule that every stop ends with the next thing to type stands whole; each stop that gives no remedy of its own has a row with the command that fits it; and a stop on the only trip there is names it" -- next_line_check "$CONTRACT_DOC"
-show "$NX_OUT" 'N[BZOAMSRHUT]'
+expect_rc 0 "NX2" "where several trips are on file G2 asks which, picks none by itself and names /trip-new for a new one, in the words its empty branch uses; the rule that every stop ends with the next thing to type stands whole; each stop that gives no remedy of its own has a row with the command that fits it; a stop on the only trip there is names it; and at /trip ideas one that is done leaves the person at /trip-new" -- next_line_check "$CONTRACT_DOC"
+show "$NX_OUT" 'N[BZOAPMSRHUIT]'
 
 # nx_ctl <id> <code> <old> <new> — one defect in a copy. The copy must differ, the checker must
 # refuse it, and every finding must carry the code of the defect planted.
@@ -2321,6 +2331,12 @@ else
   nx_ctl "NXc13" NR 'Where a gate above gives its own remedy, that is the last line. ' ''
   nx_ctl "NXc14" NH "$NX_HEAD" 'Where it stopped, and the last line:'
   nx_ctl "NXc15" NU 'it names that trip, and `/trip-new` for a new one.' 'it names that trip.'
+  nx_ctl "NXc17" NP ', never guessing and never picking the most recently modified' ', or taking the most recently modified'
+  nx_ctl "NXc18" NI 'the last command is `/trip-new`, and not the table' 'the last command is the table'
+  nx_ctl "NXc19" NT 'puts a **blank** `trip-context.md` there' 'puts back a `trip-context.md` that is gone'
+  nx_ctl "NXc20" NT 'Say first to look for the old one, because what it held is not put back. ' ''
+  nx_ctl "NXc21" NT 'holds none of its lines: say which lines to put back,' 'holds none of its lines: `/trip-new <slug>`,'
+  nx_ctl "NXc22" NT '`/trip-record destination <place> --trip <slug>` |' '`/trip status --trip <slug>` |'
   nx_ctl "NXc16" NO '**`1`** → that trip resolves;' '**`1`** → that trip resolves, without saying which;'
 fi
 

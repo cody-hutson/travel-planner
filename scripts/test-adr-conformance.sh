@@ -62,7 +62,7 @@
 #   PF   no verdict in this file is decided by a pipeline's exit status.
 #   MD   the Discriminating-Evidence Rule, asserted against this file's own extractors.
 #
-# ── THE RECORD SET IS DERIVED, AND ONLY THE GAP IS PINNED ────────────────────────
+# ── THE RECORD SET IS DERIVED, AND ONLY THE KNOWN GAPS ARE PINNED ────────────────
 # THIS FILE HOLDS NO LIST OF RECORDS AND NO COUNT OF THEM. The set is read from the
 # directory on every invocation. That is not a style preference — it is the property the
 # operator locked this card on, and events rather than argument have validated it: while

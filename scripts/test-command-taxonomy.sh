@@ -7136,7 +7136,8 @@ fi
 #   NT6  the commands handed over for a new trip reach that trip, beside one other and beside two,
 #        and every file of every other trip is what it was
 #   NT7  the controls: each defect red on a copy, for its own reason
-#   NT8  the sentences that settle where a thing goes, what may be asked and which trip is meant
+#   NT8  the sentences that settle what is saved and on whose yes, where a thing goes, what may be
+#        asked, what takes what was not kept and which trip is meant
 #        stand; the last message's parts keep their order; and no command in the message that says
 #        what can wait holds a value
 # ═════════════════════════════════════════════════════════════════════════════════
@@ -7362,23 +7363,70 @@ said=to stay away from, and a limit on how far to go, said with a *no* or a *not
 said=**A place the trip is named after that is not settled, or a kind of place where nothing else they said names one, is on the list,**
 said=**The next move, as the last line of all:**
 said=Until you send it, they are only in the trip's log.
+said=**Nothing that was said is saved without a yes.**
+said=So is a limit on what one of them can spend: *I can't go over 500*.
+said=An amount for everyone, or for each, also where it is said as a limit.
+said=A plain yes keeps nothing of it.
+said=What they would like to spend, as in *cheap* or *not too expensive*, is no limit.
+said=**No other line setup writes repeats a need, or anything on the list that the reply struck out or did not agree to:** not the reason for the mode, and not the month in the title.
+said=Where the reply takes away or adds what the mode rests on, set the mode again from what stands.
+said=Only the interview `skills/trip-new/questions.md` names takes one, and only from the person it belongs to: give no other line for it.
+said=The form has three: a fourth goes to the log |
+said=- **Never cut a word that changes the meaning:** a *not*, an *if*, an *or*, a *maybe*, a limit.
+said=*No more than three hours' drive* becomes `Rather skip: more than three hours' drive`,
+said=**Never turn a wish into a skip by adding a word:**
+said=- **A booking that tells of a need is noted without the words about the need:**
+said=say there that it can take a place off the ranked list for everybody.**
+said=Only a reply that names it, by number or in its words, adds it.
+said=- **A yes saves the list as it was shown,** but for what is offered under **Only if you ask for it**.
+said=**A reply that names the ones to save is the yes for them,** and leaves out the rest.
+said=Where that brings no yes, make the trip, save nothing that was on the list, and say so.
+said=- **A no to the list is an answer:** save nothing on it, and do not ask again.
+said=The same holds where the list was shown and nobody can answer any more: nothing is saved, no trip is made, and that command is the last line.
+said=Quotation marks and semicolons inside what was said are left out, here and in the line to send.
+said=| every firm fact, and nothing else.
+said=**and that name gives a file name**. Otherwise it writes none, and what they said yes to goes on the second of the log's lines.
+said=at the path in the speaker's `Traveler file` cell, where no file is there yet.
+said=Where the line holds an amount, add: *"The budget guides what the plan picks. Nothing checks that the plan stays under it."*
+said=so nothing will plan around it yet."* Then the line that takes it, from `skills/trip-new/questions.md`
+said=| a limit on what one person can spend | the same, with the line that section has for a limit |
+said=**Where something is booked and no place is settled, neither fits.** Say so, and give both ways: tell me the place, or send the last line, `/trip-record mode IDEATION --trip <slug>`, and then `/trip ideas --trip <slug>`.
+said=Where what was saved names kinds of place only, say just above the last line: *"The list ranks the places people name, and adds none of its own."*
 list=**It asks for none of it, and waits for none of it.**
 list=**What somebody needs never goes in this line, or in a note:**
 list=**Two travellers on one trip cannot carry one name,**
+list=Two left with one name both count in the total, and neither gets a row.
+list=A month or a length said early does not count as the dates
+list=and I'll give you the line that saves it. Nothing plans around it until you send that line
+list=| the speaker's | `/trip-record travelers --trip <slug> "Ash: I'm allergic to nuts"` |
+list=If Sam will fill in a form: `/trip-record travelers --trip <slug> "Sam: uses a wheelchair"`. If not, or if you don't know yet: `/trip-record person Sam --trip <slug> "uses a wheelchair"`,
+list=`/trip-record travelers --trip <slug> "Ash: can't go over 500"`.
+list=- **The name stands in front, with a colon.**
+list=Where setup does not know the speaker's name, it asks for that first,
+list=I'll give you the line that connects it to this trip, because this trip reads it only then."*
+list=Give the interview for it only where they say that it holds for every trip.
+list=- **Never `/trip-record fact` for a need or a limit,** and nothing of either in `trip-log.md` or `trip-context.md`.
 cmd=`skills/trip-new/what-was-said.md` and `skills/trip-new/questions.md`, whole
 cmd=and `/trip-new` with another name for a new trip.
+cmd=exactly six things filled: `trip:`, the title line,
 trip=Start no agent and write nothing until they answer.
+trip=Where it holds an amount, add: *"The budget guides what the plan picks. Nothing checks that the plan stays under it."*
+trip=`outputs/destination-shortlist.md` alone.
 trip=give the command again with `--trip <slug>` in it
 trip=It opens with the trip's name, and with `/trip-new` for a new one.
 charter=`/trip-new` is for a trip not set up yet, `ideas` for one that is.
+adr=or a limit on what one person can spend (`ADR-066` § 3);
+adr=Setup says so and gives the line that takes it for this trip:
+adr=and a limit said with a *no* or a *not* goes on `Rather skip`.
+adr=How long goes on `Trip length`, in the same form.
 NTKEPT
 }
-# nt_keep <rule file> <list file> <command file> <verb file> <charter> -> ok, or each sentence gone
+# nt_keep <rule file> <list file> <command file> <verb file> <charter> <record> -> ok, or each sentence gone
 nt_keep() {
-  local said list cmd trip charter k w in bad=""
-  said="$(nt_flat "$1")"; list="$(nt_flat "$2")"; cmd="$(nt_flat "$3")"; trip="$(nt_flat "$4")"; charter="$(nt_flat "$5")"
+  local said list cmd trip charter adr k w in bad=""
+  said="$(nt_flat "$1")"; list="$(nt_flat "$2")"; cmd="$(nt_flat "$3")"; trip="$(nt_flat "$4")"; charter="$(nt_flat "$5")"; adr="$(nt_flat "$6")"
   while IFS='=' read -r k w; do
-    case "$k" in said) in="$said" ;; list) in="$list" ;; cmd) in="$cmd" ;; trip) in="$trip" ;; charter) in="$charter" ;; *) in="" ;; esac
+    case "$k" in said) in="$said" ;; list) in="$list" ;; cmd) in="$cmd" ;; trip) in="$trip" ;; charter) in="$charter" ;; adr) in="$adr" ;; *) in="" ;; esac
     case "$in" in *"$w"*) ;; *) bad="$bad · $w" ;; esac
   done <<< "$(nt_kept)"
   echo "${bad:-ok}"
@@ -7460,13 +7508,13 @@ elif [ "$NT6_WHY" != ok ]; then FAIL "NT6: ${NT6_WHY:-the grader printed nothing
 else PASS "NT6: beside one other trip and beside two, the commands handed to somebody who asks where to go reach the trip they set up, or carry its name, its list names that trip, and every other file of the home is byte for byte what it was"
 fi
 
-NT8_WHY="$(nt_keep "$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD")"; NT8_ORDER="$(nt_order "$NT_SAID")"; NT8_SHOWN="$(nt_shown "$NT_LIST")"
+NT8_WHY="$(nt_keep "$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD" "$NT_ADR")"; NT8_ORDER="$(nt_order "$NT_SAID")"; NT8_SHOWN="$(nt_shown "$NT_LIST")"
 NT8_N="$(nt_kept | grep -c '=')"
 if [ "$NT_OK" -eq 0 ]; then FAIL "NT8: VERDICT WITHHELD — NT0 did not pass"
 elif [ "$NT8_WHY" != ok ]; then FAIL "NT8: gone from its file:${NT8_WHY:- the grader printed nothing} (the words are held exactly: where only the wording changed, change it here too)"
 elif [ "$NT8_ORDER" != "$NT_ORDER" ]; then FAIL "NT8: setup's last message goes: ${NT8_ORDER:-in no order that reads}"
 elif [ "$NT8_SHOWN" != ok ]; then FAIL "NT8: the message that says what can wait shows a command with a value nobody gave: ${NT8_SHOWN:-the grader printed nothing}"
-else PASS "NT8: the $NT8_N sentences that settle where a thing goes, what may be asked and which trip is meant stand in their files; setup's last message keeps its six parts in order; and no command in the message on what can wait holds a value"
+else PASS "NT8: the $NT8_N sentences that settle what is saved and on whose yes, where a thing goes, what may be asked, what takes what was not kept and which trip is meant stand in their files; setup's last message keeps its six parts in order; and no command in the message on what can wait holds a value"
 fi
 
 # nt_ctl <edits made> <what the grader said> <what it must say> — counts one control.
@@ -7521,10 +7569,11 @@ if [ "$NT_OK" -eq 1 ]; then
   e="$(sv_mut "$NT_RULE" '**`1`** → that trip resolves' '**`1`** → ask' "$ntm/16.md")"
   nt_ctl "$e" "$(nt_walk "$MD" "$NT_CMD" "$NT_SAID" "$ntm/16.md" "$ntm/w16")" 'the contract no longer says: **`1`** → that trip resolves'
   # Each sentence NT8 holds, taken out of its file made one line, and named alone.
+  ntn=0; for ntf in "$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD" "$NT_ADR"; do nt_flat "$ntf" > "$ntm/f$ntn.md"; ntn=$((ntn + 1)); done
   while IFS='=' read -r ntk ntw; do
-    nts=("$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD")
-    case "$ntk" in said) ntn=0 ;; list) ntn=1 ;; cmd) ntn=2 ;; trip) ntn=3 ;; *) ntn=4 ;; esac
-    nt_flat "${nts[$ntn]}" > "$ntm/flat.md"; e="$(sv_mut "$ntm/flat.md" "$ntw" '' "$ntm/kept.md")"; nts[$ntn]="$ntm/kept.md"
+    nts=("$ntm/f0.md" "$ntm/f1.md" "$ntm/f2.md" "$ntm/f3.md" "$ntm/f4.md" "$ntm/f5.md")
+    case "$ntk" in said) ntn=0 ;; list) ntn=1 ;; cmd) ntn=2 ;; trip) ntn=3 ;; charter) ntn=4 ;; *) ntn=5 ;; esac
+    e="$(sv_mut "$ntm/f$ntn.md" "$ntw" '' "$ntm/kept.md")"; nts[$ntn]="$ntm/kept.md"
     nt_ctl "$e" "$(nt_keep "${nts[@]}")" " · $ntw"
   done <<< "$(nt_kept)"
   e="$(sv_mut "$NT_SAID" '4. **The forms,**' '7. **The forms,**' "$ntm/20.md")"
