@@ -1,6 +1,10 @@
 # ADR-063: What trip setup reads from the people library — names, no answers
 
-- **Status:** Accepted (2026-12-22)
+- **Status:** Accepted (2026-12-22). **Superseded in part (2027-01-02, Saturday)** — Decision 4, that the
+  file setup writes is the blank form with its slug and link, and Decision 8, that one shell command
+  makes it: for the person typing alone, by [ADR-075](ADR-075-what-was-said-before-a-trip-exists.md).
+  Decision 6 counts what puts a question again without being a new one, and that record adds one more.
+  The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #2788, under #2780, in the *Whether trip setup may offer the people already
   saved is decided, and the offer is built if it may* milestone. On 2026-12-22 the operator ruled
@@ -152,6 +156,8 @@ For each person it then writes one file: the blank trip form, with the trip's sl
 then says who was connected and who was not, and names `/trip-record travelers` and, where somebody
 was connected, `/trip-record unlink`. No file of the trip names the group.
 
+*(Superseded in part by [ADR-075](ADR-075-what-was-said-before-a-trip-exists.md) Decision 4.)*
+
 **5. The trip carries the name the person gave.** What was typed goes on the roster, and so into the
 traveller file's name and the group's page, and connecting changes none of them. A saved surname
 nobody typed stays in what setup says: no publish check would keep it off the page.
@@ -179,6 +185,8 @@ message put it. What is still open is treated as an unanswered *Who's going?* is
 name and no count, and says what is unrecorded. A run nobody can answer stops at the first
 question it meets (`ADR-051`), so it connects nobody, and makes no trip where that message is needed.
 
+*(One more repeat is added by [ADR-075](ADR-075-what-was-said-before-a-trip-exists.md) Decision 2.)*
+
 **7. Nothing is suggested from an earlier trip.** Setup opens no other trip's files and proposes no
 value. A person's lasting answers already carry over through their own record. When it has connected
 someone, setup names `/trip-record on-file` and `/trip-record history`, the commands that draw on
@@ -190,6 +198,8 @@ follows an answer runs on the session's own permissions and may prompt. The trav
 that way: after each yes, one shell command that no grant covers copies the blank form for everyone
 that yes approved. It never overwrites a file. Where it is refused, nobody that yes approved is
 connected, and setup says so.
+
+*(Superseded in part by [ADR-075](ADR-075-what-was-said-before-a-trip-exists.md) Decision 4.)*
 
 **How this stands to other records.** It supersedes and narrows none. The finished traveller file is
 the one `ADR-016` § 4 and `ADR-012` § 3 decide, and `ADR-017` § 8 rests on that.
