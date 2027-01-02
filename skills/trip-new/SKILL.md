@@ -421,8 +421,8 @@ Ask **one** question, after the mode is settled and before member 4's write:
 
 `skills/trip-new/questions.md` holds every question setup may ask.
 **This command asks at most two questions before it writes anything, and three where
-`skills/trip-new/saved-people.md` § *What is settled before the first write* has something to
-settle.** Where somebody is saved, that file words the question. What was said already is shown with it:
+the last row of that file's first table applies.** Where somebody is saved,
+`skills/trip-new/saved-people.md` words the question. What was said already is shown with it:
 `skills/trip-new/what-was-said.md`.
 
 | Input | Disposition | Basis |

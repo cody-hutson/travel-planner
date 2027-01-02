@@ -72,7 +72,7 @@ A typed name matches a **group** only when the two keys are equal, as typed or w
 
 **The trip carries the name the person gave**, on its roster, in the traveller's filename and on its page. Connecting somebody changes none of them. The whole saved name goes on the trip only where nobody typed one: for a group's member, and for somebody picked from the list.
 
-A shorter name the person gives is used, unless it would leave two travellers with one key. Then the whole name stays, and setup says so. **Two travellers on one trip cannot carry one name.**
+A shorter name the person gives is used, unless it would leave two travellers with one key. Then the whole name stays, and setup says so. `skills/trip-new/questions.md` has the rule for two travellers with one name.
 
 ## What is settled before the first write
 
@@ -83,7 +83,7 @@ The roster and the total are written once, so whatever changes them is settled f
 | a saved group | whether everyone in it is coming, and any shorter name to use. It names the members, says that the trip's page will show those names, and names by id any member it could not follow |
 | a saved group, and a name that matches one of its members | whether they are the same person. If so they are one traveller, under the name that was typed |
 | a name that matches a person and a group, or more than one group | which is meant, with each group's members named |
-| two names with one key | what the trip should call each. It shows the full saved names that match, by § *Two people saved under one name* where those read alike |
+| two names with one key | what `skills/trip-new/questions.md` asks of them. It shows the full saved names that match, by § *Two people saved under one name* where those read alike |
 | a name that reads as a group's and matches none | who is in it |
 
 > *"Beach Crew is Sam Ortiz, Priya Nair and Theo Lund. One more member could not be found, so I've left
@@ -92,7 +92,7 @@ The roster and the total are written once, so whatever changes them is settled f
 
 **Word its yes-or-no questions so that one *yes* answers them all,** as here. A bare *no* does not say what is wrong, and a bare name answers no yes-or-no question: put the message again, once, and ask what is meant. It is no new question. A reply that answers or changes one thing leaves the rest as the message put it, and setup says so.
 
-Whatever the reply makes clear goes on the roster. **What it says about who somebody is, or is not, stays settled,** and a name changed here keeps the matches it had as it was first typed. Neither is matched again under the new name. **No answer to this message is a yes to connect anybody.** The offer still comes once the trip's files are written, and takes its own yes. What is still open is treated as an unanswered *Who's going?* is: no name and no count is invented, `- **Total travelers:**` stays bracketed where the number is not known, and setup says what is unrecorded. Two travellers left with one name both count in the total, and neither gets a row. **Where nobody can answer, setup stops at this message and makes no trip.**
+Whatever the reply makes clear goes on the roster. **What it says about who somebody is, or is not, stays settled,** and a name changed here keeps the matches it had as it was first typed. Neither is matched again under the new name. **No answer to this message is a yes to connect anybody.** The offer still comes once the trip's files are written, and takes its own yes. What is still open is treated as an unanswered *Who's going?* is: no name and no count is invented, `- **Total travelers:**` stays bracketed where the number is not known, and setup says what is unrecorded. **Where nobody can answer, setup stops at this message and makes no trip.**
 
 ## The offer — one approval, after member 9
 

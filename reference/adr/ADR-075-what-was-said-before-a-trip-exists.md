@@ -4,10 +4,11 @@
 - **Deciders:** repo maintainer
 - **Driving work:** #1823, in the *A plain-words idea reaches a shortlist for a new trip* milestone.
 - **What its words mean.** *The speaker* is the person typing. *Setup* is `/trip-new`. A *need* is what
-  somebody's health, body, diet, faith or care requires; a plan that ignores it harms somebody or shuts
-  them out. A *wish* is what somebody would like; a plan that misses it lets them down. A *firm fact*
-  holds for the trip: its days, an amount for everyone or for each, a thing chosen or booked, or
-  something about a person that is no need and no wish.
+  somebody's health, body, diet, faith or care requires, or a limit on what one person can spend
+  (`ADR-066` § 3); a plan that ignores it harms somebody or shuts them out. A *wish* is what somebody
+  would like; a plan that misses it lets them down. A *firm fact* holds for the trip: its days, an
+  amount for everyone or for each, a thing chosen or booked, or something about a person that is no
+  need and no wish.
 
 ## Context
 
@@ -48,14 +49,11 @@ and the same question for everything else a person says.
    firm facts.** Chosen.
 3. **Setup writes the trip's facts and leaves each person's wishes to `/trip-record profile`.**
    Rejected: it changes who writes the trip's file, and the shortlist is still empty.
-4. **Setup writes the speaker's answers and the firm facts.** The case for it is good. The person
-   gave the dates and agreed to the list, and the trip's file still does not hold them. The rules
-   for dates could stay in one file that both commands read. Rejected on what it costs: the rows of
-   § *Write ownership* that give those facts to `/trip-record` change, and so does every row of
-   `reference/region-reference.md` that rests on them; setup has to work out the planning days as
-   well; and setup would write what has been `/trip-record`'s alone, which the operator has held for
-   a decision of their own. What it buys is one line less to send, and Decision 5 keeps a plan from
-   missing the facts until then.
+4. **Setup writes the speaker's answers and the firm facts.** The case for it is good: the person
+   gave the dates and agreed to the list, and the trip's file still does not hold them. Rejected on
+   what it costs: setup has to work out the planning days as well, and who writes those facts
+   changes, which the operator has held for a decision of their own. It saves one line to send, and
+   Decision 5 keeps a plan from missing the facts until then.
 5. **`/trip-record profile` takes what was said in its own line.** Rejected: no new writer, but still
    more to send, and the first list stays empty for whoever skips them.
 6. **A note beside the trip that other commands read later.** Rejected: each command would have to
@@ -111,14 +109,15 @@ Setup says that one thing was left out, and that the trip's files can be read by
 **Words are cut and never reworded.** Words may be left out. None is added, changed or moved. **A word
 that changes the meaning is never cut:** a *not*, an *if*, an *or*, a *maybe*, a limit. *Japan if it
 weren't so far* is kept whole. The one *not* that goes is the one the line already says: *anywhere but
-Portugal* becomes `Rather skip: Portugal`. Money is always cut out of a wish for a place and goes on
-`Comfort range`, because nothing tells the ranking what to do with a wish that holds some.
+Portugal* becomes `Rather skip: Portugal`, and *no more than three hours' drive* `Rather skip: more
+than three hours' drive`. Money is always cut out of a wish for a place and goes on `Comfort range`,
+because nothing tells the ranking what to do with a wish that holds some.
 
 **A wish whose own *if* is about money is written twice.** *If flights are cheap, Iceland* becomes
 `Would love: Iceland` and `Comfort range: If flights are cheap, Iceland`. Kept whole on
-`Would love`, the money could reach the group's page, and `ADR-030` keeps what people like to spend
-off every page. Kept on `Comfort range` alone, the ranking would miss the place. The list shows
-both, so the speaker can strike either.
+`Would love`, the money could reach the group's page, and `ADR-030` keeps it off. Kept on
+`Comfort range` alone, the ranking would miss the place. The list shows both, so the speaker can
+strike either.
 
 **2. Setup shows it, and asks for one yes.** Before its first write, the message that asks who is going
 also lists what setup will save, numbered, in the words it will save. It says where each goes, in
@@ -129,7 +128,7 @@ are not on the list: they answer the question itself, and a name already said is
   Sam, and 2: two nights*. An item struck out is not saved. A wish that came with the speaker's own
   need is offered apart, and a plain yes does not cover it (Decision 3).
 - **Where a reply gives names and no yes,** the names stand, and setup puts the same message again,
-  once, and asks for the yes. It is no new question. If none comes, setup makes the trip without the
+  once, and asks for the yes. If none comes, setup makes the trip without the
   list and says that nothing on it was saved.
 - **One message asks for one yes, and says what it is for.** A yes to the list connects nobody, and a
   yes to a connection saves nothing that was struck from the list. So a speaker who may be somebody
@@ -145,7 +144,7 @@ several statements. Each is taken through these rows in order, and the first tha
 
 | What was said | Where it goes |
 |---|---|
-| A need, of anybody: the speaker, a named person or somebody not named | Saved nowhere by setup, the log included, and not listed under anything else. Setup says so and names a command that can take it |
+| A need, of anybody: the speaker, a named person or somebody not named | Saved nowhere by setup, the log included, and not listed under anything else. Setup says so and gives the line that takes it for this trip: `/trip-record travelers`, or `/trip-record person` for somebody who may fill in no form |
 | A wish or a dislike of somebody else's, named or not, whatever verb it uses | Saved nowhere by setup. It says so and names a command that can take it, such as `/trip-record travelers` |
 | Days, money or plans of the speaker alone | The speaker's own trip form |
 | A firm fact | One line of its own in the first entry of the trip's log, which opens *Said before the trip was made:*. Setup also gives one filled-in `/trip-record fact` line that puts all of them in the trip's file |
@@ -160,11 +159,14 @@ trip's name and title, as today. The destination stays `/trip-record destination
   I can't do stairs"* is one too, and a plain yes keeps nothing of it. Where the need is the
   speaker's own, setup offers the wish by itself, without the reason, and saves it only where the
   reply names it. Where it is somebody else's, setup offers nothing. What somebody never eats is a
-  need. The trip form has no place for a need, on purpose: a need is true of a person on every trip.
-  A passport goes the same way.
-- **A wish of *we* is the speaker's alone.** How far to go is part of the place. A mood stays with the
-  place it describes: *somewhere relaxing by the sea* goes on `Would love`, whole. A mood with no place
-  in it goes on `Trip vibe`.
+  need. The trip form has no place for a need, on purpose: most are true of a person on every trip. So
+  the interview, which keeps one for every trip, is named second: this trip reads it only once the
+  two are connected. A passport is not saved either, and only the interview takes one.
+- **A wish of *we* is the speaker's alone.** How far to go is part of the place: said as a wish it
+  stays on `Would love`, and a limit said with a *no* or a *not* goes on `Rather skip`. No word is
+  added to make a wish a skip, and the list says that a skip can take a place off for everybody. A
+  mood stays with the place it describes: *somewhere relaxing by the sea* goes on `Would love`, whole.
+  A mood with no place in it goes on `Trip vibe`. How long goes on `Trip length`, in the same form.
 - **Days are dates on the calendar,** such as *3 to 10 October*. A month with no days is never a firm
   fact.
 
@@ -243,14 +245,12 @@ line that saves the dates and the budget is ready to send.
   `fact`.
 - **That stop comes back** each time, until the line is sent or the trip has a plan. A fact that
   `/trip-record fact` has no place for ends it once sent as a *note for all agents*. An overview in
-  `IDEATION` can leave no plan on file, so there only the line or the note ends it. A run nobody can
-  answer makes no plan until somebody answers in a chat.
-- **A need said early is not kept.** Until the person sends the command that takes it, nothing plans
-  around it.
+  `IDEATION` can leave no plan on file, so there only the line or the note ends it.
+- **A need said early is not kept.** Until the person sends the line for it, nothing plans around it.
 - **Setup's message is longer,** and a reply with no yes costs one more message.
-- **One more file to write in full,** about 21 KB, the way setup already writes `trip-context.md`.
-  Its tools do not grow. That it writes over no file rests on a rule here, and not on the shell
-  command of `ADR-063` Decision 8. The folder is new, so the risk is small.
+- **One more file to write in full,** about 21 KB. That it writes over no
+  file rests on a rule here, and not on the shell command of `ADR-063` Decision 8. The folder is new,
+  so the risk is small.
 - **A wish, or a place to skip, can hide a saved one,** for this trip.
 - **A wish given for one trip can become a lasting one.** `/trip-record extract` can carry it into
   the person's record. It asks first.
@@ -263,10 +263,9 @@ line that saves the dates and the budget is ready to send.
 
 **What it makes false elsewhere, once setup does this.**
 
-- `skills/trip-new/SKILL.md`: that setup answers nothing in a profile; that a file is made in
-  `travelers/` for a connected traveller alone; that dates, desires and budget wait for the form;
-  and in § *Traveler intake*, that a fresh copy over a file there would drop a link and nothing
-  else.
+- `skills/trip-new/SKILL.md`: that setup answers nothing in a profile; that it makes a file for a
+  connected traveller alone, and a fresh copy over one would drop a link and nothing else; and that
+  dates, desires and budget wait for the form.
 - `skills/trip-new/saved-people.md`: that the copy for a connected speaker is the blank form, made
   by the one command; and that a no leaves the trip as it stands, or is asked about once more, where
   the speaker has answers to write.
@@ -275,9 +274,8 @@ line that saves the dates and the budget is ready to send.
   that a form made from the shipped one never holds a lasting answer until it is linked; and in
   § `group-expand`, that a trip whose setup connected nobody holds no traveller's file. `ADR-016` § 4
   says that last one too, and is amended then.
-- `reference/data-model.md`: in § *Storage Homes*, § *Who Writes What* and § *Data Flow*, that the
-  traveller's form is filled by hand alone; and in the **Set.** rule, that no command creates an
-  override as a side effect.
+- `reference/data-model.md`: that the traveller's form is filled by hand alone; and in the **Set.**
+  rule, that no command creates an override as a side effect.
 - `reference/data-architecture.md` § 1.1: the writer of `travelers/<traveler>.md`.
 - `CLAUDE.md` § *Starting a new trip*, step 6: who may fill in a form.
 

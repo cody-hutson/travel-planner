@@ -6821,7 +6821,7 @@ cat > "$SV_LIMITS" <<'SVLIM'
 2 **A match is always shown by its full saved name**
 2 **The trip carries the name the person gave**
 2 Connecting somebody changes none of them.
-2 **Two travellers on one trip cannot carry one name.**
+2 `skills/trip-new/questions.md` has the rule for two travellers with one name.
 2 Is everyone coming, and is the Sam you named Sam Ortiz?
 2 **Word its yes-or-no questions so that one *yes* answers them all,**
 2 A bare *no* does not say what is wrong, and a bare name answers no yes-or-no question: put the message again, once, and ask what is meant.
@@ -7357,13 +7357,14 @@ nt_walk() {
 nt_kept() {
   cat <<'NTKEPT'
 said=| **Nowhere.** Not the trip's log, and not under another step |
-said=would love, and how far to go | `Would love` * |
-said=to stay away from | `Rather skip` * |
-said=**A place the trip is named after that is not settled is on the list,**
+said=would love, and how far to go, said as a wish: *within three hours* | `Would love` * |
+said=to stay away from, and a limit on how far to go, said with a *no* or a *not* | `Rather skip` * |
+said=**A place the trip is named after that is not settled, or a kind of place where nothing else they said names one, is on the list,**
 said=**The next move, as the last line of all:**
 said=Until you send it, they are only in the trip's log.
 list=**It asks for none of it, and waits for none of it.**
 list=**What somebody needs never goes in this line, or in a note:**
+list=**Two travellers on one trip cannot carry one name,**
 cmd=`skills/trip-new/what-was-said.md` and `skills/trip-new/questions.md`, whole
 cmd=and `/trip-new` with another name for a new trip.
 trip=Start no agent and write nothing until they answer.
@@ -7386,11 +7387,13 @@ nt_keep() {
 nt_order() { LC_ALL=C awk '/^## / { on = ($0 == "## What setup says at the end") } on && match($0, /^[0-9]+\. \*\*[A-Za-z ]+/) { s = substr($0, 1, RLENGTH); gsub(/\*/, "", s); printf "%s; ", s }' "$1"; }
 NT_ORDER='1. What was saved and where; 2. The firm facts; 3. Each thing not kept; 4. The forms; 5. What can wait; 6. The next move; '
 # nt_shown <list file> -> ok, or the first command in its message that holds a value: words in
-# quotation marks, or a number. A person can copy it out and send it, and nobody said it.
+# quotation marks, or a number. A person can copy it out and send it, and nobody said it. The message
+# shows no command today, so what proves that it was read is its own first words.
 nt_shown() {
   LC_ALL=C awk '
-    /^> / { l = $0; while (match(l, /`\/trip[^`]*`/)) { c = substr(l, RSTART + 1, RLENGTH - 2); l = substr(l, RSTART + RLENGTH); n++; if (bad == "" && c ~ /["0-9]/) bad = c } }
-    END { print (n < 1 ? "no command was read" : (bad == "" ? "ok" : bad)) }' "$1"
+    /^> \*\*What can wait\.\*\* / { n++ }
+    /^> / { l = $0; while (match(l, /`\/trip[^`]*`/)) { c = substr(l, RSTART + 1, RLENGTH - 2); l = substr(l, RSTART + RLENGTH); if (bad == "" && c ~ /["0-9]/) bad = c } }
+    END { print (n != 1 ? "the message was not read" : (bad == "" ? "ok" : bad)) }' "$1"
 }
 
 NT_OK=1
@@ -7467,7 +7470,7 @@ else PASS "NT8: the $NT8_N sentences that settle where a thing goes, what may be
 fi
 
 # nt_ctl <edits made> <what the grader said> <what it must say> — counts one control.
-NT_CN=0; NT_CG=0; NT_CBAD=""; NT_CWANT=$((23 + NT8_N))
+NT_CN=0; NT_CG=0; NT_CBAD=""; NT_CWANT=$((24 + NT8_N))
 nt_ctl() {
   NT_CN=$((NT_CN + 1))
   if [ "$1" != 1 ]; then NT_CBAD="$NT_CBAD · control $NT_CN was not planted in its copy (edits: ${1:-none})"
@@ -7528,6 +7531,8 @@ if [ "$NT_OK" -eq 1 ]; then
   nt_ctl "$e" "$(nt_order "$ntm/20.md")" "${NT_ORDER/4. The forms/7. The forms}"
   e="$(sv_mut "$NT_LIST" 'This much is plenty: "12 to 16 June 2027, ' 'This much is plenty: `/trip-record fact "12 to 16 June 2027"`, "' "$ntm/21.md")"
   nt_ctl "$e" "$(nt_shown "$ntm/21.md")" '/trip-record fact "12 to 16 June 2027"'
+  e="$(sv_mut "$NT_LIST" '> **What can wait.** ' '**What can wait.** ' "$ntm/22.md")"
+  nt_ctl "$e" "$(nt_shown "$ntm/22.md")" 'the message was not read'
   # The comparison itself: one letter changed in another trip, and then a list written there.
   nt_home "$ntm/h" lisbon-2027 oslo-2027; NT_B="$(nt_state "$ntm/h" beach-2027)"
   printf -- '---\ntrip: oslo-2028\n---\n' > "$ntm/h/trips/oslo-2027/trip-log.md"
@@ -7538,7 +7543,7 @@ fi
 if [ "$NT_OK" -eq 0 ]; then FAIL "NT7: VERDICT WITHHELD — NT0 did not pass"
 elif [ "$NT_CN" -ne "$NT_CWANT" ]; then FAIL "NT7: $NT_CN controls ran where $NT_CWANT are written, so some arm has none"
 elif [ "$NT_CG" -ne "$NT_CN" ]; then FAIL "NT7: MUST FIRE — $NT_CG of $NT_CN defects read for their own reason$NT_CBAD"
-else PASS "NT7: CONTROL — on copies, each of $NT_CN planted defects is read for its own reason: a reworded sentence; a log line renamed, a look that is not held to the start of a line and a verb that does not declare it; the note's words gone; a line no form has; an extra question, a question and a row gone from the list, one that can wait asked at once, a file that gives none, a row with an empty cell, the limit raised and a blank written as none; the charter's old row, a hand-over that names no trip, one that names another and a destination with no trip; the contract's rule changed; each of the $NT8_N sentences taken out; the last message's parts renumbered; an example given as a command; and one letter, and then a list, in another trip"
+else PASS "NT7: CONTROL — on copies, each of $NT_CN planted defects is read for its own reason: a reworded sentence; a log line renamed, a look that is not held to the start of a line and a verb that does not declare it; the note's words gone; a line no form has; an extra question, a question and a row gone from the list, one that can wait asked at once, a file that gives none, a row with an empty cell, the limit raised and a blank written as none; the charter's old row, a hand-over that names no trip, one that names another and a destination with no trip; the contract's rule changed; each of the $NT8_N sentences taken out; the last message's parts renumbered; an example given as a command, and that message gone; and one letter, and then a list, in another trip"
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════════

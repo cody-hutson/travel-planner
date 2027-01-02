@@ -280,8 +280,8 @@ A person's identity originates outside the engine (limb 1), and the name is *alr
 > **The same-name case is a hard stop at intake, and the intake half now ships.** The rule is that
 > the operator disambiguates the display name, which changes the key, and the engine never mints a
 > suffix: a minted suffix is a surrogate key wearing a natural key's clothes, and it would break the
-> correspondence above. While a trip is being made and somebody is saved, setup settles it before its
-> first write (`skills/trip-new/saved-people.md`). On a trip that exists,
+> correspondence above. While a trip is being made, setup settles it before its
+> first write (`skills/trip-new/questions.md`). On a trip that exists,
 > **`skills/trip-record/SKILL.md` § *profile* is the surface that enforces it**: its collision
 > check computes this key over the stems of `trips/<slug>/travelers/*.md` and
 > runs **before** the file-existence probe that used to decide alone, halting on a key already held
