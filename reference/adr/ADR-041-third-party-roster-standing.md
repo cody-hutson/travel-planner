@@ -1,6 +1,9 @@
 # ADR-041: A third-party member's roster standing — no `## Group` row, and one unnamed place in `Total travelers`
 
-- **Status:** Accepted (2026-09-28)
+- **Status:** Accepted (2026-09-28). **Superseded in part (2027-01-01, Friday)** — the last
+  sentence of Decision 8, and the two residuals about a ride's fare, by
+  [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md): such a fare is divided, and
+  only the shares of the riders the roster does not name go on the `unallocated` line. The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the *Erasure reaches every name, and a third-party member holds one standing*
   milestone — its card on whether a `[THIRD-PARTY]` party member holds a roster row. The operator
@@ -246,7 +249,9 @@ not name, and can lag the model. A count passed down by every dispatcher widens 
    brief's lagging-total flag with no number and no name. A brief with no such clause is carried as
    before. For the cost estimate a line ending in that clause is not a determinable participant set,
    so its `group-total` lands on the `unallocated` line, the refusal path `ADR-018` § 4 already
-   states.
+   states. *(Superseded in part by
+   [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md) Decisions 1 to 5: the last
+   sentence.)*
 9. **`ADR-028` and `ADR-029` stand.** The presence file never carries a `[THIRD-PARTY]` entry, and a
    count of entries is not a value on one; approvers are declared from `Person` cells, which such a
    member does not hold once no roster row names them.
@@ -315,7 +320,9 @@ not name, and can lag the model. A count passed down by every dispatcher widens 
 - **Declared residuals,** routed to a next-release issue: the intake form's *"The trip's Group roster
   holds the full list"* (`templates/traveler-intake.template.md`); the cost estimate's omission of a
   per-person third-party fare; nothing asserting C2 or C3 on an entry the roster does not name; a
-  `+ <n>` line's `group-total` left whole on the `unallocated` line rather than split; the hub's
+  `+ <n>` line's `group-total` left whole on the `unallocated` line rather than split *(this and the
+  per-person fare above: settled by
+  [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md))*; the hub's
   carry rule, exercised by no run in this release; a stated total whose unnamed remainder counts
   someone else in place of such a member, which the table reads as complete; a withdrawal whose
   name the roster spells differently from the entry — where the total equals the floor the

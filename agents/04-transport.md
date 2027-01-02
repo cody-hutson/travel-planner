@@ -338,7 +338,21 @@ writing any of them:
   booked stream.** Say that in one line; do not write an empty block.
 
 Where the party has one origin and nobody states a different arrival, this is
-exactly one stream and the section reads as it always has.
+exactly one stream.
+
+**Where item 7's count is not zero and this run writes an arrival or departure stream,
+write this line once, above the first,** on one origin or several, and end your reply to
+the run that sent you with it:
+
+**For the organizer:** 1 person who won't fill in a form is counted on the rides of
+the group from [the anchor origin's city]. If they travel with that group, there is
+nothing to do. If they come from another city or at another time, those rides are
+planned for one too many, and the ride they need for one too few or not at all: put
+that right yourself when you book.
+
+For more, it opens `2 people who won't fill in a form are`, and its third sentence
+`For each who comes from another city or at another time,`. Name nobody, and no ride
+that may be short: nothing records which.
 
 Run the airport-to-accommodation decision model **per stream**. The model itself is
 unchanged — but `group size` means the size of *that stream*, not the size of the
@@ -445,7 +459,7 @@ Five clauses govern what you write:
    per-person figure; emit `group-total` only where it does not.** The grammar
    admits one `cost:` line per marker, so a stream priced both ways carries the
    per-person basis in the marker and keeps both in the prose. Prefer per-person
-   because it needs no allocation: a `group-total` has to be divided across that
+   because it needs no division: a `group-total` has to be divided across that
    stream's own participant set downstream, and a stream whose set cannot be
    resolved lands on an `unallocated` line rather than being divided by the roster.
 5. **No normalizable value ⇒ `cost: undetermined`.** Write the line and declare the

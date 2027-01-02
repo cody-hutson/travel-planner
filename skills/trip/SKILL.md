@@ -316,6 +316,11 @@ and the model. Every dispatch but the documents step's tells the agent to open n
 file, `people/` record or `outputs/traveler-documents.md`, and no `outputs/validation-report.md`
 that this run did not write.
 
+**What transport says to the organizer.** Where transport's reply ends in a line
+`**For the organizer:**` (`agents/04-transport.md` § *Arrival Transport*), the verb that
+dispatched it shows that line once, as written, in what it says at the end of the run, and
+writes it to no file. It is a report: it asks nothing and stops nothing.
+
 **Derived-state freshness — this file's relations, and which verbs observe them.** The
 contract's last gate is evaluated **after** resolution, never changes `trip.resolution`, and
 no gate may be added that blocks on it. Which relations a consumer evaluates is that

@@ -283,6 +283,7 @@ so each group stays in number order.
 | [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md) | Where a trip's shape is chosen — a step of its own before the plan, settled once four facts are stated | Accepted |
 | [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) | A trip can hold several stays, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 and ADR-022 D2.2 in part | Accepted |
 | [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) | A rebuild keeps a stand-in until the organizer ends it, or the traveller states the same need or a desire of their own | Accepted |
+| [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md) | A shared ride's fare is split over everyone riding, superseding ADR-018 § 4 and ADR-041 Decision 8 in part | Proposed |
 
 ### The published site and the publish path
 
@@ -352,3 +353,4 @@ so each group stays in number order.
 | [ADR-053](ADR-053-a-field-keeps-its-key.md) | A field keeps its key — an authored key on its row of the classification table, its former labels declared beside it, and a test that decides which readers name a field by it | Accepted |
 | [ADR-065](ADR-065-who-saves-a-returned-person-form.md) | Who saves a returned person form — a command, once the organizer says its subject filled it in | Accepted |
 | [ADR-066](ADR-066-when-the-group-and-one-traveller-differ.md) | A plan follows the group for what is shared and each traveller for what is theirs | Accepted |
+| [ADR-072](ADR-072-where-an-unnamed-member-starts.md) | Where an unnamed member starts is not kept, and the organizer is told in one plain line that their seat is a guess | Proposed |

@@ -1,6 +1,9 @@
 # ADR-018: Cost estimation method — the commitment axis, the C13 read edge, and ADR-011's three deferred questions
 
-- **Status:** Accepted (2026-09-11)
+- **Status:** Accepted (2026-09-11). **Superseded in part (2027-01-01, Friday)** — § 4's sentence
+  that a `per-person` figure needs no allocation, as far as a rider the roster does not name, by
+  [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md): that rider's share goes on the
+  unallocated line. The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the estimating slice of the per-traveler cost-estimation milestone — the work
   `reference/adr/ADR-011-per-traveler-cost-estimation.md` opened and handed forward.
@@ -150,7 +153,9 @@ the body.
 stream, and that line **is** the participant set. The prompt says why it must not be read as the
 party: *"Two people landing at 06:00 from Manchester are not a group of six, and pricing them as one
 is the error this section exists to prevent."* For the Venue classes the set is the party the plan
-places at the item. A `per-person` figure needs no allocation at all.
+places at the item. A `per-person` figure needs no allocation at all. *(Superseded in part by
+[ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md) Decision 2, for a rider the
+roster does not name.)*
 
 **The refusal is the load-bearing half.** An undeterminable set is never divided by the roster as a
 default — the same move `venue: unminted` makes, a declared absence rather than a default. Silent
