@@ -81,7 +81,7 @@ In every state that reaches a verb, name the verb and give the **exact command s
 then stop. Take that string's operand signature from the derived **Arguments** column of
 `${CLAUDE_SKILL_DIR}/reference/command-reference.md`, read live at the moment of the hand-off and
 never copied into this file: fill the operands the request already supplied, and render the rest as
-the placeholders that column spells.
+the placeholders that column spells. Where that command is `/trip-new`, add: *"You don't have to say it again: setup shows what you have already said, and saves what it can when you say yes."*
 
 **That path is anchored to the skill directory for the same reason the charter read above is, and
 the reason is not stylistic.** This file's own directory is the engine root, so the reference sits

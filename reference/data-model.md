@@ -20,7 +20,7 @@ The satisfaction layer introduces structured data the original model has no home
 
 ## Storage Homes
 
-Five artifacts make up the satisfaction substrate. Per-traveler source files are **human-authored Layer-1 input**; the three `outputs/` artifacts are **derived** — written by agents, never by hand.
+Five artifacts make up the satisfaction substrate. Per-traveler source files are **human-authored Layer-1 input**, in the traveler's own words whoever saves them; the three `outputs/` artifacts are **derived** — written by agents, never by hand.
 
 | Artifact | Path | Writer | Layer | Rationale |
 |----------|------|--------|-------|-----------|
@@ -332,7 +332,7 @@ The satisfaction layer preserves the system's **one-writer-per-file** convention
 
 | Layer | Tag | Written by | Files |
 |-------|-----|-----------|-------|
-| **Layer 1 — human source** | (untagged human input) | The traveler / planner, by hand | `travelers/<traveler>.md` |
+| **Layer 1 — human source** | (untagged human input) | The traveler / planner, by hand; and `/trip-new` once, as it makes the trip, with what the person typing said and agreed to save | `travelers/<traveler>.md` |
 | **Derived — reconciled** | `[DERIVED]` | The enrichment agent (as reader / reconciler) | `outputs/traveler-model.md`, `outputs/traveler-presence.md` |
 | **Derived — documents** | `[DERIVED]` | The documents step | `outputs/traveler-documents.md` |
 | **Derived — status & metrics** | (derived) | Status: hub (primary writer), enrichment seeds initial `locked` rows, validator reads only · Metrics: hub + validator, **section-owned** (no clobber) | `outputs/event-status.md`, `outputs/satisfaction-metrics.md` |
@@ -933,7 +933,7 @@ Three states share the observable *"the composed source has no library value"*, 
 
 ### The override lifecycle
 
-**Set.** An override is written by a human into the trip's `travelers/<traveler>.md` — a `DEFAULT` label given an answer. No agent authors one and no command creates one as a side effect.
+**Set.** An override is written by a human into the trip's `travelers/<traveler>.md` — a `DEFAULT` label given an answer. No agent authors one and no command creates one as a side effect. Setup writes one for the person typing, from their own words and on their yes, in the file it makes for them (`skills/trip-new/what-was-said.md`).
 
 **Observe.** `K5` selects it and the report carries `DIVERGENT` or `REDUNDANT-OVERRIDE`. **Composition reports; it does not normalise** — removing a redundant line needs the record's pre-edit value, which composition does not hold.
 
@@ -953,7 +953,7 @@ Three states share the observable *"the composed source has no library value"*, 
 
 ```
 templates/traveler-intake.template.md          (the per-traveler intake form)
-        │  copied per traveler, filled by hand
+        │  copied per traveler, filled by hand, or by a command with what the traveler said
         ▼
 trips/[dest-year]/travelers/<traveler>.md       (Layer 1 — human-authored, one file per traveler)
         ├──► documents step ──► outputs/traveler-documents.md  (no planning agent opens it)

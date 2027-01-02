@@ -46,9 +46,9 @@ can see who each option serves and who it doesn't.
 ## Mode Behavior
 
 **IDEATION (no destination set):** This is your mode. Aggregate the group's
-destination leanings and write `outputs/destination-shortlist.md`. This seeds
-the rest of IDEATION — the spokes then produce overview-level output for the
-shortlisted candidates and the hub compares them (existing behavior).
+destination leanings and write `outputs/destination-shortlist.md`. The group
+picks from it. No step researches or compares the places on it: the spokes and
+the hub run only once a destination is recorded.
 
 **IDEATION (destination already set) / DISCOVERY / ENRICHMENT / ITERATION /
 RESEQUENCING:** You are **skipped**. Once a destination is chosen the question

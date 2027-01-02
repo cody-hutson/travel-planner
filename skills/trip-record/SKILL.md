@@ -1183,7 +1183,8 @@ Step 5 follows each, once, after the route's last write.
    something.** The frontmatter limb is free — this route already has the file open — but it is not
    sufficient, and its insufficiency is measured rather than argued: the post-split trip form asks
    no `PERSON`- or `DEFAULT`-class question at all, so the MOVES set is empty **by construction** on
-   every file created from it, and such a file carries no `person:` key until it is linked. On the
+   every file created from it with no line of the lasting form added, and such a file carries no
+   `person:` key until it is linked. Setup's file for the person typing can have such a line. On the
    frontmatter limb alone the naming therefore fires on exactly the population where the verb always
    refuses — the modal file of every trip that has adopted the library — and its precision falls as
    adoption grows. The second limb is `## extract`'s own partition, computed here for its
@@ -2048,6 +2049,13 @@ before it (§ *Removing a row*).
 on another row to this command; inside this command those fields are this verb's, except the ones
 `destination`, `mode` and `group` name. `## Locked Elements` and `## Current Itinerary Status` are
 named to this command on their own row, and they are this verb's too.
+
+**One line may hold several statements, parted by semicolons.** Take each through the three steps below
+on its own, and say at the end where each one went. *One block* is the rule for each statement and not
+for the line. Write every statement that needs no question first, and then ask about the rest, one at a
+time. A statement this verb does not write is named with the command that does, and the others still go
+in. An amount for the whole trip, for everyone or for each, has no labelled line under `## Budget
+Posture`: add it there as the last line, in the person's words, and leave `Overall tier` as it is.
 
 **Three ordered steps, and the first is the one that matters.**
 
@@ -3761,7 +3769,7 @@ unqualified in `reference/adr/ADR-016-reusable-groups.md` § 4, which is the rec
 built from. It is also the denominator half: `## group` names this field **and** the roster as the
 traveler denominator that `agents/00-enrichment.md`'s `PROFILE MISSING` branch and the presence
 file, `outputs/traveler-presence.md`, read, and the headline path of this verb — a new trip whose setup
-connected nobody, where the template ships the field bracketed and **every** member surveys `NEW` —
+made no traveller's file, where the template ships the field bracketed and **every** member surveys `NEW` —
 ends with a populated roster beside a placeholder total. `/trip-new` states in terms why that pairing is not harmless,
 naming three downstream contracts specified as if the number already existed; a verb that populated
 the roster and left the placeholder standing would be the act that hands them the state. **The
@@ -3800,7 +3808,7 @@ the receipt rather than as a second gate.
 
 ### Where a `NEW` member's file comes from
 
-**`NEW` is the headline path, not an edge**, so its source is declared rather than left to be inferred. A trip nobody has begun a profile on, and whose setup connected nobody, holds no traveller file, so on it **every** member surveys `NEW` — which is exactly the case this verb exists to serve.
+**`NEW` is the headline path, not an edge**, so its source is declared rather than left to be inferred. A trip nobody has begun a profile on, and whose setup made no traveller's file, holds none, so on it **every** member surveys `NEW` — which is exactly the case this verb exists to serve.
 
 > **The file is created from `## profile <name>`'s route 2, delegated whole: `Read` `templates/traveler-intake.template.md`, `Write` it to `trips/<slug>/travelers/<file>.md` unmodified.** Nothing is authored, nothing is filled in, and no answer is invented. That route's own sentence — *a file of unfilled placeholders is a legitimate state* — is the warrant, and the enrichment agent's blank-profile branch already handles the result.
 
