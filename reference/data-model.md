@@ -1175,7 +1175,7 @@ Every dimension is exactly one of three types. The type — not a number — is 
 | **covered / not** | Is a specific want met by the plan at all? | `covered` / `not covered` — a boolean presence check. Not a degree, not a percentage. |
 | **balance signal** | Is something distributed or present in healthy measure across the trip? | A plain fact about the plan, counted or copied — see *What each balance row holds* below. It is tracked and never scored, and it is no verdict. |
 
-The split mirrors the needs-vs-desires model: a **need** bounds the solution (so its metric is a hard **pass/fail** gate), and a **desire** is optimized within the bounds (so its baseline metric is **covered / not** — was it met at all — with how evenly it is met read as a **balance signal**). All three are determinable from files the run already holds.
+The split mirrors the needs-vs-desires model: a **need** bounds the solution (so its metric is a hard **pass/fail** gate), and a **desire** is optimized within the bounds (so its baseline metric is **covered / not** — was it met at all — with how evenly it is met read as a **balance signal**). **Covered / not** is determinable from the itinerary, the traveler model, and the per-event status, and the others from files the run already holds.
 
 ### The dimension set
 

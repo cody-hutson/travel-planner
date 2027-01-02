@@ -133,9 +133,8 @@ class and is **out of scope here**, recorded in § *Follow-on build slices*.
 This is the direct answer to ADR-011's third inherited question, and the answer is **yes, at the
 trip**.
 
-`templates/trip-context.template.md` § *Destination Baseline* declares
-`**Currency:** [Name, code, approximate USD rate — rate used for all agent cost estimates]`. That
-clause is already a declared home for a rate, and it says what the rate is for.
+`templates/trip-context.template.md` § *Destination Baseline* declares a `**Currency:**` line, and that
+line carries the rate, one dated rate per home currency. It is already a declared home for a rate.
 
 - The primary total is in **local currency**, one total per distinct ISO 4217 code.
 - A **USD projection** is rendered beside it **only where the trip declares a rate**, naming the rate
@@ -421,3 +420,11 @@ about this commit's corpus, so each reads the tree directly and carries its own 
   inside
 - `examples/data-architecture-demo/README.md` § *Depth* — the fixture rule Decision 11 narrows, and
   the invariant list where the coverage agreement is asserted
+
+## Amendment history
+
+**Amendment (2027-01-02, Saturday) — § *Decision* 3: what the trip template's `**Currency:**` line says is
+read at current state; no decision changes.** The section quoted the line as it stood when the decision
+was taken, when it asked for an approximate USD rate to be used for all agent cost estimates.
+[ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 8 reworded the line, so the quotation
+had no source. The line is a declared home for a rate, as it was, and the decision rests on that.
