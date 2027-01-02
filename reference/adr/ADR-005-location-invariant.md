@@ -1,6 +1,6 @@
 # ADR-005: Location invariant — every itinerary event carries a standard, validator-gated map link
 
-- **Status:** Accepted (2026-07-26). **Superseded in part (2027-01-01, Friday)** — Decision 3, as far as
+- **Status:** Accepted (2026-07-26). **Superseded in part (2027-01-02, Saturday)** — Decision 3, as far as
   it has the validator read an event's card, by
   [ADR-077](ADR-077-the-page-check-reads-the-card.md): the page check
   reads it. The rest stands.
@@ -79,7 +79,7 @@ are unchanged; only the map link is standardized.
 
 The validator builds the event roster and, for every event, confirms it resolves to a link in
 `links-reference.md` and that its card renders that link. An event with no resolvable entry, or a
-card with no rendered map link, is a **Critical** finding. *(Superseded in part (2027-01-01, Friday) by
+card with no rendered map link, is a **Critical** finding. *(Superseded in part (2027-01-02, Saturday) by
 [ADR-077](ADR-077-the-page-check-reads-the-card.md) Decision 1: the validator
 confirms the link alone, and `scripts/check-round-trip.sh` reads the card on the built page.)* Because the validator's contract already
 holds that a Critical must be resolved before an itinerary is finalized, a trip with a missing link
@@ -117,7 +117,7 @@ Critical semantics.
 
 ## Amendment history
 
-**Amendment (2027-01-01, Friday) — the check of a built page is there.** § *Trade-offs* said that it "is
+**Amendment (2027-01-02, Saturday) — the check of a built page is there.** § *Trade-offs* said that it "is
 deferred to the unification slice", and § *References* named the validator alone. The check has shipped as
 `scripts/check-round-trip.sh`, so both name it. This entry covers those two claims and nothing else: who
 reads an event's card is decided in [ADR-077](ADR-077-the-page-check-reads-the-card.md).

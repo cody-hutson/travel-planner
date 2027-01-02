@@ -1,9 +1,9 @@
 # ADR-018: Cost estimation method — the commitment axis, the C13 read edge, and ADR-011's three deferred questions
 
-- **Status:** Accepted (2026-09-11). **Superseded in part (2027-01-01, Friday)** — § 4's sentence
+- **Status:** Accepted (2026-09-11). **Superseded in part (2027-01-02, Saturday)** — § 4's sentence
   that a `per-person` figure needs no allocation, as far as a rider the roster does not name, by
   [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md): that rider's share goes on the
-  unallocated line. The rest stands. **Superseded in part again (2027-01-01, Friday)** — § 7's three
+  unallocated line. The rest stands. **Superseded in part again (2027-01-02, Saturday)** — § 7's three
   sentences that make preload a sum of its own and leave the transit table's journeys out, and § 3's
   date of a rate, by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md). That record also lets
   § 3's projection be in any home currency, and puts a second pair, for journeys, beside § 10's. The

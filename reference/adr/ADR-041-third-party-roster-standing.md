@@ -1,6 +1,6 @@
 # ADR-041: A third-party member's roster standing — no `## Group` row, and one unnamed place in `Total travelers`
 
-- **Status:** Accepted (2026-09-28). **Superseded in part (2027-01-01, Friday)** — the last
+- **Status:** Accepted (2026-09-28). **Superseded in part (2027-01-02, Saturday)** — the last
   sentence of Decision 8, and the two residuals about a ride's fare, by
   [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md): such a fare is divided, and
   only the shares of the riders the roster does not name go on the `unallocated` line. The rest stands.

@@ -1,6 +1,6 @@
 # ADR-001: Dedicated nightlife agent — roster placement, producer/consumer boundary, per-night coverage
 
-- **Status:** Accepted (2026-07-12). **Superseded in part (2027-01-01, Friday)** — the reason a
+- **Status:** Accepted (2026-07-12). **Superseded in part (2027-01-02, Saturday)** — the reason a
   no-nightlife note carries, by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md): the note
   says what the evening has instead. The note itself, and the rest, stand.
 - **Deciders:** repo maintainer
