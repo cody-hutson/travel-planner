@@ -347,6 +347,7 @@ NX_ROWS='G2, a `--trip` that matched nothing or more than one=the same command w
 G3=`/trip-new <slug>`
 G5 or G6, a line that is absent, or a mode that is not recognised=then the same command
 G7, an archived trip=`/trip-decommission reopen --trip <slug>`
+G7, an active trip with no place recorded, at a verb that needs one=`/trip-record destination <place> --trip <slug>`
 G7, any other refusal=`/trip status --trip <slug>`
 A read that did not run, or was refused for something other than its directory=the same command, once more. Say that this may not help.'
 

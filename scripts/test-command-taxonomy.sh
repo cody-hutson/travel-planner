@@ -7345,7 +7345,7 @@ nt_walk() {
       [ "$got" = "$new" ] || { echo "beside $n other, setup hands over $c, which does not reach the new trip: $got"; return; }
       nt_rank "$h" "$got"
     done <<< "$(nt_spans "$hand")"
-    [ "$k" -eq $((3 * n)) ] || { echo "$k commands were handed over, where three places hand one each"; return; }
+    [ "$k" -eq $((4 * n)) ] || { echo "$k commands were handed over, where three places hand four"; return; }
     [ "$(nt_state "$h" "$new")" = "$before" ] || { echo "beside $n other, a file of another trip changed"; return; }
     grep -qx "trip: $new" "$h/trips/$new/outputs/destination-shortlist.md" || { echo "the new trip has no list of its own"; return; }
   done

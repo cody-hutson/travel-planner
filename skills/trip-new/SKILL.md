@@ -218,7 +218,7 @@ Build all nine members, in this order. Where somebody is saved, that file's offe
 | 1 | `trips/<slug>/` | created by member 4's write |
 | 2 | `trips/<slug>/outputs/` | `mkdir -p` |
 | 3 | `trips/<slug>/travelers/` | `mkdir -p` — **the directory only.** A file is made inside it for a connected traveler, after member 9, and for the person typing if they gave answers |
-| 4 | `trips/<slug>/trip-context.md` | `Read` `templates/trip-context.template.md`, then `Write` it with exactly five things filled: the title line, `Current mode`, `Mode notes`, the `## Group` roster, and `- **Total travelers:**` |
+| 4 | `trips/<slug>/trip-context.md` | `Read` `templates/trip-context.template.md`, then `Write` it with exactly six things filled: `trip:`, the title line, `Current mode`, `Mode notes`, the `## Group` roster, and `- **Total travelers:**` |
 | 5 | `trips/<slug>/trip-log.md` | `Write` — the frontmatter fence below, then one initial session entry, dated from the `date` call below |
 | 6 | the mode value | the three-rule ladder under *The starting mode* |
 | 7 | the mode basis | written into `Mode notes` **and** into the log entry |
@@ -330,8 +330,8 @@ The trip already exists. **Nothing is rewritten.**
 4. If `trip-log.md` exists — **leave it.** No setup entry is appended; this is not new-trip setup,
    and session logging is already covered by the existing request types.
 5. Render the traveler-intake hand-off below.
-6. Name `/trip --trip <slug>` for this trip, `/trip-record` for what was said here, not saved,
-   and `/trip-new` with another name for a new trip.
+6. Name `/trip --trip <slug>` for this trip, for what was said here, not saved, the `/trip-record`
+   line that takes it, whole, with `--trip <slug>`, and `/trip-new` with another name for a new trip.
 
 This branch is also the repair path for a trip created before `travelers/` was part of the scaffold.
 
@@ -407,10 +407,10 @@ A later reader should be able to see whether the mode rests on a booking or on a
   skips the Validator — an under-run with nothing announcing it.
 - **DISCOVERY or ENRICHMENT** — the trip is ready for the full pipeline once traveler profiles are
   in, and building the first full plan is the expensive operation, so the profiles are worth having
-  first. **Name `/trip-record destination` here too.** A destination *was* stated and the ownership
-  row above still does not give this command that field — a rule it follows, not an inability — so
-  without that naming the trip sits with `- **Primary destination:**` left bracketed and nothing
-  pointing at the fix.
+  first. **Where a place is settled, name `/trip-record destination` here too.** The ownership row
+  above does not give this command that field — a rule it follows, not an inability — so without
+  that naming the trip sits with `- **Primary destination:**` left bracketed and nothing pointing at
+  the fix.
 
 ## Travelers — count and names
 
@@ -422,7 +422,7 @@ Ask **one** question, after the mode is settled and before member 4's write:
 `skills/trip-new/questions.md` holds every question setup may ask.
 **This command asks at most two questions before it writes anything, and three where
 the last row of that file's first table applies.** Where somebody is saved,
-`skills/trip-new/saved-people.md` words the question. What was said already is shown with it:
+`saved-people.md` words it. What was said already is shown with it:
 `skills/trip-new/what-was-said.md`.
 
 | Input | Disposition | Basis |
@@ -481,7 +481,7 @@ Tell the user all four of these:
 1. **Where a profile goes** — `trips/<slug>/travelers/<name>.md`, with the real resolved slug filled
    in, **one file per person.**
 2. **The four ways to fill one in**, offered in this order:
-   - **Walk through it here** — about two to three minutes for the starred fields.
+   - **Walk through it here** — `/trip-record profile <name>`, about two to three minutes for the starred fields.
    - **Fill it in themselves** — copy `templates/traveler-intake.template.md` to the path above and
      work through it. Where setup has made somebody's file, they fill that one in, because a fresh
      copy over it would drop the link and the answers. Point them at

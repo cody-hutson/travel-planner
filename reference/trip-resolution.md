@@ -72,13 +72,14 @@ The root's value is held in one **operator-config pointer**: a single-line file 
 | Where it stopped | The last line |
 |---|---|
 | G2, a `--trip` that matched nothing or more than one | the same command with a listed member in it, and `/trip-new` for a trip that is not listed, with the sentence the **`0`** branch gives |
-| G3 | `/trip-new <slug>`, which puts back a `trip-context.md` that is gone and changes nothing that is there. Where the file is there and could not be read: make it readable, then the same command |
+| G3 | `/trip-new <slug>`, which puts a **blank** `trip-context.md` there and changes nothing else. Say first to look for the old one, because what it held is not put back. Where the file is there and could not be read: make it readable, then the same command, and not `/trip-new`. Where it is there and holds none of its lines: say which lines to put back, as `templates/trip-context.template.md` has them, then the same command, and not `/trip-new` |
 | G5 or G6, a line that is absent, or a mode that is not recognised | that line, as `templates/trip-context.template.md` has it, to put into the file named, then the same command |
 | G7, an archived trip | `/trip-decommission reopen --trip <slug>` |
+| G7, an active trip with no place recorded, at a verb that needs one | `/trip-record destination <place> --trip <slug>` |
 | G7, any other refusal | `/trip status --trip <slug>`, which lists what the trip can do now |
 | A read that did not run, or was refused for something other than its directory | the same command, once more. Say that this may not help. Where the same words come back, say that they name what stopped it, and that trying again will not help |
 
-Where no `--trip` was typed and the one trip on file was taken, the line before the last says so: it names that trip, and `/trip-new` for a new one.
+Where no `--trip` was typed and the one trip on file was taken, the line just above the last command says so: it names that trip, and `/trip-new` for a new one. **At `/trip ideas`, where that trip is archived or has its place, the last command is `/trip-new`, and not the table's.** The line on the trip that is there stands just above it, with nothing between the two.
 
 **How a command consumes this.** A command file carries the evidence prefix, then a fixed contract header block, then its verb-specific text. The header block's first line is the **citation line**, byte-identical across all five files, and its `data-root-pointer:` line is byte-identical across all five for the same reason: it is the one literal a consumer must hold before it can read anything at all, so it cannot be left to a file the consumer has not yet resolved a way to open:
 
