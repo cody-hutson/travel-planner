@@ -988,7 +988,7 @@ which file was not written and nothing of a cap.
 File: outputs/validation-report.md
 
 **Artifact frontmatter — the first bytes of the file**, above everything below.
-Prepend it; the report body moves not one line.
+Prepend it; the report body moves not one line. Its title is `# Validation Report` on every trip.
 
 ```yaml
 ---
@@ -1034,7 +1034,7 @@ there is no file, so there is no frontmatter. Do not emit YAML into your respons
 | Constraint compliance | | | | |
 | Profile-privacy non-publication (fail-closed) | | | | |
 | Status integrity (protected events + needs-booking) | | | | |
-| Satisfaction metrics (needs-compliance + coverage report) | Kept in its own file | | | |
+| Satisfaction metrics (needs-compliance + coverage report) | Kept in its own file | 0 | 0 | 0 |
 | Bailout completeness | | | | |
 | Location-link completeness (every event has a Maps link) | | | | |
 | Structural integrity | | | | |
@@ -1210,11 +1210,11 @@ Needs-booking vs. status — the booking surfaces must equal the
 > Needs, desires and balance are kept in `outputs/satisfaction-metrics.md`, which is private.
 
 **That line is all the report holds under this heading, on every trip,** and no reply says
-more of them. The check's row in the summary reads `Kept in its own file`, whatever that file
-holds. Repeat no table, row, verdict or count of that file: shown on one trip and held
-back on the next, it would tell. A failed need is still a Critical and a `not covered` anchor
-a Warning, each in its own place. What follows is the shape of that file, whose needs must
-agree with the Constraint Compliance audit above.
+more of them. The check's row in the summary stands as printed, whatever that file holds:
+its counts move only for a finding this report shows. Repeat no table, row, verdict or count
+of that file: shown on one trip and held back on the next, it would tell. A failed need is
+still a Critical and a `not covered` anchor a Warning, each in its own place. What follows is
+the shape of that file, whose needs must agree with the Constraint Compliance audit above.
 
 **Artifact frontmatter — the first bytes of the file**, above the H1. Prepend it;
 the sections below move not one line.

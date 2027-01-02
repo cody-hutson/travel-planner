@@ -22297,7 +22297,8 @@ HOUR-S|+|agents/03-scheduling.md|It keeps the hour of what it replaces
 NO-DAY|+|agents/05-hub-planner.md|[a row per day, then `No day`, always]
 ONE-PRICE|+|agents/05-hub-planner.md|A point value, cents dropped,
 CAP-ACT|+|agents/01-activities.md|a `Budget cap` apart, which only the hub weighs
-STATUS-CELL|+|agents/06-validator.md|(needs-compliance + coverage report) | Kept in its own file
+STATUS-CELL|+|agents/06-validator.md|(needs-compliance + coverage report) | Kept in its own file | 0 | 0 | 0
+REPORT-TITLE|+|agents/06-validator.md|Its title is `# Validation Report` on every trip.
 HUB-WHY|+|agents/05-hub-planner.md|never its tier and never why, a closure or a lost booking included
 WHY-ONLY|+|agents/05-hub-planner.md|Only *Reasons* may say that there was such a reason, and no more.
 WHY-HUB|+|agents/05-hub-planner.md|never why the old one went. That stands in *Reasons* and in no other file or reply
@@ -22353,7 +22354,7 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 66' ]; then PASS "KT2: the 66 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 67' ]; then PASS "KT2: the 67 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''
