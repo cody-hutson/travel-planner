@@ -110,8 +110,9 @@ its source.
    organizer asking for it is the deliberate act.
 5. **What was told in private is never given as a reason.** No file and no reply says that a traveller's
    money, or somebody's changed answer, moved something. On every trip a change is explained by what the
-   new choice gives the day and never by why the old one went, a closure or a lost booking apart. So a
-   change made for a cap reads like any other. Every prompt that reads the model is bound, the research
+   new choice gives the day and never by why the old one went, a lost booking apart. A closed door is not
+   named as the reason either, or a change made for a cap would be the one that gives none. So that change
+   reads like any other. Every prompt that reads the model is bound, the research
    agents included. What the group itself says about money, such as a cheaper hotel it chose, may be said.
 6. **Local journeys enter the estimate.** The transit table gains a column, `Fare`, with no marker and no
    id, as `reference/data-architecture.md` § 4.5 has a cost in a table. Each journey of the plan is

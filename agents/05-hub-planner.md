@@ -226,8 +226,8 @@ elsewhere in this agent.
 - **What a traveler told you in private is never given as a reason.** No file you write
   and no reply names, quotes or hints at a `Budget cap`, a `Dislikes` value or a need
   `trip-context.md` does not state, or says that a traveler's money or changed answer was why
-  something moved. On every trip, wherever this prompt asks why something changed, a closure
-  or a lost booking apart, write what the new choice gives the day, never why the old one went.
+  something moved. On every trip, wherever this prompt asks why something changed, write what
+  the new choice gives the day, never why the old one went, a lost booking apart.
 - **A place you put in for another keeps its price tier,** as `reference/data-model.md` → "A
   replacement keeps the price tier of what it replaces" says, unless a need comes first. Where
   this run looked places up for the slot, take the first in that section that fits the day and
@@ -1405,7 +1405,7 @@ If any constraint is stretched, explain why and what the mitigation is.]
 
 **Spoke Deviations**
 [Any place where the hub deviated from a spoke recommendation — what changed and
-which agent it came from, with a reason where one may be given. A place put in for one
+which agent it came from, with what the new choice gives the day. A place put in for one
 the plan on file held is none: the version log has it. Omit if no deviations.]
 
 [If group split day — the computed side-bar (see Group split tracks). Omit when
