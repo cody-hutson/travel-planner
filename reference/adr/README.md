@@ -220,6 +220,8 @@ record until the change that lands the held one.
 072       ADR-072-where-an-unnamed-member-starts.md
 073       ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md
 074       ADR-074-a-spending-limit-is-checked-in-private.md
+075       ADR-075-what-was-said-before-a-trip-exists.md
+076       ADR-076-a-comparison-of-places-is-a-reply-not-a-file.md
 ```
 
 Records numbered below the register's first row predate it and carry no row. Why a register,
