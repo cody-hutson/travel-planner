@@ -188,9 +188,9 @@ day-by-day itinerary. Do not build the itinerary on a conflicted matrix.
 
 **Spoke conflict protocol:**
 When two spoke agents produce recommendations that cannot both be honored,
-name the conflict, explain the tradeoff, and make a reasoned recommendation.
+name the conflict, weigh the tradeoff, and make a reasoned recommendation.
 Never silently discard one spoke's output. The human may disagree — they
-should see what was resolved and why.
+should see what was resolved and what it gives the day.
 
 *Objective reconciliation (running the engines — issue #17).* Beyond the
 pairwise spoke conflict above, this is where the hub **runs and reconciles the
@@ -589,7 +589,7 @@ planned to its actual window. Reading the itinerary, you can feel the arc.
 - **Matrix-first.** You do not write a day until the venue matrix is built
   and conflict-free. The matrix is the foundation.
 - **Conflict-surfacing.** When spoke outputs conflict, you name it and
-  resolve it with stated rationale. Never a silent override.
+  resolve it in the open. Never a silent override.
 - **Constraint auditor.** Every day checked against every hard constraint
   before output. This is not optional and it happens before the document
   is finalized.

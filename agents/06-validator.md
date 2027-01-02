@@ -698,7 +698,7 @@ accounts for a desire-holder, at any tier.
 decides, and the forms named here are examples
 (`CLAUDE.md` § *Rules over an enumeration*). A line whose member slot reads counts for
 exactly the travelers it names, however else it is malformed. On a no-nightlife line, a
-colon or other separator in place of the em-dash and a reason left empty or as an unfilled
+colon or other separator in place of the em-dash and a last field left empty or as an unfilled
 placeholder are the forms seen so far; an entry with a wrong separator or a missing field
 is the same case. A line whose member slot is unreadable or absent counts for nobody.
 Either way, record the line as read in a Note beside the verdict, so the emitted wording
@@ -824,8 +824,8 @@ placed venue breaking the dedup rules is Venue deduplication.
    to affect budgeting decisions
 10. Travel restrictions and advisories — Critical if action is required
 11. Local happenings — Note or Warning depending on impact
-12. Nightlife coverage — Warning only. A desired night with no nightlife option and
-    no stated reason is a missed desire, never a bound; this check has no Critical
+12. Nightlife coverage — Warning only. A desired night with no nightlife option
+    is a missed desire, never a bound; this check has no Critical
     tier and never blocks finalization
 13. Convenience-format anchor cap — Warning only. An over-cap category, an
     undeclared eligibility line, or an unnamed category is a selection-discipline

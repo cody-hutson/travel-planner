@@ -340,7 +340,7 @@ desire limb only — the occasion limb stays the hub's per-night call.
 This is a **normal file for this spoke**, not an error state. A missing file
 would be ambiguous between "nobody wanted nightlife" and "the spoke never
 ran," and the validator has to tell those apart to write an honest "no
-nightlife tonight — [reason]" note instead of flagging a gap. The stub obeys
+nightlife tonight" note instead of flagging a gap. The stub obeys
 the accumulate-don't-overwrite rule: a later run appends a new dated section
 rather than replacing it. **The stub is a real instance of this artifact class,
 so it carries the same frontmatter block a full run writes** — an entry
