@@ -146,7 +146,7 @@ several statements. Each is taken through these rows in order, and the first tha
 |---|---|
 | A need, of anybody: the speaker, a named person or somebody not named | Saved nowhere by setup, the log included, and not listed under anything else. Setup says so and gives the line that takes it for this trip: `/trip-record travelers`, or `/trip-record person` for somebody who may fill in no form |
 | A wish or a dislike of somebody else's, named or not, whatever verb it uses | Saved nowhere by setup. It says so and names a command that can take it, such as `/trip-record travelers` |
-| Days, money or plans of the speaker alone | The speaker's own trip form |
+| Whole days (not hours), money or plans of the speaker alone | The speaker's own trip form |
 | A firm fact | One line of its own in the first entry of the trip's log, which opens *Said before the trip was made:*. Setup also gives one filled-in `/trip-record fact` line that puts all of them in the trip's file |
 | Any other answer of the speaker's own, with a line setup fills | That line, in the speaker's own trip form |
 | Anything else that counts | A line of its own in the same entry, and setup says that no answer holds it yet |

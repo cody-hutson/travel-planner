@@ -32,7 +32,7 @@ One sentence can say several things. Take them one at a time through these steps
 |---|---|---|
 | 1 | **A need, of anybody.** What somebody's health, body, diet, faith or care requires: an allergy, what they never eat, trouble with stairs, a pregnancy. So is a limit on what one of them can spend: *I can't go over 500*. It makes no difference whose it is, or whether they are named | **Nowhere.** Not the trip's log, and not under another step |
 | 2 | **A wish or a dislike of somebody else's,** named or not: *Lena would love hiking*, *the kids need a pool*, *he hates flying* | **Nowhere** |
-| 3 | **Days, money or plans of the speaker alone:** *I can't do the first week of June*, *about 500 for me* | The speaker's own answers for this trip |
+| 3 | **Whole days (not hours), money or plans of the speaker alone:** *I can't do the first week of June*, *about 500 for me* | The speaker's own answers for this trip |
 | 4 | **A firm fact.** Days of the trip, or of *we*. An amount for everyone, or for each, also where it is said as a limit. A thing said to be chosen or booked. A fact about somebody that is no need and no wish: *one of us has to work that day*, *Jonas has to work on the 14th* | The trip's log, and one line to send |
 | 5 | **Any other answer of the speaker's own** with a line in the table below. A wish of *we* is the speaker's alone: *we'd all love the sea* | The speaker's own answers for this trip |
 | 6 | Anything else | The trip's log |

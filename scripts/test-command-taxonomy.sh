@@ -7434,6 +7434,7 @@ rec=name **`/trip-record mode ENRICHMENT --trip <slug>`** where travel or a plac
 rec=Where nothing said settles it, give both lines, each with its case, and choose neither.
 rec=Where an amount for the same thing stands there already, replace it as **Write shapes** below has it for a value that becomes a different one, with the old one shown first; an amount for each is not the same thing as one for everybody, and both stand.
 rec=Not named either while the mode is `IDEATION` and no place is recorded, because `/trip ideas` refuses a trip in `ENRICHMENT`; § `destination` names it once a place is picked
+agent=Write `outputs/destination-shortlist.md`, tagged `[DERIVED]`
 agent=Write it in the folder of the trip you were started for, and in no other.
 agent=switch to **DISCOVERY** mode, or to **ENRICHMENT** mode where travel or a place to stay is booked
 adr=or a limit on what one person can spend (`ADR-066` § 3);

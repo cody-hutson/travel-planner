@@ -22,7 +22,7 @@ warm by the sea, a week"* sent you to `/trip-new`, which asked again, and the fi
   the places ranked first. After the pick you are handed the start that plans around what is booked.
 - **`/trip ideas` says which trip the list is for.** With one trip on file it still takes that one, and names
   `/trip-new` for a new one. Nearly every stop on the way to a list now ends with the next thing to type. Two don't
-  yet: a data folder that can't be read, and a mistyped verb.
+  yet: a data folder that isn't set up or can't be read, and a mistyped verb.
 - **Before a first plan, the planner shows what you said that is not in the trip yet, and waits** for you to send
   the line or to say that it can go on without. On a trip that is still an idea and has a place recorded, it asks
   again each time until you send the line. A run that nobody can answer makes no plan until then.
