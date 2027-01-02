@@ -22285,16 +22285,20 @@ NIGHT|+|agents/07-nightlife.md|"A replacement keeps the price tier of what it re
 NIGHT-LINE|+|agents/07-nightlife.md|`**Price against the slot:**` line
 HUB|+|agents/05-hub-planner.md|**A place you put in for another keeps its price tier,**
 HUB-WHY|+|agents/05-hub-planner.md|never why, a closure or a lost booking included
+NAMED|+|agents/05-hub-planner.md|Where the organizer named a place and you left it out, your reply says so, and no more.
 RIDE|+|agents/05-hub-planner.md|never how a journey is made
 DAYLINE|+|agents/05-hub-planner.md|names no traveler, no need and no money
 BOOK-H|+|agents/05-hub-planner.md|else its row's under *Advance Booking Priorities* in `outputs/scheduling-framework.md`
 VAL|+|agents/06-validator.md|in `outputs/food-list.md`, `outputs/activities-list.md` and `outputs/nightlife-list.md`. The section stays
 VAL-WHY|+|agents/06-validator.md|give no reason and ask for none
+VAL-ALT|+|agents/06-validator.md|the plan now has on no day,** *Alternatives* not counted, where another has taken its slot
+VAL-PAST|+|agents/06-validator.md|to or from a stop this run placed or moved, or past one it took out, has a row
 VAL-FIRST|+|agents/06-validator.md|**The new place stands first in a replacement section whose line names the old place.**
 VAL-HOME|+|agents/06-validator.md|first in your needs section of `outputs/satisfaction-metrics.md`, and nowhere else. No finding, no count and no reply says that there is one.
 SHUT|+|agents/06-validator.md|the resolution path is `/trip replan`, naming the place and the day
 LINK|+|agents/06-validator.md|`scripts/check-round-trip.sh` reads the links on the cards once a site is built
 SENT|+|skills/trip/SKILL.md|the research agent of that kind, then transport
+TOLD|+|skills/trip/SKILL.md|and the hub are told the sections it wrote and any place named
 KIND|+|skills/trip/SKILL.md|food for *Food Anchors* or any other meal, nightlife for *Nightlife*, activities for any other
 FALLS|+|skills/trip/SKILL.md|A place that falls out leaves its slot to fill, unless the operator drops it and asks for nothing, or wants it empty.
 NOROW-V|+|skills/trip/SKILL.md|Where scheduling's line `**Journeys with no row:**` names one, transport runs once more, before the hub,
@@ -22321,7 +22325,7 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 36' ]; then PASS "KT2: the 36 sentences on tiers, legs, bookings and links stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 40' ]; then PASS "KT2: the 40 sentences on tiers, legs, bookings and links stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''

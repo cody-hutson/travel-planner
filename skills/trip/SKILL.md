@@ -920,8 +920,8 @@ for *Nightlife*, activities for any other. That agent runs ahead of transport. I
 slot, the date it has after this change, the place that goes, and any place the operator named.
 Transport and scheduling, where they run, and the hub are told the sections it wrote and any place
 named. All take their `ITERATION` branch, whatever the trip's mode. Where one refuses, the run stops
-there, and the plan on file and a written mode stand. Where the hub replies that it took another than
-the one named, the run's end says so, and no more. A place that falls out leaves its slot to fill,
+there, and the plan on file and a written mode stand. Where the hub replies that it left out the one
+named, the run's end says so, and no more. A place that falls out leaves its slot to fill,
 unless the operator drops it and asks for nothing, or wants it empty. A place added to an empty slot is
 no substitution.
 
