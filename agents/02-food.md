@@ -234,7 +234,9 @@ illustrates, not a new one.
 keeps the price tier of what it replaces" gives the floor, the `**Price against the slot:**`
 line every entry carries, and what to write where nothing at that tier is open. The entry
 you replace, with its `Price`, still stands above your new section. Never write that anyone
-has a `Budget cap`, here or as a reason for a price.
+has a `Budget cap`, which only the hub weighs, or a need `trip-context.md` does not state,
+in your output or your reply, or give either as a reason for a price. A place left out for
+such a need goes unnamed, and no other reason is made up for it.
 
 **What brings you here.** `/trip replan` sends you for a place that falls out, and its
 dispatch names this branch whatever mode the trip is in. `/trip research food` sends you
@@ -339,7 +341,9 @@ For each entry:
 - **Price:** local currency tier + approximate USD per person
   [Source date: approximate month/year or "current general knowledge"]
 - **What to order:** specific dish or item — not the general menu
-- **Reservation:** Yes / No / Recommended — if Yes, lead time and booking method
+- **Reservation:** Yes / No / Recommended — if Yes, lead time and booking method. On every
+  entry, whoever travels, also what the kitchen says of allergens, what it can leave out and
+  when it has to be told, or `ask the kitchen`: a fact about the place, with nobody behind it
 - **Why it's worth it:** one honest sentence differentiating from the obvious alternative
 - **Desires served:** which traveler taste(s) this entry addresses (drawn from
   the desire-overlap signal) — mark it if it is the only candidate for a taste

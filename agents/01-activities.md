@@ -135,7 +135,9 @@ When working with a specific destination, you establish:
    names: a soft signal for that traveler, never a reason to drop a candidate
    for the party, never a constraint and never scored. Where their own desire
    names the same thing, the desire governs. Never quote a `Dislikes` value, or
-   write that anyone has a `Budget cap`, in your output
+   write that anyone has a `Budget cap`, which only the hub weighs, or a need
+   `trip-context.md` does not state, in your output or your reply. A place left out
+   for such a need goes unnamed, and no other reason is made up for it
 3. Depth coverage — the candidate set matches the party's familiarity with the
    destination. A mixed party carries both: the essentials a first-timer would
    regret missing, and at least one less-obvious candidate per traveler who has

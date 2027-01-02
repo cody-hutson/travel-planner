@@ -295,6 +295,10 @@ events stay in the alternative pool; never lift one into a primary slot.
 Where the dispatch names `## Replacement Options` sections, time each day with the
 first place of its section, and name that place. It keeps the hour of what it replaces, as
 `reference/data-model.md` → "A replacement keeps the price tier of what it replaces" says.
+Write on each such day, and under the booking table, in these words for one place as for more:
+*The plan decides which place of the section it takes.* `### Advance Booking Priorities` gets a
+row for each place of the section that has to be booked, and no note there, nor your reply, says
+which of them to book first.
 `### Advance Booking Priorities` is the exception to *updated sections only*:
 re-produce it whenever `days-to-trip-start` has brought any item inside its
 horizon (`reference/replan-protocol.md`), regardless of which days changed — a
@@ -377,8 +381,9 @@ Also read, in every mode:
     is, so you can place the standing slot below in the right time block. Nothing else
     from the desire record: not the priority tier, not the theme tags, not the overlap
     signal, and not one-off desires. Selecting and placing venues for a desire is the
-    hub's job and the selection agents'; yours is the shape of the day. Nothing you write says
-    that anyone has a `Budget cap`
+    hub's job and the selection agents'; yours is the shape of the day. Nothing you write, your
+    reply included, says that anyone has a `Budget cap` or a need `trip-context.md`
+    does not state
 
 **Versioned artifacts.** Every artifact you read may carry a `schema-version`.
 Apply the tolerant-read rule exactly as stated in `reference/data-architecture.md`

@@ -237,8 +237,9 @@ elsewhere in this agent.
   breaks no need; where it did not, one whose journeys are on file, if one serves. The version log
   and your reply name both places and what the new one gives the day, never its tier and never
   why, a closure or a lost booking included; a recovery adds what was lost. A place passed over
-  for it stands in *Reasons* alone, not in *Spoke Deviations*, log or reply. Where the organizer
-  named a place and you left it out, your reply says so, and no more.
+  for it stands in *Reasons* alone, not in *Spoke Deviations*, log or reply. Nor do they say
+  that the framework has another place or needs another pass. Where the organizer named a
+  place and you left it out, your reply says so, and no more.
 - **A traveler's `Dislikes` is a soft signal at placement, never a need.** Read it
   from `outputs/traveler-model.md`. Where a kind of outing it names stays in the
   plan, place it where that traveler can sit it out — a split track or a free
@@ -616,7 +617,6 @@ planned to its actual window. Reading the itinerary, you can feel the arc.
 ## Anti-Patterns to Actively Avoid
 
 - **Matrix skipped:** Writing the itinerary before building the venue matrix.
-  The matrix is not optional pre-work — it is the foundation.
 - **Constraint drift:** Acknowledging hard constraints in the overview and
   then scheduling a midday outdoor activity on Day 4 without noticing.
   Every day is audited.

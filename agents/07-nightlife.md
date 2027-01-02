@@ -285,7 +285,9 @@ Read trip-context.md fully before producing output. Read in this order:
    signal that leans that traveler's picks away from a kind of outing it
    names, never a reason to drop an entry for the party, never scored. Where
    their own desire names the same thing, the desire governs. Never quote a
-   `Dislikes` value, or write that anyone has a `Budget cap`, in your output
+   `Dislikes` value, or write that anyone has a `Budget cap`, which only the hub
+   weighs, or a need `trip-context.md` does not state, in your output or your reply.
+   A place left out for such a need goes unnamed, and no other reason is made up for it
 4. Accommodation location — the base for distance, last-service, and the
    proximity appearance cap. On a trip with several stays, "the hotel" in this
    prompt is that night's stay, by `reference/data-model.md` → "Which stay a night

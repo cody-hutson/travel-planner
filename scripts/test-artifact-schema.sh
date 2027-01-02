@@ -22346,6 +22346,15 @@ NO-COPY-V|+|agents/06-validator.md|Copy no private file anywhere, not even to co
 WHY-WENT|+|agents/06-validator.md|Never say why an event went, a lost booking included.
 GAVE-WAY|+|reference/data-model.md|Where *Reasons* says `see Budget caps` for a place that gave way, *Why* names that place and its day, in the row of each cap that would not be kept with it, and gives the figure with it in,
 WHY-LOG|+|CLAUDE.md|Log no reason why a run changed or left out anything.
+WHY-ACT|+|agents/01-activities.md|or a need `trip-context.md` does not state, in your output or your reply. A place left out for such a need goes unnamed, and no other reason is made up for it
+WHY-NIGHT|+|agents/07-nightlife.md|or a need `trip-context.md` does not state, in your output or your reply. A place left out for such a need goes unnamed, and no other reason is made up for it
+WHY-FOOD|+|agents/02-food.md|or a need `trip-context.md` does not state, in your output or your reply, or give either as a reason for a price. A place left out for such a need goes unnamed, and no other reason is made up for it.
+WHY-SCHED|+|agents/03-scheduling.md|Nothing you write, your reply included, says that anyone has a `Budget cap` or a need `trip-context.md` does not state
+DECIDES|+|agents/03-scheduling.md|*The plan decides which place of the section it takes.*
+BOOK-EACH|+|agents/03-scheduling.md|gets a row for each place of the section that has to be booked, and no note there, nor your reply, says which of them to book first.
+FRAMEWORK|+|agents/05-hub-planner.md|Nor do they say that the framework has another place or needs another pass.
+KITCHEN|+|agents/02-food.md|On every entry, whoever travels, also what the kitchen says of allergens
+LOWER|+|reference/data-model.md|in words that hold whatever the cause: "nothing at the old tier fits that slot"
 CARD|-|agents/06-validator.md|Rendered on card
 OLD-FOOD|-|agents/02-food.md|do not dispatch this agent
 OLD-ACT|-|agents/06-validator.md|An activity entry carries no price field
@@ -22363,7 +22372,7 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 76' ]; then PASS "KT2: the 76 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 85' ]; then PASS "KT2: the 85 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''
