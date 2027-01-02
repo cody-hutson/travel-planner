@@ -629,10 +629,10 @@ into a per-traveler file or computed in this reconciliation.
 
 ### Where the source files come from
 
-Each `travelers/<traveler>.md` is filled by hand from the intake form at
-`templates/traveler-intake.template.md` — one copy per traveler, edited on the
-traveler's own time. **The intake is two forms now, and the sections you reconcile to
-are split across them.** The trip form carries the per-trip questions, and its
+Each `travelers/<traveler>.md` is a copy of the intake form at
+`templates/traveler-intake.template.md`, one per traveler, filled by hand, or by a
+command with what the traveler said. **The intake is two forms now, and the sections
+you reconcile to are split across them.** The trip form carries the per-trip questions, and its
 **Desires** map to the desire shape (priority tier — anchor / wish / nice-to-have —
 plus an optional recurrence of one-off or daily, and optional theme tags). The
 durable form at `templates/person-intake.template.md` carries the cross-trip ones,

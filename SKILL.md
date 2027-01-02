@@ -55,7 +55,7 @@ state's row says to render.
 | **RESOLVED** | the request reaches exactly one option | name that option, and the exact command string to type | the typed hand-off |
 | **CHOICE** | the request reaches two or more options, **and they are exactly the members of an authored `AMBIGUOUS:` row** | that row's members as the options, with that row's **own committed distinction** between them | a choice, never an execution |
 | **NARROW** | the request reaches two or more options and they are **not** the members of an authored row | **one** question, built from the candidate rows' own Signal cells — then begin again with the answer | a question |
-| **UNREACHED** | the request reaches no option at all | say plainly that the request reached no verb, name this surface, and stop | a statement |
+| **UNREACHED** | the request reaches no option at all | say plainly that the request reached no verb, name this surface, ask for it in other words, with one row's own example to show how, and stop | a statement, and what to say next |
 
 **An option is a member of the row's set, and a member is not always a command.** Usually it is: a
 command written in backticks, which the reader types. It may instead be a declared exclusion — the
@@ -81,7 +81,7 @@ In every state that reaches a verb, name the verb and give the **exact command s
 then stop. Take that string's operand signature from the derived **Arguments** column of
 `${CLAUDE_SKILL_DIR}/reference/command-reference.md`, read live at the moment of the hand-off and
 never copied into this file: fill the operands the request already supplied, and render the rest as
-the placeholders that column spells.
+the placeholders that column spells. Where that command is `/trip-new`, add: *"You don't have to say it again: setup shows what you have already said, and saves what it can when you say yes."* Where the person has named no place, give it without its placeholder: setup asks for a name.
 
 **That path is anchored to the skill directory for the same reason the charter read above is, and
 the reason is not stylistic.** This file's own directory is the engine root, so the reference sits

@@ -58,7 +58,7 @@ row of the enumeration below. `W` = the single writer · `L` = lifecycle class (
 |---|---|---|---|---|---|---|
 | 1 | `trip-context.md` | **block-owned** (`CLAUDE.md` § *Write ownership*) | `persist-mutable` | `human` | `bound` | Trip, Constraint, Logistics, Origin |
 | 2 | `trip-log.md` | operator, via `/trip-record log` | `accumulate-append` | `human` | `internal` | — (narrative register, § 1.4) |
-| 3 | `travelers/<traveler>.md` | human (the traveler) | `persist-mutable` | `human` | `internal` | Traveler, Need, Desire |
+| 3 | `travelers/<traveler>.md` | human (the traveler); `/trip-new` once, with what the person typing agreed to save | `persist-mutable` | `human` | `internal` | Traveler, Need, Desire |
 | 4 | `outputs/destination-shortlist.md` | destination-ideation | `rebuilt-each-synthesis` | `derived` | `bound` | Destination candidate |
 | 5 | `outputs/activities-list.md` | activities | `accumulate-append` | `researched` | `internal` | Venue, Candidate |
 | 6 | `outputs/food-list.md` | food | `accumulate-append` | `researched` | `internal` | Venue, Candidate |
@@ -280,8 +280,8 @@ A person's identity originates outside the engine (limb 1), and the name is *alr
 > **The same-name case is a hard stop at intake, and the intake half now ships.** The rule is that
 > the operator disambiguates the display name, which changes the key, and the engine never mints a
 > suffix: a minted suffix is a surrogate key wearing a natural key's clothes, and it would break the
-> correspondence above. While a trip is being made and somebody is saved, setup settles it before its
-> first write (`skills/trip-new/saved-people.md`). On a trip that exists,
+> correspondence above. While a trip is being made, setup settles it before its
+> first write (`skills/trip-new/questions.md`). On a trip that exists,
 > **`skills/trip-record/SKILL.md` § *profile* is the surface that enforces it**: its collision
 > check computes this key over the stems of `trips/<slug>/travelers/*.md` and
 > runs **before** the file-existence probe that used to decide alone, halting on a key already held
@@ -1238,13 +1238,13 @@ regenerates it. Partitioning the 27 in-model classes by § 6 membership:
 place — and it does not join the third.** It is `persist-mutable` with a real emitting writer: the
 creation verb writes its frontmatter block at creation, so there is a next write for an upgrade to
 ride. The third row's members are *the two human-authored `persist-mutable` classes*, excepted because
-an upgrade pass would be **an agent write to a file whose whole declaration is that no agent writes
-it** — an argument that does not reach a class whose own commands already write it. **The third row's
+an upgrade pass would **rewrite a person's own words about themselves to satisfy a schema** — an
+argument that does not reach a class that holds none. **The third row's
 label and membership are unchanged, and so is the fourth.** **C25 and C26 join the second row on
 C23's ground:** each is `persist-mutable`, `/trip-record` writes its frontmatter block when it creates
 the file, and neither is human-authored, so the third row's argument does not reach them. **C22 lands in the third row, and AC5 puts
 it there rather than a preference.** An upgrade pass that rewrote a person record to add a required field
-would be an **agent write to a file whose whole declaration is that no agent writes it**, which is C3's
+would do the same, in a file **no agent writes a value into** (`reference/schemas/person-record.md`), which is C3's
 argument reaching one entity further out. Guarantee 1 discharges the requirement for both: version 0 is
 permanently valid, so neither file ever needs upgrading. **C21 lands in the first row and adds nothing to
 the residue, and its position is C18's rather than C1's.** It is `rebuilt-each-synthesis`, so on the
@@ -1269,8 +1269,8 @@ is one § 6 records.
 
 **Why C3 and C22 are never upgraded, and why that still satisfies the requirement.**
 `travelers/<traveler>.md` is human-authored Layer 1 — the traveler's own words.
-`agents/00-enrichment.md` § *Second Role* states the boundary in terms: the engine does not write
-those files and does not edit a traveler's desires. An upgrade pass that rewrote a person's own file
+`agents/00-enrichment.md` § *Second Role* states that boundary for the agent that reconciles their
+answers: it does not write those files and does not edit a traveler's desires. An upgrade pass that rewrote a person's own file
 to add a frontmatter fence would breach the engine's most explicit ownership boundary to satisfy a
 convenience. **`people/<person>.md` is the same argument at cross-trip scope, and it is stronger
 there** — the person record's own governing rule is that **no agent writes a value into it**, and an

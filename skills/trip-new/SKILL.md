@@ -125,8 +125,9 @@ hyphenated — `lisbon-2027`, `tokyo-2026`. It is the trip's folder name.
 
 - If the user passed a positional argument, that is the proposed slug.
 - If they did not, and the conversation has settled a destination and a year, propose that.
-- **If neither, ask for it.** Never invent a slug, and never create a directory under a placeholder
-  name.
+- **If neither, ask:** *"What shall I call this trip? A place and a year, like `lisbon-2027`, or an
+  idea and a year, like `beach-2027`. If it's a place, is it settled?"* Never invent a slug, and never
+  create a directory under a placeholder name.
 
 **2. Check its shape. Four conjuncts, and all four must hold.** The slug is valid only if it is
 **non-empty**; **and every** character is a letter, a digit, `.`, `_` or `-`; **and the first**
@@ -196,11 +197,10 @@ that does not exist yet; and, **only where the first listing names a record**,
 opened — `<store-root>/people/psn-<token>.md` and `<store-root>/groups/grp-<token>.md`, **each from
 its first line to its title line and no further**, with the `## Members` ids of a group the person
 names or picks, and, once they approve a connection, `templates/traveler-intake.template.md`, the
-form a connected traveler's file is copied from. It reads **no existing trip file**: the trip
-population is carried by the block above, and on this branch no trip directory exists to read. In
-particular it does not read `trip-context.md` or `trip-log.md` — this branch is what creates them,
-and a read of either here would be a read of a file this command had just written. Dispatches no
-agent.
+form a traveler's file is made from, which is read as well for the person typing. Always,
+`skills/trip-new/what-was-said.md` and `skills/trip-new/questions.md`, whole, before this section asks
+anything. It reads **no existing trip file**: the trip population is carried by the block above, and
+on this branch no trip directory exists to read. Dispatches no agent.
 
 **First, see whether anybody is saved.** Take the two store listings side by side before this section
 asks anything.
@@ -217,8 +217,8 @@ Build all nine members, in this order. Where somebody is saved, that file's offe
 |---|---|---|
 | 1 | `trips/<slug>/` | created by member 4's write |
 | 2 | `trips/<slug>/outputs/` | `mkdir -p` |
-| 3 | `trips/<slug>/travelers/` | `mkdir -p` — **the directory only.** A file is made inside it for a connected traveler alone, after member 9 |
-| 4 | `trips/<slug>/trip-context.md` | `Read` `templates/trip-context.template.md`, then `Write` it with exactly five things filled: the title line, `Current mode`, `Mode notes`, the `## Group` roster, and `- **Total travelers:**` |
+| 3 | `trips/<slug>/travelers/` | `mkdir -p` — **the directory only.** A file is made inside it for a connected traveler, after member 9, and for the person typing if they gave answers |
+| 4 | `trips/<slug>/trip-context.md` | `Read` `templates/trip-context.template.md`, then `Write` it with exactly six things filled: `trip:`, the title line, `Current mode`, `Mode notes`, the `## Group` roster, and `- **Total travelers:**` |
 | 5 | `trips/<slug>/trip-log.md` | `Write` — the frontmatter fence below, then one initial session entry, dated from the `date` call below |
 | 6 | the mode value | the three-rule ladder under *The starting mode* |
 | 7 | the mode basis | written into `Mode notes` **and** into the log entry |
@@ -279,6 +279,7 @@ publish: internal
 - <the mode considered and not taken, and why — omit this line if nothing was in contention>
 **Next steps:** <the mode-consequent next move, plus traveler intake>
 **Open questions:** <any unresolved conflict — omit if none>
+<the lines `what-was-said.md` § *What is written* gives — omit if none>
 ```
 
 Use the bare `YYYY-MM-DD` form exactly as the `date +%F` call returned it.
@@ -329,7 +330,8 @@ The trip already exists. **Nothing is rewritten.**
 4. If `trip-log.md` exists — **leave it.** No setup entry is appended; this is not new-trip setup,
    and session logging is already covered by the existing request types.
 5. Render the traveler-intake hand-off below.
-6. Name `/trip` for orientation on the trip as it stands.
+6. Name `/trip --trip <slug>` for this trip, `/trip-record profile <name>` for a wish said here, `fact`
+   for a fact, `travelers` for a need, and `/trip-new` with another name for a new trip.
 
 This branch is also the repair path for a trip created before `travelers/` was part of the scaffold.
 
@@ -359,8 +361,7 @@ This command owns the mode **only at creation.** Any later change goes through `
   DISCOVERY. Rule 2 needs its own affirmative destination statement.
 - **The slug proposes; the user confirms.** `/trip-new lisbon-2027` names Lisbon. That alone does
   **not** reach rule 2 — someone still weighing Lisbon against Porto types a slug anyway, because the
-  folder needs a name. Ask once: *"Is Lisbon settled, or still one of the options?"* One question,
-  not a questionnaire.
+  folder needs a name. Ask once: *"Is Lisbon settled, or still one of the options?"*
 
 ### When the evidence is thin, and when it conflicts
 
@@ -375,7 +376,7 @@ edit, whereas a wrongly-promoted ENRICHMENT tells every agent to plan around anc
 contradicts it, as in *"flights are booked but we might switch to Porto."* It is never resolved
 silently.
 
-1. Ask exactly one question, naming both candidate modes **and what each one means**: DISCOVERY runs
+1. Where `questions.md` asks, ask once, naming both modes **and what each one means**: DISCOVERY runs
    the full pipeline with all agents; ENRICHMENT runs the full pipeline with agents planning around
    fixed anchors.
 2. If they answer, take their answer.
@@ -397,19 +398,20 @@ A later reader should be able to see whether the mode rests on a booking or on a
 ### What the mode means for the next move
 
 - **IDEATION** — rule 3 was reached, so no destination was stated and `- **Primary destination:**`
-  still reads its template placeholder. Name **`/trip ideas`** as the next move: it turns the group's
+  still reads its template placeholder. Name **`/trip ideas --trip <slug>`** as the next move: it turns the group's
   leanings into a ranked shortlist at `outputs/destination-shortlist.md` for the group to decide
-  from. **It is a command. Name it; do not dispatch anything.** Once the group picks, the hand-off
-  is two named invocations, in this order: **`/trip-record destination <chosen>`**, which writes
-  `## Destination` — this command does not own that block — then **`/trip-record mode DISCOVERY`**.
+  from. **Name it; do not dispatch anything.** Only once the group has picked, name, in this order:
+  **`/trip-record destination <chosen> --trip <slug>`**, which writes `## Destination` — this
+  command does not own that block — then **`/trip-record mode DISCOVERY --trip <slug>`**
+  (`ENRICHMENT` if travel or a stay is booked).
   Name both. Naming only the first leaves the trip in `IDEATION`, where `CLAUDE.md` § *Modes*
   skips the Validator — an under-run with nothing announcing it.
 - **DISCOVERY or ENRICHMENT** — the trip is ready for the full pipeline once traveler profiles are
   in, and building the first full plan is the expensive operation, so the profiles are worth having
-  first. **Name `/trip-record destination` here too.** A destination *was* stated and the ownership
-  row above still does not give this command that field — a rule it follows, not an inability — so
-  without that naming the trip sits with `- **Primary destination:**` left bracketed and nothing
-  pointing at the fix.
+  first. **Where a place is settled, name `/trip-record destination` here too.** The ownership row
+  above does not give this command that field — a rule it follows, not an inability — so without
+  that naming the trip sits with `- **Primary destination:**` left bracketed and nothing pointing at
+  the fix.
 
 ## Travelers — count and names
 
@@ -418,10 +420,10 @@ Ask **one** question, after the mode is settled and before member 4's write:
 > *"Who's going? First names are fine. If you don't know everyone yet, tell me how many there are in
 > total."*
 
-That is one question, not a questionnaire. Together with the mode-disambiguation question above,
-**this command asks at most two questions before it writes anything, and three where
-`skills/trip-new/saved-people.md` § *What is settled before the first write* has something to
-settle.** Where somebody is saved, that file words the question.
+`questions.md` holds every question setup may ask, and when.
+**This command asks at most two questions before it writes anything, and three where
+the last row of its first table applies.** Where somebody is saved,
+`saved-people.md` words it. `what-was-said.md` shows with it what was said already.
 
 | Input | Disposition | Basis |
 |---|---|---|
@@ -432,7 +434,7 @@ settle.** Where somebody is saved, that file words the question.
 | Row 1 `Role / Relationship` | **DEFERRED** — the template's literal `Primary traveler / planner` is kept exactly as it ships | Keeping a template literal is not an assertion this command made, and `/trip-record` owns the cell thereafter |
 | Rows 2+ `Role / Relationship` | **DEFERRED** — stays `[Relationship]` | Nothing at scaffold reads it; `/trip-record` owns it thereafter |
 | `- **Travel mode:**` and `- **Subgroup notes:**` | **DEFERRED** — stay bracketed | Not in this command's ownership row; they fall to `/trip-record` |
-| Ages, origins, dates, needs, desires, dietary, budget | **DEFERRED** — to the traveler intake form | The intake template is their home, and its own rule is never to invent an answer |
+| Ages, origins, dates, needs, desires, dietary, budget | **DEFERRED** — to the traveler intake form, but for what `what-was-said.md` saves | The intake template is their home, and its own rule is never to invent an answer |
 
 **When the stated total exceeds the names given.** Write roster rows for the names that were given,
 and write the stated total. The two legitimately differ — *"six of us, I know four names"* — and the
@@ -470,19 +472,19 @@ party* rather than a field awaiting an answer.
 Creating `travelers/` does not discharge the intake obligation. An empty `travelers/` is
 indistinguishable from a group with no constraints, and those are not the same thing.
 
-**Setup answers nothing in a profile.** It creates the directory, and a file inside it only for a
-traveler the person has agreed to connect: the blank form, with the link to their record. No name is
-invented, and the intake form's own rule is never to invent an answer.
+**Setup makes up no answer and no name.** It creates the directory, and a file inside it only for a
+traveler the person has agreed to connect, which is the blank form with the link to their record, and
+for the person typing, whose form also holds what they said and said yes to.
 
 Tell the user all four of these:
 
 1. **Where a profile goes** — `trips/<slug>/travelers/<name>.md`, with the real resolved slug filled
    in, **one file per person.**
 2. **The four ways to fill one in**, offered in this order:
-   - **Walk through it here** — about two to three minutes for the starred fields.
+   - **Walk through it here** — `/trip-record profile <name>`, about two to three minutes for the starred fields.
    - **Fill it in themselves** — copy `templates/traveler-intake.template.md` to the path above and
-     work through it. Where setup has connected somebody, their file is there: they fill that one
-     in, because a fresh copy over it would drop the link. Point them at
+     work through it. Where setup has made somebody's file, they fill that one in, because a fresh
+     copy over it would drop the link and the answers. Point them at
      `examples/people-library-demo/travelers/noor.md` as well: it is the same form with answers
      written into it, which is the comparison a blank one cannot give.
    - **Send it to someone who is not here** — send them three files: the form,
@@ -504,8 +506,8 @@ Tell the user all four of these:
 3. **Where the profile ends** — only the content **above** the `# END OF PROFILE` line is the
    profile. The guide below that line is instructions for whoever is helping, not content.
 4. **The roster points at the gap on purpose.** With real names written, the roster reads
-   `travelers/dana.md` for a file that does not exist until somebody begins it or setup connects
-   Dana — a **named** standing reminder inside the file rather than something to tidy away. That is
+   `travelers/dana.md` for a file that does not exist until somebody begins it or setup makes
+   it — a **named** standing reminder inside the file rather than something to tidy away. That is
    the point of having filled it in.
 
 ## What this command never does

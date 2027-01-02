@@ -275,7 +275,7 @@ claim.
 
 **A `NEW` member's file is created from `## profile <name>`'s route 2, and the delegation is decided
 here rather than left to be inferred.** `NEW` means *no traveller file exists for that member*, and on
-a new trip whose setup connected nobody it is **every** member, so this is the
+a new trip whose setup made no traveller's file it is **every** member, so this is the
 primary path of the whole capability rather than an edge. Two candidates were weighed. **Narrowing
 `NEW` to refuse and route to `profile`, the way `link` does, was rejected**: it makes the verb refuse
 on every member of exactly the trip it exists to set up, leaving *expands to its members*
@@ -486,3 +486,8 @@ Trip setup now makes the file of each saved person the operator agrees to connec
 `skills/trip-new/saved-people.md` § *What is written* states. Both sentences now say where they hold.
 That file is the shipped form with its `person:` line, which is what § 4 already decides for an
 expansion, so no decision changes.
+
+**Amendment (2027-01-02, Saturday) — trip setup can make a form for the person typing, so one sentence of
+§ 4 no longer held.** It said that on *"a new trip whose setup connected nobody"* every member is
+`NEW`. Setup now makes a form for the person typing as well (`ADR-075`), so the sentence says *made no
+traveller's file*. That file is the shipped form with their answers on it, so no decision changes.

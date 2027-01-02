@@ -135,8 +135,8 @@ holds it to the dispositions `G6` declares.
 **The read ceiling, stated for this file.** Exactly two prohibitions hold file-general, and
 both are checkable against every `**Reads:**` line below: **no verb reads `trip-context.md`
 in full** — a verb that reads that file at all names the block it reads — and **no verb reads
-`trip-log.md`**, which is read only by agents a verb dispatches and is attributed to them
-there. **There is no third file-general prohibition, and in particular none over
+`trip-log.md`**, but for the one line § *What was said before a first plan* looks for. Otherwise it
+is read only by agents a verb dispatches and is attributed to them there. **There is no third file-general prohibition, and in particular none over
 `trips/<slug>/outputs/`:** `check` takes an existence probe there and `site` reads its content
 sources, its status source and its own outgoing markup, each declared in that verb's own line.
 Stating one would put a second description of the read scope beside the `**Reads:**` lines,
@@ -538,7 +538,7 @@ terminal else-branch, which is what separates a lookup from a classification.
    appears — it is accepted in any position. `--trip` is a contract-level token: it is
    removed before the verb is selected and it is passed to no verb. A `--trip` with no
    value after it is a malformed invocation — say that `--trip` was given without a slug,
-   and stop.
+   give the command again with `--trip <slug>` in it, and stop.
 3. The verb is the first remaining whitespace-delimited token, ASCII-case-folded. If no
    token remains, the verb is `status`.
 4. Match that token by **exact string equality** against the recognition set: the verbs of
@@ -750,9 +750,38 @@ and no line of it says a command will be run on the user's behalf. Where a verdi
 obvious remedy the report may **name** the verb that supplies it — the way this file names
 verbs everywhere else — and stop there.
 
+## What was said before a first plan
+
+`plan`, `replan` and `reorder` each start here, once the gates let the verb run and before they ask
+anything, write anything or start an agent. `/trip-new` keeps the firm facts a person said before the trip
+existed on one line of the trip's log. Until they are in the trip's own file, a plan can miss them.
+
+1. Run `ls -1 "<data-root>/trips/<slug>/outputs/final-itinerary.md"`. Where it finds the file, the
+   trip has a plan: skip the steps below.
+2. Run `grep -m1 '^\*\*Said before the trip was made:' "<data-root>/trips/<slug>/trip-log.md"`, and
+   read nothing else of that file. Where no line comes back, or there is no such file, skip the steps
+   below. A file that is there and cannot be read is neither: say so, start no agent, and ask whether to
+   go on without it. In a run nobody can answer, say so and end.
+3. Look for each thing in quotation marks on that line, in the blocks of `trip-context.md` that
+   `/trip-record fact` and `/trip-record group` write: for example `## Logistics`, `## Accommodation`,
+   `## Hard Constraints`, `## Budget Posture`, `## Locked Elements`, `## Notes for All Agents`, and
+   `Travel mode` and `Subgroup notes` under `## Group`. It is there where one of them answers all of the
+   same question outside square brackets, in any words: both days and not the first alone, an amount and
+   not a tier. Where the two differ, the trip's file is right, and the thing is there. Where everything
+   is there, skip the steps below.
+4. Show what is not there, in the person's own words, and the line that saves it, filled in:
+   `/trip-record fact --trip <slug> "<their words>; <their words>"`. Say that a thing it has no place for
+   goes the same way as `"note for all agents: <their words>"`, with those opening words for each. Say
+   that a plan made now can miss it. Where it holds an amount, add: *"The budget guides what the plan
+   picks. Nothing checks that the plan stays under it."* Ask whether they want to send that line first
+   and then type this command again, or to go on without it. Start no agent and write nothing until they
+   answer. Ask for nothing to be said again.
+5. In a run nobody can answer, show the same words and the same line, say that no agent was started
+   and nothing was saved, and end.
+
 ## plan
 
-**Reads:** `agents/<name>.md` — the prompt of each agent this verb dispatches, the path taken
+**Reads:** first, what § *What was said before a first plan* reads, and beyond that, `agents/<name>.md` — the prompt of each agent this verb dispatches, the path taken
 from that agent's own row in `CLAUDE.md`'s roster and read to supply that agent's
 instructions; `trips/<slug>/trip-context.md` — the `## Mode` block alone, read before it is
 written because `Current mode` and `Mode notes` are replaced in one act and the outgoing
@@ -832,10 +861,10 @@ mode — the full pass § *Modes* assigns it there, not the changed-days pass it
 `ITERATION` — so advancing before it would re-mode the validator into a pass it is not making.
 
 **Where it writes no mode.** In `IDEATION` § *Modes* runs the overview-level form: the spokes
-produce overview-level output, the hub compares options, and the validator is skipped.
-§ *Modes* says nothing about `final-itinerary.md` at that mode, and the roster names that file
-among the hub's outputs — so this section does **not** conclude from that silence that none is
-produced. It applies the conditional above literally instead: **where the hub leg of this run
+produce overview-level output, the hub answers in its reply and is told to write no plan, and the
+validator is skipped. **Show that answer whole. Say that it is for the person asking, not the
+group, and was not saved, and name `/trip-record log`** to keep what they decide; do not run it. The
+instruction is not proof, so the conditional above decides: **where the hub leg of this run
 did not produce `trips/<slug>/outputs/final-itinerary.md`**, nothing this run produced makes
 `ITERATION` observable, so `plan` writes no mode and announces none — and says so, naming
 `/trip-record mode` as what records a transition whose evidence is a statement only the
@@ -856,12 +885,12 @@ This verb's hub leg replaces `outputs/final-itinerary.md`, which is one relation
 side and a source of the other, so it **announces the entries its own run changed** — naming
 each relation this run moved and the verdict that relation now carries — and names `status` as
 where the whole list is reported, rather than rendering a second copy of it here. Where the
-chain halted before the hub leg, this run moved neither relation: say that, and announce no
-verdict this run did not change.
+chain halted before the hub leg, or the hub wrote no plan, this run moved neither relation: say that,
+and announce no verdict this run did not change.
 
 ## replan
 
-**Reads:** `agents/<name>.md` — the prompt of each agent this verb dispatches, the path taken
+**Reads:** first, what § *What was said before a first plan* reads, and beyond that, `agents/<name>.md` — the prompt of each agent this verb dispatches, the path taken
 from that agent's own row in `CLAUDE.md`'s roster; `trips/<slug>/trip-context.md` — the
 `## Mode` block alone, read before it is written, for the reason `plan`'s section gives. It
 reads one other block of that file, `## Accommodation`, and, where a plan is on file, the `*Stay:*` lines
@@ -1014,7 +1043,7 @@ relations and still announces them.
 
 ## reorder
 
-**Reads:** `agents/<name>.md` — the prompt of each agent in the chain below, the path taken
+**Reads:** first, what § *What was said before a first plan* reads, and beyond that, `agents/<name>.md` — the prompt of each agent in the chain below, the path taken
 from that agent's own row in `CLAUDE.md`'s roster; `trips/<slug>/trip-context.md` — the
 `## Mode` block alone, read before it is written, for the reason `plan`'s section gives. It
 reads no other block of that file, and otherwise only the traveller projection's reads,
@@ -1233,7 +1262,8 @@ that rebuild halts the chain there and ideation is not dispatched.
 announcement binds it, before the first dispatch: the set is the documents step, the enrichment
 agent in its reconciler role and then Destination Ideation, each admitted unconditionally; no coupling condition is evaluated; no
 mode transition is expected and none is written; and the per-event status bound does not apply,
-because the chain does not reach the hub.
+because the chain does not reach the hub. It opens with the trip's name, and with `/trip-new` for a
+new one.
 
 **What the reconcile hands back.** Once the reconcile returns, render what its rebuild did not
 keep as § `travelers` states, the dispatch carrying the stand-in as that section's does: its
@@ -1257,7 +1287,8 @@ states them and read live from it** rather than copied here. It **runs neither**
 **writes no destination**: the ideation agent ends by saying it never writes a destination
 into `trip-context.md` itself, and the `## Destination` block is `/trip-record`'s in
 § *Write ownership*. Named invocations in the stated order — not one compound step, and not a
-suggestion to *"then set the mode"*.
+suggestion to *"then set the mode"*. **Where no place was ranked, it names two others:** `/trip-record
+profile <name>`, for a place to love or a skip to drop, and then this command again.
 
 **`outputs/event-status.md`.** Not read: this verb runs pre-destination, where no itinerary
 and no placed event exists. Nothing it dispatches writes it, and this verb writes no byte of

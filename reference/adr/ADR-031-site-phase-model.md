@@ -493,7 +493,8 @@ decide.
 - **New rules sit on producers** — the hub's concealment mark and naming rules, and the shortlist
   writer's filer and withhold rules — and are graded only where Wave 1 adds arms.
 - **Filer status is inferable on the private page**, as the private-site record states.
-- **The hub planner's IDEATION comparison has no rendered home** until its follow-on lands.
+- **The hub planner's IDEATION comparison has no rendered home.** It stays a reply, by
+  [the comparison record](ADR-076-a-comparison-of-places-is-a-reply-not-a-file.md).
 
 **Aggregation trace — what consumes each new evaluand.**
 
@@ -614,3 +615,9 @@ of `reference/site-layout-spec.md` § 9.2 reads `rendered` for it in IDEATION. S
 reference matter stay excluded there. This amendment records the decision and takes none: the
 `Status:` line carries it, and an inline marker stands at each superseded text, which is retained as
 decided.
+
+**Amendment (2027-01-02, Saturday) — § *Consequences*: the hub planner's IDEATION comparison still has no
+rendered home; no decision changes.** The line said that it had none *"until its follow-on lands"*. The
+follow-on has landed and gives it none:
+[the comparison record](ADR-076-a-comparison-of-places-is-a-reply-not-a-file.md) keeps it a reply, in
+no file.
