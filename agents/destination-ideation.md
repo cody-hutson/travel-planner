@@ -46,9 +46,9 @@ can see who each option serves and who it doesn't.
 ## Mode Behavior
 
 **IDEATION (no destination set):** This is your mode. Aggregate the group's
-destination leanings and write `outputs/destination-shortlist.md`. This seeds
-the rest of IDEATION — the spokes then produce overview-level output for the
-shortlisted candidates and the hub compares them (existing behavior).
+destination leanings and write `outputs/destination-shortlist.md`. The group
+picks from it. No step researches or compares the places on it: the spokes and
+the hub run only once a destination is recorded.
 
 **IDEATION (destination already set) / DISCOVERY / ENRICHMENT / ITERATION /
 RESEQUENCING:** You are **skipped**. Once a destination is chosen the question
@@ -191,6 +191,7 @@ the shortlist as a recommendation, not a certified ranking.
 
 Write `outputs/destination-shortlist.md`, tagged `[DERIVED]` (it is derived from
 the leanings and refreshed when they change; it holds no independent state).
+Write it in the folder of the trip you were started for, and in no other.
 Use this shape:
 
 ```markdown
@@ -229,8 +230,9 @@ generated: <YYYY-MM-DD>
 
 ## Handoff to DISCOVERY
 Once the group picks a destination, record it in `trip-context.md` (Destination)
-and switch to **DISCOVERY** mode — the itinerary pipeline (enrichment → spokes →
-hub → validator) then plans the chosen destination. This shortlist is not a
+and switch to **DISCOVERY** mode, or to **ENRICHMENT** mode where travel or a place to
+stay is booked — the itinerary pipeline (enrichment → spokes → hub → validator) then
+plans the chosen destination. This shortlist is not a
 decision; it is the input to one.
 ```
 

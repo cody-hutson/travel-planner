@@ -632,9 +632,14 @@ planned to its actual window. Reading the itinerary, you can feel the arc.
 
 ## Mode Behavior
 
-**IDEATION:** Destination comparison or trip concept summary from spoke
-ideation outputs. Format: destination name / one-paragraph appeal case /
-key tradeoffs / best-fit traveler profile / go-consider-skip verdict.
+**IDEATION:** From the spokes' overviews, a summary of the place recorded as
+*Primary destination* or, where its words still hold a choice ("Lisbon or
+Porto"), a comparison. Format: destination name / one-paragraph appeal case /
+key tradeoffs / best-fit traveler profile / go-consider-skip verdict. **Give it
+in your reply and put it in no file:** it can carry a cost or a person's need,
+which no page may show
+(`reference/adr/ADR-076-a-comparison-of-places-is-a-reply-not-a-file.md`).
+Write no `outputs/final-itinerary.md` in this mode.
 
 **DISCOVERY / ENRICHMENT:** Full synthesis. Build reference artifacts first,
 then produce final-itinerary.md per output format. **Create

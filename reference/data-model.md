@@ -20,11 +20,11 @@ The satisfaction layer introduces structured data the original model has no home
 
 ## Storage Homes
 
-Five artifacts make up the satisfaction substrate. Per-traveler source files are **human-authored Layer-1 input**; the three `outputs/` artifacts are **derived** — written by agents, never by hand.
+Five artifacts make up the satisfaction substrate. Per-traveler source files are **human-authored Layer-1 input**, in the traveler's own words whoever saves them; the three `outputs/` artifacts are **derived** — written by agents, never by hand.
 
 | Artifact | Path | Writer | Layer | Rationale |
 |----------|------|--------|-------|-----------|
-| **Per-traveler source files** | `trips/<destination>-<year>/travelers/<traveler>.md` | Human (the traveler / planner) | Layer 1 — human-authored | Keeps heavy per-traveler detail out of sacred `trip-context.md`; enables async per-traveler authoring (each traveler fills/edits on their own time); makes each file an independent **change surface** (see Forward Connection). Filled from `templates/traveler-intake.template.md`. |
+| **Per-traveler source files** | `trips/<destination>-<year>/travelers/<traveler>.md` | Human (the traveler / planner); `/trip-new` once, as it makes the trip | Layer 1 — human-authored | Keeps heavy per-traveler detail out of sacred `trip-context.md`; enables async per-traveler authoring (each traveler fills/edits on their own time); makes each file an independent **change surface** (see Forward Connection). Filled from `templates/traveler-intake.template.md`. |
 | **Derived traveler model** | `outputs/traveler-model.md` | Enrichment agent | Derived `[DERIVED]` | The reconciled, machine-usable projection of all per-traveler files — each read as its **composed** source, the file together with the durable person record it references, per § *Composition — the trip-side read of a durable record*; a file carrying no reference composes to itself — **plus** the desire-overlap signal, and **plus one stated exception**: the `[THIRD-PARTY]` entry admitted through the operator fallback, whose subject has no source file by design (see the stated exception under **Needs**), is *carried forward verbatim* across a refresh rather than projected from a file, and so are the words of each stand-in, a need or desire the operator gave for a traveller (`agents/00-enrichment.md` § *Missing or blank profile*). No passport answer and no documents line goes into it under its label (§ *Kept out of the model*). One place the engines read, and the hub through its projection, instead of parsing N source files. |
 | **Per-event status** | `outputs/event-status.md` | **Hub (primary writer)**; enrichment seeds initial `locked` rows on setup; validator reads only | Derived, persist-mutable | Per-event state must **persist across synthesis re-runs**. It cannot live in `trip-context.md` (banned itinerary content) nor in `venue-matrix.md` (rebuilt every synthesis — status would be wiped). A dedicated persistent artifact is the iteration-protection source of truth. |
 | **Satisfaction metrics** | `outputs/satisfaction-metrics.md` | Hub + validator (**section-owned** — see Write Split) | Derived | The coverage view. Two writers, but **never clobbering**: each owns distinct sections and read-merge-writes only its own. Formulas are out of scope here — this document only fixes *where the numbers live* and *who owns which section*, not how they are computed. |
@@ -332,7 +332,7 @@ The satisfaction layer preserves the system's **one-writer-per-file** convention
 
 | Layer | Tag | Written by | Files |
 |-------|-----|-----------|-------|
-| **Layer 1 — human source** | (untagged human input) | The traveler / planner, by hand | `travelers/<traveler>.md` |
+| **Layer 1 — human source** | (untagged human input) | The traveler / planner, by hand; and `/trip-new` once, as it makes the trip, with what the person typing said and agreed to save | `travelers/<traveler>.md` |
 | **Derived — reconciled** | `[DERIVED]` | The enrichment agent (as reader / reconciler) | `outputs/traveler-model.md`, `outputs/traveler-presence.md` |
 | **Derived — documents** | `[DERIVED]` | The documents step | `outputs/traveler-documents.md` |
 | **Derived — status & metrics** | (derived) | Status: hub (primary writer), enrichment seeds initial `locked` rows, validator reads only · Metrics: hub + validator, **section-owned** (no clobber) | `outputs/event-status.md`, `outputs/satisfaction-metrics.md` |
@@ -933,7 +933,7 @@ Three states share the observable *"the composed source has no library value"*, 
 
 ### The override lifecycle
 
-**Set.** An override is written by a human into the trip's `travelers/<traveler>.md` — a `DEFAULT` label given an answer. No agent authors one and no command creates one as a side effect.
+**Set.** An override is written by a human into the trip's `travelers/<traveler>.md` — a `DEFAULT` label given an answer. No agent authors one and no command creates one as a side effect. Setup writes one for the person typing, from their own words and on their yes, in the file it makes for them (`skills/trip-new/what-was-said.md`).
 
 **Observe.** `K5` selects it and the report carries `DIVERGENT` or `REDUNDANT-OVERRIDE`. **Composition reports; it does not normalise** — removing a redundant line needs the record's pre-edit value, which composition does not hold.
 
@@ -953,7 +953,7 @@ Three states share the observable *"the composed source has no library value"*, 
 
 ```
 templates/traveler-intake.template.md          (the per-traveler intake form)
-        │  copied per traveler, filled by hand
+        │  copied per traveler, filled by hand, or by a command with what the traveler said
         ▼
 trips/[dest-year]/travelers/<traveler>.md       (Layer 1 — human-authored, one file per traveler)
         ├──► documents step ──► outputs/traveler-documents.md  (no planning agent opens it)
@@ -1487,7 +1487,7 @@ These four are the **complete complement** of the equality above, not a sample o
 | **C1** | **Underived stem.** A profile saved by hand without the transform — a self-serve copy, or a portable hand-off's returned block saved outside `/trip-record profile` — whose stem normalizes to something other than the roster name's key. | Reconciler, per roster row | **Report, never rename.** Name the roster name, the observed file and both keys, and treat the traveler as **unresolved** — *not* as `PROFILE MISSING`. `travelers/<traveler>.md` is human-authored Layer 1 (§ *Who Writes What — Field Layering*), so renaming it is a write the reconciler does not hold. |
 | **C2** | **Empty key.** `normalize(P)` is the empty string — a display name carrying no ASCII alphanumerics. | Reconciler, and intake where it runs | **Hard stop, with the name quoted.** The key is not merely non-unique here, it is **absent**: two such travelers collide at `""`, and `derive(P)` is empty too, so no filename exists for the key to correspond to. The command surface already refuses an empty *derivation* on the create path; this extends the same refusal to the *key*. |
 | **C3** | **Reserved-key collision.** `normalize(P)` equals a declared reserved key (below). | Reconciler, and intake where it runs | **Hard stop at intake; refuse the entry at reconcile.** Admitting it is the fail-open: the guard's parse suppresses the entry, so its values never enter the non-publishable class at all. |
-| **C4** | **Two display names, one key.** Distinct person cells whose keys are equal — `Sam B.` and `Sam. B` both key to `samb`. | Reconciler, and trip setup before its first write where somebody is saved (`skills/trip-new/saved-people.md`) — it is a property of the **set**, which no check on one name can see | **Hard stop, both names quoted; the operator disambiguates the display name.** The engine **never mints a suffix**: a minted suffix is a surrogate key wearing a natural key's clothes, and it would break the correspondence above by construction. |
+| **C4** | **Two display names, one key.** Distinct person cells whose keys are equal — `Sam B.` and `Sam. B` both key to `samb`. | Reconciler, and trip setup before its first write (`skills/trip-new/questions.md`) — it is a property of the **set**, which no check on one name can see | **Hard stop, both names quoted; the operator disambiguates the display name.** The engine **never mints a suffix**: a minted suffix is a surrogate key wearing a natural key's clothes, and it would break the correspondence above by construction. |
 
 **C2 is decided here and cited upstream.** The key normalization itself carries no empty guard, and
 neither § 3.2 nor ADR-009 Decision 2.2 states the rule — each now names the degenerate point and

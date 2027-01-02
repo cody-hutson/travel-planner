@@ -62,7 +62,7 @@
 #   PF   no verdict in this file is decided by a pipeline's exit status.
 #   MD   the Discriminating-Evidence Rule, asserted against this file's own extractors.
 #
-# ── THE RECORD SET IS DERIVED, AND ONLY THE GAP IS PINNED ────────────────────────
+# ── THE RECORD SET IS DERIVED, AND ONLY THE KNOWN GAPS ARE PINNED ────────────────
 # THIS FILE HOLDS NO LIST OF RECORDS AND NO COUNT OF THEM. The set is read from the
 # directory on every invocation. That is not a style preference — it is the property the
 # operator locked this card on, and events rather than argument have validated it: while
@@ -74,10 +74,10 @@
 # lines under the sentence forbidding them. They are gone rather than refreshed: a tally
 # here is a copy with no assertion behind it, and the arms below read the real set.
 #
-# ONE VALUE IS PINNED: ADR_NUM_EXEMPT, the known gap in the sequence. It is declared HERE
+# ONE VALUE IS PINNED: ADR_NUM_EXEMPT, the known gaps in the sequence. It is declared HERE
 # rather than in the index, because this card ships a mechanism and is forbidden from
-# reorganising the index. It is asserted in both directions, so the gap can neither widen
-# silently (NU2) nor close silently (NU3).
+# reorganising the index. It is asserted in both directions, so no gap can open silently (NU2)
+# nor close silently (NU3).
 #
 # ARM CTL-NU-ORDER DEMONSTRATES MERGE-ORDER INDEPENDENCE rather than asserting it. It drives
 # the SAME extractor over three roots built from the live derived set — the set as it is, the
@@ -231,9 +231,14 @@ SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
 ADR_DIR='reference/adr'
 ADR_INDEX='reference/adr/README.md'
 
-# THE ONE PINNED VALUE. The known gap in the record sequence, asserted in both directions.
-# Space-separated if it ever holds more than one.
-ADR_NUM_EXEMPT='20'
+# THE ONE PINNED VALUE. The record numbers with no record here, space-separated and asserted in
+# both directions: a gap this list does not name fails, and so does a number it names whose
+# record has landed.
+#   20 — stands for good: a superseded record that never merged, as the index's
+#     adr-number-declaration fence says. That fence is for numbers given up for good.
+#   72, 73, 74 — claimed in the index's adr-number-register by another release, their records
+#     not landed yet. Each comes out of this list in the change that brings its record in.
+ADR_NUM_EXEMPT='20 72 73 74'
 
 # The historical witnesses. Each is a real revision of this repository.
 #   IX — a record whose file read Accepted while the index still read Proposed.

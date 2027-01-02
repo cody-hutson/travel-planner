@@ -1183,7 +1183,8 @@ Step 5 follows each, once, after the route's last write.
    something.** The frontmatter limb is free — this route already has the file open — but it is not
    sufficient, and its insufficiency is measured rather than argued: the post-split trip form asks
    no `PERSON`- or `DEFAULT`-class question at all, so the MOVES set is empty **by construction** on
-   every file created from it, and such a file carries no `person:` key until it is linked. On the
+   every file created from it with no line of the lasting form added, and such a file carries no
+   `person:` key until it is linked. Setup's file for the person typing can have such a line. On the
    frontmatter limb alone the naming therefore fires on exactly the population where the verb always
    refuses — the modal file of every trip that has adopted the library — and its precision falls as
    adoption grows. The second limb is `## extract`'s own partition, computed here for its
@@ -1527,11 +1528,14 @@ the branch that costs something, so it is stated rather than assumed.
    to disagree** — the slug is a folder name and the title is content.
 
 **The mode hand-off, named and not performed.** Where the resolved `trip.mode` is `IDEATION`, name
-**`/trip-record mode DISCOVERY`** with the value filled in, and say that this verb does not run it —
-`/trip-new` names the same hand-off in the same order, so the two surfaces agree. **No other value
-of `trip.mode` reaches this naming**, `UNSET` included, because the mode is a different act resting
-on a different evidence class, and § *Write ownership* binds that evidence to whoever changes the
-cell.
+**`/trip-record mode ENRICHMENT --trip <slug>`** where travel or a place to stay is booked, and
+otherwise **`/trip-record mode DISCOVERY --trip <slug>`**, with the slug filled in. What the user
+stated in this conversation settles which, as it settles the basis `mode` writes. Where nothing said
+settles it, give both lines, each with its case, and choose neither. Say that this verb does not
+run it — `/trip-new` names the same hand-off in the same order, so the two surfaces agree. **No
+other value of `trip.mode` reaches this naming**, `UNSET` included, because the mode is a different
+act resting on a different evidence class, and § *Write ownership* binds that evidence to whoever
+changes the cell.
 
 **What it never infers.** Nothing here reads a mode as evidence about a destination. `/trip-new`
 writes no `- **Primary destination:**` in any mode — a destination it was told still reaches that
@@ -2049,6 +2053,16 @@ on another row to this command; inside this command those fields are this verb's
 `destination`, `mode` and `group` name. `## Locked Elements` and `## Current Itinerary Status` are
 named to this command on their own row, and they are this verb's too.
 
+**One line may hold several statements, parted by semicolons.** Take each through the three steps below
+on its own, and say at the end where each one went. *One block* is the rule for each statement and not
+for the line. Write every statement that needs no question first, and then ask about the rest, one at a
+time. A statement this verb does not write is named with the command that does, and the others still go
+in. An amount for the whole trip, for everyone or for each, has no labelled line under `## Budget
+Posture`: add it there as the last line, in the person's words, and leave `Overall tier` as it is.
+Where an amount for the same thing stands there already, replace it as **Write shapes** below has it
+for a value that becomes a different one, with the old one shown first; an amount for each is not the
+same thing as one for everybody, and both stand.
+
 **Three ordered steps, and the first is the one that matters.**
 
 **1 — The admission test, before anything else.** *Would the next synthesis pass regenerate the
@@ -2210,7 +2224,7 @@ Elements` once, at setup, to seed initial `locked` rows. Say that; do not act on
 
 | What was recorded | What this verb names |
 |---|---|
-| a booked transport or lodging anchor — a confirmation code, a leg the person says is booked, a stay's booking status | **`/trip-record mode ENRICHMENT`**, and it does not run it: the mode is another row's cell and its evidence belongs to that act, not this one. Not named for a stay on a trip that now holds several and whose mode, in the record block above, is `ITERATION` or `RESEQUENCING`: a plan is on file, and a scheduling run in that mode would plan every day afresh |
+| a booked transport or lodging anchor — a confirmation code, a leg the person says is booked, a stay's booking status | **`/trip-record mode ENRICHMENT`**, and it does not run it: the mode is another row's cell and its evidence belongs to that act, not this one. Not named for a stay on a trip that now holds several and whose mode, in the record block above, is `ITERATION` or `RESEQUENCING`: a plan is on file, and a scheduling run in that mode would plan every day afresh. Not named either while the mode is `IDEATION` and no place is recorded, because `/trip ideas` refuses a trip in `ENRICHMENT`; § `destination` names it once a place is picked |
 | a changed or added flight leg, or a new `#### Origin <letter>` block | `outputs/traveler-presence.md` is behind: name **`/trip-record travelers`**, and do not run it |
 | a changed check-in time, check-out time, `Stay dates:` or `Who stays here:`, or a stay added or taken out | `outputs/traveler-presence.md` is behind: name **`/trip-record travelers`**, and do not run it |
 | on a trip that holds several stays, or held several until this act: a stay added, taken out, re-dated, renamed or moved to another place, or a `Why this stay:` that now gives a reason | a plan already made is behind: name **`/trip replan`** last, after every command another row names, and do not run it. Where the mode, in the record block above, is `RESEQUENCING`, name **`/trip-record mode ITERATION`** before it, and before any `/trip research` named here, because neither brings anything in that mode. Say that it finds the days itself, so none has to be named. A stay changed for another in the same town, or only renamed, is one it may not see: name the days of that stay, for the person to give `/trip replan` as what should change. Where a new stay is in a place no other stay is in, add that `/trip research activities <place>` and `/trip research food <place>` before it would give the plan more to choose from there, and that neither has to be run |
@@ -2486,7 +2500,7 @@ and whose destination is undecided reaches it and runs.
 
 ## log
 
-**Reads:** `trips/<slug>/trip-log.md` — read **before** it is written, to confirm the target is the trip's log and to locate the append point at its end; the read never decides the entry's content, which comes from the session, and it never re-opens a prior entry. Reads `trips/<slug>/trip-context.md` not at all — a constraint the session surfaced belongs to that file and is `/trip-record fact`'s, and reading it here would let the log become a second source for a fact whose reasoning is the only part it carries. Reads `trips/<slug>/outputs/event-status.md` not at all — an event's status is `/trip-record event`'s. It performs no read to obtain the entry's structure or its scale: `CLAUDE.md` § *trip-log.md* and § *Ending a session* are in context when this repository is the workspace and are opened at `${CLAUDE_SKILL_DIR}/../../CLAUDE.md` when the engine is installed elsewhere — a read the installed form adds beside the contract read every invocation makes (`reference/load-class-model.md` § 2). Dispatches no agent. **Non-interactive: the standing clause's *run nobody can answer*.**
+**Reads:** `trips/<slug>/trip-log.md` — read **before** it is written, to confirm the target is the trip's log and to locate the append point at its end; the read never decides the entry's content, which comes from the session, and it never re-opens a prior entry. Reads `trips/<slug>/trip-context.md` not at all — a constraint the session surfaced belongs to that file and is `/trip-record fact`'s, and reading it here would let the log become a second source for a fact whose home is that file, whatever setup's line in the log still holds. Reads `trips/<slug>/outputs/event-status.md` not at all — an event's status is `/trip-record event`'s. It performs no read to obtain the entry's structure or its scale: `CLAUDE.md` § *trip-log.md* and § *Ending a session* are in context when this repository is the workspace and are opened at `${CLAUDE_SKILL_DIR}/../../CLAUDE.md` when the engine is installed elsewhere — a read the installed form adds beside the contract read every invocation makes (`reference/load-class-model.md` § 2). Dispatches no agent. **Non-interactive: the standing clause's *run nobody can answer*.**
 
 The session-entry verb. It appends one entry to `trips/<slug>/trip-log.md` — the file § *Session
 Protocol* makes the session bridge — and does nothing else.
@@ -3761,7 +3775,7 @@ unqualified in `reference/adr/ADR-016-reusable-groups.md` § 4, which is the rec
 built from. It is also the denominator half: `## group` names this field **and** the roster as the
 traveler denominator that `agents/00-enrichment.md`'s `PROFILE MISSING` branch and the presence
 file, `outputs/traveler-presence.md`, read, and the headline path of this verb — a new trip whose setup
-connected nobody, where the template ships the field bracketed and **every** member surveys `NEW` —
+made no traveller's file, where the template ships the field bracketed and **every** member surveys `NEW` —
 ends with a populated roster beside a placeholder total. `/trip-new` states in terms why that pairing is not harmless,
 naming three downstream contracts specified as if the number already existed; a verb that populated
 the roster and left the placeholder standing would be the act that hands them the state. **The
@@ -3800,7 +3814,7 @@ the receipt rather than as a second gate.
 
 ### Where a `NEW` member's file comes from
 
-**`NEW` is the headline path, not an edge**, so its source is declared rather than left to be inferred. A trip nobody has begun a profile on, and whose setup connected nobody, holds no traveller file, so on it **every** member surveys `NEW` — which is exactly the case this verb exists to serve.
+**`NEW` is the headline path, not an edge**, so its source is declared rather than left to be inferred. A trip nobody has begun a profile on, and whose setup made no traveller's file, holds none, so on it **every** member surveys `NEW` — which is exactly the case this verb exists to serve.
 
 > **The file is created from `## profile <name>`'s route 2, delegated whole: `Read` `templates/traveler-intake.template.md`, `Write` it to `trips/<slug>/travelers/<file>.md` unmodified.** Nothing is authored, nothing is filled in, and no answer is invented. That route's own sentence — *a file of unfilled placeholders is a legitimate state* — is the warrant, and the enrichment agent's blank-profile branch already handles the result.
 
