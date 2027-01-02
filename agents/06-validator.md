@@ -468,7 +468,9 @@ a fixed type:
   absent is a discrepancy you report.
 - **Balance signals — read, never scored.** Repeat the hub's rows as they stand. Where
   one is not what `reference/data-model.md` → "What each balance row holds" gives it, or
-  holds a score, a weight or a threshold, that is a Note.
+  holds a score, a weight or a threshold, that is a Note. The list *Reasons* under them is for
+  the organizer alone: repeat nothing of it, in your report or in a reply, on `/trip check` too,
+  and raise nothing that would say what stands in it.
 - **Budget caps — in one private table, and nowhere else.** A `Budget cap` need gets no
   per-day row above. For each one, compare as `reference/data-model.md` → "A `Budget cap` — how it is compared" says, and
   write the *Budget caps* table that section's file shape gives. It stands on every trip,
@@ -476,7 +478,7 @@ a fixed type:
   says anything of a cap,** whatever was found: no finding, count, status, severity or fix,
   and no words that one was or was not checked. A `broken` is as serious as a Critical and
   raises none: the report is not private enough to hold it, and the hub repairs a Critical
-  where the group can see.
+  where the group can see. *Reasons* may point to the table: that is the hub's line, never yours.
 
 > **Scope guard.** This is a *report*, not an optimizer: no coverage percentage, no
 > equity score, no weighting over desires. The required-rest *need* is a pass/fail gate;

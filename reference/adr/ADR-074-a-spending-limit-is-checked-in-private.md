@@ -1,4 +1,4 @@
-# ADR-074: A traveller's spending limit is checked in private — three answers, one private home, repairs made before the plan is written, and the local fares and dated rate the comparison needs, superseding ADR-018 §§ 3 and 7 in part
+# ADR-074: A traveller's spending limit is checked in private — three answers, one private home, repairs made before the plan is written, and the local fares and dated rate the comparison needs, superseding ADR-018 §§ 3 and 7, ADR-001 § 3 and ADR-049 Decision 1 in part
 
 - **Status:** Proposed
 - **Deciders:** repo maintainer
@@ -9,7 +9,8 @@
   `outputs/cost-estimate.md`. A *journey* is a row of the transit table, the *Point-to-Point Transit
   Matrix* of `outputs/transport-brief.md`.
 - **What this record is.** How a cap is compared with what the plan costs, who repairs a plan that
-  breaks one, where the answer is kept, and what the estimate gains so that the answer is worth having.
+  breaks one, where the answer is kept, where the reason for a change is kept, and what the estimate gains
+  so that the answer is worth having.
 - **What this record is not.** It does not say how a shared ride's fare is divided: that is `ADR-073`.
   It gives no score, and it reads no price out of what somebody is willing to spend (`ADR-018` § 8).
 
@@ -70,11 +71,12 @@ its source.
    rise before the trip, and the tenth because a rate moves as well. Whatever neither rule settles cannot be
    decided.
 2. **One home for the answer, and one for the cap.** The answer stands in the *Budget caps* table of
-   `outputs/satisfaction-metrics.md`, which is `internal-hard`, and in no other file or reply. The table is
-   there on every trip, and where there is no cap it says so, there. It gives by how much a cap is broken
-   and by what, or what is known, what is left and what is missing. The cap itself stays with its
-   traveller's needs and is never written into `trip-context.md`, which the trip's page is built from: no
-   agent asks for it there and no verb puts it there.
+   `outputs/satisfaction-metrics.md`, which is `internal-hard`, and in no other file or reply. The list of
+   Decision 5, in the same file, may point to the table and says no more of a cap. The table is there on
+   every trip, and where there is no cap it says so, there. It gives by how much a cap is broken and by
+   what, or what is known, what is left and what is missing. The cap itself stays with its traveller's
+   needs and is never written into `trip-context.md`, which the trip's page is built from: no agent asks
+   for it there and no verb puts it there.
 3. **No Critical.** A cap stands outside the rule that every failed need is a constraint Critical. It is
    no less serious. The reason is where a Critical is written and repaired: in a report that no page shows
    and the organizer may pass on, and in files the group reads.
@@ -108,15 +110,31 @@ its source.
    act. The three repairs take what is on file and is no `option`. Where none of them helps and a cheaper
    `option` would, the run changes nothing for the cap, and the private table names that option. The
    organizer asking for it is the deliberate act.
-5. **What was told in private is never given as a reason.** No file and no reply says that a traveller's
-   money, or somebody's changed answer, moved something. On every trip a change is explained by what the
-   new choice gives the day and never by why the old one went. A closed door and a lost booking are not
-   named as the reason either, or a change made for a cap would be the one that gives none. So that change
-   reads like any other. What a recovery lost is still said, by the recovery itself, because people have to
-   know which booking is gone. A first plan follows the same rule: where the hub passes over a suggestion,
-   and on an evening with no night out, it says what the day has and not why. Every prompt that reads the
-   model is bound, the research agents included. What the group itself says about money, such as a cheaper
-   hotel it chose, may be said.
+5. **What was told in private is never given as a reason.** Outside one private list, no file and no reply
+   says that a traveller's money, or somebody's changed answer, moved something. On every trip a change is
+   explained by what the new choice gives the day and never by why the old one went. A closed door and a
+   lost booking are not named as the reason either, or a change made for a cap would be the one that gives
+   none. So that change reads like any other. What a recovery lost is still said, by the recovery itself,
+   because people have to know which booking is gone. A first plan follows the same rule: where the hub
+   passes over a suggestion, and on an evening with no night out, it says what the day has and not why.
+   Every prompt that reads the model is bound, the research agents included. What the group itself says
+   about money, such as a cheaper hotel it chose, may be said.
+
+   **The true reason is kept in that one list.** *Reasons* stands in the hub's part of
+   `outputs/satisfaction-metrics.md` on every trip, and says `none` where it is empty. Kept nowhere, a
+   reason would be lost to the organizer too, who could not disagree with a choice, or move a place that was
+   only shut that day. The list has an entry for each place that left the plan, each suggestion passed over,
+   each objective that gave way and each evening with no night out, whatever the reason was. It names nobody
+   and gives no amount. Where a cap was the reason, the entry points to the table of Decision 2. Where it
+   was something else told in private, the entry says that and no more. `reference/data-model.md` holds the
+   form.
+
+   **Asked why, every reply names that file and gives no reason.** The answer is the same for every change.
+   An answer for a shut museum and none for a cap would give the cap away.
+
+   **An entry is carried while its choice stands in the plan, and goes without a word when it doesn't.** No
+   other file holds the reason, so a rebuild can't write it again. `ADR-049` Decision 1 would have it named
+   before it goes, and that would say it aloud.
 6. **Local journeys enter the estimate.** The transit table gains a column, `Fare`, with no marker and no
    id, as `reference/data-architecture.md` § 4.5 has a cost in a table. Each journey of the plan is
    counted once for the people on it, and a journey with no fare is counted as unpriced. A fare holds for
@@ -130,10 +148,12 @@ its source.
 9. **What this supersedes, in part.** In `ADR-018` § 7, the three sentences that make preload a separate
    sum and keep the journeys of the transit table out of it. In `ADR-018` § 3, *"and the date the baseline
    was enriched"*: the date is the one the rate's source gives. Two things are added there and replace
-   nothing: § 3's projection may be in any home currency and not in dollars alone, and § 10's pair for each
-   traveller has a second beside it, for journeys. In `ADR-001`, the reason that the last paragraph of its
-   Decision puts in a *no nightlife tonight* note: the note says what the evening has instead. The rest of
-   both records stands. It takes effect with the change that writes these rules in the prompts.
+   nothing: § 3's projection may be in any home currency and not in dollars alone, and § 10's pair for
+   each traveller has a second beside it, for journeys. In `ADR-001`, the reason that the last paragraph
+   of its Decision puts in a *no nightlife tonight* note: the note says what the evening has instead. In
+   `ADR-049` Decision 1, that a unit no input can rebuild is kept or named before it goes, as far as an
+   entry of *Reasons*. The rest of the three records stands. It takes effect with the change that writes
+   these rules in the prompts.
 
 ## Consequences
 
@@ -146,21 +166,27 @@ its source.
 - **What another traveller can still guess.** Where a plan changes for other reasons too, a dear dinner that
   goes is one change among several, and no line says why it went. On a first plan there is nothing to
   compare with. Somebody who asks the organizer why a plan changed gets the organizer's answer, which no
-  rule here covers.
+  rule here covers, and the organizer may have read the reason in *Reasons*.
+- **Somebody shown the private file sees every reason,** and that a cap or a private answer was behind a
+  change, with nobody's name. In a small party that can be enough to guess. Every planning run ends by
+  telling the organizer to read the file and not to pass it on.
+- **Nothing checks what stands in *Reasons*.** A finding about it would stand in a report the organizer may
+  pass on, so the validator says nothing. A name or an amount written there by mistake is found by the
+  organizer alone.
 - **No program can prove the silence on a real trip.** A check can hold the prompts to the rule and hold a
   made-up trip to it. It cannot know what a real traveller's words mean.
 - **The organizer may have to speak to somebody alone.** The table says so, in those words.
 - **A cap can still stand in `trip-context.md`,** on an older trip or a new one, and the daily plan may
-  repeat it under a day's *Constraint Compliance*. The trip form sends a need for one trip to that file, so
-  a traveller can ask for a limit to be put there. Given to a verb or said in chat, it goes to
+  repeat it under a day's *Constraint Compliance*. The trip form sends a need for one trip to that file,
+  so a traveller can ask for a limit to be put there. Given to a verb or said in chat, it goes to
   `/trip-record travelers` instead. A sentence in the form itself waits for the next regrade of the graded
-  interviews, whose grades a change to the form puts out of date. A cap that stands in the file is compared
-  like any other, and the private table says which line of the trip file to take out and which lines of the
-  plan repeat it. Nothing takes out the plan's line by itself until that day is written again. The site
-  build leaves out both. That rests on the instruction alone, and a page published before this may still
-  show one. The check every publish runs can't be given a row for a
-  cap: the hub's copy of the traveller data is made from the same rows, so the cap would be hidden from the
-  agent that compares it, and an amount of three digits would match ordinary prices.
+  interviews, whose grades a change to the form puts out of date. A cap that stands in the file is
+  compared like any other, and the private table says which line of the trip file to take out and which
+  lines of the plan repeat it. Nothing takes out the plan's line by itself until that day is written
+  again. The site build leaves out both. That rests on the instruction alone, and a page published before
+  this may still show one. The check every publish runs can't be given a row for a cap: the hub's copy of
+  the traveller data is made from the same rows, so the cap would be hidden from the agent that compares
+  it, and an amount of three digits would match ordinary prices.
 - **What this makes false or necessary elsewhere:** the sentence of `agents/06-validator.md` that says no
   shipped check audits a cap; the *Preload* and *Currency* rows of `agents/05-hub-planner.md`, and its
   word that a reason goes with each deviation and with an evening that has no night out; the paragraph of

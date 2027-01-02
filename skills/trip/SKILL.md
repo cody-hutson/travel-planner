@@ -337,10 +337,11 @@ An owed line that is missing is said, and so is a journey that still has no pric
 run's end, and writes it to no file. It asks nothing and stops nothing.
 
 **Private answers.** Every verb whose chain reaches the validator ends by saying, on every
-trip: *Before you share this plan, read the needs section of
+trip: *Before you share this plan, read the needs section and the reasons in
 `outputs/satisfaction-metrics.md` yourself. It is private, so don't pass it on.* A need it
 shows back to the organizer apart, nothing a verb says or writes speaks of a traveller's
-spending limit or gives it as a reason. Asked, it names that file.
+spending limit. Asked of one, or why anything changed, it names that file, unopened, and
+gives no reason.
 
 **An exchange rate** the operator gives goes to the research role as given, with the day.
 `replan`, given one or asked for one, runs that role first, on the `**Currency:**` line alone.

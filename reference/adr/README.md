@@ -284,7 +284,7 @@ so each group stays in number order.
 | [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) | A trip can hold several stays, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 and ADR-022 D2.2 in part | Accepted |
 | [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) | A rebuild keeps a stand-in until the organizer ends it, or the traveller states the same need or a desire of their own | Accepted |
 | [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md) | A shared ride's fare is split over everyone riding, superseding ADR-018 § 4 and ADR-041 Decision 8 in part | Proposed |
-| [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) | A traveller's spending limit is checked in private — three answers, one home, repairs before the plan is written, and the fares and dated rate it needs, superseding ADR-018 §§ 3 and 7 in part | Proposed |
+| [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) | A traveller's spending limit is checked in private — three answers, one home for it and for reasons, repairs before a plan is written, superseding ADR-001, ADR-018 and ADR-049 in part | Proposed |
 
 ### The published site and the publish path
 

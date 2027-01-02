@@ -1132,7 +1132,7 @@ correct; dropping an *unlisted* plan element is the defect.
 
 | Excluded element | State | Why it is not on the site |
 |---|---|---|
-| Spoke Deviations | wherever its artifact renders | The planner's trace of why the plan diverged from a specialist's recommendation. Audit-trail, not reader content. |
+| Spoke Deviations | wherever its artifact renders | The planner's trace of how the plan diverged from a specialist's recommendation. Audit-trail, not reader content. |
 | Open Decisions | wherever its artifact renders | Pre-decision options for the planner, not finalized plan. Not a reader-facing commitment. |
 | Itinerary Version Log | wherever its artifact renders | Document metadata. |
 | The Trip Overview's *Changes of lodging* lines | wherever its artifact renders | A count and an open question for whoever plans. The site shows each day's stay. |

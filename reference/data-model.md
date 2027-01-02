@@ -991,7 +991,7 @@ The satisfaction artifacts take these classes:
 |--------------|-----------|----------------|--------------------------|
 | `outputs/event-status.md` | **persist-mutable** | Updated **in place** as events change status. **Survives every re-synthesis** — never wiped, never regenerated from scratch. It is the iteration-protection source of truth: the record of what has already been booked / locked / fallen-through must outlive any single planning pass. | None — see below |
 | `outputs/traveler-model.md` | `rebuilt-each-synthesis` | A derived projection. The enrichment agent refreshes it from the **current** per-traveler source files whenever those change. Every entry projected from a `travelers/<traveler>.md` file carries no independent state of its own — that source file is authoritative — so regenerating it is safe. **One stated exception:** the `[THIRD-PARTY]` entry admitted through the operator fallback has **no source file by design** (see the stated exception under **Needs**), so it is **carried forward verbatim** across a refresh rather than re-derived — the operator's statement remains its authority, and this model is the only surviving record of it. The same holds for the words of a stand-in. The classification is unchanged: the artifact is still rebuilt from source, with those two preserved. | rebuilt-each-synthesis |
-| `outputs/satisfaction-metrics.md` | `rebuilt-each-synthesis` | Recomputed by the validator + hub from the **current** itinerary and the current traveler model. A snapshot of coverage at synthesis time; safe to regenerate because its inputs are authoritative. | rebuilt-each-synthesis |
+| `outputs/satisfaction-metrics.md` | `rebuilt-each-synthesis` | Recomputed by the validator + hub from the **current** itinerary and the current traveler model. A snapshot of coverage at synthesis time; safe to regenerate because its inputs are authoritative. **One stated exception:** a line of *Reasons* is carried forward while the choice it explains still stands, because nothing else on file holds that reason (§ *Reasons — why a choice was made*). | rebuilt-each-synthesis |
 
 ### Why `persist-mutable` exists — the derivation
 
@@ -1001,7 +1001,7 @@ The satisfaction artifacts take these classes:
 - **Not `rebuilt-each-synthesis`** — and this is the critical difference. The whole reason status cannot live in `venue-matrix.md` is that a rebuilt artifact is regenerated each synthesis. Status must **survive** the synthesis, not be recomputed by it. A re-synthesis reads existing status; it does not overwrite it.
 - **Not `versioned`.** There are no `event-status-v1.md` / `v2.md` snapshots. There is one living file, mutated in place.
 
-That is why `persist-mutable` exists. Its definition lives in the engine-wide home; what this section records is the argument that forced it, kept beside its subject artifact. One rider belongs here because it is satisfaction-layer-specific: `persist-mutable` is **not** append-only — rows are mutated in place, and a row is **deleted** in the one case where its event is removed from the itinerary (see Orphan removal below), so no ghost row lingers. The other two satisfaction artifacts take `rebuilt-each-synthesis` — the *Closest existing pattern* column above is where that mapping is recorded — because they are pure derived projections of authoritative inputs.
+That is why `persist-mutable` exists. Its definition lives in the engine-wide home; what this section records is the argument that forced it, kept beside its subject artifact. One rider belongs here because it is satisfaction-layer-specific: `persist-mutable` is **not** append-only — rows are mutated in place, and a row is **deleted** in the one case where its event is removed from the itinerary (see Orphan removal below), so no ghost row lingers. The other two satisfaction artifacts take `rebuilt-each-synthesis` — the *Closest existing pattern* column above is where that mapping is recorded — because they are derived projections of authoritative inputs, each with the one exception its row states.
 
 ---
 
@@ -1063,7 +1063,7 @@ The note above says what this layer does not **compute**. This section says what
 - **Who is bound.** The research agent that proposes a replacement, and the hub where it puts one in itself. Both take a place at the old tier, or the nearest above it, where one fits the day and is open. So a lower place stands first in a section only where the search found nothing at the old tier, or where the organizer named it: a place the organizer named comes first.
 - **The line.** Every entry proposed for a slot carries `- **Price against the slot:**` with `held`, `higher`, `lower` or `not known`, the place that goes, and both prices. After `lower` stands what was looked for: "nothing at the old tier has a table on May 16", or "asked for by the organizer". Such an entry is still proposed. A group may accept a lower place, and only needs to be told that it is one.
 - **What goes before it.** A need, a closed door and a `Budget cap` are bounds, so the hub may go below the floor to keep one. The version log then reads as it does for every other replacement: both places and what the new one gives the day, and no reason, not even a closed door or a lost booking.
-- **Where a lower place is said.** Where the new place stands first in a section whose line names the place that went, the search found it, and the audit tells the organizer: the day, both places and both prices. Every other lower place is the hub's own choice. Whatever its cause, it is said in the same words in one private place, the top of the needs section of `outputs/satisfaction-metrics.md`, and nowhere else.
+- **Where a lower place is said.** Where the new place stands first in a section whose line names the place that went, the search found it, and the audit tells the organizer: the day, both places and both prices. Every other lower place is the hub's own choice. Whatever its cause, it is said in the same words in one private place, the top of the needs section of `outputs/satisfaction-metrics.md`, and nowhere else. Why it was taken stands in *Reasons*, in the same file, which doesn't say that it is lower.
 
 **Two fences, because this is the easiest section in the document to over-read.** *Nothing here is a score or a bound.* A price tier is a **desire** attribute — optimized within the bounds, never a bound — the same rule `agents/06-validator.md` states for a missed nightlife desire. A `Budget cap` need is the opposite kind of thing: a hard personal spend ceiling, and it stays a bound wherever it is audited. Naming them side by side promotes neither and demotes neither. *And this section adds no field, no column and no writer to the status table.* The creation edge in § *Bootstrap* and the primary-writer roles recorded with it are untouched; carriage by reference is a statement about where facts live, never a change to who writes them.
 
@@ -1266,6 +1266,25 @@ The unit is there because prices are read in whole units, rounded down; a journe
 
 **A limit of one traveler's that stands in `trip-context.md`** is a cap too and is compared, on an older trip and on a new one: the trip form sends a need for one trip there. *Why* also says which line it stands on, and that it comes out of that file with `/trip-record fact` once `/trip-record travelers` has it. It names each line of `outputs/final-itinerary.md` that repeats it too, which the organizer can have taken out before a page is built. A site build leaves it out (`reference/site-layout-spec.md` § 9.1). An amount for everyone, or so much for each, names no traveler: it is what the group agreed to spend, nobody's cap, and has no row here.
 
+### Reasons — why a choice was made
+
+The plan, its version log and every reply say what a new choice gives the day, and never why the old one went. The reason is kept in one place, for the organizer, who can then disagree, or move a place to a day it is open: the list *Reasons*, under the balance rows of `outputs/satisfaction-metrics.md`. The hub writes it on every trip, with `none` where there is nothing to say. It is no dimension: nothing in it is measured or scored.
+
+**One line for each of these, whatever its reason is,** because a line that is missing says something too:
+
+- a place that left the plan, as the version log has it;
+- a suggestion passed over, as *Spoke Deviations* has it, or a place the organizer named that the plan leaves out;
+- an objective that gave way to another;
+- an evening that reads *No nightlife tonight*.
+
+**The line** gives the day, the slot, what went, what stands there, and after *Why:* the reason that decided it, in a few words.
+
+**What it never holds.** It names no traveler, not even for a wish that gave way: it says which wish, and the coverage table says whose. It gives no amount. A reason somebody told in private is not written out. For a `Budget cap` the line says `see Budget caps`, and the cap, its amount and what was found about it stand in that table alone. For anything else told in private, such as a `Dislikes` value, a changed answer or a need `trip-context.md` does not state, it says `a private answer`.
+
+**A line stays while the choice it explains still stands in the plan,** with its day and slot put right, and goes when that goes. A patch and a reorder carry such lines over, because nothing else on file holds the reason. A plan built anew starts a new list. A file that has no list yet gets one with this run's choices, and no reason is made up for an older choice.
+
+**Nobody repeats it.** The hub reads the old list only to keep the lines that still hold. The validator reads it and says nothing of it. Asked why something changed, every reply names this file and gives no reason, so the answer is the same whatever the reason is. No line of it goes into another file, `trip-log.md` included. What the organizer says themselves may be logged.
+
 ### Write split — section ownership (two writers, never clobbering)
 
 `satisfaction-metrics.md` has **two** writers — the hub and the validator — and the naive "each writes the file fresh" would have the second writer **clobber** the first. The substrate forbids that with **section ownership**: each agent owns specific sections and **reads-merges-writes only its own**, never wiping the other's:
@@ -1273,16 +1292,16 @@ The unit is there because prices are read in whole units, rounded down; a journe
 | Section | Owner | Why |
 |---------|-------|-----|
 | **Desire-coverage** (covered / not, per traveler × per desire) | **Hub** | The hub builds the itinerary, so it holds the coverage read — which anchors/wishes the plan it just produced actually meets. |
-| **Balance signals** (group-equity, the four experience axes, rest-recovery balance, meal-variety concentration) | **Hub** | Emitted alongside the hub's coverage read; tracked, never scored. |
+| **Balance signals** (group-equity, the four experience axes, rest-recovery balance, meal-variety concentration, and the list *Reasons* under them) | **Hub** | Emitted alongside the hub's coverage read; tracked, never scored. The hub made the choices, so it holds their reasons. |
 | **Needs-compliance** (pass/fail, per need × per applicable day, any lower place the hub put in by itself, and the *Budget caps* table) | **Validator** | This is the *recorded form of the validator's every-day constraint audit*; the validator is its natural owner (and the hub's own audit must agree with it). |
 | **Needs ↔ constraint agreement check** | **Validator** | The validator owns the reconciliation that every needs-compliance `fail` is a constraint Critical (see Reconciliation below). |
 | **Frontmatter block** (the universal fields — `reference/data-architecture.md` § *Universal frontmatter*) | **Validator** | One writer, so the block needs no merge rule at all. The validator authors and refreshes it; the hub carries it through its read-merge-write and preserves it byte-for-byte, never authoring it. The class declares **no per-class field**, so no field is written by both — the partition is total and disjoint by construction, which is what keeps the two-writer split out of YAML. |
 
-The rule each writer follows: **read the current file, replace only your own section(s), write the merged whole back** — never regenerate the file from scratch, never touch a section you do not own. The artifact is still rebuilt-each-synthesis — *each section* is refreshed by its owner from authoritative inputs — but the refresh is per-section, so the two writers compose into one file instead of overwriting each other. (If a future control-flow design prefers a single writer, the clean alternative is to make the **validator the sole writer** and have the hub pass its coverage read in as an input — but the section-ownership split above is the decided model for this substrate.)
+The rule each writer follows: **read the current file, replace only your own section(s), write the merged whole back** — never regenerate the file from scratch, never touch a section you do not own. The artifact is still rebuilt-each-synthesis — *each section* is refreshed by its owner from authoritative inputs, apart from the lines *Reasons* keeps — but the refresh is per-section, so the two writers compose into one file instead of overwriting each other. (If a future control-flow design prefers a single writer, the clean alternative is to make the **validator the sole writer** and have the hub pass its coverage read in as an input — but the section-ownership split above is the decided model for this substrate.)
 
 ### `outputs/satisfaction-metrics.md` shape
 
-A `[DERIVED]` artifact, rebuilt-each-synthesis from the current itinerary and the current `outputs/traveler-model.md` (it carries no independent state — its inputs are authoritative, so regeneration is safe). It records each dimension at its natural granularity: needs-compliance per need per applicable day, desire-coverage per traveler per desire, and the balance signals with their readings.
+A `[DERIVED]` artifact, rebuilt-each-synthesis from the current itinerary and the current `outputs/traveler-model.md` (its inputs are authoritative, so regeneration is safe; the one thing it carries from run to run is a line of *Reasons* that still holds). It records each dimension at its natural granularity: needs-compliance per need per applicable day, desire-coverage per traveler per desire, and the balance signals with their readings.
 
 ```markdown
 ---
@@ -1298,8 +1317,9 @@ generated: <YYYY-MM-DD>
 
 # Satisfaction Metrics [DERIVED]
 
-> Recomputed from the current itinerary + outputs/traveler-model.md. Lifecycle and
-> provenance are declared in the frontmatter above and are not restated here.
+> Recomputed from the current itinerary + outputs/traveler-model.md, apart from the lines
+> *Reasons* keeps. Lifecycle and provenance are declared in the frontmatter above and are
+> not restated here.
 > Every value is a fact about the plan or a reading copied as it stands. Nothing is scored.
 > Persona names follow the public Pat / Jordan / Sam set.
 
@@ -1318,7 +1338,7 @@ D4, museum: Glass Museum, 30 EUR, is now City Museum, 12 EUR.
 | Sam    | Dietary/health (allergy) | D2–D4 (at destination D2–D4) | D2 pass · D3 pass · D4 pass | pass |
 
 ### Budget caps
-> Private: said here and nowhere else. One row per cap; with none on file, the one row `| — | none on file | — | — | — |`.
+> Private: said here and nowhere else; *Reasons* may point here. One row per cap; with none on file, the one row `| — | none on file | — | — | — |`.
 
 | Traveler | Cap, in their words | Compared | Result | Why |
 |----------|---------------------|----------|--------|-----|
@@ -1353,6 +1373,16 @@ D4, museum: Glass Museum, 30 EUR, is now City Museum, 12 EUR.
 | Experience axis — newness | per day | D1 Med · D2 Med · D3 High · D4 Low |
 | Rest-recovery balance | per day | D1 Med · D2 Low · D3 Med · D4 High; no stacked peak |
 | Meal-variety concentration | per day | none |
+
+### Reasons
+> Private: why each choice was made, with nobody's name. One line each; with nothing to say, the one line `- none`.
+
+- D1, dinner: Harbour Grill gave way to Lake Room. Why: shut on Mondays
+- D2, afternoon: the pottery class gave way to the Old Market. Why: full on that day
+- D2, evening: a night out gave way to a walk by the water. Why: a private answer
+- D3, morning: the morning ritual stop gave way to the early museum entry. Why: both need 09:00
+- D3, evening: a night out gave way to a slow supper. Why: an early train on D4
+- D4, museum: Glass Museum gave way to City Museum. Why: see Budget caps
 ```
 
 (The metrics examples use the public Pat / Jordan / Sam persona set.)
@@ -1363,7 +1393,7 @@ The system already holds the rule **"hard constraints are audited every day they
 
 **The agreement is a forward implication, not an equivalence.** Every needs-compliance `fail` **is** a constraint-compliance Critical — a per-traveler need is broken exactly when the constraint it links to is violated, so a `fail` always has a Critical counterpart. The converse does **not** hold: a constraint Critical need **not** have a needs-compliance counterpart. A trip-level or group constraint with no per-traveler *need* linking to it (a destination-wide rule, a group-level non-negotiable that no individual traveler's need points at) produces a constraint Critical with **no** needs-compliance row — by design, because needs-compliance is keyed to per-traveler needs and that constraint has none. So: *needs-compliance `fail` ⇒ constraint Critical* (always); *constraint Critical ⇒ needs-compliance `fail`* (only when a per-traveler need links to that constraint). The validator must not enforce the reverse as an invariant — an unlinked constraint Critical with no needs-compliance row is correct, not a discrepancy. The metric is the audit's *recorded shape* for the per-traveler-need slice, not a second, competing judgement.
 
-**A `Budget cap` stands outside that implication.** Its table says `kept`, `broken` or `cannot be decided`, never `pass` or `fail`, and a `broken` raises no Critical. It is no less serious. But a Critical is written in `outputs/validation-report.md`, which no page shows and anyone can be handed, and is repaired in files the group sees. Either would show that somebody has a cap. So the hub repairs it while it writes a plan, where its prompt lets it, and a cap that is still broken stands in the one private table.
+**A `Budget cap` stands outside that implication.** Its table says `kept`, `broken` or `cannot be decided`, never `pass` or `fail`, and a `broken` raises no Critical. It is no less serious. But a Critical is written in `outputs/validation-report.md`, which no page shows and anyone can be handed, and is repaired in files the group sees. Either would show that somebody has a cap. So the hub repairs it while it writes a plan, where its prompt lets it, and a cap that is still broken stands in the one private table. Where a place went for a cap, *Reasons* points to that table and says no more.
 
 ---
 

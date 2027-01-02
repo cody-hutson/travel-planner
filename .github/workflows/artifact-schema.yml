@@ -212,7 +212,8 @@ name: Artifact schema
 #        a real cap is free text in a private file, so a green run says nothing of a real trip
 #   KT   a re-plan keeps price tiers and legs right: each file a planning prompt reads stands in
 #        the list of what that agent opens; the price-tier rule stands in one place and is cited in
-#        each prompt that proposes, places or checks a replacement; a change summary's status field
+#        each prompt that proposes, places or checks a replacement; each file that must keep the
+#        reason for a change in the one private list says so; a change summary's status field
 #        is optional and no longer written; and one made-up re-plan with a dinner, an outing and a
 #        night out replaced, whose price lines, swaps and journeys are worked out again, and whose
 #        report holds no lower place that the hub put in by itself. The trip is WRITTEN BY HAND, so a

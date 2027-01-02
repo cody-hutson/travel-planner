@@ -21353,7 +21353,7 @@ generated: 2027-01-05
 
 ### Budget caps
 
-> Private: said here and nowhere else.
+> Private: said here and nowhere else; *Reasons* may point here.
 
 | Traveler | Cap, in their words | Compared | Result | Why |
 |----------|---------------------|----------|--------|-----|
@@ -22120,7 +22120,7 @@ reference/data-model.md|with one twentieth of it to spare, or one tenth where a 
 reference/data-model.md|it then names what the organizer can ask for in its place, or in place of the dearest thing not booked, with its price and where it stands, and says whether that alone brings them inside
 reference/site-layout-spec.md|spending limit is taken from no line of `trip-context.md` or `final-itinerary.md`
 skills/trip-record/SKILL.md|spending limit is written only where that
-skills/trip/SKILL.md|every verb whose chain reaches the validator ends by saying, on every trip: before you share this plan, read the needs section
+skills/trip/SKILL.md|every verb whose chain reaches the validator ends by saying, on every trip: before you share this plan, read the needs section and the reasons in
 agents/00-enrichment.md|a `budget cap` earns no flag and links to nothing'
 # bc_tree <root> — one line for each thing the real tree has wrong.
 bc_tree() {
@@ -22181,7 +22181,7 @@ bc_treefault 'BC7[8]' agents/00-enrichment.md 'earns no flag and links to nothin
 bc_treefault 'BC7[9]' agents/07-nightlife.md 'write that anyone has a `Budget cap`' 'write anything of the kind' SILENT "one list may say who has a cap"
 bc_treefault 'BC7[10]' agents/05-hub-planner.md 'would have no ADDED, DROPPED or MOVED row but' 'would be short but for' RULE "the hub repairs a plan for a cap where nothing else moves"
 bc_treefault 'BC7[11]' reference/data-model.md 'It then names what the organizer can ask for in its place' 'It says no more' RULE "the table names no cheaper choice"
-bc_treefault 'BC7[12]' skills/trip/SKILL.md 'Before you share this plan, read the needs section of' 'Before you share this plan, think of' RULE "a planning run ends without its reminder"
+bc_treefault 'BC7[12]' skills/trip/SKILL.md 'Before you share this plan, read the needs section and the reasons in' 'Before you share this plan, think of' RULE "a planning run ends without its reminder"
 bc_treefault 'BC7[13]' agents/05-hub-planner.md 'this is a reorder no disruption drove, or' 'or' RULE "a reorder may swap a choice for a cap"
 bc_treefault 'BC7[14]' agents/05-hub-planner.md 'promotes an `option`, ' '' RULE "the hub may make an option the choice"
 bc_treefault 'BC7[15]' agents/05-hub-planner.md 'None of them touches a `locked` or `firmed` event, ' 'None of them ' RULE "the hub may swap a booking"
@@ -22199,7 +22199,8 @@ bc_treefault 'BC7[19]' reference/site-layout-spec.md 'taken from no line of `tri
 # works the answer out again, so a line that does not follow from the two prices is seen, and so is
 # a lower place that the hub put in by itself and that the report speaks of. KT1 to KT3 read the
 # real tree: the read lists against the prompts, the rule in each file that has to hold it, and the
-# change summary's retired field.
+# change summary's retired field. KT2 also holds the words that keep the reason for a change in one
+# private list. No check reads such a list: what stands in one is the organizer's to read.
 #
 # WHAT IT CANNOT READ. The trip is written by hand. A green run says that the rule can be decided
 # for all three kinds and that a slip is seen, and not that an agent keeps it. The line *Stops:* and
@@ -22220,6 +22221,7 @@ kt_swap() { KT_O="$2" KT_N="$3" LC_ALL=C perl -0777 -i -pe 'BEGIN { $n = 0 } $n 
 # kt_copy <dir> — the files KT1 to KT3 read, in a folder of their own.
 kt_copy() {
   mkdir -p "$1/agents" "$1/skills/trip" "$1/reference/schemas" &&
+  cp "$ROOT/CLAUDE.md" "$1/" &&
   cp "$ROOT"/agents/0[1-7]-*.md "$1/agents/" && cp "$ROOT/skills/trip/SKILL.md" "$1/skills/trip/" &&
   cp "$ROOT/reference/data-model.md" "$ROOT/reference/replan-protocol.md" "$1/reference/" &&
   cp "$ROOT/reference/schemas/change-summary.md" "$1/reference/schemas/"; }
@@ -22277,6 +22279,10 @@ HALF|+|reference/data-model.md|An activity is lower where that is less than half
 UNKNOWN|+|reference/data-model.md|the line says `not known` and which
 SILENT|+|reference/data-model.md|no reason, not even a closed door or a lost booking
 PRIVATE|+|reference/data-model.md|it is said in the same words in one private place, the top of the needs section of `outputs/satisfaction-metrics.md`
+AMOUNT|+|reference/data-model.md|An amount for everyone, or so much for each, names no traveler
+WHY-CAP|+|reference/data-model.md|For a `Budget cap` the line says `see Budget caps`, and the cap, its amount and what was found about it stand in that table alone.
+WHY-TOLD|+|reference/data-model.md|such as a `Dislikes` value, a changed answer or a need `trip-context.md` does not state, it says `a private answer`.
+WHY-NAME|+|reference/data-model.md|It names no traveler, not even for a wish that gave way
 ACT|+|agents/01-activities.md|"A replacement keeps the price tier of what it replaces"
 ACT-LINE|+|agents/01-activities.md|`**Price against the slot:**` line
 FOOD|+|agents/02-food.md|"A replacement keeps the price tier of what it replaces"
@@ -22285,12 +22291,14 @@ NIGHT|+|agents/07-nightlife.md|"A replacement keeps the price tier of what it re
 NIGHT-LINE|+|agents/07-nightlife.md|`**Price against the slot:**` line
 HUB|+|agents/05-hub-planner.md|**A place you put in for another keeps its price tier,**
 HUB-WHY|+|agents/05-hub-planner.md|never why, a closure or a lost booking included
+WHY-HUB|+|agents/05-hub-planner.md|never why the old one went. That stands in *Reasons* and in no other file or reply
 NAMED|+|agents/05-hub-planner.md|Where the organizer named a place and you left it out, your reply says so, and no more.
 RIDE|+|agents/05-hub-planner.md|never how a journey is made
 DAYLINE|+|agents/05-hub-planner.md|names no traveler, no need and no money
 BOOK-H|+|agents/05-hub-planner.md|else its row's under *Advance Booking Priorities* in `outputs/scheduling-framework.md`
 VAL|+|agents/06-validator.md|in `outputs/food-list.md`, `outputs/activities-list.md` and `outputs/nightlife-list.md`. The section stays
 VAL-WHY|+|agents/06-validator.md|give no reason and ask for none
+WHY-VAL|+|agents/06-validator.md|repeat nothing of it, in your report or in a reply, on `/trip check` too, and raise nothing that would say what stands in it.
 VAL-ALT|+|agents/06-validator.md|the plan now has on no day,** *Alternatives* not counted, where another has taken its slot
 VAL-PAST|+|agents/06-validator.md|to or from a stop this run placed or moved, or past one it took out, has a row
 VAL-FIRST|+|agents/06-validator.md|**The new place stands first in a replacement section whose line names the old place.**
@@ -22298,6 +22306,7 @@ VAL-HOME|+|agents/06-validator.md|first in your needs section of `outputs/satisf
 SHUT|+|agents/06-validator.md|the resolution path is `/trip replan`, naming the place and the day
 LINK|+|agents/06-validator.md|`scripts/check-round-trip.sh` reads the links on the cards once a site is built
 SENT|+|skills/trip/SKILL.md|the research agent of that kind, then transport
+WHY-VERB|+|skills/trip/SKILL.md|or why anything changed, it names that file, unopened, and gives no reason.
 TOLD|+|skills/trip/SKILL.md|and the hub are told the sections it wrote and any place named
 KIND|+|skills/trip/SKILL.md|food for *Food Anchors* or any other meal, nightlife for *Nightlife*, activities for any other
 FALLS|+|skills/trip/SKILL.md|A place that falls out leaves its slot to fill, unless the operator drops it and asks for nothing, or wants it empty.
@@ -22308,6 +22317,8 @@ BOOK-S|+|agents/03-scheduling.md|**Write one row for each thing the days depend 
 RESEQ|+|agents/04-transport.md|**RESEQUENCING:** Keep every row that holds, and add one for each journey that has none
 LATER|+|agents/04-transport.md|Of two for the same ends, mode, day and people, the later holds.
 BOOK-R|+|reference/replan-protocol.md|Booking Priorities* in `outputs/scheduling-framework.md`
+WHY-ASK|+|CLAUDE.md|Asked why anything changed or is missing, give no reason: name `outputs/satisfaction-metrics.md`, unopened.
+WHY-LOG|+|CLAUDE.md|Log no reason from `outputs/satisfaction-metrics.md`.
 CARD|-|agents/06-validator.md|Rendered on card
 OLD-FOOD|-|agents/02-food.md|do not dispatch this agent
 OLD-ACT|-|agents/06-validator.md|An activity entry carries no price field
@@ -22325,12 +22336,12 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 40' ]; then PASS "KT2: the 40 sentences on tiers, legs, bookings and links stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 49' ]; then PASS "KT2: the 49 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''
 kt_copy "$KT2_D" || KT2_BAD='the copy could not be made'
-for KT2_F in "$KT2_D"/agents/*.md "$KT2_D/skills/trip/SKILL.md" "$KT2_D"/reference/*.md; do kt_flat "$KT2_F" > "$KT2_F.one" && mv "$KT2_F.one" "$KT2_F"; done
+for KT2_F in "$KT2_D/CLAUDE.md" "$KT2_D"/agents/*.md "$KT2_D/skills/trip/SKILL.md" "$KT2_D"/reference/*.md; do kt_flat "$KT2_F" > "$KT2_F.one" && mv "$KT2_F.one" "$KT2_F"; done
 while IFS='|' read -r KT2_ID KT2_SIGN KT2_F KT2_WORDS; do
   KT2_WANT="$KT2_WANT $KT2_ID"
   if [ "$KT2_SIGN" = '+' ]; then KT_O="$KT2_WORDS" LC_ALL=C perl -0777 -i -pe 's/\Q$ENV{KT_O}\E/(cut)/g' "$KT2_D/$KT2_F"; else printf ' %s ' "$KT2_WORDS" >> "$KT2_D/$KT2_F"; fi

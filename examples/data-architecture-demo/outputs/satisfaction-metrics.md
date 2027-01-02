@@ -76,7 +76,7 @@ other.
 
 ### Budget caps
 
-Private: said here and nowhere else.
+Private: said here and nowhere else; *Reasons* may point here.
 
 | Traveller | Cap, in their words | Compared | Result | Why |
 |---|---|---|---|---|
@@ -159,3 +159,15 @@ each row holds.
 
 **`no reading` is the honest entry, and an unscored signal is not a missing one.** The
 scheduling file writes one day's profile out, so the other three have no reading to copy.
+
+### Reasons
+
+Private: why each choice was made, with nobody's name.
+
+- D1, evening: a night out gave way to a quiet arrival evening. Why: everybody has just landed, and the
+  shared sunset wish stands on Saturday
+- D2, evening: a night out gave way to an evening left open. Why: nobody present asked for one that night,
+  and Saturday has the one the group asked for
+- D3, afternoon: the block after the viewpoint gave way to free time. Why: the group found Saturday
+  over-packed
+- D4, evening: a night out gave way to the journey home. Why: the party is travelling
