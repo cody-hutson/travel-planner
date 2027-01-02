@@ -233,7 +233,8 @@ elsewhere in this agent.
   this run looked places up for the slot, take the first in that section that fits the day and
   breaks no need; where it did not, one whose journeys are on file, if one serves. The version log
   names both places and what the new one gives the day, never why, a closure or a lost booking
-  included; a recovery adds what was lost.
+  included; a recovery adds what was lost. Where the organizer named a place and you took
+  another, your reply says so, and no more.
 - **A traveler's `Dislikes` is a soft signal at placement, never a need.** Read it
   from `outputs/traveler-model.md`. Where a kind of outing it names stays in the
   plan, place it where that traveler can sit it out — a split track or a free

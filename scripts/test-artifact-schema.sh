@@ -22295,7 +22295,7 @@ VAL-HOME|+|agents/06-validator.md|first in your needs section of `outputs/satisf
 SHUT|+|agents/06-validator.md|the resolution path is `/trip replan`, naming the place and the day
 LINK|+|agents/06-validator.md|`scripts/check-round-trip.sh` reads the links on the cards once a site is built
 SENT|+|skills/trip/SKILL.md|the research agent of that kind, then transport
-KIND|+|skills/trip/SKILL.md|food for *Food Anchors*, nightlife for *Nightlife*, activities for any other
+KIND|+|skills/trip/SKILL.md|food for *Food Anchors* or any other meal, nightlife for *Nightlife*, activities for any other
 FALLS|+|skills/trip/SKILL.md|A place that falls out leaves its slot to fill, unless the operator drops it and asks for nothing, or wants it empty.
 NOROW-V|+|skills/trip/SKILL.md|Where scheduling's line `**Journeys with no row:**` names one, transport runs once more, before the hub,
 NOROW-S|+|agents/03-scheduling.md|end your reply with a line that opens `**Journeys with no row:**`

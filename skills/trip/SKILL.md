@@ -914,14 +914,14 @@ days are which.
 compare: neither condition is evaluated and neither is announced. A stay that only gained its reason
 differs on no night, so neither condition admits anything for it.
 
-**A substitute is looked up before it is placed.** The kind is what the operator asks for, else the block
-of the plan that holds the place that goes: food for *Food Anchors*, nightlife for *Nightlife*, activities
-for any other. That agent runs ahead of transport. Its dispatch gives the slot, the date it has after this
-change, the place that goes, and any place the operator named. Transport and scheduling, where they run,
-are told the sections it wrote. All take their `ITERATION` branch, whatever the trip's mode. Where one
-refuses, the run stops there, and the plan on file and a written mode stand. A place that falls out leaves
-its slot to fill, unless the operator drops it and asks for nothing, or wants it empty. A place added to
-an empty slot is no substitution.
+**A substitute is looked up before it is placed.** The kind is what the operator asks for, else the
+block of the plan that holds the place that goes: food for *Food Anchors* or any other meal, nightlife
+for *Nightlife*, activities for any other. That agent runs ahead of transport. Its dispatch gives the
+slot, the date it has after this change, the place that goes, and any place the operator named.
+Transport and scheduling, where they run, and the hub are told the sections it wrote. All take their
+`ITERATION` branch, whatever the trip's mode. Where one refuses, the run stops there, and the plan on
+file and a written mode stand. A place that falls out leaves its slot to fill, unless the operator drops
+it and asks for nothing, or wants it empty. A place added to an empty slot is no substitution.
 
 **The admitted set is a set.** Two rows naming the same agent admit it once — a reserved
 event relocated to another day satisfies both the time-anchoring-reservation row and the

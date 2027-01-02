@@ -88,9 +88,10 @@ it. Each point is read off artifacts you already audit:
   scheduler to say so on that leg and emit no number, so a stated condition is
   a filled line and not a gap. An unfilled line is a **Warning** — the route is
   published and its cost is not recorded. Name the day and the line.
-- **Each journey to or from a stop this run placed or moved has a row — Warning where one
-  has none.** Find it in the transit table by its two ends and its mode. Name the day and
-  the journey, and not how the place at its end came into the plan.
+- **Each journey to or from a stop this run placed or moved, or past one it took out, has
+  a row — Warning where one has none.** Find it in the transit table by its two ends and
+  its mode. Name the day and the journey, and not how the place at its end came into the
+  plan.
 - **The day's transit guidance is not the pre-change guidance — Warning.**
   `outputs/final-itinerary.md` carries a per-day `**Transit Notes**` block. On
   a changed day it must be present and non-template. A block still carrying its
@@ -518,12 +519,12 @@ Trigger on the artifact, not on the mode. Two populations:
   `outputs/food-list.md`, `outputs/activities-list.md` and `outputs/nightlife-list.md`. The section
   stays in the file after the pass that wrote it. An entry with no `**Price against the slot:**`
   line, or one the two prices contradict, is a **Warning**: cite the entry, the slot and the day.
-- **Each place the last kept version of the plan has and the plan now has on no day,** where another
-  has taken its slot, on whatever day that slot stands now. A place that only moved is none of these,
-  nor is one venue key under two names. Nobody else can show you a replacement that went unsaid.
-  Where the version log does not name both places, that is a **Warning**: cite the two and the day.
-  Where the plan keeps fewer than half of that version's places it was built anew: say so, and
-  compare only a place from a replacement section.
+- **Each place the last kept version of the plan has and the plan now has on no day,**
+  *Alternatives* not counted, where another has taken its slot, on whatever day that slot stands
+  now. A place that only moved is none of these, nor is one venue key under two names. Nobody else
+  can show you a replacement that went unsaid. Where the version log does not name both places,
+  that is a **Warning**: cite the two and the day. Where the plan keeps fewer than half of that
+  version's places it was built anew: say so, and compare only a place from a replacement section.
 
 For each place of the second population, read both entries' own money lines: `**Price:**`,
 `**Entry cost:**` or `**Price range:**`, as the list's own prompt labels it. The superseded entry is
