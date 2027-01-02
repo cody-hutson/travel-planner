@@ -198,9 +198,9 @@ opened — `<store-root>/people/psn-<token>.md` and `<store-root>/groups/grp-<to
 its first line to its title line and no further**, with the `## Members` ids of a group the person
 names or picks, and, once they approve a connection, `templates/traveler-intake.template.md`, the
 form a traveler's file is made from, which is read as well for the person typing. Always,
-`skills/trip-new/what-was-said.md`, whole, before this section asks anything. It reads **no existing
-trip file**: the trip population is carried by the block above, and on this branch no trip directory
-exists to read. Dispatches no agent.
+`skills/trip-new/what-was-said.md` and `skills/trip-new/questions.md`, whole, before this section asks
+anything. It reads **no existing trip file**: the trip population is carried by the block above, and
+on this branch no trip directory exists to read. Dispatches no agent.
 
 **First, see whether anybody is saved.** Take the two store listings side by side before this section
 asks anything.
@@ -419,8 +419,8 @@ Ask **one** question, after the mode is settled and before member 4's write:
 > *"Who's going? First names are fine. If you don't know everyone yet, tell me how many there are in
 > total."*
 
-That is one question, not a questionnaire. Together with the mode-disambiguation question above,
-**this command asks at most two questions before it writes anything, and three where
+`skills/trip-new/questions.md` holds every question setup may ask.
+**This command asks at most two questions before it writes anything, and three where
 `skills/trip-new/saved-people.md` § *What is settled before the first write* has something to
 settle.** Where somebody is saved, that file words the question. What was said already is shown with it:
 `skills/trip-new/what-was-said.md`.

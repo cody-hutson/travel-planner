@@ -151,7 +151,7 @@ What they add in that reply about a place they would still skip, or still love, 
 
 ## What setup says at the end
 
-In this order, and only what applies. Every command carries `--trip <slug>`, but for the interview, which belongs to no trip.
+In this order, and only what applies. Every command carries `--trip <slug>`, but for the interview, which belongs to no trip, and **none holds a value nobody gave** (`skills/trip-new/questions.md`).
 
 1. **What was saved and where, and what was not,** in the speaker's words.
 2. **The firm facts.** Name what the line really holds: *"Send this to put your dates and budget in the plan: `/trip-record fact --trip <slug> "12 to 16 June 2027; about 3,000 for all of us"`. It may ask you one thing, or name a second command. If it has no place for something, send that again with *note for all agents:* in front of it. Until you send it, they are only in the trip's log."*
@@ -161,8 +161,10 @@ In this order, and only what applies. Every command carries `--trip <slug>`, but
 |---|---|
 | the speaker's own need | *"I haven't kept "I'm allergic to nuts", so nothing will plan around it yet. Send `/trip-record interview templates/person-intake.template.md <name>`. It asks about needs, and keeps the answers for every trip."* Where they are saved, their record's id stands in place of the name |
 | a need of somebody named | the same command with their name, where they are there to answer. Where they will fill in no form, `/trip-record person <name>` with the need |
-| a need of somebody not named | *"I haven't kept "one of us uses a wheelchair", so nothing will plan around it yet. Send `/trip-record person <name>` with it. Or, to name nobody, give the plan a rule about places: `/trip-record fact "step-free places only"`."* |
+| a need of somebody not named | *"I haven't kept "one of us uses a wheelchair", so nothing will plan around it yet. `/trip-record person` takes it, with a name. Or a rule about places can stand in for it and name nobody, like step-free places only. Tell me either one here, and I'll give you the line that saves it."* |
 | a wish or a dislike of somebody else's | *"I haven't kept "Lena would love hiking", because that is Lena's to say. Lena can put it in their own answers. Or send `/trip-record travelers` with it: the plan then knows, and the ranked list still waits for Lena."* For somebody not named, a rule about places, as above |
 | something a form asks that setup does not fill | *"I noted "my own room" in the trip's log only. Send `/trip-record profile <name>` with it."* |
 
-4. **The next move,** `/trip ideas --trip <slug>` where the trip has no destination. Where the speaker's file names no place and no kind of place to go to, add: *"Nothing you said names a kind of place, so the first list will have nothing to rank."* Where somebody else was connected, add *"unless somebody you connected has saved wishes"*. Where the speaker's wishes are only in the log, say that the list cannot use them there, and name `/trip-record profile <name>` where they are going.
+4. **The forms,** as `skills/trip-new/SKILL.md` § *Traveler intake — always render this* gives them. Leave them out where the message with the offer to connect somebody gave them already.
+5. **What can wait, and until when,** as `skills/trip-new/questions.md` § *What can wait, and until when* words it. Where item 2 gives a line to send already, add to that one: one line, and not two.
+6. **The next move, as the last line of all:** `/trip ideas --trip <slug>` where the trip starts at `IDEATION`, and `/trip-record destination <place> --trip <slug>` where a place is settled, then `/trip plan --trip <slug>`. In `IDEATION`, show no command for what comes after the list: the list's own message names it. There, where the speaker's file names no place and no kind of place to go to, say before the last line: *"Nothing saved yet names a kind of place, so the first list will have nothing to rank."* Where somebody else was connected, add *"unless somebody you connected has saved wishes"*. Where the speaker's wishes are only in the log, say that the list cannot use them there, and name `/trip-record profile <name>` where they are going.
