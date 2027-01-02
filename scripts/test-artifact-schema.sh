@@ -22283,6 +22283,7 @@ AMOUNT|+|reference/data-model.md|An amount for everyone, or so much for each, na
 WHY-CAP|+|reference/data-model.md|For a `Budget cap` the line says `see Budget caps`, and the cap, its amount and what was found about it stand in that table alone.
 WHY-TOLD|+|reference/data-model.md|such as a `Dislikes` value, a changed answer or a need `trip-context.md` does not state, it says `a private answer`.
 WHY-NAME|+|reference/data-model.md|It names no traveler, not even for a wish that gave way
+TIER-SAID|+|reference/data-model.md|Neither the hub nor the audit says of any other place that it kept its tier, or a silence would tell.
 WHY-LOOK|+|reference/data-model.md|a place looked up for the slot and passed over before one was found
 ACT|+|agents/01-activities.md|"A replacement keeps the price tier of what it replaces"
 ACT-LINE|+|agents/01-activities.md|`**Price against the slot:**` line
@@ -22291,9 +22292,12 @@ FOOD-LINE|+|agents/02-food.md|`**Price against the slot:**` line
 NIGHT|+|agents/07-nightlife.md|"A replacement keeps the price tier of what it replaces"
 NIGHT-LINE|+|agents/07-nightlife.md|`**Price against the slot:**` line
 HUB|+|agents/05-hub-planner.md|**A place you put in for another keeps its price tier,**
-HUB-WHY|+|agents/05-hub-planner.md|never why, a closure or a lost booking included
+HUB-WHY|+|agents/05-hub-planner.md|never its tier and never why, a closure or a lost booking included
 WHY-ONLY|+|agents/05-hub-planner.md|Only *Reasons* may say that there was such a reason, and no more.
 WHY-HUB|+|agents/05-hub-planner.md|never why the old one went. That stands in *Reasons* and in no other file or reply
+PASSED|+|agents/05-hub-planner.md|A place passed over for it stands in *Reasons* alone, not in *Spoke Deviations*, log or reply.
+SPOKE|+|agents/05-hub-planner.md|Never silently discard one spoke's output, a slot filled again apart (below).
+TIER-LINE|+|agents/05-hub-planner.md|**One comparison line on every trip**, its `Overall tier`, **never summed into any total**.
 NAMED|+|agents/05-hub-planner.md|Where the organizer named a place and you left it out, your reply says so, and no more.
 RIDE|+|agents/05-hub-planner.md|never how a journey is made
 DAYLINE|+|agents/05-hub-planner.md|names no traveler, no need and no money
@@ -22305,7 +22309,8 @@ WHY-LIST|+|agents/06-validator.md|A file without the list is a Note.
 VAL-ALT|+|agents/06-validator.md|the plan now has on no day,** *Alternatives* not counted, where another has taken its slot
 VAL-PAST|+|agents/06-validator.md|to or from a stop this run placed or moved, or past one it took out, has a row
 VAL-FIRST|+|agents/06-validator.md|**The new place stands first in a replacement section whose line names the old place.**
-VAL-HOME|+|agents/06-validator.md|first in your needs section of `outputs/satisfaction-metrics.md`, and nowhere else. No finding, no count and no reply says that there is one.
+VAL-HOME|+|agents/06-validator.md|first in your needs section of `outputs/satisfaction-metrics.md`, and nowhere else. No finding, no count and no reply says that there is one, or that a place kept its tier.
+TIER-AUDIT|+|agents/06-validator.md|the check's row reads `Clean` and no other line speaks of it.
 SHUT|+|agents/06-validator.md|the resolution path is `/trip replan`, naming the place and the day
 LINK|+|agents/06-validator.md|`scripts/check-round-trip.sh` reads the links on the cards once a site is built
 SENT|+|skills/trip/SKILL.md|the research agent of that kind, then transport
@@ -22339,7 +22344,7 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 52' ]; then PASS "KT2: the 52 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 57' ]; then PASS "KT2: the 57 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''

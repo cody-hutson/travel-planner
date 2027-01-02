@@ -117,6 +117,11 @@ its source.
    none. So that change reads like any other. What a recovery lost is still said, by the recovery itself,
    because people have to know which booking is gone. A first plan follows the same rule: where the hub
    passes over a suggestion, and on an evening with no night out, it says what the day has and not why.
+   Where a slot is filled again on a plan on file, a place passed over for it is named in the private list
+   alone, whatever the reason: said in one plan and not in the next, it would be a clue. For the same reason the
+   estimate's one line on the group's own budget tier (`ADR-018` § 8) stands on every trip or on none, and
+   it stands on every trip. Neither the hub nor the audit says that a
+   replacement kept its price tier, because the words would be missing where a cap took a lower one.
    Every prompt that reads the model is bound, the research agents included. What the group itself says
    about money, such as a cheaper hotel it chose, may be said.
 

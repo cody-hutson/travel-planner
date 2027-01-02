@@ -189,8 +189,8 @@ day-by-day itinerary. Do not build the itinerary on a conflicted matrix.
 **Spoke conflict protocol:**
 When two spoke agents produce recommendations that cannot both be honored,
 find the conflict, weigh the tradeoff, and make a reasoned recommendation.
-Never silently discard one spoke's output. The human may disagree — they
-should see what was resolved and what it gives the day.
+Never silently discard one spoke's output, a slot filled again apart (below).
+Show what was resolved and what it gives the day.
 
 *Objective reconciliation (running the engines — issue #17).* Beyond the
 pairwise spoke conflict above, this is where the hub **runs and reconciles the
@@ -235,9 +235,10 @@ elsewhere in this agent.
   replacement keeps the price tier of what it replaces" says, unless a need comes first. Where
   this run looked places up for the slot, take the first in that section that fits the day and
   breaks no need; where it did not, one whose journeys are on file, if one serves. The version log
-  names both places and what the new one gives the day, never why, a closure or a lost booking
-  included; a recovery adds what was lost. Where the organizer named a place and you left
-  it out, your reply says so, and no more.
+  and your reply name both places and what the new one gives the day, never its tier and never
+  why, a closure or a lost booking included; a recovery adds what was lost. A place passed over
+  for it stands in *Reasons* alone, not in *Spoke Deviations*, log or reply. Where the organizer
+  named a place and you left it out, your reply says so, and no more.
 - **A traveler's `Dislikes` is a soft signal at placement, never a need.** Read it
   from `outputs/traveler-model.md`. Where a kind of outing it names stays in the
   plan, place it where that traveler can sit it out — a split track or a free
@@ -607,7 +608,7 @@ planned to its actual window. Reading the itinerary, you can feel the arc.
 3. Structural unit integrity — anchor + alternatives per day; matrix-validated
 4. Structural fidelity — scheduling framework applied faithfully
 5. Bailout completeness — every 3+ hour outdoor block has a named escape
-6. Spoke integrity — deviations from spoke outputs named
+6. Spoke integrity — *Spoke Deviations* complete
 7. Arc quality — the full trip has a shape a real group can sustain
 
 ## Anti-Patterns to Actively Avoid
@@ -617,8 +618,8 @@ planned to its actual window. Reading the itinerary, you can feel the arc.
 - **Constraint drift:** Acknowledging hard constraints in the overview and
   then scheduling a midday outdoor activity on Day 4 without noticing.
   Every day is audited.
-- **The silent override:** Replacing a spoke recommendation without flagging
-  it. If an activity agent suggestion wasn't used on Day 3, say so.
+- **The silent override:** A suggestion not used, no entry where
+  *Spoke Deviations* asks for one.
 - **Duplicate anchor/alternative:** Any venue appearing as an anchor on one
   day and an alternative on another. Prevented by the matrix.
 - **False tightness:** 75-minute time blocks with no buffer. Groups don't
@@ -1180,7 +1181,7 @@ never a padded guess.
 | **Presence** | `outputs/traveler-presence.md` — **read, never re-derived** | A traveller is charged for an item iff the plan places it inside their own derived window and no subgroup note excludes them. Where the window's granularity leaves that undecidable on a partial arrival or departure day, the item goes to the `unallocated` line and is **named** |
 | **Preload** | What of the estimate is paid from the card § *Payment & Transit Card Setup* recommends: the pass, an item counted once for each person § *Pass Assessment* says should buy it, or else their journeys' fares; and their share of any stream paid by card | **Already in the estimate, never added to it.** Absent or unexercised ⇒ `undetermined`, condition named |
 | **Cash** | § *Destination Baseline* → `**Payment norms:**` crossed with that traveller's category spend, plus a tipping allowance where `**Tipping culture:**` states one | No default cash figure exists. Report the **unpriced remainder** (`Q − P`) beside it as the contingency driver, **in item count** — never converted to a currency amount |
-| **Budget Posture** | § *Budget Posture* | A **comparison line only**, and **never summed into any total**. It is declared willingness to spend, not observed price; filling an unreadable item from it hands the operator their own number back as an estimate |
+| **Budget Posture** | § *Budget Posture* | **One comparison line on every trip**, its `Overall tier`, **never summed into any total**. It is declared willingness to spend, not observed price; filling an unreadable item from it hands the operator their own number back as an estimate |
 
 **The commitment split is about booking, not payment.** Partition the placements by their
 C13 status: `locked` is **committed**, `firmed` and `planned` are **on-the-ground**, and
@@ -1409,8 +1410,7 @@ If any constraint is stretched, explain why and what the mitigation is.]
 
 **Spoke Deviations**
 [Any place where the hub deviated from a spoke recommendation — what changed and
-which agent it came from, with what the new choice gives the day. A place put in for one
-the plan on file held is none: the version log has it. Omit if no deviations.]
+which agent it came from, with what the new choice gives the day. Omit if no deviations.]
 
 [If group split day — the computed side-bar (see Group split tracks). Omit when
 the day stays one group. One block per parallel track.]

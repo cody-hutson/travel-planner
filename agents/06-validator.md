@@ -539,7 +539,9 @@ for none. Where it goes:
   **Note** and say it in your reply.
 - **Every other one is the hub's own choice.** Write it first in your needs section of
   `outputs/satisfaction-metrics.md`, and nowhere else. No finding, no count and no reply says that
-  there is one. Where you do not write that file, leave the line out.
+  there is one, or that a place kept its tier. Where neither a Warning nor a Note is due, the
+  check's row reads `Clean` and no other line speaks of it. Where you do not write that file, leave
+  the line out.
 
 Where no list carries such a section and no earlier version is kept, the population is **empty**:
 say that, rather than reporting the check clean.
