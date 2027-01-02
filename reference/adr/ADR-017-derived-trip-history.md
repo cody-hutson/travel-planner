@@ -194,8 +194,10 @@ match is a name-similarity join over a mutable display string.
 **The candidate row carries the slug and the destination string, and stops there.** A
 travel window was considered, on the ground that it makes a match decidable when a
 destination string is ambiguous. It is not carried, for two reasons that agree. The
-destination string and the lifecycle already arrive **by value** in the command file's
-pre-executed record block, so both are free; a travel window is in no block and would cost
+destination string and the lifecycle already arrive **by value** in the output of the
+command file's record block, which the agent runs as a tool call while it resolves the trip
+(`reference/trip-resolution.md` § *Resolving a trip*), so both are
+free; a travel window is in no block and would cost
 an open of every candidate trip's `trip-context.md`, widening the resolution's read scope
 from frontmatter-only to a per-trip body read for a convenience. And the trip slug already
 carries the year by naming convention, which is the temporal cue the window was wanted for.
@@ -288,8 +290,9 @@ derives a permitted **write** target or operation, and a verb that writes nothin
 nothing to derive. `## profile <name>`'s read-scope ceiling is left exactly as it stands.
 
 The verb reads the trip population and each trip's lifecycle and destination **from the
-pre-executed blocks the command file already carries**, which is what keeps its own read
-scope to the traveller frontmatter and the person store. No pre-execution block is added:
+evidence entries the command file already carries**, whose output the agent holds once it has
+resolved the trip, which is what keeps its own read
+scope to the traveller frontmatter and the person store. No evidence entry is added:
 the contract's declared depth fixes how many the file carries, as an equality rather than a
 minimum.
 
@@ -381,3 +384,13 @@ for the branch taken.
   assertion it says is owed.
 - `people/README.md` — § *What a record does not hold*, where the exclusion is stated for a
   reader rather than for a machine.
+
+## Amendment history
+
+**Amendment (2027-01-01, Friday) — § *Decision* 3 and § *Decision* 7: what carries each trip's destination
+and lifecycle, named as it is today; no decision changes.** The pre-execution blocks are retired
+([ADR-021](ADR-021-installable-capability.md) § *Open questions*, Q-3), and the agent now runs the
+entries `reference/trip-resolution.md` § *Resolving a trip* states as tool calls. Both values still
+arrive with no further read of any trip's `trip-context.md`, so the travel window stays uncarried and the verb's
+read scope is as decided. The replaced wordings are "in the command file's pre-executed record block",
+"from the pre-executed blocks the command file already carries" and "No pre-execution block is added".

@@ -522,7 +522,8 @@ Answers #718's fifth criterion.
 - **The form** is the new bullet of `reference/adr/README.md` § *Convention*, *Superseding one
   decision, or part of one*, which this record's change adds. `ADR-003` stays `Accepted` in its
   `Status:` value and in its index cell; its `Status:` line records the supersession as an
-  amendment that records rather than decides; the superseded sentences are retained with an
+  amendment that records rather than decides, and that line is its account, so it needs no history
+  entry; the superseded sentences are retained with an
   inline forward marker; and the supersession is recorded when it takes effect — for a rule
   implemented in code, in the change that ships the replacement, as `ADR-010` § 8 requires. Here
   that is #719's change that replaces the S2 body, in the same pull request as this record. This
@@ -737,3 +738,9 @@ that only removes or narrows what the group sees about a person, to be recorded 
 replacement gate shipped; it takes effect with ADR-059's, as far as such a change falls in a source
 left out. This amendment records those decisions and takes none: the `Status:` line carries them,
 and an inline marker stands at each superseded text, which is retained as decided.
+
+**Amendment (2027-01-01, Friday) — § *Decision* 7, the form: where a partial supersession's account
+stands; no decision changes.** The bullet said "its `Status:` line records the supersession as an
+amendment that records rather than decides", and was written before `reference/adr/README.md`
+§ *Convention* had a consolidated form with a place of its own for an account. That section says the
+partial form governs where the two differ, so the bullet now says that the line is the account.

@@ -52,7 +52,7 @@ human-carried path (`ADR-003`, `ADR-010`, `ADR-014`, `README.md`,
 **Four surfaces carry a person on the far side, as of `edadfa9`.** The published site, the intake
 surface, the command surface, and the approval transport. Three of the four are governed in
 detail and the fourth is a declared placeholder — `ADR-010` states, in terms, that *"'Out-of-band' is a
-placeholder"* (`reference/adr/ADR-010-per-traveler-approval-collection.md`:230), inherited
+placeholder"* (`reference/adr/ADR-010-per-traveler-approval-collection.md` § 6), inherited
 unimproved from `ADR-003` § *Decision 2*. What no record states is whether these four are the
 same *kind* of thing.
 
@@ -75,8 +75,9 @@ half is a declared gap; closing or not closing that gap changes no decision here
 
 **The axis this record indexes on already ships, unnamed.** `agents/00-enrichment.md`
 § *Missing or blank profile* assigns **every** roster member one of a small set of branches and
-writes the result into `outputs/traveler-model.md`; `:891-894` names the domain in the corpus's own
-words — *"the same roster you already take as the party and as the profile-gap denominator."* So
+writes the result into `outputs/traveler-model.md`; that file's paragraph *The roster is the
+name authority* names the domain in the corpus's own words — *"the same roster you already take as
+the party and as the profile-gap denominator."* So
 the question this record's reach table faced was never *choose an index*. It was **declare a
 join** to a classification the engine already computes,
 and give it a name. The name is decided in § *Decision* 6 under a measure-before-adopting
@@ -228,11 +229,11 @@ channel's declared envelope.** **← RECOMMENDED, and the recommendation survive
 the first form of it did not.** As first written, 3E made the denial's subject a bare **value**,
 on the reasoning that a value-scoped subject is what makes the rule defined on the two
 non-rendering members. That reasoning does not hold, and the corpus says why in one sentence:
-§ 5.2 at `:779-780` states the shipped fence *"does **not** inherit — it carries one row per field
+§ 5.2 states the shipped fence *"does **not** inherit — it carries one row per field
 **per artifact scope**, so a passport value is non-publishable in C3 **and** in C12 by **two
 rows**, not from a single declaration carried into both."* A model whose subject is a value cannot
 express *the same value, a separate row per scope*. The fence is keyed
-`(limb, artifact-scope)` by construction, and § 5.6 at `:829` names the arity outright — *"The
+`(limb, artifact-scope)` by construction, and § 5.6 names the arity outright — *"The
 evaluator asks exactly **four** `(limb, artifact-scope)` questions."*
 
 So the recommendation stands and its **typing** changed: the denial is a **relation**, not a
@@ -347,7 +348,7 @@ made.
 | **CH-2** | The intake surface | the traveller themselves | traveller → engine | the artifact write; `scripts/validate-artifacts.sh` + the schema suite |
 | **CH-3** | The command surface | the **operator** | operator ↔ engine | the verb invocation; `ADR-007` § 2's six bounds, per-verb `allowed-tools` |
 | **V-1** | *approval notice, outbound* | *a traveller* | *engine → traveller* | **DISCHARGED — it crosses on CH-1.** `ADR-003` § 3 ships it: *"The published site shows a **'change pending / recently updated' state on next open**"* |
-| **V-2** | *approval return, inbound* | *a traveller* | *traveller → engine* | **VACANCY. L2 UNDETERMINED** — `ADR-010`:230, *"'Out-of-band' is a placeholder."* This is #718's work |
+| **V-2** | *approval return, inbound* | *a traveller* | *traveller → engine* | **VACANCY. L2 UNDETERMINED** — `ADR-010` § 6, *"'Out-of-band' is a placeholder."* This is #718's work |
 
 **Why the vacancy verdict survives its own re-typing.** The admission test requires all three
 limbs to **hold**, and a limb that cannot be evaluated does not hold. So the approval transport is
@@ -356,12 +357,12 @@ rather than determinately false — and the **scope**: only the inbound return i
 
 **V-1's discharge stands on a schema-declared field pair, not on an unchosen candidate.** The
 coordination state is carried by two `optional` per-class fields of the crossing artifact's own
-schema (§ *Decision* 3), whose declared purpose at `reference/schemas/travel-site.md`:32 is *"the
+schema (§ *Decision* 3), whose declared purpose in `reference/schemas/travel-site.md` is *"the
 coordination state ADR-003 § Decision 3 makes pull-based"*, with
 `reference/site-layout-spec.md` § 3's Coordination Notice named there as the consumer whose
 three-way branch *is* the state, and with regression coverage in
 `scripts/test-publish-guard.sh` group `T`. **`ADR-010`'s Candidate C is deliberately not cited
-here.** That candidate describes **inbound** token production, `:248-251` records it and its
+here.** That candidate describes **inbound** token production, `ADR-010` § 7 records it and its
 sibling **as candidates** — *"Choosing between them requires the channel"* — and V-1 is the
 **outbound** notice. Leaning on it would borrow a candidate for the half it does not address, and
 under the discharge above V-1 does not need it. It is left where it is, for #718.
@@ -404,7 +405,7 @@ changes.
 >
 > **`denied(v, A)`** is `reference/data-architecture.md` § 5.3's union — *"non-publishable class =
 > { every value of a field declared `non-publishable` } ∪ { every value of an entry whose
-> `provenance` is `third-party` }"* (`:786-787`) — read from § 5.6's `publish-contract-values`
+> `provenance` is `third-party` }"* — read from § 5.6's `publish-contract-values`
 > fence and **from nowhere else**, and **defined only on the four `(limb, artifact-scope)` pairs
 > that fence's evaluator queries**: `entry` and `field` against `outputs/traveler-model.md` (C12),
 > and `field` against `travelers/<traveler>.md` (C3) and `people/<person>.md` (C22). It is
@@ -418,7 +419,7 @@ changes.
 >
 > **Off the four pairs `may-carry` returns UNDETERMINED — not `admit`, and not `deny`.**
 > Fail-closed is preserved where the corpus puts it: at the **call site**, which collapses HIT and
-> UNDETERMINED into one abort (`scripts/publish-trip-site.sh`:2679-2680, whose message names both
+> UNDETERMINED into one abort (`cmd_publish()` in `scripts/publish-trip-site.sh`, whose message names both
 > causes — *"carries content that must not be published, **or** the non-publishable class could
 > not be determined"*). A channel with no publish call site inherits no verdict from this model
 > and takes its bound from its own rule.
@@ -428,18 +429,18 @@ changes.
 >
 > **CH-1 — what crosses, and what the guard asserts.** The object that crosses is the
 > **published artifact `P` at `<trip_dir>/.publish/index.html`**
-> (`reference/site-layout-spec.md` § 8:671-673; `scripts/publish-trip-site.sh`:2666). **`P`
+> (`reference/site-layout-spec.md` § 8; `cmd_publish()` in `scripts/publish-trip-site.sh`). **`P`
 > carries no § 1.1 artifact class** — recorded as a finding of this release in § *Findings
-> carried*, not assumed away. The local render **C19 stays local and git-ignored** (`:670`,
-> *"Source file (plaintext, stays local, git-ignored)"*) and is the **second operand** of CH-1's
-> guard, never its subject.
+> and observations carried*, not assumed away. The local render **C19 stays local and git-ignored**
+> (`reference/site-layout-spec.md` § 8, *"Source file (plaintext, stays local, git-ignored)"*) and is the
+> **second operand** of CH-1's guard, never its subject.
 >
 > | CH-1 limb | Predicate (declared at) | What it asserts |
 > |---|---|---|
-> | encrypted (default) | `verify_ciphertext(P, C19, boilerplate)` — declared `scripts/publish-trip-site.sh`:2232, contract `:2214` | `P` is verified ciphertext **of** C19 — a structural near-empty-visible-text proof plus a token backstop; *"MUST be FAIL-CLOSED: return 0 only when the output is provably safe"* (`:2210-2211`) |
-> | `--plaintext` (`ADR-008` opt-out) | `verify_publishable_content(C19, trip_dir)` — declared `scripts/publish-trip-site.sh`:**1924**, contract `:1906-1914` | no value of the class computed over the four queried pairs in `trip_dir` appears in the render, which this limb then copies to `P` byte-for-byte (`:2687`) |
+> | encrypted (default) | `verify_ciphertext(P, C19, boilerplate)` — declared in `scripts/publish-trip-site.sh` as `verify_ciphertext()`, its contract in the comment headed *THE PRE-PUSH SAFETY GUARD* | `P` is verified ciphertext **of** C19 — a structural near-empty-visible-text proof plus a token backstop; *"MUST be FAIL-CLOSED: return 0 only when the output is provably safe"* (that comment) |
+> | `--plaintext` (`ADR-008` opt-out) | `verify_publishable_content(C19, trip_dir)` — declared in `scripts/publish-trip-site.sh` as `verify_publishable_content()`, its contract in the comment that opens `verify_publishable_content <site_html> <trip_dir>` | no value of the class computed over the four queried pairs in `trip_dir` appears in the render, which this limb then copies to `P` byte-for-byte (in `cmd_publish()`) |
 >
-> Both are **relations**. `verify_ciphertext`'s self-check at `:2237` makes the point
+> Both are **relations**. `verify_ciphertext`'s self-check makes the point
 > unarguable — *"never certify the source file as its own ciphertext"* — so a model naming C19 as
 > the crossing object names the operand the guard exists to hold `P` **apart from**.
 >
@@ -449,15 +450,15 @@ changes.
 > **`P = StatiCrypt(C19)`** on the encrypted limb, **`P = C19`** on the `--plaintext` limb.
 >
 > - The `bound` artifacts § 9.1 names are the build's **read set**, not its carried content.
->   `reference/schemas/travel-site.md`:37 says so directly: the `publish-contract-artifacts`
+>   `reference/schemas/travel-site.md` says so directly: the `publish-contract-artifacts`
 >   fence *"is a declaration of which artifacts the site build may **read** — not of what a
 >   render carries."*
 > - **`coordination-state: optional enum [none|pending|updated]`** and **`coordination-since:
 >   optional date`** are C19's own **per-class schema fields**
->   (`reference/schemas/travel-site.md`:28-29), not a render of any `bound` input. They are what
+>   (their `field` lines in `reference/schemas/travel-site.md`), not a render of any `bound` input. They are what
 >   carries V-1's outbound notice inside the bytes that were pushed.
 > - **There is no `minus denied(v)`.** No redaction step exists anywhere on the publish path —
->   the guard **aborts the whole publish** (`|| die`, `:2680`), and § 5.5 disclaims the
+>   the guard **aborts the whole publish** (`|| die`, in `cmd_publish()`), and § 5.5 disclaims the
 >   capability a subtraction would imply: *"Keying the guard to a declared attribute makes the
 >   class **sourced**, not **complete**."* The R-test is an **abort gate over the whole
 >   artifact**, never a filter that removes values from it. A slice reading *minus* would build a
@@ -473,7 +474,7 @@ changes.
 > `denied` **is** the shipped fence read rather than re-declared, and the queried-pair
 > restriction **is** the shipped evaluator's. `internal-hard` is unwidened — it remains
 > *"never rendered **and** carrying values that must not reach a rendered page **in any form,
-> including anonymized**. Exactly C12, C14, C22 and C23"* (`reference/data-architecture.md`:770).
+> including anonymized**. Exactly C12, C14, C22 and C23"* (`reference/data-architecture.md` § 5.1).
 > **#1242 is the only card that may move a cell.**
 
 **Why three-valued does not weaken fail-closed.** The corpus's own shape is a **three-valued
@@ -483,8 +484,8 @@ tell a HIT from an UNDETERMINED: under a binary contract a guard that aborted fo
 would still pass its own tests. The call site collapses both to one die, so `cmd_publish`
 behaviour stays binary; only the tests read the distinction."* An earlier draft of this clause
 collapsed those two layers and concluded that an undefined limb must *mean* deny. It does not. It
-means the model returns no verdict, and the call site — where there is one — refuses. § 5.4 at
-`:809-811` requires exactly this separation: *"A parsed-and-empty class must stay distinguishable
+means the model returns no verdict, and the call site — where there is one — refuses. § 5.4
+requires exactly this separation: *"A parsed-and-empty class must stay distinguishable
 from a class that **could not be computed**."*
 
 **Every fail-closed path survives, and this clause adds two.** § 5.4's five UNDETERMINED paths are
@@ -678,15 +679,15 @@ needs:
 | Arm | Shipped condition | C12 entry? | out — to the subject |
 |---|---|---|---|
 | **K4a** | a roster row and no C12 entry at all | no | **none** |
-| **K4b** | a roster row with a **flagged-gap** C12 entry: `**Source:** none`, a `PROFILE MISSING` marker, and a `Trip-level facets` block carrying `Origin` at basis `UNKNOWN` (`agents/00-enrichment.md`:669-691) | **yes, with content** | **none** |
+| **K4b** | a roster row with a **flagged-gap** C12 entry: `**Source:** none`, a `PROFILE MISSING` marker, and a `Trip-level facets` block carrying `Origin` at basis `UNKNOWN` (`agents/00-enrichment.md` § *Missing or blank profile*) | **yes, with content** | **none** |
 
 **The outbound `none` is grounded on the class of the carrier, not on absence of content** — which
 is the only ground true of **both** arms. C12 is `internal-hard`
-(`reference/data-architecture.md`:770), so nothing in either state crosses CH-1 whatever the entry
-holds. **It is deliberately not cited to `CLAUDE.md`:557's *"no entry at all without operator
+(`reference/data-architecture.md` § 5.1), so nothing in either state crosses CH-1 whatever the entry
+holds. **It is deliberately not cited to `CLAUDE.md` § *Key Rules*'s *"no entry at all without operator
 input"***: that clause closes the sentence defining the **third** fallback branch — the
 `[OPERATOR-PROVIDED]` **and** `[THIRD-PARTY]` population, which is **K3b**, whose row is not
-`none`. And it is **not** cited to `ADR-014` § 1, whose population reads live at `:26-30` as the
+`none`. And it is **not** cited to `ADR-014` § 1, whose population reads live in § *Context* as the
 same both-marks class — *"a person admitted to a trip's `outputs/traveler-model.md` as a single
 `## <Name>` heading marked `[OPERATOR-PROVIDED]` **and** `[THIRD-PARTY]`"*. A citation that bites
 equally on a row with a different verdict cannot be what distinguishes this one. The re-grounding
@@ -699,7 +700,8 @@ this record says *is* reached, through the operator.
 
 > Mode conditions the **production** of a channel's content and never indexes its reach:
 > `/trip site` is `DISCOVERY, ENRICHMENT, ITERATION, RESEQUENCING` in its own requirement row
-> (`skills/trip/SKILL.md`:73) and so builds no site in `IDEATION`, which is the single instance
+> (the `site` row under `skills/trip/SKILL.md` § *Contract header*) and so builds no site in
+> `IDEATION`, which is the single instance
 > that bites on CH-1 — while `/trip-publish update` is `mode: any` (the requirement table under
 > `skills/trip-publish/SKILL.md` § *Contract header*) and every
 > `/trip-record` verb is `mode: any`.
@@ -769,22 +771,22 @@ read**, and each proposed zero carries a
 
 | Identifier | Literal pattern | lines / files | Reciprocal root arm → observed | Verdict |
 |---|---|---|---|---|
-| **`engagement`** (axis name) | `\bengagement\b` | **3 / 1** | `\bengag\w*` → **9 / 4** | **ADOPT.** All three bare matches are one sense and it is *this* domain: `ADR-010`:238, :368 and :382 each name the milestone *Group approval engagement layer*, and `:368` names #718 as its head gate — the scope this record takes half of. The six further root matches are the **verb** *engage(s)/engaged* — *"standing rule 3 is not engaged"* — a different part of speech with no noun sense available to confuse |
+| **`engagement`** (axis name) | `\bengagement\b` | **3 / 1** | `\bengag\w*` → **9 / 4** | **ADOPT.** All three bare matches are one sense and it is *this* domain: `ADR-010` § 6, its § *Follow-on build slices* and its § *References* each name the milestone *Group approval engagement layer*, and the second names #718 as its head gate — the scope this record takes half of. The six further root matches are the **verb** *engage(s)/engaged* — *"standing rule 3 is not engaged"* — a different part of speech with no noun sense available to confuse |
 | `engagement(t)` (predicate) | `\bengagement\s*\(` | **0 / 0** | the bare arm above is the reciprocal | adopt |
 | **`UNSOURCED`** | `\bUNSOURCED\b` | **0 / 0** | `\bunsourc\w*` → **0 / 0** | adopt — clean on both arms |
-| **`OPERATOR-STATED`** | `\bOPERATOR-STATED\b` | **0 / 0** | `\boperator[- ]stat\w*` → **7 / 4** | adopt. The root is a **same-domain precedent**, not a collision: `ADR-006`:139 and `ADR-012`:1291 both quote *"the only surviving record of what the operator stated"* — this exact state, in the corpus's own words |
+| **`OPERATOR-STATED`** | `\bOPERATOR-STATED\b` | **0 / 0** | `\boperator[- ]stat\w*` → **7 / 4** | adopt. The root is a **same-domain precedent**, not a collision: `ADR-006` and `ADR-012` both quote *"the only surviving record of what the operator stated"* — this exact state, in the corpus's own words |
 | **`THIRD-PARTY-STATED`** | `\bTHIRD-PARTY-STATED\b` | **0 / 0** | `\bthird[- ]party[- ]stat\w*` → **0 / 0** | adopt |
 | **`SELF-STATED`** | `\bSELF-STATED\b` | **0 / 0** | `\bself[- ]stat\w*` → **0 / 0** | adopt |
 | **`PERSON-LINKED`** | `\bPERSON-LINKED\b` | **0 / 0** | `\bperson[- ]link\w*` → **0 / 0** | adopt. Names the mechanism — the `person:` frontmatter edge, whose own arm fires at **121 / 21** |
 | **`ENGAGEMENT-UNDETERMINED`** | `\bENGAGEMENT-UNDETERMINED\b` | **0 / 0** | `\bUNDETERMINED\b` → **137 / 16** | adopt. The root is a **same-sense precedent** — the shipped guard's *could not be computed* — which is exactly this value's meaning, so the echo is correct rather than confusing |
-| `audience` | `\baudience\b` | **0 / 0** | `\baudiences?\b` → **1 / 1** | adopt. The single root match is `CHANGELOG.md`:1656, *"the three audiences it has"* — a different subject, in the one file this release must also write into |
-| `observers` | `\bobservers\b` | **1 / 1** | `\bobserver\w*` → **1 / 1** | adopt. `ADR-010`:96 — *"Those are different exposures with different observers"* — the **same sense** this axis names |
+| `audience` | `\baudience\b` | **0 / 0** | `\baudiences?\b` → **1 / 1** | adopt. The single root match is in `CHANGELOG.md`, *"the three audiences it has"* — a different subject, in the one file this release must also write into |
+| `observers` | `\bobservers\b` | **1 / 1** | `\bobserver\w*` → **1 / 1** | adopt. `ADR-010` § *Options considered* — *"Those are different exposures with different observers"* — the **same sense** this axis names |
 | `may-carry` | `\bmay-carry\b` | **0 / 0** | `\bmay[- ]carr\w*` → **26 / 20** | adopt. The root is the ordinary modal phrase *may carry*; the **hyphenated** token is the identifier, and bare `carry` is far larger still |
 | `carry-envelope` | `\bcarry-envelope\b` | **0 / 0** | `\bcarry[- ]envelop\w*` → **0 / 0** | adopt |
-| `channel-set` | `\bchannel-set\b` | **0 / 0** | `\bchannel[- ]set\w*` → **1 / 1** | adopt. The single root match is `ADR-010`:293, *"the channel **sets** what a copy/paste actually costs"* — the **verb**, not this compound noun |
+| `channel-set` | `\bchannel-set\b` | **0 / 0** | `\bchannel[- ]set\w*` → **1 / 1** | adopt. The single root match is `ADR-010` § 7, *"the channel **sets** what a copy/paste actually costs"* — the **verb**, not this compound noun |
 | `vacancy` | `\bvacancy\b` | **0 / 0** | `\bvacanc\w*` → **0 / 0** | adopt |
 | `W-rule` · `R-rule` · `W-test` · `R-test` | `\bW-rule\b` · `\bR-rule\b` · `\bW-test\b` · `\bR-test\b` | **0 / 0** each | `\b[WR][- ]rule\w*` → **0 / 0**; `\b[WR][- ]test\w*` → **0 / 0** | adopt |
-| `direct-crossing` | `\bdirect-crossing\b` | **0 / 0** | `\bdirect[- ]cross\w*` → **0 / 0** | adopt |
+| `direct-crossing` | `\bdirect-crossing\b` | **0 / 0** | `\bdirect[- ]cross\w*` → **0 / 0** | adopt. It names a *first crossing* that § *Decision* 4's reach table marks *direct*: a reading made on 2027-01-01, because the name was adopted with no meaning stated |
 | `phase-axis-declaration` | `phase-axis-declaration` | **0 / 0** | — (a fence language, matched literally) | adopt |
 | `channel` | `\bchannel\b` | **82 / 14** | — | **retained by deliberate disambiguation** (§ *Decision* 1), the rename having measured worse |
 
@@ -792,10 +794,10 @@ read**, and each proposed zero carries a
 
 | Candidate | Literal pattern | lines / files | Why withdrawn |
 |---|---|---|---|
-| `reach` | `\breach\b` | **470 / 81** | 52% of the population, and **`REACH` is already a closed-enum value** — `ADR-012`:294-296's reach-set disposition axis, `REACH` · `REPORT` · `OUT` |
+| `reach` | `\breach\b` | **470 / 81** | 52% of the population, and **`REACH` is already a closed-enum value** — `ADR-012` § *The reach set*'s disposition axis, `REACH` · `REPORT` · `OUT` |
 | `roster` | `\broster\b` | **367 / 47** | the sibling record grounds the axis **domain** on the `## Group` roster; two records merging in one release would bind the token to two objects |
 | `hop` | `\bhop\b` | **31 / 13** | two live senses — a transport leg and a redirect hop — and the second is itself a path-length sense |
-| `stated(` | `\bstated\s*\(` | **15 / 4** | collides with a shipped predicate, and `agents/00-enrichment.md`:651 forbids conflating it with the predicate the proposal was defined on |
+| `stated(` | `\bstated\s*\(` | **15 / 4** | collides with a shipped predicate, and `agents/00-enrichment.md` § *Where the source files come from* forbids conflating it with the predicate the proposal was defined on |
 | `addressable` | `\baddressable\b` | **11 / 8** | `ADR-007` and `README.md` gloss `skills/` as *the addressable surface* — a different subject. (The abstract noun `addressability` measures **0 / 0**; the **root** is the honest arm, and it is the one reported) |
 | `COMPOSED` | `\bCOMPOSED\b` | **0 / 0** | **withdrawn on its root arm, not its bare count.** `\bcompos\w*` → **286 / 40**, and this record's own prose uses *composed* and *composition* throughout, because composition is the people library's own verb. An all-caps enum token a reader cannot distinguish from the surrounding English is not a usable token. Replaced by `PERSON-LINKED` |
 | `SELF-STATED-LINKED` | `\bSELF-STATED-LINKED\b` | **0 / 0** | **rejected on structure, not on a count.** It contains `SELF-STATED`, another token of the same set, so a `\b`-anchored probe for the shorter token matches inside the longer one and neither can be measured independently. A containment check over the adopted set returns **0 pairs**; the same check on this rejected pair returns **1**, so the check is demonstrated rather than asserted |
@@ -868,7 +870,7 @@ whichever card next amends § 1.1.
 **2. The axis ships unnamed, but its six-value partition does not ship exercised.** Both this record
 and its sibling ground the axis on a classification the engine already computes. Probed at
 `edadfa9`, the shipped worked-example evidence is a single fixture table —
-`examples/data-architecture-demo/outputs/traveler-model.md`:48-52, columns *Roster member · Source
+`examples/data-architecture-demo/outputs/traveler-model.md`, columns *Roster member · Source
 file · Entry · Branch* — carrying, as of `edadfa9`, the observed `Branch` values `normal` and
 `[OPERATOR-PROVIDED]` and no others. `normal` merges `SELF-STATED` with `PERSON-LINKED`, and
 `[OPERATOR-PROVIDED]` merges `OPERATOR-STATED` with `THIRD-PARTY-STATED` — **the second is exactly
@@ -885,7 +887,7 @@ of this rule must exercise all three, and dropping one is a change to this rule,
 fixture."*
 
 **3. The crossing artifact's per-class field pair can have no witness fixture, terminally.**
-`reference/schemas/travel-site.md`:41 records the `no-witness-because:` clause as **terminal rather
+`reference/schemas/travel-site.md` records the `no-witness-because:` clause as **terminal rather
 than pending**, because the site source *"stays local and git-ignored"* and so there is no tracked
 instance to point at and there will not be one. `scripts/test-publish-guard.sh` group `T` stands in
 as a coupling test. **Disposition: recorded.** It is the same shape as finding 2 on a different
@@ -893,15 +895,15 @@ surface, and reading it as a shortfall would invite the wrong repair — committ
 satisfy a gate.
 
 **4. One citation in this design's own inputs did not reproduce, and the live value governs.**
-`verify_publishable_content` is declared at **`scripts/publish-trip-site.sh`:1924**. An input to
-this record cited `scripts/test-publish-guard.sh`:4289, which reads live as the **S10 PASS
+`verify_publishable_content()` is declared in **`scripts/publish-trip-site.sh`**. An input to
+this record cited a line of `scripts/test-publish-guard.sh` that reads live as the **S10 PASS
 message** — a line that *names* the function rather than declaring it. **Disposition:** the live
 location is carried in § *Decision* 3 and the divergence is reported rather than resolved to the
 cited value.
 
 **5. An Accepted record block-quoted the never-carry class at a stale two-member membership, and
-this release corrected it.** When this record was written, `ADR-010`:186-187 quoted `internal-hard`
-as *"Exactly C12 and C14"* where `reference/data-architecture.md`:770 reads *"Exactly C12, C14, C22
+this release corrected it.** When this record was written, `ADR-010` § 4 quoted `internal-hard`
+as *"Exactly C12 and C14"* where `reference/data-architecture.md` § 5.1 read *"Exactly C12, C14, C22
 and C23."* **Disposition: observed here and not edited here** — it was amendment-class work already
 in this release's scope, and the change that owns that file has since made it: that block quote now
 carries the live set, with a dated amendment in `ADR-010` recording the correction. It is noted
@@ -936,14 +938,14 @@ here.
 - [ADR-009](ADR-009-data-architecture.md) — the data architecture this record is the reach
   counterpart to.
 - [ADR-010](ADR-010-per-traveler-approval-collection.md) — transport over server, the attestation
-  ceiling, and the unnamed channel. §§ 4, 6, 7; `:230`'s placeholder; `:248-251`'s candidates,
+  ceiling, and the unnamed channel. §§ 4, 6, 7: § 6's placeholder, and § 7's candidates,
   which stay candidates.
 - [ADR-012](ADR-012-people-library.md) — cross-trip person identity and the `person:` edge that
-  distinguishes `PERSON-LINKED`; `:294-296`'s reach-set disposition enum, on which the `reach`
+  distinguishes `PERSON-LINKED`; § *The reach set*'s disposition enum, on which the `reach`
   withdrawal turns.
 - [ADR-013](ADR-013-count-assertion-basis.md) — every count in this record is authored to form
   **F1**, anchored measurement.
-- [ADR-014](ADR-014-cross-trip-consent-refusal.md) — § 1's population is `K3b`, `:26-30`. Cited
+- [ADR-014](ADR-014-cross-trip-consent-refusal.md) — § 1's population is `K3b`, stated in its § *Context*. Cited
   for that row and deliberately **not** for `K4`.
 - [ADR-015](ADR-015-durable-field-validity-horizon.md) — §§ 6–7, and clause 7, which sits at the
   W-rule/R-rule intersection and is the positive evidence for two rules rather than one.
@@ -959,22 +961,23 @@ here.
 - `reference/data-architecture.md` — §§ 1.1, 5.1, **5.3**, 5.4, 5.5, **5.6** with its
   `publish-contract-values` fence, its four queried `(limb, artifact-scope)` pairs, and its
   declared gap.
-- `reference/site-layout-spec.md` — § 3's Coordination Notice, § 8's file structure (`:670-673`),
+- `reference/site-layout-spec.md` — § 3's Coordination Notice, § 8's file structure,
   and §§ 9, 9.1's `publish-contract-artifacts` fence.
-- `reference/schemas/travel-site.md` — `:28-29` the per-class field pair, `:32` their declared
-  purpose, `:37` the read-not-carried distinction, `:41` the terminal no-witness clause.
-- `scripts/publish-trip-site.sh` — `:1924` and `:1906-1914` (`verify_publishable_content` and its
-  three-code contract), `:2214`/`:2232`/`:2237` (`verify_ciphertext`, its contract and its
-  self-check), `:2666`, `:2679-2680`, `:2687`, `:2695`, `:2698`.
-- `scripts/test-publish-guard.sh` — case **L10c** at `:1123`, the unqueried-pair abort; group `T`,
+- `reference/schemas/travel-site.md` — the per-class field pair, their declared purpose, the
+  read-not-carried distinction, and the terminal no-witness clause.
+- `scripts/publish-trip-site.sh` — `verify_publishable_content()` and its three-code contract;
+  `verify_ciphertext()`, its contract and its self-check; and `cmd_publish()`, which calls both and
+  places `P`.
+- `scripts/test-publish-guard.sh` — case **L10c**, the unqueried-pair abort; group `T`,
   the coordination-state coupling test.
-- `agents/00-enrichment.md` — § *Missing or blank profile* (`:654-691`), the branch set and the
-  flagged-gap arm that splits `K4`; `:651` on `stated()` versus `ANSWERED()`; `:891-894`,
-  the profile-gap denominator.
+- `agents/00-enrichment.md` — § *Missing or blank profile*, the branch set and the
+  flagged-gap arm that splits `K4`; § *Where the source files come from* on `stated()` versus
+  `ANSWERED()`; and the paragraph *The roster is the name authority*, the profile-gap denominator.
 - `reference/trip-lifecycle.md` § *Archived trips* — the three model-entry classes and the fixture-completeness rule.
-- `CLAUDE.md` — `:355` *never infer a mode*; § *Modes*, § *Write ownership*; the standing rule
+- `reference/trip-resolution.md` § *Resolving a trip* — gate `G5`, *never infer a mode*.
+- `CLAUDE.md` — § *Modes*, § *Write ownership*; the standing rule
   on the passphrase value.
-- `skills/trip/SKILL.md`:73 and the `update` row of the requirement table under
+- The `site` row under `skills/trip/SKILL.md` § *Contract header* and the `update` row under
   `skills/trip-publish/SKILL.md` § *Contract header* — the requirement rows that
   make mode production-gating rather than reach-indexing.
 
@@ -1012,3 +1015,18 @@ R-rule, CH-2's W-test cell and its marker are unchanged.
 **Amendment (2026-11-22, Sunday) — § *Decision* 4: the citation of `G5`'s rule against inferring a mode re-pointed; no decision changes.** The passage cited the rule by line, as `CLAUDE.md`:355. § *Resolving a trip* has since moved out of `CLAUDE.md` into `reference/trip-resolution.md` under the same heading, so it now cites gate `G5` of that section by name. It replaces "`CLAUDE.md`:355". The quotation beside it is unchanged.
 
 **Amendment (2026-12-24, Thursday) — § *Decision* 4 and finding 2: what a rebuild does to an `operator-provided-only` entry; no decision changes.** [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) has a rebuild keep that entry's needs and desires, and `reference/trip-lifecycle.md` § *Archived trips* now says so. Decision 4 quoted its earlier words, "`operator-provided-only` (**dropped** under regeneration, having no source to re-derive from)" and "the two file-less classes fail in **opposite** directions", and finding 2 relied on them. The entry classes are as they were, so the subject kinds stand.
+
+**Amendment (2027-01-01, Friday) — § *Context*, § *Options considered*, § *Decision* 2, 3, 4 and 6,
+*Findings and observations carried* and *References*: the citations by line number replaced; no decision
+changes.** Most of the numbers no longer pointed at the text they named. Each citation now names a
+section, a function, a table row or a quoted phrase, or says in words which passage it means. The
+quotations are unchanged and are read at `edadfa9`, the baseline § *Context* states. Some of those
+passages have been reworded since, so finding 5's "reads" is now "read". *References* had cited
+`CLAUDE.md` at `:355` for *never infer a mode*, and now names `reference/trip-resolution.md`, where that
+rule has moved. § *Decision* 3 had cited § *Findings and observations carried* by part of its name.
+
+**Amendment (2027-01-01, Friday) — § *Decision* 6, the `direct-crossing` row: what the name names; no
+decision changes.** The row adopted the name and said only "adopt", and no sentence said what it names.
+§ *Decision* 4's reach table already sets a *first crossing* that is *direct* apart from one that is
+*operator-mediated*, and the row now gives the name that meaning, and says it is a reading. No name is
+added or withdrawn.

@@ -812,7 +812,8 @@ fail-closed paths are non-negotiable.
   used, while the path five amendments across two ADRs had actually taken was undocumented. That
   silence is what produced the falsified immutability premise twice in this release. The Convention
   now names `References` as part of the expected spine, states that the list is not a closed set, and
-  carries an explicit amendment rule covering both renderings the corpus uses. This ADR's `##
+  carries an explicit amendment rule, which on 2026-08-29 covered both renderings the corpus then
+  used; `reference/adr/README.md` § *Convention* states the forms it gives today. This ADR's `##
   References` section is therefore **conformant**, not a recorded divergence.
 - **Out-of-model file classes are named and excluded, not modelled** — secret material, the publish
   control file, third-party tool state inside `outputs/`, the publish staging clone, and two per-trip
@@ -873,3 +874,9 @@ record](ADR-070-what-each-trip-record-is-and-how-records-join.md) finds a need b
 category and its words. No need was ever given an id, so the supersession takes effect with that
 record. The `Status:` line records it, and the table stands retained with its marker. That record's changes
 to Decision 2.3 and Decision 3 take effect when they are built, and are not recorded here.
+
+**Amendment (2027-01-01, Friday) — § *Consequences*, the bullet on the Convention: its sentence on the
+amendment rule dated; no decision changes.** It said the Convention "carries an explicit amendment rule
+covering both renderings the corpus uses". That was true on 2026-08-29, when the rule landed. The
+Convention has since added the consolidated-decision form, so the sentence gives its date and names
+the section that states the forms.

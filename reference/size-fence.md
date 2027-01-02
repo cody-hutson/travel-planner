@@ -73,10 +73,10 @@ same reader. Rows stand in byte order of the path.
 33103      agents/07-nightlife.md
 36055      examples/data-architecture-demo/README.md
 22545      people/README.md
-58860      reference/adr/ADR-007-command-entry-point.md
+66019      reference/adr/ADR-007-command-entry-point.md
 83538      reference/adr/ADR-008-publish-content-guard.md
 71493      reference/adr/ADR-009-data-architecture.md
-46051      reference/adr/ADR-010-per-traveler-approval-collection.md
+50639      reference/adr/ADR-010-per-traveler-approval-collection.md
 35514      reference/adr/ADR-011-per-traveler-cost-estimation.md
 150274     reference/adr/ADR-012-people-library.md
 22417      reference/adr/ADR-014-cross-trip-consent-refusal.md
