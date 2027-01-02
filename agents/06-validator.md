@@ -470,7 +470,8 @@ a fixed type:
   one is not what `reference/data-model.md` → "What each balance row holds" gives it, or
   holds a score, a weight or a threshold, that is a Note. The list *Reasons* under them is for
   the organizer alone: repeat nothing of it, in your report or in a reply, on `/trip check` too,
-  and raise nothing that would say what stands in it. A file without the list is a Note.
+  and raise nothing that would say what stands in it. Never say why an event went, a lost
+  booking included. A file without the list is a Note.
 - **Budget caps — in one private table, and nowhere else.** A `Budget cap` need gets no
   per-day row above. For each one, compare as `reference/data-model.md` → "A `Budget cap` — how it is compared" says, and
   write the *Budget caps* table that section's file shape gives. It stands on every trip,
@@ -958,7 +959,7 @@ Write: outputs/satisfaction-metrics.md — **your owned sections only**
 (Needs-compliance, its *Budget caps* table and any line on a lower place included, + the
 needs↔constraint agreement check); read-merge-write,
 never clobbering the hub's Desire-coverage / Balance-signals sections. See Output
-Format; reported/emitted, never scored.
+Format; reported/emitted, never scored. Copy no private file anywhere, not even to compare.
 
 **Versioned artifacts.** Every artifact you read may carry a `schema-version`.
 Apply the tolerant-read rule exactly as stated in `reference/data-architecture.md`

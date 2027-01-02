@@ -1259,6 +1259,8 @@ A `Budget cap` need has no day to grade. It is compared with what the plan costs
 3. **`kept`**, where all of this holds: the estimate prices every item and every journey of theirs, and counts everything the cap covers; all of it can be put in the cap's currency; and the high figure, with the whole `unallocated` line and one unit of local money for each item of theirs added, is inside the cap with one twentieth of it to spare, or one tenth where a rate is used. For a cap per day, it holds on every day they are at the destination, with that day's items and that day's part of the line, and for the whole trip against the cap times those days.
 4. **`cannot be decided`**, everything else. It is never written as kept. *Compared* still gives the known part and what it leaves of the cap, and *Why* names what is missing: each item and each journey with no price, the rate, or the room that the line and the margin ask for.
 
+**A place that gave way to a cap is named too, whatever the answer.** Where *Reasons* says `see Budget caps` for a place that gave way, *Why* names that place and its day, in the row of each cap that would not be kept with it, and gives the figure with it in, compared in the same way. *Reasons* sends the organizer here, and no other file says it.
+
 The unit is there because an item's price is read in whole units, rounded down. Items are the places in their plan, a free one included, and their arrival and departure rides; a journey in the transit matrix keeps its cents and needs no unit. The twentieth is there because a price can rise before the trip, and the tenth because a rate moves as well. The line is added whole because somebody pays it and the estimate does not say who (`reference/adr/ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md` Decision 7).
 
 **A currency can be put in another** only at the dated rate on the trip file's `**Currency:**` line, and only while that date is at most 90 days old on the day of the comparison. An undated rate, an older one or none is no rate here.
@@ -1284,7 +1286,7 @@ The plan, its version log and every reply say what a new choice gives the day, a
 
 **A line stays while the choice it explains still stands in the plan,** with its day and slot put right, and goes when that goes. A patch and a reorder carry such lines over, because nothing else on file holds the reason. A plan built anew starts a new list. A file that has no list yet gets one with this run's choices, and no reason is made up for an older choice.
 
-**Nobody repeats it.** The hub reads the old list only to keep the lines that still hold. The validator reads it and says nothing of it. Asked why something changed, every reply names this file and gives no reason, so the answer is the same whatever the reason is. No line of it goes into another file, `trip-log.md` included. What the organizer says themselves may be logged.
+**Nobody repeats it.** The hub reads the old list only to keep the lines that still hold. The validator reads it and says nothing of it outside *Budget caps*. Asked why something changed, every reply names this file and gives no reason, so the answer is the same whatever the reason is. No line of it goes into another file, `trip-log.md` included. What the organizer says themselves may be logged.
 
 ### Write split — section ownership (two writers, never clobbering)
 
@@ -1345,7 +1347,7 @@ D4, museum: Glass Museum, 30 EUR, is now City Museum, 12 EUR.
 |----------|---------------------|----------|--------|-----|
 | Pat    | "1,200 USD for the trip, no more" | high 820 EUR + line 60 EUR + 14 units = 998.78 USD, against 1,080 | kept | all of it is priced; flights and beds are not in it |
 | Jordan | "about 90 EUR a day" | D3 high 112 EUR, against 90: 22 EUR over | broken | D3's dinner, 65 EUR, booked. No cheaper choice on file. Talk to Jordan alone |
-| Robin  | "75 EUR a day, no more" | D2 high 88 EUR, against 75: 13 EUR over | broken | D2's dinner, 42 EUR, not booked. Ask for the Corner Trattoria in its place, 24 EUR, in the food list: that alone brings Robin inside |
+| Robin  | "75 EUR a day, no more" | D2 high 88 EUR, against 75: 13 EUR over | broken | D2's dinner, 42 EUR, not booked. Ask for the Corner Trattoria in its place, 24 EUR, in the food list: that alone brings Robin inside. On D4 Glass Museum gave way: with it in, 82 EUR, against 75: 7 EUR over |
 | Alex   | "400 GBP, tops" | known 210 EUR = 178.50 GBP, against 400: 221.50 GBP left | cannot be decided | no price: D1's dinner, the journey from the museum to the stay; flights and beds are not in it |
 | Sam    | "nothing too fancy" | — | cannot be decided | no amount |
 

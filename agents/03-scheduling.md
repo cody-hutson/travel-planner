@@ -364,9 +364,9 @@ which produces none — also read:
   to prevent, and it is worse than a stated gap because it reads as measured.
   **Where the dispatch names a change to planned days, or gives or asks for a new order
   of them, end your reply with a line that opens `**Journeys with no row:**`.** Name on it
-  each such journey of the days you wrote, and each journey of a day you moved whose time
-  or fare hangs on the day and whose row does not name the new one: both ends, the mode,
-  the date. Transport prices them next. Where there is none, write `none` on it
+  each such journey of the days you wrote that has no row either way, and each journey of a
+  day you moved whose time or fare hangs on the day and whose row does not name the new one:
+  both ends, the mode, the date. Transport prices them next. Where there is none, write `none` on it
 
 Also read, in every mode:
 - `outputs/traveler-model.md` — two reads, and only these two:

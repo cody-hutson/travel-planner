@@ -588,11 +588,11 @@ event of the plan where the dispatch gives no order.
 - `in entry` where an arrival, departure or day-trip entry of this brief holds its price.
 
 Where the people or the day change what is paid, or the time it takes, write a row for each
-and name them. A row holds for the way back too, unless that has its own.
+and name them.
 
-**Rows are added, and none is taken out.** Write this line under the table: *A row that names
-a day or people goes before one that does not. Of two for the same ends, mode, day and people,
-the later holds.*
+**Rows are added, and none is taken out.** Write this line under the table: *A row holds for
+the way back too, unless that has its own. A row that names a day or people goes before one that
+does not. Of two for the same ends, mode, day and people, the later holds.*
 
 **Physical cost flags:** call out any leg whose physical cost interacts with a
 hard constraint — a long midday outdoor walk for a heat-sensitive traveler, a

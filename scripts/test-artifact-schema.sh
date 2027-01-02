@@ -22333,9 +22333,18 @@ NOROW-S|+|agents/03-scheduling.md|end your reply with a line that opens `**Journ
 OPEN|+|agents/03-scheduling.md|or gives or asks for a new order of them
 BOOK-S|+|agents/03-scheduling.md|**Write one row for each thing the days depend on that has to be booked ahead:**
 RESEQ|+|agents/04-transport.md|**RESEQUENCING:** Keep every row that holds, and add one for each journey that has none
+WAY-BACK|+|agents/04-transport.md|Write this line under the table: *A row holds for the way back too, unless that has its own.
+WAY-BACK-H|+|agents/05-hub-planner.md|Any other with no row either way, or `undetermined`, is unpriced.
+WAY-BACK-S|+|agents/03-scheduling.md|each such journey of the days you wrote that has no row either way,
 LATER|+|agents/04-transport.md|Of two for the same ends, mode, day and people, the later holds.
 BOOK-R|+|reference/replan-protocol.md|Booking Priorities* in `outputs/scheduling-framework.md`
-WHY-ASK|+|CLAUDE.md|Asked why anything changed or is missing, give no reason: name `outputs/satisfaction-metrics.md`, unopened.
+WHY-ASK|+|CLAUDE.md|Asked why anything changed or is missing, say only *"See `outputs/satisfaction-metrics.md`."*, unopened.
+FREE-TABLE|+|agents/05-hub-planner.md|An *Alternatives* or status row never says that a table is free.
+LIST-UNASKED|+|agents/05-hub-planner.md|Unasked, your reply says nothing of that list: the command does.
+NO-COPY-H|+|agents/05-hub-planner.md|Copy no private file anywhere, not even to compare.
+NO-COPY-V|+|agents/06-validator.md|Copy no private file anywhere, not even to compare.
+WHY-WENT|+|agents/06-validator.md|Never say why an event went, a lost booking included.
+GAVE-WAY|+|reference/data-model.md|Where *Reasons* says `see Budget caps` for a place that gave way, *Why* names that place and its day, in the row of each cap that would not be kept with it, and gives the figure with it in,
 WHY-LOG|+|CLAUDE.md|Log no reason why a run changed or left out anything.
 CARD|-|agents/06-validator.md|Rendered on card
 OLD-FOOD|-|agents/02-food.md|do not dispatch this agent
@@ -22354,7 +22363,7 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 67' ]; then PASS "KT2: the 67 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 76' ]; then PASS "KT2: the 76 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''
@@ -22496,7 +22505,7 @@ KT_NIGHT
 | Harbour Grill -> Blue Door | walk | 6 min | — | free |
 | Blue Door -> the Flat | tram | 20 min | — | 2 EUR per-person |
 
-*A row that names a day or people goes before one that does not. Of two for the same ends, mode, day and people, the later holds.*
+*A row holds for the way back too, unless that has its own. A row that names a day or people goes before one that does not. Of two for the same ends, mode, day and people, the later holds.*
 KT_MOVE
   cat > "$d/validation-report.md" <<'KT_REPORT'
 ## Notes
