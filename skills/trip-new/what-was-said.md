@@ -22,7 +22,7 @@ Where it is not clear that all four hold, leave it out. The speaker can add it.
 
 **Something the speaker asks to keep from somebody is not listed or saved,** and neither is the ask. Say that one thing was left out, and that the trip's files can be read by whoever opens them.
 
-Three things are never on the list, because setup takes them another way: who is going, how many are going, and a named place that is settled. The first two answer *Who's going?*. The third goes in the trip's name and title, and `/trip-record destination` records it.
+Three things are never on the list, because setup takes them another way: who is going, how many are going, and a named place that is settled. The first two answer *Who's going?*. The third goes in the trip's name and title, and `/trip-record destination` records it. **A place the trip is named after that is not settled is on the list,** as a place they would love, also where it was typed only in the command.
 
 ## Where each thing goes
 
@@ -133,7 +133,7 @@ The log keeps what was said. The speaker's file is what is read.
 
 **The speaker's file.** Setup writes one where the reply said yes to at least one answer of the speaker's own, and the speaker is going under a name setup knows. Otherwise it writes none.
 
-- Read `templates/traveler-intake.template.md` and `Write` it, whole and once, at the path in the speaker's `Traveler file` cell, where no file is there yet. Three things change: `<trip-slug>` becomes the trip's slug, `[Name]` in the title line becomes their name on the roster, and the lines above take their words. Where they said yes to the connection, a fourth: `person: psn-<token>` is the last line of the frontmatter. Everything else stays as the form ships.
+- Read `templates/traveler-intake.template.md` and `Write` it, whole and once, at the path in the speaker's `Traveler file` cell, where no file is there yet. Three things change: `<trip-slug>` in the frontmatter becomes the trip's slug, `[Name]` in the title line becomes their name on the roster, and the lines above take their words. Where they said yes to the connection, a fourth: `person: psn-<token>` is the last line of the frontmatter. Everything else stays as the form ships.
 - **Never put the speaker's words in a shell command.**
 - **Write it with the trip's files,** where nobody saved matches the speaker and their name is clear. Otherwise write it after the answer that settles it.
 
@@ -154,7 +154,7 @@ What they add in that reply about a place they would still skip, or still love, 
 In this order, and only what applies. Every command carries `--trip <slug>`, but for the interview, which belongs to no trip.
 
 1. **What was saved and where, and what was not,** in the speaker's words.
-2. **The firm facts.** Name what the line really holds: *"Send this to put your dates and budget in the plan: `/trip-record fact --trip <slug> "12 to 16 June 2027; about 3,000 for all of us"`. It may ask you one thing, or name a second command. Until you send it, they are only in the trip's log."*
+2. **The firm facts.** Name what the line really holds: *"Send this to put your dates and budget in the plan: `/trip-record fact --trip <slug> "12 to 16 June 2027; about 3,000 for all of us"`. It may ask you one thing, or name a second command. If it has no place for something, send that again with *note for all agents:* in front of it. Until you send it, they are only in the trip's log."*
 3. **Each thing not kept, or kept in the log alone, with what takes it:**
 
 | What was said | What setup says |

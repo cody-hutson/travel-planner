@@ -740,9 +740,11 @@ existed on one line of the trip's log. Until they are in the trip's own file, a 
    not a tier. Where the two differ, the trip's file is right, and the thing is there. Where everything
    is there, skip the steps below.
 4. Show what is not there, in the person's own words, and the line that saves it, filled in:
-   `/trip-record fact --trip <slug> "<their words>; <their words>"`. Say that a plan made now can miss
-   it. Ask whether they want to send that line first and then type this command again, or to go on
-   without it. Start no agent and write nothing until they answer. Ask for nothing to be said again.
+   `/trip-record fact --trip <slug> "<their words>; <their words>"`. Say that a thing it has no place for
+   goes the same way as `"note for all agents: <their words>"`, with those opening words for each. Say
+   that a plan made now can miss it. Ask whether they want to send that line first and then type this
+   command again, or to go on without it. Start no agent and write nothing until they answer. Ask for
+   nothing to be said again.
 5. In a run nobody can answer, show the same words and the same line, say that no agent was started
    and nothing was saved, and end.
 
