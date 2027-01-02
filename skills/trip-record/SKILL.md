@@ -924,8 +924,8 @@ only the verbs that existed when it was written.
     somebody who will never file. Beyond that, and a need shown back to the organizer, no verb writes
     or says that anyone has a limit, what was found about one, or that one was why the plan changed;
     asked, it names `outputs/satisfaction-metrics.md`. What the whole group agrees to spend is a trip
-    fact. A limit that stands in `trip-context.md` from before comes out with `fact`, once that
-    traveller's entry holds it.
+    fact. A limit that stands in `trip-context.md` comes out with `fact`, once that traveller's
+    entry holds it.
 
     **What it binds every verb to, which is why it is here:** any verb that takes the operator's words
     can be handed a limit, `fact`, `mode`, `group`, `event`, `log` and `interview` among them, and the

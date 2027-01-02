@@ -877,7 +877,7 @@ cannot read from this file (`ADR-031` § 2). A need, or who splits off with whom
 `final-itinerary.md`.
 
 **One traveller's spending limit is taken from no line of `trip-context.md` or `final-itinerary.md`.**
-Where an older trip's file or plan holds one, as in a day's *Constraint Compliance*, the page leaves it
+Where a trip's file or plan holds one, as in a day's *Constraint Compliance*, the page leaves it
 out and does not say so.
 
 Three artifacts are **authoritative internally but not reader-facing site content:**

@@ -764,8 +764,3 @@ record.
 Describe what the section's tick list covers, and never read it out; let them name what
 draws them — three or four is plenty. Then how they eat when they travel,
 including anything they avoid. Then any kind of activity or outing
->   `## Hard Constraints` or `## Dietary & Health` — but never a limit on what you spend,
->   because the trip's site is built from that file. Tell your organizer that one.
-names the people it covers, or under `## Dietary & Health`. A limit on what they spend never
-goes there: the organizer gives it to `/trip-record travelers`.
-**Say the route that fits to them out loud when you reach this point.** A must-have

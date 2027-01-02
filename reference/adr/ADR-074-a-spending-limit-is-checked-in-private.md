@@ -150,11 +150,15 @@ its source.
 - **No program can prove the silence on a real trip.** A check can hold the prompts to the rule and hold a
   made-up trip to it. It cannot know what a real traveller's words mean.
 - **The organizer may have to speak to somebody alone.** The table says so, in those words.
-- **An older trip may hold a cap in `trip-context.md` already,** and its daily plan may repeat it under a
-  day's *Constraint Compliance*. It is compared like any other, and the private table says which line of the
-  trip file to take out and which lines of the plan repeat it. Nothing takes out the plan's line by itself
-  until that day is written again. The site build leaves out both. That rests on the instruction alone, and
-  a page published before this may still show one. The check every publish runs can't be given a row for a
+- **A cap can still stand in `trip-context.md`,** on an older trip or a new one, and the daily plan may
+  repeat it under a day's *Constraint Compliance*. The trip form sends a need for one trip to that file, so
+  a traveller can ask for a limit to be put there. Given to a verb or said in chat, it goes to
+  `/trip-record travelers` instead. A sentence in the form itself waits for the next regrade of the graded
+  interviews, whose grades a change to the form puts out of date. A cap that stands in the file is compared
+  like any other, and the private table says which line of the trip file to take out and which lines of the
+  plan repeat it. Nothing takes out the plan's line by itself until that day is written again. The site
+  build leaves out both. That rests on the instruction alone, and a page published before this may still
+  show one. The check every publish runs can't be given a row for a
   cap: the hub's copy of the traveller data is made from the same rows, so the cap would be hidden from the
   agent that compares it, and an amount of three digits would match ordinary prices.
 - **What this makes false or necessary elsewhere:** the sentence of `agents/06-validator.md` that says no
@@ -162,9 +166,8 @@ its source.
   word that a reason goes with each deviation and with an evening that has no night out; the paragraph of
   `agents/04-transport.md` that says the transit table gains nothing; the `**Currency:**` line of
   `templates/trip-context.template.md`; the read lists of `skills/trip/SKILL.md`; the lines of
-  `reference/data-model.md`, `agents/00-enrichment.md` and `templates/traveler-intake.template.md` that
-  send a need for one trip to `trip-context.md`; and the prompts of the research agents, which say nothing
-  of a cap today.
+  `reference/data-model.md` and `agents/00-enrichment.md` that send a need for one trip to
+  `trip-context.md`; and the prompts of the research agents, which say nothing of a cap today.
   An estimate written before this has no journeys in it, and the next plan writes it again.
 - **Reversibility.** CHEAP. Every file this touches is written again at the next plan, and no published
   page carries any of it.
