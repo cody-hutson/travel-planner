@@ -42,7 +42,7 @@ way.
 | `outputs/final-itinerary-v1.md` | C16 | 1 | the frozen sibling as its **own class**, `publish: internal` where C15 is `bound` |
 | `outputs/validation-report.md` | C17 | 1 | the one per-class field, `critical-count`, agreeing with the body; the validator's own seventeen sections and its three-value severity scale; a check that cannot run **declared**, never passed |
 | `outputs/rooftop-sunset-bars.md` | C18 | 2 | the residual class, resolved by longest-literal-pattern-wins |
-| `outputs/change-summary.md` | C20 | 1 | `accumulate-append` keeping a decided entry beside an undecided one; the keyed four-bucket difference and the unkeyed removal it cannot see; the one per-class field, `status` |
+| `outputs/change-summary.md` | C20 | 1 | `accumulate-append` keeping a decided entry beside an undecided one; the keyed four-bucket difference and the unkeyed removal it cannot see |
 | `outputs/traveler-documents.md` | C27 | 1 | the unanswered case, once for every roster row, Sam's among them: `UNKNOWN`, and a documents line that says so. An answered, an expired and an erased entry are shown in `reference/schemas/traveler-documents.md` |
 | `outputs/cost-estimate.md` | C21 | 1 | the **`0 < N < M`** rendering limb — a total carrying its own `N of M` coverage, never presented as complete; the coverage pair `cost-bearing-items` / `priced-items` with N computed independently of M; the per-traveller `P of Q` that measures a **plan** where the frontmatter pair measures the **corpus**, and the two cases where they disagree; the commitment split drawn on `locked` versus the rest, with the two legs named as sitting outside C13's reach entirely; and `undetermined` rendered rather than a total of zero, on the one category nothing priced |
 

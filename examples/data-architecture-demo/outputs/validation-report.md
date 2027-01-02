@@ -87,7 +87,7 @@ named escape is a Critical.
 | Convenience-format anchor cap (per category; no Critical tier) | not exercised — no outputs/food-list.md in this fixture; C6 absent on purpose | 0 | 0 | 0 |
 | Per-event status presence (synthesised plan; Warning only) | pass | 0 | 0 | 0 |
 | Transit currency on changed days (routing signal re-derived) | pass | 0 | 0 | 0 |
-| Price-tier preservation on a replacement (food-list only; no Critical tier) | not exercised — no outputs/food-list.md in this fixture, so no replacement section to read | 0 | 0 | 0 |
+| Price-tier preservation on a replacement (no Critical tier) | not exercised — no research list here carries a replacement section, and the kept version lost no place to another | 0 | 0 | 0 |
 | Booking feasibility at the horizon (items inside their own lead time) | not exercised — no reading date reaches the near-trip-start trigger; this plan's one booking deadline falls the day after the trip begins | 0 | 0 | 0 |
 
 **Total issues requiring action:** 2 Warning, 3 Note — the Critical total is carried in
@@ -241,8 +241,7 @@ verdict is a finding rather than a blank.
 ## Location-Link Report
 
 **Not exercised, and this is the check most worth naming.** Every event must resolve to
-a map link in `outputs/links-reference.md` and render it on its card, and **any MISSING
-link is a Critical**. This fixture deliberately carries **no external URLs at all** —
+a map link in `outputs/links-reference.md`, and **any MISSING link is a Critical**. This fixture deliberately carries **no external URLs at all** —
 `outputs/links-reference.md` states the reason: a tracked worked example shipping live
 links acquires a maintenance surface that rots without any check noticing.
 

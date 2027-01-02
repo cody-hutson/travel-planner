@@ -292,6 +292,8 @@ Mode Notes, or named in the dispatch. Produce updated framework sections only. R
 `locked` and `firmed` events are preserved in place — do not move, re-time, or
 drop them unless the change in Mode Notes names them explicitly. `option`
 events stay in the alternative pool; never lift one into a primary slot.
+Where the dispatch names `## Replacement Options` sections, time each day with the
+first place of its section, and name that place.
 `### Advance Booking Priorities` is the exception to *updated sections only*:
 re-produce it whenever `days-to-trip-start` has brought any item inside its
 horizon (`reference/replan-protocol.md`), regardless of which days changed — a
@@ -346,6 +348,7 @@ In ITERATION and RESEQUENCING mode, also read:
 - outputs/event-status.md — which events are `locked`/`firmed` (fixed anchors to
   sequence around), which are `planned` (the only events you may move), and
   which are `option` (alternatives that stay alternatives)
+- the research lists a dispatch names, for the `## Replacement Options` sections it names
 
 In every mode that produces the day-by-day framework — every mode but IDEATION,
 which produces none — also read:
@@ -358,6 +361,11 @@ which produces none — also read:
   is absent, or covers no leg of a sequence you are timing, say so on that leg and
   emit no number for it.** An invented leg time is the failure the ordering exists
   to prevent, and it is worse than a stated gap because it reads as measured.
+  **Where the dispatch names a change to planned days, or gives or asks for a new order
+  of them, end your reply with a line that opens `**Journeys with no row:**`.** Name on it
+  each such journey of the days you wrote, and each journey of a day you moved whose time
+  or fare hangs on the day and whose row does not name the new one: both ends, the mode,
+  the date. Transport prices them next. Where there is none, write `none` on it
 
 Also read, in every mode:
 - `outputs/traveler-model.md` — two reads, and only these two:
@@ -629,13 +637,19 @@ extend the run. This is a flag for the hub to weigh, not a reconciliation.
 | Category | Lead Time Required | Why It Books Out | How to Book |
 |----------|-------------------|-----------------|-------------|
 
+**Write one row for each thing the days depend on that has to be booked ahead:** a car, a
+transfer, a night away, a timed entry, a table. Its lead time is the one the venue's own
+entry gives (`Reservation`, `Reservation / timing`), where a list you read has one. Where
+none does, give your own and mark it `(estimate)`. Where nothing has to be booked ahead,
+say so in place of the table.
+
 **Order this section by what the days remaining no longer cover.** An item that
 `reference/replan-protocol.md` places **inside its horizon** — the days left no
 longer cover the lead time its own row declares — leads the section, ahead of
 items whose window is still open; where several are inside, the one with the
-least room leads. `outputs/event-status.md` is the source and
-`outputs/final-itinerary.md` carries the advance-booking checklist derived from
-it: this section names the priority and does not restate the row.
+least room leads. `outputs/event-status.md` says what still needs booking, and the
+hub's advance-booking checklist lists it. That checklist takes an item's lead time
+from here where the item's own entry gives none.
 
 **Do not propose a replacement that cannot be booked in the time left.** A
 substitution whose own lead time exceeds the days remaining before the day it

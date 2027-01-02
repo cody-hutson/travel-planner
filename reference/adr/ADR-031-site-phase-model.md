@@ -3,7 +3,10 @@
 - **Status:** Accepted (2026-09-27). **Superseded in part (2026-12-19, Saturday)** — § 2's render-table row for
   IDEATION, as far as it excludes `<coordination-notice>`, by
   [ADR-059](ADR-059-the-declared-approvers-approve-the-plan-only.md): IDEATION renders the notice.
-  The rest of that row, and every other part of this record, stands.
+  The rest of that row, and every other part of this record, stands. **Superseded in part again
+  (2027-01-01, Friday)** — § 2's clause that gives the validator's matching check a carve-out for a
+  concealed event, by [ADR-077](ADR-077-the-page-check-reads-the-card.md): the page
+  check owes it. The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** #1296, the milestone-head design gate for the epic *The site serves every phase*
   (#1241). The epic's build slices are cut only after the card's records are accepted. The card's
@@ -416,7 +419,9 @@ page only through a `bound` artifact that carries it:
   joined by venue; and links. That is a Wave-1 obligation, not a choice left open. The spec's
   location invariant, that an event names a venue and renders a map link on its card, and the
   validator's matching check gain a **stated carve-out** in Wave 1, never a silent exception: the
-  concealed block names no venue, so on the page it is not an event.
+  concealed block names no venue, so on the page it is not an event. *(Superseded in part (2027-01-01,
+  Friday) by [ADR-077](ADR-077-the-page-check-reads-the-card.md) Decision 2: the
+  page check owes that carve-out, and not the validator, whose check names no card.)*
 - **An OUT value stays out by its kind, wherever it is carried.** This record relies on the private-site
   record's out-by-kind rule and restates none of it: the exclusion is the producer's, never a build-side
   redaction.
@@ -494,7 +499,7 @@ decide.
 
 | Evaluand | Consuming rule | Effect on the aggregate |
 |---|---|---|
-| the concealed block against the location invariant | the validator: "Every event must resolve to a map link … and render it on its card." | without the stated carve-out a concealed event would read as a broken card — a Wave-1 obligation |
+| the concealed block against the location invariant | the validator: "Every event must resolve to a map link … and render it on its card." *(Now the page check: [ADR-077](ADR-077-the-page-check-reads-the-card.md) Decision 2.)* | without the stated carve-out a concealed event would read as a broken card — a Wave-1 obligation |
 
 **Blast radius — Wave 1, named here and not performed; this release keeps all of it out.**
 

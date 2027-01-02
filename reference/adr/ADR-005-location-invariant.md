@@ -1,6 +1,9 @@
 # ADR-005: Location invariant — every itinerary event carries a standard, validator-gated map link
 
-- **Status:** Accepted (2026-07-26)
+- **Status:** Accepted (2026-07-26). **Superseded in part (2027-01-01, Friday)** — Decision 3, as far as
+  it has the validator read an event's card, by
+  [ADR-077](ADR-077-the-page-check-reads-the-card.md): the page check
+  reads it. The rest stands.
 - **Deciders:** repo maintainer
 - **Driving work:** the Faithful site rendering epic (#67); foundational invariant consumed by the split-day component and the plan/site unification slices.
 
@@ -76,7 +79,9 @@ are unchanged; only the map link is standardized.
 
 The validator builds the event roster and, for every event, confirms it resolves to a link in
 `links-reference.md` and that its card renders that link. An event with no resolvable entry, or a
-card with no rendered map link, is a **Critical** finding. Because the validator's contract already
+card with no rendered map link, is a **Critical** finding. *(Superseded in part (2027-01-01, Friday) by
+[ADR-077](ADR-077-the-page-check-reads-the-card.md) Decision 1: the validator
+confirms the link alone, and `scripts/check-round-trip.sh` reads the card on the built page.)* Because the validator's contract already
 holds that a Critical must be resolved before an itinerary is finalized, a trip with a missing link
 **fails validation** — no new gating machinery is introduced; the invariant rides the existing
 Critical semantics.
@@ -98,8 +103,7 @@ Critical semantics.
 - The mini-card DOM changes: the venue name becomes plain text and the map link moves to the
   sibling `.map-link`. A one-time, contained change.
 - The map link's quality is only as good as `links-reference.md`; keeping that file complete and
-  correct remains the hub's job. Fuller plan↔site round-tripping is deferred to the unification
-  slice.
+  correct remains the hub's job. Fuller plan↔site round-tripping is `scripts/check-round-trip.sh`'s.
 - Inserting the validator priority renumbers the tail of the priority list (cosmetic).
 
 ## References
@@ -107,6 +111,13 @@ Critical semantics.
 - Site render contract: `reference/site-layout-spec.md` → Map-Link Component (§3) and the
   compact-hide rules (§4).
 - Validator gate: `agents/06-validator.md` → Priorities, "Location-link completeness", Validation
-  Summary, and the Location-Link Report.
+  Summary, and the Location-Link Report. Page check: `scripts/check-round-trip.sh`.
 - Link SSOT: `outputs/links-reference.md` (built by `agents/05-hub-planner.md`); event roster:
   `outputs/event-status.md` (see `reference/data-model.md`).
+
+## Amendment history
+
+**Amendment (2027-01-01, Friday) — the check of a built page is there.** § *Trade-offs* said that it "is
+deferred to the unification slice", and § *References* named the validator alone. The check has shipped as
+`scripts/check-round-trip.sh`, so both name it. This entry covers those two claims and nothing else: who
+reads an event's card is decided in [ADR-077](ADR-077-the-page-check-reads-the-card.md).

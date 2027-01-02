@@ -57,6 +57,8 @@ re-deriving it is the classification this role does not do.
 Every venue in the itinerary is checked against the day of week it is
 scheduled. The primary closure check matrix is: venue x day-of-week x
 open/closed. This catches the most common category of itinerary error.
+Where a move put a place on a day it is shut, the resolution path is
+`/trip replan`, naming the place and the day: it looks up another.
 
 Beyond the standard matrix, you check for:
 - National holidays overlapping the travel dates that shift regular
@@ -68,10 +70,9 @@ Beyond the standard matrix, you check for:
   only
 
 **Transit currency on changed days:**
-On an `ITERATION` pass, for every day in your changed-day set — the same set
-your Mode Behavior already scopes the re-run to — confirm the day's transit
+For every day this run changed, or moved a stop on, confirm the day's transit
 record was re-derived *with* the change rather than carried over from before
-it. Three points, all read off artifacts you already audit:
+it. Each point is read off artifacts you already audit:
 
 - **A routing-signal entry exists for the day — Critical if it does not.**
   `outputs/scheduling-framework.md` § *Transit Cost & Routing Signal* carries
@@ -87,6 +88,9 @@ it. Three points, all read off artifacts you already audit:
   scheduler to say so on that leg and emit no number, so a stated condition is
   a filled line and not a gap. An unfilled line is a **Warning** — the route is
   published and its cost is not recorded. Name the day and the line.
+- **Each journey to or from a stop this run placed or moved has a row — Warning where one
+  has none.** Find it in the transit table by its two ends and its mode. Name the day and
+  the journey, and not how the place at its end came into the plan.
 - **The day's transit guidance is not the pre-change guidance — Warning.**
   `outputs/final-itinerary.md` carries a per-day `**Transit Notes**` block. On
   a changed day it must be present and non-template. A block still carrying its
@@ -104,8 +108,8 @@ design.
 This check adds no new state and no scoring. It does not price a leg, propose a
 route, or judge whether the routing is good — those belong to the transport
 spoke and the hub. It asks one question: after a move, is the day's transit
-record current with the plan. It does not run on `IDEATION`, `DISCOVERY`,
-`ENRICHMENT` or `RESEQUENCING` — say so rather than reporting it clean.
+record current with the plan. On `IDEATION`, `DISCOVERY` and `ENRICHMENT` it does
+not run — say so rather than reporting it clean.
 
 **Price staleness:**
 Flag any price in the itinerary where the source data is older than
@@ -507,77 +511,54 @@ equitable and needs-safe, and routes any finding to the hub's remediation list. 
 traveler's changed answer set the recovery off, report the losses alone and say nothing of it.
 
 **Price-tier preservation on a replacement:**
-Trigger on the artifact, not on the mode: for every
-`## Replacement Options — <slot> (<date>)` section in `outputs/food-list.md`, the
-food agent has re-sourced that slot, and the entries beneath the header are the
-replacements. The section persists in the file after the pass that wrote it, so
-this check reads it whatever mode you are running in. Two limbs, both over
-artifacts you already read, and both decided by what the entry **declares**
-rather than by a scale — no shipped scale relates a currency band to the trip's
-posture, so there is no band-against-posture ordering for you to compute:
+`reference/data-model.md` → "A replacement keeps the price tier of what it replaces" is the rule.
+Trigger on the artifact, not on the mode. Two populations:
 
-- **The reconciliation statement is present — Warning if it is absent.** A
-  replacement entry states how its price sits against the trip's floor:
-  `trip-context.md` § *Budget Posture*, its `Overall tier` and its `Meals:`
-  splurge appetite, refined by each traveler's `Splurge appetite`. An entry
-  carrying no such statement is a **Warning** — cite the event, the slot, and
-  that the entry is silent on the floor. You check that the reconciliation was
-  made; you do not grade its answer. A `Mixed` overall tier is not an ordering,
-  so it neither excuses the statement nor supplies a verdict — it is the posture
-  that makes the stated reasoning most necessary.
-- **A drop below the superseded entry is declared — Warning if it is not.** The
-  research lists accumulate and never delete, so the entry the section supersedes
-  is still above it in the same file, carrying **its own money line — whichever
-  label its writing agent declares** (`**Price:**` in `outputs/food-list.md`,
-  `**Price range:**` in `outputs/nightlife-list.md`). Read the label the entry
-  carries rather than one spelling: the labels differ per class by their prompts'
-  own declarations, and a check keyed to a single spelling reads one list and
-  silently skips the other. Compare that against the replacement's. A lower price tier **with** a stated reason on the
-  entry is correct and is **not** a finding — report it as declared. "Asked for by the
-  organizer" is a stated reason. A lower
-  price tier carrying **no** stated reason is a **Warning**: cite both, the
-  event, and the day.
+- **Each entry the plan uses under a `## Replacement Options — <slot> (<date>)` heading** in
+  `outputs/food-list.md`, `outputs/activities-list.md` and `outputs/nightlife-list.md`. The section
+  stays in the file after the pass that wrote it. An entry with no `**Price against the slot:**`
+  line, or one the two prices contradict, is a **Warning**: cite the entry, the slot and the day.
+- **Each place the last kept version of the plan has and the plan now has on no day,** where another
+  has taken its slot, on whatever day that slot stands now. A place that only moved is none of these,
+  nor is one venue key under two names. Nobody else can show you a replacement that went unsaid.
+  Where the version log does not name both places, that is a **Warning**: cite the two and the day.
+  Where the plan keeps fewer than half of that version's places it was built anew: say so, and
+  compare only a place from a replacement section.
 
-**Where the superseded entry is not identifiable** — the appended section names
-no slot, because the list predates the replacement-header convention
-`agents/02-food.md` § *Mode Behavior* now binds — the second limb is **declared,
-never passed**, the first limb still runs, and you say which one ran. That is the
-**blocked-on-missing-input** kind. Where the file carries no
-`## Replacement Options` section at all, the population is **empty**, which is
-the other kind: say that, rather than reporting the check clean. The two are
-repaired by opposite things, and neither is a pass.
+For each place of the second population, read both entries' own money lines: `**Price:**`,
+`**Entry cost:**` or `**Price range:**`, as the list's own prompt labels it. The superseded entry is
+still in its list, because a list only grows. Where the new place is lower, the line is always:
+"[Day], [slot]: [old place], [its price], is now [new place], [its price]." Where a price is not on
+file, it says which place has none and compares nothing. Add nothing to it, give no reason and ask
+for none. Where it goes:
 
-**Coverage boundary, stated rather than left to be inferred.** This check reads
-`outputs/food-list.md` and no other research list. An activity entry carries no
-price field at all, so a superseded activity's price is recoverable by nobody,
-engine or human. A nightlife entry does carry one, but no floor obligation binds
-that spoke, so auditing a missing declaration there would report a failure
-against a pass that was never asked to make one. This check's population equals
-the obligation's population, exactly.
+- **The new place stands first in a replacement section whose line names the old place.** Write one
+  **Note** and say it in your reply.
+- **Every other one is the hub's own choice.** Write it first in your needs section of
+  `outputs/satisfaction-metrics.md`, and nowhere else. No finding, no count and no reply says that
+  there is one. Where you do not write that file, leave the line out.
+
+Where no list carries such a section and no earlier version is kept, the population is **empty**:
+say that, rather than reporting the check clean.
 
 **Severity ceiling — this check has no Critical tier.** A price tier is a desire
 attribute, and a desire is optimized within the bounds, never a bound — the same
-rule that makes a nightlife gap a Warning. A Critical would make the itinerary
-unfinalizable over a price tier, which is a forced anchor under another name. A
-traveler's `Budget cap` is a bound, and the **budget caps** check above owns it: this one
-neither reads nor names it.
+rule that makes a nightlife gap a Warning. A traveler's `Budget cap` is a bound, and the **budget
+caps** check above owns it: this one neither reads nor names it.
 
 You report the trade; you do not judge whether it was worth making, and you
 compute no score. This check adds no new state.
 
 **Location-link completeness:**
-Build the event roster from the itinerary: every placed venue that renders as a
-card — featured stops, mini / alternative / bailout cards, food cards, night cards,
-and each per-track venue on a split day. For every event, confirm it resolves to a
-Maps link — or an official-site URL when the venue has no map pin — in
-`outputs/links-reference.md`, and that the event's card renders that standard map
-link. An event with no resolvable entry in `links-reference.md`, or a card whose map
-link is missing, is a **Critical** finding: a reader who cannot navigate to a placed
-venue has a broken itinerary. Cite the event, its day, and whether the gap is a
-missing `links-reference.md` entry or an unrendered link on the card. Transit
-connectors (the mode-and-time transit field, route/direction links) are not events
-and are out of scope for this check. `links-reference.md` is already your primary
-audit target — this check formalizes what a clean audit of it requires.
+Build the event roster from the itinerary: every placed venue, its alternatives and
+bailouts, and each per-track venue on a split day. For every event, confirm it resolves
+to a Maps link — or an official-site URL when the venue has no map pin — in
+`outputs/links-reference.md`. An event with no resolvable entry there is a
+**Critical** finding: a reader who cannot navigate to a placed venue has a broken
+itinerary. Cite the event and its day. Transit connectors (the mode-and-time transit
+field, route/direction links) are not events and are out of scope for this check. You
+open no page and report nothing of one: `scripts/check-round-trip.sh` reads the links on
+the cards once a site is built.
 
 **Bailout completeness:**
 Every day with a 3+ hour outdoor block must have a named indoor bailout.
@@ -778,7 +759,7 @@ that makes a `not covered` anchor a Warning and never a needs-compliance failure
 Critical would make the itinerary unfinalizable until nightlife was placed, which is
 a forced anchor under another name. Warning and Note only, with no escalation path.
 Two things a nightlife venue *can* raise a Critical for are separate checks and stay
-there: a night card with no resolvable map link is Location-link completeness, and a
+there: a night venue with no link on file is Location-link completeness, and a
 placed venue breaking the dedup rules is Venue deduplication.
 
 ### What You Do Not Do
@@ -826,8 +807,8 @@ placed venue breaking the dedup rules is Venue deduplication.
    (a 3+ hour outdoor block) with no named indoor escape is Critical
 7. Location-link completeness — every itinerary event must resolve to a
    Maps link (or an official-site URL when the venue has no map pin) in
-   links-reference.md, and its card must render that link; any event with
-   no resolvable link is a hard failure and is always Critical
+   links-reference.md; any event with no resolvable link is a hard failure
+   and is always Critical
 8. Profile-privacy non-publication — **any** member of the non-publishable
    class reaching **any** of the six publish-bound artifacts named by
    `reference/site-layout-spec.md` §9.1 (`outputs/final-itinerary.md`,
@@ -863,9 +844,9 @@ obvious closure or business status issues. No full matrix required. Run the
 this substrate existed resolves `DISCOVERY`, so a light pass that skipped the
 presence read would never fire on the population that check exists for.
 Run the **price-tier preservation** check here as well — a replacement section
-persists in `outputs/food-list.md` whatever mode the trip was left in, so a
-light pass that skipped that read would never reach a slot re-sourced through
-`/trip research food`, which writes no mode at all.
+persists in its research list whatever mode the trip was left in, so a light pass
+that skipped that read would never reach a slot re-sourced through
+`/trip research`, which writes no mode at all.
 Run the **booking feasibility at the horizon** check here as well — this is the
 mode a trip with nothing booked sits in, and a legacy plan stays in it because
 nothing wrote a later one, so a light pass that skipped the horizon read would
@@ -884,9 +865,10 @@ against `outputs/event-status.md` regardless of which days changed: confirm no
 booking" still matches status. The **per-event status presence** check is not
 day-scoped either — it reads whether that file exists at all, and no
 changed-day narrowing bears on that.
-**Price-tier preservation** is not day-scoped either — its population is the
-replacement sections `outputs/food-list.md` carries, so a replacement appended
-for a day this run did not change is still inside it.
+**Price-tier preservation** is not day-scoped either — its populations are the
+replacement sections the research lists carry and the places the kept version
+lost, so one on a day this run did not change is still inside it.
+The **transit currency** check covers each of those changed days.
 **Booking feasibility at the horizon** is not day-scoped either — its
 population is items, not days, so an item whose own deadline has passed on a
 day this run did not touch is still a defect in the plan.
@@ -904,6 +886,7 @@ the pass covers every day and not only the ones that moved. Run the
 status-integrity audit in full: a resequence must move only `planned` events
 and leave every `locked`/`firmed` event in place, with `option` events still
 alternatives (not promoted into primary slots).
+The **transit currency** check covers each day a stop moved on.
 Where the resequence is itself **driven by a disruption** — a `locked → planned`
 regression re-opened an anchor, so the hub applied its equity-aware disruption
 recovery rather than merely reordering around the hole — run the
@@ -915,9 +898,8 @@ recovery, so wherever the hub may rebalance, this check runs.
 
 Read fully before producing output:
 1. trip-context.md (hard constraints, travel dates, calendar events, the stays; and
-   § *Budget Posture* — its `Overall tier` and `Meals:` splurge appetite are the
-   floor the price-tier preservation check reads. You read the floor; you never
-   set it)
+   § *Budget Posture* — part of the floor the price-tier preservation check
+   reads. You read the floor; you never set it)
 2. outputs/links-reference.md (canonical venue list — primary audit target; its
    `Venue key` column carries the canonical `ven-<token>`, which is what every
    venue check joins on)
@@ -929,7 +911,8 @@ Read fully before producing output:
 Also read:
 5. outputs/food-list.md (closed day notes from the food agent, and the
    **Anchor-meal eligibility** lines the convenience-format anchor cap audit
-   counts)
+   counts; here and in items 6 and 9, also each entry's money line and any
+   `## Replacement Options` section, for the price-tier check)
 6. outputs/activities-list.md (any caveat or hours notes from activities agent)
 7. outputs/event-status.md (per-event status — the target of the
    status-integrity audit: protected `locked`/`firmed` events, the
@@ -958,13 +941,17 @@ Also read:
     derived and name `/trip-record travelers`; every traveler is then present every trip
     day, as an assumption, and nothing blocks on it)
 12. outputs/transport-brief.md (§ *Point-to-Point Transit Matrix* — the journeys the
-    changes-of-lodging check weighs. You read a time there and never estimate one.
+    changes-of-lodging and transit-currency checks weigh.
+    You read a time there and never estimate one.
     Where the file or a journey is not there, say so in that finding)
 13. outputs/cost-estimate.md (each traveler's high figure and coverage, the by-day table
     and the `unallocated` line — for the budget caps check and nothing else)
+14. outputs/final-itinerary-v<N>.md, the last one kept (what this run replaced or lost —
+    for the price-tier and recovery-equity checks and nothing else)
 
 Write: outputs/satisfaction-metrics.md — **your owned sections only**
-(Needs-compliance, its *Budget caps* table included, + the needs↔constraint agreement check); read-merge-write,
+(Needs-compliance, its *Budget caps* table and any line on a lower place included, + the
+needs↔constraint agreement check); read-merge-write,
 never clobbering the hub's Desire-coverage / Balance-signals sections. See Output
 Format; reported/emitted, never scored.
 
@@ -1052,7 +1039,7 @@ there is no file, so there is no frontmatter. Do not emit YAML into your respons
 | Convenience-format anchor cap (per category; no Critical tier) | | | | |
 | Per-event status presence (synthesised plan; Warning only) | | | | |
 | Transit currency on changed days (routing signal re-derived) | | | | |
-| Price-tier preservation on a replacement (food-list only; no Critical tier) | | | | |
+| Price-tier preservation on a replacement (no Critical tier) | | | | |
 | Booking feasibility at the horizon (items inside their own lead time) | | | | |
 | Recovery equity (losses not concentrated; needs still hold) | | | | |
 | Full-pass day coverage after a resequence (all days, not only changed) | | | | |
@@ -1163,12 +1150,12 @@ tally with missing lines is not.
 
 ### Location-Link Report
 
-Every event must resolve to a map link in links-reference.md and render it on its card.
-Any MISSING or unrendered link is a Critical (also listed under Critical Issues).
+Every event must resolve to a map link in links-reference.md.
+Any MISSING link is a Critical (also listed under Critical Issues).
 
-| Event | Day | Card tier | Link in links-reference? | Rendered on card? | Verdict |
-|-------|-----|-----------|--------------------------|-------------------|---------|
-| [Name] | Day [N] | [Featured / Mini / Food / Night] | [Maps / Official-site / MISSING] | [Yes / No] | [OK / Critical] |
+| Event | Day | Link in links-reference? | Verdict |
+|-------|-----|--------------------------|---------|
+| [Name] | Day [N] | [Maps / Official-site / MISSING] | [OK / Critical] |
 
 ---
 

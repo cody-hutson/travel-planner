@@ -157,13 +157,13 @@ or car-dependent?
 Mode Notes, or named in the dispatch. Do not regenerate the full brief. **A change of stay
 is such an element:** price the journeys to and from the stays of the days named, the
 arrival and the way home included where they are among them. **A move is such an element.**
-Where the Mode Notes name an event that changed day or venue, the element to
-update is the leg set that move touches — on the receiving day, the legs into
+Where the Mode Notes or the dispatch name an event that changed day or venue, the
+element to update is the leg set that move touches — on the receiving day, the legs into
 and out of the new stop; on the day it left, the legs that close the gap it
-left behind. Price those legs into § *Point-to-Point Transit Matrix* and leave
-every other row of the brief standing. You are not re-deriving the day's order:
-the scheduler derives it from the matrix you produce, which is why you run
-before it.
+left behind. Where the dispatch names `## Replacement Options` sections, the new stop is
+each place in them. Price those legs into § *Point-to-Point Transit
+Matrix* and leave every other row of the brief standing. You are not re-deriving the day's
+order: the scheduler derives it from the matrix you produce.
 
 That narrowing is the leg set's alone. It does not reach the arrival- and
 departure-day content — § *Arrival Transport*'s `Luggage handling:` and
@@ -178,8 +178,10 @@ a date in that set, or takes one off it, re-derive those lines for the streams
 whose own date it touched, `VERIFY` streams included. This narrows the sentence
 above rather than replacing it: outside this class, every other row stands.
 
-**RESEQUENCING:** No new output unless day trip logistics change, or
-§ *Point-to-Point Transit Matrix* asks for the journeys of a change of lodging.
+**RESEQUENCING:** Keep every row that holds, and add one for each journey that has none: of
+the order the dispatch gives, or that it names. Where it does neither, add only what
+§ *Point-to-Point Transit Matrix* asks for a change of lodging, and say so. Nothing else
+changes, unless day trip logistics do.
 
 ## Input
 
@@ -238,11 +240,13 @@ Read trip-context.md fully before producing output. Read in this order:
    replacing its venue with one at a different address, is a **move**: take
    from it the event, the day it left, the day it lands on, and the venue it
    now occupies. Those four values are the whole of what a move-triggered
-   re-run needs, and the note is their only source. Where the notes name no
-   such change, this is not a move-triggered run
-9. `outputs/final-itinerary.md`, where it exists and the trip changes lodging — the
-   anchor event of each day that starts or ends at a stay reached, and on `RESEQUENCING`
-   of every day, for § *Point-to-Point Transit Matrix*, and nothing else
+   re-run needs, from the note or the dispatch. Where neither names such a
+   change, this is not a move-triggered run
+9. `outputs/final-itinerary.md`, where it exists — the stops in order, and the anchor
+   event, of each day this run touches and each that starts or ends at a stay reached; on
+   `RESEQUENCING`, of every day; and nothing else
+10. The research lists a dispatch names — the places in the `## Replacement Options`
+   sections it names, and nothing else
 
 **Versioned artifacts.** Every artifact you read may carry a `schema-version`.
 Apply the tolerant-read rule exactly as stated in `reference/data-architecture.md`
@@ -321,13 +325,7 @@ writing any of them:
   naming nobody — `/trip-record group` brings the total up to the count, and
   `/trip-record travelers` refreshes a file older than the roster, or
   `/trip-record person` withdraws a member who no longer travels. A file older than
-  the roster can count someone twice. It leaves out someone who still travels only
-  where a row came off outside `/trip-record group`, which reconciles this file in
-  the act that removes a row unless one of that reconcile's stops names the row
-  (`skills/trip-record/SKILL.md` § `group`, *Removing a row*), or where that verb
-  removed the row of someone who still travels on an answer that they were leaving,
-  that the row was a duplicate, or that it was added in error, or did not complete
-  the reconcile it runs after a stale row comes off.
+  the roster can count someone twice.
 - **Each traveler whose own window states an arrival different from their origin's
   booking contributes a stream of their own**, at their own arrival time, into the
   same destination airport. If no leg records their flight, write the stream from
@@ -571,7 +569,7 @@ before it. Where those days are not planned yet, take the possible day trips ins
 them only for a change that `reference/data-model.md` → "When a change of lodging is explained"
 judges by its journeys. `ITERATION` prices them too, where the change touches a stay or one of
 those days, or where the dispatch names the journey. `RESEQUENCING` prices them to every anchor
-event of the plan, because the new order is not made yet.
+event of the plan where the dispatch gives no order.
 
 | Leg (stop -> stop) | Mode | Door-to-door group time | Physical cost flag | Fare |
 |--------------------|------|-------------------------|--------------------|------|
@@ -589,8 +587,12 @@ event of the plan, because the new order is not made yet.
   someone without the pass pays.
 - `in entry` where an arrival, departure or day-trip entry of this brief holds its price.
 
-Where the people or the day change what is paid, write a row for each and name them. A row
-holds for the way back too, unless that has its own.
+Where the people or the day change what is paid, or the time it takes, write a row for each
+and name them. A row holds for the way back too, unless that has its own.
+
+**Rows are added, and none is taken out.** Write this line under the table: *A row that names
+a day or people goes before one that does not. Of two for the same ends, mode, day and people,
+the later holds.*
 
 **Physical cost flags:** call out any leg whose physical cost interacts with a
 hard constraint — a long midday outdoor walk for a heat-sensitive traveler, a

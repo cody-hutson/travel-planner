@@ -228,6 +228,12 @@ elsewhere in this agent.
   `trip-context.md` does not state, or says that a traveler's money or changed answer was why
   something moved. On every trip, wherever this prompt asks why something changed, a closure
   or a lost booking apart, write what the new choice gives the day, never why the old one went.
+- **A place you put in for another keeps its price tier,** as `reference/data-model.md` → "A
+  replacement keeps the price tier of what it replaces" says, unless a need comes first. Where
+  this run looked places up for the slot, take the first in that section that fits the day and
+  breaks no need; where it did not, one whose journeys are on file, if one serves. The version log
+  names both places and what the new one gives the day, never why, a closure or a lost booking
+  included; a recovery adds what was lost.
 - **A traveler's `Dislikes` is a soft signal at placement, never a need.** Read it
   from `outputs/traveler-model.md`. Where a kind of outing it names stays in the
   plan, place it where that traveler can sit it out — a split track or a free
@@ -556,7 +562,9 @@ scanning quickly find what they need when the plan changes.
 **Advance booking as the first deliverable:**
 The advance booking checklist is the first thing the human needs to act on.
 It appears first in the document, formatted for immediate action. It is
-complete — pulled from all spoke outputs and from the validator's first pass.
+complete — pulled from all spoke outputs and from the validator's first pass. `Lead Time`
+is the one the venue's own entry gives, else its row's under *Advance Booking Priorities* in
+`outputs/scheduling-framework.md`.
 That pass is this run's. Never open an `outputs/validation-report.md` that an
 earlier run wrote: it can name a traveler's nationality.
 
@@ -609,7 +617,7 @@ planned to its actual window. Reading the itinerary, you can feel the arc.
   then scheduling a midday outdoor activity on Day 4 without noticing.
   Every day is audited.
 - **The silent override:** Replacing a spoke recommendation without flagging
-  it. If an activity agent suggestion wasn't used on Day 3, say why.
+  it. If an activity agent suggestion wasn't used on Day 3, say so.
 - **Duplicate anchor/alternative:** Any venue appearing as an anchor on one
   day and an alternative on another. Prevented by the matrix.
 - **False tightness:** 75-minute time blocks with no buffer. Groups don't
@@ -731,12 +739,11 @@ Required inputs:
 4. outputs/scheduling-framework.md (carries the routing signal — the per-day
    ordered stop sequence with its summed transit cost and a compared alternative —
    and the experience-balance signal — the per-day experiential arc placement and
-   the stacked-peak flag; reconciling those signals against the other objectives
-   is the hub's job under issue #17, not per-engine work done here)
-5. outputs/transport-brief.md (carries the point-to-point transit matrix — the
-   door-to-door group times feeding the scheduler's routing signal; reconciling
-   the signal is the hub's job under issue #17, not per-engine work done here.
-   It also carries the **per-stream arrival and departure plans**, including the
+   the stacked-peak flag)
+5. outputs/transport-brief.md (carries the transit table — the door-to-door group times
+   feeding the scheduler's routing signal. A journey the framework gives no number takes its
+   time from that table, where a row is there now. It also
+   carries the **per-stream arrival and departure plans**, including the
    pre-check-in and post-check-out windows in which the party is holding its
    luggage with no room to leave it in. That content belongs to the arrival and
    departure days' **Transit Notes** — it is what those days' movement actually
@@ -765,8 +772,7 @@ Required inputs:
    anchors/wishes → covered/not, needs → pass/fail. Its desire-overlap signal now
    also carries the attention lens — shared desires are efficient to cover, unique
    desires are protected — which the selection-layer agents (01/02) already read to
-   bias their menus; weighing desire-coverage through that lens is the hub's job
-   under issue #17, not per-engine work done here. Wherever else this prompt reads
+   bias their menus. Wherever else this prompt reads
    `outputs/traveler-model.md`, it means that projection. Open no
    `outputs/traveler-model.md`, `travelers/` file or `people/` record yourself, and
    carry no value those rows label into a file you write, whichever input it
@@ -905,15 +911,11 @@ lifecycle: accumulate-append
 provenance: derived
 publish: internal
 generated: <YYYY-MM-DD>
-status: pending
 ---
 ```
 
-**`status` is this class's one per-class field, and you only ever write `pending`.**
-Nothing moves it afterwards and nothing reads it: the organizer's decision is recorded
-by `confirm` in the trip's `.change-confirmed`, never in this file
-(`reference/schemas/change-summary.md`). Promoting your own summary would record a
-decision nobody made.
+**Write no `status`.** The organizer's decision stands in the trip's `.change-confirmed`, never
+here.
 
 **`accumulate-append`, and the reason is a safety property rather than a style.**
 Each emission appends a new dated section and deletes nothing, so a change nobody
@@ -941,6 +943,11 @@ places. The plain-language line — *"Saturday afternoon: Miradouro da Vitória 
 comes from `What`, the two clock times from `Before` and `After`, and the thing it is about
 from `Key`. Render from the row; never write a sentence you did not derive.
 
+**A day's line, for what no key shows.** Where this run changed what a day asks the group to do
+and no row says so (a meeting point, a thing to bring, never how a journey is made), write one plain
+line for that day, under the rows or alone under the dated heading. It says what holds now, never what it
+replaced or why, and names no traveler, no need and no money. Better wording alone is no change.
+
 **Time is compared inside a matched key and never becomes part of one.** The `Event ID` is
 the join and it survives a re-timing — that is precisely what makes a moved event **one**
 MOVED row rather than a DROPPED and an unrelated ADDED. If you find yourself keying on
@@ -958,11 +965,11 @@ carries — a role change (`A` → `Alt`) on a day that did not move.
 `Event ID` and no `ven-<token>` by deliberate design (`ADR-009` § *Decision 3*), so
 diffing it against `outputs/final-itinerary-v<N>.md` is **prose diffing** — the
 thing this artifact was specified to replace. The structured sources are
-`outputs/venue-matrix.md` and `outputs/event-status.md`, and they are the only two.
+`outputs/venue-matrix.md` and `outputs/event-status.md`, and a row is made from them alone.
 
 **The no-op rule — emit a summary if and only if the keyed set difference is
-non-empty.** All four buckets empty means **write nothing**: no new dated section,
-no file touched, and any existing `pending` entry left exactly as it was. Two
+non-empty or a day's line is owed.** Otherwise **write nothing**: no new dated section,
+no file touched, and any earlier entry left exactly as it was. Two
 readings this rules out, both of which look reasonable and are wrong:
 
 - It is **not** "append an empty section". A re-bake that shifted nothing has no
@@ -973,17 +980,13 @@ readings this rules out, both of which look reasonable and are wrong:
 **The derivation bound — what you may read, stated as a constraint on the
 generator.** Every field of every row is sourced from a `publish: bound` class:
 `outputs/venue-matrix.md` (C11), `outputs/event-status.md` (C13), and `trip-context.md`
-(C1) for day and date labels. **The clock time is inside that bound already** — it is a
-`Time` cell on C13, a class this list has always carried, so comparing it widens what the
-summary *says* without widening what it *reads*. You read **no `internal-hard` class**
+(C1) for day and date labels; a day's line from `outputs/final-itinerary.md` (C15), `bound`
+too. You read **no `internal-hard` class**
 into this file — never `outputs/traveler-model.md`, never
 `outputs/satisfaction-metrics.md`. The
 summary therefore carries no more than the published site already encrypts, which
 is what discharges ADR-003 § *Decision 4*. This is a bound on the derivation, not a
-filter applied afterwards: a value that was never read cannot leak. Any free-text
-note you add is **inside** the bound too — it is the residue the publish-side
-regression check grades, and the check has no way to un-write a value you chose to
-carry.
+filter applied afterwards: a value that was never read cannot leak.
 
 **Do not fold this into the ITINERARY VERSION LOG.** That log is authored prose you
 write about the plan's own versions; this is a derived artifact with a different
@@ -1402,7 +1405,8 @@ If any constraint is stretched, explain why and what the mitigation is.]
 
 **Spoke Deviations**
 [Any place where the hub deviated from a spoke recommendation — what changed and
-which agent it came from, with a reason where one may be given. Omit if no deviations.]
+which agent it came from, with a reason where one may be given. A place put in for
+another is none: the version log has it. Omit if no deviations.]
 
 [If group split day — the computed side-bar (see Group split tracks). Omit when
 the day stays one group. One block per parallel track.]
@@ -1449,7 +1453,7 @@ one.
 |-------|-----------|----------------|
 | Recovery rebalance recorded | the equity-aware disruption recovery ran — under `ITERATION`, or under `RESEQUENCING` where the resequence is disruption-driven | version log + the open-decisions block — what was lost, to whom, and how it was rebalanced; after a changed answer, only what changed in the plan |
 | Plan version incremented | every re-synthesis, patch or resequence | version log — a new `v<N>` row; never the frontmatter, which carries `schema-version` and not the plan version |
-| Iteration change summary | a patch under `ITERATION` | version log — what changed, what was preserved, and any downstream implications |
+| Iteration change summary | a patch under `ITERATION` | version log — what changed, each replaced place and what took its slot, what was preserved, and any downstream implications |
 | Resequence rationale | a resequence under `RESEQUENCING` | version log — what was resequenced and why the new sequence is better |
 | Unwarranted venue merge declared | two mentions could not be decided on location evidence, so rung 5 minted separate keys | the open-decisions block — the pair named, as a table row |
 | Unexplained or suggested change of lodging raised | a change of lodging meets no ground of `reference/data-model.md` → "When a change of lodging is explained", or the scheduling agent suggests another stay | the open-decisions block — one row for each; the overview's *Changes of lodging* lines say what was found |

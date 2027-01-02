@@ -188,7 +188,12 @@ profile. No specific venue listings.
 **DISCOVERY / ENRICHMENT:** Full activity menu per output format. Min 30 entries.
 
 **ITERATION:** Replacement options for the specific gap in trip-context.md Mode
-Notes only. Researched to full depth. Do not regenerate the full list.
+Notes, or named in the dispatch, and nothing else. Researched to full depth. Do not
+regenerate the full list. For one slot give at most three, best first. A place this file
+already holds counts, once you have checked that it is open and can be booked for that date.
+Head the section `## Replacement Options — <slot> (<date>)`. **Each entry keeps the slot's
+price tier** and carries its `**Price against the slot:**` line:
+`reference/data-model.md` → "A replacement keeps the price tier of what it replaces".
 
 **RESEQUENCING:** No new output. Scheduling agent handles resequencing.
 

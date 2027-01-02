@@ -62,10 +62,9 @@ The declared lead time is read from one of two places, in this order:
 1. The `Lead Time` cell of the item's row in the **ADVANCE BOOKING CHECKLIST**
    the hub writes (`agents/05-hub-planner.md`), carried in
    `outputs/final-itinerary.md`.
-2. Failing that, the category's `Lead Time Required` in `agents/03-scheduling.md`
-   § *Advance Booking Priorities*. **That table ships a header and a separator and
-   no rows**, so today it supplies nothing — it is a declared shape that is not
-   yet populated, read by this same rule if it ever is.
+2. Failing that, the `Lead Time Required` cell of the item's row under *Advance
+   Booking Priorities* in `outputs/scheduling-framework.md`. `agents/03-scheduling.md`
+   says which things get a row there and where its lead time comes from.
 
 **A replan is short-horizon when at least one checklist item is inside its
 horizon.** That is the whole trigger, and it is the plan that decides it.
