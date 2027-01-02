@@ -229,8 +229,9 @@ generated: <YYYY-MM-DD>
 
 ## Handoff to DISCOVERY
 Once the group picks a destination, record it in `trip-context.md` (Destination)
-and switch to **DISCOVERY** mode — the itinerary pipeline (enrichment → spokes →
-hub → validator) then plans the chosen destination. This shortlist is not a
+and switch to **DISCOVERY** mode, or to **ENRICHMENT** mode where travel or a place to
+stay is booked — the itinerary pipeline (enrichment → spokes → hub → validator) then
+plans the chosen destination. This shortlist is not a
 decision; it is the input to one.
 ```
 

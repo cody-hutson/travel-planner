@@ -1528,11 +1528,14 @@ the branch that costs something, so it is stated rather than assumed.
    to disagree** — the slug is a folder name and the title is content.
 
 **The mode hand-off, named and not performed.** Where the resolved `trip.mode` is `IDEATION`, name
-**`/trip-record mode DISCOVERY`** with the value filled in, and say that this verb does not run it —
-`/trip-new` names the same hand-off in the same order, so the two surfaces agree. **No other value
-of `trip.mode` reaches this naming**, `UNSET` included, because the mode is a different act resting
-on a different evidence class, and § *Write ownership* binds that evidence to whoever changes the
-cell.
+**`/trip-record mode ENRICHMENT --trip <slug>`** where travel or a place to stay is booked, and
+otherwise **`/trip-record mode DISCOVERY --trip <slug>`**, with the slug filled in. What the user
+stated in this conversation settles which, as it settles the basis `mode` writes. Where nothing said
+settles it, give both lines, each with its case, and choose neither. Say that this verb does not
+run it — `/trip-new` names the same hand-off in the same order, so the two surfaces agree. **No
+other value of `trip.mode` reaches this naming**, `UNSET` included, because the mode is a different
+act resting on a different evidence class, and § *Write ownership* binds that evidence to whoever
+changes the cell.
 
 **What it never infers.** Nothing here reads a mode as evidence about a destination. `/trip-new`
 writes no `- **Primary destination:**` in any mode — a destination it was told still reaches that

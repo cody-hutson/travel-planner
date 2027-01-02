@@ -400,9 +400,10 @@ A later reader should be able to see whether the mode rests on a booking or on a
 - **IDEATION** — rule 3 was reached, so no destination was stated and `- **Primary destination:**`
   still reads its template placeholder. Name **`/trip ideas --trip <slug>`** as the next move: it turns the group's
   leanings into a ranked shortlist at `outputs/destination-shortlist.md` for the group to decide
-  from. **Name it; do not dispatch anything.** Only once the group has picked, name these, in this order:
+  from. **Name it; do not dispatch anything.** Only once the group has picked, name, in this order:
   **`/trip-record destination <chosen> --trip <slug>`**, which writes `## Destination` — this
-  command does not own that block — then **`/trip-record mode DISCOVERY --trip <slug>`**.
+  command does not own that block — then **`/trip-record mode DISCOVERY --trip <slug>`**
+  (`ENRICHMENT` if travel or a stay is booked).
   Name both. Naming only the first leaves the trip in `IDEATION`, where `CLAUDE.md` § *Modes*
   skips the Validator — an under-run with nothing announcing it.
 - **DISCOVERY or ENRICHMENT** — the trip is ready for the full pipeline once traveler profiles are
@@ -419,11 +420,10 @@ Ask **one** question, after the mode is settled and before member 4's write:
 > *"Who's going? First names are fine. If you don't know everyone yet, tell me how many there are in
 > total."*
 
-`skills/trip-new/questions.md` holds every question setup may ask.
+`questions.md` holds every question setup may ask, and when.
 **This command asks at most two questions before it writes anything, and three where
-the last row of that file's first table applies.** Where somebody is saved,
-`saved-people.md` words it. What was said already is shown with it:
-`skills/trip-new/what-was-said.md`.
+the last row of its first table applies.** Where somebody is saved,
+`saved-people.md` words it. `what-was-said.md` shows with it what was said already.
 
 | Input | Disposition | Basis |
 |---|---|---|

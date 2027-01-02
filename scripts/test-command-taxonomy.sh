@@ -235,7 +235,8 @@
 #     SV6 the controls: each arm red on a copy carrying its defect, for its own reason
 #
 #   NT  a new trip starts from what somebody said, and nothing lands in another trip (group NT)
-#     NT0 the charter, the front door, the contract, setup's files, the record and the forms read
+#     NT0 the charter, the front door, the contract, the command files, setup's files, the agent
+#         that ranks places, the record and the forms read
 #     NT1 the sentence that nothing has to be said again absent from a place, or reworded there
 #     NT2 setup's log line and /trip's look for it disagreeing, the look finding another line, or
 #         a verb that makes a first plan not declaring it
@@ -7149,6 +7150,7 @@ NT_SAID="$CDIR/trip-new/what-was-said.md"; NT_SAVED="$CDIR/trip-new/saved-people
 NT_RULE="$ROOT/$CONTRACT_REL"; NT_FORM="$ROOT/templates/traveler-intake.template.md"; NT_PFORM="$ROOT/templates/person-intake.template.md"
 # The record by its name and not by its number, which an earlier merge can move.
 NT_ADR=""; for ntf in "$ROOT"/reference/adr/ADR-*-what-was-said-before-a-trip-exists.md; do [ -r "$ntf" ] && NT_ADR="$ntf"; done
+NT_REC="$CDIR/trip-record/SKILL.md"; NT_AGENT="$ROOT/agents/destination-ideation.md"
 NT_SAME="You don't have to say it again: setup shows what you have already said, and saves what it can when you say yes."
 NT_NEED=7
 
@@ -7401,6 +7403,9 @@ list=and I'll give you the line that saves it. Nothing plans around it until you
 list=| the speaker's | `/trip-record travelers --trip <slug> "Ash: I'm allergic to nuts"` |
 list=If Sam will fill in a form: `/trip-record travelers --trip <slug> "Sam: uses a wheelchair"`. If not, or if you don't know yet: `/trip-record person Sam --trip <slug> "uses a wheelchair"`,
 list=`/trip-record travelers --trip <slug> "Ash: can't go over 500"`.
+list=Say as well that the planner works to the limit, and that nothing adds up that person's costs against it yet |
+list=| a place is settled, something is booked, and something else says that the booking, or the place, may change. Where it is not asked, the first rule that matches in `skills/trip-new/SKILL.md` § *The starting mode* stands:
+list=one message asks both, and where it takes an answer to settle the place, the start is not asked after it.
 list=- **The name stands in front, with a colon.**
 list=Where setup does not know the speaker's name, it asks for that first,
 list=I'll give you the line that connects it to this trip, because this trip reads it only then."*
@@ -7409,24 +7414,33 @@ list=- **Never `/trip-record fact` for a need or a limit,** and nothing of eithe
 cmd=`skills/trip-new/what-was-said.md` and `skills/trip-new/questions.md`, whole
 cmd=and `/trip-new` with another name for a new trip.
 cmd=exactly six things filled: `trip:`, the title line,
+cmd=`questions.md` holds every question setup may ask, and when.
+cmd=then **`/trip-record mode DISCOVERY --trip <slug>`** (`ENRICHMENT` if travel or a stay is booked).
 trip=Start no agent and write nothing until they answer.
 trip=Where it holds an amount, add: *"The budget guides what the plan picks. Nothing checks that the plan stays under it."*
 trip=`outputs/destination-shortlist.md` alone.
 trip=give the command again with `--trip <slug>` in it
 trip=It opens with the trip's name, and with `/trip-new` for a new one.
 charter=`/trip-new` is for a trip not set up yet, `ideas` for one that is.
+charter=then **`/trip-record mode DISCOVERY --trip <slug>`** (`ENRICHMENT` if travel/hotel booked).
+rec=name **`/trip-record mode ENRICHMENT --trip <slug>`** where travel or a place to stay is booked, and otherwise **`/trip-record mode DISCOVERY --trip <slug>`**,
+rec=Where nothing said settles it, give both lines, each with its case, and choose neither.
+agent=switch to **DISCOVERY** mode, or to **ENRICHMENT** mode where travel or a place to stay is booked
 adr=or a limit on what one person can spend (`ADR-066` § 3);
 adr=Setup says so and gives the line that takes it for this trip:
 adr=and a limit said with a *no* or a *not* goes on `Rather skip`.
 adr=How long goes on `Trip length`, in the same form.
 NTKEPT
 }
-# nt_keep <rule file> <list file> <command file> <verb file> <charter> <record> -> ok, or each sentence gone
+# nt_dest <command file> — the section on a chosen place, the one part of that file held here.
+nt_dest() { LC_ALL=C awk '/^## / { on = index($0, "## destination ") == 1 } on' "$1"; }
+# nt_keep <rule file> <list file> <command file> <verb file> <charter> <record> <section on a chosen
+# place> <agent that ranks places> -> ok, or each sentence gone
 nt_keep() {
-  local said list cmd trip charter adr k w in bad=""
-  said="$(nt_flat "$1")"; list="$(nt_flat "$2")"; cmd="$(nt_flat "$3")"; trip="$(nt_flat "$4")"; charter="$(nt_flat "$5")"; adr="$(nt_flat "$6")"
+  local said list cmd trip charter adr rec agent k w in bad=""
+  said="$(nt_flat "$1")"; list="$(nt_flat "$2")"; cmd="$(nt_flat "$3")"; trip="$(nt_flat "$4")"; charter="$(nt_flat "$5")"; adr="$(nt_flat "$6")"; rec="$(nt_flat "$7")"; agent="$(nt_flat "$8")"
   while IFS='=' read -r k w; do
-    case "$k" in said) in="$said" ;; list) in="$list" ;; cmd) in="$cmd" ;; trip) in="$trip" ;; charter) in="$charter" ;; adr) in="$adr" ;; *) in="" ;; esac
+    case "$k" in said) in="$said" ;; list) in="$list" ;; cmd) in="$cmd" ;; trip) in="$trip" ;; charter) in="$charter" ;; adr) in="$adr" ;; rec) in="$rec" ;; agent) in="$agent" ;; *) in="" ;; esac
     case "$in" in *"$w"*) ;; *) bad="$bad · $w" ;; esac
   done <<< "$(nt_kept)"
   echo "${bad:-ok}"
@@ -7445,10 +7459,10 @@ nt_shown() {
 }
 
 NT_OK=1
-for ntf in "$NT_FRONT" "$NT_READ" "$NT_TRIP" "$NT_CMD" "$NT_SAID" "$NT_SAVED" "$NT_LIST" "$NT_RULE" "$NT_FORM" "$NT_PFORM" "$MD" "${NT_ADR:-the record}"; do
+for ntf in "$NT_FRONT" "$NT_READ" "$NT_TRIP" "$NT_CMD" "$NT_SAID" "$NT_SAVED" "$NT_LIST" "$NT_RULE" "$NT_FORM" "$NT_PFORM" "$MD" "$NT_REC" "$NT_AGENT" "${NT_ADR:-the record}"; do
   [ -r "$ntf" ] || { NT_OK=0; FAIL "NT0: $ntf does not read, so nothing below is graded"; break; }
 done
-[ "$NT_OK" -eq 1 ] && PASS "NT0: the subjects read — the charter, the front door, the contract, the two command files, setup's three files, the record, both forms and the readme"
+[ "$NT_OK" -eq 1 ] && PASS "NT0: the subjects read — the charter, the front door, the contract, the three command files, setup's three files, the agent that ranks places, the record, both forms and the readme"
 mkdir -p "$WORK/nt"
 
 NT1_WHY="$(nt_lacks "$NT_SAME" "$NT_FRONT" "$NT_READ" "$NT_RULE" "$NT_SAID" "$NT_ADR")"
@@ -7508,13 +7522,14 @@ elif [ "$NT6_WHY" != ok ]; then FAIL "NT6: ${NT6_WHY:-the grader printed nothing
 else PASS "NT6: beside one other trip and beside two, the commands handed to somebody who asks where to go reach the trip they set up, or carry its name, its list names that trip, and every other file of the home is byte for byte what it was"
 fi
 
-NT8_WHY="$(nt_keep "$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD" "$NT_ADR")"; NT8_ORDER="$(nt_order "$NT_SAID")"; NT8_SHOWN="$(nt_shown "$NT_LIST")"
+mkdir -p "$WORK/nt"; [ "$NT_OK" -eq 1 ] && nt_dest "$NT_REC" > "$WORK/nt/dest.md"
+NT8_WHY="$(nt_keep "$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD" "$NT_ADR" "$WORK/nt/dest.md" "$NT_AGENT")"; NT8_ORDER="$(nt_order "$NT_SAID")"; NT8_SHOWN="$(nt_shown "$NT_LIST")"
 NT8_N="$(nt_kept | grep -c '=')"
 if [ "$NT_OK" -eq 0 ]; then FAIL "NT8: VERDICT WITHHELD — NT0 did not pass"
 elif [ "$NT8_WHY" != ok ]; then FAIL "NT8: gone from its file:${NT8_WHY:- the grader printed nothing} (the words are held exactly: where only the wording changed, change it here too)"
 elif [ "$NT8_ORDER" != "$NT_ORDER" ]; then FAIL "NT8: setup's last message goes: ${NT8_ORDER:-in no order that reads}"
 elif [ "$NT8_SHOWN" != ok ]; then FAIL "NT8: the message that says what can wait shows a command with a value nobody gave: ${NT8_SHOWN:-the grader printed nothing}"
-else PASS "NT8: the $NT8_N sentences that settle what is saved and on whose yes, where a thing goes, what may be asked, what takes what was not kept and which trip is meant stand in their files; setup's last message keeps its six parts in order; and no command in the message on what can wait holds a value"
+else PASS "NT8: the $NT8_N sentences that settle what is saved and on whose yes, where a thing goes, what may be asked, what takes what was not kept, which trip is meant and how a trip with something booked goes on stand in their files; setup's last message keeps its six parts in order; and no command in the message on what can wait holds a value"
 fi
 
 # nt_ctl <edits made> <what the grader said> <what it must say> — counts one control.
@@ -7569,10 +7584,10 @@ if [ "$NT_OK" -eq 1 ]; then
   e="$(sv_mut "$NT_RULE" '**`1`** → that trip resolves' '**`1`** → ask' "$ntm/16.md")"
   nt_ctl "$e" "$(nt_walk "$MD" "$NT_CMD" "$NT_SAID" "$ntm/16.md" "$ntm/w16")" 'the contract no longer says: **`1`** → that trip resolves'
   # Each sentence NT8 holds, taken out of its file made one line, and named alone.
-  ntn=0; for ntf in "$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD" "$NT_ADR"; do nt_flat "$ntf" > "$ntm/f$ntn.md"; ntn=$((ntn + 1)); done
+  ntn=0; for ntf in "$NT_SAID" "$NT_LIST" "$NT_CMD" "$NT_TRIP" "$MD" "$NT_ADR" "$WORK/nt/dest.md" "$NT_AGENT"; do nt_flat "$ntf" > "$ntm/f$ntn.md"; ntn=$((ntn + 1)); done
   while IFS='=' read -r ntk ntw; do
-    nts=("$ntm/f0.md" "$ntm/f1.md" "$ntm/f2.md" "$ntm/f3.md" "$ntm/f4.md" "$ntm/f5.md")
-    case "$ntk" in said) ntn=0 ;; list) ntn=1 ;; cmd) ntn=2 ;; trip) ntn=3 ;; charter) ntn=4 ;; *) ntn=5 ;; esac
+    nts=("$ntm/f0.md" "$ntm/f1.md" "$ntm/f2.md" "$ntm/f3.md" "$ntm/f4.md" "$ntm/f5.md" "$ntm/f6.md" "$ntm/f7.md")
+    case "$ntk" in said) ntn=0 ;; list) ntn=1 ;; cmd) ntn=2 ;; trip) ntn=3 ;; charter) ntn=4 ;; adr) ntn=5 ;; rec) ntn=6 ;; *) ntn=7 ;; esac
     e="$(sv_mut "$ntm/f$ntn.md" "$ntw" '' "$ntm/kept.md")"; nts[$ntn]="$ntm/kept.md"
     nt_ctl "$e" "$(nt_keep "${nts[@]}")" " · $ntw"
   done <<< "$(nt_kept)"
