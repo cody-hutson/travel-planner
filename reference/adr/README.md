@@ -280,11 +280,11 @@ so each group stays in number order.
 | [ADR-028](ADR-028-derived-planning-day-block-owners.md) | Owners for the derived planning-day blocks — the trip window to the verb that records its inputs, and each traveller's window to a presence file the reconciler rebuilds | Accepted |
 | [ADR-049](ADR-049-what-a-rebuild-owes.md) | What a rebuild owes — bound 5 read per unit: a unit no surviving input can rebuild is preserved or named before the write, and erasure is the bound's one exception | Accepted |
 | [ADR-054](ADR-054-a-roster-row-names-what-its-agent-writes.md) | A roster row names what its agent writes — the enrichment row's `Output File` cell names the presence file, superseding ADR-028 Decision 4 in part | Accepted |
-| [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) | A traveller's spending limit is checked in private — three answers, one private home, repairs made before the plan is written, and the local fares and dated rate the comparison needs, superseding ADR-018 §§ 3 and 7 in part | Proposed |
 | [ADR-062](ADR-062-where-a-trips-shape-is-chosen.md) | Where a trip's shape is chosen — a step of its own before the plan, settled once four facts are stated | Accepted |
 | [ADR-067](ADR-067-a-trip-can-hold-several-stays.md) | A trip can hold several stays, and a drive is a journey leg, superseding ADR-028 Decisions 1, 2, 3 and 6 and ADR-022 D2.2 in part | Accepted |
 | [ADR-069](ADR-069-a-rebuild-keeps-a-stand-in.md) | A rebuild keeps a stand-in until the organizer ends it, or the traveller states the same need or a desire of their own | Accepted |
 | [ADR-073](ADR-073-a-shared-rides-fare-is-split-over-everyone-riding.md) | A shared ride's fare is split over everyone riding, superseding ADR-018 § 4 and ADR-041 Decision 8 in part | Proposed |
+| [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) | A traveller's spending limit is checked in private — three answers, one private home, repairs made before the plan is written, and the local fares and dated rate the comparison needs, superseding ADR-018 §§ 3 and 7 in part | Proposed |
 
 ### The published site and the publish path
 
