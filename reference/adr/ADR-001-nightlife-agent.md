@@ -1,6 +1,8 @@
 # ADR-001: Dedicated nightlife agent — roster placement, producer/consumer boundary, per-night coverage
 
-- **Status:** Accepted (2026-07-12)
+- **Status:** Accepted (2026-07-12). **Superseded in part (2027-01-01, Friday)** — the reason a
+  no-nightlife note carries, by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md): the note
+  says what the evening has instead. The note itself, and the rest, stand.
 - **Deciders:** repo maintainer
 - **Driving work:** the nightlife-agent epic (#59); this ADR is its milestone-head decision gate (#65).
 
@@ -79,7 +81,9 @@ for that traveler.
 The validator (`agents/06-validator.md`) gains a **per-night nightlife coverage check** that
 slots into the existing per-applicable-day needs/desire-coverage model: for each night where
 nightlife is desired or expected, confirm a nightlife option is present, or an explicit
-"no nightlife tonight — [reason]" note (rest day, early start, no present desire). The site
+"no nightlife tonight — [reason]" note (rest day, early start, no present desire) *(superseded in
+part by [ADR-074](ADR-074-a-spending-limit-is-checked-in-private.md) Decision 9: the note gives no
+reason)*. The site
 already renders a `.night-card` type (`reference/site-layout-spec.md`), so no new render
 primitive is required.
 

@@ -1398,7 +1398,7 @@ discharges this for everyone. A member slot naming a subgroup carries that subgr
 [Venue name — neighborhood — night type — from [time] — [whole group | Subgroup members] — what to know]
 [Venue name — neighborhood — night type — from [time] — [whole group | Subgroup members] — what to know]
 *Next morning:* [realistic end time and what it costs tomorrow's start]
-No nightlife tonight — [whole group | Subgroup members] — [what the evening has instead: a slow supper, an early night]
+No nightlife tonight — [whole group | Subgroup members] — [what the evening has instead: a slow supper, a walk by the water]
 
 **Constraint Compliance**
 [Explicitly confirm how each hard constraint is honored today.

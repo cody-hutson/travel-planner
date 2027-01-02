@@ -131,8 +131,9 @@ its source.
    sum and keep the journeys of the transit table out of it. In `ADR-018` § 3, *"and the date the baseline
    was enriched"*: the date is the one the rate's source gives. Two things are added there and replace
    nothing: § 3's projection may be in any home currency and not in dollars alone, and § 10's pair for each
-   traveller has a second beside it, for journeys. The rest of that record stands. It takes effect with the
-   change that writes these rules in the prompts.
+   traveller has a second beside it, for journeys. In `ADR-001`, the reason that the last paragraph of its
+   Decision puts in a *no nightlife tonight* note: the note says what the evening has instead. The rest of
+   both records stands. It takes effect with the change that writes these rules in the prompts.
 
 ## Consequences
 
@@ -158,11 +159,12 @@ its source.
   agent that compares it, and an amount of three digits would match ordinary prices.
 - **What this makes false or necessary elsewhere:** the sentence of `agents/06-validator.md` that says no
   shipped check audits a cap; the *Preload* and *Currency* rows of `agents/05-hub-planner.md`, and its
-  word that a reason goes with each deviation and with an evening that has no night out; the paragraph of `agents/04-transport.md` that says the transit
-  table gains nothing; the `**Currency:**` line of `templates/trip-context.template.md`; the read
-  lists of `skills/trip/SKILL.md`; the lines of `reference/data-model.md`, `agents/00-enrichment.md` and
-  `templates/traveler-intake.template.md` that send a need for one trip to `trip-context.md`; and the
-  prompts of the research agents, which say nothing of a cap today.
+  word that a reason goes with each deviation and with an evening that has no night out; the paragraph of
+  `agents/04-transport.md` that says the transit table gains nothing; the `**Currency:**` line of
+  `templates/trip-context.template.md`; the read lists of `skills/trip/SKILL.md`; the lines of
+  `reference/data-model.md`, `agents/00-enrichment.md` and `templates/traveler-intake.template.md` that
+  send a need for one trip to `trip-context.md`; and the prompts of the research agents, which say nothing
+  of a cap today.
   An estimate written before this has no journeys in it, and the next plan writes it again.
 - **Reversibility.** CHEAP. Every file this touches is written again at the next plan, and no published
   page carries any of it.
