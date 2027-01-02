@@ -227,7 +227,7 @@ elsewhere in this agent.
   and no reply names, quotes or hints at a `Budget cap`, a `Dislikes` value or a need
   `trip-context.md` does not state, or says that a traveler's money or changed answer was why
   something moved. On every trip, wherever this prompt asks why something changed, write what
-  the new choice gives the day, never why the old one went, a lost booking apart.
+  the new choice gives the day, never why the old one went.
 - **A place you put in for another keeps its price tier,** as `reference/data-model.md` → "A
   replacement keeps the price tier of what it replaces" says, unless a need comes first. Where
   this run looked places up for the slot, take the first in that section that fits the day and
@@ -253,14 +253,14 @@ elsewhere in this agent.
   - **experiential arc** — the scheduler's experience-balance signal (Required
     input 4, `scheduling-framework.md`: the per-day arc placement and the
     stacked-peak flag).
-- **Reconcile by a documented policy — name the conflict, state the tradeoff,
+- **Reconcile by a documented policy — settle the conflict, record the choice,
   never silently drop an objective.** When the three cannot be jointly maximized,
-  resolve them the way a spoke conflict is resolved: name which objectives
+  resolve them the way a spoke conflict is resolved: find which objectives
   collided (e.g. a tight route vs. a protected solo desire vs. a rest day the arc
-  wants), state the tradeoff taken and why, and record it in **Spoke Deviations**.
-  An objective that yields on a given day yields *visibly*, with rationale — it is
-  never dropped without a trace. **No objective outranks another and none has a
-  weight.**
+  wants), choose, and record the choice in **Spoke Deviations** as any entry there:
+  what changed, and what it gives the day. An objective that yields on a given day
+  yields *visibly* — it is never dropped without a trace. **No objective outranks
+  another and none has a weight.**
 - **Emit the per-traveler coverage view.** The reconciliation's coverage output is
   the per-traveler desire-coverage read emitted by the **Satisfaction-coverage
   read** below — the single view of who is served and where it is lopsided. Do not
@@ -606,7 +606,7 @@ planned to its actual window. Reading the itinerary, you can feel the arc.
 3. Structural unit integrity — anchor + alternatives per day; matrix-validated
 4. Structural fidelity — scheduling framework applied faithfully
 5. Bailout completeness — every 3+ hour outdoor block has a named escape
-6. Spoke integrity — deviations from spoke outputs named and explained
+6. Spoke integrity — deviations from spoke outputs named
 7. Arc quality — the full trip has a shape a real group can sustain
 
 ## Anti-Patterns to Actively Avoid
@@ -1397,7 +1397,7 @@ discharges this for everyone. A member slot naming a subgroup carries that subgr
 [Venue name — neighborhood — night type — from [time] — [whole group | Subgroup members] — what to know]
 [Venue name — neighborhood — night type — from [time] — [whole group | Subgroup members] — what to know]
 *Next morning:* [realistic end time and what it costs tomorrow's start]
-No nightlife tonight — [whole group | Subgroup members] — [reason: rest day, early start, no present desire]
+No nightlife tonight — [whole group | Subgroup members] — [what the evening has instead: a slow supper, an early night]
 
 **Constraint Compliance**
 [Explicitly confirm how each hard constraint is honored today.

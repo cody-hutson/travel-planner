@@ -110,10 +110,13 @@ its source.
    organizer asking for it is the deliberate act.
 5. **What was told in private is never given as a reason.** No file and no reply says that a traveller's
    money, or somebody's changed answer, moved something. On every trip a change is explained by what the
-   new choice gives the day and never by why the old one went, a lost booking apart. A closed door is not
+   new choice gives the day and never by why the old one went. A closed door and a lost booking are not
    named as the reason either, or a change made for a cap would be the one that gives none. So that change
-   reads like any other. Every prompt that reads the model is bound, the research
-   agents included. What the group itself says about money, such as a cheaper hotel it chose, may be said.
+   reads like any other. What a recovery lost is still said, by the recovery itself, because people have to
+   know which booking is gone. A first plan follows the same rule: where the hub passes over a suggestion,
+   and on an evening with no night out, it says what the day has and not why. Every prompt that reads the
+   model is bound, the research agents included. What the group itself says about money, such as a cheaper
+   hotel it chose, may be said.
 6. **Local journeys enter the estimate.** The transit table gains a column, `Fare`, with no marker and no
    id, as `reference/data-architecture.md` § 4.5 has a cost in a table. Each journey of the plan is
    counted once for the people on it, and a journey with no fare is counted as unpriced. A fare holds for
@@ -155,7 +158,7 @@ its source.
   agent that compares it, and an amount of three digits would match ordinary prices.
 - **What this makes false or necessary elsewhere:** the sentence of `agents/06-validator.md` that says no
   shipped check audits a cap; the *Preload* and *Currency* rows of `agents/05-hub-planner.md`, and its
-  word that a reason goes with each deviation; the paragraph of `agents/04-transport.md` that says the transit
+  word that a reason goes with each deviation and with an evening that has no night out; the paragraph of `agents/04-transport.md` that says the transit
   table gains nothing; the `**Currency:**` line of `templates/trip-context.template.md`; the read
   lists of `skills/trip/SKILL.md`; the lines of `reference/data-model.md`, `agents/00-enrichment.md` and
   `templates/traveler-intake.template.md` that send a need for one trip to `trip-context.md`; and the

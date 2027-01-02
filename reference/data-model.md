@@ -1264,7 +1264,7 @@ The unit is there because prices are read in whole units, rounded down; a journe
 
 **Presence needs no rule of its own.** A traveler there for part of the trip has a row for that part. A `[THIRD-PARTY]` member the roster names is compared like anyone else; one it does not name has no row, so the first answer holds.
 
-**A limit of one traveler's that stands in `trip-context.md`,** as an older trip's can, is a cap too and is compared. *Why* also says which line it stands on, and that it comes out of that file with `/trip-record fact` once `/trip-record travelers` has it. It names each line of `outputs/final-itinerary.md` that repeats it too, which the organizer can have taken out before a page is built. A site build leaves it out (`reference/site-layout-spec.md` § 9.1).
+**A limit of one traveler's that stands in `trip-context.md`,** as an older trip's can, is a cap too and is compared. *Why* also says which line it stands on, and that it comes out of that file with `/trip-record fact` once `/trip-record travelers` has it. It names each line of `outputs/final-itinerary.md` that repeats it too, which the organizer can have taken out before a page is built. A site build leaves it out (`reference/site-layout-spec.md` § 9.1). An amount for everyone, or so much for each, names no traveler: it is what the group agreed to spend, nobody's cap, and has no row here.
 
 ### Write split — section ownership (two writers, never clobbering)
 
