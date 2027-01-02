@@ -53,7 +53,7 @@ One sentence can say several things. Take them one at a time through these steps
 | a place or a kind of place to stay away from, and a limit on how far to go, said with a *no* or a *not* | `Rather skip` * |
 | a mood with no place in it: *I want to relax* | `Trip vibe` |
 | when they can go, a month included | `Can travel` |
-| days they cannot go, or are on the trip and not free: *I'll be working on the Friday* | `Blackout` |
+| whole days they cannot go, or are on the trip and not free: *I'll be working on the Friday*. Hours of a day, like *I have calls until 11 each morning*, are a firm fact: step 4, and not step 3 | `Blackout` |
 | how long | `Trip length` |
 | travel they have arranged for themselves alone | `Arrive / leave` |
 | what they would like to spend | `Comfort range` * |

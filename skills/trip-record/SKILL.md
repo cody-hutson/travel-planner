@@ -2059,6 +2059,9 @@ for the line. Write every statement that needs no question first, and then ask a
 time. A statement this verb does not write is named with the command that does, and the others still go
 in. An amount for the whole trip, for everyone or for each, has no labelled line under `## Budget
 Posture`: add it there as the last line, in the person's words, and leave `Overall tier` as it is.
+Where an amount for the same thing stands there already, replace it as **Write shapes** below has it
+for a value that becomes a different one, with the old one shown first; an amount for each is not the
+same thing as one for everybody, and both stand.
 
 **Three ordered steps, and the first is the one that matters.**
 

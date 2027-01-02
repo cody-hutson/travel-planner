@@ -352,7 +352,8 @@ G3=Say first to look for the old one, because what it held is not put back.
 G3=holds none of its lines: say which lines to put back,
 G5 or G6, a line that is absent, or a mode that is not recognised=then the same command
 G7, an archived trip=`/trip-decommission reopen --trip <slug>`
-G7, an active trip with no place recorded, at a verb that needs one=`/trip-record destination <place> --trip <slug>`
+G7, an active trip with no place recorded, at a verb that needs one=The last line is `/trip-record destination <place> --trip <slug>`
+G7, an active trip with no place recorded, at a verb that needs one=Where the mode is `IDEATION`, `/trip ideas --trip <slug>` above the last line, for somebody who has not picked a place yet.
 G7, any other refusal=`/trip status --trip <slug>`
 A read that did not run, or was refused for something other than its directory=the same command, once more. Say that this may not help.'
 
@@ -2337,6 +2338,7 @@ else
   nx_ctl "NXc20" NT 'Say first to look for the old one, because what it held is not put back. ' ''
   nx_ctl "NXc21" NT 'holds none of its lines: say which lines to put back,' 'holds none of its lines: `/trip-new <slug>`,'
   nx_ctl "NXc22" NT '`/trip-record destination <place> --trip <slug>` |' '`/trip status --trip <slug>` |'
+  nx_ctl "NXc23" NT 'Where the mode is `IDEATION`, `/trip ideas --trip <slug>` above the last line, for somebody who has not picked a place yet. ' ''
   nx_ctl "NXc16" NO '**`1`** → that trip resolves;' '**`1`** → that trip resolves, without saying which;'
 fi
 

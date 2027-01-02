@@ -330,8 +330,8 @@ The trip already exists. **Nothing is rewritten.**
 4. If `trip-log.md` exists — **leave it.** No setup entry is appended; this is not new-trip setup,
    and session logging is already covered by the existing request types.
 5. Render the traveler-intake hand-off below.
-6. Name `/trip --trip <slug>` for this trip, `/trip-record fact --trip <slug>` for what was said here,
-   not saved (`travelers` for a need), and `/trip-new` with another name for a new trip.
+6. Name `/trip --trip <slug>` for this trip, `/trip-record profile <name>` for a wish said here, `fact`
+   for a fact, `travelers` for a need, and `/trip-new` with another name for a new trip.
 
 This branch is also the repair path for a trip created before `travelers/` was part of the scaffold.
 

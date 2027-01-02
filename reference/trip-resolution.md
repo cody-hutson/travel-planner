@@ -75,7 +75,7 @@ The root's value is held in one **operator-config pointer**: a single-line file 
 | G3 | `/trip-new <slug>`, which puts a **blank** `trip-context.md` there and changes nothing else. Say first to look for the old one, because what it held is not put back. Where the file is there and could not be read: make it readable, then the same command, and not `/trip-new`. Where it is there and holds none of its lines: say which lines to put back, as `templates/trip-context.template.md` has them, then the same command, and not `/trip-new` |
 | G5 or G6, a line that is absent, or a mode that is not recognised | that line, as `templates/trip-context.template.md` has it, to put into the file named, then the same command |
 | G7, an archived trip | `/trip-decommission reopen --trip <slug>` |
-| G7, an active trip with no place recorded, at a verb that needs one | `/trip-record destination <place> --trip <slug>` |
+| G7, an active trip with no place recorded, at a verb that needs one | Where the mode is `IDEATION`, `/trip ideas --trip <slug>` above the last line, for somebody who has not picked a place yet. The last line is `/trip-record destination <place> --trip <slug>` |
 | G7, any other refusal | `/trip status --trip <slug>`, which lists what the trip can do now |
 | A read that did not run, or was refused for something other than its directory | the same command, once more. Say that this may not help. Where the same words come back, say that they name what stopped it, and that trying again will not help |
 

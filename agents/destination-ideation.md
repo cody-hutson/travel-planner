@@ -191,6 +191,7 @@ the shortlist as a recommendation, not a certified ranking.
 
 Write `outputs/destination-shortlist.md`, tagged `[DERIVED]` (it is derived from
 the leanings and refreshed when they change; it holds no independent state).
+Write it in the folder of the trip you were started for, and in no other.
 Use this shape:
 
 ```markdown
