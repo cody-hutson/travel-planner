@@ -27,7 +27,7 @@ This is 30 seconds of file reads that prevents 10 minutes of "where were we?"
 
 ### Ending a session
 
-**Scale the log entry to the session.** A quick site edit doesn't need a full decision register. A planning session with 5 decisions does. Log no reason from `outputs/satisfaction-metrics.md`.
+**Scale the log entry to the session.** A quick site edit doesn't need a full decision register. A planning session with 5 decisions does. Log no reason why a run changed or left out anything.
 
 - **Quick edits / lookups:** One-line entry in trip-log.md noting what was changed. Or skip the log entirely if the change is trivially visible in the file diff.
 - **Planning sessions (decisions made, options discussed):** Full entry:

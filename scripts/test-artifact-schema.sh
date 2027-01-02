@@ -22283,6 +22283,7 @@ AMOUNT|+|reference/data-model.md|An amount for everyone, or so much for each, na
 WHY-CAP|+|reference/data-model.md|For a `Budget cap` the line says `see Budget caps`, and the cap, its amount and what was found about it stand in that table alone.
 WHY-TOLD|+|reference/data-model.md|such as a `Dislikes` value, a changed answer or a need `trip-context.md` does not state, it says `a private answer`.
 WHY-NAME|+|reference/data-model.md|It names no traveler, not even for a wish that gave way
+WHY-LOOK|+|reference/data-model.md|a place looked up for the slot and passed over before one was found
 ACT|+|agents/01-activities.md|"A replacement keeps the price tier of what it replaces"
 ACT-LINE|+|agents/01-activities.md|`**Price against the slot:**` line
 FOOD|+|agents/02-food.md|"A replacement keeps the price tier of what it replaces"
@@ -22300,6 +22301,7 @@ BOOK-H|+|agents/05-hub-planner.md|else its row's under *Advance Booking Prioriti
 VAL|+|agents/06-validator.md|in `outputs/food-list.md`, `outputs/activities-list.md` and `outputs/nightlife-list.md`. The section stays
 VAL-WHY|+|agents/06-validator.md|give no reason and ask for none
 WHY-VAL|+|agents/06-validator.md|repeat nothing of it, in your report or in a reply, on `/trip check` too, and raise nothing that would say what stands in it.
+WHY-LIST|+|agents/06-validator.md|A file without the list is a Note.
 VAL-ALT|+|agents/06-validator.md|the plan now has on no day,** *Alternatives* not counted, where another has taken its slot
 VAL-PAST|+|agents/06-validator.md|to or from a stop this run placed or moved, or past one it took out, has a row
 VAL-FIRST|+|agents/06-validator.md|**The new place stands first in a replacement section whose line names the old place.**
@@ -22319,7 +22321,7 @@ RESEQ|+|agents/04-transport.md|**RESEQUENCING:** Keep every row that holds, and 
 LATER|+|agents/04-transport.md|Of two for the same ends, mode, day and people, the later holds.
 BOOK-R|+|reference/replan-protocol.md|Booking Priorities* in `outputs/scheduling-framework.md`
 WHY-ASK|+|CLAUDE.md|Asked why anything changed or is missing, give no reason: name `outputs/satisfaction-metrics.md`, unopened.
-WHY-LOG|+|CLAUDE.md|Log no reason from `outputs/satisfaction-metrics.md`.
+WHY-LOG|+|CLAUDE.md|Log no reason why a run changed or left out anything.
 CARD|-|agents/06-validator.md|Rendered on card
 OLD-FOOD|-|agents/02-food.md|do not dispatch this agent
 OLD-ACT|-|agents/06-validator.md|An activity entry carries no price field
@@ -22337,7 +22339,7 @@ kt_tree() {
   printf 'READ %s\n%s' "$n" "${bad# }"
 }
 KT2_OUT="$(kt_tree "$ROOT")"
-if [ "$KT2_OUT" = 'READ 50' ]; then PASS "KT2: the 50 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
+if [ "$KT2_OUT" = 'READ 52' ]; then PASS "KT2: the 52 sentences on tiers, legs, bookings, links and private reasons stand, or are gone, in each file that has to say so"
 else FAIL "KT2: the rule's words do not hold in: $(printf '%s' "$KT2_OUT" | tr '\n' ' ')"; fi
 # The control cuts or puts back every sentence at once, each in its own file, and every id has to come back.
 KT2_D="$KT_DIR/CTL-KT2"; KT2_WANT=''; KT2_BAD=''

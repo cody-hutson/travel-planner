@@ -1273,7 +1273,7 @@ The plan, its version log and every reply say what a new choice gives the day, a
 **One line for each of these, whatever its reason is,** because a line that is missing says something too:
 
 - a place, or a block of a day, that left the plan, as the version log has it;
-- a suggestion passed over, as *Spoke Deviations* has it, or a place the organizer named that the plan leaves out;
+- a suggestion passed over, as *Spoke Deviations* has it; a place looked up for the slot and passed over before one was found; or a place the organizer named that the plan leaves out;
 - an objective that gave way to another;
 - an evening that reads *No nightlife tonight*.
 

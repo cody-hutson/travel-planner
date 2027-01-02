@@ -470,7 +470,7 @@ a fixed type:
   one is not what `reference/data-model.md` → "What each balance row holds" gives it, or
   holds a score, a weight or a threshold, that is a Note. The list *Reasons* under them is for
   the organizer alone: repeat nothing of it, in your report or in a reply, on `/trip check` too,
-  and raise nothing that would say what stands in it.
+  and raise nothing that would say what stands in it. A file without the list is a Note.
 - **Budget caps — in one private table, and nowhere else.** A `Budget cap` need gets no
   per-day row above. For each one, compare as `reference/data-model.md` → "A `Budget cap` — how it is compared" says, and
   write the *Budget caps* table that section's file shape gives. It stands on every trip,
