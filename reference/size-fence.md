@@ -68,7 +68,7 @@ same reader. Rows stand in byte order of the path.
 32180      agents/02-food.md
 39526      agents/03-scheduling.md
 41696      agents/04-transport.md
-91505      agents/05-hub-planner.md
+101027     agents/05-hub-planner.md
 81304      agents/06-validator.md
 33103      agents/07-nightlife.md
 36055      examples/data-architecture-demo/README.md
@@ -106,7 +106,7 @@ same reader. Rows stand in byte order of the path.
 27702      reference/adr/ADR-061-what-a-page-writer-can-come-to-hold.md
 28343      reference/adr/ADR-067-a-trip-can-hold-several-stays.md
 24835      reference/adr/ADR-070-what-each-trip-record-is-and-how-records-join.md
-34313      reference/adr/README.md
+37782      reference/adr/README.md
 147099     reference/data-architecture.md
 271190     reference/data-model.md
 22119      reference/interview-rubric.md

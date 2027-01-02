@@ -3,6 +3,73 @@
 All notable changes to the travel-planner engine are documented here. The format
 follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.102.0] — 2027-01-02 — A plan is checked against each person's spending limit, in private
+
+**When somebody tells the planner the most they can spend, the plan is now checked against it.** Until now a limit
+could be written down and nothing added up that person's costs. And when something falls through, the planner now
+looks up a real replacement instead of leaving a gap.
+
+**What you will see**
+
+- **A private answer for each limit.** `outputs/satisfaction-metrics.md` in the trip's folder says `kept`, `broken`
+  or `cannot be decided`, by how much and on what, and what would help. No page shows that file. A first plan is
+  made to fit a limit from the start.
+- **A limit that arrives after the plan changes nothing by itself.** If the limit is the only new thing, the plan
+  stays as it is, and the private file names a cheaper choice you can ask for, or says that there is none. If the
+  run changes the plan for another reason, the limit is fitted in then. Reordering days never swaps anything for
+  a limit.
+- **A cancelled dinner, outing or night out gets a place that was looked up:** at the old price level, or the nearest
+  one above it that fits, at the old hour where the place can take you then, with the way there and the booking worked
+  out again.
+- **Getting around is in the estimate.** Each journey of the plan has its fare, so everybody's total is higher than
+  before, and truer. A rate between two currencies now carries its source and its date.
+- **A shared ride is split over everyone on it.** €60 for a van with four people, one of them without a form, is €15
+  each. Until now, a ride priced for the group that carried such a person was charged to nobody.
+- **One plain line about somebody who won't fill in a form.** Each time rides are worked out, you are told that this
+  person is counted with the main group, and what to put right if they start somewhere else. Where they start is
+  kept nowhere.
+
+**What you no longer see**
+
+- **The plan, its version list and the check report give no reasons for a change,** on any trip, and the check report
+  no longer lists needs or wishes one by one. A reason given for a closed museum and none for a limit would give the
+  limit away. The true reasons stand in the private file, in a list named *Reasons*.
+- **Asked in the chat why something changed, the planner names that file** and gives no reason, even for a table the
+  restaurant cancelled.
+
+**The honest limits**
+
+- **Only instructions keep a limit private.** No check can prove it on a real trip. Give a limit in the chat, or with
+  `/trip-record travelers`, and not in the trip's own file, which the page is built from. The trip form still
+  points a need for this one trip to that file.
+- **`cannot be decided` will be a common answer.** One meal or journey without a price can be enough. In the test trips,
+  where every price was on file, six of seven different limits got a clear answer. In the worked example with unpriced
+  meals, none of three would.
+- **Your own working lists can tell a careful reader something:** that money was behind a choice and roughly how much,
+  or what a need is, such as an allergy. They don't say whose it is, but in a party of two the other person can tell.
+  No page shows those lists.
+- **A new chat that runs no command may say more** than the planner's commands do.
+- **After a change, the plan can still call a need kept on a day where it isn't.** This is older than this release, and
+  the check may read only the changed days.
+- All of this was tried on made-up trips, most of them once. No real plan has had a limit yet.
+
+**Four decisions are written down,** and all land `Proposed`. `ADR-072` says that where an unnamed member starts is not
+kept. `ADR-073` says how a shared fare is split. `ADR-074` says how a limit is checked and what is never said. `ADR-077`
+says that the page check, and not the audit, reads an event's card. Records 001, 005, 018, 031, 041 and 049 say
+which part of them this replaces, and 018 and 027 each correct a quotation.
+
+**Your existing trips** keep their files as they are. Their next planning run works out the new estimate and writes the
+private file's new parts. Setup no longer says, as it did in the release before this one, that nothing adds up a
+person's costs against their limit.
+
+**Size fence.** Read against `v0.101.0`, the rows below are raised and none is new.
+
+- `agents/05-hub-planner.md` grew from 90,928 to 91,842 bytes, over its row of 91,505, and takes 101,027. The
+  planner now compares limits, and the release before this one had used most of the room. What was cut to make
+  room is named in the commits.
+- `reference/adr/README.md` grew from 33,531 to 34,347 bytes, over its row of 34,313, and takes 37,782. Its index gains
+  a line for each new record, and two releases in a row brought six.
+
 ## [0.101.0] — 2027-01-02 — A plain-words idea reaches a first list for a new trip
 
 **You can now say your idea before a trip exists, and the planner keeps it.** Until now, *"four of us, somewhere
